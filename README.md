@@ -27,7 +27,7 @@ Quest browser, once it is on HTTPS.
 
 | | VR | Browser | Phone |
 |---|---|---|---|
-| walk | left stick | W A S D, Shift to hurry | the pad, bottom left |
+| walk | left stick | W A S D, Shift to hurry | hold anywhere, or the pad |
 | look | head | mouse, after clicking the canvas | drag anywhere |
 | turn | right stick, 30° snaps | mouse | drag anywhere |
 | teleport | hold right trigger, release to go | — | — |
@@ -42,19 +42,35 @@ Quest browser, once it is on HTTPS.
 The gate offers *Step inside on this phone* instead of the keyboard note, and
 the controls appear on the first touch.
 
-One finger does three jobs, told apart by how far it travels: under 12 px it
-is a press on whatever it landed on, past that it is a look drag. So a drag
-across a plinth can never open it by accident, and the press is handled on
-`touchend` — which is the gesture a browser wants before it will open a tab.
+One finger does three jobs, and exactly one of them happens per touch:
 
-Walking is a second thumb on the pad, so you can look and walk at once.
+- it **moved** more than 12 px — a look drag;
+- it **stayed down** past 330 ms — a walk;
+- **neither** — a press on whatever it landed on.
+
+So a drag across a plinth can never open it by accident, and the press is
+handled on `touchend`, which is the gesture a browser wants before it will
+open a tab. A finger already walking you may wander without stopping, so you
+can steer as you go, and the ring follows it.
+
+Walking is also on the pad, as a second thumb, so you can look and walk at
+once.
+
+**Which clock decides.** When the press *started* comes from `e.timeStamp`,
+not from `performance.now()` inside the handler: the two differ by however
+long the main thread was busy, and that gap was measured at 4.4 seconds
+under a software renderer — long enough for a tap of 40 real milliseconds to
+be mistaken for a hold. The render loop still decides when to *start*
+walking, since nothing is drawn or moved during a stall anyway, but what the
+finger meant is settled from the events' own stamps.
 
 ### The gyroscope
 
 A phone reports which way it is *pointing* and never where it is — there is
 no way for it to know you took a step. So the gyro steers where you face and
-the pad still walks you: turn your body to look around the room, push the
-thumb to go, which is as close as a flat screen gets to the headset.
+a finger is the throttle: turn your body to aim, hold the screen to go. That
+pairing is as close as a flat screen gets to the headset, and it is why
+holding walks you along the phone's heading rather than along a fixed axis.
 
 Dragging sideways still re-aims you on top of it, for when turning your chair
 is not practical; dragging up and down is handed to the phone while it is on.

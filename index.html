@@ -124,6 +124,16 @@
   #btn-home { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   #btn-gyro { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
+  /* the ring under the thumb that is holding you forward */
+  #go {
+    position: absolute; width: 88px; height: 88px; margin: -44px 0 0 -44px;
+    border-radius: 50%; border: 2px solid var(--accent);
+    opacity: 0; transform: scale(.5); pointer-events: none;
+    transition: opacity .22s ease, transform .34s cubic-bezier(.2,.8,.3,1);
+  }
+  #go.on { opacity: .5; transform: scale(1); animation: gopulse 1.5s ease-in-out infinite; }
+  @keyframes gopulse { 50% { opacity: .22; transform: scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { #go.on { animation: none; } }
   /* display:grid above would otherwise beat the hidden attribute */
   #btn-gyro[hidden] { display: none; }
 
@@ -159,6 +169,7 @@
 </div>
 
 <div id="pad">
+  <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="btn-gyro" hidden>
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
@@ -208,11 +219,11 @@ const STR = {
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     deskTouch: 'Step inside on this phone',
     noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a plinth to open it.',
-    hudTouch: 'Drag to look · pad to walk · tap a plinth',
+    hudTouch: 'Drag to look · hold to go · tap a plinth',
     portrait: 'turn sideways for a wider view',
     recentre: 'Back to the middle of the room',
     gyro: 'Look around by turning the phone',
-    gyroHint: 'Turn your body to look · pad to walk',
+    gyroHint: 'Turn your body to look · hold to go',
     gyroTitle: 'This phone is not reporting movement',
     gyroNone: 'Nothing came back from the phone’s motion sensors, so looking around stays on the drag. Browsers only report movement over HTTPS.',
     gyroDenied: 'Motion access was turned down, so looking around stays on the drag. Allow motion for this site in your browser’s settings to try again.',
@@ -238,11 +249,11 @@ const STR = {
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
     noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche un socle pour l’ouvrir.',
-    hudTouch: 'Glisse pour regarder · pavé pour marcher · touche un socle',
+    hudTouch: 'Glisse pour regarder · appuie pour avancer · touche un socle',
     portrait: 'tourne le téléphone pour voir plus large',
     recentre: 'Revenir au centre de la salle',
     gyro: 'Regarder en tournant le téléphone',
-    gyroHint: 'Tourne-toi pour regarder · pavé pour marcher',
+    gyroHint: 'Tourne-toi pour regarder · appuie pour avancer',
     gyroTitle: 'Ce téléphone ne signale aucun mouvement',
     gyroNone: 'Les capteurs de mouvement du téléphone n’ont rien renvoyé : regarder autour reste sur le glissement. Les navigateurs ne signalent le mouvement qu’en HTTPS.',
     gyroDenied: 'L’accès au mouvement a été refusé : regarder autour reste sur le glissement. Autorise le mouvement pour ce site dans les réglages du navigateur pour réessayer.',
@@ -1372,6 +1383,11 @@ function deskStep(dt) {
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   if (f || s) walk(s, -f, dt * (keys.has('ShiftLeft') ? 1.9 : 1));
   if (pad.x || pad.y) walk(pad.x, pad.y, dt);     /* the thumb pad, if a thumb is on it */
+  /* holding the room walks you the way you are facing — which, with the
+     phone steering, is wherever you have pointed it */
+  stepHold();                                     /* has the press become a walk? */
+  hold.v += ((hold.on ? 1 : 0) - hold.v) * (1 - Math.pow(0.002, dt));
+  if (hold.v > 0.01) walk(0, -hold.v * HOLD_SPEED, dt);
 }
 
 /* =========================================================================
@@ -1388,6 +1404,10 @@ const knob   = document.getElementById('knob');
 const pad    = { x: 0, y: 0 };      /* what the pad is asking for, -1..1 */
 const TAP_SLOP = 12;                /* px of travel still counted as a press */
 const LOOK = 0.0042;                /* radians per pixel dragged */
+const HOLD_MS = 330;                /* a press held this long means go, not open */
+const HOLD_SPEED = 0.78;            /* of full walking pace: a stroll, not a run */
+const hold = { on: false, v: 0 };   /* v eases, so you set off and stop smoothly */
+const goRing = document.getElementById('go');
 let pointerLive = true;             /* a mouse always hovers; a finger only while down */
 let padShown = false;
 
@@ -1444,17 +1464,43 @@ function pickAt(clientX, clientY) {
   stick.addEventListener('touchcancel', drop, { passive: true });
 }
 
-/* ---- the room itself: look, and press ---- */
+/* ---- the room itself: look, press, and hold to go ---- */
+const finger = { id: null, x: 0, y: 0, travel: 0, t0: 0 };
+
+function endHold() {
+  hold.on = false;
+  goRing.classList.remove('on');
+}
+
+/* Whether a press has become a walk is decided in the loop, not by a timer.
+   A timer fires whenever the main thread next gets to it: measured here
+   under a software renderer one came back 2.8 seconds late, and a phone
+   that hitches would do the same to a real thumb. The frame that draws the
+   step is the right clock to judge it on. */
+function stepHold() {
+  if (hold.on || finger.id === null || finger.travel > TAP_SLOP) return;
+  if (performance.now() - finger.t0 < HOLD_MS) return;
+  hold.on = true;
+  goRing.style.left = finger.x + 'px';
+  goRing.style.top = finger.y + 'px';
+  goRing.classList.add('on');
+  pointerLive = false;              /* going somewhere, not picking something */
+}
+
 {
-  let id = null, lx = 0, ly = 0, travel = 0, t0 = 0;
-  const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === id);
+  const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === finger.id);
 
   canvas.addEventListener('touchstart', e => {
     showPad();                      /* a real finger: the controls earn their place */
-    if (mode !== 'desktop' || id !== null) return;
+    if (mode !== 'desktop' || finger.id !== null) return;
     const t = e.changedTouches[0];
-    id = t.identifier; lx = t.clientX; ly = t.clientY;
-    travel = 0; t0 = performance.now();
+    /* Three things one finger can mean: let go quickly and it opens what
+       you pressed, hold and you walk, move and you look. */
+    finger.id = t.identifier;
+    finger.x = t.clientX; finger.y = t.clientY;
+    /* the event's own stamp, not the clock when this handler got to run:
+       the two differ by however long the main thread was busy */
+    finger.travel = 0; finger.t0 = e.timeStamp;
     /* light up whatever is under the finger, so a press has an answer */
     pointerNDC.set((t.clientX / window.innerWidth) * 2 - 1,
                    -(t.clientY / window.innerHeight) * 2 + 1);
@@ -1463,10 +1509,16 @@ function pickAt(clientX, clientY) {
 
   canvas.addEventListener('touchmove', e => {
     const t = mine(e); if (!t) return;
-    const dx = t.clientX - lx, dy = t.clientY - ly;
-    lx = t.clientX; ly = t.clientY;
-    travel += Math.hypot(dx, dy);
-    if (travel <= TAP_SLOP) return;
+    const dx = t.clientX - finger.x, dy = t.clientY - finger.y;
+    finger.x = t.clientX; finger.y = t.clientY;
+    finger.travel += Math.hypot(dx, dy);
+    /* Steering while you walk is the whole point, so a finger already
+       holding you forward may wander, and the ring goes with it. */
+    if (hold.on) {
+      goRing.style.left = finger.x + 'px';
+      goRing.style.top = finger.y + 'px';
+    }
+    if (finger.travel <= TAP_SLOP) return;
     pointerLive = false;            /* a drag, not a press: drop the highlight */
     yaw -= dx * LOOK;
     /* with the phone steering, up and down is its job, not the thumb's */
@@ -1475,9 +1527,19 @@ function pickAt(clientX, clientY) {
 
   const lift = e => {
     const t = mine(e); if (!t) return;
-    const quick = performance.now() - t0 < 700;
-    id = null; pointerLive = false;
-    if (travel > TAP_SLOP || !quick) return;
+    const travel = finger.travel;
+    const physical = e.timeStamp - finger.t0;    /* how long the finger was really down */
+    endHold();
+    finger.id = null; pointerLive = false;
+    /* Exactly one of three things happened, judged on the events' own
+       clock: the finger moved (a look), it stayed down past HOLD_MS (a
+       walk), or neither, which leaves a press. Asking the render loop
+       instead would be wrong whenever a frame hitches — measured at 4.4
+       seconds of stall under a software renderer, long enough for a tap of
+       40 real milliseconds to be taken for a hold. The loop still decides
+       when to START walking, because nothing is drawn or moved during a
+       stall anyway, but what the finger MEANT is settled here. */
+    if (travel > TAP_SLOP || physical >= HOLD_MS) return;
     /* A press, and this handler is the gesture a browser wants before it
        will open a tab, so the pick happens here and not a frame later. */
     const obj = pickAt(t.clientX, t.clientY);
@@ -1826,7 +1888,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
