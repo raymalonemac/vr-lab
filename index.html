@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ray Malone — VR Lab</title>
+<style>
+  :root {
+    /* the LAB hub's own tokens, so the two places feel like one */
+    --base: #e3e6eb;
+    --base-2: #dadee4;
+    --hi: #ffffff;
+    --lo: #bcc2cc;
+    --ink: #262a31;
+    --ink-2: #4a505b;
+    --dim: #6a717d;
+    --rule: rgba(38, 42, 49, 0.10);
+
+    --raised: 9px 9px 20px var(--lo), -9px -9px 20px var(--hi);
+    --raised-sm: 4px 4px 9px var(--lo), -4px -4px 9px var(--hi);
+    --inset: inset 5px 5px 11px var(--lo), inset -5px -5px 11px var(--hi);
+    --inset-sm: inset 2px 2px 5px var(--lo), inset -2px -2px 5px var(--hi);
+
+    --accent: #6a4fd6;
+    --accent-2: #14a394;
+
+    --sans: "Avenir Next", "Avenir", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--base); color: var(--ink); }
+  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  canvas#gl { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+
+  /* ---------- gate ---------- */
+  #gate {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(227,230,235,.42), rgba(227,230,235,.78));
+    transition: opacity .55s ease;
+  }
+  #gate.gone { opacity: 0; pointer-events: none; }
+  .card {
+    width: min(540px, calc(100vw - 44px));
+    padding: 38px 40px 30px;
+    border-radius: 26px;
+    background: var(--base);
+    box-shadow: var(--raised);
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--dim); margin: 0 0 18px;
+  }
+  h1 { margin: 0 0 11px; font-size: clamp(26px, 5.2vw, 33px); font-weight: 600;
+       letter-spacing: .015em; line-height: 1.16; }
+  h1 .thin { font-weight: 300; color: var(--ink-2); }
+  .tagline { margin: 0 0 30px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); max-width: 40ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  button {
+    font: inherit; font-size: 15px; font-weight: 500; letter-spacing: .01em;
+    color: var(--ink); background: var(--base);
+    border: 0; border-radius: 16px; padding: 0 26px; height: 56px;
+    box-shadow: var(--raised-sm); cursor: pointer;
+    transition: box-shadow .18s ease, transform .18s ease, color .18s ease;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--raised); }
+  button:active:not(:disabled) { transform: translateY(0); box-shadow: var(--inset-sm); }
+  button.primary { color: var(--accent); }
+  button.ghost { box-shadow: none; color: var(--dim); padding: 0 8px; }
+  button.ghost:hover { box-shadow: none; color: var(--ink); transform: none; }
+  button:disabled { color: var(--dim); box-shadow: var(--inset-sm); cursor: default; }
+  .note { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule);
+          font-size: 13px; line-height: 1.5; color: var(--dim); }
+
+  /* ---------- walkthrough hint ---------- */
+  #hud {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    display: none; gap: 9px; align-items: center;
+    padding: 12px 20px; border-radius: 14px;
+    background: var(--base); box-shadow: var(--raised-sm);
+    font-size: 12.5px; color: var(--dim); white-space: nowrap;
+  }
+  #hud.on { display: flex; }
+  #hud kbd { font-family: var(--mono); font-size: 11px; color: var(--ink);
+             padding: 3px 7px; border-radius: 6px; background: var(--base); box-shadow: var(--inset-sm); }
+
+  /* ---------- modal: never a browser pop-up ---------- */
+  #modal { position: fixed; inset: 0; display: none; place-items: center;
+           background: rgba(227,230,235,.92); z-index: 10; }
+  #modal.on { display: grid; }
+  #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
+  #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+  #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
+</style>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<div id="gate">
+  <div class="card">
+    <p class="eyebrow" id="t-eyebrow"></p>
+    <h1 id="t-title"></h1>
+    <p class="tagline" id="t-tagline"></p>
+    <div class="row">
+      <button class="primary" id="btn-vr"></button>
+      <button class="ghost" id="btn-desk"></button>
+    </div>
+    <p class="note" id="t-note"></p>
+  </div>
+</div>
+
+<div id="hud">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+  <span id="t-hud"></span>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="m-title"></h2>
+    <p id="m-body"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button id="m-close"></button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from './lib/three.module.js';
+
+/* =========================================================================
+   1. STRINGS — English now, French ready. No UI text sits in the markup.
+   ========================================================================= */
+const STR = {
+  en: {
+    eyebrow: 'Ray Malone // Lab',
+    titleA: 'The VR room', titleB: ' — a place for the things I build',
+    tagline: 'Step inside and the projects stand around you, each on its own plinth. Pick one up and it opens.',
+    enterVR: 'Enter VR',
+    desk: 'Walk through it here instead',
+    noVR: 'No headset here',
+    noteVR: 'Headset detected. Put it on, then press Enter VR.',
+    noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
+    hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
+    failTitle: 'The headset turned the session down',
+    failBody: 'The browser refused to start VR. Close any other VR tab and try again.',
+    close: 'Close'
+  },
+  fr: {
+    eyebrow: 'Ray Malone // Lab',
+    titleA: 'La salle VR', titleB: ' — un lieu pour ce que je fabrique',
+    tagline: 'Entre, et les projets t’entourent, chacun sur son socle. Prends-en un et il s’ouvre.',
+    enterVR: 'Entrer en VR',
+    desk: 'Visiter ici, sans casque',
+    noVR: 'Aucun casque ici',
+    noteVR: 'Casque détecté. Mets-le, puis appuie sur Entrer en VR.',
+    noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
+    hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
+    failTitle: 'Le casque a refusé la session',
+    failBody: 'Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie.',
+    close: 'Fermer'
+  }
+};
+const LANG = 'en';
+const T = k => (STR[LANG][k] ?? STR.en[k]);
+
+/* =========================================================================
+   2. CANVAS HELPERS — soft light and fine grain, baked once at load.
+      Neumorphism is nothing but soft shadow, and baking it beats a
+      real-time shadow map on a standalone headset by a wide margin.
+      Grain is what keeps the surfaces from reading as flat CG plastic.
+   ========================================================================= */
+function bake(w, h, draw) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+function grain(ctx, w, h, amount) {
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * amount;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function roundRect(ctx, x, y, w, h, r) {
+  if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+  const k = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + k, y);
+  ctx.arcTo(x + w, y, x + w, y + h, k);
+  ctx.arcTo(x + w, y + h, x, y + h, k);
+  ctx.arcTo(x, y + h, x, y, k);
+  ctx.arcTo(x, y, x + w, y, k);
+  ctx.closePath();
+}
+/* A pressed-in panel. The shadow ring is stroked just OUTSIDE the clip, so
+   only its blur falls inside: dark at the top left, light at the bottom
+   right. That is the inset half of the neumorphic pair. */
+function insetPanel(ctx, x, y, w, h, r, opt) {
+  const { fill, lo, hi, blur, off } = opt;
+  ctx.save();
+  roundRect(ctx, x, y, w, h, r);
+  ctx.clip();
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+  const lw = blur * 2;
+  ctx.lineWidth = lw;
+  ctx.shadowBlur = blur;
+  ctx.strokeStyle = '#000';
+  ctx.shadowColor = lo; ctx.shadowOffsetX = off; ctx.shadowOffsetY = off;
+  roundRect(ctx, x - lw / 2, y - lw / 2, w + lw, h + lw, r + lw / 2); ctx.stroke();
+  ctx.shadowColor = hi; ctx.shadowOffsetX = -off; ctx.shadowOffsetY = -off;
+  roundRect(ctx, x - lw / 2, y - lw / 2, w + lw, h + lw, r + lw / 2); ctx.stroke();
+  ctx.restore();
+}
+
+/* =========================================================================
+   3. THEME — the whole look of the room lives in here.
+      Swapping this object swaps the room's style; nothing below reads a
+      colour or a material directly. A second theme is a drop-in.
+   ========================================================================= */
+const THEMES = {};
+
+THEMES.neumorphic = {
+  id: 'neumorphic',
+  /* the hub's tokens, as numbers a renderer can use */
+  base: 0xe3e6eb, base2: 0xdadee4, hi: 0xffffff, lo: 0xbcc2cc, ink: 0x262a31,
+  accent: 0x6a4fd6, accent2: 0x14a394,
+  exposure: 0.92,
+  fog: { near: 17, far: 40 },
+
+  /* an equirectangular sky, blurred into an environment map. Soft indoor
+     light is most of what makes these surfaces look like plaster. */
+  sky(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.00, '#f4f6f9');
+    g.addColorStop(0.42, '#e6e9ee');
+    g.addColorStop(0.62, '#d8dce3');
+    g.addColorStop(1.00, '#bcc2cc');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  },
+
+  floor(PPM) {
+    const S = 1024;
+    const tex = bake(S, S, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.04, w / 2, h / 2, w * 0.60);
+      g.addColorStop(0.00, '#e9ecf0');
+      g.addColorStop(0.50, '#dcdfe5');
+      g.addColorStop(1.00, '#c5cad3');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      grain(ctx, w, h, 8);
+    });
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.93, metalness: 0, envMapIntensity: 0.30 });
+  },
+
+  /* A panelled wall: five pressed-in panels, a dado reveal, and the air
+     darkening where the wall meets the floor. */
+  wall(span, height, panelled) {
+    const PPM = 104;
+    const W = Math.round(span * PPM), H = Math.round(height * PPM);
+    const tex = bake(W, H, (ctx, w, h) => {
+      const Y = m => h - m * PPM;                   // metres from the floor
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0.00, '#eceef2');
+      g.addColorStop(0.60, '#e1e4ea');
+      g.addColorStop(0.90, '#d6dae1');
+      g.addColorStop(1.00, '#c2c8d2');              // contact shade at the floor
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      if (!panelled) {
+        /* the light each opening spills onto the wall around it */
+        NICHE.at.forEach(off => {
+          const cx = (span / 2 + off) * PPM, cy = Y(NICHE.y);
+          const r = NICHE.h * 0.95 * PPM;
+          const gl = ctx.createRadialGradient(cx, cy, NICHE.w * 0.3 * PPM, cx, cy, r);
+          gl.addColorStop(0.0, 'rgba(255,255,255,0.55)');
+          gl.addColorStop(0.45, 'rgba(255,255,255,0.22)');
+          gl.addColorStop(1.0, 'rgba(255,255,255,0)');
+          ctx.fillStyle = gl;
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        });
+      }
+
+      if (panelled) {
+        const n = 5, side = 0.62, gap = 0.26;
+        const pw = (span - side * 2 - gap * (n - 1)) / n;
+        const top = 2.88, bottom = 0.44;
+        for (let i = 0; i < n; i++) {
+          const x = (side + i * (pw + gap)) * PPM;
+          insetPanel(ctx, x, Y(top), pw * PPM, (top - bottom) * PPM, 0.09 * PPM, {
+            fill: '#e1e4ea', lo: 'rgba(138,147,162,0.92)', hi: 'rgba(255,255,255,0.95)',
+            blur: 0.085 * PPM, off: 0.035 * PPM
+          });
+        }
+        /* a hairline reveal above the panels */
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillRect(0, Y(3.06), w, 2);
+        ctx.fillStyle = 'rgba(150,158,172,0.35)';
+        ctx.fillRect(0, Y(3.06) + 2, w, 1);
+      }
+      grain(ctx, w, h, 6);
+    });
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0, envMapIntensity: 0.24 });
+  },
+
+  ceiling() {
+    return new THREE.MeshStandardMaterial({ color: 0xeef0f4, roughness: 1, metalness: 0, envMapIntensity: 0.2 });
+  },
+  trim()    { return new THREE.MeshStandardMaterial({ color: 0xe8ebf0, roughness: 0.8, metalness: 0, envMapIntensity: 0.35 }); },
+  skirt()   { return new THREE.MeshStandardMaterial({ color: 0xc9cfd9, roughness: 0.76, metalness: 0, envMapIntensity: 0.4 }); },
+  glow()    { return new THREE.MeshBasicMaterial({ color: 0xffffff }); },
+  reveal()  { return new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.4 }); },
+
+  lights(scene) {
+    const g = new THREE.Group();
+    g.add(new THREE.HemisphereLight(0xffffff, 0xb9c0cc, 0.40));
+    const key = new THREE.DirectionalLight(0xfffdf8, 0.30);      // upper left
+    key.position.set(-6, 8, 5);
+    g.add(key);
+    const fill = new THREE.DirectionalLight(0xd9e0ea, 0.10);    // cool, lower right
+    fill.position.set(6, 2.2, -5);
+    g.add(fill);
+    scene.add(g);
+    return g;
+  }
+};
+
+const THEME = THEMES.neumorphic;   /* <- the one line a future style changes */
+
+/* The room, in metres. */
+const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
+
+/* =========================================================================
+   4. RENDERER / SCENE / PLAYER RIG
+   ========================================================================= */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = THEME.exposure;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');       // the headset owns eye height
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(THEME.base);
+scene.fog = new THREE.Fog(THEME.base, THEME.fog.near, THEME.fog.far);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 60);
+
+/* Where the player stands lives on the rig, never on the camera: inside a
+   session the headset writes the camera's transform every frame. */
+const rig = new THREE.Group();
+rig.add(camera);
+scene.add(rig);
+const EYE = 1.62;
+camera.position.set(0, EYE, 0);
+
+/* Environment map, blurred from the theme's sky. */
+{
+  const sky = bake(512, 256, THEME.sky);
+  sky.mapping = THREE.EquirectangularReflectionMapping;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(sky).texture;
+  pmrem.dispose();
+  sky.dispose();
+}
+
+/* =========================================================================
+   5. THE ROOM
+   ========================================================================= */
+const room = new THREE.Group();
+scene.add(room);
+
+const plane = (w, h, mat) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+
+const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
+
+/* --- floor --- */
+const floor = plane(ROOM.w, ROOM.d, THEME.floor());
+floor.rotation.x = -Math.PI / 2;
+room.add(floor);
+
+/* --- walls. Four planes facing inward, each with correct normals, rather
+       than one inverted box. Front and back are panelled; the side walls
+       carry the light niches instead. --- */
+const NICHE = { w: 1.0, h: 2.35, d: 0.17, frame: 0.055, y: 1.52, at: [-3.7, 0, 3.7] };
+const HOLE_W = NICHE.w + NICHE.frame * 2;
+const HOLE_H = NICHE.h + NICHE.frame * 2;
+
+const matWallPanelled = THEME.wall(ROOM.w, ROOM.h, true);
+const matWallPlain    = THEME.wall(ROOM.d, ROOM.h, false);
+
+const WALLS = [
+  { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, mat: matWallPanelled },
+  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, mat: matWallPanelled },
+  { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, mat: matWallPlain, niches: true },
+  { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, mat: matWallPlain, niches: true }
+];
+
+/* A wall with openings cut out of it. ShapeGeometry writes the shape's own
+   coordinates into the UVs, so the map is scaled back to 0..1 by hand. */
+function wallWithHoles(span, h, mat) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo( span / 2, 0);
+  shape.lineTo( span / 2, h);
+  shape.lineTo(-span / 2, h);
+  shape.closePath();
+  NICHE.at.forEach(x => {
+    const cut = new THREE.Path();
+    cut.moveTo(x - HOLE_W / 2, NICHE.y - HOLE_H / 2);
+    cut.lineTo(x - HOLE_W / 2, NICHE.y + HOLE_H / 2);
+    cut.lineTo(x + HOLE_W / 2, NICHE.y + HOLE_H / 2);
+    cut.lineTo(x + HOLE_W / 2, NICHE.y - HOLE_H / 2);
+    cut.closePath();
+    shape.holes.push(cut);
+  });
+  const m = mat.clone();
+  m.map = mat.map.clone();
+  m.map.repeat.set(1 / span, 1 / h);
+  m.map.offset.set(0.5, 0);
+  m.map.needsUpdate = true;
+  return new THREE.Mesh(new THREE.ShapeGeometry(shape), m);
+}
+
+WALLS.forEach(w => {
+  let m;
+  if (w.niches) {
+    m = wallWithHoles(w.span, ROOM.h, w.mat);
+    m.position.set(w.x, 0, w.z);
+  } else {
+    m = plane(w.span, ROOM.h, w.mat);
+    m.position.set(w.x, ROOM.h / 2, w.z);
+  }
+  m.rotation.y = w.ry;
+  room.add(m);
+});
+
+/* --- cornice and skirting. Two mouldings are what turn a box into a room. --- */
+function perimeter(y, build) {
+  WALLS.forEach(w => {
+    const g = build(w.span);
+    g.position.set(w.x, y, w.z);
+    g.rotation.y = w.ry;
+    room.add(g);
+  });
+}
+/* cornice: a stepped profile tucked under the ceiling, lit from the cove */
+perimeter(0, span => {
+  const g = new THREE.Group();
+  const a = box(span, 0.10, 0.075, matTrim); a.position.set(0, ROOM.h - 0.07, 0.038); g.add(a);
+  const b = box(span, 0.055, 0.14, matTrim); b.position.set(0, ROOM.h - 0.155, 0.07); g.add(b);
+  const cove = box(span - 0.02, 0.028, 0.02, matGlow); cove.position.set(0, ROOM.h - 0.195, 0.012); g.add(cove);
+  return g;
+});
+/* skirting: a shallow board with a teal reveal line above it */
+perimeter(0, span => {
+  const g = new THREE.Group();
+  const s = box(span, 0.115, 0.045, matSkirt); s.position.set(0, 0.0575, 0.023); g.add(s);
+  const r = box(span - 0.01, 0.009, 0.012, matReveal); r.position.set(0, 0.124, 0.012); g.add(r);
+  return g;
+});
+
+/* --- coffered ceiling: a recessed tray with the light inside it --- */
+{
+  const ceil = plane(ROOM.w, ROOM.d, THEME.ceiling());
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.y = ROOM.h;
+  room.add(ceil);
+
+  const tw = ROOM.w * 0.56, td = ROOM.d * 0.56, drop = 0.22;
+  const tray = plane(tw, td, THEME.ceiling());
+  tray.rotation.x = Math.PI / 2;
+  tray.position.y = ROOM.h + 0.001;
+  room.add(tray);
+
+  /* the four returns of the tray, so it reads as depth and not as paint */
+  [[0, -td / 2, tw, 0], [0, td / 2, tw, Math.PI], [-tw / 2, 0, td, Math.PI / 2], [tw / 2, 0, td, -Math.PI / 2]]
+    .forEach(([x, z, span, ry]) => {
+      const r = box(span, drop, 0.03, matTrim);
+      r.position.set(x, ROOM.h - drop / 2, z);
+      r.rotation.y = ry;
+      room.add(r);
+    });
+
+  /* the light itself: a soft sheet you can look up at */
+  const light = plane(tw - 0.16, td - 0.16, matGlow);
+  light.rotation.x = Math.PI / 2;
+  light.position.y = ROOM.h - drop + 0.02;
+  room.add(light);
+}
+
+/* --- tall light niches on the side walls: windows without an outside --- */
+function niche() {
+  const g = new THREE.Group();
+  const W = NICHE.w, H = NICHE.h, D = NICHE.d, F = NICHE.frame;
+  /* the reveal: four thin returns going back into the wall */
+  const sides = [
+    [0,  H / 2 + F / 2, W + F * 2, F, D],
+    [0, -H / 2 - F / 2, W + F * 2, F, D],
+    [ W / 2 + F / 2, 0, F, H, D],
+    [-W / 2 - F / 2, 0, F, H, D]
+  ];
+  sides.forEach(([x, y, w, h, d]) => {
+    const m = box(w, h, d, matTrim);
+    m.position.set(x, y, -d / 2);
+    g.add(m);
+  });
+  /* the lit back face, and a slim accent line down its middle */
+  const back = plane(W, H, matGlow);
+  back.position.z = -D + 0.004;
+  g.add(back);
+  return g;
+}
+WALLS.filter(w => w.niches).forEach(w => {
+  NICHE.at.forEach(off => {
+    const n = niche();
+    n.rotation.y = w.ry;
+    /* step along the wall in its own local x */
+    const along = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), w.ry);
+    n.position.set(w.x + along.x * off, NICHE.y, w.z + along.z * off);
+    room.add(n);
+  });
+});
+
+/* --- floor inlay: a ring that gives the room a centre and a sense of
+       scale, with a small purple mark at the middle --- */
+{
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(3.3, 3.345, 160),
+    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.003;
+  room.add(ring);
+
+  const ring2 = new THREE.Mesh(
+    new THREE.RingGeometry(3.42, 3.432, 160),
+    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+  );
+  ring2.rotation.x = -Math.PI / 2;
+  ring2.position.y = 0.003;
+  room.add(ring2);
+
+  const mark = new THREE.Mesh(
+    new THREE.CircleGeometry(0.075, 40),
+    new THREE.MeshBasicMaterial({ color: THEME.accent })
+  );
+  mark.rotation.x = -Math.PI / 2;
+  mark.position.y = 0.004;
+  room.add(mark);
+}
+
+THEME.lights(scene);
+
+/* =========================================================================
+   6. CONTROLLERS — drawn here, not downloaded. The usual
+      XRControllerModelFactory fetches gamepad models from a CDN; this room
+      stays self-contained, so it draws its own.
+   ========================================================================= */
+const controllers = [];
+for (let i = 0; i < 2; i++) {
+  const c = renderer.xr.getController(i);
+  rig.add(c);
+
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.021, 0.075, 4, 14),
+    new THREE.MeshStandardMaterial({ color: THEME.base2, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.9 })
+  );
+  body.rotation.x = Math.PI / 2.35;
+  body.position.z = 0.02;
+  c.add(body);
+
+  const tip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.0085, 14, 10),
+    new THREE.MeshBasicMaterial({ color: THEME.accent2 })
+  );
+  tip.position.set(0, 0.006, -0.031);
+  c.add(tip);
+
+  const ray = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1.4)]),
+    new THREE.LineBasicMaterial({ color: THEME.accent, transparent: true, opacity: 0.5 })
+  );
+  c.add(ray);
+
+  c.addEventListener('connected', e => { c.userData.handedness = e.data.handedness; });
+  c.addEventListener('disconnected', () => { c.userData.handedness = undefined; });
+  controllers.push(c);
+}
+
+/* teleport arc and landing marker */
+const ARC_STEPS = 28;
+const arc = new THREE.Line(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(ARC_STEPS * 3), 3)),
+  new THREE.LineBasicMaterial({ color: THEME.accent2 })
+);
+arc.visible = false;
+arc.frustumCulled = false;
+scene.add(arc);
+
+const marker = new THREE.Group();
+marker.visible = false;
+marker.add(new THREE.Mesh(new THREE.RingGeometry(0.2, 0.235, 56),
+  new THREE.MeshBasicMaterial({ color: THEME.accent2, side: THREE.DoubleSide })));
+marker.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 56),
+  new THREE.MeshBasicMaterial({ color: THEME.accent2, transparent: true, opacity: 0.15, side: THREE.DoubleSide })));
+marker.children.forEach(m => { m.rotation.x = -Math.PI / 2; });
+marker.position.y = 0.012;
+scene.add(marker);
+
+/* =========================================================================
+   7. LOCOMOTION
+      left stick  walk        right stick  snap turn
+      right trigger  hold to aim, release to teleport
+   ========================================================================= */
+const UP = new THREE.Vector3(0, 1, 0);
+const SPEED = 2.1;            // m/s
+const SNAP = Math.PI / 6;     // 30 degrees
+const _head = new THREE.Vector3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _right = new THREE.Vector3();
+
+const head = () => camera.getWorldPosition(_head);
+
+/* Turning has to pivot around the head, not the rig's origin, or the room
+   swings around you and it feels sickening within seconds. */
+function turn(angle) {
+  const h = head().clone();
+  rig.position.sub(h);
+  rig.position.applyAxisAngle(UP, angle);
+  rig.position.add(h);
+  rig.rotation.y += angle;
+}
+
+function walk(x, y, dt) {
+  if (Math.hypot(x, y) < 0.15) return;                 // deadzone
+  camera.getWorldQuaternion(_q);
+  const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
+  _right.crossVectors(UP, fwd).normalize().negate();
+  rig.position.addScaledVector(fwd, -y * SPEED * dt);
+  rig.position.addScaledVector(_right, x * SPEED * dt);
+}
+
+/* Land the HEAD on the target, not the rig's origin. */
+function teleportTo(p) {
+  const h = head();
+  rig.position.x += p.x - h.x;
+  rig.position.z += p.z - h.z;
+}
+
+function clampToRoom() {
+  const h = head();
+  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
+  rig.position.x += THREE.MathUtils.clamp(h.x, -lx, lx) - h.x;
+  rig.position.z += THREE.MathUtils.clamp(h.z, -lz, lz) - h.z;
+}
+
+/* Parabolic aim: walk the curve forward until it crosses the floor. */
+function aimArc(controller) {
+  controller.getWorldPosition(_o);
+  controller.getWorldQuaternion(_q);
+  _d.set(0, 0, -1).applyQuaternion(_q).multiplyScalar(7.8);
+  const g = -9.8, pos = arc.geometry.attributes.position;
+  let hit = null;
+  for (let i = 0; i < ARC_STEPS; i++) {
+    const t = i * 0.052;
+    const x = _o.x + _d.x * t;
+    const y = _o.y + _d.y * t + 0.5 * g * t * t;
+    const z = _o.z + _d.z * t;
+    pos.setXYZ(i, x, Math.max(y, 0.004), z);
+    if (!hit && y <= 0) hit = new THREE.Vector3(x, 0, z);
+  }
+  pos.needsUpdate = true;
+  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
+  const ok = hit && Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz;
+  arc.visible = true;
+  marker.visible = !!ok;
+  if (ok) marker.position.set(hit.x, 0.012, hit.z);
+  return ok ? hit : null;
+}
+
+/* Latches: one flick must not turn twice, one squeeze must not teleport on
+   every frame it is held. */
+const latch = { snap: false, trigger: false };
+let aimed = null;
+
+function pollXR(dt) {
+  const session = renderer.xr.getSession();
+  if (!session) return;
+  let aiming = false;
+
+  for (const src of session.inputSources) {
+    if (!src.gamepad || !src.handedness) continue;
+    const ax = src.gamepad.axes, bt = src.gamepad.buttons;
+    const sx = ax[2] ?? ax[0] ?? 0;
+    const sy = ax[3] ?? ax[1] ?? 0;
+
+    if (src.handedness === 'left') {
+      walk(sx, sy, dt);
+    } else {
+      if (Math.abs(sx) > 0.72) {
+        if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; }
+      } else if (Math.abs(sx) < 0.4) {
+        latch.snap = false;
+      }
+      const ctl = controllers.find(c => c.userData.handedness === src.handedness) || controllers[1];
+      if (bt[0] && bt[0].pressed) {
+        aiming = true; latch.trigger = true;
+        aimed = aimArc(ctl);
+      } else if (latch.trigger) {
+        latch.trigger = false;
+        if (aimed) teleportTo(aimed);
+        aimed = null;
+      }
+    }
+  }
+  if (!aiming) { arc.visible = false; marker.visible = false; }
+}
+
+/* =========================================================================
+   8. DESKTOP WALKTHROUGH — so the room can be checked without a headset
+   ========================================================================= */
+const keys = new Set();
+let yaw = 0, pitch = 0, locked = false;
+
+addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.code));
+canvas.addEventListener('click', () => { if (mode === 'desktop' && !locked) canvas.requestPointerLock(); });
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
+addEventListener('mousemove', e => {
+  if (!locked) return;
+  yaw -= e.movementX * 0.0022;
+  pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -1.2, 1.2);
+});
+
+function deskStep(dt) {
+  rig.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+  const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+  if (f || s) walk(s, -f, dt * (keys.has('ShiftLeft') ? 1.9 : 1));
+}
+
+/* =========================================================================
+   9. GATE — the slow drift behind the card, before you step in
+   ========================================================================= */
+let mode = 'gate';
+const gate = document.getElementById('gate');
+const hud = document.getElementById('hud');
+
+function gateStep(t) {
+  const a = t * 0.04;
+  rig.position.set(0, 0, 0);
+  rig.rotation.y = 0;
+  camera.position.set(Math.sin(a) * 4.4, EYE + 0.42 + Math.sin(t * 0.085) * 0.16, Math.cos(a) * 4.4);
+  camera.lookAt(0, 1.3, 0);
+}
+
+function stand() {              /* the spot you start from, facing the room */
+  rig.position.set(0, 0, 4.4);
+  rig.rotation.y = Math.PI;
+  yaw = Math.PI; pitch = 0;
+}
+
+function enterDesktop() {
+  mode = 'desktop';
+  gate.classList.add('gone');
+  hud.classList.add('on');
+  camera.position.set(0, EYE, 0);
+  camera.rotation.set(0, 0, 0);
+  stand();
+  canvas.requestPointerLock();
+}
+
+/* =========================================================================
+   10. XR SESSION
+   ========================================================================= */
+const btnVR = document.getElementById('btn-vr');
+const btnDesk = document.getElementById('btn-desk');
+
+async function enterVR() {
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', {
+      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers']
+    });
+    await renderer.xr.setSession(session);
+  } catch (err) {
+    showModal(T('failTitle'), T('failBody') + ' (' + (err && err.name ? err.name : 'error') + ')');
+  }
+}
+
+renderer.xr.addEventListener('sessionstart', () => {
+  mode = 'vr';
+  gate.classList.add('gone');
+  hud.classList.remove('on');
+  if (document.pointerLockElement) document.exitPointerLock();
+  camera.position.set(0, 0, 0);        // the headset owns eye height now
+  camera.rotation.set(0, 0, 0);
+  stand();
+  scene.fog.near = 22;                 // less haze up close in stereo
+});
+
+renderer.xr.addEventListener('sessionend', () => {
+  mode = 'gate';
+  gate.classList.remove('gone');
+  arc.visible = marker.visible = false;
+  scene.fog.near = THEME.fog.near;
+});
+
+/* =========================================================================
+   11. MODAL — stands in for alert(), in the room's own style
+   ========================================================================= */
+const modal = document.getElementById('modal');
+function showModal(title, body, danger) {
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-body').textContent = body;
+  modal.classList.toggle('danger', !!danger);
+  modal.classList.add('on');
+}
+const hideModal = () => modal.classList.remove('on');
+document.getElementById('m-close').addEventListener('click', hideModal);
+addEventListener('keydown', e => { if (e.code === 'Escape') hideModal(); });
+
+/* =========================================================================
+   12. WIRE UP THE GATE
+   ========================================================================= */
+document.getElementById('t-eyebrow').textContent = T('eyebrow');
+document.getElementById('t-title').innerHTML = T('titleA') + '<span class="thin">' + T('titleB') + '</span>';
+document.getElementById('t-tagline').textContent = T('tagline');
+document.getElementById('t-hud').textContent = T('hud');
+document.getElementById('m-close').textContent = T('close');
+btnDesk.textContent = T('desk');
+btnDesk.addEventListener('click', enterDesktop);
+
+(async function vrSupport() {
+  const ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false));
+  btnVR.textContent = ok ? T('enterVR') : T('noVR');
+  btnVR.disabled = !ok;
+  if (ok) btnVR.addEventListener('click', enterVR);
+  document.getElementById('t-note').textContent = ok ? T('noteVR') : T('noteNoVR');
+})();
+
+/* =========================================================================
+   13. LOOP
+   ========================================================================= */
+addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let last = 0;
+renderer.setAnimationLoop(now => {
+  const t = now / 1000;
+  const dt = Math.min(last ? t - last : 0.016, 0.05);
+  last = t;
+
+  if (mode === 'gate') gateStep(t);
+  else if (mode === 'desktop') { deskStep(dt); clampToRoom(); }
+  else if (mode === 'vr') { pollXR(dt); clampToRoom(); }
+  /* mode 'free' moves nothing: it is the hook used to inspect the room */
+
+  renderer.render(scene, camera);
+});
+
+/* a hand to reach from the console while building */
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room,
+               look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
+                 mode = 'free';
+                 rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
+                 camera.position.set(x, y, z); camera.lookAt(tx, ty, tz);
+               } };
+</script>
+</body>
+</html>
