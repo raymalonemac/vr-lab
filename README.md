@@ -31,7 +31,9 @@ Quest browser, once it is on HTTPS.
 | look | head | mouse, after clicking the canvas |
 | turn | right stick, 30° snaps | mouse |
 | teleport | hold right trigger, release to go | — |
-| point at a plinth | right controller | centre of the screen |
+| point at a plinth | right controller | crosshair, or the free cursor |
+| pick it up | right trigger | click |
+| close the card | the card's X | the card's X, or Esc |
 
 ## What is in the room
 
@@ -71,6 +73,27 @@ To see what a headset actually gave you, open the room over USB with
 `LAB.resolution` after a session. If frames start dropping, lower
 `QUALITY.scale` first and raise `foveation` second.
 
+## Opening a project
+
+A page inside an immersive session cannot render another site. The
+`dom-overlay` module is written for AR, and the Quest browser turns it down
+for `immersive-vr`. So opening a project has to end the session.
+
+The order matters, and it is the part worth not breaking:
+
+1. the card's **Open app** ends the XR session;
+2. `sessionend` fires, the flat page comes back, and a notice appears;
+3. the notice's button is an ordinary DOM button. **That** press is the user
+   gesture a browser wants before it will open a tab.
+
+A `window.open` fired from inside the XR frame loop is the thing that gets
+blocked silently. If a tab is refused even so, the room navigates in place
+rather than failing quietly, and the back button brings you straight back.
+
+The right trigger does two jobs without a mode switch: if the ray is on
+something, it picks it; if it is not, it teleports. What the trigger went
+down on is remembered, so dragging off a button cancels rather than misfires.
+
 ## Notes for later
 
 - **Changing the style.** Everything about the look lives in `THEMES`. A new
@@ -87,7 +110,10 @@ To see what a headset actually gave you, open the room over USB with
 - **The extrude bevel grows the shape.** A plinth built from a 0.44 m shape
   measures 0.46 m across, so the plaque's depth is read from the geometry's
   bounding box rather than assumed. It was buried inside the column once.
-- **Opening a project will mean leaving VR.** Inside an immersive session a
-  page cannot render another site: `dom-overlay` is specified for AR only and
-  the Quest browser rejects it for `immersive-vr`. So a plinth ends the
-  session and opens the app, until that project has a VR version of its own.
+- **A yaw of 0 faces into the room.** The camera looks down its own -z, so
+  `stand()` uses 0, not PI. PI points you at the way out. This was wrong for
+  two commits and no screenshot caught it, because every shot set its own
+  camera target.
+- **VR versions come next.** Until a project has one, its plinth sends the
+  visitor out of the room. `vr: true` in `projects.js` is the flag for when
+  one does.

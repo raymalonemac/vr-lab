@@ -120,6 +120,7 @@
     <p id="m-body"></p>
     <div class="row" style="justify-content:flex-end">
       <button id="m-close"></button>
+      <button class="primary confirm" id="m-action" hidden></button>
     </div>
   </div>
 </div>
@@ -144,7 +145,13 @@ const STR = {
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     failTitle: 'The headset turned the session down',
     failBody: 'The browser refused to start VR. Close any other VR tab and try again.',
-    close: 'Close'
+    close: 'Close',
+    openApp: 'Open app',
+    source: 'Source',
+    leaveTitle: 'This leaves the room',
+    leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
+    leaveGo: 'Open',
+    leaveStay: 'Stay here'
   },
   fr: {
     eyebrow: 'Ray Malone // Lab',
@@ -158,7 +165,13 @@ const STR = {
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     failTitle: 'Le casque a refusé la session',
     failBody: 'Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie.',
-    close: 'Fermer'
+    close: 'Fermer',
+    openApp: 'Ouvrir l’app',
+    source: 'Source',
+    leaveTitle: 'Cela quitte la salle',
+    leaveBody: 'Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt.',
+    leaveGo: 'Ouvrir',
+    leaveStay: 'Rester ici'
   }
 };
 const LANG = 'en';
@@ -217,6 +230,24 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, k);
   ctx.closePath();
 }
+/* Lays out text inside a width and returns where the next line would go. */
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  const words = String(text).split(/\s+/);
+  let line = '';
+  for (const word of words) {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, x, y);
+      y += lineH;
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) { ctx.fillText(line, x, y); y += lineH; }
+  return y;
+}
+
 /* A pressed-in panel. The shadow ring is stroked just OUTSIDE the clip, so
    only its blur falls inside: dark at the top left, light at the bottom
    right. That is the inset half of the neumorphic pair. */
@@ -405,6 +436,119 @@ THEMES.neumorphic = {
       grain(ctx, W, H, 5);
     });
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  },
+
+  /* ---- the card that opens in front of a plinth ---- */
+  infoPanel(p) {
+    const W = 1536, H = 880;
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const tex = bake(W, H, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+
+      /* the raised card, with its soft pair of shadows */
+      ctx.save();
+      ctx.shadowColor = 'rgba(140,149,163,0.55)'; ctx.shadowBlur = 34; ctx.shadowOffsetX = 14; ctx.shadowOffsetY = 14;
+      ctx.fillStyle = '#e3e6eb'; roundRect(ctx, 26, 26, w - 52, h - 52, 44); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,0.95)'; ctx.shadowBlur = 30; ctx.shadowOffsetX = -14; ctx.shadowOffsetY = -14;
+      ctx.fillStyle = '#e3e6eb'; roundRect(ctx, 26, 26, w - 52, h - 52, 44); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = p.color;
+      roundRect(ctx, 96, 96, 13, 124, 6.5); ctx.fill();
+
+      const L = 146;
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '600 78px ' + FACE;
+      ctx.fillStyle = '#262a31';
+      ctx.fillText(p.name, L, 180);
+      const nameW = ctx.measureText(p.name).width;
+      ctx.font = '400 78px ' + FACE;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.accent, L + nameW, 180);
+
+      ctx.font = '400 38px ' + FACE;
+      ctx.fillStyle = '#4a505b';
+      ctx.fillText(p.kind, L, 243);
+
+      try { ctx.letterSpacing = '2px'; } catch (_) {}
+      ctx.font = '400 26px ' + MONO;
+      ctx.fillStyle = '#6a717d';
+      ctx.fillText(p.tag.toUpperCase(), L, 300);
+      try { ctx.letterSpacing = '0px'; } catch (_) {}
+
+      ctx.fillStyle = 'rgba(38,42,49,0.10)';
+      ctx.fillRect(L, 340, w - L * 2, 2);
+
+      ctx.font = '400 35px ' + FACE;
+      ctx.fillStyle = '#4a505b';
+      let y = wrapText(ctx, p.text, L, 404, w - L * 2, 52);
+
+      /* chips, pressed into the card */
+      y += 26;
+      let cx = L;
+      ctx.font = '400 25px ' + MONO;
+      (p.chips || []).forEach(chip => {
+        const label = chip.toUpperCase();
+        const cw = ctx.measureText(label).width + 44;
+        if (cx + cw > w - L) return;
+        insetPanel(ctx, cx, y, cw, 54, 16, {
+          fill: '#e0e3e9', lo: 'rgba(146,155,170,0.85)', hi: 'rgba(255,255,255,0.95)', blur: 7, off: 3
+        });
+        ctx.fillStyle = '#6a717d';
+        ctx.font = '400 25px ' + MONO;
+        ctx.fillText(label, cx + 22, y + 35);
+        cx += cw + 16;
+      });
+
+      grain(ctx, w, h, 4);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false });
+  },
+
+  /* ---- a button: raised, with the label in ink or in the accent ---- */
+  button(label, accentColor) {
+    const W = 480, H = 131;
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const tex = bake(W, H, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.shadowColor = 'rgba(140,149,163,0.6)'; ctx.shadowBlur = 16; ctx.shadowOffsetX = 7; ctx.shadowOffsetY = 7;
+      ctx.fillStyle = '#e3e6eb'; roundRect(ctx, 14, 14, w - 28, h - 28, 26); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,0.95)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = -7; ctx.shadowOffsetY = -7;
+      ctx.fillStyle = '#e3e6eb'; roundRect(ctx, 14, 14, w - 28, h - 28, 26); ctx.fill();
+      ctx.restore();
+      ctx.font = '500 36px ' + FACE;
+      ctx.fillStyle = accentColor || '#262a31';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, w / 2, h / 2 + 2);
+      ctx.textAlign = 'left';
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false });
+  },
+
+  closeButton() {
+    const S = 128;
+    const tex = bake(S, S, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.shadowColor = 'rgba(140,149,163,0.6)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#e3e6eb'; ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2 - 14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#6a717d'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      const d = 26;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - d, h / 2 - d); ctx.lineTo(w / 2 + d, h / 2 + d);
+      ctx.moveTo(w / 2 + d, h / 2 - d); ctx.lineTo(w / 2 - d, h / 2 + d);
+      ctx.stroke();
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false });
   },
 
   lights(scene) {
@@ -693,7 +837,7 @@ const matCap    = THEME.plinthCap();
 const matShadow = THEME.contactShadow();
 
 const plinths = [];      /* one entry per project, with what hover animates */
-const hitTargets = [];   /* what the ray actually tests against */
+const interactive = [];  /* everything the ray can touch, plinths and buttons */
 
 PROJECTS.forEach((p, i) => {
   const span = Math.PI * 2 - ENTRY_GAP;
@@ -722,8 +866,9 @@ PROJECTS.forEach((p, i) => {
 
   const body = new THREE.Mesh(plinthGeo, matBody);
   body.userData.i = i;
+  body.userData.onSelect = () => openPanel(i);
   lift.add(body);
-  hitTargets.push(body);
+  interactive.push(body);
 
   const cap = new THREE.Mesh(capGeo, matCap);
   cap.position.y = PLINTH.h;
@@ -740,7 +885,7 @@ PROJECTS.forEach((p, i) => {
   pebble.position.y = PLINTH.h + 0.09;
   lift.add(pebble);
 
-  plinths.push({ p, root, lift, ring, ringMat, pebble, phase: i * 0.7, hover: 0 });
+  plinths.push({ p, root, lift, ring, ringMat, pebble, body, plaque, phase: i * 0.7, hover: 0 });
 });
 
 THEME.lights(scene);
@@ -811,30 +956,40 @@ const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(0, 0);
 const CENTRE = new THREE.Vector2(0, 0);
 const _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rq = new THREE.Quaternion();
-let hovered = -1;
+let hovered = null;         /* the mesh under the ray, or null */
+
+function rightHand() {
+  return controllers.find(c => c.userData.handedness === 'right') || controllers[1];
+}
 
 function updateHover() {
-  let hit = -1;
+  let hit = null;
 
   if (mode === 'vr') {
-    const ctl = controllers.find(c => c.userData.handedness === 'right') || controllers[1];
+    const ctl = rightHand();
     if (ctl) {
       ctl.getWorldPosition(_ro);
       ctl.getWorldQuaternion(_rq);
       _rd.set(0, 0, -1).applyQuaternion(_rq);
       raycaster.set(_ro, _rd);
-      const h = raycaster.intersectObjects(hitTargets, false)[0];
-      if (h) hit = h.object.userData.i;
+      const h = raycaster.intersectObjects(interactive, false)[0];
+      if (h) hit = h.object;
       /* let the ray land on what it touches instead of running through it */
       if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
     }
   } else if (mode === 'desktop') {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
-    const h = raycaster.intersectObjects(hitTargets, false)[0];
-    if (h) hit = h.object.userData.i;
+    const h = raycaster.intersectObjects(interactive, false)[0];
+    if (h) hit = h.object;
   }
 
   hovered = hit;
+  document.body.style.cursor = (mode === 'desktop' && hit && !locked) ? 'pointer' : '';
+}
+
+/* One place decides what a press does, so VR and the desktop cannot drift. */
+function select(obj) {
+  if (obj && typeof obj.userData.onSelect === 'function') obj.userData.onSelect();
 }
 
 addEventListener('mousemove', e => {
@@ -845,8 +1000,8 @@ addEventListener('mousemove', e => {
 
 function animatePlinths(t, dt) {
   const k = 1 - Math.pow(0.0015, dt);          /* frame-rate independent ease */
-  plinths.forEach((q, i) => {
-    const want = i === hovered ? 1 : 0;
+  plinths.forEach((q) => {
+    const want = hovered === q.body ? 1 : 0;
     q.hover += (want - q.hover) * k;
     q.lift.position.y = q.hover * PLINTH.lift;
     q.ringMat.opacity = 0.2 + q.hover * 0.62;
@@ -855,6 +1010,126 @@ function animatePlinths(t, dt) {
     q.pebble.rotation.y = t * 0.22 + q.phase;
     q.pebble.position.y = PLINTH.h + 0.09 + q.hover * 0.012;
   });
+}
+
+/* =========================================================================
+   6c. THE CARD
+   One card, reused. It is parented to whichever plinth you picked, so it
+   inherits that plinth's facing and always turns toward the middle of the
+   room, where you are standing.
+   ========================================================================= */
+const PANEL = { w: 1.12, h: 0.642, y: 1.45, out: 0.78 };
+
+const panel = new THREE.Group();
+panel.visible = false;
+let panelProject = null;
+
+function swapMaterial(mesh, material) {
+  const old = mesh.material;
+  mesh.material = material;
+  if (old) { if (old.map) old.map.dispose(); old.dispose(); }
+}
+
+const panelFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(PANEL.w, PANEL.h),
+  new THREE.MeshBasicMaterial({ transparent: true, visible: false })
+);
+panel.add(panelFace);
+
+function panelButton(w, h, x, y) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ transparent: true, visible: false })
+  );
+  m.position.set(x, y, 0.004);
+  m.userData.hover = 0;
+  m.userData.z0 = 0.004;
+  panel.add(m);
+  return m;
+}
+
+const btnOpen  = panelButton(0.30, 0.082, -0.175, -0.40);
+const btnSrc   = panelButton(0.30, 0.082,  0.175, -0.40);
+const btnClose = panelButton(0.072, 0.072, 0.487, 0.258);
+const panelButtons = [btnOpen, btnSrc, btnClose];
+
+btnOpen.userData.onSelect  = () => { if (panelProject) requestLeave(panelProject.live); };
+btnSrc.userData.onSelect   = () => { if (panelProject) requestLeave(panelProject.repo); };
+btnClose.userData.onSelect = () => closePanel();
+
+function openPanel(i) {
+  const q = plinths[i];
+  panelProject = q.p;
+
+  /* the card says everything the plaque says, so the plaque steps aside */
+  plinths.forEach(o => { o.plaque.visible = true; });
+  q.plaque.visible = false;
+
+  swapMaterial(panelFace, THEME.infoPanel(q.p));
+  swapMaterial(btnOpen, THEME.button(T('openApp'), q.p.color));
+  swapMaterial(btnSrc, THEME.button(T('source'), '#4a505b'));
+  if (!btnClose.material.map) swapMaterial(btnClose, THEME.closeButton());
+
+  q.root.add(panel);
+  panel.position.set(0, PANEL.y, PANEL.out);
+  panel.rotation.set(0, 0, 0);
+  panel.visible = true;
+
+  panelButtons.forEach(b => {
+    b.userData.hover = 0;
+    b.scale.setScalar(1);
+    b.position.z = b.userData.z0;
+    if (!interactive.includes(b)) interactive.push(b);
+  });
+}
+
+function closePanel() {
+  panel.visible = false;
+  panelProject = null;
+  plinths.forEach(o => { o.plaque.visible = true; });
+  if (panel.parent) panel.parent.remove(panel);
+  panelButtons.forEach(b => {
+    const k = interactive.indexOf(b);
+    if (k !== -1) interactive.splice(k, 1);
+  });
+}
+
+function animateButtons(dt) {
+  if (!panel.visible) return;
+  const k = 1 - Math.pow(0.0015, dt);
+  panelButtons.forEach(b => {
+    const want = hovered === b ? 1 : 0;
+    b.userData.hover += (want - b.userData.hover) * k;
+    const v = b.userData.hover;
+    b.scale.setScalar(1 + v * 0.06);
+    b.position.z = b.userData.z0 + v * 0.009;
+  });
+}
+
+/* =========================================================================
+   6d. LEAVING
+   A page inside an immersive session cannot render another site: the
+   dom-overlay module is specified for AR only, and the Quest browser turns
+   it down for immersive-vr. So opening a project means ending the session.
+
+   The session is ended first, and only then is a plain DOM button shown.
+   That button press is a real user gesture, which is what a browser wants
+   before it will open a tab; a window.open fired from inside the frame loop
+   is the thing that gets silently blocked. If the tab is refused anyway,
+   this navigates in place rather than failing quietly.
+   ========================================================================= */
+let pendingLeave = null;
+
+function requestLeave(url) {
+  if (!url) return;
+  pendingLeave = url;
+  const session = renderer.xr.getSession();
+  if (session) session.end();          /* the sessionend handler takes it from here */
+  else showLeaveModal();
+}
+
+function showLeaveModal() {
+  showModal(T('leaveTitle'), T('leaveBody'), { action: T('leaveGo'), cancel: T('leaveStay') });
 }
 
 /* =========================================================================
@@ -931,6 +1206,7 @@ function aimArc(controller) {
    every frame it is held. */
 const latch = { snap: false, trigger: false };
 let aimed = null;
+let pressTarget = null;   /* what the trigger went down on, so a drag cannot misfire */
 
 function pollXR(dt) {
   const session = renderer.xr.getSession();
@@ -953,11 +1229,21 @@ function pollXR(dt) {
       }
       const ctl = controllers.find(c => c.userData.handedness === src.handedness) || controllers[1];
       if (bt[0] && bt[0].pressed) {
-        aiming = true; latch.trigger = true;
-        aimed = aimArc(ctl);
+        if (!latch.trigger) { latch.trigger = true; pressTarget = hovered; }
+        if (pressTarget) {
+          aiming = false;               /* pointing at something: not a teleport */
+        } else {
+          aiming = true;
+          aimed = aimArc(ctl);
+        }
       } else if (latch.trigger) {
         latch.trigger = false;
-        if (aimed) teleportTo(aimed);
+        if (pressTarget) {
+          if (pressTarget === hovered) select(pressTarget);   /* released on it */
+        } else if (aimed) {
+          teleportTo(aimed);
+        }
+        pressTarget = null;
         aimed = null;
       }
     }
@@ -973,7 +1259,11 @@ let yaw = 0, pitch = 0, locked = false;
 
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
-canvas.addEventListener('click', () => { if (mode === 'desktop' && !locked) canvas.requestPointerLock(); });
+canvas.addEventListener('click', () => {
+  if (mode !== 'desktop') return;
+  if (hovered) { select(hovered); return; }   /* a real click: window.open will pass */
+  if (!locked) canvas.requestPointerLock();
+});
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
 addEventListener('mousemove', e => {
   if (!locked) return;
@@ -1005,9 +1295,11 @@ function gateStep(t) {
 }
 
 function stand() {              /* inside the ring, where the plaques face you */
+  /* The camera looks down its own -z, so a yaw of 0 faces -z: into the room,
+     with the gap in the ring behind you. A yaw of PI faces the way out. */
   rig.position.set(0, 0, 3.2);
-  rig.rotation.y = Math.PI;
-  yaw = Math.PI; pitch = 0;
+  rig.rotation.y = 0;
+  yaw = 0; pitch = 0;
 }
 
 function enterDesktop() {
@@ -1085,21 +1377,52 @@ renderer.xr.addEventListener('sessionend', () => {
   gate.classList.remove('gone');
   arc.visible = marker.visible = false;
   scene.fog.near = THEME.fog.near;
+  closePanel();
+  if (pendingLeave) showLeaveModal();   /* now there is a DOM to click in */
 });
 
 /* =========================================================================
    11. MODAL — stands in for alert(), in the room's own style
    ========================================================================= */
 const modal = document.getElementById('modal');
-function showModal(title, body, danger) {
+const mAction = document.getElementById('m-action');
+const mClose = document.getElementById('m-close');
+
+function showModal(title, body, opts) {
+  opts = opts || {};
   document.getElementById('m-title').textContent = title;
   document.getElementById('m-body').textContent = body;
-  modal.classList.toggle('danger', !!danger);
+  mAction.hidden = !opts.action;
+  if (opts.action) mAction.textContent = opts.action;
+  mClose.textContent = opts.cancel || T('close');
+  modal.classList.toggle('danger', !!opts.danger);
   modal.classList.add('on');
 }
-const hideModal = () => modal.classList.remove('on');
-document.getElementById('m-close').addEventListener('click', hideModal);
-addEventListener('keydown', e => { if (e.code === 'Escape') hideModal(); });
+
+function hideModal() {
+  modal.classList.remove('on');
+  pendingLeave = null;
+  mAction.hidden = true;
+  mClose.textContent = T('close');
+}
+
+mClose.addEventListener('click', hideModal);
+
+mAction.addEventListener('click', () => {
+  const url = pendingLeave;
+  hideModal();
+  if (!url) return;
+  /* A real click, outside any session: this is the moment a browser will
+     allow a tab. If it still refuses, go there in this one. */
+  const tab = window.open(url, '_blank', 'noopener');
+  if (!tab) window.location.href = url;
+});
+
+addEventListener('keydown', e => {
+  if (e.code !== 'Escape') return;
+  if (modal.classList.contains('on')) hideModal();
+  else if (panel.visible) closePanel();
+});
 
 /* =========================================================================
    12. WIRE UP THE GATE
@@ -1108,7 +1431,7 @@ document.getElementById('t-eyebrow').textContent = T('eyebrow');
 document.getElementById('t-title').innerHTML = T('titleA') + '<span class="thin">' + T('titleB') + '</span>';
 document.getElementById('t-tagline').textContent = T('tagline');
 document.getElementById('t-hud').textContent = T('hud');
-document.getElementById('m-close').textContent = T('close');
+mClose.textContent = T('close');
 btnDesk.textContent = T('desk');
 btnDesk.addEventListener('click', enterDesktop);
 
@@ -1141,13 +1464,14 @@ renderer.setAnimationLoop(now => {
 
   updateHover();
   animatePlinths(t, dt);
+  animateButtons(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 
   renderer.render(scene, camera);
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
