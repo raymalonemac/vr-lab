@@ -25,15 +25,35 @@ Quest browser, once it is on HTTPS.
 
 ## Controls
 
-| | VR | Browser |
-|---|---|---|
-| walk | left stick | W A S D, Shift to hurry |
-| look | head | mouse, after clicking the canvas |
-| turn | right stick, 30° snaps | mouse |
-| teleport | hold right trigger, release to go | — |
-| point at a plinth | right controller | crosshair, or the free cursor |
-| pick it up | right trigger | click |
-| close the card | the card's X | the card's X, or Esc |
+| | VR | Browser | Phone |
+|---|---|---|---|
+| walk | left stick | W A S D, Shift to hurry | the pad, bottom left |
+| look | head | mouse, after clicking the canvas | drag anywhere |
+| turn | right stick, 30° snaps | mouse | drag anywhere |
+| teleport | hold right trigger, release to go | — | — |
+| point at a plinth | right controller | crosshair, or the free cursor | your finger |
+| pick it up | right trigger | click | tap it |
+| close the card | the card's X | the card's X, or Esc | tap the X |
+| back to the middle | — | — | the button, bottom right |
+
+### On a phone
+
+The gate offers *Step inside on this phone* instead of the keyboard note, and
+the controls appear on the first touch.
+
+One finger does three jobs, told apart by how far it travels: under 12 px it
+is a press on whatever it landed on, past that it is a look drag. So a drag
+across a plinth can never open it by accident, and the press is handled on
+`touchend` — which is the gesture a browser wants before it will open a tab.
+
+Walking is a second thumb on the pad, so you can look and walk at once.
+
+three's `fov` is the vertical one, so a phone held upright would otherwise
+look down a telescope: 62° tall on a 390-wide screen is barely 30° across.
+`fitCamera()` widens it in portrait and stops at 74°, past which the plinths
+shrink to specks. Phones report a device pixel ratio of 3; the room draws at
+`QUALITY.touchPixelRatio` (1.75), which costs a third of the pixels and looks
+the same at arm's length.
 
 ## What is in the room
 

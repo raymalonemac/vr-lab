@@ -28,9 +28,13 @@
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--base); color: var(--ink); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--base); color: var(--ink);
+               overscroll-behavior: none; }
   body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  canvas#gl { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+  /* touch-action none: a finger on the room looks around, it never scrolls
+     the page or double-taps it into a zoom. */
+  canvas#gl { position: fixed; inset: 0; display: block; width: 100%; height: 100%;
+              touch-action: none; -webkit-user-select: none; user-select: none; }
 
   /* ---------- gate ---------- */
   #gate {
@@ -80,8 +84,44 @@
     font-size: 12.5px; color: var(--dim); white-space: nowrap;
   }
   #hud.on { display: flex; }
+  #hud { transition: opacity .9s ease; }
+  #hud.fade { opacity: 0; pointer-events: none; }
   #hud kbd { font-family: var(--mono); font-size: 11px; color: var(--ink);
              padding: 3px 7px; border-radius: 6px; background: var(--base); box-shadow: var(--inset-sm); }
+  /* on a phone the hint moves to the top, out of the thumbs' way */
+  body.touch #hud-keys { display: none; }
+  body.touch #hud {
+    top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto;
+    max-width: calc(100vw - 32px); white-space: normal; text-align: center;
+    line-height: 1.45;
+  }
+
+  /* ---------- phone controls ---------- */
+  #pad { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
+  #pad.on { display: block; }
+  #stick {
+    position: absolute;
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 132px; height: 132px; border-radius: 50%;
+    background: var(--base); box-shadow: var(--inset);
+    pointer-events: auto; touch-action: none; opacity: .93;
+  }
+  #knob {
+    position: absolute; left: 50%; top: 50%; width: 56px; height: 56px;
+    margin: -28px 0 0 -28px; border-radius: 50%;
+    background: var(--base); box-shadow: var(--raised-sm);
+    transition: box-shadow .16s ease;
+  }
+  #stick.live #knob { box-shadow: var(--inset-sm); }
+  #btn-home {
+    position: absolute;
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 56px; height: 56px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--dim); pointer-events: auto; opacity: .93;
+  }
 
   /* ---------- modal: never a browser pop-up ---------- */
   #modal { position: fixed; inset: 0; display: none; place-items: center;
@@ -110,8 +150,19 @@
 </div>
 
 <div id="hud">
-  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+  <span id="hud-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
   <span id="t-hud"></span>
+</div>
+
+<div id="pad">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="btn-home">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+         stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.6"/>
+      <circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/>
+    </svg>
+  </button>
 </div>
 
 <div id="modal" role="dialog" aria-modal="true">
@@ -143,6 +194,11 @@ const STR = {
     noteVR: 'Headset detected. Put it on, then press Enter VR.',
     noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
+    deskTouch: 'Step inside on this phone',
+    noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a plinth to open it.',
+    hudTouch: 'Drag to look · pad to walk · tap a plinth',
+    portrait: 'turn sideways for a wider view',
+    recentre: 'Back to the middle of the room',
     failTitle: 'The headset turned the session down',
     failBody: 'The browser refused to start VR. Close any other VR tab and try again.',
     close: 'Close',
@@ -163,6 +219,11 @@ const STR = {
     noteVR: 'Casque détecté. Mets-le, puis appuie sur Entrer en VR.',
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
+    deskTouch: 'Entrer depuis ce téléphone',
+    noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche un socle pour l’ouvrir.',
+    hudTouch: 'Glisse pour regarder · pavé pour marcher · touche un socle',
+    portrait: 'tourne le téléphone pour voir plus large',
+    recentre: 'Revenir au centre de la salle',
     failTitle: 'Le casque a refusé la session',
     failBody: 'Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie.',
     close: 'Fermer',
@@ -190,11 +251,20 @@ const T = k => (STR[LANG][k] ?? STR.en[k]);
      maxScale  a ceiling, so a wrong report cannot ask for a vast buffer.
      foveation 0 = sharp to the edge of vision, 1 = cheapest periphery.
      plaquePx  width of a plaque's bake; plaques are read from close up.
+     touchPixelRatio  phones report 3; drawing every one of those pixels
+               buys little on a 6-inch screen and costs a lot of GPU.
    ========================================================================= */
 const QUALITY = {
   scale: 1.0, minScale: 1.35, maxScale: 2.0,
-  foveation: 0, plaquePx: 1024, desktopPixelRatio: 2
+  foveation: 0, plaquePx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75
 };
+
+/* Thumbs rather than a mouse. Asked once, here, because the renderer below
+   needs the answer before anything is drawn. A headset also answers yes, so
+   this only ever decides how the flat screen behaves, never whether VR is
+   offered. */
+const TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ||
+              navigator.maxTouchPoints > 0;
 
 /* =========================================================================
    2. CANVAS HELPERS — soft light and fine grain, baked once at load.
@@ -575,7 +645,8 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY.desktopPixelRatio));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,
+  TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = THEME.exposure;
@@ -977,7 +1048,7 @@ function updateHover() {
       /* let the ray land on what it touches instead of running through it */
       if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
     }
-  } else if (mode === 'desktop') {
+  } else if (mode === 'desktop' && (locked || pointerLive)) {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
     const h = raycaster.intersectObjects(interactive, false)[0];
     if (h) hit = h.object;
@@ -996,6 +1067,7 @@ addEventListener('mousemove', e => {
   if (locked) return;
   pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  pointerLive = true;
 });
 
 function animatePlinths(t, dt) {
@@ -1277,6 +1349,119 @@ function deskStep(dt) {
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   if (f || s) walk(s, -f, dt * (keys.has('ShiftLeft') ? 1.9 : 1));
+  if (pad.x || pad.y) walk(pad.x, pad.y, dt);     /* the thumb pad, if a thumb is on it */
+}
+
+/* =========================================================================
+   8b. PHONE — the same walkthrough, driven by thumbs.
+
+   One finger does three jobs, told apart by how far it travels: under
+   TAP_SLOP it is a press on whatever it landed on, past that it is a look
+   drag, and a drag can no longer open a project by accident. Walking is a
+   separate thumb on a pad in the corner, so you can look and walk at once.
+   ========================================================================= */
+const padEl  = document.getElementById('pad');
+const stick  = document.getElementById('stick');
+const knob   = document.getElementById('knob');
+const pad    = { x: 0, y: 0 };      /* what the pad is asking for, -1..1 */
+const TAP_SLOP = 12;                /* px of travel still counted as a press */
+const LOOK = 0.0042;                /* radians per pixel dragged */
+let pointerLive = true;             /* a mouse always hovers; a finger only while down */
+let padShown = false;
+
+function showPad() {
+  if (padShown) return;
+  padShown = true;
+  document.body.classList.add('touch');
+  padEl.classList.add('on');
+  hudText();
+  /* the hint has said its piece by then, and the room is the point */
+  setTimeout(() => hud.classList.add('fade'), 8000);
+}
+
+/* What is under a point on the screen, asked straight away rather than
+   waiting for the next frame's hover pass. */
+const _pick = new THREE.Vector2();
+function pickAt(clientX, clientY) {
+  _pick.x = (clientX / window.innerWidth) * 2 - 1;
+  _pick.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(_pick, camera);
+  const h = raycaster.intersectObjects(interactive, false)[0];
+  return h ? h.object : null;
+}
+
+/* ---- the pad: walk ---- */
+{
+  let id = null, cx = 0, cy = 0, R = 1;
+  const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === id);
+  const drag = e => {
+    const t = mine(e); if (!t) return;
+    let dx = t.clientX - cx, dy = t.clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    pad.x = dx / R; pad.y = dy / R;
+  };
+  const drop = e => {
+    if (!mine(e)) return;
+    id = null; pad.x = pad.y = 0;
+    knob.style.transform = '';
+    stick.classList.remove('live');
+  };
+  stick.addEventListener('touchstart', e => {
+    if (id !== null) return;
+    id = e.changedTouches[0].identifier;
+    const r = stick.getBoundingClientRect();
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    R = r.width / 2 - 13;
+    stick.classList.add('live');
+    drag(e);
+  }, { passive: true });
+  stick.addEventListener('touchmove', drag, { passive: true });
+  stick.addEventListener('touchend', drop, { passive: true });
+  stick.addEventListener('touchcancel', drop, { passive: true });
+}
+
+/* ---- the room itself: look, and press ---- */
+{
+  let id = null, lx = 0, ly = 0, travel = 0, t0 = 0;
+  const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === id);
+
+  canvas.addEventListener('touchstart', e => {
+    showPad();                      /* a real finger: the controls earn their place */
+    if (mode !== 'desktop' || id !== null) return;
+    const t = e.changedTouches[0];
+    id = t.identifier; lx = t.clientX; ly = t.clientY;
+    travel = 0; t0 = performance.now();
+    /* light up whatever is under the finger, so a press has an answer */
+    pointerNDC.set((t.clientX / window.innerWidth) * 2 - 1,
+                   -(t.clientY / window.innerHeight) * 2 + 1);
+    pointerLive = true;
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', e => {
+    const t = mine(e); if (!t) return;
+    const dx = t.clientX - lx, dy = t.clientY - ly;
+    lx = t.clientX; ly = t.clientY;
+    travel += Math.hypot(dx, dy);
+    if (travel <= TAP_SLOP) return;
+    pointerLive = false;            /* a drag, not a press: drop the highlight */
+    yaw -= dx * LOOK;
+    pitch = THREE.MathUtils.clamp(pitch - dy * LOOK, -1.1, 1.1);
+  }, { passive: true });
+
+  const lift = e => {
+    const t = mine(e); if (!t) return;
+    const quick = performance.now() - t0 < 700;
+    id = null; pointerLive = false;
+    if (travel > TAP_SLOP || !quick) return;
+    /* A press, and this handler is the gesture a browser wants before it
+       will open a tab, so the pick happens here and not a frame later. */
+    const obj = pickAt(t.clientX, t.clientY);
+    if (obj) select(obj);
+  };
+  canvas.addEventListener('touchend', lift, { passive: true });
+  canvas.addEventListener('touchcancel', lift, { passive: true });
 }
 
 /* =========================================================================
@@ -1309,7 +1494,9 @@ function enterDesktop() {
   camera.position.set(0, EYE, 0);
   camera.rotation.set(0, 0, 0);
   stand();
-  canvas.requestPointerLock();
+  /* A phone has no cursor to capture, and asking for one there throws. */
+  if (TOUCH) showPad();
+  else canvas.requestPointerLock();
 }
 
 /* =========================================================================
@@ -1430,27 +1617,61 @@ addEventListener('keydown', e => {
 document.getElementById('t-eyebrow').textContent = T('eyebrow');
 document.getElementById('t-title').innerHTML = T('titleA') + '<span class="thin">' + T('titleB') + '</span>';
 document.getElementById('t-tagline').textContent = T('tagline');
-document.getElementById('t-hud').textContent = T('hud');
 mClose.textContent = T('close');
-btnDesk.textContent = T('desk');
+btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
 btnDesk.addEventListener('click', enterDesktop);
+
+/* The hint line says whatever the hands in front of it can do. */
+function hudText() {
+  const touch = document.body.classList.contains('touch');
+  const portrait = window.innerHeight > window.innerWidth;
+  document.getElementById('t-hud').textContent =
+    touch ? T('hudTouch') + (portrait ? ' · ' + T('portrait') : '') : T('hud');
+}
+hudText();
+
+const btnHome = document.getElementById('btn-home');
+btnHome.title = btnHome.ariaLabel = T('recentre');
+btnHome.setAttribute('aria-label', T('recentre'));
+btnHome.addEventListener('click', () => { closePanel(); stand(); });
 
 (async function vrSupport() {
   const ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false));
   btnVR.textContent = ok ? T('enterVR') : T('noVR');
   btnVR.disabled = !ok;
   if (ok) btnVR.addEventListener('click', enterVR);
-  document.getElementById('t-note').textContent = ok ? T('noteVR') : T('noteNoVR');
+  document.getElementById('t-note').textContent =
+    ok ? T('noteVR') : (TOUCH ? T('noteTouch') : T('noteNoVR'));
 })();
 
 /* =========================================================================
    13. LOOP
    ========================================================================= */
-addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+/* three's fov is the VERTICAL one, so a phone held upright would otherwise
+   look down a telescope: 62 degrees tall across a narrow screen is barely
+   30 across. Widen it until roughly H_FOV degrees fit side to side, but
+   stop at FOV_MAX: past that the plinths shrink to specks and the room
+   starts to bend. 74 was chosen by looking at 66, 72, 78 and 86 side by
+   side on a 390-wide screen. */
+const FOV = 62, H_FOV = 70, FOV_MAX = 74;
+
+function fitCamera() {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  if (camera.aspect < 1) {
+    const want = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(H_FOV) / 2) / camera.aspect);
+    camera.fov = Math.min(THREE.MathUtils.radToDeg(want), FOV_MAX);
+  } else {
+    camera.fov = FOV;
+  }
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  renderer.setSize(w, h);
+  hudText();
+}
+
+fitCamera();
+addEventListener('resize', fitCamera);
+addEventListener('orientationchange', fitCamera);
 
 let last = 0;
 renderer.setAnimationLoop(now => {
@@ -1471,7 +1692,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
