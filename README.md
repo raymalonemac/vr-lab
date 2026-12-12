@@ -17,7 +17,8 @@ Quest browser, once it is on HTTPS.
 
 ## Layout
 
-    index.html              the whole room
+    index.html              the room
+    projects.js             what stands in it
     lib/three.module.js     three.js r187, vendored (MIT)
     lib/three.core.js
     lib/three.LICENSE
@@ -30,6 +31,45 @@ Quest browser, once it is on HTTPS.
 | look | head | mouse, after clicking the canvas |
 | turn | right stick, 30° snaps | mouse |
 | teleport | hold right trigger, release to go | — |
+| point at a plinth | right controller | centre of the screen |
+
+## What is in the room
+
+Thirteen plinths in a ring, one per project, turned to face the middle —
+which is where you arrive. `projects.js` mirrors the `PROJECTS` list on the
+hub page and keeps its field names, so the two are easy to compare. Only the
+thirteen with a live web app are here: VELOUR and TIMEBENDER are desktop
+plugins, and a plinth that opens nothing would be a plinth that lies.
+
+Each plinth carries an engraved plaque, baked at load with real type, and a
+stone in the project's own colour. The stone is a placeholder for the 3D
+motif each project already has on its hub card (`vis`).
+
+## Resolution
+
+`QUALITY`, near the top of the script, is the one place that decides how
+sharp the room is.
+
+The headset's own default is not its panel. WebXR hands you a *recommended*
+framebuffer, and `XRWebGLLayer.getNativeFramebufferScaleFactor()` is the
+multiplier from that up to native pixels. It has to be set before
+`renderer.xr.setSession()`, because three builds the `XRWebGLLayer` there and
+reads the factor when the layer is made.
+
+A Quest 3 has been reported to return `1.0` from that call when its real
+factor is nearer `1.35`, so `QUALITY.minScale` puts a floor under it and
+`maxScale` keeps a bad report from asking for a vast buffer. `1.35` is about
+1.8x the pixels of `1.0`; this scene has the headroom for it.
+
+Foveation is set to `0`, sharp right to the edge of vision, rather than
+three's default. Plaques bake at 1024 px across for a 0.40 m panel, which is
+about 2560 px per metre, and every baked texture uses the maximum anisotropy
+the GPU reports.
+
+To see what a headset actually gave you, open the room over USB with
+`chrome://inspect` and read the `[vr-lab] resolution` line, or check
+`LAB.resolution` after a session. If frames start dropping, lower
+`QUALITY.scale` first and raise `foveation` second.
 
 ## Notes for later
 
@@ -42,6 +82,11 @@ Quest browser, once it is on HTTPS.
   and a standalone headset cannot afford shadow maps for it. The wall panels,
   the floor fall-off and the light around each niche are all drawn into canvas
   textures once at load.
+- **Font stacks end in Roboto.** Plaques are drawn with canvas text, and a
+  Quest browser is Android: Avenir Next is not there, Roboto is.
+- **The extrude bevel grows the shape.** A plinth built from a 0.44 m shape
+  measures 0.46 m across, so the plaque's depth is read from the geometry's
+  bounding box rather than assumed. It was buried inside the column once.
 - **Opening a project will mean leaving VR.** Inside an immersive session a
   page cannot render another site: `dom-overlay` is specified for AR only and
   the Quest browser rejects it for `immersive-vr`. So a plinth ends the

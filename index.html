@@ -126,6 +126,7 @@
 
 <script type="module">
 import * as THREE from './lib/three.module.js';
+import { PROJECTS } from './projects.js';
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -164,6 +165,25 @@ const LANG = 'en';
 const T = k => (STR[LANG][k] ?? STR.en[k]);
 
 /* =========================================================================
+   1b. RESOLUTION
+   The headset decides what "1.0" means, and it is not the panel. Asking
+   XRWebGLLayer what scale gives native pixels and then using it is the
+   difference between a soft room and a sharp one. This scene is cheap
+   enough to pay for it: no shadow maps, no post, ~105 draw calls.
+     scale     multiplies whatever the headset reports. 1.0 = as asked.
+     minScale  a floor, because a Quest 3 has been seen reporting 1.0 when
+               its real native factor is nearer 1.35. Without this the room
+               renders soft on the very headset it is built for.
+     maxScale  a ceiling, so a wrong report cannot ask for a vast buffer.
+     foveation 0 = sharp to the edge of vision, 1 = cheapest periphery.
+     plaquePx  width of a plaque's bake; plaques are read from close up.
+   ========================================================================= */
+const QUALITY = {
+  scale: 1.0, minScale: 1.35, maxScale: 2.0,
+  foveation: 0, plaquePx: 1024, desktopPixelRatio: 2
+};
+
+/* =========================================================================
    2. CANVAS HELPERS — soft light and fine grain, baked once at load.
       Neumorphism is nothing but soft shadow, and baking it beats a
       real-time shadow map on a standalone headset by a wide margin.
@@ -175,7 +195,7 @@ function bake(w, h, draw) {
   draw(cv.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = MAX_ANISO;
   return tex;
 }
 function grain(ctx, w, h, amount) {
@@ -315,6 +335,78 @@ THEMES.neumorphic = {
   glow()    { return new THREE.MeshBasicMaterial({ color: 0xffffff }); },
   reveal()  { return new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.4 }); },
 
+  /* ---- plinths ---- */
+  plinthBody() { return new THREE.MeshStandardMaterial({ color: 0xdfe3e9, roughness: 0.62, metalness: 0, envMapIntensity: 0.75 }); },
+  plinthCap()  { return new THREE.MeshStandardMaterial({ color: 0xeaedf1, roughness: 0.5,  metalness: 0, envMapIntensity: 0.95 }); },
+  pebble(hexColor) {
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color(hexColor), roughness: 0.34, metalness: 0.02, envMapIntensity: 1.15 });
+  },
+  accentRing(hexColor) {
+    return new THREE.MeshBasicMaterial({ color: new THREE.Color(hexColor), transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+  },
+
+  /* The shadow a plinth drops on the floor, drawn once and shared. */
+  contactShadow() {
+    const tex = bake(256, 256, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.05, w / 2, h / 2, w * 0.5);
+      g.addColorStop(0.00, 'rgba(86,94,108,0.42)');
+      g.addColorStop(0.45, 'rgba(86,94,108,0.17)');
+      g.addColorStop(1.00, 'rgba(86,94,108,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  },
+
+  /* The engraved plaque on the front of a plinth. Baked at load: real type,
+     a pressed-in panel and the project's own colour. The font stack ends in
+     Roboto because that is what a Quest browser actually has. */
+  plaque(p) {
+    const W = QUALITY.plaquePx, H = Math.round(QUALITY.plaquePx * 272 / 768);
+    const K = W / 768;                     /* everything below is drawn at 768 and scaled */
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const tex = bake(W, H, (ctx, w, h) => {
+      ctx.scale(K, K);
+      w = 768; h = 272;
+      ctx.fillStyle = '#dfe3e9'; ctx.fillRect(0, 0, w, h);
+      insetPanel(ctx, 10, 10, w - 20, h - 20, 24, {
+        fill: '#e3e6eb', lo: 'rgba(138,147,162,0.9)', hi: 'rgba(255,255,255,0.95)', blur: 11, off: 5
+      });
+
+      /* the project's colour, as a bar rather than a wash */
+      ctx.fillStyle = p.color;
+      roundRect(ctx, 44, 54, 9, 164, 4.5); ctx.fill();
+
+      const L = 78;
+      try { ctx.letterSpacing = '0.5px'; } catch (_) {}
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '600 46px ' + FACE;
+      ctx.fillStyle = '#262a31';
+      ctx.fillText(p.name, L, 108);
+      const nameW = ctx.measureText(p.name).width;
+
+      ctx.font = '400 46px ' + FACE;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.accent, L + nameW, 108);
+
+      try { ctx.letterSpacing = '0px'; } catch (_) {}
+      ctx.font = '400 27px ' + FACE;
+      ctx.fillStyle = '#4a505b';
+      ctx.fillText(p.kind, L, 158);
+
+      try { ctx.letterSpacing = '1.6px'; } catch (_) {}
+      ctx.font = '400 20px ' + MONO;
+      ctx.fillStyle = '#6a717d';
+      ctx.fillText(p.tag.toUpperCase(), L, 210);
+      try { ctx.letterSpacing = '0px'; } catch (_) {}
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      grain(ctx, W, H, 5);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  },
+
   lights(scene) {
     const g = new THREE.Group();
     g.add(new THREE.HemisphereLight(0xffffff, 0xb9c0cc, 0.40));
@@ -339,12 +431,16 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY.desktopPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = THEME.exposure;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');       // the headset owns eye height
+renderer.xr.setFoveation(QUALITY.foveation);
+
+/* every baked texture gets the sharpest filtering the GPU offers */
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(THEME.base);
@@ -378,6 +474,23 @@ scene.add(room);
 
 const plane = (w, h, mat) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
 const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+
+/* A square column with softened corners and a bevelled edge: the raised half
+   of the neumorphic pair, in three dimensions. */
+function roundedColumn(w, h, r, bevel = 0.01) {
+  const hw = w / 2, sh = new THREE.Shape();
+  sh.moveTo(-hw + r, -hw);
+  sh.lineTo(hw - r, -hw);  sh.quadraticCurveTo(hw, -hw, hw, -hw + r);
+  sh.lineTo(hw, hw - r);   sh.quadraticCurveTo(hw, hw, hw - r, hw);
+  sh.lineTo(-hw + r, hw);  sh.quadraticCurveTo(-hw, hw, -hw, hw - r);
+  sh.lineTo(-hw, -hw + r); sh.quadraticCurveTo(-hw, -hw, -hw + r, -hw);
+  const g = new THREE.ExtrudeGeometry(sh, {
+    depth: h, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: 3, curveSegments: 10
+  });
+  g.rotateX(-Math.PI / 2);   /* the extrusion now runs up the Y axis */
+  return g;
+}
 
 const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
 
@@ -557,6 +670,79 @@ WALLS.filter(w => w.niches).forEach(w => {
   room.add(mark);
 }
 
+
+/* =========================================================================
+   5b. THE PLINTHS
+   Thirteen of them, in a ring with a gap left where you walk in, each
+   turned to face the middle of the room.
+   ========================================================================= */
+const PLINTH = { w: 0.44, h: 1.08, r: 0.085, lift: 0.042 };
+const RING_R = 4.55;
+const ENTRY_GAP = THREE.MathUtils.degToRad(34);
+
+const plinthGeo = roundedColumn(PLINTH.w, PLINTH.h, PLINTH.r);
+/* The bevel pushes the column out past w/2, so the plaque's depth is taken
+   from the geometry rather than assumed: 3 mm proud of whatever the front
+   face actually is. */
+plinthGeo.computeBoundingBox();
+const PLINTH_FRONT = plinthGeo.boundingBox.max.z;
+const capGeo    = roundedColumn(PLINTH.w - 0.07, 0.024, PLINTH.r - 0.022, 0.006);
+const pebbleGeo = new THREE.SphereGeometry(0.115, 26, 18);
+const matBody   = THEME.plinthBody();
+const matCap    = THEME.plinthCap();
+const matShadow = THEME.contactShadow();
+
+const plinths = [];      /* one entry per project, with what hover animates */
+const hitTargets = [];   /* what the ray actually tests against */
+
+PROJECTS.forEach((p, i) => {
+  const span = Math.PI * 2 - ENTRY_GAP;
+  const th = ENTRY_GAP / 2 + span * (i + 0.5) / PROJECTS.length;
+
+  const root = new THREE.Group();
+  root.position.set(Math.sin(th) * RING_R, 0, Math.cos(th) * RING_R);
+  root.rotation.y = th + Math.PI;            /* front face toward the centre */
+  scene.add(root);
+
+  /* the shadow and the inlay stay on the floor when the plinth rises */
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), matShadow);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.004;
+  root.add(shadow);
+
+  const ringMat = THEME.accentRing(p.color);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.315, 0.345, 64), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.006;
+  root.add(ring);
+
+  /* everything that lifts together on hover */
+  const lift = new THREE.Group();
+  root.add(lift);
+
+  const body = new THREE.Mesh(plinthGeo, matBody);
+  body.userData.i = i;
+  lift.add(body);
+  hitTargets.push(body);
+
+  const cap = new THREE.Mesh(capGeo, matCap);
+  cap.position.y = PLINTH.h;
+  lift.add(cap);
+
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.142), THEME.plaque(p));
+  plaque.position.set(0, 0.80, PLINTH_FRONT + 0.003);
+  lift.add(plaque);
+
+  /* a stone in the project's colour, standing in until each one gets the
+     3D motif its hub card already has */
+  const pebble = new THREE.Mesh(pebbleGeo, THEME.pebble(p.color));
+  pebble.scale.y = 0.58;
+  pebble.position.y = PLINTH.h + 0.09;
+  lift.add(pebble);
+
+  plinths.push({ p, root, lift, ring, ringMat, pebble, phase: i * 0.7, hover: 0 });
+});
+
 THEME.lights(scene);
 
 /* =========================================================================
@@ -589,6 +775,7 @@ for (let i = 0; i < 2; i++) {
     new THREE.LineBasicMaterial({ color: THEME.accent, transparent: true, opacity: 0.5 })
   );
   c.add(ray);
+  c.userData.ray = ray;
 
   c.addEventListener('connected', e => { c.userData.handedness = e.data.handedness; });
   c.addEventListener('disconnected', () => { c.userData.handedness = undefined; });
@@ -614,6 +801,61 @@ marker.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 56),
 marker.children.forEach(m => { m.rotation.x = -Math.PI / 2; });
 marker.position.y = 0.012;
 scene.add(marker);
+
+/* =========================================================================
+   6b. HOVER — one ray, from the right controller in VR or from the middle
+   of the screen at a desk. Nothing is clickable yet: this is the feedback
+   that tells you a plinth can be picked up.
+   ========================================================================= */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2(0, 0);
+const CENTRE = new THREE.Vector2(0, 0);
+const _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rq = new THREE.Quaternion();
+let hovered = -1;
+
+function updateHover() {
+  let hit = -1;
+
+  if (mode === 'vr') {
+    const ctl = controllers.find(c => c.userData.handedness === 'right') || controllers[1];
+    if (ctl) {
+      ctl.getWorldPosition(_ro);
+      ctl.getWorldQuaternion(_rq);
+      _rd.set(0, 0, -1).applyQuaternion(_rq);
+      raycaster.set(_ro, _rd);
+      const h = raycaster.intersectObjects(hitTargets, false)[0];
+      if (h) hit = h.object.userData.i;
+      /* let the ray land on what it touches instead of running through it */
+      if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
+    }
+  } else if (mode === 'desktop') {
+    raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
+    const h = raycaster.intersectObjects(hitTargets, false)[0];
+    if (h) hit = h.object.userData.i;
+  }
+
+  hovered = hit;
+}
+
+addEventListener('mousemove', e => {
+  if (locked) return;
+  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+function animatePlinths(t, dt) {
+  const k = 1 - Math.pow(0.0015, dt);          /* frame-rate independent ease */
+  plinths.forEach((q, i) => {
+    const want = i === hovered ? 1 : 0;
+    q.hover += (want - q.hover) * k;
+    q.lift.position.y = q.hover * PLINTH.lift;
+    q.ringMat.opacity = 0.2 + q.hover * 0.62;
+    const s = 1 + q.hover * 0.07;
+    q.pebble.scale.set(s, 0.58 * s, s);
+    q.pebble.rotation.y = t * 0.22 + q.phase;
+    q.pebble.position.y = PLINTH.h + 0.09 + q.hover * 0.012;
+  });
+}
 
 /* =========================================================================
    7. LOCOMOTION
@@ -758,12 +1000,12 @@ function gateStep(t) {
   const a = t * 0.04;
   rig.position.set(0, 0, 0);
   rig.rotation.y = 0;
-  camera.position.set(Math.sin(a) * 4.4, EYE + 0.42 + Math.sin(t * 0.085) * 0.16, Math.cos(a) * 4.4);
-  camera.lookAt(0, 1.3, 0);
+  camera.position.set(Math.sin(a) * 2.5, EYE + 0.34 + Math.sin(t * 0.085) * 0.14, Math.cos(a) * 2.5);
+  camera.lookAt(Math.sin(a + 2.3) * 4.0, 1.0, Math.cos(a + 2.3) * 4.0);
 }
 
-function stand() {              /* the spot you start from, facing the room */
-  rig.position.set(0, 0, 4.4);
+function stand() {              /* inside the ring, where the plaques face you */
+  rig.position.set(0, 0, 3.2);
   rig.rotation.y = Math.PI;
   yaw = Math.PI; pitch = 0;
 }
@@ -789,10 +1031,42 @@ async function enterVR() {
     const session = await navigator.xr.requestSession('immersive-vr', {
       optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers']
     });
+
+    /* The scale that means "one framebuffer pixel per panel pixel" differs
+       per headset, so ask rather than assume. This has to be set before
+       setSession: three builds the XRWebGLLayer there, and the factor is
+       read when the layer is made, not after. */
+    let native = 1;
+    if (typeof XRWebGLLayer !== 'undefined' && XRWebGLLayer.getNativeFramebufferScaleFactor) {
+      native = XRWebGLLayer.getNativeFramebufferScaleFactor(session) || 1;
+    }
+    const scale = Math.min(
+      Math.max(native, QUALITY.minScale) * QUALITY.scale,
+      QUALITY.maxScale
+    );
+    renderer.xr.setFramebufferScaleFactor(scale);
+
     await renderer.xr.setSession(session);
+    reportResolution(session, scale, native);
   } catch (err) {
     showModal(T('failTitle'), T('failBody') + ' (' + (err && err.name ? err.name : 'error') + ')');
   }
+}
+
+/* Logs what the headset really handed over. Read it over USB with
+   chrome://inspect, or from LAB.resolution after a session. */
+function reportResolution(session, scale, native) {
+  const log = { reportedNative: +native.toFixed(3), requestedScale: +scale.toFixed(3) };
+  try {
+    const layer = session.renderState.baseLayer;
+    if (layer) { log.framebufferWidth = layer.framebufferWidth; log.framebufferHeight = layer.framebufferHeight; }
+    const views = renderer.xr.getCamera().cameras.length;
+    if (views) log.perEye = (log.framebufferWidth / views | 0) + ' x ' + log.framebufferHeight;
+  } catch (_) {}
+  log.foveation = renderer.xr.getFoveation();
+  log.maxAnisotropy = MAX_ANISO;
+  window.LAB.resolution = log;
+  console.log('[vr-lab] resolution', log);
 }
 
 renderer.xr.addEventListener('sessionstart', () => {
@@ -864,13 +1138,16 @@ renderer.setAnimationLoop(now => {
   if (mode === 'gate') gateStep(t);
   else if (mode === 'desktop') { deskStep(dt); clampToRoom(); }
   else if (mode === 'vr') { pollXR(dt); clampToRoom(); }
+
+  updateHover();
+  animatePlinths(t, dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 
   renderer.render(scene, camera);
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
