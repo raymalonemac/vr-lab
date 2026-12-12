@@ -34,6 +34,7 @@ Quest browser, once it is on HTTPS.
 | point at a plinth | right controller | crosshair, or the free cursor | your finger |
 | pick it up | right trigger | click | tap it |
 | close the card | the card's X | the card's X, or Esc | tap the X |
+| look by turning your body | head | — | the gyro button, then turn |
 | back to the middle | — | — | the button, bottom right |
 
 ### On a phone
@@ -47,6 +48,33 @@ across a plinth can never open it by accident, and the press is handled on
 `touchend` — which is the gesture a browser wants before it will open a tab.
 
 Walking is a second thumb on the pad, so you can look and walk at once.
+
+### The gyroscope
+
+A phone reports which way it is *pointing* and never where it is — there is
+no way for it to know you took a step. So the gyro steers where you face and
+the pad still walks you: turn your body to look around the room, push the
+thumb to go, which is as close as a flat screen gets to the headset.
+
+Dragging sideways still re-aims you on top of it, for when turning your chair
+is not practical; dragging up and down is handed to the phone while it is on.
+
+The maths is the old `DeviceOrientationControls`, which three dropped in
+r131: the device's own euler, a quarter turn because the camera looks out of
+the *back* of the phone, then the screen's own rotation.
+
+Two things it has to get right and one it cannot control:
+
+- **No jump, either way.** The first reading folds the phone's heading into
+  the yaw offset, so switching it on leaves the view where it was; switching
+  it off hands the heading and pitch back to the drag.
+- **Permission.** iOS needs `DeviceOrientationEvent.requestPermission()`,
+  called from inside a real tap, which is where the button runs it. Only an
+  explicit `denied` is treated as a refusal — a Chromium answers `prompt`,
+  and a phone that answers that may still report fine.
+- **Silence.** If nothing arrives within 1.6 s the room turns it back off and
+  says so, rather than leaving a dead button lit. Browsers only report motion
+  over HTTPS.
 
 three's `fov` is the vertical one, so a phone held upright would otherwise
 look down a telescope: 62° tall on a 390-wide screen is barely 30° across.

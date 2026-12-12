@@ -114,14 +114,18 @@
     transition: box-shadow .16s ease;
   }
   #stick.live #knob { box-shadow: var(--inset-sm); }
-  #btn-home {
+  #btn-home, #btn-gyro {
     position: absolute;
     right: calc(20px + env(safe-area-inset-right, 0px));
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
     display: grid; place-items: center;
     color: var(--dim); pointer-events: auto; opacity: .93;
   }
+  #btn-home { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  #btn-gyro { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
+  /* display:grid above would otherwise beat the hidden attribute */
+  #btn-gyro[hidden] { display: none; }
 
   /* ---------- modal: never a browser pop-up ---------- */
   #modal { position: fixed; inset: 0; display: none; place-items: center;
@@ -156,6 +160,14 @@
 
 <div id="pad">
   <div id="stick"><div id="knob"></div></div>
+  <button id="btn-gyro" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+         stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.4"/>
+      <ellipse cx="12" cy="12" rx="3.6" ry="8.4"/>
+      <path d="M3.6 12h16.8"/>
+    </svg>
+  </button>
   <button id="btn-home">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
          stroke-width="1.6" aria-hidden="true">
@@ -199,6 +211,11 @@ const STR = {
     hudTouch: 'Drag to look · pad to walk · tap a plinth',
     portrait: 'turn sideways for a wider view',
     recentre: 'Back to the middle of the room',
+    gyro: 'Look around by turning the phone',
+    gyroHint: 'Turn your body to look · pad to walk',
+    gyroTitle: 'This phone is not reporting movement',
+    gyroNone: 'Nothing came back from the phone’s motion sensors, so looking around stays on the drag. Browsers only report movement over HTTPS.',
+    gyroDenied: 'Motion access was turned down, so looking around stays on the drag. Allow motion for this site in your browser’s settings to try again.',
     failTitle: 'The headset turned the session down',
     failBody: 'The browser refused to start VR. Close any other VR tab and try again.',
     close: 'Close',
@@ -224,6 +241,11 @@ const STR = {
     hudTouch: 'Glisse pour regarder · pavé pour marcher · touche un socle',
     portrait: 'tourne le téléphone pour voir plus large',
     recentre: 'Revenir au centre de la salle',
+    gyro: 'Regarder en tournant le téléphone',
+    gyroHint: 'Tourne-toi pour regarder · pavé pour marcher',
+    gyroTitle: 'Ce téléphone ne signale aucun mouvement',
+    gyroNone: 'Les capteurs de mouvement du téléphone n’ont rien renvoyé : regarder autour reste sur le glissement. Les navigateurs ne signalent le mouvement qu’en HTTPS.',
+    gyroDenied: 'L’accès au mouvement a été refusé : regarder autour reste sur le glissement. Autorise le mouvement pour ce site dans les réglages du navigateur pour réessayer.',
     failTitle: 'Le casque a refusé la session',
     failBody: 'Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie.',
     close: 'Fermer',
@@ -1345,7 +1367,7 @@ addEventListener('mousemove', e => {
 
 function deskStep(dt) {
   rig.rotation.y = yaw;
-  camera.rotation.x = pitch;
+  if (!gyroStep()) camera.rotation.x = pitch;
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   if (f || s) walk(s, -f, dt * (keys.has('ShiftLeft') ? 1.9 : 1));
@@ -1447,7 +1469,8 @@ function pickAt(clientX, clientY) {
     if (travel <= TAP_SLOP) return;
     pointerLive = false;            /* a drag, not a press: drop the highlight */
     yaw -= dx * LOOK;
-    pitch = THREE.MathUtils.clamp(pitch - dy * LOOK, -1.1, 1.1);
+    /* with the phone steering, up and down is its job, not the thumb's */
+    if (!gyro.on) pitch = THREE.MathUtils.clamp(pitch - dy * LOOK, -1.1, 1.1);
   }, { passive: true });
 
   const lift = e => {
@@ -1463,6 +1486,106 @@ function pickAt(clientX, clientY) {
   canvas.addEventListener('touchend', lift, { passive: true });
   canvas.addEventListener('touchcancel', lift, { passive: true });
 }
+
+/* =========================================================================
+   8c. THE GYROSCOPE — hold the phone up and turn around.
+
+   A phone reports which way it is POINTING and never where it is: there is
+   no way for it to know you took a step. So the gyroscope steers where you
+   face and the pad still walks you, which together is the closest a flat
+   screen gets to the headset — turn your body to look around the room, push
+   the thumb to go. Dragging sideways still works on top of it, for when you
+   would rather not turn your chair.
+
+   The maths is the old DeviceOrientationControls, which three dropped in
+   r131: the device's own euler, then a quarter turn because the camera
+   looks out of the BACK of the phone, then whichever way the screen is
+   rotated.
+   ========================================================================= */
+const HAS_GYRO = TOUCH && typeof DeviceOrientationEvent !== 'undefined';
+const GYRO_WAIT = 1600;          /* silence for this long means there is none */
+const gyro = { on: false, live: false, align: false, a: 0, b: 0, g: 0, o: 0 };
+
+const _gq = new THREE.Quaternion(), _ge = new THREE.Euler();
+const _zee = new THREE.Vector3(0, 0, 1);
+const _gq0 = new THREE.Quaternion();
+const _gq1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);   /* -90° about x */
+
+function gyroQuaternion(out) {
+  _ge.set(gyro.b, gyro.a, -gyro.g, 'YXZ');
+  out.setFromEuler(_ge);
+  out.multiply(_gq1);
+  out.multiply(_gq0.setFromAxisAngle(_zee, -gyro.o));
+  return out;
+}
+
+function onOrientation(e) {
+  if (e.alpha === null || e.alpha === undefined) return;
+  const d = THREE.MathUtils.degToRad;
+  gyro.a = d(e.alpha); gyro.b = d(e.beta || 0); gyro.g = d(e.gamma || 0);
+  gyro.o = d((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  gyro.live = true;
+}
+
+/* Returns true when it has taken the camera over for this frame. */
+function gyroStep() {
+  if (!gyro.on || !gyro.live) return false;
+  gyroQuaternion(_gq);
+  if (gyro.align) {
+    /* the first reading: fold the phone's heading into the offset so the
+       view does not jump the instant it is switched on */
+    gyro.align = false;
+    _ge.setFromQuaternion(_gq, 'YXZ');
+    yaw -= _ge.y;
+    rig.rotation.y = yaw;
+  }
+  camera.quaternion.copy(_gq);
+  return true;
+}
+
+async function startGyro() {
+  /* iOS asks, and only from inside a real tap, which is where this runs */
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    let res = 'granted';
+    try { res = await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+    /* Only a flat no is a no. Some browsers answer 'prompt' and send
+       readings anyway; if they do not, the silence below says so, which is
+       truer than telling you that you refused something you never saw. */
+    if (res === 'denied') { showModal(T('gyroTitle'), T('gyroDenied')); return; }
+  }
+  gyro.on = true; gyro.live = false; gyro.align = true;
+  addEventListener('deviceorientation', onOrientation);
+  setGyroButton(true);
+  hudText();
+  setTimeout(() => {
+    if (gyro.on && !gyro.live) { stopGyro(); showModal(T('gyroTitle'), T('gyroNone')); }
+  }, GYRO_WAIT);
+}
+
+function stopGyro() {
+  removeEventListener('deviceorientation', onOrientation);
+  if (gyro.on && gyro.live) {
+    /* hand the view back to the drag exactly where the phone was holding it */
+    _ge.setFromQuaternion(camera.quaternion, 'YXZ');
+    yaw += _ge.y;
+    pitch = THREE.MathUtils.clamp(_ge.x, -1.1, 1.1);
+  }
+  gyro.on = gyro.live = gyro.align = false;
+  camera.rotation.set(0, 0, 0);
+  camera.rotation.x = pitch;
+  setGyroButton(false);
+  hudText();
+}
+
+/* The button's state is set here rather than by whatever tapped it: asking
+   permission is asynchronous, so a caller reading gyro.on straight after the
+   tap would see the answer from before the question. */
+function setGyroButton(on) {
+  btnGyro.classList.toggle('on', on);
+  btnGyro.setAttribute('aria-pressed', String(on));
+}
+
+const toggleGyro = () => (gyro.on ? stopGyro() : startGyro());
 
 /* =========================================================================
    9. GATE — the slow drift behind the card, before you step in
@@ -1550,6 +1673,7 @@ function reportResolution(session, scale, native) {
 
 renderer.xr.addEventListener('sessionstart', () => {
   mode = 'vr';
+  if (gyro.on) stopGyro();          /* the headset owns the camera now */
   gate.classList.add('gone');
   hud.classList.remove('on');
   if (document.pointerLockElement) document.exitPointerLock();
@@ -1625,10 +1749,20 @@ btnDesk.addEventListener('click', enterDesktop);
 function hudText() {
   const touch = document.body.classList.contains('touch');
   const portrait = window.innerHeight > window.innerWidth;
+  const base = gyro.on ? T('gyroHint') : T('hudTouch');
   document.getElementById('t-hud').textContent =
-    touch ? T('hudTouch') + (portrait ? ' · ' + T('portrait') : '') : T('hud');
+    touch ? base + (portrait ? ' · ' + T('portrait') : '') : T('hud');
 }
 hudText();
+
+const btnGyro = document.getElementById('btn-gyro');
+btnGyro.title = T('gyro');
+btnGyro.setAttribute('aria-label', T('gyro'));
+btnGyro.setAttribute('aria-pressed', 'false');
+if (HAS_GYRO) {
+  btnGyro.hidden = false;
+  btnGyro.addEventListener('click', toggleGyro);
+}
 
 const btnHome = document.getElementById('btn-home');
 btnHome.title = btnHome.ariaLabel = T('recentre');
@@ -1692,7 +1826,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
