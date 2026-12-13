@@ -36,8 +36,22 @@ const t = (ok, what) => { ok ? pass++ : fail++; console.log((ok ? '  ok   ' : ' 
   t(entry.vr, 'BASSLINER is marked as built into the room');
   t(entry.name === 'BASSLINER', 'and it is the project it says it is');
 
-  await pg.evaluate(() => window.LAB.enterSpace('roll'));
-  await pg.waitForTimeout(1600);
+  /* In through the front door, the way a visitor does it: open the
+     BASSLINER plinth's card and press its third button. enterSpace
+     takes a vis now, so this is where a wrong one would show up. */
+  const door = await pg.evaluate(async () => {
+    const L = window.LAB;
+    const i = L.plinths.findIndex(q => q.p.vis === 'roll');
+    L.openPanel(i);
+    await new Promise(r => setTimeout(r, 400));
+    const btn = L.interactive.find(m => m.userData && m.userData.onSelect &&
+      String(m.userData.onSelect).includes('enterSpace'));
+    if (btn) btn.userData.onSelect();
+    await new Promise(r => setTimeout(r, 1600));
+    return { offered: !!btn, inSpace: L.inSpace, id: L.spaceId };
+  });
+  t(door.offered, 'the BASSLINER plinth offers a way in');
+  t(door.inSpace && door.id === 'roll', 'and it is the road it lets you into');
 
   const inside = await pg.evaluate(() => {
     const L = window.LAB, s = L.space;
