@@ -910,6 +910,19 @@ The right trigger does two jobs without a mode switch: if the ray is on
 something, it picks it; if it is not, it teleports. What the trigger went
 down on is remembered, so dragging off a button cancels rather than misfires.
 
+## Building the next one in
+
+`.claude/skills/build-into-vr-lab/SKILL.md` holds every decision that
+is already settled — where a space lives, how you get to it, that it
+wears the app's own skin and not a VR panel, what gets left out, the
+degree-of-arc floor on type, the worker-driven clock, the shared
+`localStorage`, and the finishing checklist. It exists so the next one
+starts at the code instead of at a round of questions.
+
+It also holds the things that cost a screenshot and a rethink the
+first two times, which is most of its length. Read it before touching
+a third space, not after.
+
 ## Notes for later
 
 - **Changing the style.** Everything about the look lives in `THEMES`. A new
