@@ -228,22 +228,37 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   t(r.hi[0] - r.lo[0] === 24, 'and a chord held two octaves apart really is two octaves apart — ' + r.lo[0] + ' and ' + r.hi[0]);
 
   mark('filter');
-  /* ---- the filter pad: the one thing on the chain you drag ----
-     Its disc is hit as wide as the organelles beside it, so a quarter
-     of the way in is near the corner of the pad you are actually
-     setting. What the test is after is that the pad is the right way
-     up — low and dark at the bottom left, open and bright at the top
-     right — and that it reaches both ends. */
-  const corner = await screenAt('filter', .75, .75);   /* bottom right of the pad */
-  const start = await screenAt('filter', .25, .25);    /* top left */
+  /* ---- the filter: a picture on the chain, a pad in its chamber ----
+     The little disc on the chain used to be draggable, which meant you
+     could set a cutoff and a resonance inside four centimetres and
+     never see the big one. It is a picture and a door now. */
   const before = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
+  const little = await screenAt('filter');
+  t(little && little.on === 'chain', 'the filter organelle is on the chain with the rest');
+  await page.mouse.move(little.x, little.y); await settle(700);
+  await page.mouse.down(); await settle(500);
+  await page.mouse.move(little.x + 28, little.y - 18); await settle(600);
+  await page.mouse.up(); await settle(700);
+  const smudged = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
+  t(smudged.x === before.x && smudged.y === before.y,
+    'dragging across the little one does not set the filter — still '
+    + smudged.x.toFixed(2) + ',' + smudged.y.toFixed(2));
+
+  await clickAt('filter');
+  t(await ev(() => LAB.synapse.chamber === 'filter'),
+    'touching it opens the big pad instead — ' + await ev(() => LAB.synapse.chamber));
+
+  /* the pad itself: the app's round XY, pressed and dragged */
+  const start = await screenAt('pad', .25, .25);       /* top left */
+  const mid = await screenAt('pad', .5, .5);
+  const corner = await screenAt('pad', .8, .8);        /* bottom right */
+  t(start && start.on === 'chamber', 'and the pad is in the chamber, not on the chain');
   await page.mouse.move(start.x, start.y); await settle(600);
   await page.mouse.down(); await settle(600);
   const grabbed = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
   t(grabbed.x < .25 && grabbed.y > .75,
     'pressing its top left corner shuts the filter and opens the resonance — '
     + grabbed.x.toFixed(2) + ',' + grabbed.y.toFixed(2));
-  const mid = await screenAt('filter', .5, .5);
   await page.mouse.move(mid.x, mid.y); await settle(700);
   const middling = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
   t(Math.abs(middling.x - .5) < .06 && Math.abs(middling.y - .5) < .06,
@@ -254,21 +269,26 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
     'and it follows the pointer the whole way across — ' + dragged.x.toFixed(2) + ',' + dragged.y.toFixed(2));
   t(dragged.x !== before.x || dragged.y !== before.y, 'which is a real move from where it started');
   await page.mouse.up(); await settle(600);
-  const away = await screenAt('filter', .25, .5);
+  const away = await screenAt('pad', .25, .5);
   await page.mouse.move(away.x, away.y); await settle(700);
   const let_go = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
   t(Math.abs(let_go.x - dragged.x) < 1e-6 && Math.abs(let_go.y - dragged.y) < 1e-6,
     'letting go leaves it where you left it, rather than following the ray about — '
     + let_go.x.toFixed(2) + ',' + let_go.y.toFixed(2));
-  /* a drag that happens to finish over a button must not press it */
+  await ev(() => LAB.synapse.closeChamber());
+  await settle(500);
+
+  /* a drag that happens to finish over an organelle must not press it:
+     the tempo beam is what the chain drags now */
   const wSpot = await screenAt('weave');
+  const tSpot = await screenAt('tempo', .5, .5);
   const wasOn = await ev(() => LAB.synapse.weaving);
-  await page.mouse.move(mid.x, mid.y); await settle(600);
+  await page.mouse.move(tSpot.x, tSpot.y); await settle(600);
   await page.mouse.down(); await settle(600);
   await page.mouse.move(wSpot.x, wSpot.y); await settle(700);
   await page.mouse.up(); await settle(700);
   t(await ev(() => LAB.synapse.weaving) === wasOn,
-    'a drag that ends over a button does not press it');
+    'a drag that ends over an organelle does not press it');
 
   mark('the store');
   /* ---- what the room remembers ----

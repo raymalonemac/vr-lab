@@ -853,7 +853,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      the two neurons at the bottom of the ring; the chamber opens in
      front of the constellation and covers it, which is what the app's
      full-screen sheet does and why its close bead is never far. */
-  const BAR  = { w: 2.10, h: 0.234, x: 0, y: 0.95, z: -1.85 };
+  const BAR  = { w: 2.10, h: 0.234, x: 0, y: 0.86, z: -1.70 };
   const ROOM = { w: 2.70, h: 1.028, x: 0, y: 1.76, z: -2.60 };
   const BW = 1792, BH = 200;
   const RW = 1792, RH = 682;
@@ -881,7 +881,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     return { S, w, h, grp, cv, g, tex, face, pick };
   }
 
-  const bar  = surface(BAR,  BW, BH, 1.62, 1.20);
+  const bar  = surface(BAR,  BW, BH, 1.60, 1.70);
   const room = surface(ROOM, RW, RH, 1.62, 1.90);
   room.grp.visible = false;
 
@@ -1081,16 +1081,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
           { drag: (u) => transport.setBpm(BPM_MIN + clamp((u * (TEMPO_W + 20) - 10 - 8) / (TEMPO_W - 16), 0, 1) * (BPM_MAX - BPM_MIN)) });
       return;
     }
-    const o = { };
-    /* the filter's disc is hit as wide as its neighbours but the pad you
-       are setting is the drawn one, so the uv is mapped onto that */
-    if (c.id === 'filter') {
-      const hit = ORB_R + 10, pad = ORB_R * 0.82;
-      const f0 = (hit - pad) / (hit * 2), fS = pad / hit;
-      o.drag = (u, v) => Synth.setFilter(clamp((u - f0) / fS, 0, 1),
-                                         clamp(1 - (v - f0) / fS, 0, 1));
-    }
-    disc(BHOT, c.id, c.x, MID, ORB_R + 10, CHAIN_ACTS[c.id], o);
+    /* The little pad on the chain is a picture of where the filter is,
+       and a way into the chamber where you set it. It is not itself a
+       control: four centimetres of disc is the wrong place to put a
+       cutoff and a resonance, and dragging it would mean you never saw
+       the big one. Touching it opens the big one. */
+    disc(BHOT, c.id, c.x, MID, ORB_R + 10, CHAIN_ACTS[c.id]);
   });
 
   const chainGlyph = {

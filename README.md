@@ -426,10 +426,13 @@ it would read as a different piece of software.
 
 **Two surfaces, not one.**
 
-* **The chain** hangs low in front of you, where the app's `#hud` sits
+* **The chain** hangs low and near — 0.86 m up and 1.70 m out, well
+  below the ring and well in front of it — where the app's `#hud` sits
   along the bottom of the page: a filament with twelve organelles and the
   tempo beam on it, in the app's own order — colour, height, spread,
-  voice · pulse, filter, tempo · beat, mix · loop, play, weave.
+  voice · pulse, filter, tempo · beat, mix · loop, play, weave. It is
+  set low enough to be clear of the constellation rather than hung under
+  it, and angled to face the eye rather than the floor.
 * **A chamber** opens in front of the constellation and covers it, which
   is what the app's sheet does to its own ring. It closes on the red bead
   in its corner, or by touching the organelle that opened it again.
@@ -499,20 +502,23 @@ neurons and re-colours them — the hue follows the root pitch class — and
 stops anything ringing first, rather than leaving a chord sounding in the
 wrong key.
 
-**Things you drag rather than press**: the filter pad, the tempo beam,
-gate, chance, the mixer's five pillars, the three drum pillars, the swing
-arc, painting the beat, and a chord's length. None of them gets drag code
-of its own: `grabStart` offers the press to the console on the way down,
-the console takes it only if the ray was on a region that has a drag, and
-from then until the release `aim()` feeds it the same ray every frame —
-the three lines the bend clock already lives on. That is why they behave
-identically under a cursor, a thumb and a trigger, and why a drag that
-happens to finish over an organelle does not press it.
+**Things you drag rather than press**: the tempo beam on the chain, and
+in the chambers the filter pad, gate, chance, the mixer's five pillars,
+the three drum pillars, the swing arc, painting the beat, and a chord's
+length. None of them gets drag code of its own: `grabStart` offers the
+press to the console on the way down, the console takes it only if the
+ray was on a region that has a drag, and from then until the release
+`aim()` feeds it the same ray every frame — the three lines the bend
+clock already lives on. That is why they behave identically under a
+cursor, a thumb and a trigger, and why a drag that happens to finish
+over an organelle does not press it.
 
-The chain's own filter pad is hit as wide as the organelles beside it, so
-it is no harder to catch, but the uv is mapped onto the smaller disc that
-is actually drawn — otherwise the corner of the hit circle would set a
-cutoff you never pointed at.
+**The chain's filter pad is a picture, not a control.** It was
+draggable at first, and that was wrong twice over: four centimetres of
+disc is nowhere to set a cutoff and a resonance, and anything you could
+do on it was a reason never to open the big one. It shows you where the
+filter is and it opens the chamber. The pad you set is the app's own
+round XY, at the size the app draws it.
 
 The room's hint bar sits across the bottom of the screen, below the
 chain, and steps out of the way the moment you play something — which is
