@@ -862,7 +862,8 @@ function roundedPlate(w, h, depth, r, bevel = 0.004) {
   return g;
 }
 
-const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
+const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal()
+const matCeil = THEME.ceiling();
 
 /* --- floor --- */
 const floor = plane(ROOM.w, ROOM.d, THEME.floor());
@@ -872,6 +873,21 @@ room.add(floor);
 /* --- walls. Four planes facing inward, each with correct normals, rather
        than one inverted box. Front and back are panelled; the side walls
        carry the light niches instead. --- */
+/* Where the plinths stand. The far wall is built before them and has to
+   know where SYNAPSE is, because the door to its studio goes behind it, so
+   the ring maths lives up here and the two read the same numbers. */
+const RING_R = 4.55;
+const ENTRY_GAP = THREE.MathUtils.degToRad(34);
+const ringTheta = i =>
+  ENTRY_GAP / 2 + (Math.PI * 2 - ENTRY_GAP) * (i + 0.5) / PROJECTS.length;
+const SYN_I = Math.max(0, PROJECTS.findIndex(p => /synapse/i.test(p.name)));
+const SYN_X = Math.sin(ringTheta(SYN_I)) * RING_R;
+
+/* The way into the studio: a door in the far wall, behind SYNAPSE. The
+   hole stops a few millimetres above the floor, because a hole whose edge
+   lies exactly on the outline triangulates badly; a threshold covers it. */
+const DOOR = { x: SYN_X, w: 1.5, h: 2.4, frame: 0.06, sill: 0.004 };
+
 const NICHE = { w: 1.0, h: 2.35, d: 0.17, frame: 0.055, y: 1.52, at: [-3.7, 0, 3.7] };
 const HOLE_W = NICHE.w + NICHE.frame * 2;
 const HOLE_H = NICHE.h + NICHE.frame * 2;
@@ -881,26 +897,26 @@ const matWallPlain    = THEME.wall(ROOM.d, ROOM.h, false);
 
 const WALLS = [
   { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, mat: matWallPanelled },
-  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, mat: matWallPanelled },
+  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, mat: matWallPanelled, door: true },
   { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, mat: matWallPlain, niches: true },
   { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, mat: matWallPlain, niches: true }
 ];
 
 /* A wall with openings cut out of it. ShapeGeometry writes the shape's own
    coordinates into the UVs, so the map is scaled back to 0..1 by hand. */
-function wallWithHoles(span, h, mat) {
+function wallWithHoles(span, h, mat, holes) {
   const shape = new THREE.Shape();
   shape.moveTo(-span / 2, 0);
   shape.lineTo( span / 2, 0);
   shape.lineTo( span / 2, h);
   shape.lineTo(-span / 2, h);
   shape.closePath();
-  NICHE.at.forEach(x => {
+  holes.forEach(({ x, y, w, h: hh }) => {
     const cut = new THREE.Path();
-    cut.moveTo(x - HOLE_W / 2, NICHE.y - HOLE_H / 2);
-    cut.lineTo(x - HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y - HOLE_H / 2);
+    cut.moveTo(x - w / 2, y - hh / 2);
+    cut.lineTo(x - w / 2, y + hh / 2);
+    cut.lineTo(x + w / 2, y + hh / 2);
+    cut.lineTo(x + w / 2, y - hh / 2);
     cut.closePath();
     shape.holes.push(cut);
   });
@@ -912,10 +928,20 @@ function wallWithHoles(span, h, mat) {
   return new THREE.Mesh(new THREE.ShapeGeometry(shape), m);
 }
 
+/* The far wall is turned to face the room, so its own x runs the other
+   way: the door's local x is the negative of where it stands in the room. */
+const DOOR_HOLE = {
+  x: -DOOR.x, y: DOOR.sill + (DOOR.h - DOOR.sill) / 2,
+  w: DOOR.w + DOOR.frame * 2, h: DOOR.h - DOOR.sill
+};
+const holesOf = w =>
+  w.door ? [DOOR_HOLE]
+         : NICHE.at.map(x => ({ x, y: NICHE.y, w: HOLE_W, h: HOLE_H }));
+
 WALLS.forEach(w => {
   let m;
-  if (w.niches) {
-    m = wallWithHoles(w.span, ROOM.h, w.mat);
+  if (w.niches || w.door) {
+    m = wallWithHoles(w.span, ROOM.h, w.mat, holesOf(w));
     m.position.set(w.x, 0, w.z);
   } else {
     m = plane(w.span, ROOM.h, w.mat);
@@ -952,13 +978,13 @@ perimeter(0, span => {
 
 /* --- coffered ceiling: a recessed tray with the light inside it --- */
 {
-  const ceil = plane(ROOM.w, ROOM.d, THEME.ceiling());
+  const ceil = plane(ROOM.w, ROOM.d, matCeil);
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = ROOM.h;
   room.add(ceil);
 
   const tw = ROOM.w * 0.56, td = ROOM.d * 0.56, drop = 0.22;
-  const tray = plane(tw, td, THEME.ceiling());
+  const tray = plane(tw, td, matCeil);
   tray.rotation.x = Math.PI / 2;
   tray.position.y = ROOM.h + 0.001;
   room.add(tray);
@@ -1047,8 +1073,6 @@ WALLS.filter(w => w.niches).forEach(w => {
    turned to face the middle of the room.
    ========================================================================= */
 const PLINTH = { w: 0.44, h: 1.08, r: 0.085, lift: 0.042 };
-const RING_R = 4.55;
-const ENTRY_GAP = THREE.MathUtils.degToRad(34);
 
 const plinthGeo = roundedColumn(PLINTH.w, PLINTH.h, PLINTH.r);
 /* The bevel pushes the column out past w/2, so the plaque's depth is taken
@@ -1181,6 +1205,106 @@ function loadShots() {
   });
 }
 loadShots();
+
+/* =========================================================================
+   5c. THE STUDIO — a smaller room through the door behind SYNAPSE, where
+       the instrument lives. Lower ceiling and no niches: somewhere to play
+       rather than somewhere to look around.
+   ========================================================================= */
+const ALCOVE = { w: 7.2, d: 6.6, h: 3.1, margin: 0.7, z0: ROOM.d / 2 };
+ALCOVE.cx = DOOR.x;
+ALCOVE.cz = ALCOVE.z0 + ALCOVE.d / 2;
+
+const studio = new THREE.Group();
+scene.add(studio);
+
+{
+  /* The floor and ceiling are the lab's own materials: the floor bake is a
+     radial gradient with no tiling to it, so sharing it costs nothing and
+     saves a 1024px texture. One wall bake is shared by all four walls; the
+     widest is 7.2 m and the narrowest 6.6, and a soft gradient does not
+     show a 9% stretch. */
+  const matWallS = THEME.wall(ALCOVE.w, ALCOVE.h, false);
+  const matNearS = matWallS, matSideS = matWallS;
+
+  const f = plane(ALCOVE.w, ALCOVE.d, floor.material);
+  f.rotation.x = -Math.PI / 2;
+  f.position.set(ALCOVE.cx, 0, ALCOVE.cz);
+  studio.add(f);
+
+  /* The near wall is the far wall of the lab seen from the other side: a
+     plane is one-sided, so the studio needs its own, with the same hole. */
+  const near = wallWithHoles(ALCOVE.w, ALCOVE.h, matNearS, [{
+    x: DOOR.x - ALCOVE.cx, y: DOOR_HOLE.y, w: DOOR_HOLE.w, h: DOOR_HOLE.h
+  }]);
+  near.position.set(ALCOVE.cx, 0, ALCOVE.z0 + 0.001);
+  studio.add(near);
+
+  const S_WALLS = [
+    { x: ALCOVE.cx, z: ALCOVE.cz + ALCOVE.d / 2, ry: Math.PI,     span: ALCOVE.w, mat: matWallS },
+    { x: ALCOVE.cx - ALCOVE.w / 2, z: ALCOVE.cz, ry: Math.PI / 2, span: ALCOVE.d, mat: matSideS },
+    { x: ALCOVE.cx + ALCOVE.w / 2, z: ALCOVE.cz, ry: -Math.PI / 2, span: ALCOVE.d, mat: matSideS }
+  ];
+  S_WALLS.forEach(w => {
+    const m = plane(w.span, ALCOVE.h, w.mat);
+    m.position.set(w.x, ALCOVE.h / 2, w.z);
+    m.rotation.y = w.ry;
+    studio.add(m);
+  });
+
+  /* cornice, skirting and the cove, the same two mouldings as the lab */
+  const trim = (y, build) => [...S_WALLS, { x: ALCOVE.cx, z: ALCOVE.z0, ry: 0, span: ALCOVE.w }]
+    .forEach(w => {
+      const g = build(w.span);
+      g.position.set(w.x, y, w.z);
+      g.rotation.y = w.ry;
+      studio.add(g);
+    });
+  trim(0, span => {
+    const g = new THREE.Group();
+    const a = box(span, 0.09, 0.07, matTrim);  a.position.set(0, ALCOVE.h - 0.065, 0.035); g.add(a);
+    const cove = box(span - 0.02, 0.026, 0.02, matGlow); cove.position.set(0, ALCOVE.h - 0.14, 0.012); g.add(cove);
+    return g;
+  });
+  trim(0, span => {
+    const g = new THREE.Group();
+    const sk = box(span, 0.115, 0.045, matSkirt); sk.position.set(0, 0.0575, 0.023); g.add(sk);
+    const r  = box(span - 0.01, 0.009, 0.012, matReveal); r.position.set(0, 0.124, 0.012); g.add(r);
+    return g;
+  });
+
+  const ceil = plane(ALCOVE.w, ALCOVE.d, matCeil);
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.set(ALCOVE.cx, ALCOVE.h, ALCOVE.cz);
+  studio.add(ceil);
+
+  /* one soft sheet of light overhead, dimmer than the lab's tray: the
+     orbs are what you are meant to look at in here */
+  const lamp = plane(ALCOVE.w * 0.44, ALCOVE.d * 0.44, matGlow);
+  lamp.rotation.x = Math.PI / 2;
+  lamp.position.set(ALCOVE.cx, ALCOVE.h - 0.02, ALCOVE.cz);
+  studio.add(lamp);
+
+  /* the door's reveal, so the wall reads as having thickness, and a
+     threshold over the sill left by the cut */
+  const T = 0.14;
+  const jamb = (x, y, w, h) => {
+    const m = box(w, h, T, matTrim);
+    m.position.set(DOOR.x + x, y, ALCOVE.z0 - T / 2);
+    studio.add(m);
+  };
+  jamb(0, DOOR.h + DOOR.frame / 2, DOOR.w + DOOR.frame * 2, DOOR.frame);
+  jamb(-(DOOR.w + DOOR.frame) / 2, DOOR.h / 2, DOOR.frame, DOOR.h);
+  jamb( (DOOR.w + DOOR.frame) / 2, DOOR.h / 2, DOOR.frame, DOOR.h);
+
+  const sill = box(DOOR.w + DOOR.frame * 2, 0.008, T, matReveal);
+  sill.position.set(DOOR.x, 0.004, ALCOVE.z0 - T / 2);
+  studio.add(sill);
+}
+
+/* the plinths hang off the scene rather than off `room`, so the portal is
+   told about them here, once they exist */
+const labRoots = plinths.map(q => q.root);
 
 THEME.lights(scene);
 
@@ -1482,11 +1606,60 @@ function teleportTo(p) {
   rig.position.z += p.z - h.z;
 }
 
+/* Where you are allowed to stand: the lab, the studio, and the doorway
+   between them. One list, so walking and teleporting can never disagree
+   about it. Standing is clamped into the nearest of the three, which lets
+   you walk through the door without a seam and never through a wall. */
+const FLOORS = (() => {
+  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
+  const ax = ALCOVE.w / 2 - ALCOVE.margin;
+  const gap = DOOR.w / 2 - 0.25;                 /* shoulders, not the frame */
+  return [
+    { x0: -lx, x1: lx, z0: -lz, z1: lz },                                  /* the lab */
+    { x0: DOOR.x - gap, x1: DOOR.x + gap, z0: lz, z1: ALCOVE.z0 + ALCOVE.margin },
+    { x0: ALCOVE.cx - ax, x1: ALCOVE.cx + ax,
+      z0: ALCOVE.z0 + ALCOVE.margin, z1: ALCOVE.z0 + ALCOVE.d - ALCOVE.margin }
+  ];
+})();
+
+function confine(x, z) {
+  let bx = x, bz = z, bd = Infinity;
+  for (const f of FLOORS) {
+    const cx = THREE.MathUtils.clamp(x, f.x0, f.x1);
+    const cz = THREE.MathUtils.clamp(z, f.z0, f.z1);
+    const d = (cx - x) * (cx - x) + (cz - z) * (cz - z);
+    if (d < bd) { bd = d; bx = cx; bz = cz; }
+  }
+  return { x: bx, z: bz, inside: bd < 1e-9 };
+}
+
+/* Two rooms joined by a hole in a wall, and three.js draws what is in the
+   view volume whether or not a wall is in the way: standing in the studio
+   cost 232 draw calls, most of them the lab behind its own wall. Hiding
+   either room whenever its door is BEHIND you is the part of that which is
+   always safe — you can still see through the doorway from both sides,
+   which is the whole point of putting one there. 110 degrees off, so the
+   door is well outside even a headset's wide view before anything goes. */
+const _toDoor = new THREE.Vector3();
+const DOOR_AT = new THREE.Vector3(DOOR.x, 1.5, ALCOVE.z0);
+function portal() {
+  const h = head();
+  camera.getWorldQuaternion(_q);
+  const fwd = _v.set(0, 0, -1).applyQuaternion(_q);
+  const away = fwd.dot(_toDoor.copy(DOOR_AT).sub(h).normalize()) < -0.34;
+  const inStudio = h.z > ALCOVE.z0;
+  const showLab = !(inStudio && away);
+  const showStudio = !(!inStudio && away);
+  if (room.visible !== showLab) labRoots.forEach(o => { o.visible = showLab; });
+  room.visible = showLab;
+  studio.visible = showStudio;
+}
+
 function clampToRoom() {
   const h = head();
-  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
-  rig.position.x += THREE.MathUtils.clamp(h.x, -lx, lx) - h.x;
-  rig.position.z += THREE.MathUtils.clamp(h.z, -lz, lz) - h.z;
+  const c = confine(h.x, h.z);
+  rig.position.x += c.x - h.x;
+  rig.position.z += c.z - h.z;
 }
 
 /* Parabolic aim: walk the curve forward until it crosses the floor. */
@@ -1505,8 +1678,7 @@ function aimArc(controller) {
     if (!hit && y <= 0) hit = new THREE.Vector3(x, 0, z);
   }
   pos.needsUpdate = true;
-  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
-  const ok = hit && Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz;
+  const ok = !!hit && confine(hit.x, hit.z).inside;
   arc.visible = true;
   marker.visible = !!ok;
   if (ok) marker.position.set(hit.x, 0.012, hit.z);
@@ -2084,8 +2256,8 @@ renderer.setAnimationLoop(now => {
   last = t;
 
   if (mode === 'gate') gateStep(t);
-  else if (mode === 'desktop') { deskStep(dt); clampToRoom(); }
-  else if (mode === 'vr') { pollXR(dt); clampToRoom(); }
+  else if (mode === 'desktop') { deskStep(dt); clampToRoom(); portal(); }
+  else if (mode === 'vr') { pollXR(dt); clampToRoom(); portal(); }
 
   updateHover();
   animatePlinths(t, dt);
@@ -2096,7 +2268,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, ALCOVE, DOOR, studio, confine, FLOORS, walk, setYaw: v => { yaw = v; }, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
