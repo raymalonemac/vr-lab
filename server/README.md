@@ -106,7 +106,7 @@ Then `~/.cloudflared/config.yml`:
 
 ```yaml
 tunnel: vrlab
-credentials-file: /Users/ray/.cloudflared/<the-uuid-it-printed>.json
+credentials-file: /Users/mini/.cloudflared/<the-uuid-it-printed>.json
 ingress:
   - hostname: vrlab.yourdomain.com
     service: http://127.0.0.1:8787
@@ -170,14 +170,14 @@ Cloudflare is worth the ten pounds a year.
   <key>ProgramArguments</key>
   <array>
     <string>/opt/homebrew/bin/node</string>
-    <string>/Users/ray/vr-lab/server/relay.js</string>
+    <string>/Users/mini/vr-lab/server/relay.js</string>
     <string>serve</string>
   </array>
-  <key>WorkingDirectory</key>   <string>/Users/ray/vr-lab/server</string>
+  <key>WorkingDirectory</key>   <string>/Users/mini/vr-lab/server</string>
   <key>RunAtLoad</key>          <true/>
   <key>KeepAlive</key>          <true/>
-  <key>StandardOutPath</key>    <string>/Users/ray/vr-lab/server/relay.log</string>
-  <key>StandardErrorPath</key>  <string>/Users/ray/vr-lab/server/relay.log</string>
+  <key>StandardOutPath</key>    <string>/Users/mini/vr-lab/server/relay.log</string>
+  <key>StandardErrorPath</key>  <string>/Users/mini/vr-lab/server/relay.log</string>
 </dict>
 </plist>
 ```
