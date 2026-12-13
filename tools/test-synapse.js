@@ -151,13 +151,18 @@ const t = (c, m) => (c ? ok : bad).push(m);
 
   /* out again, back where you stood */
   const exitAim = await page.evaluate(() => {
-    const plate = LAB.interactive.find(o => o.geometry && o.geometry.type === 'PlaneGeometry' && o.userData.onSelect && !o.parent.visible === false && o.position.x > 1);
-    if (!plate) return null;
-    const v = new LAB.THREE.Vector3(); plate.getWorldPosition(v);
+    const bead = LAB.exit;
+    if (!bead || !bead.visible || !LAB.interactive.includes(bead)) return null;
+    const v = new LAB.THREE.Vector3(); bead.getWorldPosition(v);
     const p = v.project(LAB.camera);
-    return { x: Math.round((p.x*0.5+0.5)*innerWidth), y: Math.round((-p.y*0.5+0.5)*innerHeight) };
+    return { x: Math.round((p.x*0.5+0.5)*innerWidth), y: Math.round((-p.y*0.5+0.5)*innerHeight),
+             w: +bead.geometry.parameters.width.toFixed(3) };
   });
   t(!!exitAim, 'the way out is on screen');
+  t(exitAim && exitAim.w <= 0.2,
+    'and it is a bead rather than a plate — ' + (exitAim ? exitAim.w : '?') + ' m across');
+  t(exitAim && exitAim.x > 0 && exitAim.x < 1000 && exitAim.y > 0 && exitAim.y < 650,
+    'out to one side, inside the view — ' + (exitAim ? exitAim.x + ',' + exitAim.y : '?'));
   if (exitAim) {
     await page.mouse.move(exitAim.x, exitAim.y);
     await settle(1200);

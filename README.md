@@ -172,8 +172,14 @@ changes its look.
 SYNAPSE is not a page the room sends you to. Its card has a fourth button,
 **Step inside**, and pressing it teleports you: the lab goes out, and you
 are in a black expanse with the seven neurons floating in front of you,
-the chain of organelles below them and stars behind. *Back to the lab* brings you
-out again, on the spot you left from. `projects.js` marks it with `vr: true`, which is what puts the
+the chain of organelles below them and stars behind. A small red bead
+with a cross in it, out to the lower right where nothing else goes,
+brings you out again on the spot you left from — the app's own one red
+thing rather than a neumorphic plate with a word on it, which was the
+lab's furniture standing in SYNAPSE's room. It is deliberately small:
+leaving should take a look, not a stray click. The plane it is drawn on
+is nearly four times its width, so a laser still has something to land
+on. `projects.js` marks SYNAPSE with `vr: true`, which is what puts the
 button on the card; every other project still opens on the web, and the
 flat SYNAPSE is still one button along.
 

@@ -203,6 +203,7 @@
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
+import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -233,8 +234,7 @@ const STR = {
     close: 'Close',
     openApp: 'Open app',
     stepInside: 'Step inside',
-    backToLab: 'Back to the lab',
-    hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 the console is below you',
+    hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 console below \u00b7 the red bead is the way out',
     /* the console: the app's transport, its own words */
     synKey: 'Key', synMode: 'Mode', synMajor: 'major', synMinor: 'minor', synVoice: 'Voice',
     synOct: 'Height', synInv: 'Spread', synFilter: 'Filter', synCutoff: 'cutoff', synRes: 'resonance',
@@ -282,8 +282,7 @@ const STR = {
     close: 'Fermer',
     openApp: 'Ouvrir l’app',
     stepInside: 'Entrer',
-    backToLab: 'Retour au labo',
-    hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 la console est en bas',
+    hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 console en bas \u00b7 la perle rouge pour sortir',
     synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
     synOct: 'Hauteur', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
     synMix: 'M\u00e9lange',
@@ -1464,6 +1463,10 @@ function closePanel() {
 }
 
 function animateButtons(dt) {
+  if (exitPlate.visible) {
+    paintExit(hovered === exitPlate);
+    exitPlate.scale.setScalar(hovered === exitPlate ? 1.14 : 1);
+  }
   if (!panel.visible) return;
   const k = 1 - Math.pow(0.0015, dt);
   panelButtons.forEach(b => {
@@ -1524,15 +1527,48 @@ function showLab(on) {
   scene.background.set(on ? THEME.base : 0x05060a);
 }
 
-/* The way out, floating below the ring where it is always in view when
-   you look down, and never in front of a neuron. */
+/* The way out. A neumorphic plate with a word on it was the lab's
+   furniture standing in SYNAPSE's room; in here the way out is the
+   app's own one red thing, shrunk to a bead with a cross in it and put
+   out to the lower right where nothing else goes. It is small on
+   purpose — leaving should take a deliberate look rather than a stray
+   click — and the plane it is drawn on is three times its width, so a
+   laser still has something to land on. */
+const EXIT_PX = 192, EXIT_R = 26;       /* canvas, and the ball on it */
+const exitCv = document.createElement('canvas');
+exitCv.width = exitCv.height = EXIT_PX;
+const exitG = exitCv.getContext('2d');
+const exitTex = new THREE.CanvasTexture(exitCv);
+exitTex.colorSpace = THREE.SRGBColorSpace;
+exitTex.anisotropy = 8;
+let exitHot = -1;
+function paintExit(hot) {
+  if (exitHot === (hot ? 1 : 0)) return;
+  exitHot = hot ? 1 : 0;
+  const c = EXIT_PX / 2, r = EXIT_R;
+  exitG.clearRect(0, 0, EXIT_PX, EXIT_PX);
+  UI.closeOrb(exitG, c, c, r, !!hot);
+  /* the cross drawn to the ball's own size rather than from a glyph,
+     so it stays readable however small the bead ends up on screen */
+  const a = r * 0.39;
+  exitG.strokeStyle = hot ? 'rgba(255,238,241,.95)' : 'rgba(255,205,214,.72)';
+  exitG.lineWidth = r * 0.21;
+  exitG.lineCap = 'round';
+  exitG.beginPath();
+  exitG.moveTo(c - a, c - a); exitG.lineTo(c + a, c + a);
+  exitG.moveTo(c + a, c - a); exitG.lineTo(c - a, c + a);
+  exitG.stroke();
+  exitTex.needsUpdate = true;
+}
+paintExit(false);
 const exitPlate = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.62, 0.155),
-  new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
+  new THREE.PlaneGeometry(0.17, 0.17),
+  new THREE.MeshBasicMaterial({ map: exitTex, transparent: true, depthTest: false })
 );
-/* low and to the right: clear of the lowest neuron, clear of the hint bar
-   down the middle of a phone, and turned to face where you arrive */
-exitPlate.position.set(1.72, 1.34, -2.75);
+/* out to the lower right: outside the ring, above and clear of the
+   chain, clear of the hint bar down the middle of a phone, and turned
+   to face where you arrive */
+exitPlate.position.set(1.70, 1.08, -2.55);
 exitPlate.lookAt(0, 1.6, 0);
 exitPlate.renderOrder = 10;
 exitPlate.visible = false;
@@ -1552,7 +1588,6 @@ function enterSpace() {
     spaceReturn = { x: rig.position.x, z: rig.position.z, ry: rig.rotation.y };
     showLab(false);
     synapse.group.visible = true;
-    if (!exitPlate.material.map) swapMaterial(exitPlate, THEME.button(T('backToLab'), '#2b3550'));
     exitPlate.visible = true;
     if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
     synapse.neurons.forEach(n => { if (!interactive.includes(n.mesh)) interactive.push(n.mesh); });
@@ -2355,7 +2390,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, get inSpace() { return inSpace; }, get synapse() { return synapse; }, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, get inSpace() { return inSpace; }, get synapse() { return synapse; }, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
