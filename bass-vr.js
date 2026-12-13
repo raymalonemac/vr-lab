@@ -19,6 +19,8 @@ import * as UI from './bass-ui.js';
 import { icon, ICON_OF, setHalo as setGlyphHalo } from './bass-glyphs.js';
 import { makeSky } from './bass-sky.js';
 import { movable } from './panel-move.js';
+import * as Slots from './bass-slots.js';
+import * as Midi from './bass-midi.js';
 import { makeTransport } from './bass-transport.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
@@ -59,7 +61,14 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const GEN_IDS = ['notes', 'accents', 'slides', 'octave', 'variation', 'bars'];
 
-export function mount({ THREE, scene, camera, T = k => k, watching = () => false } = {}) {
+export function mount({
+  THREE, scene, camera, T = k => k, watching = () => false,
+  /* Writing a file and picking one are the two things a page cannot do
+     from inside an immersive session: there is no DOM in front of your
+     eyes to put a save dialog or a file picker in. The room supplies both,
+     and decides for itself whether that means now or on the way out. */
+  saveFile = null, pickFile = null, filesNow = () => true,
+} = {}) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -98,7 +107,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   }
 
   function generate(quiet) {
-    seed = makeSeed();
+    seed = makeSeed();                 /* rolled dice, not a file any more */
     if (styleOn && STYLE) { seed.sty = STYLE; scaleIdx = styleScale(STYLE); }
     pattern = resolve(seed, root, sci(), Q(), style());
     history.length = Math.min(history.length, hpos + 1);
@@ -107,6 +116,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     hpos = history.length - 1;
     transport.setPattern(pattern, true);
     rollDirty = true;
+    laps = 0; lapsOf = 0;              /* a new take starts on lime again */
     sky.next();                        /* new dice, new weather */
     if (!quiet && !transport.playing) transport.play();   /* Generate starts it, as the app does */
     paint();
@@ -125,6 +135,13 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   }
 
   const transport = makeTransport({});
+  /* How many four-bar phrases have gone by since this take started. The
+     colour follows the music, not the loop: a four-bar line played round
+     and round goes lime, pink, cyan, violet and back, rather than sitting
+     on lime for ever. */
+  let laps = 0, lastRollPos = 0, lapsOf = 0;
+  const PHRASE = BAR * 4;
+
   let rollDirty = false;               /* read by nothing yet; the roll repaints every frame */
   let idlePos = 0;                     /* where the roll sits when stopped */
   const _p = new THREE.Vector3();      /* scratch, so the frame allocates nothing */
@@ -169,6 +186,12 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
 
     const v = transport.view;
     const pos = v.playing ? v.pos : idlePos;
+    if (lapsOf !== L) { lapsOf = L; laps = 0; lastRollPos = pos; }
+    else if (pos + 0.001 < lastRollPos) laps++;      /* the line came round again */
+    lastRollPos = pos;
+    const abs = laps * L;                            /* steps since the take began */
+    const phraseOf = k => (abs + k) / PHRASE;
+    const nowCol = (a) => UI.wheelAt(phraseOf(pos), a);
     const cur = Math.floor(pos);
     const s0 = pos - RLEAD, sw = ROLLW / RVIS;
     const at = k => pattern[((k % L) + L) % L];
@@ -192,7 +215,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     for (let p = Math.ceil(pLo); p <= pHi; p++) {
       if (every > 1 && ((p - root) % 12 + 12) % 12 !== 0) continue;
       const isRoot = ((p - root) % 12 + 12) % 12 === 0;
-      g.fillStyle = isRoot ? 'rgba(122,150,0,.55)' : INKA(0.10);
+      g.fillStyle = isRoot ? nowCol(0.42) : INKA(0.10);
       g.fillRect(0, Math.round(rowY(p)) + 0.5, ROLLW, isRoot ? 2 : 1);
     }
 
@@ -214,7 +237,9 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
       }
       g.globalAlpha = (v.playing && k < cur) ? 0.42 : 1;
       UI.rr(g, x, y - ph / 2, w, ph, Math.min(8, ph / 2));
-      g.fillStyle = st.x ? UI.LIME : UI.WHITE; g.fill();
+      /* an accent carries its own phrase's colour, so the four-bar lines
+         are visible in the notes and not only in the grid */
+      g.fillStyle = st.x ? UI.wheelAt(phraseOf(k)) : UI.WHITE; g.fill();
       g.strokeStyle = UI.INK; g.lineWidth = 2.6; g.stroke();
       g.globalAlpha = 1;
     }
@@ -222,7 +247,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     /* the playhead, a quarter in, where the line meets now */
     const px = RLEAD * sw;
     g.globalAlpha = v.playing ? 1 : 0.4;
-    g.fillStyle = 'rgba(198,244,0,.55)'; g.fillRect(px - 9, 0, 19, ROLLH);
+    g.fillStyle = nowCol(0.55); g.fillRect(px - 9, 0, 19, ROLLH);
     g.fillStyle = UI.INK; g.fillRect(px - 2, 0, 4, ROLLH);
     g.beginPath(); g.moveTo(px - 13, 0); g.lineTo(px + 15, 0); g.lineTo(px + 1, 18); g.closePath(); g.fill();
     g.globalAlpha = 1;
@@ -236,7 +261,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   /* A surface is a GROUP standing at the panel's centre with everything
      inside it local, so moving the panel is one position and one
      quaternion and the white bar underneath is at a fixed offset. */
-  function surface(name, w, h, px, py, { x, y, z, aimY, aimZ }) {
+  function surface(name, w, h, px, py, { x, y, z, aimX = null, aimY, aimZ }) {
     const cv = document.createElement('canvas');
     cv.width = px; cv.height = py;
     const g = cv.getContext('2d');
@@ -244,7 +269,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const grp = new THREE.Group();
     grp.position.set(x, y, z);
-    grp.lookAt(x, aimY, aimZ);
+    grp.lookAt(aimX === null ? x : aimX, aimY, aimZ);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
     const pick = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
@@ -271,8 +296,23 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   const sheet = surface('sheet', 1.86, 0.892, SHW, SHH,   { x: 0, y: 1.22, z: -1.45, aimY: 1.60, aimZ: 0.0 });
   sheet.grp.visible = false;
 
+  /* Four slots, on a shelf to your right. A line you like gets dragged off
+     the roll into one and stays there — across a session, across the
+     headset coming off, across the browser being shut. Tap one to pull it
+     back up.
+
+     It started as a row of four under the transport bar, and that was
+     wrong: a panel a metre below your eyes and a metre in front sits
+     forty-five degrees down, outside the headset's view, and you spend the
+     whole time with your chin on your chest. Two by two on the right, at
+     the height of the page, is a glance. It wears a white bar like
+     everything else, so if that is still wrong for you, move it. */
+  const RACKW = 820, RACKH = 700;
+  const rack = surface('rack', 0.76, 0.649, RACKW, RACKH,
+                       { x: 1.30, y: 1.32, z: -1.22, aimX: 0, aimY: 1.60, aimZ: 0.1 });
+
   /* regions: a flat list per surface, hit by uv */
-  const BHOT = [], SHOT = [];
+  const BHOT = [], SHOT = [], RHOT = [];
   const box = (list, id, x, y, w, h, act, o = {}) => list.push({ id, x, y, w, h, act, ...o });
 
   let hotId = null, page = null, pageSig = '';
@@ -283,7 +323,7 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     const hit = ray.intersectObject(face.pick, false)[0];
     if (!hit || !hit.uv) return null;
     const u = hit.uv.x * face.px, v = (1 - hit.uv.y) * face.py;
-    const list = face === bar ? BHOT : SHOT;
+    const list = face === bar ? BHOT : face === rack ? RHOT : SHOT;
     for (let i = list.length - 1; i >= 0; i--) {
       const r = list[i];
       if (u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h) return { r, u, v, face };
@@ -316,7 +356,8 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
      your panels, and what is under your pointer. Those are yours. Two
      people in here are in the same line, not in the same menu.             */
   const shareOf = () => [
-    seed.key, root, scaleIdx, styleOn ? 1 : 0, Bass.waveType,
+    seed.key, seed.__steps ? seed.__steps.length : 0,
+    root, scaleIdx, styleOn ? 1 : 0, Bass.waveType,
     Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join(''),
     Object.keys(FADERS).map(k => P[k]).join(','),
     transport.playing ? 1 : 0,
@@ -335,6 +376,9 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
       sty: style(),                 /* a learned style must travel, or the
                                        same key gives two different lines */
       sky: sky.mode,                /* the weather is part of the take */
+      /* An imported line has no key to rebuild it from, so it is the one
+         thing that has to travel as notes. Four bars is about 2 KB. */
+      ...(seed.__steps ? { steps: seed.__steps } : {}),
       playing: transport.playing,
       pos: Math.round(transport.view.pos),
     };
@@ -354,9 +398,15 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
       if (st.solo && c in st.solo) Bass.SOLO[c] = !!st.solo[c];
     }
 
-    if (typeof st.key === 'number' && st.key !== seed.key) {
+    if (st.steps && st.steps.length) {
+      /* A line that came in from a file. It is turned into dice with the
+         pitches pinned, so the faders still work on it — see bass-midi. */
+      seed = Midi.seedFrom(st.steps, Q(), root);
+      seed.__steps = st.steps;
+    } else if (typeof st.key === 'number' && st.key !== seed.key) {
       seed = makeSeed(st.key);
       if (styleOn && STYLE) seed.sty = STYLE;
+      delete seed.__steps;
     }
     if (typeof st.sky === 'number' && st.sky !== sky.mode) sky.set(st.sky);
     pattern = resolve(seed, root, sci(), Q(), style());
@@ -661,7 +711,245 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     pagePaint();
     sheet.tex.needsUpdate = true;
   }
-  function paint() { paintBar(); paintSheet(); }
+  function paint() { paintBar(); paintSheet(); paintRack(); }
+
+  /* ---- the four slots ----------------------------------------------- */
+
+  let slots = Slots.load();
+  let slotMsg = new Array(Slots.N).fill('');   /* a word under a slot, briefly */
+  let msgT = new Array(Slots.N).fill(0);
+  const says = (i, m) => { slotMsg[i] = m; msgT[i] = 2.6; paintRack(); };
+
+  const SCALE_SHORT = ['PENT', 'PHRY', 'MIN', 'PH.D', 'H.MIN'];
+  const noteName = n => ROOTS[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
+
+  /* What is in the instrument right now, as a thing a slot can hold. */
+  function takeNow() {
+    const st = snapshot();
+    delete st.playing; delete st.pos;
+    st.bars = Math.max(1, Math.round(pattern.length / BAR));
+    st.bpm = P.tempo;
+    st.when = Date.now();
+    if (seed.imported && seed.__steps) st.steps = seed.__steps;
+    return Slots.clean(st);
+  }
+
+  /* The picture a slot shows is worked out once, when it is filled, and
+     kept on the slot. Rebuilding four takes every time the rack repaints
+     would be four calls to resolve for nothing. */
+  function drawnFor(sl) {
+    if (!sl) return [];
+    if (!sl.__sk) {
+      try { sl.__sk = Slots.sketch(sl.steps ? sl : null, patternOf(sl)); }
+      catch (_) { sl.__sk = []; }
+    }
+    return sl.__sk;
+  }
+
+  function dropInto(i, take) {
+    if (i < 0 || i >= Slots.N) return false;
+    take = Slots.clean(take);        /* whatever came in, checked once here */
+    if (!take) return false;
+    slots[i] = take;
+    drawnFor(take);
+    Slots.save(slots);
+    says(i, 'KEPT');
+    return true;
+  }
+
+  function recall(i) {
+    const sl = slots[i];
+    if (!sl) return false;
+    apply({ ...sl, playing: transport.playing, pos: Math.round(transport.view.pos) });
+    says(i, 'UP');
+    return true;
+  }
+
+  function clearSlot(i) {
+    if (!slots[i]) return false;
+    slots[i] = null;
+    Slots.save(slots);
+    paintRack();
+    return true;
+  }
+
+  /* The notes a slot holds, built back out of what it kept. */
+  function patternOf(sl) {
+    if (!sl) return [];
+    if (sl.steps) return sl.steps;
+    const sd = makeSeed(sl.key);
+    if (sl.sty) sd.sty = sl.sty;
+    const Qs = {};
+    for (const k of GEN_IDS) Qs[k] = sl.p && typeof sl.p[k] === 'number' ? sl.p[k] : FADERS[k].def;
+    return resolve(sd, sl.root, SCALES[Math.min(sl.scale, SCALES.length - 1)].i, Qs, sl.sty || null);
+  }
+
+  /* ---- out to a file, and back in ------------------------------------ */
+
+  function saveSlot(i) {
+    const sl = slots[i];
+    if (!sl || !saveFile) return;
+    let pat;
+    try { pat = patternOf(sl); } catch (_) { pat = []; }
+    if (!pat.length) { says(i, 'EMPTY'); return; }
+    const bytes = Midi.write(pat, { bpm: sl.bpm, name: 'BASSLINER303 ' + (i + 1) });
+    const name = Midi.filename(sl.bpm, sl.bars);
+    const now = filesNow();
+    Promise.resolve(saveFile(name, bytes)).then(ok => {
+      says(i, ok === false ? 'NO' : now ? 'SAVED' : 'ON EXIT');
+    }).catch(() => says(i, 'NO'));
+  }
+
+  /* A file, once it has been chosen, into a slot. Split out from the
+     picking so a test can hand it a file without a picker, and so the
+     reading and the clamping happen in one place either way. */
+  function openFileInto(i, file) {
+    if (!file || !file.bytes) { says(i, ''); return false; }
+    let got;
+    try { got = Midi.read(file.bytes); }
+    catch (e) { says(i, 'NOT MIDI'); return false; }
+    const take = Slots.clean({
+      steps: got.steps,
+      name: String(file.name || '').replace(/\.midi?$/i, '').slice(0, 20),
+      root, scale: scaleIdx,
+      bpm: got.bpm,
+      p: { ...P, tempo: got.bpm, bars: got.bars },
+      wave: Bass.waveType, quirks: Bass.QUIRKS,
+      mute: { ...Bass.MUTE }, solo: { ...Bass.SOLO },
+      sky: sky.mode,
+      when: Date.now(),
+    });
+    if (!take) { says(i, 'EMPTY'); return false; }
+    slots[i] = take;
+    Slots.save(slots);
+    says(i, 'IN');
+    return true;
+  }
+
+  function openInto(i) {
+    if (!pickFile) return;
+    says(i, filesNow() ? 'PICK…' : 'ON EXIT');
+    Promise.resolve(pickFile())
+      .then(file => openFileInto(i, file))
+      .catch(() => says(i, 'NO'));
+  }
+
+  /* ---- the rack, drawn ------------------------------------------------ */
+
+  const SLOT_W = 376, SLOT_H = 296, SLOT_GX = 24, SLOT_GY = 24, SLOT_X0 = 22, SLOT_Y0 = 62;
+  const slotBox = i => ({
+    x: SLOT_X0 + (i % 2) * (SLOT_W + SLOT_GX),
+    y: SLOT_Y0 + ((i / 2) | 0) * (SLOT_H + SLOT_GY),
+    w: SLOT_W, h: SLOT_H,
+  });
+
+  let overSlot = -1;              /* the slot a dragged take is hovering */
+
+  function paintRack() {
+    const g = rack.g;
+    UI.clear(g, RACKW, RACKH);
+
+    UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
+    UI.word(g, 'DRAG A LINE OFF THE ROLL', RACKW - SLOT_X0, 32,
+            { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
+
+    for (let i = 0; i < Slots.N; i++) {
+      const b = slotBox(i), sl = slots[i];
+      const live = overSlot === i;
+      const hot = hotId === 'slot:' + i;
+
+      /* the slot itself: a card when it holds something, a dashed hole
+         when it does not */
+      UI.rr(g, b.x, b.y, b.w, b.h, 22);
+      if (sl) {
+        g.fillStyle = UI.INK; g.globalAlpha = 1;
+        g.save(); g.translate(0, 7); UI.rr(g, b.x, b.y, b.w, b.h, 22); g.fill(); g.restore();
+        UI.rr(g, b.x, b.y, b.w, b.h, 22);
+        g.fillStyle = UI.WHITE; g.fill();
+        g.strokeStyle = UI.INK; g.lineWidth = live ? 7 : 3; g.stroke();
+      } else {
+        g.setLineDash([13, 11]);
+        g.strokeStyle = live ? UI.INK : UI.LINE;
+        g.lineWidth = live ? 7 : 4;
+        g.stroke();
+        g.setLineDash([]);
+      }
+
+      const n = String(i + 1);
+      UI.word(g, n, b.x + 18, b.y + 28, { size: 26, track: 0.2, align: 'left',
+                                          colour: sl ? UI.INK : UI.LINE, halo: !sl });
+
+      if (!sl) {
+        UI.word(g, live ? 'DROP IT' : 'EMPTY', b.x + b.w / 2, b.y + b.h / 2,
+                { size: 26, track: 0.3, colour: live ? UI.INK : UI.LINE });
+        /* an empty slot can still be filled from a file */
+        key(g, 'open:' + i, b.x + b.w / 2 - 78, b.y + b.h - 70, 156, 52, 'OPEN', () => openInto(i));
+        continue;
+      }
+
+      /* the line itself, in miniature */
+      const sk = drawnFor(sl);
+      const gx = b.x + 18, gy = b.y + 48, gw = b.w - 36, gh = 110;
+      g.fillStyle = INKA(0.05); UI.rr(g, gx, gy, gw, gh, 10); g.fill();
+      const step = gw / Math.max(1, sk.length);
+      for (let k = 0; k < sk.length; k++) {
+        const st = sk[k];
+        if (!st) continue;
+        const y = gy + gh - 14 - st.y * (gh - 28);
+        UI.rr(g, gx + k * step + 1, y - 6, Math.max(4, step - 2.5), 12, 5);
+        g.fillStyle = st.x ? UI.wheelAt(k / BAR / 4) : UI.MUT;
+        g.fill();
+      }
+
+      /* key, length and tempo, shrunk to fit rather than run off the card */
+      const line = (sl.steps ? (sl.name || 'FILE').toUpperCase()
+                             : noteName(sl.root) + ' ' + (SCALE_SHORT[sl.scale] || '')) +
+                   '  ' + sl.bars + 'BAR  ' + Math.round(sl.bpm);
+      UI.word(g, line, b.x + b.w / 2, gy + gh + 26,
+              { size: 21, track: 0.1, colour: UI.MUT, halo: false, max: b.w - 36 });
+
+      const kw = 96, kh = 52, ky = b.y + b.h - 68;
+      key(g, 'save:' + i, b.x + 18, ky, kw, kh, 'SAVE', () => saveSlot(i));
+      key(g, 'open:' + i, b.x + 18 + kw + 10, ky, kw, kh, 'OPEN', () => openInto(i));
+      key(g, 'clear:' + i, b.x + b.w - 18 - 56, ky, 56, kh, '×', () => clearSlot(i));
+
+      /* What just happened, in the corner — not across the picture, which
+         is the one thing in the slot worth looking at. */
+      if (slotMsg[i]) {
+        const tw = Math.max(74, slotMsg[i].length * 17 + 24);
+        g.globalAlpha = Math.min(1, msgT[i]);
+        UI.rr(g, b.x + b.w - 14 - tw, b.y + 12, tw, 40, 12);
+        g.fillStyle = UI.INK; g.fill();
+        UI.word(g, slotMsg[i], b.x + b.w - 14 - tw / 2, b.y + 33,
+                { size: 22, track: 0.16, colour: UI.WHITE, halo: false });
+        g.globalAlpha = 1;
+      }
+      if (hot) { UI.rr(g, b.x, b.y, b.w, b.h, 22); g.strokeStyle = UI.INK; g.lineWidth = 7; g.stroke(); }
+    }
+
+    rack.tex.needsUpdate = true;
+  }
+
+  /* a small printed key on the rack, registered as it is drawn */
+  function key(g, id, x, y, w, h, label, act) {
+    const on = hotId === id;
+    g.save(); g.translate(0, 4); UI.rr(g, x, y, w, h, 14); g.fillStyle = UI.INK; g.fill(); g.restore();
+    UI.rr(g, x, y, w, h, 14);
+    g.fillStyle = on ? UI.LIME : UI.WHITE; g.fill();
+    g.strokeStyle = UI.INK; g.lineWidth = 2; g.stroke();
+    UI.word(g, label, x + w / 2, y + h / 2, { size: 24, track: 0.2, colour: UI.INK, halo: false });
+    if (!RHOT.some(r => r.id === id)) box(RHOT, id, x, y, w, h, act);
+  }
+
+  /* The slot bodies, registered once. The keys drawn on top of them
+     register themselves as they are drawn, and sit later in the list, so
+     a press on SAVE finds SAVE and not the slot underneath. */
+  for (let i = 0; i < Slots.N; i++) {
+    const b = slotBox(i);
+    box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
+  }
+
+  rack.pick.userData.onSelect = () => press(rack, rayRef);
 
   /* ---- input ------------------------------------------------------- */
   function press(face, ray) {
@@ -676,25 +964,121 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   bar.pick.userData.onSelect = () => press(bar, rayRef);
   sheet.pick.userData.onSelect = () => press(sheet, rayRef);
 
-  const MOVERS = () => [bar.mv, sheet.mv, roll.mv];
+  const MOVERS = () => [bar.mv, sheet.mv, roll.mv, rack.mv];
   let held = null;                      /* the panel being carried, if any */
+
+  /* ---- carrying a line ------------------------------------------------
+     Press the roll and the line comes away in your hand as a card. Let go
+     over a slot and it is kept; let go anywhere else and it goes back.
+
+     The roll is not editable — there is no step editing anywhere in this
+     app — so a press on it had nothing to do. Now it has the one thing it
+     should have: picking up what it is showing you.                        */
+  const CARDW = 384, CARDH = 232;
+  const card = (() => {
+    const cv = document.createElement('canvas');
+    cv.width = CARDW; cv.height = CARDH;
+    const g = cv.getContext('2d');
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.30, 0.181),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false })
+    );
+    mesh.renderOrder = 12;
+    mesh.visible = false;
+    group.add(mesh);
+    return { cv, g, tex, mesh };
+  })();
+
+  let inHand = null;                  /* the take in your hand */
+  let cardDist = 0.9, cardFade = 0;
+
+  function paintCard() {
+    const g = card.g;
+    UI.clear(g, CARDW, CARDH);
+    g.save(); g.translate(0, 8); UI.rr(g, 10, 10, CARDW - 20, CARDH - 20, 22);
+    g.fillStyle = UI.INK; g.fill(); g.restore();
+    UI.rr(g, 10, 10, CARDW - 20, CARDH - 20, 22);
+    g.fillStyle = UI.WHITE; g.fill();
+    g.strokeStyle = UI.INK; g.lineWidth = 4; g.stroke();
+
+    const sk = Slots.sketch(inHand, pattern);
+    const gx = 34, gy = 46, gw = CARDW - 68, gh = 104;
+    const step = gw / Math.max(1, sk.length);
+    for (let k = 0; k < sk.length; k++) {
+      const st = sk[k];
+      if (!st) continue;
+      const y = gy + gh - 10 - st.y * (gh - 20);
+      UI.rr(g, gx + k * step + 1.5, y - 5, Math.max(3, step - 3), 10, 4);
+      g.fillStyle = st.x ? UI.wheelAt(k / BAR / 4) : UI.MUT;
+      g.fill();
+    }
+    const c = inHand || {};
+    UI.word(g, (c.bars || 1) + ' BAR  ·  ' + Math.round(c.bpm || P.tempo), CARDW / 2, CARDH - 44,
+            { size: 24, track: 0.16, colour: UI.MUT });
+    card.tex.needsUpdate = true;
+  }
+
+  function liftTake(ray) {
+    if (!pattern.length) return false;
+    inHand = takeNow();
+    if (!inHand) return false;
+    const hit = ray && ray.intersectObject(roll.pick, false)[0];
+    cardDist = hit ? Math.max(0.4, hit.distance) : 0.9;
+    cardFade = 0;
+    card.mesh.visible = true;
+    paintCard();
+    moveCard(ray);
+    return true;
+  }
+
+  const _cp = new THREE.Vector3();
+  function moveCard(ray) {
+    if (!inHand || !ray) return;
+    _cp.copy(ray.ray.origin).addScaledVector(ray.ray.direction, cardDist);
+    card.mesh.position.copy(group.worldToLocal(_cp.clone()));
+    card.mesh.quaternion.copy(camera.quaternion);
+
+    /* which slot it is over, if any */
+    const h = hitFor(rack, ray);
+    let over = -1;
+    if (h) for (let i = 0; i < Slots.N; i++) {
+      const b = slotBox(i);
+      if (h.u >= b.x && h.u <= b.x + b.w && h.v >= b.y && h.v <= b.y + b.h) { over = i; break; }
+    }
+    if (over !== overSlot) { overSlot = over; paintRack(); }
+  }
+
+  function dropTake() {
+    if (!inHand) return false;
+    const took = overSlot >= 0 && dropInto(overSlot, inHand);
+    inHand = null;
+    overSlot = -1;
+    card.mesh.visible = false;
+    paintRack();
+    return took;
+  }
 
   function grabConsole(obj, ray) {
     rayRef = ray || rayRef;
     for (const mv of MOVERS()) if (mv.grab(obj, rayRef)) { held = mv; return true; }
-    if (obj !== bar.pick && obj !== sheet.pick) return false;
-    const face = obj === bar.pick ? bar : sheet;
+    if (obj === roll.pick) return liftTake(rayRef);
+    if (obj !== bar.pick && obj !== sheet.pick && obj !== rack.pick) return false;
+    const face = obj === bar.pick ? bar : obj === rack.pick ? rack : sheet;
     const h = hitFor(face, rayRef);
     if (h && h.r && h.r.drag) { grabbed = h.r; grabbed.face = face; h.r.drag(h.u, h.v, true); paint(); return true; }
     return false;
   }
   function releaseConsole() {
     grabbed = null;
+    if (inHand) dropTake();
     if (held) { held.release(); held = null; }
   }
   function aim(ray) {
     rayRef = ray || rayRef;
     if (held) { held.drag(rayRef); return; }
+    if (inHand) { moveCard(rayRef); return; }
     if (!grabbed) return;
     const h = hitFor(grabbed.face || sheet, rayRef);
     if (h) { grabbed.drag(h.u, h.v, false); paint(); }
@@ -711,8 +1095,11 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   function update(t, dt = 0.016, hovered = null, raycaster = null) {
     if (raycaster) rayRef = raycaster;
 
-    const onFace = hovered === bar.pick || (hovered === sheet.pick && sheet.grp.visible);
-    const under = onFace ? hitFor(hovered === bar.pick ? bar : sheet, raycaster) : null;
+    const onFace = hovered === bar.pick || hovered === rack.pick ||
+                   (hovered === sheet.pick && sheet.grp.visible);
+    const under = onFace
+      ? hitFor(hovered === bar.pick ? bar : hovered === rack.pick ? rack : sheet, raycaster)
+      : null;
     const nowHot = under && under.r ? under.r.id : null;
     if (nowHot !== hotId) { hotId = nowHot; paint(); }
 
@@ -720,6 +1107,14 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
        the transport running, a take moving, a channel going quiet —
        is caught here rather than by remembering to repaint at each
        of the places that could change it. */
+    /* the word a slot says after you do something to it, fading out */
+    for (let i = 0; i < Slots.N; i++) {
+      if (!msgT[i]) continue;
+      msgT[i] = Math.max(0, msgT[i] - dt);
+      if (!msgT[i]) { slotMsg[i] = ''; paintRack(); }
+      else if (msgT[i] < 1) paintRack();
+    }
+
     const sig = sigOf();
     if (sig !== pageSig) { pageSig = sig; paint(); }
 
@@ -779,9 +1174,10 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
   paint();
 
   return {
-    group, update, arm, allOff, aim, surfaces: { bar, sheet, roll }, grabConsole, releaseConsole, push,
+    group, update, arm, allOff, aim, surfaces: { bar, sheet, roll, rack }, grabConsole, releaseConsole, push,
     get carrying() { return !!held; },
-    console: [bar.pick, sheet.pick, roll.pick, bar.mv.pick, sheet.mv.pick, roll.mv.pick],
+    console: [bar.pick, sheet.pick, roll.pick, rack.pick,
+              bar.mv.pick, sheet.mv.pick, roll.mv.pick, rack.mv.pick],
     touch: [],
     transport, P, Bass, sky,
     get pattern() { return pattern; },
@@ -792,6 +1188,11 @@ export function mount({ THREE, scene, camera, T = k => k, watching = () => false
     get takes() { return history.length; },
     get at() { return hpos; },
     get seed() { return JSON.stringify(seed); },
+    /* the four slots, and every door into them */
+    get slots() { return slots; },
+    dropInto, recall, clearSlot, saveSlot, openInto, openFileInto,
+    get holding() { return inHand; },
+    patternOf,
     goHistory,
     get style() { return STYLE ? { on: styleOn, n: STYLE.n } : null; },
     scrub(d) { const L = pattern.length || 1; idlePos = ((idlePos + d) % L + L) % L; },

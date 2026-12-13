@@ -33,6 +33,38 @@ export const DEAD  = '#e6e8de';
 export const MONO = '"JetBrains Mono", ui-monospace, "Roboto Mono", "Droid Sans Mono", monospace';
 export const TAU = Math.PI * 2;
 
+/* ---- the phrase wheel -------------------------------------------------
+   The accents used to be lime, always. They now walk round the app's own
+   four colours, a phrase at a time, so four bars in you can see at a glance
+   that you are four bars in. The change is a fade rather than a cut: a hard
+   switch across a whole screen is fine on a page and horrible an inch from
+   your eye.
+
+   Only the last quarter of a phrase fades, so most of each four bars is
+   flatly one colour — this is a screenprint, and a screenprint does not
+   have a gradient running through the middle of it.                       */
+export const WHEEL = [LIME, HOT, CY, VIO];
+
+const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const RGB = WHEEL.map(hex);
+const smooth = t => t * t * (3 - 2 * t);
+
+/* `phrase` is how far through the take you are, counted in four-bar
+   phrases: 0 at the start, 1 at the first phrase line, and so on. */
+export function wheelAt(phrase, alpha) {
+  const n = WHEEL.length;
+  const i = Math.floor(phrase);
+  const f = phrase - i;
+  const k = f < 0.75 ? 0 : smooth((f - 0.75) / 0.25);
+  const a = RGB[((i % n) + n) % n], b = RGB[(((i + 1) % n) + n) % n];
+  const r = Math.round(a[0] + (b[0] - a[0]) * k);
+  const g = Math.round(a[1] + (b[1] - a[1]) * k);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+  return alpha === undefined
+    ? '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)
+    : 'rgba(' + r + ',' + g + ',' + bl + ',' + alpha + ')';
+}
+
 export function rr(g, x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2);
   g.beginPath();
@@ -65,21 +97,34 @@ let HALO = false;
 export const setHalo = v => { HALO = v; };
 
 export function word(g, text, x, y, {
-  size = 24, track = 0.14, colour = INK, weight = 800, align = 'center', baseline = 'middle'
+  size = 24, track = 0.14, colour = INK, weight = 800, align = 'center', baseline = 'middle',
+  /* The halo is for type floating on nothing. On a solid card it is the
+     wrong thing twice over: it is not needed, and white letters on ink get
+     a white outline, which closes up the counters and turns a word into a
+     smudge. So anything printed on its own ground turns it off. */
+  halo = HALO,
+  /* Shrink until it fits, for a line whose length is not known in advance:
+     a key name, a file's name, a tempo that went from 88 to 165. */
+  max = 0,
 } = {}) {
   if (!text) return 0;
   const s = String(text);
   g.save();
-  g.font = weight + ' ' + size + 'px ' + MONO;
   g.textBaseline = baseline;
   g.fillStyle = colour;
-  const sp = size * track;
-  let w = 0;
-  for (const ch of s) w += g.measureText(ch).width + sp;
-  w -= sp;
+  let sp = size * track, w = 0;
+  const measure = () => {
+    g.font = weight + ' ' + size + 'px ' + MONO;
+    sp = size * track;
+    w = 0;
+    for (const ch of s) w += g.measureText(ch).width + sp;
+    w -= sp;
+  };
+  measure();
+  while (max > 0 && w > max && size > 10) { size -= 1; measure(); }
   let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   g.textAlign = 'left';
-  if (HALO) {
+  if (halo) {
     g.lineJoin = 'round'; g.lineCap = 'round';
     g.lineWidth = Math.max(3, size * 0.30);
     g.strokeStyle = 'rgba(255,255,255,.95)';

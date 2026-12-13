@@ -1509,9 +1509,76 @@ function animateButtons(dt) {
    would tell anybody. Alone in here — which is the normal case — it is
    false and not a byte of it is computed. */
 const watching = () => company.live && company.peers > 0;
+/* ---- files, and the fact that a headset has no desktop ----------------
+   Inside an immersive session there is no DOM in front of your eyes: the
+   dom-overlay module is specified for AR only and the Quest browser turns
+   it down for immersive-vr. So a save dialog and a file picker have
+   nowhere to appear — the same reason opening a project from a plinth has
+   to end the session.
+
+   Rather than refuse, the room remembers. Ask to save a line while you are
+   in there and the slot says ON EXIT; take the headset off and the file is
+   written. Ask to open one and the picker is waiting when you come out.
+   Nothing is lost and nothing pretends to have worked.                     */
+const presenting = () => !!(renderer.xr && renderer.xr.isPresenting);
+const pending = { saves: [], picks: [] };
+
+function writeFile(name, bytes) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/midi' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function askForFile() {
+  return new Promise(resolve => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.mid,.midi,audio/midi';
+    inp.style.position = 'fixed';
+    inp.style.left = '-9999px';
+    document.body.appendChild(inp);
+    let done = false;
+    const finish = v => { if (done) return; done = true; inp.remove(); resolve(v); };
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return finish(null);
+      try { finish({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }); }
+      catch (_) { finish(null); }
+    });
+    /* a picker the user walks away from should not hang the slot for ever */
+    addEventListener('focus', () => setTimeout(() => finish(null), 800), { once: true });
+    inp.click();
+  });
+}
+
+const saveFile = (name, bytes) => {
+  if (presenting()) { pending.saves.push({ name, bytes }); return true; }
+  writeFile(name, bytes);
+  return true;
+};
+
+const pickFile = () => {
+  if (!presenting()) return askForFile();
+  /* queued: the picker opens the moment the session ends */
+  return new Promise(resolve => pending.picks.push(resolve));
+};
+
+function flushFiles() {
+  const saves = pending.saves.splice(0);
+  for (const f of saves) writeFile(f.name, f.bytes);
+  const picks = pending.picks.splice(0);
+  /* one picker at a time, or the browser blocks all but the first */
+  (async () => { for (const done of picks) done(await askForFile()); })();
+}
+
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
-  roll:    () => mountBass   ({ THREE, scene, camera, T, watching })
+  roll:    () => mountBass   ({ THREE, scene, camera, T, watching,
+                               saveFile, pickFile, filesNow: () => !presenting() })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -2382,6 +2449,7 @@ renderer.xr.addEventListener('sessionstart', () => {
 });
 
 renderer.xr.addEventListener('sessionend', () => {
+  flushFiles();   /* whatever the slots asked for while you were in there */
   mode = 'gate';
   gate.classList.remove('gone');
   arc.visible = marker.visible = false;
