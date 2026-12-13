@@ -20,7 +20,8 @@ Quest browser, once it is on HTTPS.
     index.html              the room
     projects.js             what stands in it
     shots/*.jpg             a screenshot of each live app, for the signs
-    synapse-engine.js       the chord engine, lifted from chords (not wired in yet)
+    synapse-engine.js       the chord engine, lifted from chords
+    synapse-vr.js           SYNAPSE as a place: the expanse and its neurons
     tools/capture.js        re-captures the screenshots from the live sites
     tools/shrink.py         resizes them and writes the JPEGs
     lib/three.module.js     three.js r187, vendored (MIT)
@@ -147,6 +148,43 @@ mouse clicks, because at least one of those cards ignores an untrusted
 `element.click()`. A `SETTLE` table gives the slower ones longer to draw.
 `tools/shrink.py` does the resize and the JPEG pass. Re-run both when an app
 changes its look.
+
+## SYNAPSE, in the room
+
+SYNAPSE is not a page the room sends you to. Its card has a fourth button,
+**Step inside**, and pressing it teleports you: the lab goes out, and you
+are in a black expanse with the seven neurons floating in front of you and
+stars behind them. *Back to the lab* brings you out again, on the spot you
+left from. `projects.js` marks it with `vr: true`, which is what puts the
+button on the card; every other project still opens on the web, and the
+flat SYNAPSE is still one button along.
+
+`synapse-vr.js` is the place itself. It asks `synapse-engine.js` what each
+neuron is — `Harmony.chord(key, mode, degree)` — and takes its colour from
+the same hue wheel the 2D app uses, so a chord looks the same in both. The
+room never learns any harmony: it calls `mount()` and gets a group.
+
+**The layout is the 2D app's own**, and deliberately so: seven neurons on a
+circle in x and y with a small wobble in z, in the order `[0,4,1,5,2,6,3]`
+so each neighbour is a fifth away and the colours flow round the ring, with
+the same threads strung between them. Standing in the middle of that circle
+was the obvious first try in three dimensions and it was wrong — you can
+see one neuron at a time, and the threads between the others sweep past
+your face. So it floats in front of you instead, near enough to point at
+and far enough to hold all seven at once.
+
+**Lighting.** Nothing lights an expanse, and a sphere lit only by its own
+emissive colour is a flat disc, so one dim lamp sits beside the viewer to
+put a highlight on each orb. The stars are one `Points` cloud on a shell
+rather than in a box, each one a single round sprite drawn once and shared
+— 1400 square point sprites read as pixels, not as stars.
+
+**The fade** is a black sphere on the camera, not a page element: a page
+element is not in the headset's view. It runs on a clock rather than an
+ease, because an ease that converges by a fraction per frame takes as many
+frames however slow they are — at five frames a second that turned a third
+of a second into four. It is given the real frame time, not the clamped one
+the movement uses.
 
 ## Resolution
 

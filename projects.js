@@ -16,7 +16,7 @@
 export const PROJECTS = [
   {
     name: 'SYNAPSE', accent: ' chords', kind: 'Chord instrument', color: '#4d5fd6',
-    tag: 'Web app · MIDI out', vis: 'synapse', vr: false,
+    tag: 'Web app · MIDI out', vis: 'synapse', vr: true,
     text: 'Seven glowing neurons drifting in 3D space, one for each chord in your key. Touch near one to play it; around its heart, twelve directions bend the chord. Tie chords onto a glowing string to build progressions that loop with kick and hats.',
     chips: ['Web Audio', '12 bends', 'Progression string', 'MIDI out · .mid'],
     live: 'https://raymalonemac.github.io/chords/',

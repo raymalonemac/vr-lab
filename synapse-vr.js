@@ -6,6 +6,9 @@
    what it asks the engine for. Nothing in index.html learns either: it
    calls mount() with a place to put it.
 
+   SYNAPSE is not a room: it is a black expanse you are teleported into,
+   with the neurons floating in it and stars behind them.
+
    The layout follows the 2D app: seven neurons in a ring, in the order
    [0,4,1,5,2,6,3], so each neighbour is a fifth away and the colours flow
    round the ring rather than jumping about. The same links are drawn
@@ -23,11 +26,20 @@ export const LINKS = (() => {
   return out.concat([[6, 0], [3, 4], [5, 0], [1, 3]]);
 })();
 
+/* The 2D app lays the seven out on a circle in x and y with a small wobble
+   in z, and you look AT it. Standing in the middle of that circle instead
+   was the obvious first try in three dimensions and it was wrong: you can
+   see one neuron at a time, and the threads between the others sweep past
+   your face. So the constellation keeps its own shape and floats in front
+   of you, near enough to point at and far enough to hold all seven at
+   once. */
 export const RING = {
-  r: 1.6,          /* far enough to stand inside and turn */
-  y: 1.30,         /* a little below eye height, so you look slightly down */
-  lift: 0.17,      /* the ring is not flat: the 2D app wobbles it too */
-  orb: 0.115
+  r: 1.22,         /* radius of the circle the seven sit on */
+  y: 1.74,         /* its middle, above eye height: the lowest neuron has
+                      to clear the hint bar at the bottom of a phone */
+  z: -3.00,        /* how far out it floats */
+  wob: 0.34,       /* the 2D app's z wobble, in metres */
+  orb: 0.17
 };
 
 /* where a neuron sits, in the instrument's own space */
@@ -35,30 +47,81 @@ export function seatOf(slot) {
   const a = slot * Math.PI * 2 / 7;
   return {
     x: Math.sin(a) * RING.r,
-    y: RING.y + RING.lift * Math.sin(a * 2 + 0.6),
-    z: -Math.cos(a) * RING.r,
+    y: RING.y - Math.cos(a) * RING.r,
+    z: RING.z + RING.wob * Math.sin(a * 2 + 0.6),
     a
   };
 }
 
-export function mount({ THREE, scene, at, key = 0, mode = 'major' }) {
+export function mount({ THREE, scene, key = 0, mode = 'major' }) {
   const group = new THREE.Group();
-  group.position.set(at.x, 0, at.z);
+  group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
 
+  /* The expanse. No floor and no walls: the 2D app's starfield, far enough
+     out to have no parallax worth speaking of, so it reads as distance
+     rather than as a wall of dots. Points are one draw call for all of it. */
+  const STARS = 1400;
+  const starPos = new Float32Array(STARS * 3);
+  const starCol = new Float32Array(STARS * 3);
+  for (let i = 0; i < STARS; i++) {
+    /* on a shell, not in a box, or the corners would be denser than ahead */
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2;
+    const r = 26 + Math.random() * 34, w = Math.sqrt(1 - u * u);
+    starPos[i * 3]     = r * w * Math.cos(th);
+    starPos[i * 3 + 1] = r * u * 0.55 + 2;
+    starPos[i * 3 + 2] = r * w * Math.sin(th);
+    const b = 0.25 + Math.random() * 0.75;
+    starCol[i * 3] = b * 0.82; starCol[i * 3 + 1] = b * 0.88; starCol[i * 3 + 2] = b;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  /* A point sprite with no map is a square, and 1400 squares read as
+     pixels rather than as stars, so one small round dot is drawn once and
+     every star shares it. */
+  const dot = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0.00, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.35, 'rgba(255,255,255,0.72)');
+    rg.addColorStop(1.00, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    size: 0.42, sizeAttenuation: true, vertexColors: true, map: dot,
+    transparent: true, opacity: 0.95, depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+  group.add(stars);
+
   const orbGeo = new THREE.SphereGeometry(RING.orb, 40, 28);
-  const linkGeo = new THREE.CylinderGeometry(0.006, 0.006, 1, 7, 1, true);
+  const linkGeo = new THREE.CylinderGeometry(0.004, 0.004, 1, 6, 1, true);
 
   /* one pale material for every thread: the colour lives in the orbs, and
      a thread that tried to be two colours at once would only muddy them */
   const linkMat = new THREE.MeshBasicMaterial({
-    color: 0x9fb0c4, transparent: true, opacity: 0.34
+    color: 0x8ea4bd, transparent: true, opacity: 0.22, depthWrite: false
   });
+
+  /* Nothing lights the expanse, and a sphere lit only by its own emissive
+     colour is a flat disc. One dim lamp beside the viewer is enough to put
+     a highlight on each orb and bring the roundness back, without making
+     the place look like a room. */
+  const lamp = new THREE.PointLight(0xdfe8ff, 2.6, 14, 1.6);
+  lamp.position.set(0.9, 2.3, 0.8);
+  group.add(lamp);
+  group.add(new THREE.AmbientLight(0x404a60, 0.5));
 
   const neurons = ORDER.map((deg, slot) => {
     const seat = seatOf(slot);
     const mat = new THREE.MeshStandardMaterial({
-      roughness: 0.30, metalness: 0.0, envMapIntensity: 0.4
+      roughness: 0.34, metalness: 0.08, envMapIntensity: 0.4
     });
     const mesh = new THREE.Mesh(orbGeo, mat);
     mesh.position.set(seat.x, seat.y, seat.z);
@@ -82,16 +145,6 @@ export function mount({ THREE, scene, at, key = 0, mode = 'major' }) {
     return m;
   });
 
-  /* a circle on the floor under the ring, the same language as the lab's
-     inlay, so the instrument reads as belonging to the room */
-  const inlay = new THREE.Mesh(
-    new THREE.RingGeometry(RING.r - 0.03, RING.r - 0.018, 140),
-    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
-  );
-  inlay.rotation.x = -Math.PI / 2;
-  inlay.position.y = 0.004;
-  group.add(inlay);
-
   /* Ask the engine what each neuron is, and take its colour from the same
      hue wheel the 2D app uses, so a chord looks the same in both. */
   function retune(k = key, md = mode) {
@@ -102,7 +155,7 @@ export function mount({ THREE, scene, at, key = 0, mode = 'major' }) {
       const [r, g, b] = n.rgb.map(v => v / 255);
       n.mat.color.setRGB(r * 0.22, g * 0.22, b * 0.22);
       n.mat.emissive.setRGB(r, g, b);
-      n.mat.emissiveIntensity = 0.62;
+      n.mat.emissiveIntensity = 0.46;
     });
   }
   retune(key, mode);
@@ -112,7 +165,7 @@ export function mount({ THREE, scene, at, key = 0, mode = 'major' }) {
      like a fault rather than a pulse. */
   function update(t) {
     neurons.forEach(n => {
-      const breath = 0.52 + 0.10 * Math.sin(t * 0.9 + n.slot * 0.9);
+      const breath = 0.40 + 0.09 * Math.sin(t * 0.9 + n.slot * 0.9);
       n.mat.emissiveIntensity = breath + n.lit * 0.9;
       const s = 1 + n.lit * 0.12;
       n.mesh.scale.setScalar(s);
@@ -120,7 +173,7 @@ export function mount({ THREE, scene, at, key = 0, mode = 'major' }) {
   }
 
   return {
-    group, neurons, links, inlay, update, retune,
+    group, neurons, links, stars, update, retune,
     get key() { return key; },
     get mode() { return mode; },
     meshes: neurons.map(n => n.mesh)

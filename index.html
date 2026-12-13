@@ -202,6 +202,7 @@
 <script type="module">
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
+import { mount as mountSynapse } from './synapse-vr.js';
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -231,6 +232,9 @@ const STR = {
     failBody: 'The browser refused to start VR. Close any other VR tab and try again.',
     close: 'Close',
     openApp: 'Open app',
+    stepInside: 'Step inside',
+    backToLab: 'Back to the lab',
+    hudSpace: 'Drag to look \u00b7 press the orbs \u00b7 Back to the lab, on your right',
     source: 'Source',
     leaveTitle: 'This leaves the room',
     leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
@@ -261,6 +265,9 @@ const STR = {
     failBody: 'Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie.',
     close: 'Fermer',
     openApp: 'Ouvrir l’app',
+    stepInside: 'Entrer',
+    backToLab: 'Retour au labo',
+    hudSpace: 'Glisse pour regarder \u00b7 touche les orbes \u00b7 Retour au labo, \u00e0 droite',
     source: 'Source',
     leaveTitle: 'Cela quitte la salle',
     leaveBody: 'Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt.',
@@ -1182,7 +1189,7 @@ function loadShots() {
 }
 loadShots();
 
-THEME.lights(scene);
+const roomLights = THEME.lights(scene);
 
 /* =========================================================================
    6. CONTROLLERS — drawn here, not downloaded. The usual
@@ -1359,11 +1366,13 @@ function panelButton(w, h, x, y) {
   return m;
 }
 
+const btnEnter = panelButton(0.30, 0.082, -0.335, -0.40);
 const btnOpen  = panelButton(0.30, 0.082, -0.175, -0.40);
 const btnSrc   = panelButton(0.30, 0.082,  0.175, -0.40);
 const btnClose = panelButton(0.072, 0.072, 0.487, 0.258);
-const panelButtons = [btnOpen, btnSrc, btnClose];
+const panelButtons = [btnEnter, btnOpen, btnSrc, btnClose];
 
+btnEnter.userData.onSelect = () => enterSpace();
 btnOpen.userData.onSelect  = () => { if (panelProject) requestLeave(panelProject.live); };
 btnSrc.userData.onSelect   = () => { if (panelProject) requestLeave(panelProject.repo); };
 btnClose.userData.onSelect = () => closePanel();
@@ -1377,20 +1386,38 @@ function openPanel(i) {
   q.plaque.visible = false;
 
   swapMaterial(panelFace, THEME.infoPanel(q.p));
-  swapMaterial(btnOpen, THEME.button(T('openApp'), q.p.color));
+
+  /* A project built into the room gets a third button, and it is the one
+     the card leads with: stepping inside is the better offer, and the flat
+     web app is still there next to it for anyone who wants it. */
+  const here = !!q.p.vr;
+  btnEnter.visible = here;
+  swapMaterial(btnOpen, THEME.button(T('openApp'), here ? '#4a505b' : q.p.color));
   swapMaterial(btnSrc, THEME.button(T('source'), '#4a505b'));
+  if (here) swapMaterial(btnEnter, THEME.button(T('stepInside'), q.p.color));
   if (!btnClose.material.map) swapMaterial(btnClose, THEME.closeButton());
+  btnEnter.position.x = -0.335;
+  btnOpen.position.x = here ? 0 : -0.175;
+  btnSrc.position.x = here ? 0.335 : 0.175;
 
   q.root.add(panel);
   panel.position.set(0, PANEL.y, PANEL.out);
   panel.rotation.set(0, 0, 0);
   panel.visible = true;
 
+  /* Every card's buttons go in in the same order, always. Adding only the
+     newly-shown ones would leave the order depending on which card you
+     opened before this one, and anything that reaches for "the last button
+     but one" would quietly get a different button. */
+  panelButtons.forEach(b => {
+    const k = interactive.indexOf(b);
+    if (k !== -1) interactive.splice(k, 1);
+  });
   panelButtons.forEach(b => {
     b.userData.hover = 0;
     b.scale.setScalar(1);
     b.position.z = b.userData.z0;
-    if (!interactive.includes(b)) interactive.push(b);
+    if (b.visible) interactive.push(b);
   });
 }
 
@@ -1414,6 +1441,107 @@ function animateButtons(dt) {
     const v = b.userData.hover;
     b.scale.setScalar(1 + v * 0.06);
     b.position.z = b.userData.z0 + v * 0.009;
+  });
+}
+
+/* =========================================================================
+   6c2. SYNAPSE — not a room but a place you are teleported to: a black
+        expanse with the neurons floating in it. The lab is hidden rather
+        than left behind you, so none of it is drawn while you are in here.
+
+        The fade is a black sphere on the camera, not a DOM overlay: an
+        overlay is a page element, and a page element is not in the headset's
+        view. This way the same fade works on a desk, on a phone and in VR.
+   ========================================================================= */
+let synapse = null;                 /* built once, the first time you go */
+let inSpace = false;
+let spaceReturn = null;             /* where you stood when you left */
+
+const fade = new THREE.Mesh(
+  new THREE.SphereGeometry(0.4, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0x05060a, side: THREE.BackSide,
+                                transparent: true, opacity: 0, depthTest: false })
+);
+fade.renderOrder = 999;
+fade.visible = false;
+camera.add(fade);
+
+/* The fade runs on a clock, not on an ease: an ease that converges by a
+   fraction per frame takes as many frames however slow they are, and at
+   five frames a second that turned a third of a second into four. This way
+   the blackout is 0.32 s wherever it runs, and on a slow frame it simply
+   takes a bigger step. */
+const FADE_S = 0.32;
+const veil = { v: 0, to: 0, then: null };
+function fadeTo(v, then) { veil.to = v; veil.then = then || null; fade.visible = true; }
+function stepFade(dt) {
+  if (veil.v === veil.to) {
+    if (veil.then) { const f = veil.then; veil.then = null; f(); }
+    if (veil.v === 0) fade.visible = false;
+    return;
+  }
+  const step = Math.max(dt, 1 / 120) / FADE_S;
+  veil.v += Math.sign(veil.to - veil.v) * Math.min(step, Math.abs(veil.to - veil.v));
+  fade.material.opacity = veil.v;
+}
+
+function showLab(on) {
+  room.visible = on;
+  plinths.forEach(q => { q.root.visible = on; });
+  roomLights.visible = on;
+  scene.fog.far = on ? THEME.fog.far : 1e6;
+  scene.background.set(on ? THEME.base : 0x05060a);
+}
+
+/* The way out, floating below the ring where it is always in view when
+   you look down, and never in front of a neuron. */
+const exitPlate = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.62, 0.155),
+  new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
+);
+/* low and to the right: clear of the lowest neuron, clear of the hint bar
+   down the middle of a phone, and turned to face where you arrive */
+exitPlate.position.set(1.42, 0.78, -2.35);
+exitPlate.lookAt(0, 1.6, 0);
+exitPlate.renderOrder = 10;
+exitPlate.visible = false;
+exitPlate.userData.onSelect = () => leaveSpace();
+scene.add(exitPlate);
+
+function enterSpace() {
+  if (inSpace) return;
+  closePanel();
+  fadeTo(1, () => {
+    if (!synapse) synapse = mountSynapse({ THREE, scene });
+    inSpace = true;
+    spaceReturn = { x: rig.position.x, z: rig.position.z, ry: rig.rotation.y };
+    showLab(false);
+    synapse.group.visible = true;
+    if (!exitPlate.material.map) swapMaterial(exitPlate, THEME.button(T('backToLab'), '#2b3550'));
+    exitPlate.visible = true;
+    if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
+    rig.position.set(0, 0, 0);
+    setYaw(0); pitch = 0;
+    hudText();
+    fadeTo(0);
+  });
+}
+
+function leaveSpace() {
+  if (!inSpace) return;
+  fadeTo(1, () => {
+    inSpace = false;
+    synapse.group.visible = false;
+    exitPlate.visible = false;
+    const k = interactive.indexOf(exitPlate);
+    if (k !== -1) interactive.splice(k, 1);
+    showLab(true);
+    if (spaceReturn) {
+      rig.position.set(spaceReturn.x, 0, spaceReturn.z);
+      setYaw(spaceReturn.ry);
+    }
+    hudText();
+    fadeTo(0);
   });
 }
 
@@ -1491,6 +1619,7 @@ function clampToRoom() {
 
 /* Parabolic aim: walk the curve forward until it crosses the floor. */
 function aimArc(controller) {
+  if (inSpace) { arc.visible = false; marker.visible = false; return null; }
   controller.getWorldPosition(_o);
   controller.getWorldQuaternion(_q);
   _d.set(0, 0, -1).applyQuaternion(_q).multiplyScalar(7.8);
@@ -1567,6 +1696,7 @@ function pollXR(dt) {
    ========================================================================= */
 const keys = new Set();
 let yaw = 0, pitch = 0, locked = false;
+function setYaw(v) { yaw = v; }
 
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -2003,6 +2133,7 @@ addEventListener('keydown', e => {
   if (e.code !== 'Escape') return;
   if (modal.classList.contains('on')) hideModal();
   else if (panel.visible) closePanel();
+  else if (inSpace) leaveSpace();
 });
 
 /* =========================================================================
@@ -2019,6 +2150,7 @@ btnDesk.addEventListener('click', enterDesktop);
 function hudText() {
   const touch = document.body.classList.contains('touch');
   const portrait = window.innerHeight > window.innerWidth;
+  if (inSpace) { document.getElementById('t-hud').textContent = T('hudSpace'); return; }
   const base = gyro.on ? T('gyroHint') : T('hudTouch');
   document.getElementById('t-hud').textContent =
     touch ? base + (portrait ? ' · ' + T('portrait') : '') : T('hud');
@@ -2037,7 +2169,10 @@ if (HAS_GYRO) {
 const btnHome = document.getElementById('btn-home');
 btnHome.title = btnHome.ariaLabel = T('recentre');
 btnHome.setAttribute('aria-label', T('recentre'));
-btnHome.addEventListener('click', () => { closePanel(); stand(); });
+btnHome.addEventListener('click', () => {
+  if (inSpace) { leaveSpace(); return; }      /* out there it is the way back */
+  closePanel(); stand();
+});
 
 (async function vrSupport() {
   const ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false));
@@ -2080,12 +2215,15 @@ addEventListener('orientationchange', fitCamera);
 let last = 0;
 renderer.setAnimationLoop(now => {
   const t = now / 1000;
-  const dt = Math.min(last ? t - last : 0.016, 0.05);
+  const raw = last ? t - last : 0.016;        /* real time, for the fade */
+  const dt = Math.min(raw, 0.05);             /* clamped, so nothing lurches */
   last = t;
 
   if (mode === 'gate') gateStep(t);
-  else if (mode === 'desktop') { deskStep(dt); clampToRoom(); }
-  else if (mode === 'vr') { pollXR(dt); clampToRoom(); }
+  else if (mode === 'desktop') { deskStep(dt); if (!inSpace) clampToRoom(); }
+  else if (mode === 'vr') { pollXR(dt); if (!inSpace) clampToRoom(); }
+  stepFade(raw);
+  if (inSpace && synapse) synapse.update(t);
 
   updateHover();
   animatePlinths(t, dt);
@@ -2096,7 +2234,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, get inSpace() { return inSpace; }, get synapse() { return synapse; }, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
