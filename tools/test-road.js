@@ -151,6 +151,37 @@ const t = (ok, what) => { ok ? pass++ : fail++; console.log((ok ? '  ok   ' : ' 
     return out;
   });
   t(hit.onBar, 'the console is something the lab lets you point at');
+
+  /* a real drag, through the same grabConsole / aim / releaseConsole the
+     mouse, the finger and a controller all go through */
+  const drag = await pg.evaluate(async () => {
+    const L = window.LAB, s = L.space, THREE = L.THREE;
+    s.openPage('SETUP');
+    await new Promise(r => setTimeout(r, 300));
+    const face = s.surfaces.sheet.pick;
+    const W = face.geometry.parameters.width, H = face.geometry.parameters.height;
+    const aim = (cu, cv) => {
+      const p = face.localToWorld(new THREE.Vector3((cu / 1792 - 0.5) * W, (0.5 - cv / 860) * H, 0));
+      const eye = L.camera.getWorldPosition(new THREE.Vector3());
+      const ray = new THREE.Raycaster();
+      ray.set(eye, p.clone().sub(eye).normalize());
+      return ray;
+    };
+    s.update(0, 0.016, face, aim(200, 525));     /* BPM, near its left end */
+    const took = s.grabConsole(face);
+    const low = s.P.tempo;
+    s.aim(aim(950, 525));                        /* ...dragged to its right */
+    const high = s.P.tempo;
+    s.releaseConsole();
+    s.aim(aim(500, 525));                        /* let go: nothing follows */
+    const after = s.P.tempo;
+    s.setParam('tempo', 0.5);
+    s.closePage();
+    return { took, low, high, after };
+  });
+  t(drag.took, 'the console takes a press for a drag');
+  t(drag.low < 100 && drag.high > 170, 'and a fader follows the ray end to end — ' + drag.low + ' to ' + drag.high + ' bpm');
+  t(drag.after === drag.high, 'and stops following it when you let go');
   t(hit.pages, 'all four pages open');
   t(hit.closed, 'and close again');
 
