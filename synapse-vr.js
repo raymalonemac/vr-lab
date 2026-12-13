@@ -1026,10 +1026,16 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   /* ---- the chain ------------------------------------------------------
      The app's #hud, in the app's order: colour, height, spread, voice,
-     a bead, pulse, filter, tempo, a bead, beat, mix — and then its
-     weavebar, which on a page lives in the top right corner and here
-     rides the same thread, because in a room there is no corner. */
-  const ORB_R = 42, GAP = 22, TEMPO_W = 220, MID = BH * 0.52;
+     a bead, pulse, filter, a bead, beat, mix — and then its weavebar,
+     which on a page lives in the top right corner and here rides the
+     same thread, because in a room there is no corner.
+
+     The tempo is not on it. On a page the beam sits in the hud because
+     there is room for it; here it belongs with the beat, which is the
+     thing a tempo is for, and the beat chamber already draws it the
+     size it deserves. One chain of organelles reads as one kind of
+     thing; a beam lying among them did not. */
+  const ORB_R = 42, GAP = 22, MID = BH * 0.52;
   const CHAIN = [];
   (function layoutChain() {
     const items = [
@@ -1040,7 +1046,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       { id: 'sep',    w: 14 },
       { id: 'pulse',  w: ORB_R * 2 },
       { id: 'filter', w: ORB_R * 2 },
-      { id: 'tempo',  w: TEMPO_W },
       { id: 'sep',    w: 14 },
       { id: 'beat',   w: ORB_R * 2 },
       { id: 'mix',    w: ORB_R * 2 },
@@ -1075,12 +1080,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   };
   CHAIN.forEach(c => {
     if (c.id === 'sep' || c.id === 'gap') return;
-    if (c.id === 'tempo') {
-      box(BHOT, 'tempo', c.x - TEMPO_W / 2 - 10, MID - 46, TEMPO_W + 20, 92,
-          () => toggleChamber('tempo'),
-          { drag: (u) => transport.setBpm(BPM_MIN + clamp((u * (TEMPO_W + 20) - 10 - 8) / (TEMPO_W - 16), 0, 1) * (BPM_MAX - BPM_MIN)) });
-      return;
-    }
     /* The little pad on the chain is a picture of where the filter is,
        and a way into the chamber where you set it. It is not itself a
        control: four centimetres of disc is the wrong place to put a
@@ -1102,7 +1101,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   };
   const chainWord = {
     key: 'synKey', height: 'synOct', spread: 'synInv', voice: 'synVoice',
-    pulse: 'synPulse', filter: 'synFilter', tempo: 'synTempo', beat: 'synBeat',
+    pulse: 'synPulse', filter: 'synFilter', beat: 'synBeat',
     mix: 'synMix', loop: 'synLoop', play: 'synPlay', weave: 'synWeave'
   };
   const chainOn = {
@@ -1156,12 +1155,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       if (c.id === 'gap') continue;
       if (c.id === 'sep') { UI.sepDot(bg, c.x, MID); continue; }
       const hot = hotId === c.id;
-      if (c.id === 'tempo') {
-        const f = (arp.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN);
-        UI.beam(bg, c.x - TEMPO_W / 2, MID, TEMPO_W, f, UI.TEAL_RGB, { h: 2.5, head: 9 });
-        if (hot) UI.word(bg, String(arp.bpm), c.x, MID - 44, { size: 17, track: 0.3, colour: UI.DIM });
-        continue;
-      }
       if (c.id === 'filter') {
         drawMiniFilter(bg, c.x, MID, ORB_R * 0.82, hot);
       } else if (c.id === 'key') {
@@ -1200,7 +1193,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      is the app's buildChamber in two lines. */
   const CH_TITLE = {
     key: 'synKey', height: 'synOct', spread: 'synInv', voice: 'synVoice',
-    pulse: 'synPulse', filter: 'synFilter', tempo: 'synTempo', beat: 'synBeat',
+    pulse: 'synPulse', filter: 'synFilter', beat: 'synBeat',
     mix: 'synMix', weave: 'synWeave'
   };
 
@@ -1412,22 +1405,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         rg.globalCompositeOperation = was;
         UI.word(rg, T('synCutoff') + '  →', cx, RH - 46, { size: 15, track: 0.45 });
         UI.word(rg, '↑  ' + T('synRes'), cx - R - 40, cy, { size: 15, track: 0.45 });
-      };
-    },
-
-    /* tempo: the app's bigBeam, with its beats ticked off beneath */
-    tempo() {
-      const x = RW * 0.12, w = RW * 0.70, y = RH * 0.5;
-      box(CHOT, 'bpm', x - 20, y - 60, w + 40, 120, () => {},
-          { drag: u => transport.setBpm(BPM_MIN + clamp(((u * (w + 40) - 20) / w - 0.06) / 0.94, 0, 1) * (BPM_MAX - BPM_MIN)) });
-      return t => {
-        const f = (arp.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN);
-        UI.beam(rg, x, y, w, f, UI.TEAL_RGB, { h: 4, head: 16 });
-        rg.fillStyle = 'rgba(190,210,255,.4)';
-        for (let i = 0; i <= 16; i++) {
-          rg.beginPath(); rg.arc(x + i / 16 * w, y + 34, 2.6, 0, UI.TAU); rg.fill();
-        }
-        UI.word(rg, String(arp.bpm), x + w + 90, y, { size: 30, track: 0.4, weight: 200, colour: 'rgba(200,215,255,.45)' });
       };
     },
 
@@ -1644,6 +1621,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         UI.beam(rg, TBX, TBY, TBW, bf, UI.TEAL_RGB, { h: 3, head: 11 });
         rg.fillStyle = 'rgba(190,210,255,.22)';
         for (let i = 0; i <= 16; i++) { rg.beginPath(); rg.arc(TBX + i / 16 * TBW, TBY + 22, 1.8, 0, UI.TAU); rg.fill(); }
+        UI.word(rg, T('synTempo'), TBX + TBW + 58, TBY - 34, { size: 14, track: 0.45 });
         UI.word(rg, String(arp.bpm), TBX + TBW + 58, TBY,
                 { size: 22, track: 0.4, weight: 200, colour: 'rgba(200,215,255,.4)' });
 
@@ -1806,7 +1784,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   bar.pick.userData.onSelect = pressOn(bar);
   room.pick.userData.onSelect = pressOn(room);
 
-  /* Everything the app drags — the filter, the tempo, gate, chance, the
+  /* Everything the app drags — the filter pad, the tempo, gate, chance, the
      mixer's pillars, the swing arc, painting the beat — is dragged here
      too, with the machinery the bend clock already uses: the press is
      taken on the way down and the ray is read every frame until it
@@ -2141,7 +2119,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
        runs on its own slow clock rather than on the frame — ten times a
        second for the chain and whatever chamber is open, twenty while
        the beat chamber is watching the drums go round. */
-    const fps = chamberId ? chamberFps : 12;
+    /* and twenty only while the arm is actually going round: a stopped
+       beat has nothing moving on it, and the chamber is a 1792x682
+       texture to re-upload every time. */
+    const fps = chamberId
+      ? (chamberFps > 10 && !transport.drum.src ? 10 : chamberFps)
+      : 12;
     if (t - _lastPaint > 1 / fps) { repaint = true; _lastPaint = t; }
     if (repaint) paintPanel();
 
@@ -2555,7 +2538,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
     arm, hold, aim, letGo, allOff, silence, setBend, clock, pulse, burst,
     R0, S, CORE_R, RING,
-    transport, paintPanel, grabConsole, releaseConsole,
+    transport, synth: Synth, paintPanel, grabConsole, releaseConsole,
     /* the shared store, for a test and for the room to flush on exit */
     save: saveNow, flushSave, loadSaved, snapshot,
     /* the two surfaces the room has to put in its interactive list */

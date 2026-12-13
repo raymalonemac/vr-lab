@@ -26,6 +26,7 @@ headless browser:
     node tools/test-bends.js       # the twelve bends, and key modulation
     node tools/test-arp.js         # the arp, the beat, the chain and its chambers
     node tools/test-weave.js       # the loop, height, spread, the pad, the store
+    node tools/test-voices.js      # how much audio is running at once
 
 ## Layout
 
@@ -41,7 +42,8 @@ headless browser:
     tools/capture.js        re-captures the screenshots from the live sites
     tools/shrink.py         resizes them and writes the JPEGs
     tools/test-*.js         the suites: the room, the phone, the gyroscope,
-                            SYNAPSE, its bends, its arp and drums, its weave
+                            SYNAPSE, its bends, its arp and drums, its weave,
+                            and how many oscillators it runs at once
     lib/three.module.js     three.js r187, vendored (MIT)
     lib/three.core.js
     lib/three.LICENSE
@@ -381,11 +383,11 @@ is not in its plain key.
 `synapse-transport.js` is the other half of the instrument: the app's own
 rhythm engine, lifted from its APP section rather than re-derived. The
 fourteen pulse shapes, the six rates, the swing rule, the 25-millisecond
-scheduler with its 120-millisecond look-ahead, and the sixteen-step beat
-grid locked to the same origin — all of it is the app's, including the
-numbers you would otherwise be tempted to round.
+scheduler, and the sixteen-step beat grid locked to the same origin — all
+of it is the app's, including the numbers you would otherwise be tempted
+to round.
 
-Two things differ, and only two. The app also schedules against its
+Three things differ. The app also schedules against its
 progression string; there is no string in the room, so the drums have two
 sources rather than three — a held chord with a pulse on it (`live`), or
 the beat running on its own (`solo`). And nothing in that file draws: the
@@ -397,6 +399,48 @@ three dimensions while the scheduler stays audio-only.
 loop can stall — a headset dropping frames, a phone throttling a tab —
 and a scheduler that stalls with it drops notes. Audio is scheduled ahead
 on the audio clock and does not care what the renderer is doing.
+
+**And it looks further ahead here than it does in the app**: 250
+milliseconds rather than 120. The app runs on a page with nothing else to
+do; the room runs a scheduler, a render loop and a headset's compositor on
+one main thread, and at 120 ms a frame that takes longer than that — which
+in a headset happens — arrives to find the next step already due and skips
+it. That is the dropout. The interval is still 25 ms, so nothing is less
+accurate; the window it fills is simply wide enough to survive a stalled
+frame.
+
+**How many notes are sounding at once.** A note's oscillators used to be
+left running for seven release time constants after the key came up —
+about −61 dB, long past hearing. At 1/32 and 160 bpm that is a four-second
+tail on a forty-millisecond blip, so seventy-odd notes were running three
+oscillators each for three notes of audible sound. Two things fixed it: a
+note's oscillators now stop at 4.5 time constants rather than 7, and an
+arp blip's release is capped at three times its own length — so a slow arp
+keeps the app's half-second bloom untouched, and only 1/16 and faster are
+tightened, which is exactly where the overlap was pathological.
+
+Measured on the worst honest case — `rise`, 1/32, two octaves, 160 bpm,
+beat soloed, a chord held — over about twelve seconds each. The note
+count matters as much as the voice count, because the first build was
+dropping notes rather than playing them cheaply:
+
+| build | notes played | alive at once | left 2.5s after release |
+| --- | --- | --- | --- |
+| 7 constants, 120 ms look-ahead | 326 | 143 | 67 |
+| 4.5 constants, 250 ms look-ahead | 547 | 172 | 33 |
+| …and capped at 3× the step | 487–641 | **35–61** | **3–7** |
+| …capped at 1× the step | 550–601 | 28–37 | 7 |
+
+Read the first row against the second: the look-ahead alone raised the
+notes played by two thirds, because the ones missing were being skipped,
+which is the hiccup. The cap is what then brings the voice count down,
+and `3×` costs almost nothing over `1×` while keeping a tail.
+
+A slow arp is untouched: at 1/4 and 80 bpm thirty notes are still alive at
+once, which is the app's bloom. `tools/test-voices.js` samples right
+through the run rather than once at the end — a single sample that lands
+in a stall reads as three voices and proves nothing — and holds the peak
+under ninety.
 
 **What a pulse changes about a held chord.** With no pulse, holding a
 neuron holds its three notes down. With one, they are not sounded at all:
@@ -434,9 +478,12 @@ it would read as a different piece of software.
 
 * **The chain** hangs low and near — 0.86 m up and 1.70 m out, well
   below the ring and well in front of it — where the app's `#hud` sits
-  along the bottom of the page: a filament with twelve organelles and the
-  tempo beam on it, in the app's own order — colour, height, spread,
-  voice · pulse, filter, tempo · beat, mix · loop, play, weave. It is
+  along the bottom of the page: a filament of eleven organelles, in the
+  app's own order — colour, height, spread, voice · pulse, filter ·
+  beat, mix · loop, play, weave. Every one of them is the same kind of
+  thing, a sphere you touch, which is why the tempo does not live here:
+  a beam lying among organelles read as a second kind of control, and a
+  tempo belongs with the beat anyway. It is
   set low enough to be clear of the constellation rather than hung under
   it, and angled to face the eye rather than the floor.
 * **A chamber** opens in front of the constellation and covers it, which
@@ -447,8 +494,8 @@ Eight of the organelles open a chamber, and the chambers are the app's:
 the twelve-colour key ring with the two moods in the middle; five
 octaves, biggest lowest; three voicings; eighteen creatures for the
 eighteen voices; fourteen self-animating pulse shapes with rate, octaves,
-gate and chance under them; the round XY filter pad; the big tempo beam;
-five pillars of light over their creatures for the mixer; and the beat.
+gate and chance under them; the round XY filter pad; five pillars of
+light over their creatures for the mixer; and the beat.
 The last two do their work where they stand: `play` runs the loop,
 `weave` arms it.
 
@@ -456,7 +503,9 @@ The last two do their work where they stand: `play` runs the loop,
 does this: three concentric orbits round a core — kick inside, snare in
 the middle, hat outside — sixteen stations each, an arm sweeping round
 them, and a violet arc of swing along the front edge. Touching the core
-starts and stops the beat on its own. The whole plate is one region, and
+starts and stops the beat on its own. **The tempo is in here**, as the
+app's big beam along the bottom of the plate with the reading on its
+head — the one place in the room where the speed of everything is set. The whole plate is one region, and
 what a press means is worked out in the app's own order: the core first,
 then the swing arc, then the nearest station; a drag after that goes on
 painting stations with the value the press set.
@@ -508,8 +557,8 @@ neurons and re-colours them — the hue follows the root pitch class — and
 stops anything ringing first, rather than leaving a chord sounding in the
 wrong key.
 
-**Things you drag rather than press**: the tempo beam on the chain, and
-in the chambers the filter pad, gate, chance, the mixer's five pillars,
+**Things you drag rather than press**: nothing on the chain, and in the
+chambers the tempo beam, the filter pad, gate, chance, the mixer's five pillars,
 the three drum pillars, the swing arc, painting the beat, and a chord's
 length. None of them gets drag code of its own: `grabStart` offers the
 press to the console on the way down, the console takes it only if the
@@ -692,3 +741,21 @@ down on is remembered, so dragging off a button cancels rather than misfires.
   one does.
 - **Still in the 2D SYNAPSE and not yet in the room:** MIDI out. Everything
   else of the app is here.
+- **If the audio still stutters on a headset, the next suspects are not the
+  synth.** The voice count is settled (`tools/test-voices.js` holds it under
+  ninety at the worst case), so what is left is the constant cost and the
+  frame hitches:
+  - The reverb is a **3.4-second stereo convolution**, running whether or not
+    the mixer's reverb is up. Shortening the impulse, or bypassing the node
+    when `mix.reverb` is 0, would both help — the first changes the room's
+    sound, the second is free but only helps someone who turned it off.
+  - The `AudioContext` takes **no `latencyHint`**, so it gets the smallest
+    buffer the browser will give it. `'playback'`, or an explicit 0.04, would
+    trade twenty to fifty milliseconds of delay between touching a neuron and
+    hearing it for a buffer that survives a long frame. That is a feel
+    decision, not a performance one.
+  - An open chamber is a **1792 × 682 texture re-uploaded** every repaint, and
+    the beat chamber draws about fifty radial gradients per paint. That upload
+    is synchronous on the GL thread, so it is the most likely cause of a frame
+    hitch, which is what a wider look-ahead is papering over. None of this has
+    been measured on real hardware.

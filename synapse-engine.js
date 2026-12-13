@@ -85,7 +85,7 @@ function midiHit(note, vel, t){
 function midiPanic(){ if (!Midi.out) return; mSend([0xB0 | Midi.ch, 123, 0]); mSend([0xB0 | Midi.ch, 120, 0]); mSend([0xB9, 123, 0]); }
 
 const Synth = (() => {
-  let ctx, bus, dry, kit, shaper, drumComp, master, duck, noise, lpf, lpfNode, tap, current = 0;
+  let ctx, bus, dry, kit, shaper, drumComp, master, duck, noise, lpf, lpfNode, tap, limiterOut, current = 0;
   const filt = { x: 1, y: .12 };
   // mixer levels 0..1 (what the light pillars show)
   const mix = { synth: .8, drums: .8, reverb: .5, delay: .25, fb: .4, div: .75 };
@@ -156,7 +156,7 @@ const Synth = (() => {
     const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 3500; air.gain.value = 2.5;
     const limiter = ctx.createDynamicsCompressor(); limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .001; limiter.release.value = .08;
     master.connect(rumble); rumble.connect(air); air.connect(limiter); limiter.connect(ctx.destination);
-    tap = ctx.createMediaStreamDestination(); limiter.connect(tap);                 // the recorder hears exactly what you hear
+    limiterOut = limiter;          // the recorder taps this, if anyone ever asks
     audioNow = () => ctx.currentTime; bpmNow = startBpm;   /* VR: was arp.bpm */
     const r = ctx.resume(); if (r && r.catch) r.catch(() => {});   // never block on resume (Safari can stall it during a full-screen change)
   }
@@ -301,18 +301,32 @@ const Synth = (() => {
     const inside = Midi.inside || !Midi.out;
     let amp = null, v = null;
     if (inside){ amp = ctx.createGain(); amp.gain.setValueAtTime(0, t); amp.connect(bus); v = VOICES[current](f, vel, t, amp); }
-    return { stop(at){
+    return { stop(at, quick){
       const n = Math.max(ctx.currentTime, at || 0);
       mSend([0x80 | ch, midi, 0], n);
       if (!v) return;
       if (n > ctx.currentTime + .005){ amp.gain.cancelScheduledValues(n); }
       else if (amp.gain.cancelAndHoldAtTime) amp.gain.cancelAndHoldAtTime(n);
       else { amp.gain.cancelScheduledValues(n); amp.gain.setValueAtTime(amp.gain.value, n); }
-      amp.gain.setTargetAtTime(0, n, v.rel);
-      v.oscs.forEach(o => o.stop(n + v.rel * 7));
+      const rel = quick ? Math.min(v.rel, quick) : v.rel;
+      amp.gain.setTargetAtTime(0, n, rel);
+      /* The release is exponential, so the oscillators have to be told
+         when to stop. Seven time constants is -61dB, which nobody has
+         ever heard: at a 1/32 arp it left about 170 oscillators running
+         for three notes' worth of sound, and that is what makes a
+         standalone headset stutter. Four and a half is -39dB, still
+         below anything you can hear under a limiter. */
+      v.oscs.forEach(o => o.stop(n + rel * 4.5));
     }};
   }
-  const blip = (midi, vel, when, dur) => note(midi, vel, when).stop(when + dur);
+  /* An arp blip's tail is capped at three times its own length. The app's
+     voices release over about half a second, which at 1/4 is a bloom and
+     at 1/32 is forty notes smeared into a pad — and forty notes is a
+     hundred and twenty oscillators. Three times the step leaves a slow arp
+     exactly as the app has it (1/4 at 80bpm caps at 1.1s, past any voice's
+     release) and only tightens 1/16 and faster, where the smear was never
+     audible as anything but mud. */
+  const blip = (midi, vel, when, dur) => note(midi, vel, when).stop(when + dur, dur * 3);
   const drumLv = { kick: .8, snare: .8, hat: .8 };
   const lv = k => drumLv[k] * 1.25;
   function kick(t, acc = 1){
@@ -355,7 +369,12 @@ const Synth = (() => {
     const hs = ctx.createBiquadFilter(); hs.type = 'lowpass'; hs.frequency.value = 13000;
     n.connect(hp); hp.connect(bp); bp.connect(hs); hs.connect(a); a.connect(kit); n.start(t); n.stop(t + .09);
   }
-  return { init, note, blip, kick, snare, hat, drumLv, stream: () => tap && tap.stream, decode: ab => ctx.decodeAudioData(ab), setFilter, filt, mix, setMix, syncTempo, COUNT,
+  return { init, note, blip, kick, snare, hat, drumLv, stream: () => {
+      /* built on demand: a MediaStreamDestination resamples every block
+         whether or not anything is listening, and in here nothing is */
+      if (!tap && limiterOut) { tap = ctx.createMediaStreamDestination(); limiterOut.connect(tap); }
+      return tap && tap.stream;
+    }, decode: ab => ctx.decodeAudioData(ab), setFilter, filt, mix, setMix, syncTempo, COUNT,
     get now(){ return ctx ? ctx.currentTime : 0; },
     get ready(){ return !!ctx; },
     get voice(){ return current; }, set voice(i){ current = i; } };

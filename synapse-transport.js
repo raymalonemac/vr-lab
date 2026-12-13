@@ -51,8 +51,14 @@ export const MAX_BARS = 64;
 /* The pulse shapes, the app's own, with nothing of a running transport
    in them — so an icon can draw the shape it stands for without one. */
 export function shape(n, mode, octs) {
+  /* One octave is the floor. At zero the list comes out empty, every
+     shape below returns nothing, and the arp ends up sounding undefined
+     as a pitch — a NaN frequency, which throws inside the voice and
+     leaves the note with no envelope. The room only ever offers 1 to 4
+     and the store clamps to the same, so this is insurance, not a fix. */
+  const oct = Math.max(1, Math.min(4, Math.round(octs) || 1));
   let p = [];
-  for (let o = 0; o < octs; o++) p = p.concat(n.map(x => x + 12 * o));
+  for (let o = 0; o < oct; o++) p = p.concat(n.map(x => x + 12 * o));
   const L = p.length;
   const conv = () => {
     const o = []; let i = 0, j = L - 1;
@@ -123,6 +129,14 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}
     if (i !== prog.idx) { prog.idx = i; onChord(prog.steps[i], i); }
   }
 
+  /* How far ahead notes are scheduled. The tick runs on a timer on the
+     main thread, which in a headset shares that thread with the render
+     loop: one long frame and the timer is late. At 0.12s a stall of
+     more than two frames at 15fps already meant a note scheduled in the
+     past, which is a hiccup you hear. 0.25s costs nothing but makes a
+     tempo change take a quarter-second to bite. */
+  const LOOKAHEAD = 0.25;
+
   const arpOn = () => arp.mode >= 2;
   const strum = () => arp.mode === 1;
 
@@ -176,7 +190,7 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}
     if (!live.length) return;
     const now = Synth.now, r = RATES[arp.rate], dur = 60 / arp.bpm * r;
     if (arp.next < now) arp.next = now + 0.03;
-    while (arp.next < now + 0.12) {
+    while (arp.next < now + LOOKAHEAD) {
       const owner = new Map();
       live.forEach(h => h.pitches.forEach(m => owner.set(m, h.deg)));
       const pitches = [...owner.keys()].sort((a, b) => a - b);
@@ -216,7 +230,7 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}
       drum.beat = Math.max(0, Math.ceil((now - 0.1 - origin) / sd - 1e-6));
       drum.next = origin + drum.beat * sd;
     }
-    while (drum.next < now + 0.12) {
+    while (drum.next < now + LOOKAHEAD) {
       const pos = drum.beat % 16;
       const at = drum.next + (pos % 2 ? swingDelay(sd) : 0);
       const wait = Math.max(0, (at - now) * 1000);

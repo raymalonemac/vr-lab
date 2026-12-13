@@ -275,20 +275,19 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   t(Math.abs(let_go.x - dragged.x) < 1e-6 && Math.abs(let_go.y - dragged.y) < 1e-6,
     'letting go leaves it where you left it, rather than following the ray about — '
     + let_go.x.toFixed(2) + ',' + let_go.y.toFixed(2));
+  /* a drag that happens to finish over something pressable must not
+     press it — here, off the pad and onto the bead that closes the
+     chamber you are working in */
+  const closeSpot = await screenAt('close');
+  await page.mouse.move(mid.x, mid.y); await settle(600);
+  await page.mouse.down(); await settle(600);
+  await page.mouse.move(closeSpot.x, closeSpot.y); await settle(700);
+  await page.mouse.up(); await settle(700);
+  t(await ev(() => LAB.synapse.chamber === 'filter'),
+    'a drag that ends over the close bead does not close the chamber — '
+    + await ev(() => LAB.synapse.chamber));
   await ev(() => LAB.synapse.closeChamber());
   await settle(500);
-
-  /* a drag that happens to finish over an organelle must not press it:
-     the tempo beam is what the chain drags now */
-  const wSpot = await screenAt('weave');
-  const tSpot = await screenAt('tempo', .5, .5);
-  const wasOn = await ev(() => LAB.synapse.weaving);
-  await page.mouse.move(tSpot.x, tSpot.y); await settle(600);
-  await page.mouse.down(); await settle(600);
-  await page.mouse.move(wSpot.x, wSpot.y); await settle(700);
-  await page.mouse.up(); await settle(700);
-  t(await ev(() => LAB.synapse.weaving) === wasOn,
-    'a drag that ends over an organelle does not press it');
 
   mark('the store');
   /* ---- what the room remembers ----

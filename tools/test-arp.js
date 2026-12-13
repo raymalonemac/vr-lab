@@ -54,10 +54,12 @@ const t = (c, m) => (c ? ok : bad).push(m);
   });
   t(wired.listed && wired.faces === 2, 'both surfaces are in the room’s interactive list — ' + wired.faces);
   t(wired.chamber === null, 'and nothing is open over the constellation to start with');
-  t(wired.ids.length === 12, 'the chain holds twelve things to touch — ' + wired.ids.length);
-  t(['key','height','spread','voice','pulse','filter','tempo','beat','mix','loop','play','weave']
+  t(wired.ids.length === 11, 'the chain holds eleven things to touch — ' + wired.ids.length);
+  t(['key','height','spread','voice','pulse','filter','beat','mix','loop','play','weave']
       .join(' ') === wired.ids.join(' '),
     'in the app’s own order — ' + wired.ids.join(' '));
+  t(!wired.ids.includes('tempo'),
+    'and no tempo beam among them: a tempo belongs with the beat, and the chain is organelles');
 
   /* ---- an organelle opens its chamber, and shuts it again ---- */
   const ch = await ev(() => {
@@ -72,7 +74,9 @@ const t = (c, m) => (c ? ok : bad).push(m);
   t(ch.open === 'key', 'touching one opens its chamber — ' + ch.open);
   t(ch.hasRing === 12, 'the key chamber is the app’s twelve-colour ring — ' + ch.hasRing);
   t(ch.hasMods === 12, 'with the app’s twelve key modulations inside it — ' + ch.hasMods);
-  t(ch.hots === 12 + 12 + 12 + 2 + 1, 'and its own things to press come with it — ' + ch.hots);
+  /* the ring, the modulations, the eleven organelles of the chain still
+     under it, the two moods, and the bead that closes it */
+  t(ch.hots === 12 + 12 + 11 + 2 + 1, 'and its own things to press come with it — ' + ch.hots);
   t(ch.toggled === null, 'touching the same one again shuts it');
   t(ch.closed === null, 'and so does the red bead in the corner');
 
@@ -146,19 +150,21 @@ const t = (c, m) => (c ? ok : bad).push(m);
     'and the pulse chamber lights all four of its own choices live — ' + live.pulse.join(' '));
   t(String(live.height) === 'oct:-2', 'as does height — ' + live.height);
 
-  /* ---- the tempo: a beam on the chain, a bigger one in its chamber ---- */
+  /* ---- the tempo: in the beat chamber, where a tempo belongs ---- */
   const tempo = await ev(() => {
     const s = LAB.synapse, a = s.transport.arp, out = {};
-    s.slide('tempo', .5, .5); out.mid = a.bpm;
-    s.slide('tempo', 1, .5); out.hi = a.bpm;
-    s.press('tempo'); out.open = s.chamber;
+    out.noChamber = !s.openChamber('tempo') && s.chamber;
+    s.press('beat'); out.where = s.chamber;
+    s.slide('bpm', .5, .5); out.mid = a.bpm;
+    s.slide('bpm', 1, .5); out.hi = a.bpm;
     s.slide('bpm', 0, .5); out.lo = a.bpm;
     s.press('close');
     return out;
   });
-  t(tempo.mid > 110 && tempo.mid < 130, 'sliding the chain’s beam lands in the middle of the range — ' + tempo.mid);
+  t(tempo.noChamber === null, 'there is no tempo chamber of its own any more');
+  t(tempo.where === 'beat', 'the beam is in the beat chamber — ' + tempo.where);
+  t(tempo.mid > 110 && tempo.mid < 130, 'sliding it lands in the middle of the range — ' + tempo.mid);
   t(tempo.hi === 180 && tempo.lo === 60, 'and it stops at the app’s 60 and 180 — ' + tempo.lo + '/' + tempo.hi);
-  t(tempo.open === 'tempo', 'tapping it opens the big beam instead — ' + tempo.open);
 
   /* ---- the mixer: five pillars of light ---- */
   const mix = await ev(() => {
