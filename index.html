@@ -234,7 +234,15 @@ const STR = {
     openApp: 'Open app',
     stepInside: 'Step inside',
     backToLab: 'Back to the lab',
-    hudSpace: 'Drag to look \u00b7 press the orbs \u00b7 Back to the lab, on your right',
+    hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 the console is below you',
+    /* the console: the app's transport, its own words */
+    synKey: 'Key', synMode: 'Mode', synMajor: 'major', synMinor: 'minor', synVoice: 'Voice',
+    synPulse: 'Pulse', synRate: 'Rate', synTempo: 'Tempo', synOcts: 'Octaves',
+    synGate: 'Gate', synChance: 'Chance', synSwing: 'Swing',
+    synSynth: 'Synth', synDrums: 'Drums', synReverb: 'Reverb', synDelay: 'Delay',
+    synBeat: 'Beat', synOn: 'on', synOff: 'off',
+    synKick: 'Kick', synSnare: 'Snare', synHat: 'Hat',
+    synFoot: 'HOLD AN ORB TO PLAY IT \u00b7 SLIDE OUT TO BEND IT',
     source: 'Source',
     leaveTitle: 'This leaves the room',
     leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
@@ -267,7 +275,14 @@ const STR = {
     openApp: 'Ouvrir l’app',
     stepInside: 'Entrer',
     backToLab: 'Retour au labo',
-    hudSpace: 'Glisse pour regarder \u00b7 touche les orbes \u00b7 Retour au labo, \u00e0 droite',
+    hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 la console est en bas',
+    synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
+    synPulse: 'Pulsation', synRate: 'Vitesse', synTempo: 'Tempo', synOcts: 'Octaves',
+    synGate: 'Dur\u00e9e', synChance: 'Chance', synSwing: 'Swing',
+    synSynth: 'Synth\u00e9', synDrums: 'Batterie', synReverb: 'R\u00e9verbe', synDelay: 'D\u00e9lai',
+    synBeat: 'Rythme', synOn: 'oui', synOff: 'non',
+    synKick: 'Grosse', synSnare: 'Caisse', synHat: 'Charley',
+    synFoot: 'TIENS UN ORBE POUR LE JOUER \u00b7 GLISSE POUR LE PLIER',
     source: 'Source',
     leaveTitle: 'Cela quitte la salle',
     leaveBody: 'Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt.',
@@ -1501,7 +1516,7 @@ const exitPlate = new THREE.Mesh(
 );
 /* low and to the right: clear of the lowest neuron, clear of the hint bar
    down the middle of a phone, and turned to face where you arrive */
-exitPlate.position.set(1.42, 0.78, -2.35);
+exitPlate.position.set(1.72, 1.34, -2.75);
 exitPlate.lookAt(0, 1.6, 0);
 exitPlate.renderOrder = 10;
 exitPlate.visible = false;
@@ -1513,7 +1528,7 @@ function enterSpace() {
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
-  if (!synapse) synapse = mountSynapse({ THREE, scene, camera });
+  if (!synapse) synapse = mountSynapse({ THREE, scene, camera, T });
   synapse.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
@@ -1525,6 +1540,8 @@ function enterSpace() {
     exitPlate.visible = true;
     if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
     synapse.neurons.forEach(n => { if (!interactive.includes(n.mesh)) interactive.push(n.mesh); });
+    if (!interactive.includes(synapse.console)) interactive.push(synapse.console);
+    document.getElementById('hud').classList.remove('fade');
     rig.position.set(0, 0, 0);
     setYaw(0); pitch = 0;
     hudText();
@@ -1544,6 +1561,7 @@ function grabStart(obj) {
   const n = synapse.neuronOf(obj);
   if (!n) return false;
   synapse.hold(n);
+  hudPlayed();
   grabbed = n;
   return true;
 }
@@ -1559,12 +1577,16 @@ function leaveSpace() {
   fadeTo(1, () => {
     inSpace = false;
     grabbed = null;
-    synapse.letGo();                        /* nothing rings on in an empty room */
+    synapse.allOff();                       /* chord, pulse and beat all stop:
+                                               a drum track left running behind
+                                               you in an empty room is a bug */
     synapse.group.visible = false;
     synapse.neurons.forEach(n => {
       const j = interactive.indexOf(n.mesh);
       if (j !== -1) interactive.splice(j, 1);
     });
+    const c = interactive.indexOf(synapse.console);
+    if (c !== -1) interactive.splice(c, 1);
     exitPlate.visible = false;
     const k = interactive.indexOf(exitPlate);
     if (k !== -1) interactive.splice(k, 1);
@@ -1750,7 +1772,11 @@ addEventListener('mouseup', () => { grabEnd(); });
 canvas.addEventListener('click', e => {
   if (mode !== 'desktop' || mouseIsEcho(e)) return;
   if (grabbed || (inSpace && hovered && synapse && synapse.neuronOf(hovered))) return;
-  if (hovered) { select(hovered); return; }   /* a real click: window.open will pass */
+  if (hovered) {
+    if (inSpace && synapse && hovered === synapse.console) hudPlayed();
+    select(hovered);
+    return;                                  /* a real click: window.open will pass */
+  }
   if (!locked) canvas.requestPointerLock();
 });
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
@@ -2208,6 +2234,13 @@ btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
 btnDesk.addEventListener('click', enterDesktop);
 
 /* The hint line says whatever the hands in front of it can do. */
+/* The 2D app clears its hint the moment you make a sound. The expanse
+   needs that too: the room's hint bar sits across the bottom of the
+   screen, which is exactly where the console is. */
+function hudPlayed() {
+  if (inSpace) document.getElementById('hud').classList.add('fade');
+}
+
 function hudText() {
   const touch = document.body.classList.contains('touch');
   const portrait = window.innerHeight > window.innerWidth;
@@ -2289,7 +2322,7 @@ renderer.setAnimationLoop(now => {
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
   if (grabbed) synapse.aim(raycaster);
-  if (inSpace && synapse) synapse.update(t, dt, hovered);
+  if (inSpace && synapse) synapse.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
   animateButtons(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */

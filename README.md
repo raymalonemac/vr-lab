@@ -15,15 +15,30 @@ so serve the folder:
 Then open `http://localhost:8777` — or the machine's address from inside a
 Quest browser, once it is on HTTPS.
 
+The suites in `tools/` expect that same port, and run against a real
+headless browser:
+
+    node tools/test-room.js        # the room, a mouse and a keyboard
+    node tools/test-hold-to-go.js  # hold to walk, on a phone
+    node tools/test-phone.js       # the touch controls
+    node tools/test-gyro.js        # look by tilting
+    node tools/test-synapse.js     # stepping inside, and the chords
+    node tools/test-bends.js       # the twelve bends
+    node tools/test-arp.js         # the arp, the beat and the console
+
 ## Layout
 
     index.html              the room
     projects.js             what stands in it
     shots/*.jpg             a screenshot of each live app, for the signs
     synapse-engine.js       the chord engine, lifted from chords
-    synapse-vr.js           SYNAPSE as a place: the expanse and its neurons
+    synapse-transport.js    its arp and drums, lifted from the same place
+    synapse-vr.js           SYNAPSE as a place: the expanse, its neurons
+                            and the console
     tools/capture.js        re-captures the screenshots from the live sites
     tools/shrink.py         resizes them and writes the JPEGs
+    tools/test-*.js         the suites: the room, the phone, the gyroscope,
+                            SYNAPSE, its bends, its arp and drums
     lib/three.module.js     three.js r187, vendored (MIT)
     lib/three.core.js
     lib/three.LICENSE
@@ -153,16 +168,19 @@ changes its look.
 
 SYNAPSE is not a page the room sends you to. Its card has a fourth button,
 **Step inside**, and pressing it teleports you: the lab goes out, and you
-are in a black expanse with the seven neurons floating in front of you and
-stars behind them. *Back to the lab* brings you out again, on the spot you
-left from. `projects.js` marks it with `vr: true`, which is what puts the
+are in a black expanse with the seven neurons floating in front of you,
+the console below them and stars behind. *Back to the lab* brings you
+out again, on the spot you left from. `projects.js` marks it with `vr: true`, which is what puts the
 button on the card; every other project still opens on the web, and the
 flat SYNAPSE is still one button along.
 
 `synapse-vr.js` is the place itself. It asks `synapse-engine.js` what each
 neuron is — `Harmony.chord(key, mode, degree)` — and takes its colour from
-the same hue wheel the 2D app uses, so a chord looks the same in both. The
-room never learns any harmony: it calls `mount()` and gets a group.
+the same hue wheel the 2D app uses, so a chord looks the same in both, and
+it asks `synapse-transport.js` to run the pulse and the beat. The room
+never learns any harmony or any rhythm: it calls `mount()` and gets a
+group, a `console` to put in its interactive list, and an `update()` to
+call with the ray it already has.
 
 **The layout is the 2D app's own**, and deliberately so: seven neurons on
 a wide, shallow ellipse — `(W * .3) / S` across and `(H * .28) / S` high,
@@ -172,7 +190,7 @@ round the ring, and the tonic at the top where the app puts it. Standing
 in the middle of that ring was the obvious first try in three dimensions
 and it was wrong — you can see one neuron at a time, and the threads
 between the others sweep past your face. So it floats in front of you
-instead, near enough to point at and far enough to hold all seven at once.
+instead, far enough off to stand back from and see all seven at once.
 
 **The app's axes are a canvas's**: y runs down the screen and z runs away
 from you. Three.js has y up and z coming towards you, so a point of the
@@ -185,9 +203,17 @@ The 2D app is already a 3D scene: it holds its neurons in x, y and z and
 projects them to a canvas by hand. So none of what you see in here was
 re-imagined — each shape was read off its source and rebuilt, and each
 size is the app's pixel number divided by `S`, the pixels-per-unit its
-own stage works in (`min(W,H) * .36`, which is 324 on the landscape stage
-it is built for). Keeping `S` explicit is what lets the code quote a 15px
-core, a 70px halo and a 40px clock without translating anything by hand.
+own stage works in (`min(W,H) * .36`). Keeping `S` explicit is what lets
+the code quote a 15px core, a 70px halo and a 40px clock without
+translating anything by hand.
+
+`S` is also **the one number that sizes the instrument**, because
+everything in here is derived from it — ring, cores, dendrites, halos,
+bend clock. 324 is life size on a laptop and it was far too small in a
+headset: the constellation sat in the middle of the sky like a trinket.
+It is 150, which makes the ring nearly six metres across, and the ring is
+pushed back to 5.2 metres to match, so you stand off from it and it fills
+the view.
 
 A neuron is not a ball. It is:
 
@@ -245,7 +271,8 @@ turns a near-black sky into a washed grey-blue. It sits 52 metres out,
 inside the room's 60-metre far plane, and rides with you, so it never
 clips at the corners and never parallaxes into a painted wall.
 
-All of that is **77 draw calls** — less than the lab itself, which is 110.
+All of that is **77 draw calls**, or 118 with the console up and the
+instrument playing — against the lab's own 110.
 
 **Pressing one.** Two centimetres of core is nothing to point at in a
 headset, so what you actually press is an invisible ball a hand's width
@@ -268,7 +295,8 @@ when the press did not land on a neuron.
 Hold a neuron and its clock opens: twelve slices around it, each a
 different bend of the chord, and sliding out onto one bends it. The
 numbers are the app's, not invented here — the heart is `R0`, the app's
-`clamp(min(W,H) * .07, 26, 40)`, which is its halo rather than its core, the ring runs from `0.85 R0` to `3 R0`, the slice you are on
+`clamp(min(W,H) * .07, 26, 40)`, which is the size of its halo rather
+than of its core, the ring runs from `0.85 R0` to `3 R0`, the slice you are on
 pops out to `3.25 R0`, each slice is 30 degrees less a small gap at either
 side, the first is centred on twelve o'clock and the rest run clockwise,
 which is also the order of the keys `1`-`9`, `0`, `-`, `=` in the web app.
@@ -282,7 +310,9 @@ behind them instead of glowing.
 
 Drifting between bends does not restart the chord. It stops the notes the
 new one does not want, starts the ones it does, and leaves the rest
-sounding, which is the app's `retune()` note for note.
+sounding, which is the app's `retune()` note for note. With a pulse
+running there are no sustained notes to re-tune, so it changes what the
+scheduler reads on its next step instead.
 
 **One ray steers it.** `updateHover` already builds the right ray for
 whichever input is live — camera through the cursor, camera through the
@@ -301,6 +331,86 @@ ease, because an ease that converges by a fraction per frame takes as many
 frames however slow they are — at five frames a second that turned a third
 of a second into four. It is given the real frame time, not the clamped one
 the movement uses.
+
+### The arp and the drums
+
+`synapse-transport.js` is the other half of the instrument: the app's own
+rhythm engine, lifted from its APP section rather than re-derived. The
+fourteen pulse shapes, the six rates, the swing rule, the 25-millisecond
+scheduler with its 120-millisecond look-ahead, and the sixteen-step beat
+grid locked to the same origin — all of it is the app's, including the
+numbers you would otherwise be tempted to round.
+
+Two things differ, and only two. The app also schedules against its
+progression string; there is no string in the room, so the drums have two
+sources rather than three — a held chord with a pulse on it (`live`), or
+the beat running on its own (`solo`). And nothing in that file draws: the
+app calls `Scene.step`, `Scene.kick` and `Scene.hat` from inside the
+scheduler, and this takes them as callbacks so the expanse can answer in
+three dimensions while the scheduler stays audio-only.
+
+**It runs on `setInterval`, not on the frame loop**, on purpose. The frame
+loop can stall — a headset dropping frames, a phone throttling a tab —
+and a scheduler that stalls with it drops notes. Audio is scheduled ahead
+on the audio clock and does not care what the renderer is doing.
+
+**What a pulse changes about a held chord.** With no pulse, holding a
+neuron holds its three notes down. With one, they are not sounded at all:
+the scheduler plays them a note at a time instead, and the bass drops from
+0.30 to 0.26 to leave room. `strum` is the in-between — sounded, but spread
+by fifty milliseconds a note. That is the app's `if (!arpOn())`, and the
+decision is remade if you change the pulse while a chord is still ringing.
+Bending a chord that is pulsing does not re-tune any voices, because there
+are none: it changes what the scheduler reads on its next step.
+
+**What a step looks like.** The app's `step()` — the neuron flares to 0.6
+and flings six sparks out along one of its own dendrites. A kick opens a
+ring out of the middle of the constellation and floods the dust; a hat
+brightens every star by the app's `1 + hatV * 1.8`. The one thing of the
+app's deliberately left out is its camera shake: a canvas can lurch and it
+reads as impact, but moving someone's head for them in a headset is how
+you make them ill.
+
+### The console
+
+Everything the app's transport bar does, on one panel laid back like a
+desk below the ring: the key and the mode, the voice, the pulse and its
+rate, the tempo, the three arp shapes the app calls octaves, gate and
+chance, the swing, the sixteen-step grid with its kick, snare and hat
+rows, and four faders off the mixer. Seventy-six things to press.
+
+The key steps **round the circle of fifths**, not up the chromatic scale,
+because that is the way the app's key ring turns. Changing it, or the
+mode, re-tunes all seven neurons and re-colours them — the hue follows
+the root pitch class — and stops anything ringing first, rather than
+leaving a chord sounding in the wrong key.
+
+It is **one canvas on one plane**. Fifty separate little meshes would be
+fifty draw calls and fifty things to keep in step; a panel painted once
+and repainted only when something changes is one call, and it can be drawn
+with the app's own type, spacing and palette rather than with whatever a
+3D button looks like. What you press is a second, invisible plane over it:
+the hit's own `uv` says which of the seventy-six controls you are on, so
+the room's interactive list gains one object, not fifty.
+
+**It needs no input code of its own.** `updateHover` already builds the
+right ray for whichever input is live — camera through the cursor, camera
+through the finger, or straight out of the controller — so the panel is
+handed that same ray and reads its own hit from it. A press works out
+what is under the ray at that instant rather than trusting the last
+frame, so a tap that lands between two frames still hits what the finger
+was on.
+
+The **playhead** is a bar over the grid, moved on the beat rather than
+painted into the canvas: a sixteenth at 180bpm would otherwise repaint a
+million pixels twelve times a second.
+
+The room's hint bar sits across the bottom of the screen, which is exactly
+where the console is, so it steps out of the way the moment you play
+something — which is what the 2D app does with its own hint.
+
+Leaving the expanse stops the chord, the pulse **and** the beat. A drum
+track left running behind you in an empty room is a bug, not a feature.
 
 ## Resolution
 

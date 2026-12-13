@@ -74,7 +74,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
      two starfields, the dust, the threads and the sparks: fewer calls than
      the lab itself, which runs at 110. */
   t(inside.calls < 90, 'so it costs less to draw than the lab — ' + inside.calls + ' draw calls');
-  t(/Back to the lab/.test(inside.hud), 'the hint tells you how to get out — "' + inside.hud + '"');
+  t(/hold an orb/.test(inside.hud), 'the hint tells you what to do in here — "' + inside.hud + '"');
 
   /* the colours come from the engine, not from a guess */
   const cols = inside.inSpace ? await page.evaluate(() => LAB.synapse.neurons.map(n => ({

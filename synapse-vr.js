@@ -25,6 +25,7 @@
    --------------------------------------------------------------------------- */
 
 import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
+import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX } from './synapse-transport.js';
 
 export const ORDER = [0, 4, 1, 5, 2, 6, 3];
 
@@ -39,8 +40,16 @@ export const LINKS = (() => {
    On the landscape stage it is built for — 1440 by 900 — that is 324, and
    every size the app draws in pixels divides by it to become metres here.
    Keeping S explicit is what lets the rest of this file quote the app's
-   own numbers (a 15px core, a 70px halo, a 40px clock) unchanged. */
-const S = 324;
+   own numbers (a 15px core, a 70px halo, a 40px clock) unchanged.
+
+   It is also the one number that sizes the instrument. S is how many of
+   the app's pixels go into a metre, so a smaller S makes everything —
+   ring, cores, dendrites, halos, bend clock — bigger together and in the
+   app's own proportions. 324 was life size on a laptop and far too small
+   in a headset: the constellation sat in the middle of the sky like a
+   trinket. 150 makes it nearly six metres across, and it is pushed back
+   to match, so you stand off from it and it fills the view. */
+const S = 150;
 
 /* The app lays the seven out on an ellipse, not a circle: a landscape
    stage, wide and shallow, with a small wobble in z. Its own numbers are
@@ -49,10 +58,13 @@ export const RING = {
   rx: (1440 * 0.30) / S,   /* 1.33 m: half the width of the constellation */
   ry: (900 * 0.28) / S,    /* 0.78 m: half its height */
   wob: 0.30,               /* the app's z wobble, .3 of a world unit */
-  y: 1.70,                 /* its middle, a little above eye height */
-  z: -3.00,                /* how far out it floats */
-  pick: 0.20               /* the invisible ball you press — the visible
-                              core is 2cm, far too small to point at */
+  y: 2.25,                 /* its middle: the ring is 3.4m tall, so its
+                              middle sits well above eye height and you
+                              look up at the tonic, down at the fifth */
+  z: -5.20,                /* how far out it floats — far enough to stand
+                              off from and see all seven at once */
+  pick: 0.34               /* the invisible ball you press — the visible
+                              core is 5cm, far too small to point at */
 };
 
 /* where a neuron sits. The app: p = [sin a * rx, -cos a * ry, .3 sin(2a+.6)],
@@ -79,6 +91,17 @@ const BASS_VEL = 0.30, NOTE_VEL = 0.72;
    that is the plain chord. R0 itself is the app's clamp(min(W,H)*.07,26,40)
    — 40 pixels on its stage, so 40/S here. It is the neuron's halo, not its
    core: in the app the core is a speck and the clock is drawn around it. */
+/* the app's key ring runs round the circle of fifths, not up the
+   chromatic scale, so stepping the key moves the way its ring does */
+const FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+const KEY_NAMES = {
+  major: ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'A\u266d', 'A', 'B\u266d', 'B'],
+  minor: ['C', 'C\u266f', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'G\u266f', 'A', 'B\u266d', 'B']
+};
+const VOICE_NAMES = ['nebula', 'glass', 'pluck', 'prism', 'choir', 'organ', 'strings', 'keys',
+                     'marimba', 'brass', 'poly', 'flute', 'harp', 'music box', 'chip', 'drone',
+                     'shimmer', 'air'];
+
 const CLOCK = { rin: 0.85, rout: 3.0, pop: 3.25, inner: 0.78, step: Math.PI / 6, gap: 0.035 };
 
 /* ---- the app's own dendrite grower ---------------------------------
@@ -103,7 +126,7 @@ function grow(p, dir, len, depth, out) {
   out.push({ pts, depth, ph: Math.random() * 6.28 });
 }
 
-export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
+export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => k }) {
   const group = new THREE.Group();
   group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
@@ -139,6 +162,29 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     rg.addColorStop(0.00, 'rgba(255,255,255,0.95)');
     rg.addColorStop(0.18, 'rgba(255,255,255,0.48)');
     rg.addColorStop(0.45, 'rgba(255,255,255,0.14)');
+    rg.addColorStop(1.00, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, N, N);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  })();
+
+  /* The stars and the dust are points of light, not blobs. The shared
+     soft dot is right for a glow and wrong for them: at a few pixels
+     across its gradient has no core left and they read as something out
+     of focus drifting past the lens. This one is a disc with just enough
+     edge on it to stop the aliasing. */
+  const pin = (() => {
+    const N = 128;
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+    rg.addColorStop(0.00, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.42, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.60, 'rgba(255,255,255,0.55)');
+    rg.addColorStop(0.80, 'rgba(255,255,255,0.08)');
     rg.addColorStop(1.00, 'rgba(255,255,255,0)');
     g.fillStyle = rg; g.fillRect(0, 0, N, N);
     const t = new THREE.CanvasTexture(c);
@@ -257,13 +303,13 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     return { geo, base, ph, fr, col };
   }
   const FAR_N = 4200, NEAR_N = 180;
-  const far = shell(FAR_N, 22, 46, 0.10, 0.70);
-  const near = shell(NEAR_N, 16, 30, 0.20, 0.55);
+  const far = shell(FAR_N, 24, 46, 0.10, 0.70);
+  const near = shell(NEAR_N, 18, 32, 0.20, 0.55);
   const stars = new THREE.Points(far.geo, new THREE.PointsMaterial(additive({
-    size: 0.115, sizeAttenuation: true, vertexColors: true, map: dot, opacity: 0.95
+    size: 0.10, sizeAttenuation: true, vertexColors: true, map: pin, opacity: 0.95
   })));
   const starsNear = new THREE.Points(near.geo, new THREE.PointsMaterial(additive({
-    size: 0.2, sizeAttenuation: true, vertexColors: true, map: dot, opacity: 0.95
+    size: 0.14, sizeAttenuation: true, vertexColors: true, map: pin, opacity: 0.95
   })));
   group.add(stars); group.add(starsNear);
 
@@ -292,7 +338,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial(additive({
-    size: 0.05, sizeAttenuation: true, vertexColors: true, map: dot, opacity: 0.9
+    size: 0.035, sizeAttenuation: true, vertexColors: true, map: pin, opacity: 0.9
   })));
   group.add(dust);
 
@@ -472,7 +518,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
       size: 12 / S, sizeAttenuation: true, map: glowTex, opacity: 0.7
     })));
     const eCore = new THREE.Points(eGeo, new THREE.PointsMaterial(additive({
-      size: 4.5 / S, sizeAttenuation: true, map: dot, color: 0xffffff, opacity: 0.9
+      size: 4.5 / S, sizeAttenuation: true, map: pin, color: 0xffffff, opacity: 0.9
     })));
     nest.add(eGlow); nest.add(eCore);
 
@@ -483,7 +529,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     const haloRing = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial(additive({ opacity: 0.2 })));
     bb.add(haloRing);
     const beads = new THREE.Points(beadGeo, new THREE.PointsMaterial(additive({
-      size: 3.4 / S, sizeAttenuation: true, map: dot, opacity: 0.2
+      size: 3.4 / S, sizeAttenuation: true, map: pin, opacity: 0.2
     })));
     bb.add(beads);
     const tonicRing = deg === 0
@@ -599,6 +645,76 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     pulseGeo.attributes.color.needsUpdate = true;
   }
 
+  /* ---- sparks ---------------------------------------------------------
+     The app throws loose sparks at three moments: when a neuron is first
+     struck (44 of them, fast and wide), when a step of the pulse lands on
+     it (six, flung out along one of its own dendrites), and when a pulse
+     arrives from a neighbour. They are its burst() and its step(), with
+     the app's counts, speeds and lifetimes over S, and its drag of .955
+     per frame rewritten as a rate so a slow frame does not stop them dead.
+     One pool, one Points, one draw call for every spark in the place. */
+  const SPARKS = 320;
+  const sparkPos = new Float32Array(SPARKS * 3);
+  const sparkCol = new Float32Array(SPARKS * 3);
+  const spark = Array.from({ length: SPARKS }, () => ({ life: 0 }));
+  let sparkHead = 0;
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
+  const sparkDots = new THREE.Points(sparkGeo, new THREE.PointsMaterial(additive({
+    size: 12 / S, sizeAttenuation: true, map: glowTex, opacity: 1
+  })));
+  group.add(sparkDots);
+
+  function emit(at, vx, vy, vz, life, rgb) {
+    const sp = spark[sparkHead = (sparkHead + 1) % SPARKS];
+    sp.x = at.x; sp.y = at.y; sp.z = at.z;
+    sp.vx = vx; sp.vy = vy; sp.vz = vz;
+    sp.life = life; sp.max = life; sp.rgb = rgb;
+  }
+
+  /* the app's burst(): count sparks in a random direction, somewhere
+     between vmin and vmax, each with up to `life` left in it */
+  function burst(n, count, vmin, vmax, life, rgb) {
+    for (let i = 0; i < count; i++) {
+      const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, w = Math.sqrt(1 - u * u);
+      const v = rnd(vmin, vmax) / S;
+      emit(n.nest.position, Math.cos(th) * w * v, Math.sin(th) * w * v, u * v,
+           rnd(life * 0.4, life), rgb || n.rgb);
+    }
+  }
+
+  function stepSparks(dt) {
+    const drag = Math.pow(0.955, dt * 60);       /* the app's per-frame drag, on a clock */
+    for (let i = 0; i < SPARKS; i++) {
+      const sp = spark[i];
+      const o = i * 3;
+      if (sp.life <= 0) { sparkCol[o] = sparkCol[o + 1] = sparkCol[o + 2] = 0; continue; }
+      sp.life -= dt;
+      if (sp.life <= 0) { sparkCol[o] = sparkCol[o + 1] = sparkCol[o + 2] = 0; continue; }
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.z += sp.vz * dt;
+      sp.vx *= drag; sp.vy *= drag; sp.vz *= drag;
+      const f = sp.life / sp.max;
+      sparkPos[o] = sp.x; sparkPos[o + 1] = sp.y; sparkPos[o + 2] = sp.z;
+      sparkCol[o] = sp.rgb[0] / 255 * f; sparkCol[o + 1] = sp.rgb[1] / 255 * f; sparkCol[o + 2] = sp.rgb[2] / 255 * f;
+    }
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.color.needsUpdate = true;
+  }
+
+  /* ---- the kick's ring and the hat's flash ----------------------------
+     The app answers a kick by flooding the middle with dust and drawing a
+     ring that opens out of it, and a hat by brightening every star. The
+     one thing of the app's not carried over is its camera shake: a canvas
+     can lurch and it reads as impact, but moving someone's head for them
+     in a headset is how you make them ill. */
+  let kickV = 0, hatV = 0;
+  const kickRing = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial(additive({
+    color: 0xc8d7ff, opacity: 0
+  })));
+  kickRing.position.set(0, RING.y, RING.z);
+  group.add(kickRing);
+
   /* Ask the engine what each neuron is, and take its colour from the same
      hue wheel the 2D app uses, so a chord looks the same in both. */
   function retune(k = key, md = mode) {
@@ -633,6 +749,334 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
 
   retune(key, mode);
 
+  /* ---- the transport --------------------------------------------------
+     The arp and the drums live in synapse-transport.js, which is the 2D
+     app's own scheduler. It knows nothing about the expanse: it asks what
+     is sounding and calls back when a step or a drum lands, and the three
+     answers below are the app's Scene.step, Scene.kick and Scene.hat
+     rebuilt in three dimensions. */
+  const transport = makeTransport({
+    sounding: () => (ringing ? [{ deg: ringing.n.deg, pitches: ringing.notes }] : []),
+
+    /* a step of the pulse: the neuron flares and flings six sparks out
+       along one of its own dendrites, which is the app's step() exactly */
+    onStep: (deg, midi, rgb) => {
+      const n = byDeg.get(deg);
+      if (!n) return;
+      n.fire = Math.max(n.fire, 0.6);
+      const tips = n.tipPos.length / 3;
+      if (!tips) return;
+      const i = ((Math.random() * tips) | 0) * 3;
+      const dx = n.tipPos[i], dy = n.tipPos[i + 1], dz = n.tipPos[i + 2];
+      for (let j = 0; j < 6; j++) {
+        const k = rnd(2.2, 3.4);
+        emit(n.nest.position, dx * k, dy * k, dz * k, 0.35, rgb);
+      }
+    },
+
+    onDrum: (what, level) => {
+      if (what === 'kick') kickV = Math.max(kickV, level);
+      else if (what === 'snare') { hatV = 1; kickV = Math.max(kickV, 0.3); }
+      else hatV = 1;
+    },
+
+    onBeat: pos => { head.visible = true; head.position.x = (padX(pos) + PAD.w / 2) / PW * PANEL.w - PANEL.w / 2; }
+  });
+
+  /* ---- the console ----------------------------------------------------
+     Everything the app's transport bar does, on one panel you look down
+     at: the pulse and its rate, the tempo, the three arp shapes the app
+     calls octaves, gate and chance, the swing, the sixteen-step beat grid
+     with its three rows, and four of the mixer's faders.
+
+     It is one canvas on one plane. Fifty-odd separate little meshes would
+     be fifty draw calls and fifty things to keep in step; a panel that is
+     painted once and repainted only when something changes is one call,
+     and it can be drawn with the app's own type and spacing rather than
+     with whatever a 3D button looks like. What you press is a second,
+     invisible plane over it: the hit's own uv says which control you are
+     on, so there is one object in the room's interactive list, not fifty.
+
+     It is placed low and close, tilted up at you, the way a console sits
+     under a keyboard — out of the way of the ring, which hangs above it. */
+  const PANEL = { w: 2.10, h: 1.04, x: 0, y: 0.80, z: -1.76 };
+  const PW = 1536, PH = 760;
+
+  const panel = new THREE.Group();
+  panel.position.set(PANEL.x, PANEL.y, PANEL.z);
+  group.add(panel);
+    /* Laid back like a desk rather than stood up like a sign: tilted at
+     about forty degrees it takes half the height on screen, which is what
+     keeps it clear of the two low neurons behind it, and it still faces
+     you squarely enough to read. */
+  panel.lookAt(PANEL.x, 2.10, PANEL.z + 0.88);
+
+  const pcv = document.createElement('canvas');
+  pcv.width = PW; pcv.height = PH;
+  const pg = pcv.getContext('2d');
+  const ptex = new THREE.CanvasTexture(pcv);
+  ptex.colorSpace = THREE.SRGBColorSpace;
+  ptex.anisotropy = 8;
+
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(PANEL.w, PANEL.h),
+    new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false })
+  );
+  face.renderOrder = 20;
+  panel.add(face);
+
+  const pick = new THREE.Mesh(
+    new THREE.PlaneGeometry(PANEL.w, PANEL.h),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  panel.add(pick);
+
+  /* ---- where everything is, in canvas pixels ---- */
+  const ROWA = 22, ROWB = 106, ROWC = 190;
+  const GRIDY = 286, PADH = 78, PADGAP = 8;
+  const ROWD = 556;
+  const PAD = { x0: 122, w: 80, step: 87.5 };
+  const padX = c => PAD.x0 + c * PAD.step;
+  const padY = r => GRIDY + r * (PADH + PADGAP);
+
+  /* every hot rect on the panel, in canvas pixels, with what it does */
+  const HOT = [];
+  const hot = (id, x, y, w, h, act) => HOT.push({ id, x, y, w, h, act });
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const wrap = (v, n) => ((v % n) + n) % n;
+  const arp = transport.arp, beat = transport.beat;
+
+  /* a stepper: a label, a value, and an arrow at either end */
+  const STEPW = PW / 4;
+  function stepper(i, row, id, dec, inc) {
+    const x = i * STEPW, y = row;
+    hot(id + '-', x + 16, y + 11, 54, 54, dec);
+    hot(id + '+', x + STEPW - 70, y + 11, 54, 54, inc);
+    return { id, x, y };
+  }
+
+  const steppers = [
+    /* the key, round the circle of fifths the way the app's ring turns */
+    stepper(0, ROWA, 'key',    () => shiftKey(-1), () => shiftKey(1)),
+    stepper(2, ROWA, 'pulse',  () => { arp.mode = wrap(arp.mode - 1, PULSES.length); afterPulse(); },
+                               () => { arp.mode = wrap(arp.mode + 1, PULSES.length); afterPulse(); }),
+    stepper(0, ROWB, 'rate',   () => { arp.rate = clamp(arp.rate - 1, 0, RATES.length - 1); transport.lock(); },
+                               () => { arp.rate = clamp(arp.rate + 1, 0, RATES.length - 1); transport.lock(); }),
+    stepper(1, ROWB, 'bpm',    () => transport.setBpm(arp.bpm - 2),
+                               () => transport.setBpm(arp.bpm + 2)),
+    stepper(2, ROWB, 'octs',   () => { arp.octs = clamp(arp.octs - 1, 1, 4); },
+                               () => { arp.octs = clamp(arp.octs + 1, 1, 4); }),
+    stepper(3, ROWB, 'voice',  () => { Synth.voice = wrap(Synth.voice - 1, VOICE_NAMES.length); },
+                               () => { Synth.voice = wrap(Synth.voice + 1, VOICE_NAMES.length); }),
+    stepper(0, ROWC, 'gate',   () => { arp.gate = clamp(+(arp.gate - 0.05).toFixed(2), 0.05, 1); },
+                               () => { arp.gate = clamp(+(arp.gate + 0.05).toFixed(2), 0.05, 1); }),
+    stepper(1, ROWC, 'chance', () => { arp.chance = clamp(+(arp.chance - 0.05).toFixed(2), 0, 1); },
+                               () => { arp.chance = clamp(+(arp.chance + 0.05).toFixed(2), 0, 1); }),
+    stepper(2, ROWC, 'swing',  () => { beat.swing = clamp(+(beat.swing - 0.1).toFixed(2), 0, 1); },
+                               () => { beat.swing = clamp(+(beat.swing + 0.1).toFixed(2), 0, 1); }),
+    stepper(3, ROWC, 'synth',  () => Synth.setMix('synth', Synth.mix.synth - 0.05),
+                               () => Synth.setMix('synth', Synth.mix.synth + 0.05)),
+    stepper(0, ROWD, 'level',  () => Synth.setMix('drums', Synth.mix.drums - 0.05),
+                               () => Synth.setMix('drums', Synth.mix.drums + 0.05)),
+    stepper(1, ROWD, 'reverb', () => Synth.setMix('reverb', Synth.mix.reverb - 0.05),
+                               () => Synth.setMix('reverb', Synth.mix.reverb + 0.05)),
+    stepper(2, ROWD, 'delay',  () => Synth.setMix('delay', Synth.mix.delay - 0.05),
+                               () => Synth.setMix('delay', Synth.mix.delay + 0.05))
+  ];
+
+  /* Changing key or mode re-tunes all seven, so anything ringing is in the
+     wrong key the moment it lands: it is stopped first rather than left to
+     clash. The whole ring takes its colours from the new key too, because
+     the hue follows the root pitch class. */
+  function shiftKey(d) {
+    const i = FIFTHS.indexOf(key);
+    silence();
+    retune(FIFTHS[wrap((i < 0 ? 0 : i) + d, 12)], mode);
+  }
+  function flipMode() {
+    silence();
+    retune(key, mode === 'major' ? 'minor' : 'major');
+  }
+
+  /* changing the pulse while a chord is sounding has to change what that
+     chord is doing: the app's start() decides between sustained voices and
+     a pulse at the moment of the press, so the decision is remade here */
+  function afterPulse() {
+    transport.lock();
+    if (!ringing) return;
+    if (transport.arpOn()) { stopVoices(); }
+    else if (!ringing.voices.size) { startVoices(ringing.notes); }
+  }
+
+  /* the drums' own switch */
+  hot('mode', 1 * STEPW + 16, ROWA + 11, STEPW - 32, 54, () => flipMode());
+  hot('solo', 3 * STEPW + 16, ROWA + 11, STEPW - 32, 54, () => { beat.solo = !beat.solo; });
+
+  /* the grid: three rows of sixteen */
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 16; c++) {
+      hot('pad:' + r + ':' + c, padX(c), padY(r), PAD.w, PADH,
+          () => { beat.grid[r][c] = beat.grid[r][c] ? 0 : 1; });
+    }
+  }
+
+  /* the playhead: a bar over the grid, moved on the beat rather than
+     painted into the canvas, so a sixteenth at 180bpm does not repaint a
+     million and a half pixels twelve times a second */
+  const head = new THREE.Mesh(
+    new THREE.PlaneGeometry(PAD.w / PW * PANEL.w, (padY(2) + PADH - GRIDY) / PH * PANEL.h),
+    new THREE.MeshBasicMaterial(additive({ color: 0x62e6d6, opacity: 0.17 }))
+  );
+  head.position.set(0, PANEL.h / 2 - (GRIDY + (padY(2) + PADH - GRIDY) / 2) / PH * PANEL.h, 0.002);
+  head.visible = false;
+  head.renderOrder = 21;
+  panel.add(head);
+
+  /* ---- painting it ---- */
+  const INK = '#e8ebff', DIM = 'rgba(200,208,255,.55)', FAINT = 'rgba(200,208,255,.28)';
+  const LINE = 'rgba(150,165,255,.16)', TEAL = '#62e6d6';
+  const MONO = '500 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace, Roboto';
+
+  function roundRect(x, y, w, h, r) {
+    pg.beginPath();
+    pg.moveTo(x + r, y);
+    pg.arcTo(x + w, y, x + w, y + h, r);
+    pg.arcTo(x + w, y + h, x, y + h, r);
+    pg.arcTo(x, y + h, x, y, r);
+    pg.arcTo(x, y, x + w, y, r);
+    pg.closePath();
+  }
+
+  let hotId = null;                                  /* what the ray is on */
+
+  function drawStepper(sp, label, value) {
+    const { x, y } = sp;
+    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.fillStyle = FAINT;
+    pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
+    pg.letterSpacing = '3px';
+    pg.fillText(label.toUpperCase(), x + STEPW / 2, y + 26);
+    pg.letterSpacing = '0px';
+    pg.font = MONO;
+    pg.fillStyle = INK;
+    pg.textBaseline = 'middle';
+    pg.fillText(value, x + STEPW / 2, y + 52);
+    [['-', x + 16], ['+', x + STEPW - 70]].forEach(([sign, bx]) => {
+      const on = hotId === sp.id + sign;
+      pg.fillStyle = on ? 'rgba(98,230,214,.18)' : 'rgba(150,165,255,.07)';
+      roundRect(bx, y + 11, 54, 54, 14); pg.fill();
+      pg.strokeStyle = on ? TEAL : LINE; pg.lineWidth = 1.5; pg.stroke();
+      pg.fillStyle = on ? TEAL : DIM;
+      pg.font = '400 26px ui-monospace, Menlo, Consolas, monospace, Roboto';
+      pg.textBaseline = 'middle';
+      pg.fillText(sign === '-' ? '‹' : '›', bx + 27, y + 38);
+    });
+  }
+
+  function drawToggle(id, col, row, label, value, on) {
+    const x = col * STEPW + 16, y = row + 11, w = STEPW - 32, lit = hotId === id;
+    pg.fillStyle = on ? 'rgba(98,230,214,.20)' : (lit ? 'rgba(150,165,255,.12)' : 'rgba(150,165,255,.06)');
+    roundRect(x, y, w, 54, 16); pg.fill();
+    pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.5)' : LINE);
+    pg.lineWidth = 1.5; pg.stroke();
+    pg.textAlign = 'center'; pg.textBaseline = 'middle';
+    pg.font = '500 19px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.letterSpacing = '3px';
+    pg.fillStyle = on ? TEAL : DIM;
+    pg.fillText((label + '  ' + value).toUpperCase(), x + w / 2, y + 28);
+    pg.letterSpacing = '0px';
+  }
+
+  const pct = v => Math.round(v * 100) + '%';
+
+  function paintPanel() {
+    pg.clearRect(0, 0, PW, PH);
+
+    /* the glass */
+    pg.fillStyle = 'rgba(10,12,30,.72)';
+    roundRect(2, 2, PW - 4, PH - 4, 26); pg.fill();
+    pg.strokeStyle = LINE; pg.lineWidth = 2; pg.stroke();
+
+    drawStepper(steppers[0], T('synKey'), KEY_NAMES[mode][key]);
+    drawStepper(steppers[1], T('synPulse'), PULSES[arp.mode]);
+    drawStepper(steppers[2], T('synRate'), RATE_NAMES[arp.rate]);
+    drawStepper(steppers[3], T('synTempo'), arp.bpm + ' BPM');
+    drawStepper(steppers[4], T('synOcts'), String(arp.octs));
+    drawStepper(steppers[5], T('synVoice'), VOICE_NAMES[Synth.voice] || VOICE_NAMES[0]);
+    drawStepper(steppers[6], T('synGate'), pct(arp.gate));
+    drawStepper(steppers[7], T('synChance'), pct(arp.chance));
+    drawStepper(steppers[8], T('synSwing'), pct(beat.swing));
+    drawStepper(steppers[9], T('synSynth'), pct(Synth.mix.synth));
+    drawStepper(steppers[10], T('synDrums'), pct(Synth.mix.drums));
+    drawStepper(steppers[11], T('synReverb'), pct(Synth.mix.reverb));
+    drawStepper(steppers[12], T('synDelay'), pct(Synth.mix.delay));
+
+    drawToggle('mode', 1, ROWA, T('synMode'), T(mode === 'major' ? 'synMajor' : 'synMinor'), mode === 'minor');
+    drawToggle('solo', 3, ROWA, T('synBeat'), (beat.solo ? T('synOn') : T('synOff')), beat.solo);
+
+    /* the grid */
+    pg.textAlign = 'right'; pg.textBaseline = 'middle';
+    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.letterSpacing = '2px';
+    [T('synKick'), T('synSnare'), T('synHat')].forEach((label, r) => {
+      pg.fillStyle = FAINT;
+      pg.fillText(label.toUpperCase(), PAD.x0 - 18, padY(r) + PADH / 2);
+    });
+    pg.letterSpacing = '0px';
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 16; c++) {
+        const on = !!beat.grid[r][c], lit = hotId === 'pad:' + r + ':' + c;
+        const downbeat = c % 4 === 0;
+        pg.fillStyle = on ? 'rgba(98,230,214,.34)'
+                          : (lit ? 'rgba(150,165,255,.17)'
+                                 : (downbeat ? 'rgba(150,165,255,.09)' : 'rgba(150,165,255,.045)'));
+        roundRect(padX(c), padY(r), PAD.w, PADH, 12); pg.fill();
+        if (on || lit || downbeat) {
+          pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.45)' : LINE);
+          pg.lineWidth = 1.5; pg.stroke();
+        }
+      }
+    }
+
+    /* the line at the foot */
+    pg.textAlign = 'center'; pg.textBaseline = 'middle';
+    pg.font = '400 18px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.letterSpacing = '3px';
+    pg.fillStyle = FAINT;
+    pg.fillText(T('synFoot'), PW / 2, PH - 26);
+    pg.letterSpacing = '0px';
+
+    ptex.needsUpdate = true;
+  }
+
+  /* ---- reading the ray --------------------------------------------- */
+  let rayRef = null;
+  function panelAim(raycaster) {
+    if (!raycaster) return null;
+    const h = raycaster.intersectObject(pick, false)[0];
+    if (!h || !h.uv) return null;
+    const px = h.uv.x * PW, py = (1 - h.uv.y) * PH;
+    for (const r of HOT) {
+      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return r;
+    }
+    return null;
+  }
+
+  /* A press anywhere on the console does whatever is under the ray at
+     that instant — worked out from the live raycaster rather than from
+     the last frame, so a tap that lands between two frames still hits
+     what the finger was on. */
+  pick.userData.onSelect = () => {
+    const r = panelAim(rayRef);
+    if (!r) return;
+    r.act();
+    hotId = r.id;
+    paintPanel();
+  };
+
+  paintPanel();
+
   /* ---- the frame -----------------------------------------------------
      The app's own activity model, which is what makes a neuron look like
      it is thinking: a slow breath whose rate depends on the chord's
@@ -640,8 +1084,19 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
      ones flicker — plus whatever it was last hit by, plus a strong glow
      while it is held. Everything else above reads that one number. */
   const _cw = new THREE.Vector3();
-  function update(t, dt = 0.016, hovered = null) {
+  function update(t, dt = 0.016, hovered = null, raycaster = null) {
     if (clock.visible) clock.quaternion.copy(camera.quaternion);
+
+    /* The console is read from the room's own ray — the same one that
+       found whatever is hovered, whether that came from a cursor, a
+       finger or a controller — so the panel needs no input code of its
+       own. It repaints only when the control under the ray changes. */
+    if (raycaster) rayRef = raycaster;
+    if (hovered === pick) {
+      const r = panelAim(raycaster);
+      const id = r ? r.id : null;
+      if (id !== hotId) { hotId = id; paintPanel(); }
+    } else if (hotId !== null) { hotId = null; paintPanel(); }
 
     /* The sky is 52 metres out, inside the room's 60-metre far plane, and
        it rides with you: a fixed shell would slide past as you walk and
@@ -724,8 +1179,29 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     }
 
     stepPulses(dt);
+    stepSparks(dt);
     stepDust(t, dt);
     paintLinks();
+
+    /* the kick and the hat, on the app's own decays */
+    kickV *= Math.exp(-dt * 7);
+    hatV *= Math.exp(-dt * 12);
+    if (kickV > 0.01) {
+      /* the app's ring, opening out of the middle as the kick dies */
+      kickRing.visible = true;
+      kickRing.quaternion.copy(camera.quaternion);
+      kickRing.scale.setScalar(RING.rx * (0.3 + 1.5 * (1 - kickV)));
+      kickRing.material.opacity = kickV * kickV * 0.5;
+    } else if (kickRing.visible) {
+      kickRing.visible = false;
+    }
+    /* a hat brightens every star, which is the app's (1 + hatV * 1.8) */
+    const lift = 1 + hatV * 1.8;
+    stars.material.opacity = Math.min(1, 0.95 * lift);
+    starsNear.material.opacity = Math.min(1, 0.95 * lift);
+    dust.material.opacity = Math.min(1, 0.9 * (1 + kickV * 1.2));
+
+    if (transport.playhead < 0 && head.visible) head.visible = false;
 
     /* the near stars twinkle; the far ones are too small to bother */
     for (let i = 0; i < NEAR_N; i++) {
@@ -847,8 +1323,19 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
   let audio = null, ringing = null;
 
   function arm() {
-    if (!audio) audio = Synth.init(108).catch(e => { audio = null; throw e; });
+    if (!audio) audio = Synth.init(transport.arp.bpm).catch(e => { audio = null; throw e; });
+    transport.run();          /* the scheduler is idle until something sounds */
     return audio;
+  }
+
+  /* leaving the expanse: the chord, the pulse and the beat all stop. A
+     drum track left running behind you in an empty room is a bug, not a
+     feature. */
+  function allOff() {
+    letGo();
+    transport.beat.solo = false;
+    transport.halt();          /* and no scheduler ticking away in the lab */
+    paintPanel();
   }
 
   function silence() {
@@ -862,15 +1349,38 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
 
   /* Hold a neuron: it sounds, and its clock opens. Exactly the app's
      start() — press and it plays, let go and it stops. */
+  /* Sustaining the chord, or not. With no pulse the three notes are held
+     down under your finger; with one they are not sounded at all, because
+     the scheduler plays them a note at a time instead — the app's own
+     `if (!arpOn())`. 'strum' is the in-between: sounded, but spread by
+     50 milliseconds a note. */
+  function startVoices(notes) {
+    if (!ringing) return;
+    notes.forEach((m, i) => ringing.voices.set(
+      m, Synth.note(m, NOTE_VEL, transport.strum() ? Synth.now + 0.05 * (i + 1) : 0)));
+  }
+  function stopVoices() {
+    if (!ringing) return;
+    ringing.voices.forEach(v => v.stop());
+    ringing.voices.clear();
+  }
+
   function hold(n) {
     arm();
     silence();
     bend = null;
     beads = beadsFor(n.chord);
     const v = Harmony.voice(n.chord, 0, 0);
-    ringing = { n, bass: Synth.note(v.bass, BASS_VEL), voices: new Map(), notes: v.notes };
-    v.notes.forEach(m => ringing.voices.set(m, Synth.note(m, NOTE_VEL)));
+    /* the app locks the pulse grid on the first sound, so the arp and the
+       beat share one origin and cannot drift against each other */
+    transport.lock();
+    ringing = { n, bass: Synth.note(v.bass, transport.arpOn() ? 0.26 : BASS_VEL),
+                voices: new Map(), notes: v.notes };
+    if (!transport.arpOn()) startVoices(v.notes);
     n.on = true;
+    n.fire = 1;
+    burst(n, 44, 40, 220, 1.1);                      /* the app's fire() */
+    neighbours(n.deg).forEach(b => pulse(n.deg, b, 1));
     clock.position.copy(n.nest.position).add(group.position);
     clock.visible = true;
     paintClock();
@@ -886,6 +1396,10 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     if (!ringing) return;
     const c = m == null ? ringing.n.chord : Harmony.blend(ringing.n.chord, m);
     const want = Harmony.voice(c, 0, 0).notes;
+    ringing.notes = want;
+    /* with a pulse running there are no sustained voices to re-tune: the
+       scheduler reads ringing.notes on its next step and bends with it */
+    if (transport.arpOn()) return;
     const set = new Set(want);
     for (const [note, v] of ringing.voices) {
       if (!set.has(note)) { v.stop(); ringing.voices.delete(note); }
@@ -893,7 +1407,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
     want.forEach(note => {
       if (!ringing.voices.has(note)) ringing.voices.set(note, Synth.note(note, 0.7));
     });
-    ringing.notes = want;
   }
 
   /* Which slice the pointer is on. The clock faces you, so the ray is met
@@ -925,9 +1438,21 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
   neurons.forEach(n => { n.mesh.userData.onSelect = () => { hold(n); }; });
 
   return {
-    group, neurons, links, stars, starsNear, dust, pulseDots, update, retune,
-    arm, hold, aim, letGo, silence, setBend, clock, pulse,
+    group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
+    arm, hold, aim, letGo, allOff, silence, setBend, clock, pulse, burst,
     R0, S, CORE_R, RING,
+    transport, panel, console: pick, paintPanel,
+    panelSize: PANEL,
+    /* where a control sits on the panel, as a fraction of its face: what a
+       test needs to aim a real pointer at a real button */
+    panelPx: id => {
+      const r = HOT.find(x => x.id === id);
+      return r ? { u: (r.x + r.w / 2) / PW, v: (r.y + r.h / 2) / PH } : null;
+    },
+    get hot() { return hotId; },
+    get ringingVoices() { return ringing ? ringing.voices.size : 0; },
+    hotIds: () => HOT.map(r => r.id),
+    press: id => { const r = HOT.find(x => x.id === id); if (!r) return false; r.act(); paintPanel(); return true; },
     get pulses() { return pulses.length; },
     get bend() { return bend; },
     neuronOf: o => neurons.find(n => n.mesh === o) || null,
