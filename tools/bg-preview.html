@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>acid sky</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:10px;z-index:5;
+  font:600 12px/1 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:.16em}
+#ui button{background:#fff;color:#101113;border:2px solid #101113;border-radius:12px;
+  box-shadow:0 4px 0 #101113;padding:12px 18px;cursor:pointer;letter-spacing:.16em;font:inherit}
+#ui button:active{transform:translateY(3px);box-shadow:0 1px 0 #101113}
+#ui button.on{background:#c6f400}
+#ui[hidden]{display:none}
+</style>
+</head><body>
+<div id="ui">
+  <button id="nextBtn">NEXT SKY</button>
+  <button id="vrBtn" hidden>ENTER VR</button>
+</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/":"../lib/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makeSky, SKIES } from '../bass-sky.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 1.6, 0);
+camera.lookAt(0, 1.46, -1);
+
+const sky = makeSky({ THREE, eye: 1.6 });
+scene.add(sky.mesh);
+
+/* a stand-in road, so the sky is judged with something standing on it */
+const LIMEC = new THREE.Color('#c6f400'), WHITE = new THREE.Color('#ffffff');
+const orb = new THREE.SphereGeometry(0.075, 16, 12);
+for (let i = 0; i < 80; i++) {
+  if (i % 3 === 1) continue;
+  const acc = i % 7 === 0;
+  const m = new THREE.Mesh(orb, new THREE.MeshBasicMaterial({ color: acc ? WHITE : LIMEC }));
+  m.position.set(0, 1.18 + 0.52 * Math.abs(Math.sin(i * 0.7)), -1.4 - i * 0.62);
+  m.scale.setScalar(acc ? 1.35 : 1);
+  scene.add(m);
+}
+
+/* Stand in it. The one thing that cannot be judged from a screenshot is
+   whether a field this bright is comfortable filling your vision at
+   90Hz, and that needs a headset, not a window. */
+const vrBtn = document.getElementById('vrBtn');
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+    if (!ok) return;
+    vrBtn.hidden = false;
+    vrBtn.onclick = async () => {
+      if (renderer.xr.getSession()) { renderer.xr.getSession().end(); return; }
+      const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(session);
+      vrBtn.textContent = 'LEAVE VR'; vrBtn.classList.add('on');
+      session.addEventListener('end', () => { vrBtn.textContent = 'ENTER VR'; vrBtn.classList.remove('on'); });
+    };
+  }).catch(() => {});
+}
+document.getElementById('nextBtn').onclick = () => sky.next();
+/* and in the headset, a trigger on either hand moves the weather on */
+for (const i of [0, 1]) {
+  const c = renderer.xr.getController(i);
+  c.addEventListener('selectstart', () => sky.next());
+  scene.add(c);
+}
+
+let last = performance.now(), road = 0;
+window.SKY = sky;
+window.__ready = true;
+/* a test drives it by hand: fixed clock, fixed road, no real time */
+window.__pose = (secs, mix) => {
+  sky.uniforms.uT.value = secs;
+  if (mix !== undefined) sky.uniforms.uMix.value = mix;
+  renderer.render(scene, camera);
+};
+window.__paused = false;
+renderer.xr.enabled = true;
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (window.__paused) return;
+  road += dt * 2.4;
+  sky.update(dt, { cut: 0.5 + 0.5 * Math.sin(now / 2600), flash: 0, road });
+  renderer.render(scene, camera);
+});
+</script></body></html>
