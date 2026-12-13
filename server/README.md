@@ -49,8 +49,31 @@ offender off. It should end `PASS 51 assertions`.
 
 ## Who gets in
 
-Nobody, until you say so. One code each, so you can shut one off without
-touching the others.
+Two ways to run this, and the relay will tell you which one it is in.
+
+**The door open.** Anybody who opens the page is in, under whatever name they
+type on the way in. No codes, nothing to send anybody.
+
+```sh
+node relay.js open on       # anybody with the address
+node relay.js open off      # invites only again
+node relay.js open          # which is it?
+```
+
+A running relay picks this up on the next person through the door — no
+restart. What it does not do is weaken anything else: the `Origin` check
+still turns away any page that is not the room, the limits still hold, and
+`invites.json` is still only read, never shown.
+
+Worth being clear about what open means. The address is in `net.js`, which is
+public, so the hostname is not a secret and was never the lock. With the door
+open the only thing standing between a stranger and your room is that they
+have to be on the room's own page — which an ordinary browser enforces and a
+script does not. For a room you want friends to drop into, that is usually
+the right trade. For one you want kept, use invites.
+
+**Invites.** Nobody, until you say so. One code each, so you can shut one off
+without touching the others.
 
 ```sh
 node relay.js invite "Dave"      # make Dave a code, print his link
@@ -76,6 +99,9 @@ Their browser reads it once, keeps the code, and wipes it from the address
 bar, so it is not sitting in a screenshot or a shared tab. If they forward the
 link, whoever they forwarded it to is in under their name — that is what
 `revoke` is for.
+
+None of this matters while the door is open: a code is read if one is there,
+because it carries the friend's name, but nobody is turned away without one.
 
 Links are easiest kept in a file rather than scrollback. Anything matching
 `server/*.log` is already ignored by Git, so `server/invites-to-send.log` is a
@@ -256,6 +282,11 @@ tunnel in front of it, nothing off the Mini can reach it at all.
 that protect ordinary requests, so the relay checks the `Origin` header itself
 and accepts only `https://raymalonemac.github.io`. Any other page that learns
 your hostname still cannot open a socket.
+
+**It asks who you are, and sometimes that is all.** With the door shut, a
+code off the guest list is the only way through. With it open, the `hello`
+still has to arrive within six seconds and still has to come from the room's
+own page — the relay just stops insisting on a code.
 
 **It hangs up on bad behaviour.** No hello within six seconds, more than 120
 messages a second, a payload over 16 KB, or anything that is not JSON, and the
