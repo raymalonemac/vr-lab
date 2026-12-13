@@ -764,6 +764,17 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      the only place a chord becomes pitches. */
   let oct = 0, inv = 0;
 
+  /* The app's state.keyMod: a bend held down over everything at once.
+     On a keyboard it is a number key you hold while the other hand
+     plays; here there is no keyboard, so it latches — touch a bead in
+     the key chamber to put the room in that blend, touch it again to
+     come out. While it is on it REPLACES the bead of whatever sounds,
+     the hand's and the loop's alike (`keyMod ?? bead`, the app's own
+     expression), and the clock shows the slice you are actually
+     hearing rather than the one you are pointing at. It is not written
+     into the loop: the app writes the pointer's bead, not this. */
+  let keyMod = null;
+
   /* The weave sounds chords of its own, alongside anything your hand is
      holding — the app keeps both in one `held` map under different ids,
      and this keeps them in two names for the same reason: the bend clock
@@ -884,10 +895,16 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const BHOT = [], CHOT = [];
   let hotId = null, chamberId = null, chamberPaint = null, chamberFps = 10;
 
+  /* Every console control is one of these, so wrapping them here is
+     what makes the save complete: there is no mutator left to forget,
+     and nothing has to remember to mark the state dirty. */
+  const kept = fn => (...a) => { const r = fn(...a); saveSoon(); return r; };
   const disc = (list, id, x, y, r, act, o = {}) =>
-    list.push({ id, disc: true, x, y, r, act, ...o });
+    list.push({ id, disc: true, x, y, r, act: kept(act), ...o,
+                ...(o.drag ? { drag: kept(o.drag) } : {}) });
   const box = (list, id, x, y, w, h, act, o = {}) =>
-    list.push({ id, x, y, w, h, act, ...o });
+    list.push({ id, x, y, w, h, act: kept(act), ...o,
+                ...(o.drag ? { drag: kept(o.drag) } : {}) });
 
   function regionAt(list, px, py) {
     for (const r of list) {
@@ -1159,6 +1176,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         bg.lineWidth = 1.6;
         bg.beginPath(); bg.ellipse(c.x, MID, ORB_R * 1.18, ORB_R * 1.18 * 0.342, 0.35, 0, UI.TAU); bg.stroke();
         UI.swatch(bg, c.x, MID, ORB_R * 0.62, rgb, mode === 'minor', { bloom: 0.42 });
+        /* the room's global blend, if one is latched: a thin ring in the
+           colour that blend brings in, so the chain says so at a glance */
+        if (keyMod != null) {
+          const tonic = byDeg.get(0);
+          const mb = tonic ? beadsFor(tonic.chord)[keyMod] : [150, 165, 255];
+          bg.strokeStyle = 'rgba(' + mb.map(Math.round).join(',') + ',.85)';
+          bg.lineWidth = 2;
+          bg.beginPath(); bg.arc(c.x, MID, ORB_R * 0.9, 0, UI.TAU); bg.stroke();
+        }
       } else {
         UI.orb(bg, c.x, MID, ORB_R, {
           on: chainOn[c.id](), hot, t, tilt: (c.i * 37) % 80 - 40,
@@ -1183,13 +1209,22 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   };
 
   /* a cell: the app's .cell, a big organelle with a word under it on hover */
+  /* `on` may be a thunk, and for anything you can change while its own
+     chamber is open it has to be: a cell built with the answer baked in
+     goes on showing the choice you made when the chamber opened. */
   function cellAt(id, x, y, r, art, on, act, o = {}) {
     disc(CHOT, id, x, y, r * 1.1, act, o);
     return { id, x, y, r, art, on, tip: o.tip, alpha: o.alpha, tilt: o.tilt };
   }
+  /* what the last paint actually drew lit, so a test can see the
+     chamber rather than the variable behind it */
+  const litNow = new Set();
+
   function drawCell(c, t) {
     const hot = hotId === c.id;
-    UI.orb(rg, c.x, c.y, c.r, { on: c.on, hot, t, tilt: c.tilt == null ? 24 : c.tilt,
+    const lit = typeof c.on === 'function' ? c.on() : c.on;
+    if (lit) litNow.add(c.id);
+    UI.orb(rg, c.x, c.y, c.r, { on: lit, hot, t, tilt: c.tilt == null ? 24 : c.tilt,
                                 phase: c.x * 0.013, ring: 1.14 });
     if (c.art === NEBULA) {
       const was = rg.globalCompositeOperation;
@@ -1221,6 +1256,16 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         const x = cx + (i ? 62 : -62), y = cy;
         disc(CHOT, 'mood:' + m, x, y, 46, () => setMode(m));
       });
+      /* the app's key modulation, inside the key ring: the same twelve
+         blends the bend clock opens on, latched over the whole room
+         instead of held on a number key */
+      const MR = R * 0.68, mods = [];
+      Harmony.MODS.forEach((name, m) => {
+        const a = m / 12 * UI.TAU - Math.PI / 2;
+        const x = cx + Math.cos(a) * MR, y = cy + Math.sin(a) * MR;
+        disc(CHOT, 'mod:' + m, x, y, 30, () => setKeyMod(m), { tip: name });
+        mods.push({ m, name, x, y });
+      });
       return t => {
         for (const d of dots) {
           const on = d.pc === key, hot = hotId === 'key:' + d.pc;
@@ -1238,7 +1283,21 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
           if (hot) UI.word(rg, T(m === 'major' ? 'synMajor' : 'synMinor'),
                            cx + (i ? 62 : -62), cy + 74, { size: 15, track: 0.4 });
         });
-        UI.word(rg, KEY_NAMES[mode][key] + ' ' + T(mode === 'major' ? 'synMajor' : 'synMinor'),
+        const tonic = byDeg.get(0);
+        const mb = tonic ? beadsFor(tonic.chord) : null;
+        rg.strokeStyle = 'rgba(150,165,255,.08)'; rg.lineWidth = 1;
+        rg.beginPath(); rg.arc(cx, cy, MR, 0, UI.TAU); rg.stroke();
+        for (const d of mods) {
+          const on = keyMod === d.m, hot = hotId === 'mod:' + d.m;
+          const c = mb ? mb[d.m] : [150, 165, 255];
+          UI.swatch(rg, d.x, d.y, on ? 15 : (hot ? 12 : 8), c, false,
+                    { ring: on, bloom: on ? 0.7 : 0.25 });
+          if (hot || on) UI.word(rg, d.name, d.x, d.y + 32,
+                                 { size: 13, track: 0.3,
+                                   colour: on ? UI.DIM : UI.FAINT });
+        }
+        UI.word(rg, KEY_NAMES[mode][key] + ' ' + T(mode === 'major' ? 'synMajor' : 'synMinor')
+                    + (keyMod == null ? '' : '  \u00b7  ' + Harmony.MODS[keyMod]),
                 cx, RH - 42, { size: 20, track: 0.5, colour: UI.DIM });
       };
     },
@@ -1251,7 +1310,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       [-2, -1, 0, 1, 2].forEach((o, i) => {
         const x = RW / 2 + (i - 2) * 206, y = RH * 0.52 - o * 42;
         const r = (56 + (2 - o) * 14) * 0.95;
-        cells.push(cellAt('oct:' + o, x, y, r, heightArt(o), o === oct,
+        cells.push(cellAt('oct:' + o, x, y, r, heightArt(o), () => o === oct,
           () => { oct = o; reVoice(); }, { tip: (o > 0 ? '+' : '') + o, tilt: o * 16 }));
       });
       return t => cells.forEach(c => drawCell(c, t));
@@ -1260,7 +1319,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     /* spread: the app's three voicings, its lifted dots and all */
     spread() {
       const cells = [0, 1, 2].map(i => cellAt('inv:' + i, RW / 2 + (i - 1) * 300, RH * 0.52, 104,
-        spreadArt(i), i === inv, () => { inv = i; reVoice(); },
+        spreadArt(i), () => i === inv, () => { inv = i; reVoice(); },
         { tip: SPREADS[i], tilt: i * 30 - 30 }));
       return t => cells.forEach(c => drawCell(c, t));
     },
@@ -1270,7 +1329,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       const cells = VOICE_ART.map((art, i) => {
         const col = i % 6, rowI = (i / 6) | 0;
         return cellAt('voice:' + i, RW / 2 + (col - 2.5) * 192, RH * 0.30 + rowI * 176, 62,
-          art, i === Synth.voice, () => { Synth.voice = i; },
+          art, () => i === Synth.voice, () => { Synth.voice = i; },
           { tip: VOICE_NAMES[i], tilt: (i * 37) % 80 - 40 });
       });
       return t => cells.forEach(c => drawCell(c, t));
@@ -1282,7 +1341,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       const cells = PULSE_ART.map((art, i) => {
         const col = i % 7, rowI = (i / 7) | 0;
         return cellAt('pulse:' + i, RW / 2 + (col - 3) * 196, RH * 0.24 + rowI * 170, 62,
-          art, i === arp.mode,
+          art, () => i === arp.mode,
           () => { silence(); arp.mode = i; afterPulse(); },
           { tip: PULSES[i], tilt: (i * 29) % 80 - 40 });
       });
@@ -1297,10 +1356,10 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       const gX = gx; gx += grpW[2] + GGAP;
       const cX = gx;
       const rates = RATES.map((_, i) => cellAt('rate:' + i, rX + (i + 0.5) * SPC, ctlY, 28,
-        rateArt(i), i === arp.rate, () => { arp.rate = i; transport.lock(); },
+        rateArt(i), () => i === arp.rate, () => { arp.rate = i; transport.lock(); },
         { tip: RATE_NAMES[i], tilt: i * 24 }));
       const octs = [1, 2, 3, 4].map((o, i) => cellAt('octs:' + o, oX + (i + 0.5) * SPC, ctlY, 28,
-        octsArt(o), o === arp.octs, () => { arp.octs = o; },
+        octsArt(o), () => o === arp.octs, () => { arp.octs = o; },
         { tip: String(o), tilt: i * 30 }));
       box(CHOT, 'gate', gX, ctlY - 34, bW, 68, () => {},
           { drag: u => { arp.gate = clamp(0.08 + ((u * bW) / bW - 0.06) / 0.94 * 0.92, 0.08, 1); } });
@@ -1676,29 +1735,46 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   const muted = {};
 
-  function openChamber(id) {
-    if (!CHAMBERS[id]) return;
+  /* A chamber whose contents can change while it is open — the loop's,
+     where a chord can be added, taken out or moved along — is rebuilt
+     when its own signature changes, rather than every mutator having to
+     remember to rebuild it. The rest are fixed lists and need none. */
+  const CHAMBER_SIG = {
+    weave: () => prog.steps.length + '|' +
+                 prog.steps.map(st => st.deg + '.' + st.bead).join(',')
+  };
+  let chamberSig = null;
+
+  function buildChamber(id) {
     CHOT.length = 0;
-    chamberId = id;
     chamberPaint = CHAMBERS[id]();
-    chamberFps = id === 'beat' ? 20 : 10;
-    room.grp.visible = true;
+    chamberSig = CHAMBER_SIG[id] ? CHAMBER_SIG[id]() : null;
     /* the close bead, in the app's own corner */
     disc(CHOT, 'close', RW - 54, 52, 32, () => closeChamber());
+  }
+  function openChamber(id) {
+    if (!CHAMBERS[id]) return;
+    chamberId = id;
+    buildChamber(id);
+    chamberFps = id === 'beat' ? 20 : 10;
+    room.grp.visible = true;
     paintRoom(_t);
   }
   function closeChamber() {
-    chamberId = null; chamberPaint = null; CHOT.length = 0;
+    chamberId = null; chamberPaint = null; chamberSig = null; CHOT.length = 0;
     room.grp.visible = false;
   }
   const toggleChamber = id => (chamberId === id ? closeChamber() : openChamber(id));
 
   function paintRoom(t) {
     if (!chamberPaint) return;
+    const sig = CHAMBER_SIG[chamberId];
+    if (sig && sig() !== chamberSig) buildChamber(chamberId);
     rg.clearRect(0, 0, RW, RH);
     UI.chamberWash(rg, RW, RH);
     UI.word(rg, (T(CH_TITLE[chamberId] || chamberId) || '').toLowerCase(), RW / 2, 46,
             { size: 19, track: 0.62, colour: 'rgba(200,215,255,.32)' });
+    litNow.clear();
     chamberPaint(t);
     UI.closeOrb(rg, RW - 54, 52, 22, hotId === 'close');
     room.tex.needsUpdate = true;
@@ -1765,6 +1841,125 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     dragging = null;
     return true;
   }
+
+  /* ---- what the app remembers -----------------------------------------
+     The 2D app writes its whole state to localStorage on every change
+     and reads it back at startup. The room is served from the same
+     origin as the app — paths do not divide localStorage — so that is
+     not a copy of the app's store, it IS the app's store, under the
+     same key and in the same shape. Weave a progression in here, open
+     chords, and it is waiting; change the key there, step in here, and
+     the room is in it. Two half-states fighting over one instrument
+     would have been the wrong answer.
+
+     Every field the app writes is written here, and nothing else, so
+     the app can always read it back. `rot` is the app's ring rotation,
+     which the room has no notion of: it is carried through untouched
+     rather than zeroed.
+
+     The one difference is WHEN. The app saves on every change; a filter
+     pad or a mixer pillar in here changes at frame rate, so the write
+     is held until four tenths of a second after you stop moving, and
+     flushed on the way out of the room. */
+  const STORE = 'synapse';
+  let saveT = 0, keptRot = 0;
+
+  const snapshot = () => ({
+    rot: keptRot,
+    steps: prog.steps.map(({ deg, bead, bars }) => ({ deg, bead, bars })),
+    key, mode, bpm: arp.bpm,
+    filter: { x: Synth.filt.x, y: Synth.filt.y },
+    mix: { ...Synth.mix },
+    beat: { grid: beat.grid.map(r => r.slice()), swing: beat.swing,
+            lv: { ...Synth.drumLv } },
+    oct, inv,
+    pulse: arp.mode,
+    arpx: { rate: arp.rate, octs: arp.octs, gate: arp.gate, chance: arp.chance },
+    voice: Synth.voice
+  });
+
+  function saveNow() {
+    saveT = 0;
+    try { localStorage.setItem(STORE, JSON.stringify(snapshot())); } catch (_) {}
+  }
+  function saveSoon() {
+    if (saveT) clearTimeout(saveT);
+    saveT = setTimeout(saveNow, 400);
+  }
+  function flushSave() { if (saveT) { clearTimeout(saveT); saveNow(); } }
+
+  /* Reading it back. Everything is clamped on the way in: the store is
+     shared with another program and a field that has drifted, or that a
+     later version of the app writes differently, must not be able to
+     put the room in a state it cannot leave. */
+  const num = (v, lo, hi, dflt) =>
+    (typeof v === 'number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : dflt;
+  const int = (v, lo, hi, dflt) =>
+    (typeof v === 'number' && isFinite(v)) ? Math.min(hi, Math.max(lo, Math.round(v))) : dflt;
+
+  function loadSaved() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) { d = null; }
+    if (!d || typeof d !== 'object') return false;
+    try {
+      keptRot = num(d.rot, -1e4, 1e4, 0);
+      if (Array.isArray(d.steps)) {
+        let tot = 0;
+        prog.steps = [];
+        for (const st of d.steps) {
+          if (!st || typeof st !== 'object') continue;
+          /* a degree is rejected, not clamped: a step the room cannot
+             read should disappear, not quietly become the seventh */
+          if (typeof st.deg !== 'number' || !isFinite(st.deg)) continue;
+          const deg = Math.round(st.deg);
+          if (deg < 0 || deg > 6) continue;
+          const bars = Math.max(0.25, Math.round(num(st.bars, 0.25, 8, 1) * 4) / 4);
+          if (tot + bars > MAX_BARS) break;
+          tot += bars;
+          prog.steps.push({ deg, bars,
+                            bead: st.bead == null ? null : int(st.bead, 0, 11, null) });
+        }
+        prog.idx = -1;
+      }
+      oct = int(d.oct, -2, 2, oct);
+      inv = int(d.inv, 0, 2, inv);
+      Synth.voice = int(d.voice, 0, Synth.COUNT - 1, Synth.voice);
+      arp.mode = int(d.pulse, 0, PULSES.length - 1, arp.mode);
+      if (d.arpx && typeof d.arpx === 'object') {
+        arp.rate = int(d.arpx.rate, 0, RATES.length - 1, arp.rate);
+        arp.octs = int(d.arpx.octs, 1, 4, arp.octs);
+        arp.gate = num(d.arpx.gate, 0.08, 1, arp.gate);
+        arp.chance = num(d.arpx.chance, 0.1, 1, arp.chance);
+      }
+      transport.setBpm(num(d.bpm, BPM_MIN, BPM_MAX, arp.bpm));
+      if (d.filter) Synth.setFilter(num(d.filter.x, 0, 1, Synth.filt.x),
+                                    num(d.filter.y, 0, 1, Synth.filt.y));
+      if (d.mix && typeof d.mix === 'object') {
+        for (const k of Object.keys(Synth.mix)) {
+          if (d.mix[k] == null) continue;
+          Synth.setMix(k, k === 'div' ? num(d.mix[k], 0.25, 2, Synth.mix[k])
+                                      : num(d.mix[k], 0, 1, Synth.mix[k]));
+        }
+      }
+      if (d.beat && typeof d.beat === 'object') {
+        if (Array.isArray(d.beat.grid) && d.beat.grid.length === 3) {
+          d.beat.grid.forEach((row, r) => {
+            if (!Array.isArray(row)) return;
+            for (let i = 0; i < 16; i++) beat.grid[r][i] = row[i] ? 1 : 0;
+          });
+        }
+        beat.swing = num(d.beat.swing, 0, 1, beat.swing);
+        if (d.beat.lv) for (const k of Object.keys(Synth.drumLv))
+          Synth.drumLv[k] = num(d.beat.lv[k], 0, 1, Synth.drumLv[k]);
+      }
+      /* last, because it re-tunes and re-colours every neuron */
+      retune(int(d.key, 0, 11, key), d.mode === 'minor' ? 'minor' : 'major');
+    } catch (_) { return false; }
+    return true;
+  }
+
+  loadSaved();
+  addEventListener('pagehide', flushSave);
 
   paintPanel();
 
@@ -2154,9 +2349,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   let bend = null, beads = null;
 
+
   function paintClock() {
+    if (!beads) return;
+    const lit = keyMod == null ? bend : keyMod;
     slices.forEach((sl, i) => {
-      const on = i === bend;
+      const on = i === lit;
       const [r, g, b] = beads[i].map(v => v / 255);
       sl.fill.geometry = on ? geoPop[i] : geoFlat[i];
       sl.edge.geometry = on ? edgePop[i] : edgeFlat[i];
@@ -2165,12 +2363,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       sl.fill.material.opacity = on ? 0.5 : 0.1;
       sl.edge.material.opacity = on ? 0.95 : 0.32;
     });
-    heartRing.material.opacity = bend == null ? 0.7 : 0.2;
-    if (bend == null) { tip.material.opacity = 0; }
+    heartRing.material.opacity = lit == null ? 0.7 : 0.2;
+    if (lit == null) { tip.material.opacity = 0; }
     else {
-      const a = Math.PI / 2 - bend * CLOCK.step;
+      const a = Math.PI / 2 - lit * CLOCK.step;
       tip.position.set(Math.cos(a) * CLOCK.pop * R0, Math.sin(a) * CLOCK.pop * R0, 0.001);
-      const [r, g, b] = beads[bend].map(v => v / 255);
+      const [r, g, b] = beads[lit].map(v => v / 255);
       tip.material.color.setRGB(r, g, b);
       tip.material.opacity = 0.8;
     }
@@ -2199,6 +2397,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     transport.beat.solo = false;
     transport.halt();          /* and no scheduler ticking away in the lab */
     paintPanel();
+    flushSave();               /* and nothing half-written on the way out */
   }
 
   function silence() {
@@ -2242,12 +2441,19 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     r.voices.clear();
   }
 
+  /* what a neuron sounds as, once the room's global blend has had its
+     say: the app's chordOf(), `blend(chord, keyMod ?? bead)` */
+  const chordOf = (n, bead) => {
+    const m = keyMod == null ? bead : keyMod;
+    return m == null ? n.chord : Harmony.blend(n.chord, m);
+  };
+
   function playStep(step) {
     stopSeq();
     if (!step) return;
     const n = byDeg.get(step.deg);
     if (!n) return;
-    const c = step.bead == null ? n.chord : Harmony.blend(n.chord, step.bead);
+    const c = chordOf(n, step.bead);
     const v = Harmony.voice(c, oct, inv);
     seqRing = { deg: step.deg, notes: v.notes, voices: new Map(),
                 bass: Synth.note(v.bass, transport.arpOn() ? 0.26 : BASS_VEL) };
@@ -2266,7 +2472,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     silence();
     bend = null;
     beads = beadsFor(n.chord);
-    const v = Harmony.voice(n.chord, oct, inv);
+    const v = Harmony.voice(chordOf(n, null), oct, inv);
     /* the app locks the pulse grid on the first sound, so the arp and the
        beat share one origin and cannot drift against each other */
     transport.lock();
@@ -2289,9 +2495,21 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     if (m === bend) return;
     bend = m;
     paintClock();
+    retuneRinging();
+  }
+
+  /* The latch. Touching the bead that is already on takes it off, which
+     is the only way back out when there is no key to let go of. */
+  function setKeyMod(m) {
+    keyMod = (keyMod === m) ? null : m;
+    paintClock();
+    retuneRinging();
+    prog.idx = -1;            /* the loop re-sounds its chord in the new blend */
+  }
+
+  function retuneRinging() {
     if (!ringing) return;
-    const c = m == null ? ringing.n.chord : Harmony.blend(ringing.n.chord, m);
-    const want = Harmony.voice(c, oct, inv).notes;
+    const want = Harmony.voice(chordOf(ringing.n, bend), oct, inv).notes;
     ringing.notes = want;
     /* with a pulse running there are no sustained voices to re-tune: the
        scheduler reads ringing.notes on its next step and bends with it */
@@ -2329,7 +2547,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   function letGo() {
     /* the app adds to the string on release, not on press, so that what
        lands in the loop is the chord you ended on, bend and all */
-    if (ringing && weaveRelease(ringing.n.deg, bend)) paintPanel();
+    if (ringing && weaveRelease(ringing.n.deg, bend)) { paintPanel(); saveSoon(); }
     silence();
     clock.visible = false;
     bend = null;
@@ -2342,11 +2560,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     arm, hold, aim, letGo, allOff, silence, setBend, clock, pulse, burst,
     R0, S, CORE_R, RING,
     transport, paintPanel, grabConsole, releaseConsole,
+    /* the shared store, for a test and for the room to flush on exit */
+    save: saveNow, flushSave, loadSaved, snapshot,
     /* the two surfaces the room has to put in its interactive list */
     console: [bar.pick, room.pick],
     chain: bar.pick, chamberFace: room.pick,
     get chamber() { return chamberId; },
     openChamber, closeChamber,
+    get keyMod() { return keyMod; },
+    setKeyMod,
     get weaving() { return weaving; },
     set weaving(v) { weaving = !!v; paintPanel(); },
     get selected() { return sel; },
@@ -2385,6 +2607,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       return null;
     },
     get hot() { return hotId; },
+    lit: () => [...litNow],
     get ringingVoices() { return ringing ? ringing.voices.size : 0; },
     hotIds: () => BHOT.concat(CHOT).map(r => r.id),
     press: (id, u = 0.5, v = 0.5) => {

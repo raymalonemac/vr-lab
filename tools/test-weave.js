@@ -124,10 +124,15 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   /* ---- removing, and taking it back ---- */
   r = await ev(() => { const s = LAB.synapse, out = {};
     out.depth0 = s.undoDepth();
+    out.cellsBefore = s.hotIds().filter(i => /^step:/.test(i)).length;
     s.press('remove'); out.after = s.steps.map(x=>x.deg).join(','); out.sel = s.selected;
+    out.cellsAfter = s.hotIds().filter(i => /^step:/.test(i)).length;
     s.press('undo');   out.back = s.steps.map(x=>x.deg).join(',');
     return out; });
   t(r.after === '0,3,5', 'the cross takes the picked chord out — ' + r.after);
+  t(r.cellsAfter === 3 && r.cellsBefore === 4,
+    'and the chamber you did it in loses a cell with it, rather than showing a chord that is gone — '
+    + r.cellsBefore + ' to ' + r.cellsAfter);
   t(r.sel === 2, 'and leaves the pick on what fell into its place — ' + r.sel);
   t(r.back === '0,3,6,5', 'and the arrow back puts it exactly as it was — ' + r.back);
 
@@ -169,8 +174,11 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   t(r.tot <= r.max, 'however many chords you play, the loop stops at ' + r.max + ' bars — ' + r.tot);
 
   /* ---- clearing it out again ---- */
+  /* undo lives in the loop's chamber now, so the chamber has to be open
+     for a press to reach it — the same as for a hand */
   await ev(() => { const s = LAB.synapse;
-    while (s.undoDepth()) s.press('undo');
+    s.openChamber('weave');
+    for (let i = 0; i < 200 && s.undoDepth(); i++) s.press('undo');
     s.weaving = false; s.closeChamber(); });
   r = await ev(() => ({ steps: LAB.synapse.steps.length, rib: LAB.synapse.ribbon().visible }));
   t(r.steps === 0 && !r.rib, 'undo walks all the way back to an empty loop');
@@ -261,6 +269,91 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   await page.mouse.up(); await settle(700);
   t(await ev(() => LAB.synapse.weaving) === wasOn,
     'a drag that ends over a button does not press it');
+
+  mark('the store');
+  /* ---- what the room remembers ----
+     The room is served from the same origin as the 2D app, so the two
+     share one localStorage. The room writes the app's key, in the app's
+     shape, so that a loop woven in here is in the app when you open it. */
+  await ev(() => { const s = LAB.synapse;
+    s.openChamber('weave');
+    for (let i = 0; i < 200 && s.undoDepth(); i++) s.press('undo');
+    s.closeChamber();
+    s.weaving = true;
+    s.hold(s.neurons.find(n => n.deg === 0)); s.setBend(4); s.letGo();
+    s.hold(s.neurons.find(n => n.deg === 3)); s.letGo();
+    s.weaving = false;
+    s.press('key'); s.press('key:9'); s.press('mood:minor'); s.press('close');
+    s.press('height'); s.press('oct:1'); s.press('close');
+    s.press('voice'); s.press('voice:7'); s.press('close');
+  });
+  await settle(900);
+  const store = await ev(() => {
+    const raw = localStorage.getItem('synapse');
+    return { raw, d: JSON.parse(raw || 'null') };
+  });
+  t(store.d, 'the room writes to the app\u2019s own key in localStorage');
+  t(store.d && String(Object.keys(store.d).sort()) ===
+      String(['arpx','beat','bpm','filter','inv','key','mix','mode','oct','pulse','rot','steps','voice'].sort()),
+    'with exactly the fields the app writes, and no others — ' + (store.d ? Object.keys(store.d).join(' ') : ''));
+  t(store.d && store.d.key === 9 && store.d.mode === 'minor' && store.d.oct === 1 && store.d.voice === 7,
+    'carrying the key, the mood, the height and the voice — '
+    + (store.d ? [store.d.key, store.d.mode, store.d.oct, store.d.voice].join(' ') : ''));
+  t(store.d && store.d.steps.length === 2 && store.d.steps[0].deg === 0 && store.d.steps[0].bead === 4,
+    'and the loop with the bend each chord was let go on — '
+    + (store.d ? JSON.stringify(store.d.steps) : ''));
+
+  /* reading it back: the room is rebuilt from the string alone */
+  const roundTrip = await ev(d => {
+    const s = LAB.synapse;
+    /* put the room somewhere else entirely, then load the saved state */
+    s.press('key'); s.press('key:7'); s.press('mood:major'); s.press('close');
+    s.press('height'); s.press('oct:-2'); s.press('close');
+    const away = { key: s.key, mode: s.mode, oct: s.oct, steps: s.steps.length };
+    localStorage.setItem('synapse', d);
+    s.loadSaved();
+    return { away, key: s.key, mode: s.mode, oct: s.oct,
+             voice: s.engine.Synth.voice, steps: s.steps };
+  }, store.raw);
+  t(roundTrip.away.key === 7 && roundTrip.away.oct === -2, 'moving the room off that state really moved it');
+  t(roundTrip.key === 9 && roundTrip.mode === 'minor' && roundTrip.oct === 1 && roundTrip.voice === 7,
+    'and loading the string puts it all back — '
+    + [roundTrip.key, roundTrip.mode, roundTrip.oct, roundTrip.voice].join(' '));
+  t(roundTrip.steps.length === 2 && roundTrip.steps[0].bead === 4,
+    'the loop included — ' + JSON.stringify(roundTrip.steps));
+
+  /* a store that has been mangled must not be able to break the room */
+  const junk = await ev(() => {
+    const s = LAB.synapse;
+    localStorage.setItem('synapse', JSON.stringify({
+      steps: [{ deg: 99, bead: 400, bars: 1e9 }, null, { deg: 2, bars: -5 }],
+      key: 'G', mode: 'dorian', oct: 77, inv: -3, bpm: 1e6,
+      voice: 999, pulse: 999, arpx: { rate: -1, octs: 40 },
+      mix: { reverb: 5 }, beat: { grid: 'nope', swing: 9 }
+    }));
+    s.loadSaved();
+    const a = s.transport.arp;
+    return { key: s.key, mode: s.mode, oct: s.oct, inv: s.inv, bpm: a.bpm,
+             voice: s.engine.Synth.voice, pulse: a.mode, rate: a.rate, octs: a.octs,
+             reverb: s.engine.Synth.mix.reverb, swing: s.transport.beat.swing,
+             degs: s.steps.map(x => x.deg), beads: s.steps.map(x => x.bead),
+             bars: s.steps.map(x => x.bars) };
+  });
+  t(junk.key >= 0 && junk.key <= 11 && (junk.mode === 'major' || junk.mode === 'minor'),
+    'a mangled store cannot put the room in a key that does not exist — ' + junk.key + ' ' + junk.mode);
+  t(junk.oct >= -2 && junk.oct <= 2 && junk.inv >= 0 && junk.inv <= 2 &&
+    junk.bpm <= 180 && junk.voice <= 17 && junk.pulse <= 13 && junk.rate >= 0 &&
+    junk.octs <= 4 && junk.reverb <= 1 && junk.swing <= 1,
+    'nor past any of the app\u2019s limits — oct ' + junk.oct + ', bpm ' + junk.bpm
+    + ', voice ' + junk.voice + ', reverb ' + junk.reverb);
+  t(String(junk.degs) === '2' && String(junk.bars) === '0.25',
+    'and a step it cannot read is dropped rather than kept — ' + JSON.stringify(junk.degs));
+
+  await ev(() => { localStorage.removeItem('synapse');
+    const s = LAB.synapse;
+    s.openChamber('weave');
+    for (let i = 0; i < 200 && s.undoDepth(); i++) s.press('undo');
+    s.closeChamber(); });
 
   mark('leaving');
   /* ---- leaving takes the loop with it ---- */

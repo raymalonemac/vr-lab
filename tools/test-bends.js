@@ -100,6 +100,49 @@ const t = (c, m) => (c ? ok : bad).push(m);
   t(done.ringing === null, 'letting go stops the chord');
   t(!done.clock, 'and closes the clock');
 
+  /* ---- key modulation: the app's state.keyMod ----
+     On a keyboard it is a number key held down over everything; here it
+     latches, from the twelve beads inside the key ring. */
+  const km = await page.evaluate(() => {
+    const s = LAB.synapse, H = s.engine.Harmony, out = {};
+    s.press('key');
+    out.beads = s.hotIds().filter(i => /^mod:/.test(i)).length;
+    out.start = s.keyMod;
+    s.hold(s.neurons.find(n => n.deg === 0));
+    out.plain = s.ringing.notes.slice();
+    s.press('mod:1');                                   /* maj7 */
+    out.on = s.keyMod;
+    out.blended = s.ringing.notes.slice();
+    out.want = H.voice(H.blend(s.neurons.find(n => n.deg === 0).chord, 1), s.oct, s.inv).notes;
+    /* while it is latched the clock cannot talk over it */
+    s.setBend(6);
+    out.overridden = s.ringing.notes.slice();
+    s.press('mod:1');                                   /* the same bead takes it off */
+    out.off = s.keyMod;
+    out.afterOff = s.ringing.notes.slice();
+    s.setBend(null);
+    out.home = s.ringing.notes.slice();
+    s.letGo();
+    /* and it reaches the loop, not only the hand */
+    s.weaving = true;
+    s.hold(s.neurons.find(n => n.deg === 0)); s.letGo();
+    s.weaving = false;
+    s.press('mod:2');
+    out.loopStep = s.steps[0].bead;
+    s.press('mod:2'); s.press('close');
+    return out;
+  });
+  t(km.beads === 12, 'the key chamber holds the app\u2019s twelve modulations — ' + km.beads);
+  t(km.start === null, 'and the room starts in none of them');
+  t(km.on === 1 && String(km.blended) === String(km.want),
+    'latching one blends every chord the room sounds — ' + km.plain + ' to ' + km.blended);
+  t(String(km.overridden) === String(km.blended),
+    'and it wins over the bend clock, as the app\u2019s keyMod ?? bead does — ' + km.overridden);
+  t(km.off === null && String(km.home) === String(km.plain),
+    'touching the lit bead again comes back out of it — ' + km.home);
+  t(km.loopStep === null,
+    'what it does not do is write itself into the loop: the chord woven under it kept its own bead — ' + km.loopStep);
+
   console.log('PASS (' + ok.length + ')'); ok.forEach(m => console.log('  + ' + m));
   if (bad.length) { console.log('FAIL (' + bad.length + ')'); bad.forEach(m => console.log('  - ' + m)); }
   console.log('page errors:', errs.length ? errs : 'none');

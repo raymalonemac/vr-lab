@@ -64,13 +64,15 @@ const t = (c, m) => (c ? ok : bad).push(m);
     const s = LAB.synapse, out = {};
     s.press('key'); out.open = s.chamber; out.hots = s.hotIds().length;
     out.hasRing = s.hotIds().filter(i => i.startsWith('key:')).length;
+    out.hasMods = s.hotIds().filter(i => i.startsWith('mod:')).length;
     s.press('key'); out.toggled = s.chamber;
     s.press('key'); s.press('close'); out.closed = s.chamber;
     return out;
   });
   t(ch.open === 'key', 'touching one opens its chamber — ' + ch.open);
   t(ch.hasRing === 12, 'the key chamber is the app’s twelve-colour ring — ' + ch.hasRing);
-  t(ch.hots === 12 + 12 + 2 + 1, 'and its own things to press come with it — ' + ch.hots);
+  t(ch.hasMods === 12, 'with the app’s twelve key modulations inside it — ' + ch.hasMods);
+  t(ch.hots === 12 + 12 + 12 + 2 + 1, 'and its own things to press come with it — ' + ch.hots);
   t(ch.toggled === null, 'touching the same one again shuts it');
   t(ch.closed === null, 'and so does the red bead in the corner');
 
@@ -119,6 +121,30 @@ const t = (c, m) => (c ? ok : bad).push(m);
   t(pc.octs1 === 3, 'and so is the octave count — ' + pc.octs1);
   t(pc.gateHi === 1 && Math.abs(pc.gateLo - .08) < 1e-9, 'gate slides the app’s whole range — ' + pc.gateLo + ' to ' + pc.gateHi);
   t(pc.chanceHi === 1, 'and so does chance — ' + pc.chanceHi);
+
+  /* ---- a chamber shows the choice you just made, not the one it
+          opened on: the cells are drawn from the live state ---- */
+  const live = await ev(() => {
+    const s = LAB.synapse, out = {};
+    s.press('voice');
+    out.first = s.lit().filter(i => /^voice:/.test(i));
+    s.press('voice:11');
+    out.after = s.lit().filter(i => /^voice:/.test(i));
+    s.press('close');
+    s.press('pulse');
+    s.press('pulse:9'); s.press('rate:0'); s.press('octs:4');
+    out.pulse = s.lit().filter(i => /^(pulse|rate|octs):/.test(i)).sort();
+    s.press('close');
+    s.press('height'); s.press('oct:-2');
+    out.height = s.lit().filter(i => /^oct:/.test(i));
+    s.press('oct:0'); s.press('close');
+    return out;
+  });
+  t(String(live.after) === 'voice:11', 'choosing a voice lights that voice while the chamber stays open — ' + live.after);
+  t(String(live.first) !== String(live.after), 'where it had been lighting the one before — ' + live.first);
+  t(String(live.pulse) === 'octs:4,pulse:9,rate:0',
+    'and the pulse chamber lights all four of its own choices live — ' + live.pulse.join(' '));
+  t(String(live.height) === 'oct:-2', 'as does height — ' + live.height);
 
   /* ---- the tempo: a beam on the chain, a bigger one in its chamber ---- */
   const tempo = await ev(() => {

@@ -23,9 +23,9 @@ headless browser:
     node tools/test-phone.js       # the touch controls
     node tools/test-gyro.js        # look by tilting
     node tools/test-synapse.js     # stepping inside, and the chords
-    node tools/test-bends.js       # the twelve bends
+    node tools/test-bends.js       # the twelve bends, and key modulation
     node tools/test-arp.js         # the arp, the beat, the chain and its chambers
-    node tools/test-weave.js       # the loop, height, spread, the filter pad
+    node tools/test-weave.js       # the loop, height, spread, the pad, the store
 
 ## Layout
 
@@ -337,6 +337,39 @@ frames however slow they are — at five frames a second that turned a third
 of a second into four. It is given the real frame time, not the clamped one
 the movement uses.
 
+### Key modulation
+
+The app has one more bend, and it is not on the clock. `state.keyMod` is
+a blend held over *everything*: on a keyboard you hold a number key with
+one hand and play with the other, and every chord that sounds — your
+hand's and the loop's alike — comes out in that blend. The app's whole
+implementation is one expression, `blend(chord, keyMod ?? bead)`: the
+global blend replaces the per-chord bead while it is on.
+
+There is no number row in a headset, so **it latches**. The twelve
+blends are a ring of beads inside the key ring, coloured the way the
+bend clock colours its slices — the pitch each blend brings in, taken
+from the tonic's chord. Touch one and the room is in it; touch the lit
+one again and the room is out of it, which is the only way back when
+there is no key to let go of.
+
+Three consequences are the app's and are kept exactly:
+
+* It **wins over the clock**. While it is latched, moving the bend clock
+  changes nothing, because `keyMod ?? bead` never reaches `bead`. So the
+  clock shows the slice you are *hearing* rather than the one you are
+  pointing at — otherwise the room would be lying about what it is
+  doing.
+* It reaches **the loop as well as the hand**, because the loop's chords
+  go through the same expression.
+* It is **not written down**. A chord woven while a modulation is
+  latched keeps its own bead, as the app's `prog.steps.push` does. The
+  modulation is a thing you are doing, not a thing the loop is.
+
+The chain's key organelle wears a thin ring in the blend's own colour
+while one is on, so you can see from outside the chamber that the room
+is not in its plain key.
+
 ### The arp and the drums
 
 `synapse-transport.js` is the other half of the instrument: the app's own
@@ -531,6 +564,50 @@ of two chords and a loop of forty cost the same one call. And the bead is
 moved on a clock, not a frame count, so it runs the loop at the same
 speed whether the room is managing ninety frames a second or five.
 
+### What the room remembers
+
+The 2D app writes its whole state to `localStorage` on every change and
+reads it back at startup. The room is served from the same origin as the
+app — `localStorage` is per-origin and paths do not divide it — so this
+is not a copy of the app's store. **It is the app's store**, under the
+same key, in the same shape.
+
+Weave a progression in the room, open `chords`, and it is waiting.
+Change the key there, step in here, and the room is already in it. Two
+half-states fighting over one instrument would have been the wrong
+answer, and a second key would have been exactly that.
+
+Every field the app writes is written here and nothing else, so the app
+can always read it back: the loop, the key and mood, tempo, filter,
+mixer, the beat grid with its swing and drum levels, height, spread,
+pulse, rate, octaves, gate, chance and voice. `rot` is the app's ring
+rotation, which the room has no notion of — it is carried through
+untouched rather than zeroed. Checked both ways against a local copy of
+the app: a snapshot written by the room, loaded into the app, is
+re-saved by the app byte for byte — every field read, nothing dropped —
+and a state the app saved opens the room in that key, tempo and loop.
+`tools/test-weave.js` covers the room's own half of it; the other half
+needs `chords` served alongside, so it is not in the suite.
+
+**The difference is when.** The app saves on every change. A filter pad
+or a mixer pillar in here changes at frame rate, so the write is held
+until four tenths of a second after you stop moving, and flushed on the
+way out of the room and on `pagehide`. Nothing has to remember to mark
+the state dirty: every console control is a region with an `act` and
+sometimes a `drag`, and both are wrapped where the region is registered,
+so there is no mutator left to forget.
+
+**Reading it back is defensive.** The store is shared with another
+program and will one day be written by a newer version of it, so every
+field is clamped on the way in and a step that cannot be read is
+dropped. A mangled store cannot put the room in a key that does not
+exist, an octave it cannot leave, or a tempo the scheduler will not run.
+
+What is deliberately *not* saved: whether the loop is playing, whether
+the beat is soloed, and the latched key modulation. None of those are
+state — they are things you are doing, and the app does not save them
+either.
+
 ## Resolution
 
 `QUALITY`, near the top of the script, is the one place that decides how
@@ -601,6 +678,5 @@ down on is remembered, so dragging off a button cancels rather than misfires.
 - **VR versions come next.** Until a project has one, its plinth sends the
   visitor out of the room. `vr: true` in `projects.js` is the flag for when
   one does.
-- **Still in the 2D SYNAPSE and not yet in the room:** saving and loading a
-  loop to `localStorage`, MIDI out, and the app's key modulation
-  (`state.keyMod`). Everything else of the app is here.
+- **Still in the 2D SYNAPSE and not yet in the room:** MIDI out. Everything
+  else of the app is here.
