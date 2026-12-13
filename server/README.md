@@ -77,6 +77,10 @@ bar, so it is not sitting in a screenshot or a shared tab. If they forward the
 link, whoever they forwarded it to is in under their name — that is what
 `revoke` is for.
 
+Links are easiest kept in a file rather than scrollback. Anything matching
+`server/*.log` is already ignored by Git, so `server/invites-to-send.log` is a
+safe place to park them — `chmod 600` it and it never goes near the repo.
+
 ---
 
 ## Putting it on the internet
@@ -203,6 +207,34 @@ Automatic login) or the tunnel waits for you.
 
 ---
 
+## How this Mini is actually set up
+
+The live values, not an example. Everything above is the general recipe; this
+is what was built from it on 13 December 2026.
+
+| | |
+|---|---|
+| Account | `mini` — **not** `ray`. Everything below depends on that. |
+| Node | `/opt/homebrew/bin/node` (Homebrew, Apple silicon) |
+| Hostname | `vrlab.raymalone.com` |
+| Tunnel | named `vrlab`, id `d526a9e0-36b9-4ce0-b4a8-e0a5149bd908` |
+| Tunnel config | `/Users/mini/.cloudflared/config.yml` |
+| Credentials | `/Users/mini/.cloudflared/d526a9e0-36b9-4ce0-b4a8-e0a5149bd908.json` |
+| Relay | `127.0.0.1:8787`, launch agent `com.raymalone.vrlab-relay` |
+| Relay log | `/Users/mini/vr-lab/server/relay.log` |
+| Guest list | `/Users/mini/vr-lab/server/invites.json` |
+
+The relay comes back on its own: `KeepAlive` is set, and killing it has been
+tried. The tunnel needs `sudo cloudflared service install` and automatic login
+for the `mini` account, or a reboot leaves the room down.
+
+**The WebSocket path is `/ws`.** `https://vrlab.raymalone.com/health` answering
+`ok 0` only proves ordinary HTTP reaches the relay. A socket opened at `/` is
+destroyed without a reply, which Cloudflare reports as a `502` that looks
+exactly like a dead origin. Test `wss://vrlab.raymalone.com/ws`.
+
+---
+
 ## What it does and does not do
 
 **It relays, and it remembers one thing.** For each room it keeps the last
@@ -234,7 +266,7 @@ socket is closed. Sixteen people at once, eight in any one room.
 ## When something is wrong
 
 ```sh
-curl https://<your-host>/health         # ok <n>, where n is who is connected
+curl https://vrlab.raymalone.com/health   # ok <n>, where n is who is connected
 tail -f ~/vr-lab/server/relay.log
 ```
 
@@ -248,6 +280,7 @@ was turned away.
 | the page says `reconnecting…` | the relay or the tunnel is down. It retries on its own, backing off to every 30 seconds, and picks up where it left off. |
 | bodies move but nobody can be heard | both of you have to press X on the left controller once. If the ring on your left hand is teal, you are live. |
 | `EADDRINUSE` | a relay is already running. `launchctl list \| grep vrlab` |
+| `502` from the hostname, but `/health` is fine | the wrong path. The relay only upgrades on `/ws`. |
 
 ---
 
