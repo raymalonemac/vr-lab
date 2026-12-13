@@ -46,8 +46,41 @@ const AIM = `(L, mv) => {
         ? [s.surfaces.roll && s.surfaces.roll.mv, s.surfaces.bar && s.surfaces.bar.mv].filter(Boolean)
         : null;
       /* SYNAPSE does not expose surfaces, so find its bars off the console list */
-      const bars = L.interactive.filter(m => m.userData && m.userData.grabBar);
-      const out = { names: bars.map(m => m.userData.grabBar), moved: [], pushed: [] };
+      const all = L.interactive.filter(m => m.userData && m.userData.grabBar);
+      /* a panel wears two handles now: the white bar that moves it, and
+         the corner that resizes it. They are not the same gesture. */
+      const bars  = all.filter(m => !/:size$/.test(m.userData.grabBar));
+      const grips = all.filter(m =>  /:size$/.test(m.userData.grabBar));
+      const out = { names: bars.map(m => m.userData.grabBar),
+                    grips: grips.map(m => m.userData.grabBar),
+                    moved: [], sized: [], tilted: [] };
+
+      /* the corner: take it, move the hand out from the panel's middle,
+         and the panel should grow */
+      for (const pick of grips) {
+        const grp = pick.parent;
+        const name = pick.userData.grabBar;
+        const was = grp.scale.x;
+        const eye = L.camera.getWorldPosition(new THREE.Vector3());
+        const at = pick.getWorldPosition(new THREE.Vector3());
+        const r = new THREE.Raycaster();
+        r.set(eye, at.clone().sub(eye).normalize());
+        const took = s.grabConsole(pick, r);
+        const far = grp.position.clone().add(at.clone().sub(grp.position).multiplyScalar(1.7));
+        const r2 = new THREE.Raycaster();
+        r2.set(eye, far.clone().sub(eye).normalize());
+        s.aim(r2);
+        const grew = grp.scale.x;
+        const near = grp.position.clone().add(at.clone().sub(grp.position).multiplyScalar(0.55));
+        const r3 = new THREE.Raycaster();
+        r3.set(eye, near.clone().sub(eye).normalize());
+        s.aim(r3);
+        const shrank = grp.scale.x;
+        s.releaseConsole();
+        grp.scale.setScalar(was);
+        out.sized.push({ name, took, was: +was.toFixed(3),
+                         grew: +grew.toFixed(3), shrank: +shrank.toFixed(3) });
+      }
 
       for (const pick of bars) {
         const mvName = pick.userData.grabBar;
@@ -78,6 +111,15 @@ const AIM = `(L, mv) => {
           stuck: grp.position.distanceTo(parked) < 1e-6,
           free: !s.carrying
         });
+
+        /* and the left stick's left-right tips it, while it is held */
+        const r4 = aim(L, { pick });
+        s.grabConsole(pick, r4);
+        const t0 = grp.rotation.x;
+        if (s.tiltBy) for (let i = 0; i < 18; i++) s.tiltBy(1, 0.016);
+        const t1 = grp.rotation.x;
+        s.releaseConsole();
+        out.tilted.push({ name: mvName, from: +t0.toFixed(3), to: +t1.toFixed(3) });
       }
       return out;
     }, { aimSrc: AIM, which });
@@ -92,6 +134,15 @@ const AIM = `(L, mv) => {
         vis + '/' + m.name + ': the stick pushes it away — ' + m.dBefore + ' to ' + m.dAfter + ' m');
       t(m.stuck, vis + '/' + m.name + ': and it stays put once let go');
       t(m.free, vis + '/' + m.name + ': nothing is left in your hand');
+    }
+    for (const m of got.tilted) {
+      t(Math.abs(m.to - m.from) > 0.05,
+        vis + '/' + m.name + ': the stick tips it — ' + m.from + ' to ' + m.to + ' rad');
+    }
+    for (const g of got.sized) {
+      t(g.took, vis + '/' + g.name + ': the corner takes the press');
+      t(g.grew > g.was + 0.05, vis + '/' + g.name + ': moving out grows it — ' + g.was + ' to ' + g.grew);
+      t(g.shrank < g.grew - 0.05, vis + '/' + g.name + ': and moving in shrinks it — ' + g.shrank);
     }
     await pg.evaluate(() => window.LAB.leaveSpace());
     await pg.waitForTimeout(1500);

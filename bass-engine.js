@@ -46,7 +46,13 @@ export const P = {
 export const MUTE = { bass: false, kick: false, hat: false, del: true, rev: true, dist: true };
 export const SOLO = { bass: false, kick: false, hat: false, del: false, rev: false, dist: false };
 const anySolo = () => CHANNELS.some(k => SOLO[k]);
-export const aud = k => !MUTE[k] && (!anySolo() || SOLO[k]);
+/* Solo-safe. The delay and the reverb are not sources, they are what
+   happens to a source — so soloing the bass and losing its tail is not
+   a solo, it is a different sound. These two stay up while somebody
+   else is soloed. Soloing one of THEM still works: that closes the
+   direct path and leaves you the wet, which is the point of doing it. */
+export const SAFE = { del: true, rev: true };
+export const aud = k => !MUTE[k] && (!anySolo() || SOLO[k] || !!SAFE[k]);
 
 export let waveType = 'sawtooth';
 export let QUIRKS = true;

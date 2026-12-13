@@ -77,6 +77,27 @@ export function mount({
   const sky = makeSky({ THREE, eye: 1.6 });
   group.add(sky.mesh);
 
+  /* The face is worked out per pixel on the sphere, so there is nothing
+     there for a ray to hit. This disc is where it is: a 28-degree cone
+     lifted 0.60 ahead of you, exactly the numbers the shader uses, on a
+     plane thirty metres out. It is invisible, it is a child of the sky
+     so it walks with you, and two taps on it turn the face's colour. */
+  const MARK_Z = 30, MARK_LIFT = 0.60, MARK_R = 0.40 / 0.75;
+  const markPick = new THREE.Mesh(
+    new THREE.CircleGeometry(MARK_R * MARK_Z, 40),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  markPick.position.set(0, MARK_LIFT * MARK_Z, -MARK_Z);
+  markPick.renderOrder = -1;
+  sky.mesh.add(markPick);
+
+  let markTap = 0;
+  markPick.userData.onSelect = () => {
+    const now = performance.now();
+    if (now - markTap < 500) { sky.nextMark(); markTap = 0; }
+    else markTap = now;
+  };
+
   /* ---- the generator ----------------------------------------------- */
   const P = {};
   for (const id in FADERS) P[id] = FADERS[id].def;
@@ -258,6 +279,10 @@ export function mount({
   const BARW = 1792, BARH = 230;
   const SHW = 1792, SHH = 860;
 
+  /* which surface a pick mesh belongs to, so a press does not have to
+     ask four times which panel it landed on */
+  const FACE_OF = new Map();
+
   /* A surface is a GROUP standing at the panel's centre with everything
      inside it local, so moving the panel is one position and one
      quaternion and the white bar underneath is at a fixed offset. */
@@ -276,8 +301,10 @@ export function mount({
       new THREE.MeshBasicMaterial({ visible: false }));
     grp.add(mesh); grp.add(pick);
     group.add(grp);
-    const mv = movable({ THREE, camera, grp, width: w, below: h / 2 + 0.05, name });
-    return { cv, g, tex, mesh, pick, grp, px, py, mv, name };
+    const mv = movable({ THREE, camera, grp, width: w, below: h / 2 + 0.05, name, sizeable: true });
+    const face = { cv, g, tex, mesh, pick, grp, px, py, mv, name, hot: [] };
+    FACE_OF.set(pick, face);
+    return face;
   }
 
   /* The roll is the view: straight ahead, the widest thing in the room.
@@ -289,12 +316,6 @@ export function mount({
      bar that is always there is under it, at desk height. In a headset
      that is where you glance anyway, and it is movable now. */
   const bar   = surface('bar', 1.42, 0.182, BARW, BARH, { x: 0, y: 0.88, z: -1.14, aimY: 1.60, aimZ: 0.1 });
-  /* The sheet stands up behind the bar rather than lying under it: at
-     waist height it is off the bottom of the view and you read it by
-     craning. Here the bar's top edge clips about three centimetres of
-     its foot, which is what a desk does to a screen behind it. */
-  const sheet = surface('sheet', 1.86, 0.892, SHW, SHH,   { x: 0, y: 1.22, z: -1.45, aimY: 1.60, aimZ: 0.0 });
-  sheet.grp.visible = false;
 
   /* Four slots, on a shelf to your right. A line you like gets dragged off
      the roll into one and stays there — across a session, across the
@@ -312,10 +333,12 @@ export function mount({
                        { x: 1.30, y: 1.32, z: -1.22, aimX: 0, aimY: 1.60, aimZ: 0.1 });
 
   /* regions: a flat list per surface, hit by uv */
-  const BHOT = [], SHOT = [], RHOT = [];
+  const BHOT = bar.hot, RHOT = rack.hot;
+  /* the pane being built or painted right now — see the panes below */
+  let SHOT = null;
   const box = (list, id, x, y, w, h, act, o = {}) => list.push({ id, x, y, w, h, act, ...o });
 
-  let hotId = null, page = null, pageSig = '';
+  let hotId = null, hotFace = null, page = null, pageSig = '';
   let grabbed = null, rayRef = null;
 
   function hitFor(face, ray) {
@@ -323,7 +346,7 @@ export function mount({
     const hit = ray.intersectObject(face.pick, false)[0];
     if (!hit || !hit.uv) return null;
     const u = hit.uv.x * face.px, v = (1 - hit.uv.y) * face.py;
-    const list = face === bar ? BHOT : face === rack ? RHOT : SHOT;
+    const list = face.hot;
     for (let i = list.length - 1; i >= 0; i--) {
       const r = list[i];
       if (u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h) return { r, u, v, face };
@@ -335,16 +358,66 @@ export function mount({
   const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'SETUP'];
   const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', SETUP: 'gear' };
 
+  /* ---- four panes, not one sheet ------------------------------------
+     It used to be one surface that swapped its contents, so looking at
+     the mixer meant losing sight of the generator — and those two are
+     the pair you most want side by side. Each page is now its own pane:
+     open as many as you like, move each one on its own bar, and pull
+     its bottom-right corner to make it the size you want.
+
+     They open where they do not cover each other, the piano roll, the
+     transport bar or the slots: a two-by-two grid in the clear space
+     ahead, at about seven tenths of the size one of them used to be. A
+     pane at full size is sixty-five degrees across, so four at full size
+     is four walls; at seven tenths they all fit and the smallest type is
+     still over half a degree, which a Quest resolves.
+
+     That is only where they START. Every one of them wears a bar and a
+     size grip, so the pane you are actually working in gets dragged
+     forward and pulled bigger and the other three stay where they are. */
+  const PANE_SCALE = 0.70;
+  const PANE_HOME = {
+    GENERATOR: { x: -0.70, y: 1.30, z: -1.52 },
+    SYNTH:     { x:  0.70, y: 1.30, z: -1.52 },
+    MIXER:     { x: -0.70, y: 0.66, z: -1.52 },
+    SETUP:     { x:  0.70, y: 0.66, z: -1.52 },
+  };
+  const panes = {};
+  for (const n of PAGES) {
+    const pn = surface('pane:' + n, 1.86, 0.892, SHW, SHH,
+                       { ...PANE_HOME[n], aimY: 1.60, aimZ: 0.0 });
+    pn.grp.visible = false;
+    pn.grp.scale.setScalar(PANE_SCALE);
+    pn.draw = null;
+    pn.pick.userData.onSelect = () => press(pn, rayRef);
+    panes[n] = pn;
+  }
+  /* whichever pane is being built or painted at this instant */
+  let sheet = panes[PAGES[0]];
+  const open = new Set();
+
   function openPage(name) {
-    page = name;
-    SHOT.length = 0;
-    buildPage(name);
+    const pn = panes[name];
+    if (!pn) return;
+    sheet = pn; SHOT = pn.hot; SHOT.length = 0;
+    pn.draw = BUILD[name]();
+    box(SHOT, 'close:' + name, SHW - 110, 24, 70, 70, () => closePage(name));
+    pn.grp.visible = true;
+    open.add(name); page = name;
     pageSig = sigOf();
-    sheet.grp.visible = true;
     paint();
   }
-  function closePage() { page = null; SHOT.length = 0; sheet.grp.visible = false; paint(); }
-  const togglePage = n => (page === n ? closePage() : openPage(n));
+  function closePage(name) {
+    if (name === undefined) { for (const n of [...open]) closePage(n); return; }
+    const pn = panes[name];
+    if (!pn || !open.has(name)) return;
+    pn.hot.length = 0; pn.draw = null; pn.grp.visible = false;
+    open.delete(name);
+    const left = [...open];
+    page = left.length ? left[left.length - 1] : null;
+    paint();
+  }
+  const togglePage = n => (open.has(n) ? closePage(n) : openPage(n));
   /* ---- standing in the same line as somebody else -------------------
      The generator is pure, so the whole of what this app is doing fits in
      a handful of numbers: the key the dice came off, the root, the scale,
@@ -390,13 +463,21 @@ export function mount({
     if (st.sty !== undefined) { STYLE = st.sty || STYLE; styleOn = !!st.sty; }
     if (typeof st.root === 'number') root = st.root;
     if (typeof st.scale === 'number') scaleIdx = Math.max(0, Math.min(SCALES.length - 1, st.scale));
-    if (st.p) for (const k in FADERS) if (typeof st.p[k] === 'number') { P[k] = st.p[k]; if (k in Bass.P) Bass.set(k, P[k]); }
+    /* The faders are WRITTEN, not pressed. Bass.set is the gesture of
+       moving a fader, and moving the delay or reverb send switches that
+       effect on — which is right under your hand and wrong here: a slot
+       brings back a whole state, its own mute switches included, and
+       recalling one was turning the delay and the reverb on whatever the
+       take had them at. So the values go straight in, the switches go in
+       after them, and the graph is told once at the end. */
+    if (st.p) for (const k in FADERS) if (typeof st.p[k] === 'number') { P[k] = st.p[k]; if (k in Bass.P) Bass.P[k] = P[k]; }
     if (typeof st.wave === 'string' && st.wave !== Bass.waveType) Bass.setWave(st.wave);
     if (typeof st.quirks === 'boolean' && st.quirks !== Bass.QUIRKS) Bass.setQuirks(st.quirks);
     for (const c of Bass.CHANNELS) {
       if (st.mute && c in st.mute) Bass.MUTE[c] = !!st.mute[c];
       if (st.solo && c in st.solo) Bass.SOLO[c] = !!st.solo[c];
     }
+    Bass.apply();
 
     if (st.steps && st.steps.length) {
       /* A line that came in from a file. It is turned into dice with the
@@ -435,7 +516,7 @@ export function mount({
   }
 
   const sigOf = () => [
-    page, pattern.length, transport.playing ? 1 : 0, hpos, history.length,
+    [...open].join('+'), pattern.length, transport.playing ? 1 : 0, hpos, history.length,
     root, scaleIdx, Bass.waveType, Bass.QUIRKS ? 1 : 0, styleOn ? 1 : 0,
     Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join('')
   ].join('|');
@@ -623,6 +704,10 @@ export function mount({
         box(SHOT, 'm:' + ch, sx(i) + 4, 626, 58, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
         box(SHOT, 's:' + ch, sx(i) + 66, 626, 58, 58, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
       });
+      box(SHOT, 'soloclear', 72, 716, 320, 84, () => {
+        for (const c of Bass.CHANNELS) Bass.SOLO[c] = false;
+        Bass.apply(); paint();
+      });
       hfaderR(SHOT, 'deltime',   1120, 150, 600, 84);
       hfaderR(SHOT, 'revamt',    1120, 310, 600, 84);
       hfaderR(SHOT, 'distdrive', 1120, 470, 600, 84);
@@ -641,7 +726,12 @@ export function mount({
           else icon(g, Bass.MUTE[ch] ? 'muted' : 'speaker', x + 33, 655, 30, { colour: UI.INK, width: 2 });
           UI.key(g, x + 66, 626, 58, 58, { on: Bass.SOLO[ch], hot: hotId === 's:' + ch, r: 13, col: UI.CY });
           icon(g, 'solo', x + 95, 655, 30, { colour: UI.INK, width: 2 });
+          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 95, 702, { size: 18, track: 0.18, colour: UI.MUT });
         });
+        const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
+        UI.key(g, 72, 716, 320, 84, { hot: hotId === 'soloclear', col: UI.CY, r: 16, disabled: !anyS });
+        UI.word(g, 'CLEAR SOLO', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
+                { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
         drawH(g, 'deltime',   1120, 150, 600, 84);
         drawH(g, 'revamt',    1120, 310, 600, 84);
         drawH(g, 'distdrive', 1120, 470, 600, 84);
@@ -691,26 +781,23 @@ export function mount({
     }
   };
 
-  let pagePaint = null;
-  function buildPage(name) {
-    pagePaint = BUILD[name]();
-    /* the way out is on every page */
-    box(SHOT, 'close', SHW - 110, 24, 70, 70, () => closePage());
-  }
-
-  function paintSheet() {
-    if (!page) return;
-    const g = sheet.g;
+  function paintPane(name) {
+    const pn = panes[name];
+    if (!pn || !pn.draw) return;
+    sheet = pn; SHOT = pn.hot;          /* BUILD's closures read these */
+    const g = pn.g;
+    const shut = hotFace === pn && hotId === 'close:' + name;
     UI.clear(g, SHW, SHH);
-    UI.word(g, page, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
-    UI.key(g, SHW - 110, 24, 70, 70, { hot: hotId === 'close', col: UI.HOT, r: 18 });
-    const cx = SHW - 75, cy = 59 + (hotId === 'close' ? -1 : 0);
+    UI.word(g, name, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
+    UI.key(g, SHW - 110, 24, 70, 70, { hot: shut, col: UI.HOT, r: 18 });
+    const cx = SHW - 75, cy = 59 + (shut ? -1 : 0);
     g.strokeStyle = UI.INK; g.lineWidth = 4; g.lineCap = 'round';
     g.beginPath(); g.moveTo(cx - 13, cy - 13); g.lineTo(cx + 13, cy + 13);
     g.moveTo(cx + 13, cy - 13); g.lineTo(cx - 13, cy + 13); g.stroke();
-    pagePaint();
-    sheet.tex.needsUpdate = true;
+    pn.draw();
+    pn.tex.needsUpdate = true;
   }
+  function paintSheet() { for (const n of open) paintPane(n); }
   function paint() { paintBar(); paintSheet(); paintRack(); }
 
   /* ---- the four slots ----------------------------------------------- */
@@ -955,16 +1042,16 @@ export function mount({
   function press(face, ray) {
     const h = hitFor(face, ray);
     if (!h || !h.r) return false;
-    hotId = h.r.id;
+    hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
     else h.r.act(h.u, h.v);
     paint();
     return true;
   }
   bar.pick.userData.onSelect = () => press(bar, rayRef);
-  sheet.pick.userData.onSelect = () => press(sheet, rayRef);
 
-  const MOVERS = () => [bar.mv, sheet.mv, roll.mv, rack.mv];
+  const FACES = () => [bar, roll, rack, ...PAGES.map(n => panes[n])];
+  const MOVERS = () => FACES().map(f => f.mv);
   let held = null;                      /* the panel being carried, if any */
 
   /* ---- carrying a line ------------------------------------------------
@@ -1062,10 +1149,11 @@ export function mount({
 
   function grabConsole(obj, ray) {
     rayRef = ray || rayRef;
-    for (const mv of MOVERS()) if (mv.grab(obj, rayRef)) { held = mv; return true; }
+    for (const mv of MOVERS()) { if (mv.size(obj, rayRef)) { held = mv; return true; }
+                                 if (mv.grab(obj, rayRef)) { held = mv; return true; } }
     if (obj === roll.pick) return liftTake(rayRef);
-    if (obj !== bar.pick && obj !== sheet.pick && obj !== rack.pick) return false;
-    const face = obj === bar.pick ? bar : obj === rack.pick ? rack : sheet;
+    const face = FACE_OF.get(obj);
+    if (!face || face === roll) return false;
     const h = hitFor(face, rayRef);
     if (h && h.r && h.r.drag) { grabbed = h.r; grabbed.face = face; h.r.drag(h.u, h.v, true); paint(); return true; }
     return false;
@@ -1080,7 +1168,7 @@ export function mount({
     if (held) { held.drag(rayRef); return; }
     if (inHand) { moveCard(rayRef); return; }
     if (!grabbed) return;
-    const h = hitFor(grabbed.face || sheet, rayRef);
+    const h = hitFor(grabbed.face || bar, rayRef);
     if (h) { grabbed.drag(h.u, h.v, false); paint(); }
   }
   /* the left stick, while a panel is in your hand: away and back */
@@ -1089,19 +1177,24 @@ export function mount({
     held.push(amount, dt, rayRef);
     return true;
   }
+  /* the right stick, while a panel is in your hand: tip it */
+  function tiltBy(amount, dt) {
+    if (!held) return false;
+    held.tiltBy(amount, dt, rayRef);
+    return true;
+  }
 
   /* ---- the frame --------------------------------------------------- */
   let road = 0, flash = 0, lastCur = -1;
   function update(t, dt = 0.016, hovered = null, raycaster = null) {
     if (raycaster) rayRef = raycaster;
 
-    const onFace = hovered === bar.pick || hovered === rack.pick ||
-                   (hovered === sheet.pick && sheet.grp.visible);
-    const under = onFace
-      ? hitFor(hovered === bar.pick ? bar : hovered === rack.pick ? rack : sheet, raycaster)
-      : null;
+    const onFace = FACE_OF.get(hovered);
+    const under = (onFace && onFace !== roll && onFace.grp.visible)
+      ? hitFor(onFace, raycaster) : null;
     const nowHot = under && under.r ? under.r.id : null;
-    if (nowHot !== hotId) { hotId = nowHot; paint(); }
+    const nowFace = nowHot ? onFace : null;
+    if (nowHot !== hotId || nowFace !== hotFace) { hotId = nowHot; hotFace = nowFace; paint(); }
 
     /* Anything the surfaces show that can change without a press —
        the transport running, a take moving, a channel going quiet —
@@ -1174,14 +1267,18 @@ export function mount({
   paint();
 
   return {
-    group, update, arm, allOff, aim, surfaces: { bar, sheet, roll, rack }, grabConsole, releaseConsole, push,
+    group, update, arm, allOff, aim, grabConsole, releaseConsole, push, tiltBy,
+    surfaces: { bar, roll, rack, panes, get sheet() { return sheet; } },
     get carrying() { return !!held; },
-    console: [bar.pick, sheet.pick, roll.pick, rack.pick,
-              bar.mv.pick, sheet.mv.pick, roll.mv.pick, rack.mv.pick],
+    console: [...FACES().map(f => f.pick),
+              ...FACES().map(f => f.mv.pick),
+              ...FACES().map(f => f.mv.grip),
+              markPick],
     touch: [],
     transport, P, Bass, sky,
     get pattern() { return pattern; },
     get page() { return page; },
+    get pages() { return [...open]; },
     openPage: n => openPage(n), closePage,
     generate, reshape, setParam,
     get root() { return root; }, get scale() { return scaleIdx; },

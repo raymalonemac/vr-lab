@@ -265,7 +265,14 @@ const STR = {
     leaveTitle: 'This leaves the room',
     leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
     leaveGo: 'Open',
-    leaveStay: 'Stay here'
+    leaveStay: 'Stay here',
+    fileTitle: 'Files waiting',
+    fileSave: 'Save {n} MIDI file{s}',
+    fileOpen: 'Choose a MIDI file',
+    fileBoth: 'Save {n} MIDI file{s}, then choose one to open',
+    fileBody: 'A headset session has no window to put a file dialog in, so what you asked for in there is waiting out here. Browsers only start a download from a real press, which is this one.',
+    fileGo: 'Go ahead',
+    fileDrop: 'Forget it'
   },
   fr: {
     eyebrow: 'Ray Malone // Lab',
@@ -314,7 +321,14 @@ const STR = {
     leaveTitle: 'Cela quitte la salle',
     leaveBody: 'Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt.',
     leaveGo: 'Ouvrir',
-    leaveStay: 'Rester ici'
+    leaveStay: 'Rester ici',
+    fileTitle: 'Fichiers en attente',
+    fileSave: 'Enregistrer {n} fichier{s} MIDI',
+    fileOpen: 'Choisir un fichier MIDI',
+    fileBoth: 'Enregistrer {n} fichier{s} MIDI, puis en choisir un \u00e0 ouvrir',
+    fileBody: 'Une session en casque n’a pas de fen\u00eatre o\u00f9 mettre une bo\u00eete de dialogue : ce que tu as demand\u00e9 l\u00e0-dedans attend ici. Un navigateur ne lance un t\u00e9l\u00e9chargement que sur une vraie pression — celle-ci.',
+    fileGo: 'Vas-y',
+    fileDrop: 'Laisse tomber'
   }
 };
 const LANG = 'en';
@@ -1291,15 +1305,33 @@ marker.position.y = 0.012;
 scene.add(marker);
 
 /* =========================================================================
-   6b. HOVER — one ray, from the right controller in VR or from the middle
-   of the screen at a desk. Nothing is clickable yet: this is the feedback
-   that tells you a plinth can be picked up.
+   6b. HOVER — a ray from EACH hand in VR, or from the middle of the
+   screen at a desk.
+
+   It used to be the right hand only, which meant the left controller was
+   a stick and nothing else: you could not hold a panel in one hand and
+   press a button with the other, and a left-hander was pointing with the
+   wrong hand all evening. Both hands now cast, both hands light up what
+   they are on, and either trigger presses it.
+
+   `hovered` and `raycaster` stay as they were — one thing under the
+   pointer, one ray — because the desk, a phone and the room's own code
+   all read them. They follow whichever hand is actually on something,
+   with the right hand winning a tie.
    ========================================================================= */
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(0, 0);
 const CENTRE = new THREE.Vector2(0, 0);
 const _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rq = new THREE.Quaternion();
 let hovered = null;         /* the mesh under the ray, or null */
+
+/* one of these per hand, so a grab started by one hand keeps following
+   that hand even while the other one is pointing somewhere else */
+const HANDS = ['left', 'right'];
+const hand = {
+  left:  { ctl: null, hit: null, ray: new THREE.Raycaster(), trig: false, target: null, aimed: null },
+  right: { ctl: null, hit: null, ray: new THREE.Raycaster(), trig: false, target: null, aimed: null },
+};
 
 function rightHand() {
   return controllers.find(c => c.userData.handedness === 'right') || controllers[1];
@@ -1309,17 +1341,24 @@ function updateHover() {
   let hit = null;
 
   if (mode === 'vr') {
-    const ctl = rightHand();
-    if (ctl) {
+    for (const key of HANDS) {
+      const hd = hand[key];
+      const ctl = controllers.find(c => c.userData.handedness === key);
+      hd.ctl = ctl || null;
+      hd.hit = null;
+      if (!ctl) continue;
       ctl.getWorldPosition(_ro);
       ctl.getWorldQuaternion(_rq);
       _rd.set(0, 0, -1).applyQuaternion(_rq);
-      raycaster.set(_ro, _rd);
-      const h = raycaster.intersectObjects(interactive, false)[0];
-      if (h) hit = h.object;
+      hd.ray.set(_ro, _rd);
+      const h = hd.ray.intersectObjects(interactive, false)[0];
+      if (h) hd.hit = h.object;
       /* let the ray land on what it touches instead of running through it */
       if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
     }
+    hit = hand.right.hit || hand.left.hit;
+    const lead = hand.right.hit ? hand.right : hand.left.hit ? hand.left : hand.right;
+    if (lead.ctl) raycaster.set(lead.ray.ray.origin, lead.ray.ray.direction);
   } else if (mode === 'desktop' && (locked || pointerLive)) {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
     const h = raycaster.intersectObjects(interactive, false)[0];
@@ -1567,12 +1606,36 @@ const pickFile = () => {
   return new Promise(resolve => pending.picks.push(resolve));
 };
 
+/* Coming out of a session with files queued.
+
+   The first version wrote them the instant the session ended, and that
+   silently did nothing: a browser starts a download only while it still
+   has what it calls transient activation — a real press, moments ago —
+   and `sessionend` is not one. The file was built, the slot said SAVED,
+   and no file ever appeared. So the room asks, in its own modal, and the
+   press on that modal is the activation the download needs. */
 function flushFiles() {
   const saves = pending.saves.splice(0);
-  for (const f of saves) writeFile(f.name, f.bytes);
   const picks = pending.picks.splice(0);
-  /* one picker at a time, or the browser blocks all but the first */
-  (async () => { for (const done of picks) done(await askForFile()); })();
+  if (!saves.length && !picks.length) return;
+
+  const n = saves.length, many = n === 1 ? '' : 's';
+  const fill = k => T(k).replace('{n}', n).replace('{s}', many);
+  const label = saves.length && picks.length ? fill('fileBoth')
+              : saves.length ? fill('fileSave') : T('fileOpen');
+
+  showModal(T('fileTitle'), T('fileBody'), {
+    action: T('fileGo'),
+    cancel: T('fileDrop'),
+    onAction: () => {
+      for (const f of saves) writeFile(f.name, f.bytes);
+      /* one picker at a time, or the browser blocks all but the first */
+      (async () => { for (const done of picks) done(await askForFile()); })();
+    },
+    /* a picker nobody is going to answer must not hang its slot */
+    onCancel: () => { for (const done of picks) done(null); },
+  });
+  mAction.textContent = label;
 }
 
 const SPACES = {
@@ -1819,16 +1882,22 @@ let grabbed = null, justDragged = false;
 /* true while a space has one of its panels on the end of the ray */
 const carrying = () => !!(inSpace && space && space.carrying);
 const push = (amount, dt) => { if (space && space.push) space.push(amount, dt); };
-function grabStart(obj) {
+const tiltBy = (amount, dt) => { if (space && space.tiltBy) space.tiltBy(amount, dt); };
+/* the ray that started the grab, so a panel taken in the left hand
+   follows the left hand and not whichever one moved last */
+let grabRay = null;
+function grabStart(obj, ray) {
+  ray = ray || raycaster;
   if (!inSpace || !space) return false;
   /* the console's filter pad is dragged, not pressed, so it is offered
      the press first; everything else on the desk acts on release */
-  if (space.grabConsole && space.grabConsole(obj, raycaster)) { grabbed = 'console'; return true; }
+  if (space.grabConsole && space.grabConsole(obj, ray)) { grabbed = 'console'; grabRay = ray; return true; }
   const n = space.neuronOf && space.neuronOf(obj);
   if (!n) return false;
   space.hold(n);
   hudPlayed();
   grabbed = n;
+  grabRay = ray;
   return true;
 }
 function grabEnd() {
@@ -1836,6 +1905,7 @@ function grabEnd() {
   if (grabbed === 'console') { if (space.releaseConsole) space.releaseConsole(); justDragged = true; }
   else if (space.letGo) space.letGo();
   grabbed = null;
+  grabRay = null;
   return true;
 }
 
@@ -1964,10 +2034,8 @@ function aimArc(controller) {
 }
 
 /* Latches: one flick must not turn twice, one squeeze must not teleport on
-   every frame it is held. */
-const latch = { snap: false, trigger: false };
-let aimed = null;
-let pressTarget = null;   /* what the trigger went down on, so a drag cannot misfire */
+   every frame it is held. The trigger's own latch is per hand, in `hand`. */
+const latch = { snap: false, mic: false };
 
 function pollXR(dt) {
   const session = renderer.xr.getSession();
@@ -1979,13 +2047,16 @@ function pollXR(dt) {
     const ax = src.gamepad.axes, bt = src.gamepad.buttons;
     const sx = ax[2] ?? ax[0] ?? 0;
     const sy = ax[3] ?? ax[1] ?? 0;
+    const hd = hand[src.handedness];
 
     if (src.handedness === 'left') {
-      /* While a panel is in your hand the left stick pushes it away and
-         pulls it back, the way the Quest's own windows work. Walking
-         and shoving at the same time is how you lose a panel behind
-         you, so it is one or the other. */
-      if (carrying()) push(-sy, dt);
+      /* While a panel is in your hand the whole left stick belongs to
+         it: forward and back pushes it away and pulls it closer, the way
+         the Quest's own windows work, and left and right tips it. One
+         thumb does the placing, which is the point — the other hand is
+         busy holding the thing. Walking and shoving at the same time is
+         how you lose a panel behind you, so it is one or the other. */
+      if (carrying()) { push(-sy, dt); tiltBy(sx, dt); }
       else walk(sx, sy, dt);
       /* X opens the mic the first time and mutes it after that */
       const x = bt[4] && bt[4].pressed;
@@ -1997,30 +2068,35 @@ function pollXR(dt) {
       } else if (Math.abs(sx) < 0.4) {
         latch.snap = false;
       }
-      const ctl = controllers.find(c => c.userData.handedness === src.handedness) || controllers[1];
-      if (bt[0] && bt[0].pressed) {
-        if (!latch.trigger) {
-          latch.trigger = true;
-          pressTarget = hovered;
-          if (hovered && grabStart(hovered)) pressTarget = null;
-        }
-        if (pressTarget) {
-          aiming = false;               /* pointing at something: not a teleport */
-        } else {
-          aiming = true;
-          aimed = aimArc(ctl);
-        }
-      } else if (latch.trigger) {
-        latch.trigger = false;
-        if (grabEnd()) { pressTarget = null; aimed = null; continue; }
-        if (pressTarget) {
-          if (pressTarget === hovered) select(pressTarget);   /* released on it */
-        } else if (aimed) {
-          teleportTo(aimed);
-        }
-        pressTarget = null;
-        aimed = null;
+    }
+
+    /* Both triggers press. Each hand presses what ITS OWN ray is on. */
+    if (!hd) continue;
+    const ctl = hd.ctl || controllers.find(c => c.userData.handedness === src.handedness);
+    const down = !!(bt[0] && bt[0].pressed);
+    if (down) {
+      if (!hd.trig) {
+        hd.trig = true;
+        hd.target = hd.hit;
+        if (hd.hit && grabStart(hd.hit, hd.ray)) hd.target = null;
       }
+      if (hd.target) {
+        /* pointing at something: not a teleport */
+      } else if (ctl && !grabbed) {
+        aiming = true;
+        hd.aimed = aimArc(ctl);
+      }
+    } else if (hd.trig) {
+      hd.trig = false;
+      const wasGrab = grabRay === hd.ray && grabEnd();
+      if (wasGrab) { hd.target = null; hd.aimed = null; continue; }
+      if (hd.target) {
+        if (hd.target === hd.hit) select(hd.target);         /* released on it */
+      } else if (hd.aimed) {
+        teleportTo(hd.aimed);
+      }
+      hd.target = null;
+      hd.aimed = null;
     }
   }
   if (!aiming) { arc.visible = false; marker.visible = false; }
@@ -2465,6 +2541,9 @@ const modal = document.getElementById('modal');
 const mAction = document.getElementById('m-action');
 const mClose = document.getElementById('m-close');
 
+/* what the action button does, when it is not the one about leaving */
+let modalGo = null, modalDrop = null;
+
 function showModal(title, body, opts) {
   opts = opts || {};
   document.getElementById('m-title').textContent = title;
@@ -2474,20 +2553,27 @@ function showModal(title, body, opts) {
   mClose.textContent = opts.cancel || T('close');
   modal.classList.toggle('danger', !!opts.danger);
   modal.classList.add('on');
+  modalGo = opts.onAction || null;
+  modalDrop = opts.onCancel || null;
 }
 
 function hideModal() {
+  const drop = modalDrop;
   modal.classList.remove('on');
   pendingLeave = null;
+  modalGo = null; modalDrop = null;
   mAction.hidden = true;
   mClose.textContent = T('close');
+  if (drop) drop();
 }
 
 mClose.addEventListener('click', hideModal);
 
 mAction.addEventListener('click', () => {
-  const url = pendingLeave;
+  const url = pendingLeave, go = modalGo;
+  modalDrop = null;                 /* this is not a cancel */
   hideModal();
+  if (go) { go(); return; }
   if (!url) return;
   /* A real click, outside any session: this is the moment a browser will
      allow a tab. If it still refuses, go there in this one. */
@@ -2616,7 +2702,7 @@ renderer.setAnimationLoop(now => {
   updateHover();
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
-  if (grabbed && space && space.aim) space.aim(raycaster);
+  if (grabbed && space && space.aim) space.aim(grabRay || raycaster);
   if (inSpace && space) space.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
   animateButtons(dt);

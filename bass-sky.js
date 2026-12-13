@@ -18,6 +18,9 @@
 
 export const SKIES = ['print', 'smiley', 'squelch'];
 
+/* The face's own wheel, the same four inks the roll turns through. */
+export const MARKS = [0xc6f400, 0xff2f7d, 0x00a7c7, 0x7a4dff];
+
 const VERT = `
   varying vec3 vDir;
   void main() {
@@ -36,6 +39,7 @@ uniform float uCut;       /* the filter, 0..1 — the squelch sky breathes on it
 uniform float uFlash;     /* 0..1, a kick */
 uniform float uRoad;      /* metres the floor has run, so it keeps pace with the road */
 uniform float uEye;       /* eye height above the floor */
+uniform vec3  uMark;      /* the smiley's colour — two taps on it turns the wheel */
 
 const vec3 PAPER = vec3(0.969, 0.980, 0.945);
 const vec3 PALE  = vec3(0.925, 0.984, 0.745);
@@ -91,17 +95,19 @@ vec3 skyPrint(vec3 d, vec2 uv){
 
 /* SMILEY — the app's own mark at the size of weather, hung ahead of you.
    It swells on the kick, because the smiley is the app's own switch. */
-vec3 skySmiley(vec3 d, vec2 uv){
+vec3 skySmiley(vec3 d, vec2 uv, float mark){
   vec2 p = vec2(uv.x * 5.0, (uv.y - 0.5) * 4.2);
   float f = fbm(p + vec2(fbm(p + uT*0.02), fbm(p + 4.0)) * 2.4);
   vec3 col = PAPER;
   col = mix(col, PALE, edge(f, 0.52));
 
-  vec3 A = ahead(d, 0.40);
-  if (A.z > 0.5) {
-    /* 3.0 shrinks it to about fifteen degrees across. At 1.0 it was the
-       size of the whole view, which is a wall, not a sky. */
-    float sc = 3.0 / (1.0 + uFlash * 0.10);
+  /* It hangs high and it is big: fifty-six degrees across, its foot five
+     degrees above the horizon. Four times across what it was. The one thing in
+     the sky that the floor does not take a copy of — a reflected face
+     reads as a second face, and there is only one of it. */
+  vec3 A = ahead(d, 0.78);
+  if (A.z > 0.5 && mark > 0.5) {
+    float sc = 0.75 / (1.0 + uFlash * 0.10);
     vec2 s = A.xy * sc;
     float rad = length(s);
     float face  = 1.0 - edge(rad, 0.40);
@@ -110,8 +116,8 @@ vec3 skySmiley(vec3 d, vec2 uv){
     float eyeR  = 1.0 - edge(length((s - vec2( 0.135, 0.115)) * vec2(1.0, 0.60)), 0.041);
     float marc  = abs(length(s - vec2(0.0, 0.075)) - 0.238);
     float grin  = (1.0 - edge(marc, 0.030)) * (1.0 - edge(s.y, 0.020));
-    col = mix(col, LIME, face);
-    col = mix(col, INK,  clamp(ring + eyeL + eyeR + grin, 0.0, 1.0));
+    col = mix(col, uMark, face);
+    col = mix(col, INK,   clamp(ring + eyeL + eyeR + grin, 0.0, 1.0));
   }
   return col;
 }
@@ -133,25 +139,45 @@ vec3 skySquelch(vec3 d, vec2 uv){
   return col;
 }
 
-vec3 skyOf(float which, vec3 d, vec2 uv){
+vec3 skyOf(float which, vec3 d, vec2 uv, float mark){
   if (which < 0.5) return skyPrint(d, uv);
-  if (which < 1.5) return skySmiley(d, uv);
+  if (which < 1.5) return skySmiley(d, uv, mark);
   return skySquelch(d, uv);
 }
 
 /* ---- the floor ------------------------------------------------------
    A real plane, not a gradient: the view ray is intersected with it, so
    its grid has true perspective and runs to the same horizon the road
-   does. Scrolling it is what gives the road its speed. */
-vec3 floorAt(vec3 d, vec2 uv){
+   does. Scrolling it is what gives the road its speed.
+
+   The sky lies in it. Not a gloss and not a blur — the same per-pixel
+   sky, worked out for the mirrored ray, laid into wet ink. It is
+   strongest where you look along the floor and gone by your feet, which
+   is how a flooded car park behaves and also what keeps the grid
+   readable: the part of the floor you stand on stays ink. */
+/* The sky's own fields, printed in the floor's inks. A straight mirror
+   gives you the sky's PAPER mixed into the floor's INK, which is a grey
+   wash — the one thing this room does not do. So the reflection keeps
+   the sky's shapes and swaps its palette: paper goes to ink, lime stays
+   lime. The floor shows you what the weather is doing, in the floor's
+   own two colours, with every edge still hard. */
+vec3 wetInk(vec3 c){
+  float lum  = dot(c, vec3(0.299, 0.587, 0.114));
+  float lime = clamp((c.g - c.b * 1.2) * 1.6, 0.0, 1.0);
+  vec3 o = mix(INK, vec3(0.105, 0.125, 0.080), smoothstep(0.55, 0.96, lum));
+  return mix(o, LIME, lime);
+}
+
+vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   float t = uEye / -d.y;
   vec2 w = vec2(d.x, d.z) * t;
   w.y += uRoad;
   float fade = 1.0 / (1.0 + t * t * 0.0022);
   vec2 g = abs(fract(w * 0.5) - 0.5) / fwidth(w * 0.5);
   float grid = 1.0 - min(min(g.x, g.y), 1.0);
-  vec3 col = mix(INK, LIME, grid * 0.55 * fade);
-  return mix(col, INK, 1.0 - fade);
+  float wet = clamp(1.0 + d.y * 1.9, 0.0, 1.0);
+  vec3 col = mix(INK, wetInk(ref), wet);
+  return mix(col, LIME, grid * 0.55 * fade);
 }
 
 void main(){
@@ -160,10 +186,14 @@ void main(){
   vec3 col;
 
   if (d.y < -0.0015) {
-    col = floorAt(d, uv);
+    vec3 m = vec3(d.x, -d.y, d.z);
+    vec2 muv = dirUV(m);
+    vec3 ref = skyOf(uA, m, muv, 0.0);
+    if (uMix < 0.999) ref = mix(skyOf(uB, m, muv, 0.0), ref, uMix);
+    col = floorAt(d, uv, ref);
   } else {
-    col = skyOf(uA, d, uv);
-    if (uMix < 0.999) col = mix(skyOf(uB, d, uv), col, uMix);
+    col = skyOf(uA, d, uv, 1.0);
+    if (uMix < 0.999) col = mix(skyOf(uB, d, uv, 1.0), col, uMix);
   }
 
   /* the horizon, where the two meet */
@@ -189,7 +219,8 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
     uCut:   { value: 0.5 },
     uFlash: { value: 0 },
     uRoad:  { value: 0 },
-    uEye:   { value: eye }
+    uEye:   { value: eye },
+    uMark:  { value: new THREE.Color(MARKS[0]) }
   };
 
   const mesh = new THREE.Mesh(
@@ -202,10 +233,19 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
   mesh.renderOrder = -1;
   mesh.frustumCulled = false;
 
-  let mode = 0, t = 0;
+  let mode = 0, t = 0, mark = 0;
 
   return {
     mesh,
+    /* Two taps on the face turns it. One tap is how you hit it by
+       accident with a controller you were waving; two is a decision. */
+    get mark() { return mark; },
+    setMark(i) {
+      mark = ((i % MARKS.length) + MARKS.length) % MARKS.length;
+      uniforms.uMark.value.setHex(MARKS[mark]);
+      return mark;
+    },
+    nextMark() { return this.setMark(mark + 1); },
     get mode() { return mode; },
     get name() { return SKIES[mode]; },
 

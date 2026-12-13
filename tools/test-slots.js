@@ -210,6 +210,73 @@ const sig = () => {
     ok(live.thin < live.before, 'NOTES thins an imported line — ' + live.before + ' to ' + live.thin);
     ok(live.fat > live.before, 'and fills it out — up to ' + live.fat);
 
+    /* ---- a slot holds a LINE, not a desk --------------------------- */
+    console.log('\na slot keeps the line and leaves the desk alone');
+    const desk = await pg.evaluate(() => {
+      const s = LAB.space, E = s.Bass;
+      /* put the desk in a state nobody would want overwritten */
+      E.MUTE.del = true; E.MUTE.rev = true; E.MUTE.kick = false;
+      for (const c of E.CHANNELS) E.SOLO[c] = false;
+      E.P.cutoff = 0.25; E.setWave('sawtooth'); E.apply();
+      const skyWas = s.sky.mode;
+
+      /* drop a take that is carrying a whole desk with it */
+      s.dropInto(2, {
+        key: 987654, root: 45, scale: 0, bars: 4, bpm: 128, when: Date.now(),
+        p: { notes: .7, accents: .4, slides: .3, octave: .2, variation: .5, bars: .5, tempo: 128,
+             cutoff: .95, reso: .8, delsend: .7, revsend: .7, volume: .9, kickvol: .8 },
+        wave: 'square', quirks: false,
+        mute: { del: false, rev: false, kick: true }, solo: { bass: true }, sky: (skyWas + 1) % 3,
+      });
+      const held = Object.keys(s.slots[2]).filter(k => k[0] !== '_').sort().join(',');
+      const heldP = Object.keys(s.slots[2].p).sort().join(',');
+
+      s.recall(2);
+      return { held, heldP, skyWas,
+               after: { del: E.MUTE.del, rev: E.MUTE.rev, kick: E.MUTE.kick,
+                        solo: E.CHANNELS.filter(c => E.SOLO[c]).join(''),
+                        cutoff: +E.P.cutoff.toFixed(3), wave: E.waveType, sky: s.sky.mode },
+               notes: s.pattern.filter(x => x.a).length };
+    });
+    eq(desk.heldP, 'accents,bars,notes,octave,slides,tempo,variation',
+       'only the faders that change the notes are kept');
+    ok(!/mute|solo|wave|quirks|sky/.test(desk.held),
+       'no mixer, no synth and no weather in the slot — ' + desk.held);
+    ok(desk.after.del === true && desk.after.rev === true,
+       'recalling it does NOT switch the delay or the reverb on');
+    ok(desk.after.kick === false && desk.after.solo === '',
+       'and leaves the mutes and solos where they were');
+    ok(desk.after.cutoff === 0.25 && desk.after.wave === 'sawtooth',
+       'and the filter and the waveform — ' + desk.after.cutoff + ' ' + desk.after.wave);
+    eq(desk.after.sky, desk.skyWas, 'and the weather');
+    ok(desk.notes > 0, 'while the line itself came up — ' + desk.notes + ' notes');
+
+    /* ---- solo-safe sends, and the key that clears every solo -------- */
+    console.log('\nthe sends survive somebody else’s solo');
+    const solo = await pg.evaluate(() => {
+      const s = LAB.space, E = s.Bass;
+      for (const c of E.CHANNELS) E.SOLO[c] = false;
+      E.MUTE.del = false; E.MUTE.rev = false; E.apply();
+      E.SOLO.kick = true; E.apply();
+      const onKick = { del: E.aud('del'), rev: E.aud('rev'), bass: E.aud('bass') };
+      E.SOLO.kick = false; E.SOLO.del = true; E.apply();
+      const onDel = { del: E.aud('del'), bass: E.aud('bass') };
+      E.SOLO.bass = true; E.SOLO.hat = true;
+      s.openPage('MIXER');
+      const key = s.surfaces.panes.MIXER.hot.filter(r => r.id === 'soloclear');
+      if (key[0]) key[0].act();
+      const left = E.CHANNELS.filter(c => E.SOLO[c]);
+      s.closePage('MIXER');
+      s.clearSlot(2);                 /* put the rack back as it was */
+      return { onKick, onDel, key: key.length, left };
+    });
+    ok(solo.onKick.del && solo.onKick.rev,
+       'soloing the kick leaves the delay and the reverb up');
+    ok(!solo.onKick.bass, 'while the bass does go quiet, which is what a solo is');
+    ok(solo.onDel.del && !solo.onDel.bass, 'and soloing the delay still gives you the wet alone');
+    eq(solo.key, 1, 'the mixer has a CLEAR SOLO key');
+    eq(solo.left.length, 0, 'and it clears every one of them');
+
     console.log('\nclearing one');
     await pg.evaluate(() => window.__press(0, 0.91, 0.87));      /* the × */
     await pg.waitForTimeout(250);

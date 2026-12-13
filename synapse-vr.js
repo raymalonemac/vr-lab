@@ -1828,6 +1828,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     held.push(amount, dt, rayRef);
     return true;
   }
+  /* the right stick, while a panel is in your hand: tip it up and down */
+  function tiltBy(amount, dt) {
+    if (!held) return false;
+    held.tiltBy(amount, dt, rayRef);
+    return true;
+  }
 
   /* ---- what the app remembers -----------------------------------------
      The 2D app writes its whole state to localStorage on every change
@@ -2609,7 +2615,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     save: saveNow, flushSave, loadSaved, snapshot,
     /* the two surfaces the room has to put in its interactive list */
     console: [bar.pick, room.pick, bar.mv.pick, room.mv.pick],
-    push,
+    push, tiltBy,
     get carrying() { return !!held; },
     chain: bar.pick, chamberFace: room.pick,
     get chamber() { return chamberId; },

@@ -4,10 +4,17 @@
    four is enough to hold a set's worth of ideas and few enough that you
    can see all of them at once without reading labels.
 
-   What is kept is not the notes. A generated take is its key and the fader
-   positions — five characters and twenty numbers — and the notes are built
-   again from those, identically, whenever you pull it up. A line that came
-   in from a file has no key, so that one keeps its steps.
+   A slot holds a LINE and nothing else. Not the filter, not the levels,
+   not which channels are muted, not the weather — the notes, their key,
+   their scale, and the tempo they run at. The same thing a MIDI file
+   holds, because that is what you are keeping: a bass line you liked, to
+   drop under whatever sound you are making an hour from now. Recalling
+   one used to bring a whole desk with it and switch the delay on.
+
+   It is kept as dice, not as notes. A generated take is its key and the
+   six generator faders — five characters and six numbers — and the notes
+   are built again from those, identically, whenever you pull it up. A
+   line that came in from a file has no key, so that one keeps its steps.
 
    The store is shared with the 2D app's origin, which means the name has
    to be specific: `b303slots`, alongside the app's own `b303lib`. */
@@ -37,8 +44,17 @@ export function save(slots) {
    leave — the same rule the room's own loader follows. */
 const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 
+/* The only faders that change the NOTES. Everything else on the desk —
+   cutoff, resonance, envelope, the three levels, the two sends, the
+   distortion — is how the line sounds today, not what the line is. */
+export const LINE = ['notes', 'accents', 'slides', 'octave', 'variation', 'bars', 'tempo'];
+
 export function clean(s) {
   if (!s || typeof s !== 'object') return null;
+  const p = {};
+  if (s.p && typeof s.p === 'object') {
+    for (const k of LINE) if (typeof s.p[k] === 'number' && isFinite(s.p[k])) p[k] = s.p[k];
+  }
   const out = {
     kind: s.steps ? 'file' : 'seed',
     name: String(s.name || '').replace(/[\u0000-\u001f]/g, '').slice(0, 20),
@@ -47,12 +63,10 @@ export function clean(s) {
     scale: num(s.scale, 0, 16, 0) | 0,
     bars: num(s.bars, 1, 64, 4) | 0,
     bpm: num(s.bpm, 60, 200, 130),
-    p: (s.p && typeof s.p === 'object') ? { ...s.p } : {},
-    wave: s.wave === 'square' ? 'square' : 'sawtooth',
-    quirks: s.quirks !== false,
-    mute: (s.mute && typeof s.mute === 'object') ? { ...s.mute } : null,
-    solo: (s.solo && typeof s.solo === 'object') ? { ...s.solo } : null,
-    sky: num(s.sky, 0, 8, 0) | 0,
+    p,
+    /* the learned style travels, because the same key gives two
+       different lines without it — it is part of the notes, not of the
+       sound */
     sty: s.sty && typeof s.sty === 'object' ? s.sty : null,
   };
   if (s.steps) {
