@@ -690,13 +690,23 @@ all the way to the horizon, and a slide becomes a visible swerve —
 which is what a 303 slide sounds like. The lift is small, just enough
 to say which way is up.
 
-Low notes are lime, accents are white and a size and a half, slides are
-drawn as a sagging line between the two orbs they join. A stem runs
-down from each orb to the floor, which is what gives the road its depth
-when you look along it. A bar line is laid across the floor every
-sixteen steps. Past the now-line a note shrinks out over about a metre
-and a quarter rather than sailing on into your face: a road comes at
-you and then it is behind you, you do not watch it go.
+Accents are lime and a size and a half; everything else is white and
+smaller. That way round because accents are most of a 303 line —
+whichever colour they get is the road's colour — and lime is the one
+that should bite. Slides are drawn as a sagging line between the two
+orbs they join. A stem runs down from each orb to the floor, which is
+what gives the road its depth when you look along it, and a bar line is
+laid across the floor every sixteen steps.
+
+Past the now-line a note shrinks out rather than sailing on into your
+face: a road comes at you and then it is behind you, you do not watch
+it go. It is gone by z -1.28, which is just behind the console, so a
+note on its way past never covers a key. **The console is where the
+road ends.**
+
+The flash on the note at the now-line is a swell of a third, not a
+doubling: at two metres a doubled orb is the size of a beach ball and
+the line disappears behind it.
 
 The whole road is four draw calls whatever the line's length — two
 `InstancedMesh`es, a third for the bar lines and one `LineSegments` for
@@ -795,6 +805,13 @@ new weather:
 | **smiley** | the app's own mark, hung ahead of you at about fifteen degrees across, swelling on the kick |
 | **squelch** | hard rings out of the point the road runs to, opening and closing with the filter |
 
+While it plays, *the filter* means what the filter actually did —
+the peak the envelope reached on each note, accent capacitor and all,
+read on a log scale before the 12 kHz ceiling, because the clamped
+linear value sits pinned at its maximum for almost every setting anyone
+uses and a sky that never moves is not worth driving. Stopped, it
+follows the fader, so dragging CUTOFF still shows you something.
+
 The floor is part of the same shader: a real plane, intersected with
 the view ray, so its grid has true perspective and runs to the same
 horizon the road does. Scrolling it is what gives the road its speed.
@@ -819,6 +836,13 @@ tab is hidden and stalls whenever the main thread is busy, and in a
 headset the main thread is busy; a worker is another thread and is
 immune to both. If the worker cannot be built it falls back to
 `setInterval`, which is worse but is not silence.
+
+Nothing on either surface has to remember to repaint itself. `update`
+takes a signature of everything the two surfaces show that can change
+without a press — the transport running, a take moving, a channel going
+quiet — and repaints when it differs. The next such thing is one entry
+in that list rather than a paint call in a new place, and a forgotten
+one is a bug that cannot happen.
 
 Only `onBar` is a callback. A scheduler callback fires up to 250 ms
 *before* the note sounds — that is what look-ahead is — so anything the

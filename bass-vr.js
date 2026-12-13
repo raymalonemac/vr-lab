@@ -130,7 +130,11 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
      loop wraps without the road ever running away from you. Four draw
      calls for the whole thing, whatever its length. */
   const AHEAD = 52, BEHIND = 3, SLOTS = AHEAD + BEHIND;
-  const GONE = 1.25;                   /* a note shrinks out over this far past the now-line */
+  /* A note shrinks out over this far past the now-line, which puts the
+     end of the road at z -1.28: just behind the console, so a note on
+     its way past never covers a key. The console is where the road
+     ends. */
+  const GONE = 0.72;
   const STEP_Z = 0.58, NOW_Z = -2.0;
 
   /* Pitch goes ACROSS the road, with a lift on top. Depth is already
@@ -154,8 +158,9 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   const LIME = new THREE.Color('#c6f400');
   const WHITE = new THREE.Color('#ffffff');
   const DIMLIME = new THREE.Color('#5a7000');
+  const DIMWHITE = new THREE.Color('#6f7466');
 
-  const orbGeo = new THREE.SphereGeometry(0.075, 12, 8);
+  const orbGeo = new THREE.SphereGeometry(0.068, 12, 8);
   const orbs = new THREE.InstancedMesh(orbGeo, new THREE.MeshBasicMaterial(), SLOTS);
   orbs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   orbs.frustumCulled = false;
@@ -217,19 +222,19 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
          rather than carrying on into your face. A road comes at you and
          then it is behind you; you do not watch it go. */
       const past = Math.min(1, Math.max(0, (z - NOW_Z) / GONE));
-      const sc = (st.x ? 1.3 : 1) * (1 + hit * 1.1) * (1 - past);
+      const sc = (st.x ? 1.35 : 0.88) * (1 + hit * 0.35) * (1 - past);
       if (sc < 0.02) continue;
 
       _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sc, sc, sc));
       orbs.setMatrixAt(n, _m);
-      orbs.setColorAt(n, st.x ? WHITE : LIME);
+      orbs.setColorAt(n, st.x ? LIME : WHITE);
 
       /* the box is centred on its own middle, so it stands on the floor
          only if it is lifted half its height */
       const sh = y * (1 - past);
       _m.compose(_p.set(x, sh * 0.5, z), _q.identity(), _s.set(1 - past, sh, 1 - past));
       stems.setMatrixAt(n, _m);
-      stems.setColorAt(n, st.x ? WHITE : DIMLIME);
+      stems.setColorAt(n, st.x ? DIMLIME : DIMWHITE);
       n++;
 
       /* the sag to the note it slides into */
@@ -322,7 +327,11 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   }
   function closePage() { page = null; SHOT.length = 0; sheet.grp.visible = false; paint(); }
   const togglePage = n => (page === n ? closePage() : openPage(n));
-  const sigOf = () => page + '|' + pattern.length;
+  const sigOf = () => [
+    page, pattern.length, transport.playing ? 1 : 0, hpos, history.length,
+    root, scaleIdx, Bass.waveType, Bass.QUIRKS ? 1 : 0, styleOn ? 1 : 0,
+    Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join('')
+  ].join('|');
 
   (function layBar() {
     const H = BARH - 44, Y = 22;
@@ -636,6 +645,13 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     const nowHot = under && under.r ? under.r.id : null;
     if (nowHot !== hotId) { hotId = nowHot; paint(); }
 
+    /* Anything the surfaces show that can change without a press —
+       the transport running, a take moving, a channel going quiet —
+       is caught here rather than by remembering to repaint at each
+       of the places that could change it. */
+    const sig = sigOf();
+    if (sig !== pageSig) { pageSig = sig; paint(); }
+
     const v = transport.view;
     const pos = v.playing ? v.pos : idlePos;
     layRoad(pos);
@@ -650,7 +666,11 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     flash = Math.max(0, flash - dt * 4);
     road += dt * (v.playing ? STEP_Z / (60 / P.tempo / 4) : 0);
 
-    sky.update(dt, { cut: toNorm(FADERS.cutoff, P.cutoff), flash, road });
+    /* While it plays the sky follows what the filter ACTUALLY did,
+       accent envelope and all, so the rings breathe per note; stopped,
+       it follows the fader, so dragging CUTOFF still shows you
+       something. */
+    sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road });
 
     /* The sphere rides on the eye. If its centre is anywhere else the
        interpolated vDir stops being the view direction and the floor

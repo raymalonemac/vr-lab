@@ -246,9 +246,14 @@ export function step(s, nx, t, sp) {
   const acc = accent && QUIRKS ? accCharge : 0;
   const envAmt = P.envmod * (accent ? (QUIRKS ? 1.3 + acc : 1.6) : 1);
   const base = P.cutoff;
-  const peak = Math.min(base * (1 + envAmt * 8), 12000);
+  const want = base * (1 + envAmt * 8);
+  const peak = Math.min(want, 12000);
   const vol = accent ? (QUIRKS ? .88 + .3 * acc : 1) : .7;
-  lastCut = Math.min(1, peak / 12000);
+  /* For the sky, not for the filter. It reads the peak BEFORE the
+     12 kHz ceiling and on a log scale, because the clamped linear
+     value sits pinned at 1 for almost every setting anyone uses and
+     a sky that never moves is not worth driving. */
+  lastCut = Math.max(0, Math.min(1, Math.log2(Math.max(150, want) / 150) / 9.5));
 
   f1.Q.setValueAtTime(P.reso * 18, t);
   osc.frequency.cancelScheduledValues(t);
