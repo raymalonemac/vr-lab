@@ -148,30 +148,6 @@ mouse clicks, because at least one of those cards ignores an untrusted
 `tools/shrink.py` does the resize and the JPEG pass. Re-run both when an app
 changes its look.
 
-## The studio
-
-Behind SYNAPSE's plinth there is a door in the far wall, and through it a
-second, smaller room: 7.2 x 6.6 m with a 3.1 m ceiling, where the SYNAPSE
-instrument will live. Lower and plainer than the lab, with no niches —
-somewhere to play rather than somewhere to look around.
-
-The door and the plinth agree on where they are because the ring maths
-(`RING_R`, `ringTheta`) now sits above the wall builder, and both read
-`SYN_X` from it. `wallWithHoles` takes whatever holes it is given, so the
-same function cuts the light niches and the doorway.
-
-**Where you may stand** is one list, `FLOORS`: the lab, the studio, and the
-doorway between them. Walking and teleporting both clamp into the nearest
-of the three, so they can never disagree about where a wall is, and the
-doorway is simply a third box rather than a hole in a rule.
-
-**Drawing two rooms.** three.js draws what is inside the view volume whether
-or not a wall is in the way, so standing in the studio cost 232 draw calls,
-most of them the lab behind its own wall. `portal()` hides either room when
-its door is more than 110 degrees behind you — the part of the saving that
-is always safe, since you can still see through the doorway from both
-sides. Facing into the studio that is 23 calls instead of 232.
-
 ## Resolution
 
 `QUALITY`, near the top of the script, is the one place that decides how
