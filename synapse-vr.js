@@ -57,7 +57,15 @@ export function seatOf(slot) {
    three notes above it. Taken from its own start(), not invented here. */
 const BASS_VEL = 0.30, NOTE_VEL = 0.72;
 
-export function mount({ THREE, scene, key = 7, mode = 'major' }) {
+/* The bend clock, in multiples of the neuron's own radius, read straight
+   off the 2D app: its heart is R0, the ring of slices runs from 0.85 R0
+   to 3 R0, and the slice you are on pops out to 3.25 R0. Twelve slices of
+   30 degrees with a small gap each side, the first at twelve o'clock and
+   the rest clockwise, which is also the order of the keys 1-9, 0, -, =.
+   Inside R0 there is no bend: that is the plain chord. */
+const CLOCK = { rin: 0.85, rout: 3.0, pop: 3.25, inner: 0.78, step: Math.PI / 6, gap: 0.035 };
+
+export function mount({ THREE, scene, camera, key = 7, mode = 'major' }) {
   const group = new THREE.Group();
   group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
@@ -168,6 +176,7 @@ export function mount({ THREE, scene, key = 7, mode = 'major' }) {
      neuron on its own phase, or seven lamps blinking together would look
      like a fault rather than a pulse. */
   function update(t, dt = 0.016, hovered = null) {
+    if (clock.visible) clock.quaternion.copy(camera.quaternion);
     const k = 1 - Math.pow(0.0008, dt);
     neurons.forEach(n => {
       const want = (n.on ? 1 : 0) + (hovered === n.mesh ? 0.45 : 0);
@@ -178,11 +187,117 @@ export function mount({ THREE, scene, key = 7, mode = 'major' }) {
     });
   }
 
+  /* ---- the bend clock ----------------------------------------------
+     One clock, moved to whichever neuron is being held. It is drawn over
+     everything and turned to face you, because in the app it is painted
+     flat on the glass in front of the neuron and that is what it has to
+     look like. */
+  const R0 = RING.orb;
+  const clock = new THREE.Group();
+  clock.visible = false;
+  clock.renderOrder = 900;
+  scene.add(clock);
+
+  const sectorGeo = (rOut) => i => new THREE.RingGeometry(
+    CLOCK.rin * R0, rOut * R0, 18, 1,
+    Math.PI / 2 - (i + 0.5) * CLOCK.step + CLOCK.gap,
+    CLOCK.step - CLOCK.gap * 2
+  );
+  const geoFlat = Array.from({ length: 12 }, (_, i) => sectorGeo(CLOCK.rout)(i));
+  const geoPop  = Array.from({ length: 12 }, (_, i) => sectorGeo(CLOCK.pop)(i));
+
+  /* the outline of a slice: out along the far arc, back along the near one */
+  function edgeGeo(i, rOut) {
+    const a0 = Math.PI / 2 - (i + 0.5) * CLOCK.step + CLOCK.gap;
+    const a1 = a0 + CLOCK.step - CLOCK.gap * 2;
+    const pts = [];
+    const N = 10;
+    for (let k = 0; k <= N; k++) { const a = a0 + (a1 - a0) * k / N; pts.push(Math.cos(a) * rOut * R0, Math.sin(a) * rOut * R0, 0); }
+    for (let k = N; k >= 0; k--) { const a = a0 + (a1 - a0) * k / N; pts.push(Math.cos(a) * CLOCK.rin * R0, Math.sin(a) * CLOCK.rin * R0, 0); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    return g;
+  }
+  const edgeFlat = Array.from({ length: 12 }, (_, i) => edgeGeo(i, CLOCK.rout));
+  const edgePop  = Array.from({ length: 12 }, (_, i) => edgeGeo(i, CLOCK.pop));
+
+  const slices = Array.from({ length: 12 }, (_, i) => {
+    /* additive, because the app paints the clock with 'lighter' on: the
+       slices add their colour to what is behind them rather than greying
+       it, which is why they glow instead of looking like dark wedges */
+    const fill = new THREE.Mesh(geoFlat[i], new THREE.MeshBasicMaterial({
+      transparent: true, opacity: 0.1, side: THREE.DoubleSide,
+      depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    const edge = new THREE.LineLoop(edgeFlat[i], new THREE.LineBasicMaterial({
+      transparent: true, opacity: 0.32, depthTest: false,
+      blending: THREE.AdditiveBlending
+    }));
+    fill.renderOrder = 900; edge.renderOrder = 901;
+    clock.add(fill); clock.add(edge);
+    return { fill, edge };
+  });
+
+  /* the heart's own outline, bright while no bend is chosen */
+  const heartRing = new THREE.LineLoop(
+    (() => {
+      const pts = []; const N = 48;
+      for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pts.push(Math.cos(a) * CLOCK.inner * R0, Math.sin(a) * CLOCK.inner * R0, 0); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+      return g;
+    })(),
+    new THREE.LineBasicMaterial({ transparent: true, opacity: 0.7, depthTest: false,
+                                  blending: THREE.AdditiveBlending })
+  );
+  heartRing.renderOrder = 902;
+  clock.add(heartRing);
+
+  /* the blob of light the app blits on the slice you are on */
+  const tip = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: dot, transparent: true, opacity: 0, depthTest: false,
+    blending: THREE.AdditiveBlending
+  }));
+  tip.scale.setScalar(R0 * 2.4);
+  tip.renderOrder = 903;
+  clock.add(tip);
+
+  /* the twelve colours around one neuron, exactly as the app works them
+     out: the pitch each bend brings in, coloured minor if its third is */
+  function beadsFor(c) {
+    return Harmony.MODS.map((_, m) =>
+      rgbOfPc(Harmony.blendPc(c, m), Harmony.blend(c, m).intervals[1] === 3 ? 'min' : 'maj'));
+  }
+
+  let bend = null, beads = null;
+
+  function paintClock() {
+    slices.forEach((sl, i) => {
+      const on = i === bend;
+      const [r, g, b] = beads[i].map(v => v / 255);
+      sl.fill.geometry = on ? geoPop[i] : geoFlat[i];
+      sl.edge.geometry = on ? edgePop[i] : edgeFlat[i];
+      sl.fill.material.color.setRGB(r, g, b);
+      sl.edge.material.color.setRGB(r, g, b);
+      sl.fill.material.opacity = on ? 0.5 : 0.1;
+      sl.edge.material.opacity = on ? 0.95 : 0.32;
+    });
+    heartRing.material.opacity = bend == null ? 0.7 : 0.2;
+    if (bend == null) { tip.material.opacity = 0; }
+    else {
+      const a = Math.PI / 2 - bend * CLOCK.step;
+      tip.position.set(Math.cos(a) * CLOCK.pop * R0, Math.sin(a) * CLOCK.pop * R0, 0.001);
+      const [r, g, b] = beads[bend].map(v => v / 255);
+      tip.material.color.setRGB(r, g, b);
+      tip.material.opacity = 0.8;
+    }
+  }
+
   /* ---- sound -------------------------------------------------------
      Web Audio will not start outside a user gesture, so arm() is called
-     from the press that brings you in here, not from the frame loop. A
-     neuron latches: press it and it rings until you press another or
-     press it again, which is what a one-press input can carry. */
+     from the press that brings you in here, not from the frame loop.
+     Holding a neuron sounds it and opens its clock; letting go stops it,
+     which is what the 2D app does and what the bends need. */
   let audio = null, ringing = null;
 
   function arm() {
@@ -196,29 +311,80 @@ export function mount({ THREE, scene, key = 7, mode = 'major' }) {
     r.n.on = false;
     r.bass.stop();
     r.voices.forEach(v => v.stop());
+    r.voices.clear();
   }
 
-  async function press(n) {
-    if (ringing && ringing.n === n) { silence(); return; }
-    await arm();
+  /* Hold a neuron: it sounds, and its clock opens. Exactly the app's
+     start() — press and it plays, let go and it stops. */
+  function hold(n) {
+    arm();
     silence();
+    bend = null;
+    beads = beadsFor(n.chord);
     const v = Harmony.voice(n.chord, 0, 0);
-    ringing = {
-      n,
-      bass: Synth.note(v.bass, BASS_VEL),
-      voices: v.notes.map(m => Synth.note(m, NOTE_VEL)),
-      notes: v.notes
-    };
+    ringing = { n, bass: Synth.note(v.bass, BASS_VEL), voices: new Map(), notes: v.notes };
+    v.notes.forEach(m => ringing.voices.set(m, Synth.note(m, NOTE_VEL)));
     n.on = true;
+    clock.position.copy(n.mesh.position).add(group.position);
+    clock.visible = true;
+    paintClock();
   }
 
-  neurons.forEach(n => { n.mesh.userData.onSelect = () => press(n); });
+  /* Drifting between bends: stop what the new chord does not want, start
+     what it does, leave the rest sounding. The app's retune(), note for
+     note, so a bend slides rather than restarting the chord. */
+  function setBend(m) {
+    if (m === bend) return;
+    bend = m;
+    paintClock();
+    if (!ringing) return;
+    const c = m == null ? ringing.n.chord : Harmony.blend(ringing.n.chord, m);
+    const want = Harmony.voice(c, 0, 0).notes;
+    const set = new Set(want);
+    for (const [note, v] of ringing.voices) {
+      if (!set.has(note)) { v.stop(); ringing.voices.delete(note); }
+    }
+    want.forEach(note => {
+      if (!ringing.voices.has(note)) ringing.voices.set(note, Synth.note(note, 0.7));
+    });
+    ringing.notes = want;
+  }
+
+  /* Which slice the pointer is on. The clock faces you, so the ray is met
+     with the plane it lies in and the hit read in the clock's own x and y
+     — the app's own atan2, with y up instead of down. */
+  const _plane = new THREE.Plane();
+  const _hit = new THREE.Vector3();
+  const _n = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+  function aim(raycaster) {
+    if (!ringing || !clock.visible) return;
+    camera.getWorldDirection(_n);
+    _plane.setFromNormalAndCoplanarPoint(_n, clock.position);
+    if (!raycaster.ray.intersectPlane(_plane, _hit)) return;
+    _hit.sub(clock.position);
+    _r.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    _u.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+    const x = _hit.dot(_r), y = _hit.dot(_u);
+    if (Math.hypot(x, y) < R0) { setBend(null); return; }
+    const a = Math.atan2(x, y);                       /* 0 at twelve, clockwise */
+    setBend(((Math.round(a / CLOCK.step) % 12) + 12) % 12);
+  }
+
+  function letGo() {
+    silence();
+    clock.visible = false;
+    bend = null;
+  }
+
+  neurons.forEach(n => { n.mesh.userData.onSelect = () => { hold(n); }; });
 
   return {
     group, neurons, links, stars, update, retune,
-    arm, press, silence,
+    arm, hold, aim, letGo, silence, setBend, clock,
+    get bend() { return bend; },
+    neuronOf: o => neurons.find(n => n.mesh === o) || null,
     engine: { Harmony, Synth },          /* so a test can check the real thing */
-    get ringing() { return ringing ? { deg: ringing.n.deg, notes: ringing.notes } : null; },
+    get ringing() { return ringing ? { deg: ringing.n.deg, notes: ringing.notes.slice(), bend } : null; },
     get key() { return key; },
     get mode() { return mode; },
     meshes: neurons.map(n => n.mesh)

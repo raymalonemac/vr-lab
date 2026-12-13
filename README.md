@@ -185,10 +185,38 @@ for the notes, `Synth.note` for each one, the bass at 0.30 under the three
 above it at 0.72, which are the 2D app's own numbers and not invented
 here. The room opens in G major, as the app does.
 
-A neuron latches: it rings until you press another or press it again. A
-press is all a trigger, a click and a finger tap have in common, so that is
-what the instrument is built on; holding a chord down comes later with the
-bends, which need a gesture with a direction in it.
+Hold a neuron and it sounds; let go and it stops — the app's own gesture,
+not a latch. The mouse is taken at `mousedown`, the finger at `touchstart`,
+the controller at the trigger, and each falls back to what it did before
+when the press did not land on a neuron.
+
+### The twelve bends
+
+Hold a neuron and its clock opens: twelve slices around it, each a
+different bend of the chord, and sliding out onto one bends it. The
+numbers are the app's, not invented here — the heart is the orb's own
+radius `R0`, the ring runs from `0.85 R0` to `3 R0`, the slice you are on
+pops out to `3.25 R0`, each slice is 30 degrees less a small gap at either
+side, the first is centred on twelve o'clock and the rest run clockwise,
+which is also the order of the keys `1`-`9`, `0`, `-`, `=` in the web app.
+Inside `R0` there is no bend: that is the plain chord, and sliding back in
+drops it.
+
+The clock faces you, because in the app it is painted flat on the glass in
+front of the neuron, and it is drawn additively, because the app paints it
+with `'lighter'` on — without that the faint slices grey out what is
+behind them instead of glowing.
+
+Drifting between bends does not restart the chord. It stops the notes the
+new one does not want, starts the ones it does, and leaves the rest
+sounding, which is the app's `retune()` note for note.
+
+**One ray steers it.** `updateHover` already builds the right ray for
+whichever input is live — camera through the cursor, camera through the
+finger, or straight out of the controller — so the clock is aimed with
+that same ray in all three cases. It is met with the plane the clock lies
+in and the hit read in the clock's own x and y, which is the app's `atan2`
+with y up instead of down.
 
 Web Audio will not start outside a user gesture, so the context is armed
 by the press on **Step inside** itself — not in the fade's callback, which

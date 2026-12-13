@@ -107,7 +107,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
     const litUnderPointer = await page.evaluate(() => LAB.synapse.neurons.find(n => n.deg === 0).lit > 0.15);
     t(litUnderPointer, 'an orb lights up when you point at it');
 
-    await page.mouse.click(orb.x, orb.y);
+    await page.mouse.down();
     await settle(1600);
     const rang = await page.evaluate(() => {
       const r = LAB.synapse.ringing;
@@ -115,35 +115,34 @@ const t = (c, m) => (c ? ok : bad).push(m);
       const want = LAB.synapse.engine.Harmony.voice(LAB.synapse.engine.Harmony.chord(7, 'major', r.deg), 0, 0);
       return { deg: r.deg, notes: r.notes, want: want.notes, on: LAB.synapse.neurons.find(n => n.deg === r.deg).on };
     });
-    t(!!rang, 'pressing an orb sounds a chord');
+    t(!!rang, 'holding an orb sounds a chord');
     if (rang) {
-      t(rang.deg === 0, 'the one you pressed \u2014 degree ' + rang.deg);
+      t(rang.deg === 0, 'the one you are holding \u2014 degree ' + rang.deg);
       t(rang.notes.join(',') === rang.want.join(','),
         'and its notes are the engine\u2019s own voicing \u2014 ' + rang.notes.join(' '));
       t(rang.on, 'the orb stays lit while it rings');
     }
 
-    /* a second press on the same orb stops it */
-    await page.mouse.click(orb.x, orb.y);
-    await settle(1200);
-    t(await page.evaluate(() => LAB.synapse.ringing === null), 'pressing it again stops it');
+    await page.mouse.up();
+    await settle(1400);
+    t(await page.evaluate(() => LAB.synapse.ringing === null), 'letting go stops it, as the app does');
 
-    /* pressing another switches rather than piling up */
+    /* a second neuron, held in turn, replaces the first */
     const other = await page.evaluate(() => {
       const n = LAB.synapse.neurons.find(n => n.deg === 4);
       const v = new LAB.THREE.Vector3(); n.mesh.getWorldPosition(v);
       const p = v.project(LAB.camera);
       return { x: Math.round((p.x*0.5+0.5)*innerWidth), y: Math.round((-p.y*0.5+0.5)*innerHeight) };
     });
-    await page.mouse.click(orb.x, orb.y); await settle(1000);
     await page.mouse.move(other.x, other.y); await settle(900);
-    await page.mouse.click(other.x, other.y); await settle(1400);
+    await page.mouse.down(); await settle(1400);
     const sw = await page.evaluate(() => ({
       ringing: LAB.synapse.ringing ? LAB.synapse.ringing.deg : null,
       lit: LAB.synapse.neurons.filter(n => n.on).map(n => n.deg)
     }));
-    t(sw.ringing === 4, 'pressing another switches to it \u2014 degree ' + sw.ringing);
-    t(sw.lit.length === 1, 'and only one is sounding at a time \u2014 ' + sw.lit.length);
+    t(sw.ringing === 4, 'holding another sounds that one \u2014 degree ' + sw.ringing);
+    t(sw.lit.length === 1, 'and only one sounds at a time \u2014 ' + sw.lit.length);
+    await page.mouse.up(); await settle(1000);
   }
 
   /* out again, back where you stood */

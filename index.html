@@ -1513,7 +1513,7 @@ function enterSpace() {
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
-  if (!synapse) synapse = mountSynapse({ THREE, scene });
+  if (!synapse) synapse = mountSynapse({ THREE, scene, camera });
   synapse.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
@@ -1532,11 +1532,34 @@ function enterSpace() {
   });
 }
 
+/* Holding a neuron is a different gesture from pressing a button: it has
+   to start on the orb, last as long as the finger or trigger is down, and
+   carry a direction while it lasts. These three say whether the press was
+   taken, so each input can fall back to what it did before when it was
+   not. The aiming ray is whichever one updateHover just built, so a
+   mouse, a finger and a controller all steer the clock the same way. */
+let grabbed = null;
+function grabStart(obj) {
+  if (!inSpace || !synapse) return false;
+  const n = synapse.neuronOf(obj);
+  if (!n) return false;
+  synapse.hold(n);
+  grabbed = n;
+  return true;
+}
+function grabEnd() {
+  if (!grabbed) return false;
+  synapse.letGo();
+  grabbed = null;
+  return true;
+}
+
 function leaveSpace() {
   if (!inSpace) return;
   fadeTo(1, () => {
     inSpace = false;
-    synapse.silence();                      /* nothing rings on in an empty room */
+    grabbed = null;
+    synapse.letGo();                        /* nothing rings on in an empty room */
     synapse.group.visible = false;
     synapse.neurons.forEach(n => {
       const j = interactive.indexOf(n.mesh);
@@ -1679,7 +1702,11 @@ function pollXR(dt) {
       }
       const ctl = controllers.find(c => c.userData.handedness === src.handedness) || controllers[1];
       if (bt[0] && bt[0].pressed) {
-        if (!latch.trigger) { latch.trigger = true; pressTarget = hovered; }
+        if (!latch.trigger) {
+          latch.trigger = true;
+          pressTarget = hovered;
+          if (hovered && grabStart(hovered)) pressTarget = null;
+        }
         if (pressTarget) {
           aiming = false;               /* pointing at something: not a teleport */
         } else {
@@ -1688,6 +1715,7 @@ function pollXR(dt) {
         }
       } else if (latch.trigger) {
         latch.trigger = false;
+        if (grabEnd()) { pressTarget = null; aimed = null; continue; }
         if (pressTarget) {
           if (pressTarget === hovered) select(pressTarget);   /* released on it */
         } else if (aimed) {
@@ -1710,8 +1738,18 @@ function setYaw(v) { yaw = v; }
 
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
+/* Out in the expanse a press is held, so the mouse is taken at the button
+   rather than at the click. If it did not land on a neuron, the click
+   below still does what it always did. */
+canvas.addEventListener('mousedown', e => {
+  if (mode !== 'desktop' || mouseIsEcho(e) || !inSpace) return;
+  if (hovered && grabStart(hovered)) e.preventDefault();
+});
+addEventListener('mouseup', () => { grabEnd(); });
+
 canvas.addEventListener('click', e => {
   if (mode !== 'desktop' || mouseIsEcho(e)) return;
+  if (grabbed || (inSpace && hovered && synapse && synapse.neuronOf(hovered))) return;
   if (hovered) { select(hovered); return; }   /* a real click: window.open will pass */
   if (!locked) canvas.requestPointerLock();
 });
@@ -1848,6 +1886,11 @@ function stepHold() {
     /* the event's own stamp, not the clock when this handler got to run:
        the two differ by however long the main thread was busy */
     finger.travel = 0; finger.t0 = e.timeStamp;
+    /* out there, a finger on a neuron is the instrument, not locomotion */
+    if (inSpace) {
+      const obj = pickAt(t.clientX, t.clientY);
+      if (obj && grabStart(obj)) { finger.id = null; return; }
+    }
     /* light up whatever is under the finger, so a press has an answer */
     pointerNDC.set((t.clientX / window.innerWidth) * 2 - 1,
                    -(t.clientY / window.innerHeight) * 2 + 1);
@@ -1855,6 +1898,13 @@ function stepHold() {
   }, { passive: true });
 
   canvas.addEventListener('touchmove', e => {
+    if (grabbed) {
+      const t0 = e.changedTouches[0];
+      pointerNDC.set((t0.clientX / window.innerWidth) * 2 - 1,
+                     -(t0.clientY / window.innerHeight) * 2 + 1);
+      pointerLive = true;
+      return;
+    }
     const t = mine(e); if (!t) return;
     const dx = t.clientX - finger.x, dy = t.clientY - finger.y;
     finger.x = t.clientX; finger.y = t.clientY;
@@ -1874,6 +1924,7 @@ function stepHold() {
 
   const lift = e => {
     fingerEcho = performance.now();   /* the mouse echo is right behind this */
+    if (grabEnd()) return;
     const t = mine(e); if (!t) return;
     const travel = finger.travel;
     const physical = e.timeStamp - finger.t0;    /* how long the finger was really down */
@@ -2237,6 +2288,7 @@ renderer.setAnimationLoop(now => {
   updateHover();
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
+  if (grabbed) synapse.aim(raycaster);
   if (inSpace && synapse) synapse.update(t, dt, hovered);
   animatePlinths(t, dt);
   animateButtons(dt);
