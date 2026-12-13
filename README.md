@@ -179,6 +179,21 @@ put a highlight on each orb. The stars are one `Points` cloud on a shell
 rather than in a box, each one a single round sprite drawn once and shared
 — 1400 square point sprites read as pixels, not as stars.
 
+**Playing it.** Point at a neuron and it lights; press it and it sounds,
+through the real engine rather than an imitation of it — `Harmony.voice`
+for the notes, `Synth.note` for each one, the bass at 0.30 under the three
+above it at 0.72, which are the 2D app's own numbers and not invented
+here. The room opens in G major, as the app does.
+
+A neuron latches: it rings until you press another or press it again. A
+press is all a trigger, a click and a finger tap have in common, so that is
+what the instrument is built on; holding a chord down comes later with the
+bends, which need a gesture with a direction in it.
+
+Web Audio will not start outside a user gesture, so the context is armed
+by the press on **Step inside** itself — not in the fade's callback, which
+runs a third of a second later when that call stack is long gone.
+
 **The fade** is a black sphere on the camera, not a page element: a page
 element is not in the headset's view. It runs on a clock rather than an
 ease, because an ease that converges by a fraction per frame takes as many

@@ -15,7 +15,7 @@
    between them, the scale's neighbours plus the four the app adds by hand.
    --------------------------------------------------------------------------- */
 
-import { Harmony, rgbOfPc } from './synapse-engine.js';
+import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
 
 export const ORDER = [0, 4, 1, 5, 2, 6, 3];
 
@@ -53,7 +53,11 @@ export function seatOf(slot) {
   };
 }
 
-export function mount({ THREE, scene, key = 0, mode = 'major' }) {
+/* What the 2D app plays when you wake a neuron: the bass quietly under the
+   three notes above it. Taken from its own start(), not invented here. */
+const BASS_VEL = 0.30, NOTE_VEL = 0.72;
+
+export function mount({ THREE, scene, key = 7, mode = 'major' }) {
   const group = new THREE.Group();
   group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
@@ -126,7 +130,7 @@ export function mount({ THREE, scene, key = 0, mode = 'major' }) {
     const mesh = new THREE.Mesh(orbGeo, mat);
     mesh.position.set(seat.x, seat.y, seat.z);
     group.add(mesh);
-    return { deg, slot, seat, mesh, mat, chord: null, rgb: [200, 200, 255], lit: 0 };
+    return { deg, slot, seat, mesh, mat, chord: null, rgb: [200, 200, 255], lit: 0, on: false };
   });
 
   const byDeg = new Map(neurons.map(n => [n.deg, n]));
@@ -163,17 +167,58 @@ export function mount({ THREE, scene, key = 0, mode = 'major' }) {
   /* Breathing, so the ring is alive before anything is touched. Each
      neuron on its own phase, or seven lamps blinking together would look
      like a fault rather than a pulse. */
-  function update(t) {
+  function update(t, dt = 0.016, hovered = null) {
+    const k = 1 - Math.pow(0.0008, dt);
     neurons.forEach(n => {
+      const want = (n.on ? 1 : 0) + (hovered === n.mesh ? 0.45 : 0);
+      n.lit += (Math.min(want, 1) - n.lit) * k;
       const breath = 0.40 + 0.09 * Math.sin(t * 0.9 + n.slot * 0.9);
-      n.mat.emissiveIntensity = breath + n.lit * 0.9;
-      const s = 1 + n.lit * 0.12;
-      n.mesh.scale.setScalar(s);
+      n.mat.emissiveIntensity = breath + n.lit * 1.15;
+      n.mesh.scale.setScalar(1 + n.lit * 0.13);
     });
   }
 
+  /* ---- sound -------------------------------------------------------
+     Web Audio will not start outside a user gesture, so arm() is called
+     from the press that brings you in here, not from the frame loop. A
+     neuron latches: press it and it rings until you press another or
+     press it again, which is what a one-press input can carry. */
+  let audio = null, ringing = null;
+
+  function arm() {
+    if (!audio) audio = Synth.init(108).catch(e => { audio = null; throw e; });
+    return audio;
+  }
+
+  function silence() {
+    if (!ringing) return;
+    const r = ringing; ringing = null;
+    r.n.on = false;
+    r.bass.stop();
+    r.voices.forEach(v => v.stop());
+  }
+
+  async function press(n) {
+    if (ringing && ringing.n === n) { silence(); return; }
+    await arm();
+    silence();
+    const v = Harmony.voice(n.chord, 0, 0);
+    ringing = {
+      n,
+      bass: Synth.note(v.bass, BASS_VEL),
+      voices: v.notes.map(m => Synth.note(m, NOTE_VEL)),
+      notes: v.notes
+    };
+    n.on = true;
+  }
+
+  neurons.forEach(n => { n.mesh.userData.onSelect = () => press(n); });
+
   return {
     group, neurons, links, stars, update, retune,
+    arm, press, silence,
+    engine: { Harmony, Synth },          /* so a test can check the real thing */
+    get ringing() { return ringing ? { deg: ringing.n.deg, notes: ringing.notes } : null; },
     get key() { return key; },
     get mode() { return mode; },
     meshes: neurons.map(n => n.mesh)

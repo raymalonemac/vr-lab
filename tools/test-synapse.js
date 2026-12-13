@@ -83,6 +83,69 @@ const t = (c, m) => (c ? ok : bad).push(m);
   t(minors === '1,2,5', 'ii, iii and vi are minor — degrees ' + minors);
   t(dim === '6', 'and vii is diminished — degree ' + dim);
 
+
+  /* ---- sound ------------------------------------------------------- */
+  if (inside.inSpace) {
+    const audio = await page.evaluate(async () => {
+      const S = LAB.synapse.engine.Synth;
+      const a = S.now;
+      await new Promise(r => setTimeout(r, 300));
+      return { ready: S.ready, moved: +(S.now - a).toFixed(3) };
+    });
+    t(audio.ready, 'the engine has an audio context, started by the press that brought you in');
+    t(audio.moved > 0.05, 'and its clock is running, not suspended \u2014 ' + audio.moved + ' s in 0.3');
+
+    /* press a neuron by pointing at it, as a visitor would */
+    const orb = await page.evaluate(() => {
+      const n = LAB.synapse.neurons.find(n => n.deg === 0);
+      const v = new LAB.THREE.Vector3(); n.mesh.getWorldPosition(v);
+      const p = v.project(LAB.camera);
+      return { deg: n.deg, x: Math.round((p.x*0.5+0.5)*innerWidth), y: Math.round((-p.y*0.5+0.5)*innerHeight) };
+    });
+    await page.mouse.move(orb.x, orb.y);
+    await settle(1400);
+    const litUnderPointer = await page.evaluate(() => LAB.synapse.neurons.find(n => n.deg === 0).lit > 0.15);
+    t(litUnderPointer, 'an orb lights up when you point at it');
+
+    await page.mouse.click(orb.x, orb.y);
+    await settle(1600);
+    const rang = await page.evaluate(() => {
+      const r = LAB.synapse.ringing;
+      if (!r) return null;
+      const want = LAB.synapse.engine.Harmony.voice(LAB.synapse.engine.Harmony.chord(7, 'major', r.deg), 0, 0);
+      return { deg: r.deg, notes: r.notes, want: want.notes, on: LAB.synapse.neurons.find(n => n.deg === r.deg).on };
+    });
+    t(!!rang, 'pressing an orb sounds a chord');
+    if (rang) {
+      t(rang.deg === 0, 'the one you pressed \u2014 degree ' + rang.deg);
+      t(rang.notes.join(',') === rang.want.join(','),
+        'and its notes are the engine\u2019s own voicing \u2014 ' + rang.notes.join(' '));
+      t(rang.on, 'the orb stays lit while it rings');
+    }
+
+    /* a second press on the same orb stops it */
+    await page.mouse.click(orb.x, orb.y);
+    await settle(1200);
+    t(await page.evaluate(() => LAB.synapse.ringing === null), 'pressing it again stops it');
+
+    /* pressing another switches rather than piling up */
+    const other = await page.evaluate(() => {
+      const n = LAB.synapse.neurons.find(n => n.deg === 4);
+      const v = new LAB.THREE.Vector3(); n.mesh.getWorldPosition(v);
+      const p = v.project(LAB.camera);
+      return { x: Math.round((p.x*0.5+0.5)*innerWidth), y: Math.round((-p.y*0.5+0.5)*innerHeight) };
+    });
+    await page.mouse.click(orb.x, orb.y); await settle(1000);
+    await page.mouse.move(other.x, other.y); await settle(900);
+    await page.mouse.click(other.x, other.y); await settle(1400);
+    const sw = await page.evaluate(() => ({
+      ringing: LAB.synapse.ringing ? LAB.synapse.ringing.deg : null,
+      lit: LAB.synapse.neurons.filter(n => n.on).map(n => n.deg)
+    }));
+    t(sw.ringing === 4, 'pressing another switches to it \u2014 degree ' + sw.ringing);
+    t(sw.lit.length === 1, 'and only one is sounding at a time \u2014 ' + sw.lit.length);
+  }
+
   /* out again, back where you stood */
   const exitAim = await page.evaluate(() => {
     const plate = LAB.interactive.find(o => o.geometry && o.geometry.type === 'PlaneGeometry' && o.userData.onSelect && !o.parent.visible === false && o.position.x > 1);
@@ -104,6 +167,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
     rig: [+LAB.rig.position.x.toFixed(2), +LAB.rig.position.z.toFixed(2)]
   }));
   t(!back.inSpace, 'pressing it brings you back');
+  t(await page.evaluate(() => LAB.synapse.ringing === null), 'and nothing is left ringing behind you');
   t(back.lab, 'the lab is all there again');
   t(back.bg !== '#05060a', 'and lit again — ' + back.bg);
   t(Math.abs(back.rig[0] - stood[0]) < 0.01 && Math.abs(back.rig[1] - stood[1]) < 0.01,

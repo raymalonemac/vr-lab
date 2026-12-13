@@ -1510,9 +1510,13 @@ scene.add(exitPlate);
 
 function enterSpace() {
   if (inSpace) return;
+  /* Built and armed here, not in the fade's callback: Web Audio only
+     starts inside a user gesture, and by the time the fade has finished
+     this call stack — the press — is long gone. */
+  if (!synapse) synapse = mountSynapse({ THREE, scene });
+  synapse.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
-    if (!synapse) synapse = mountSynapse({ THREE, scene });
     inSpace = true;
     spaceReturn = { x: rig.position.x, z: rig.position.z, ry: rig.rotation.y };
     showLab(false);
@@ -1520,6 +1524,7 @@ function enterSpace() {
     if (!exitPlate.material.map) swapMaterial(exitPlate, THEME.button(T('backToLab'), '#2b3550'));
     exitPlate.visible = true;
     if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
+    synapse.neurons.forEach(n => { if (!interactive.includes(n.mesh)) interactive.push(n.mesh); });
     rig.position.set(0, 0, 0);
     setYaw(0); pitch = 0;
     hudText();
@@ -1531,7 +1536,12 @@ function leaveSpace() {
   if (!inSpace) return;
   fadeTo(1, () => {
     inSpace = false;
+    synapse.silence();                      /* nothing rings on in an empty room */
     synapse.group.visible = false;
+    synapse.neurons.forEach(n => {
+      const j = interactive.indexOf(n.mesh);
+      if (j !== -1) interactive.splice(j, 1);
+    });
     exitPlate.visible = false;
     const k = interactive.indexOf(exitPlate);
     if (k !== -1) interactive.splice(k, 1);
@@ -2223,9 +2233,11 @@ renderer.setAnimationLoop(now => {
   else if (mode === 'desktop') { deskStep(dt); if (!inSpace) clampToRoom(); }
   else if (mode === 'vr') { pollXR(dt); if (!inSpace) clampToRoom(); }
   stepFade(raw);
-  if (inSpace && synapse) synapse.update(t);
 
   updateHover();
+  /* after updateHover, so an orb lights under the pointer on the same
+     frame you point at it rather than the next one */
+  if (inSpace && synapse) synapse.update(t, dt, hovered);
   animatePlinths(t, dt);
   animateButtons(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
