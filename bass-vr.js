@@ -16,8 +16,9 @@
 
 import * as Bass from './bass-engine.js';
 import * as UI from './bass-ui.js';
-import { icon, ICON_OF } from './bass-glyphs.js';
+import { icon, ICON_OF, setHalo as setGlyphHalo } from './bass-glyphs.js';
 import { makeSky } from './bass-sky.js';
+import { movable } from './panel-move.js';
 import { makeTransport } from './bass-transport.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
@@ -84,13 +85,14 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     notes: P.notes, accents: P.accents, slides: P.slides,
     octave: P.octave, variation: P.variation, bars: P.bars
   });
+  UI.setHalo(true); setGlyphHalo(true);   /* these pages have no paper behind them */
   const sci = () => SCALES[Math.min(scaleIdx, SCALES.length - 1)].i;
   const style = () => (styleOn && STYLE) ? STYLE : null;
 
   function reshape() {                 /* same dice, new fader values */
     pattern = resolve(seed, root, sci(), Q(), style());
     transport.retweak(pattern);
-    roadDirty = true;
+    rollDirty = true;
     const h = history[hpos];
     if (h) { h.gen = { ...Q() }; h.root = root; h.scale = scaleIdx; h.pat = pattern; }
   }
@@ -104,7 +106,7 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     if (history.length > 64) history.shift();
     hpos = history.length - 1;
     transport.setPattern(pattern, true);
-    roadDirty = true;
+    rollDirty = true;
     sky.next();                        /* new dice, new weather */
     if (!quiet && !transport.playing) transport.play();   /* Generate starts it, as the app does */
     paint();
@@ -118,33 +120,31 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     for (const k in h.gen) P[k] = h.gen[k];
     pattern = h.pat;
     transport.setPattern(pattern, true);
-    roadDirty = true;
+    rollDirty = true;
     paint();
   }
 
   const transport = makeTransport({});
+  let rollDirty = false;               /* read by nothing yet; the roll repaints every frame */
+  let idlePos = 0;                     /* where the roll sits when stopped */
+  const _p = new THREE.Vector3();      /* scratch, so the frame allocates nothing */
 
-  /* ---- the road ----------------------------------------------------
-     A fixed window of slots, re-filled every frame from the pattern,
-     so a 1-bar line and a 16-bar line cost exactly the same and the
-     loop wraps without the road ever running away from you. Four draw
-     calls for the whole thing, whatever its length. */
-  const AHEAD = 52, BEHIND = 3, SLOTS = AHEAD + BEHIND;
-  /* A note shrinks out over this far past the now-line, which puts the
-     end of the road at z -1.28: just behind the console, so a note on
-     its way past never covers a key. The console is where the road
-     ends. */
-  const GONE = 0.72;
-  const STEP_Z = 0.58, NOW_Z = -2.0;
+  /* ---- the line, as the app draws it -------------------------------
+     A piano roll: time across, pitch up, the playhead a quarter in and
+     the line scrolling through it. The same reading as the app's own
+     canvas, because it is the reading he already has in his hands —
+     forty-eight steps on screen, so the whole of the next bar is always
+     visible before it arrives.
 
-  /* Pitch goes ACROSS the road, with a lift on top. Depth is already
-     time, and a road whose notes all sit on the centre line is a wire:
-     at forty metres the whole bar lands on three pixels. Spread across
-     the lanes it keeps its shape all the way to the horizon, and a
-     slide becomes a visible swerve. The lift is small, just enough to
-     say which way is up. */
-  const HALF = 0.92;                   /* half the road's width */
-  const Y0 = 0.98, YK = 0.013;
+     It is painted on a surface with no panel behind it, so the notes
+     hang in the air. That means every mark needs its own contrast: the
+     pills carry an ink outline and the grid is ink at low alpha, which
+     reads on the pale sky it mostly sits against and still reads where
+     it crosses the dark floor. */
+  const RVIS = 48, RLEAD = 12;
+  const ROLLW = 2048, ROLLH = 480;
+  const PAD_T = 46, PAD_B = 26;        /* room for the bar labels on top */
+
   let measured = null, pLo = 36, pHi = 48;
   function measure() {
     measured = pattern; pLo = 127; pHi = 0;
@@ -152,145 +152,123 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     if (pHi < pLo) { pLo = 36; pHi = 48; }
     if (pHi - pLo < 7) { const c = (pLo + pHi) / 2; pLo = c - 3.5; pHi = c + 3.5; }
   }
-  const xOf = p => (((p - pLo) / (pHi - pLo)) * 2 - 1) * HALF;
-  const yOf = p => Y0 + (p - pLo) * YK;
+  const rowY = p => ROLLH - PAD_B - (p - pLo) / Math.max(1, pHi - pLo) * (ROLLH - PAD_T - PAD_B);
 
-  const LIME = new THREE.Color('#c6f400');
-  const WHITE = new THREE.Color('#ffffff');
-  const DIMLIME = new THREE.Color('#5a7000');
-  const DIMWHITE = new THREE.Color('#6f7466');
+  const INKA = a => 'rgba(16,17,19,' + a + ')';
 
-  const orbGeo = new THREE.SphereGeometry(0.068, 12, 8);
-  const orbs = new THREE.InstancedMesh(orbGeo, new THREE.MeshBasicMaterial(), SLOTS);
-  orbs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  orbs.frustumCulled = false;
-  group.add(orbs);
-
-  const stemGeo = new THREE.BoxGeometry(0.018, 1, 0.018);
-  stemGeo.translate(0, 0.5, 0);        /* grows upward from its foot */
-  const stems = new THREE.InstancedMesh(stemGeo, new THREE.MeshBasicMaterial({
-    transparent: true, opacity: 0.34 }), SLOTS);
-  stems.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  stems.frustumCulled = false;
-  group.add(stems);
-
-  const tickGeo = new THREE.BoxGeometry(1.5, 0.012, 0.05);
-  const ticks = new THREE.InstancedMesh(tickGeo, new THREE.MeshBasicMaterial({
-    color: LIME, transparent: true, opacity: 0.55 }), 8);
-  ticks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  ticks.frustumCulled = false;
-  group.add(ticks);
-
-  /* the slides: the app draws a patch cable that sags between a slide
-     note and the note it glides into. Here it is a catenary of light. */
-  const SAG_N = 9;
-  const slideGeo = new THREE.BufferGeometry();
-  const slidePos = new Float32Array(SLOTS * (SAG_N - 1) * 2 * 3);
-  slideGeo.setAttribute('position', new THREE.BufferAttribute(slidePos, 3));
-  const slides = new THREE.LineSegments(slideGeo, new THREE.LineBasicMaterial({
-    color: LIME, transparent: true, opacity: 0.85 }));
-  slides.frustumCulled = false;
-  group.add(slides);
-
-  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
-  const _p = new THREE.Vector3();
-  let roadDirty = true, idlePos = 0;
-
-  function layRoad(pos) {
+  function paintRoll() {
+    const g = roll.g;
+    g.clearRect(0, 0, ROLLW, ROLLH);
     const L = pattern.length;
-    if (!L) { orbs.count = stems.count = ticks.count = 0; slideGeo.setDrawRange(0, 0); return; }
-    if (measured !== pattern) measure();
-    const base = Math.floor(pos), frac = pos - base;
-    let n = 0, sv = 0, tk = 0;
-
-    for (let j = -BEHIND; j < AHEAD; j++) {
-      const idx = ((base + j) % L + L) % L;
-      const st = pattern[idx];
-      const z = NOW_Z - (j - frac) * STEP_Z;
-
-      /* a bar line every sixteen, on the floor */
-      if (idx % BAR === 0 && tk < 8 && j >= -1) {
-        _m.compose(_p.set(0, 0.012, z), _q.identity(), _s.set(1.5, 1, 1));
-        ticks.setMatrixAt(tk++, _m);
-      }
-      if (!st.a) continue;
-
-      const y = yOf(st.p), x = xOf(st.p);
-      const near = Math.abs(j - frac);
-      const hit = transport.playing && near < 0.5 ? 1 - near * 2 : 0;
-      /* Past the now-line a note is gone: it shrinks out over GONE
-         rather than carrying on into your face. A road comes at you and
-         then it is behind you; you do not watch it go. */
-      const past = Math.min(1, Math.max(0, (z - NOW_Z) / GONE));
-      const sc = (st.x ? 1.35 : 0.88) * (1 + hit * 0.35) * (1 - past);
-      if (sc < 0.02) continue;
-
-      _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sc, sc, sc));
-      orbs.setMatrixAt(n, _m);
-      orbs.setColorAt(n, st.x ? LIME : WHITE);
-
-      /* the box is centred on its own middle, so it stands on the floor
-         only if it is lifted half its height */
-      const sh = y * (1 - past);
-      _m.compose(_p.set(x, sh * 0.5, z), _q.identity(), _s.set(1 - past, sh, 1 - past));
-      stems.setMatrixAt(n, _m);
-      stems.setColorAt(n, st.x ? DIMLIME : DIMWHITE);
-      n++;
-
-      /* the sag to the note it slides into */
-      const nx = pattern[(idx + 1) % L];
-      if (st.s && nx.a) {
-        const y2 = yOf(nx.p), x2 = xOf(nx.p), z2 = z - STEP_Z;
-        const dip = 0.05 + Math.abs(x2 - x) * 0.10;
-        for (let k = 0; k < SAG_N - 1; k++) {
-          for (const kk of [k, k + 1]) {
-            const u = kk / (SAG_N - 1);
-            slidePos[sv++] = x + (x2 - x) * u;
-            slidePos[sv++] = y + (y2 - y) * u - Math.sin(u * Math.PI) * dip;
-            slidePos[sv++] = z + (z2 - z) * u;
-          }
-        }
-      }
+    if (!L) {
+      UI.word(g, 'PRESS GENERATE', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
+      roll.tex.needsUpdate = true;
+      return;
     }
-    orbs.count = stems.count = n;
-    ticks.count = tk;
-    orbs.instanceMatrix.needsUpdate = true;
-    stems.instanceMatrix.needsUpdate = true;
-    ticks.instanceMatrix.needsUpdate = true;
-    if (orbs.instanceColor) orbs.instanceColor.needsUpdate = true;
-    if (stems.instanceColor) stems.instanceColor.needsUpdate = true;
-    slideGeo.attributes.position.needsUpdate = true;
-    slideGeo.setDrawRange(0, sv / 3);
+    if (measured !== pattern) measure();
+
+    const v = transport.view;
+    const pos = v.playing ? v.pos : idlePos;
+    const cur = Math.floor(pos);
+    const s0 = pos - RLEAD, sw = ROLLW / RVIS;
+    const at = k => pattern[((k % L) + L) % L];
+    const k0 = Math.floor(s0) - 1, k1 = Math.ceil(s0 + RVIS) + 1;
+
+    /* step, beat and bar lines */
+    for (let k = k0; k <= k1; k++) {
+      const x = Math.round((k - s0) * sw);
+      if (((k % L) + L) % L % BAR === 0) {
+        const barNo = (((k % L) + L) % L) / BAR + 1;
+        g.fillStyle = INKA(barNo === 1 ? 0.85 : 0.34);
+        g.fillRect(x, 0, barNo === 1 ? 5 : 2, ROLLH);
+        UI.word(g, 'BAR ' + barNo, x + 14, 26, { size: 22, track: 0.2, align: 'left',
+                                                 colour: barNo === 1 ? UI.INK : UI.MUT });
+      } else if (k % 4 === 0) { g.fillStyle = INKA(0.16); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
+      else                    { g.fillStyle = INKA(0.07); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
+    }
+
+    /* one faint rule per semitone, the root's picked out */
+    const span = pHi - pLo, every = span > 26 ? 12 : 1;
+    for (let p = Math.ceil(pLo); p <= pHi; p++) {
+      if (every > 1 && ((p - root) % 12 + 12) % 12 !== 0) continue;
+      const isRoot = ((p - root) % 12 + 12) % 12 === 0;
+      g.fillStyle = isRoot ? 'rgba(122,150,0,.55)' : INKA(0.10);
+      g.fillRect(0, Math.round(rowY(p)) + 0.5, ROLLW, isRoot ? 2 : 1);
+    }
+
+    /* the notes, and the cable that sags into a slide */
+    const rowH = (ROLLH - PAD_T - PAD_B) / Math.max(1, span);
+    const ph = Math.max(14, Math.min(30, rowH * 0.9));
+    for (let k = k0; k <= k1; k++) {
+      const st = at(k);
+      if (!st || !st.a) continue;
+      const x = (k - s0) * sw, y = rowY(st.p), w = sw * 0.62;
+      const nx = at(k + 1);
+      if (st.s && nx && nx.a) {
+        const x2 = (k + 1 - s0) * sw, y2 = rowY(nx.p);
+        const sag = Math.min(34, 8 + Math.abs(y2 - y) * 0.16);
+        g.strokeStyle = UI.INK; g.lineWidth = 4; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x + w, y);
+        g.quadraticCurveTo((x + w + x2) / 2, (y + y2) / 2 + sag, x2, y2);
+        g.stroke();
+      }
+      g.globalAlpha = (v.playing && k < cur) ? 0.42 : 1;
+      UI.rr(g, x, y - ph / 2, w, ph, Math.min(8, ph / 2));
+      g.fillStyle = st.x ? UI.LIME : UI.WHITE; g.fill();
+      g.strokeStyle = UI.INK; g.lineWidth = 2.6; g.stroke();
+      g.globalAlpha = 1;
+    }
+
+    /* the playhead, a quarter in, where the line meets now */
+    const px = RLEAD * sw;
+    g.globalAlpha = v.playing ? 1 : 0.4;
+    g.fillStyle = 'rgba(198,244,0,.55)'; g.fillRect(px - 9, 0, 19, ROLLH);
+    g.fillStyle = UI.INK; g.fillRect(px - 2, 0, 4, ROLLH);
+    g.beginPath(); g.moveTo(px - 13, 0); g.lineTo(px + 15, 0); g.lineTo(px + 1, 18); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+    roll.tex.needsUpdate = true;
   }
 
   /* ---- the console: two printed surfaces --------------------------- */
   const BARW = 1792, BARH = 230;
   const SHW = 1792, SHH = 860;
 
-  function surface(w, h, px, py, { x, y, z, aimY, aimZ }) {
+  /* A surface is a GROUP standing at the panel's centre with everything
+     inside it local, so moving the panel is one position and one
+     quaternion and the white bar underneath is at a fixed offset. */
+  function surface(name, w, h, px, py, { x, y, z, aimY, aimZ }) {
     const cv = document.createElement('canvas');
     cv.width = px; cv.height = py;
     const g = cv.getContext('2d');
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const grp = new THREE.Group();
+    grp.position.set(x, y, z);
+    grp.lookAt(x, aimY, aimZ);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-    mesh.position.set(x, y, z);
-    mesh.lookAt(x, aimY, aimZ);
     const pick = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ visible: false }));
-    pick.position.copy(mesh.position); pick.quaternion.copy(mesh.quaternion);
-    const grp = new THREE.Group(); grp.add(mesh); grp.add(pick);
+    grp.add(mesh); grp.add(pick);
     group.add(grp);
-    return { cv, g, tex, mesh, pick, grp, px, py };
+    const mv = movable({ THREE, camera, grp, width: w, below: h / 2 + 0.05, name });
+    return { cv, g, tex, mesh, pick, grp, px, py, mv, name };
   }
 
-  const bar   = surface(1.42, 0.182, BARW, BARH, { x: 0, y: 1.10, z: -1.22, aimY: 1.62, aimZ: 0.1 });
+  /* The roll is the view: straight ahead, the widest thing in the room.
+     The bar sits below it and a page opens in front of it. All three
+     carry a white bar, so none of that is more than a suggestion. */
+  const roll  = surface('roll', 2.40, 0.562, ROLLW, ROLLH, { x: 0, y: 1.80, z: -2.15, aimY: 1.60, aimZ: 0.1 });
+  /* Below the page, not across it. A 0.89 m page at 1.45 m fills from
+     three degrees up to thirty down, so the only clear place left for a
+     bar that is always there is under it, at desk height. In a headset
+     that is where you glance anyway, and it is movable now. */
+  const bar   = surface('bar', 1.42, 0.182, BARW, BARH, { x: 0, y: 0.88, z: -1.14, aimY: 1.60, aimZ: 0.1 });
   /* The sheet stands up behind the bar rather than lying under it: at
      waist height it is off the bottom of the view and you read it by
      craning. Here the bar's top edge clips about three centimetres of
      its foot, which is what a desk does to a screen behind it. */
-  const sheet = surface(1.86, 0.892, SHW, SHH,   { x: 0, y: 1.50, z: -1.52, aimY: 1.60, aimZ: 0.0 });
+  const sheet = surface('sheet', 1.86, 0.892, SHW, SHH,   { x: 0, y: 1.22, z: -1.45, aimY: 1.60, aimZ: 0.0 });
   sheet.grp.visible = false;
 
   /* regions: a flat list per surface, hit by uv */
@@ -349,7 +327,7 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
 
   function paintBar() {
     const g = bar.g;
-    UI.sheet(g, BARW, BARH);
+    UI.clear(g, BARW, BARH);
     for (const r of BHOT) {
       const hot = hotId === r.id;
       const id = r.id;
@@ -436,12 +414,11 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
      right-hand third rather than being tucked into a margin. */
   function readout(g, x, y, w, h) {
     const d = describe(pattern, P.tempo);
-    UI.card(g, x, y, w, h, { r: 26, drop: 7 });
     const cx = x + w / 2;
     UI.word(g, ROOTS[(root - 36) % 12], cx, y + 78, { size: 64, track: 0.06 });
     UI.word(g, SCALES[scaleIdx].n.toUpperCase(), cx, y + 134, { size: 22, track: 0.18, colour: UI.MUT });
 
-    g.strokeStyle = UI.LINE; g.lineWidth = 2;
+    g.strokeStyle = UI.INK; g.lineWidth = 3;
     g.beginPath(); g.moveTo(x + 40, y + 170); g.lineTo(x + w - 40, y + 170); g.stroke();
 
     const cells = [[d.bars, 'BARS'], [d.notes, 'NOTES'], [d.accents, 'ACCENTS'],
@@ -595,7 +572,7 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   function paintSheet() {
     if (!page) return;
     const g = sheet.g;
-    UI.sheet(g, SHW, SHH);
+    UI.clear(g, SHW, SHH);
     UI.word(g, page, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
     UI.key(g, SHW - 110, 24, 70, 70, { hot: hotId === 'close', col: UI.HOT, r: 18 });
     const cx = SHW - 75, cy = 59 + (hotId === 'close' ? -1 : 0);
@@ -620,19 +597,34 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   bar.pick.userData.onSelect = () => press(bar, rayRef);
   sheet.pick.userData.onSelect = () => press(sheet, rayRef);
 
-  function grabConsole(obj) {
+  const MOVERS = () => [bar.mv, sheet.mv, roll.mv];
+  let held = null;                      /* the panel being carried, if any */
+
+  function grabConsole(obj, ray) {
+    rayRef = ray || rayRef;
+    for (const mv of MOVERS()) if (mv.grab(obj, rayRef)) { held = mv; return true; }
     if (obj !== bar.pick && obj !== sheet.pick) return false;
     const face = obj === bar.pick ? bar : sheet;
     const h = hitFor(face, rayRef);
     if (h && h.r && h.r.drag) { grabbed = h.r; grabbed.face = face; h.r.drag(h.u, h.v, true); paint(); return true; }
     return false;
   }
-  function releaseConsole() { grabbed = null; }
+  function releaseConsole() {
+    grabbed = null;
+    if (held) { held.release(); held = null; }
+  }
   function aim(ray) {
     rayRef = ray || rayRef;
+    if (held) { held.drag(rayRef); return; }
     if (!grabbed) return;
     const h = hitFor(grabbed.face || sheet, rayRef);
     if (h) { grabbed.drag(h.u, h.v, false); paint(); }
+  }
+  /* the left stick, while a panel is in your hand: away and back */
+  function push(amount, dt) {
+    if (!held) return false;
+    held.push(amount, dt, rayRef);
+    return true;
   }
 
   /* ---- the frame --------------------------------------------------- */
@@ -653,8 +645,7 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     if (sig !== pageSig) { pageSig = sig; paint(); }
 
     const v = transport.view;
-    const pos = v.playing ? v.pos : idlePos;
-    layRoad(pos);
+    paintRoll();                       /* it scrolls, so it repaints every frame */
 
     /* the kick, read off the line rather than off a callback: a
        scheduler fires a quarter second early and the flash would
@@ -664,7 +655,9 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
       if (v.cur % 4 === 0) flash = 1;
     }
     flash = Math.max(0, flash - dt * 4);
-    road += dt * (v.playing ? STEP_Z / (60 / P.tempo / 4) : 0);
+    /* the floor still scrolls at the rate the sixteenths go by: it is
+       the only thing left that says how fast the line is running */
+    road += dt * (v.playing ? 0.58 / (60 / P.tempo / 4) : 0);
 
     /* While it plays the sky follows what the filter ACTUALLY did,
        accent envelope and all, so the rings breathe per note; stopped,
@@ -695,8 +688,9 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   paint();
 
   return {
-    group, update, arm, allOff, aim, surfaces: { bar, sheet }, grabConsole, releaseConsole,
-    console: [bar.pick, sheet.pick],
+    group, update, arm, allOff, aim, surfaces: { bar, sheet, roll }, grabConsole, releaseConsole, push,
+    get carrying() { return !!held; },
+    console: [bar.pick, sheet.pick, roll.pick, bar.mv.pick, sheet.mv.pick, roll.mv.pick],
     touch: [],
     transport, P, Bass, sky,
     get pattern() { return pattern; },

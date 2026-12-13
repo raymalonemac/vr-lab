@@ -27,6 +27,7 @@
 import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
 import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX, MAX_BARS } from './synapse-transport.js';
 import * as UI from './synapse-ui.js';
+import { movable } from './panel-move.js';
 import {
   NEBULA, VOICE_ART, VOICE_GLYPHS, PULSE_ART, PULSE_GLYPHS,
   rateArt, octsArt, heightArt, heightGlyph, spreadArt, spreadGlyph,
@@ -853,8 +854,8 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      the two neurons at the bottom of the ring; the chamber opens in
      front of the constellation and covers it, which is what the app's
      full-screen sheet does and why its close bead is never far. */
-  const BAR  = { w: 2.10, h: 0.234, x: 0, y: 0.86, z: -1.70 };
-  const ROOM = { w: 2.70, h: 1.028, x: 0, y: 1.76, z: -2.60 };
+  const BAR  = { name: 'chain', w: 2.10, h: 0.234, x: 0, y: 0.86, z: -1.70 };
+  const ROOM = { name: 'chamber', w: 2.70, h: 1.028, x: 0, y: 1.76, z: -2.60 };
   const BW = 1792, BH = 200;
   const RW = 1792, RH = 682;
 
@@ -878,7 +879,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       new THREE.PlaneGeometry(S.w, S.h),
       new THREE.MeshBasicMaterial({ visible: false }));
     grp.add(pick);
-    return { S, w, h, grp, cv, g, tex, face, pick };
+    /* the white bar every panel in the room wears */
+    const mv = movable({ THREE, camera, grp, width: S.w, below: S.h / 2 + 0.05, name: S.name });
+    return { S, w, h, grp, cv, g, tex, face, pick, mv };
   }
 
   const bar  = surface(BAR,  BW, BH, 1.60, 1.70);
@@ -1791,7 +1794,10 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      lets go, which is why it behaves the same under a mouse, a thumb
      and a trigger. */
   let dragging = null;
-  function grabConsole(obj) {
+  let held = null;                      /* a panel on the end of the ray */
+  function grabConsole(obj, ray) {
+    if (ray) rayRef = ray;
+    for (const mv of [bar.mv, room.mv]) if (mv.grab(obj, rayRef)) { held = mv; return true; }
     const h = hitFor(obj, rayRef);
     if (!h || !h.r || !h.r.drag) return false;
     dragging = { surf: h.surf, r: h.r };
@@ -1811,8 +1817,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     paintPanel();
   }
   function releaseConsole() {
+    if (held) { held.release(); held = null; }
     if (!dragging) return false;
     dragging = null;
+    return true;
+  }
+  /* the left stick, while a panel is in your hand: away and back */
+  function push(amount, dt) {
+    if (!held) return false;
+    held.push(amount, dt, rayRef);
     return true;
   }
 
@@ -2509,6 +2522,8 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const _hit = new THREE.Vector3();
   const _n = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   function aim(raycaster) {
+    if (raycaster) rayRef = raycaster;
+    if (held) { held.drag(raycaster); return; }
     if (dragging) { dragConsole(raycaster); return; }
     if (!ringing || !clock.visible) return;
     camera.getWorldDirection(_n);
@@ -2542,7 +2557,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     /* the shared store, for a test and for the room to flush on exit */
     save: saveNow, flushSave, loadSaved, snapshot,
     /* the two surfaces the room has to put in its interactive list */
-    console: [bar.pick, room.pick],
+    console: [bar.pick, room.pick, bar.mv.pick, room.mv.pick],
+    push,
+    get carrying() { return !!held; },
     chain: bar.pick, chamberFace: room.pick,
     get chamber() { return chamberId; },
     openChamber, closeChamber,

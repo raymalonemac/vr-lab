@@ -110,7 +110,10 @@ export function glyphOf(name) {
 }
 
 /* Draw one of the app's icons centred on (x, y) at `size` across. */
-export function icon(g, name, x, y, size, { colour = '#101113', width = 1.7, alpha = 1 } = {}) {
+let HALO = false;
+export const setHalo = v => { HALO = v; };
+
+export function icon(g, name, x, y, size, { colour = '#101113', width = 1.7, alpha = 1, halo = HALO } = {}) {
   const shapes = glyphOf(name);
   if (!shapes.length) return;
   const k = size / 24;
@@ -122,6 +125,15 @@ export function icon(g, name, x, y, size, { colour = '#101113', width = 1.7, alp
   g.lineWidth = width / k;
   g.lineCap = 'round'; g.lineJoin = 'round';
   const dash = DASHED[name];
+  /* a white pass underneath, so a loose icon on a backless surface is
+     visible against the dark floor as well as the pale sky */
+  if (halo) {
+    g.save();
+    g.strokeStyle = 'rgba(255,255,255,.95)';
+    g.lineWidth = (width + 4.5) / k;
+    for (const s of shapes) g.stroke(s.p);
+    g.restore();
+  }
   if (dash) g.setLineDash(dash);
   for (const s of shapes) { if (s.filled) g.fill(s.p); else g.stroke(s.p); }
   if (dash) g.setLineDash([]);

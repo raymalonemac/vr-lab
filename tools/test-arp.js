@@ -52,7 +52,8 @@ const t = (c, m) => (c ? ok : bad).push(m);
              faces: s.console.length,
              ids: s.hotIds(), chamber: s.chamber };
   });
-  t(wired.listed && wired.faces === 2, 'both surfaces are in the room’s interactive list — ' + wired.faces);
+  /* four, not two: each surface and the white bar under it */
+  t(wired.listed && wired.faces === 4, 'both surfaces and both grab bars are in the room’s interactive list — ' + wired.faces);
   t(wired.chamber === null, 'and nothing is open over the constellation to start with');
   t(wired.ids.length === 11, 'the chain holds eleven things to touch — ' + wired.ids.length);
   t(['key','height','spread','voice','pulse','filter','beat','mix','loop','play','weave']

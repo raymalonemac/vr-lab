@@ -55,6 +55,15 @@ export function hardShadow(g, x, y, w, h, r, drop, colour = INK) {
 }
 
 /* letter-spaced, because the app's type always is */
+/* Once a surface has no panel behind it, a mark has to carry its own
+   contrast. These pages sit against a pale sky at the top and a near
+   black floor at the bottom, and mid-grey is invisible on one of them
+   whichever grey you pick. So every glyph gets a white halo first and
+   is filled in ink after: it reads on anything, which is what a
+   backless panel costs. */
+let HALO = false;
+export const setHalo = v => { HALO = v; };
+
 export function word(g, text, x, y, {
   size = 24, track = 0.14, colour = INK, weight = 800, align = 'center', baseline = 'middle'
 } = {}) {
@@ -70,6 +79,13 @@ export function word(g, text, x, y, {
   w -= sp;
   let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   g.textAlign = 'left';
+  if (HALO) {
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.lineWidth = Math.max(3, size * 0.30);
+    g.strokeStyle = 'rgba(255,255,255,.95)';
+    let hx = cx;
+    for (const ch of s) { g.strokeText(ch, hx, y); hx += g.measureText(ch).width + sp; }
+  }
   for (const ch of s) { g.fillText(ch, cx, y); cx += g.measureText(ch).width + sp; }
   g.restore();
   return w;
@@ -202,3 +218,9 @@ export function sheet(g, w, h) {
   g.strokeStyle = INK; g.lineWidth = 4;
   rr(g, 3, 3, w - 6, h - 6, 30); g.stroke();
 }
+
+/* No panel at all: the keys and the faders hang in the air and the room
+   shows between them. Everything drawn on a backless surface has to
+   carry its own contrast — an ink outline, not a tint off the paper —
+   or it disappears the moment the sky behind it goes pale. */
+export function clear(g, w, h) { g.clearRect(0, 0, w, h); }

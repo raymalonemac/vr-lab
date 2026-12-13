@@ -672,47 +672,79 @@ either.
 ## BASSLINER303, in the room
 
 The second project built into the room rather than linked out of it.
-SYNAPSE is a place you stand in the middle of; BASSLINER is a place you
-stand at the near end of. The line lies out ahead of you in the dark and
-travels toward you as it plays.
+SYNAPSE is a place you stand in the middle of; BASSLINER is a wall of
+instruments you stand in front of.
 
-**Depth is time.** The note at the now-line, two metres in front of you,
-is the one sounding. The bar behind it is the bar you just heard; the
-bar beyond it is the bar you are about to. Nothing scrolls sideways,
-nothing flashes in place: the only motion in the room is the road
-coming at you, at exactly the rate the sixteenths go by.
+**The line is a piano roll**, the same reading the app has on a screen:
+time across, pitch up, the playhead a quarter of the way in and the
+line scrolling through it. Forty-eight steps on screen, so the whole of
+the next bar is always visible before it arrives. Accents are lime,
+everything else white, both with an ink outline, and a slide is a cable
+sagging from one note into the next.
 
-**Pitch goes across the road, with a lift on top.** This was not the
-first try. Pitch to height alone, with every note on the centre line,
-makes a wire, not a road: by forty metres out the whole line lands on
-three pixels and the shape is gone. Across the lanes it keeps its shape
-all the way to the horizon, and a slide becomes a visible swerve —
-which is what a 303 slide sounds like. The lift is small, just enough
-to say which way is up.
+It was a road first — the line lying out ahead in the dark and
+travelling toward you, depth as time. The road is gone. It read well in
+a still and badly in use: a roll is something you can look at and
+*know*, and a road is something you can only watch go by.
 
-Accents are lime and a size and a half; everything else is white and
-smaller. That way round because accents are most of a 303 line —
-whichever colour they get is the road's colour — and lime is the one
-that should bite. Slides are drawn as a sagging line between the two
-orbs they join. A stem runs down from each orb to the floor, which is
-what gives the road its depth when you look along it, and a bar line is
-laid across the floor every sixteen steps.
+What the road left behind is the floor, which still scrolls at the rate
+the sixteenths go by. It is the only thing in the room that says how
+fast the line is running.
 
-Past the now-line a note shrinks out rather than sailing on into your
-face: a road comes at you and then it is behind you, you do not watch
-it go. It is gone by z -1.28, which is just behind the console, so a
-note on its way past never covers a key. **The console is where the
-road ends.**
+### Every panel moves
 
-The flash on the note at the now-line is a swell of a third, not a
-doubling: at two metres a doubled orb is the size of a beach ball and
-the line disappears behind it.
+Each panel wears a white bar underneath, because that is the gesture a
+Quest owner already has: grab the bar with the trigger and the panel
+comes with your hand, push the left stick forward and it goes further
+away, pull it back and it comes closer. On a desk the mouse wheel does
+what the stick does. Both spaces wear them — SYNAPSE's chain and its
+chamber, BASSLINER's roll, bar and page — and `panel-move.js` is the
+one place it is written.
 
-The whole road is four draw calls whatever the line's length — two
-`InstancedMesh`es, a third for the bar lines and one `LineSegments` for
-the slides — because a fixed window of sixty slots is re-filled every
-frame and wrapped around the pattern. A one-bar line and a sixteen-bar
-line cost the same.
+Three things in it that are not decoration:
+
+The panel **keeps facing you** while you move it. A panel you can push
+out to three metres and leave edge-on is a panel you cannot read, and
+there is no handle on an edge to grab it back by.
+
+The bar's **hit target is four times its height**. A 1.6 cm pill at two
+metres is a quarter of a degree and nobody hits that with a controller.
+The eye gets the thin pill; the ray gets a slab.
+
+A movable panel's **group sits at the panel's centre** and everything
+inside it is local. Then moving one is a position and a quaternion, and
+nothing has to be recomputed from world coordinates. Both spaces had to
+be changed to that shape before any of this was short.
+
+While a panel is in your hand the left stick stops being locomotion.
+Walking and shoving at once is how you lose a panel behind you.
+
+### Arriving facing the right way
+
+You used to come into a space turned however you happened to be turned
+when you pressed Step inside, with the console round to one side.
+Zeroing the rig is not enough in a headset: the rig's yaw is only half
+of where someone is looking, and the headset adds its own on top. So
+`faceTheSpace` cancels whatever the head is contributing rather than
+assuming it is nothing, and then moves the rig so it is the *camera*,
+not the rig, that lands on the origin. On a desk both corrections come
+out as zero and nothing changes.
+
+### No panels at all
+
+BASSLINER's menus have no background. The keys, the faders and the pads
+hang in the air and the room shows between them.
+
+That has a cost, and it is worth stating because it applies to any
+backless surface: **every mark has to carry its own contrast.** These
+pages sit against a pale sky at the top and a near-black floor at the
+bottom, and mid-grey is invisible on one of them whichever grey you
+pick. So every glyph gets a white halo first and is filled in ink
+after, and loose icons get the same treatment. Tinting off the paper
+stops being available the moment there is no paper.
+
+SYNAPSE keeps its printed panels. Its skin is the app's, and the app
+has panels.
 
 ### What is here, and what is not
 
@@ -761,12 +793,14 @@ A **bar** always in front of you, at about chest height: GENERATE wide
 and lime on the left with the transport beside it, the four pages hard
 against the right so the two groups read as two groups.
 
-A **sheet** that stands up behind the bar when you open a page —
+A **sheet** that stands up in front of you when you open a page —
 GENERATOR, SYNTH, MIXER, SETUP — and goes away when you close it. It
 stands up rather than lying flat because a sheet at waist height is off
-the bottom of the view and you read it by craning. The bar's top edge
-clips about three centimetres of its foot, which is what a desk does to
-a screen behind it.
+the bottom of the view and you read it by craning. A 0.89 m page at
+1.45 m fills from three degrees above the eye to thirty below, so the
+only clear place left for an always-there bar is under it, at desk
+height. In a headset that is where you glance anyway — and everything
+moves now, so none of it is more than a suggestion.
 
 The skin is the app's, not a VR panel style: `#f7ffd6` paper, white
 cards, ink `#101113`, lime `#c6f400`, hot pink, cyan, violet; 3 px ink
