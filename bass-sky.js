@@ -83,9 +83,9 @@ vec3 skyPrint(vec3 d, vec2 uv){
                 fbm(p + 3.0*q + vec2(8.3,2.8) - uT*0.011));
   float f = fbm(p + 3.4*r);
   vec3 col = PAPER;
-  col = mix(col, PALE, edge(f, 0.44));
-  col = mix(col, LIME, edge(f, 0.56));
-  col = mix(col, INK,  edge(f, 0.74));
+  col = mix(col, PALE, edge(f, 0.47));
+  col = mix(col, LIME, edge(f, 0.66));
+  col = mix(col, INK,  edge(f, 0.82));
   return col;
 }
 
@@ -97,9 +97,11 @@ vec3 skySmiley(vec3 d, vec2 uv){
   vec3 col = PAPER;
   col = mix(col, PALE, edge(f, 0.52));
 
-  vec3 A = ahead(d, 0.34);
+  vec3 A = ahead(d, 0.40);
   if (A.z > 0.5) {
-    float sc = 1.0 / (1.0 + uFlash * 0.05);
+    /* 3.0 shrinks it to about fifteen degrees across. At 1.0 it was the
+       size of the whole view, which is a wall, not a sky. */
+    float sc = 3.0 / (1.0 + uFlash * 0.10);
     vec2 s = A.xy * sc;
     float rad = length(s);
     float face  = 1.0 - edge(rad, 0.40);

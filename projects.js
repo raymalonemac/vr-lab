@@ -88,7 +88,7 @@ export const PROJECTS = [
   },
   {
     name: 'BASSLINER', accent: '303', kind: 'Acid bassline generator', color: '#b9532c',
-    tag: 'Web app + plugin', vis: 'roll', vr: false,
+    tag: 'Web app + plugin', vis: 'roll', vr: true,
     text: 'Generates TB-303 style basslines with slides and accents, plus a 606-style kick and hats. Tweak everything live with LFOs and XY pads, mix with delay, reverb and distortion, and export clean MIDI.',
     chips: ['Web Audio', 'JUCE', 'VST3 / AU', 'MIDI export'],
     live: 'https://raymalonemac.github.io/tb303gen/',

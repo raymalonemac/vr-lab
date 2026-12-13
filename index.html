@@ -203,6 +203,7 @@
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
+import { mount as mountBass }    from './bass-vr.js';
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 
 /* =========================================================================
@@ -235,6 +236,8 @@ const STR = {
     openApp: 'Open app',
     stepInside: 'Step inside',
     hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 console below \u00b7 the red bead is the way out',
+    hudRoad: 'Drag to look \u00b7 GENERATE rolls a new line \u00b7 the faders reshape the one you have \u00b7 the red bead is the way out',
+    b3Groove: 'Groove',
     /* the console: the app's transport, its own words */
     synKey: 'Key', synMode: 'Mode', synMajor: 'major', synMinor: 'minor', synVoice: 'Voice',
     synOct: 'Height', synInv: 'Spread', synFilter: 'Filter', synCutoff: 'cutoff', synRes: 'resonance',
@@ -283,6 +286,8 @@ const STR = {
     openApp: 'Ouvrir l’app',
     stepInside: 'Entrer',
     hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 console en bas \u00b7 la perle rouge pour sortir',
+    hudRoad: 'Glisse pour regarder \u00b7 GENERATE tire une nouvelle ligne \u00b7 les curseurs remodèlent celle que tu as \u00b7 la perle rouge pour sortir',
+    b3Groove: 'Groove',
     synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
     synOct: 'Hauteur', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
     synMix: 'M\u00e9lange',
@@ -1402,7 +1407,7 @@ const btnSrc   = panelButton(0.30, 0.082,  0.175, -0.40);
 const btnClose = panelButton(0.072, 0.072, 0.487, 0.258);
 const panelButtons = [btnEnter, btnOpen, btnSrc, btnClose];
 
-btnEnter.userData.onSelect = () => enterSpace();
+btnEnter.userData.onSelect = () => { if (panelProject) enterSpace(panelProject.vis); };
 btnOpen.userData.onSelect  = () => { if (panelProject) requestLeave(panelProject.live); };
 btnSrc.userData.onSelect   = () => { if (panelProject) requestLeave(panelProject.repo); };
 btnClose.userData.onSelect = () => closePanel();
@@ -1487,9 +1492,29 @@ function animateButtons(dt) {
         overlay is a page element, and a page element is not in the headset's
         view. This way the same fade works on a desk, on a phone and in VR.
    ========================================================================= */
-let synapse = null;                 /* built once, the first time you go */
+/* One of these per project built into the room, keyed by the project's
+   vis. Each is mounted the first time you go and kept after, so coming
+   back is instant and your line, your faders and your history survive the
+   trip out to the lab and back. A space only has to offer group, arm,
+   allOff and update; neurons, console, touch and the grab pair are each
+   optional, and the lab asks before it uses them. */
+const SPACES = {
+  synapse: () => mountSynapse({ THREE, scene, camera, T }),
+  roll:    () => mountBass   ({ THREE, scene, camera, T })
+};
+const built = {};
+let space = null, spaceId = null;   /* the one you are in, and its key */
 let inSpace = false;
 let spaceReturn = null;             /* where you stood when you left */
+
+const faces = s => (s && s.console) || [];
+const orbs  = s => (s && s.neurons) || [];
+const pads  = s => (s && s.touch)   || [];
+const arm   = (list, on) => { for (const m of list) {
+  const i = interactive.indexOf(m);
+  if (on && i === -1) interactive.push(m);
+  if (!on && i !== -1) interactive.splice(i, 1);
+}};
 
 const fade = new THREE.Mesh(
   new THREE.SphereGeometry(0.4, 16, 12),
@@ -1575,23 +1600,25 @@ exitPlate.visible = false;
 exitPlate.userData.onSelect = () => leaveSpace();
 scene.add(exitPlate);
 
-function enterSpace() {
-  if (inSpace) return;
+function enterSpace(id) {
+  if (inSpace || !SPACES[id]) return;
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
-  if (!synapse) synapse = mountSynapse({ THREE, scene, camera, T });
-  synapse.arm().catch(() => {});
+  if (!built[id]) built[id] = SPACES[id]();
+  space = built[id]; spaceId = id;
+  space.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
     inSpace = true;
     spaceReturn = { x: rig.position.x, z: rig.position.z, ry: rig.rotation.y };
     showLab(false);
-    synapse.group.visible = true;
+    space.group.visible = true;
     exitPlate.visible = true;
-    if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
-    synapse.neurons.forEach(n => { if (!interactive.includes(n.mesh)) interactive.push(n.mesh); });
-    for (const face of synapse.console) if (!interactive.includes(face)) interactive.push(face);
+    arm([exitPlate], true);
+    arm(orbs(space).map(n => n.mesh), true);
+    arm(faces(space), true);
+    arm(pads(space), true);
     document.getElementById('hud').classList.remove('fade');
     rig.position.set(0, 0, 0);
     setYaw(0); pitch = 0;
@@ -1608,45 +1635,41 @@ function enterSpace() {
    mouse, a finger and a controller all steer the clock the same way. */
 let grabbed = null, justDragged = false;
 function grabStart(obj) {
-  if (!inSpace || !synapse) return false;
+  if (!inSpace || !space) return false;
   /* the console's filter pad is dragged, not pressed, so it is offered
      the press first; everything else on the desk acts on release */
-  if (synapse.grabConsole(obj)) { grabbed = 'console'; return true; }
-  const n = synapse.neuronOf(obj);
+  if (space.grabConsole && space.grabConsole(obj)) { grabbed = 'console'; return true; }
+  const n = space.neuronOf && space.neuronOf(obj);
   if (!n) return false;
-  synapse.hold(n);
+  space.hold(n);
   hudPlayed();
   grabbed = n;
   return true;
 }
 function grabEnd() {
   if (!grabbed) return false;
-  if (grabbed === 'console') { synapse.releaseConsole(); justDragged = true; }
-  else synapse.letGo();
+  if (grabbed === 'console') { if (space.releaseConsole) space.releaseConsole(); justDragged = true; }
+  else if (space.letGo) space.letGo();
   grabbed = null;
   return true;
 }
 
 function leaveSpace() {
-  if (!inSpace) return;
+  if (!inSpace || !space) return;
+  const going = space;
   fadeTo(1, () => {
     inSpace = false;
     grabbed = null;
-    synapse.allOff();                       /* chord, pulse and beat all stop:
+    going.allOff();                         /* chord, pulse and beat all stop:
                                                a drum track left running behind
                                                you in an empty room is a bug */
-    synapse.group.visible = false;
-    synapse.neurons.forEach(n => {
-      const j = interactive.indexOf(n.mesh);
-      if (j !== -1) interactive.splice(j, 1);
-    });
-    for (const face of synapse.console) {
-      const c = interactive.indexOf(face);
-      if (c !== -1) interactive.splice(c, 1);
-    }
+    going.group.visible = false;
+    arm(orbs(going).map(n => n.mesh), false);
+    arm(faces(going), false);
+    arm(pads(going), false);
     exitPlate.visible = false;
-    const k = interactive.indexOf(exitPlate);
-    if (k !== -1) interactive.splice(k, 1);
+    arm([exitPlate], false);
+    space = null; spaceId = null;
     showLab(true);
     if (spaceReturn) {
       rig.position.set(spaceReturn.x, 0, spaceReturn.z);
@@ -1829,10 +1852,10 @@ addEventListener('mouseup', () => { grabEnd(); });
 
 canvas.addEventListener('click', e => {
   if (mode !== 'desktop' || mouseIsEcho(e)) return;
-  if (grabbed || (inSpace && hovered && synapse && synapse.neuronOf(hovered))) return;
-  if (inSpace && synapse && justDragged) { justDragged = false; return; }
+  if (grabbed || (inSpace && hovered && space && space.neuronOf && space.neuronOf(hovered))) return;
+  if (inSpace && space && justDragged) { justDragged = false; return; }
   if (hovered) {
-    if (inSpace && synapse && synapse.console.includes(hovered)) hudPlayed();
+    if (inSpace && space && faces(space).includes(hovered)) hudPlayed();
     select(hovered);
     return;                                  /* a real click: window.open will pass */
   }
@@ -2303,7 +2326,10 @@ function hudPlayed() {
 function hudText() {
   const touch = document.body.classList.contains('touch');
   const portrait = window.innerHeight > window.innerWidth;
-  if (inSpace) { document.getElementById('t-hud').textContent = T('hudSpace'); return; }
+  if (inSpace) {
+    document.getElementById('t-hud').textContent = T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace');
+    return;
+  }
   const base = gyro.on ? T('gyroHint') : T('hudTouch');
   document.getElementById('t-hud').textContent =
     touch ? base + (portrait ? ' · ' + T('portrait') : '') : T('hud');
@@ -2380,8 +2406,8 @@ renderer.setAnimationLoop(now => {
   updateHover();
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
-  if (grabbed) synapse.aim(raycaster);
-  if (inSpace && synapse) synapse.update(t, dt, hovered, raycaster);
+  if (grabbed && space && space.aim) space.aim(raycaster);
+  if (inSpace && space) space.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
   animateButtons(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
@@ -2390,7 +2416,7 @@ renderer.setAnimationLoop(now => {
 });
 
 /* a hand to reach from the console while building */
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, get inSpace() { return inSpace; }, get synapse() { return synapse; }, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, SPACES, built, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);

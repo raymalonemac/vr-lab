@@ -1,0 +1,159 @@
+/* BASSLINER303 — the dice.
+
+   Lifted from the app's generator, not re-derived. The one idea that
+   matters: GENERATE rolls a seed once, and the line is then a pure
+   function of (seed, faders, root, scale). Moving NOTES or SLIDES does
+   not roll again — it re-reads the same dice, so notes appear and
+   disappear from the line you already have rather than being replaced
+   by a different line. That is the whole instrument. Generate is the
+   only thing that rolls.
+
+   Nothing in here touches audio or the DOM. */
+
+export const BAR = 16, MAX_BARS = 64, MAX_STEPS = BAR * MAX_BARS;
+
+export const ROOTS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+export const SCALES = [
+  { n: 'Minor pentatonic',  i: [0,3,5,7,10] },
+  { n: 'Phrygian',          i: [0,1,3,5,7,8,10] },
+  { n: 'Natural minor',     i: [0,2,3,5,7,8,10] },
+  { n: 'Phrygian dominant', i: [0,1,4,5,7,8,10] },
+  { n: 'Harmonic minor',    i: [0,2,3,5,7,8,11] }
+];
+export const NSC = SCALES.length;
+
+/* the app's own defaults, to the digit */
+export const DEFAULTS = {
+  notes: .75, accents: .45, slides: .31, octave: .05, bars: 4, variation: .05
+};
+
+export const VEL_N = 80, VEL_A = 124;
+export const GATE = 0.55;
+
+const rnd = Math.random;
+const newRoll = () => ({ d: rnd(), n: rnd(), a: rnd(), s: rnd(), o: rnd() });
+
+export function makeSeed() {
+  return {
+    /* one phrase per four bars, up to 64 */
+    base: Array.from({ length: MAX_BARS / 4 }, () => Array.from({ length: BAR }, newRoll)),
+    alt: Array.from({ length: MAX_STEPS }, newRoll),       /* replacements for varied bars */
+    varRoll: Array.from({ length: MAX_STEPS }, rnd),
+    phraseRoll: Array.from({ length: MAX_BARS / 4 }, rnd)
+  };
+}
+
+/* One step, from one roll. `S` is a learned style: the rhythm and the
+   scale degrees of the files you have downloaded, which weight where
+   notes fall and which degrees they take. Without one the generator
+   leans on downbeats and favours the root. */
+export function stepFrom(r, i, forceOn, root, sc, Q, S) {
+  let p = Q.notes;
+  if (S) p = Math.min(1, p * S.rel[i % 16]);
+  else if (i % 4 === 0 && p > 0) p = Math.min(1, p + .15);
+  if (!(r.n < p || (forceOn && Q.notes > .05))) return { a: 0, p: 0, x: false, s: false };
+  let idx;
+  if (S) {
+    let tot = 0; const w = sc.map(o => { const v = S.pc[((o % 12) + 12) % 12] + .02; tot += v; return v; });
+    let t = r.d * tot; idx = 0;
+    while (idx < w.length - 1 && t >= w[idx]) { t -= w[idx]; idx++; }
+  } else {
+    const total = 5 + 2 * (sc.length - 1);                 /* favour the root */
+    const k = Math.min(total - 1, Math.floor(r.d * total));
+    idx = k < 5 ? 0 : 1 + Math.floor((k - 5) / 2);
+  }
+  return {
+    a: 1,
+    p: root + sc[idx] + (r.o < Q.octave ? 12 : 0),
+    x: r.a < Math.min(1, Q.accents * (S ? S.arel[i % 16] : 1)),
+    s: r.s < Q.slides
+  };
+}
+
+/* The same dice, read at these fader values. Returns a flat array of
+   bars * 16 steps. */
+export function resolve(seed, root, sc, Q, S) {
+  const out = [];
+  let baseIdx = 0;
+  const nb = Math.max(1, Math.min(MAX_BARS, Math.round(Q.bars || 16)));
+  for (let bar = 0; bar < nb; bar++) {
+    const g = bar >> 2;
+    /* a fresh phrase every four bars, if Variation calls for one */
+    if (bar % 4 === 0 && g > 0 && seed.phraseRoll[g] < Q.variation * .6) baseIdx = g;
+    for (let i = 0; i < BAR; i++) {
+      const k = bar * BAR + i;
+      const varied = bar % 4 !== 0 && seed.varRoll[k] < Q.variation * .5;
+      const st = stepFrom(varied ? seed.alt[k] : seed.base[baseIdx][i], i,
+                          i === 0 && !varied && !seed.noForce, root, sc, Q, seed.sty || S || null);
+      if (seed.pin && st.a && seed.pin[k] !== undefined) st.p = root + seed.pin[k];
+      out.push(st);
+    }
+  }
+  return out;
+}
+
+/* ---- the learned style -------------------------------------------
+   The 2D app keeps a feature record of every loop you have downloaded
+   under 'b303lib', and raymalonemac.github.io is one origin, so the
+   room reads exactly what the app has already learned. Nothing is
+   written back from here: there is no download in a headset to learn
+   from. */
+
+const LIBK = 'b303lib', LIB_DECAY = .96, LIB_MIN = 3, LIB_FULL = 25;
+const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+export function styleFromFeats(fs, ws) {
+  ws = ws || fs.map(() => 1);
+  const W = ws.reduce((x, y) => x + y, 0) || 1;
+  const on = new Array(16).fill(0), ac = new Array(16).fill(0), pc = new Array(12).fill(0), votes = {};
+  let dens = 0, acc = 0, sli = 0, oct = 0, bs = 0, bw = 0, notes = 0;
+  fs.forEach((f, k) => {
+    const w = ws[k];
+    for (let i = 0; i < 16; i++) { on[i] += f.on[i] * w; ac[i] += f.ac[i] * w; }
+    for (let i = 0; i < 12; i++) pc[i] += f.pc[i] * w;
+    votes[f.sc] = (votes[f.sc] || 0) + w;
+    dens += f.dens * w; acc += f.acc * w; sli += f.sli * w; oct += f.oct * w; notes += f.cnt;
+    if (f.bpm) { bs += f.bpm * w; bw += w; }
+  });
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const prof = on.map(v => v / W), pm = mean(prof) || 1;
+  const accr = ac.map(v => v / W), am = mean(accr) || 1;
+  const scales = Object.keys(votes).map(k => ({ k: +k, w: votes[k] })).sort((x, y) => y.w - x.w).slice(0, 4);
+  return {
+    n: fs.length,
+    rel:  prof.map(v => clampN(v / pm, .15, 2.5)),
+    arel: accr.map(v => clampN(v / am, .2, 3)),
+    pc: pc.map(v => v / W),
+    scales,
+    gen: { notes: clampN(dens / W, .1, .9), accents: clampN(acc / W, .05, .95),
+           slides: clampN(sli / W, .02, .95), octave: clampN(oct / W, .02, .95) },
+    bpm: bw ? Math.round(bs / bw) : 0, notes
+  };
+}
+
+/* What the app has learned from your downloads, or null. */
+export function learnedStyle() {
+  let lib = [];
+  try { lib = JSON.parse(localStorage.getItem(LIBK) || '[]'); } catch (_) {}
+  if (!Array.isArray(lib) || lib.length < LIB_MIN) return null;
+  const n = lib.length;
+  const st = styleFromFeats(lib, lib.map((_, i) => Math.pow(LIB_DECAY, n - 1 - i)));
+  st.full = lib.length >= LIB_FULL;
+  return st;
+}
+
+/* the scales those files lean to */
+export function styleScale(S) {
+  if (!S || !S.scales || !S.scales.length) return 0;
+  let t = rnd() * S.scales.reduce((a, s) => a + s.w, 0);
+  for (const s of S.scales) { if (t < s.w) return s.k; t -= s.w; }
+  return S.scales[0].k;
+}
+
+/* what a line is, in one line of words — the app's own readout */
+export function describe(pat, bpm) {
+  let n = 0, a = 0, s = 0;
+  pat.forEach(st => { if (st.a) { n++; if (st.x) a++; if (st.s) s++; } });
+  return { notes: n, accents: a, slides: s, bars: pat.length / BAR, bpm: Math.round(bpm) };
+}
