@@ -4,7 +4,7 @@ const ok = [], bad = [];
 const t = (c, m) => (c ? ok : bad).push(m);
 (async () => {
   const b = await chromium.launch({ args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
-  const page = await (await b.newContext({ viewport:{width:1000,height:650} })).newPage();
+  const page = await (await b.newContext({ viewport:{width:1280,height:1000} })).newPage();
   const errs=[]; page.on('pageerror', e=>errs.push(e.message));
   await page.goto('http://127.0.0.1:8777/index.html', { waitUntil:'load' });
   await page.waitForFunction(()=>window.LAB&&window.LAB.plinths.length===13,{timeout:40000});
@@ -43,7 +43,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
   }));
   t(wired.listed, 'the console is in the room’s interactive list');
   t(wired.pads === 48, 'its grid has three rows of sixteen — ' + wired.pads);
-  t(wired.hots === 76, 'and seventy-six things to press in all — ' + wired.hots);
+  t(wired.hots === 96, 'and ninety-six things to press in all — ' + wired.hots);
 
   /* ---- the key, the mode and the voice: the app's other three knobs ---- */
   const tune = await ev(() => {
@@ -69,14 +69,17 @@ const t = (c, m) => (c ? ok : bad).push(m);
 
   /* ---- pressing it through the room’s own input, not a back door ---- */
   const hit = await ev(() => {
-    const v = new LAB.THREE.Vector3();
-    LAB.synapse.panel.getWorldPosition(v);
-    const q = v.clone().project(LAB.camera);
+    /* a named control rather than the middle of the glass, so the test
+       says which thing lit up and not merely that something did */
+    const s = LAB.synapse, P = s.panelPx('bpm+');
+    const l = new LAB.THREE.Vector3((P.u - .5) * s.panelSize.w, (.5 - P.v) * s.panelSize.h, 0);
+    s.panel.localToWorld(l);
+    const q = l.project(LAB.camera);
     return { x: Math.round((q.x*.5+.5)*innerWidth), y: Math.round((-q.y*.5+.5)*innerHeight) };
   });
   await page.mouse.move(hit.x, hit.y);
   await settle(900);
-  t(await ev(() => LAB.synapse.hot !== null), 'pointing at it lights the control under the ray — ' + await ev(()=>LAB.synapse.hot));
+  t(await ev(() => LAB.synapse.hot === 'bpm+'), 'pointing at a control lights that control under the ray — ' + await ev(()=>LAB.synapse.hot));
   await page.mouse.move(5, 5);
   await settle(900);
   t(await ev(() => LAB.synapse.hot === null), 'and looking away puts it out again');

@@ -38,18 +38,22 @@ export const PULSES = ['hold', 'strum', 'rise', 'fall', 'wave', 'dip', 'converge
 
 /* beats per pulse step: 1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32 */
 export const RATES = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125];
-export const RATE_NAMES = ['quarters', 'eighths', 'eighth triplets',
-                           'sixteenths', 'sixteenth triplets', 'thirty-seconds'];
+/* the app spells these out in its tooltips; on a desk you read at a
+   glance the note value is quicker, and it is what a musician looks for */
+export const RATE_NAMES = ['1/4', '1/8', '1/8T', '1/16', '1/16T', '1/32'];
 
 export const BPM_MIN = 60, BPM_MAX = 180;
 
 export const DRUM_ROWS = ['kick', 'snare', 'hat'];
 
-export function makeTransport({ sounding, onStep, onDrum, onBeat } = {}) {
+export const MAX_BARS = 64;
+
+export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}) {
   sounding = sounding || (() => []);
   onStep = onStep || (() => {});
   onDrum = onDrum || (() => {});
   onBeat = onBeat || (() => {});
+  onChord = onChord || (() => {});
 
   const arp = { mode: 0, bpm: 108, next: 0, step: 0, rate: 3, octs: 2,
                 gate: 0.85, chance: 1, walk: 0, origin: 0 };
@@ -63,6 +67,36 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat } = {}) {
   };
 
   const drum = { next: 0, beat: 0, origin: 0, src: null, now: -1 };
+
+  /* ---- the weave ------------------------------------------------------
+     The app's progression: an ordered loop of chords, each a length in
+     bars to a quarter of a bar, up to sixty-four bars in all. Playing it
+     is the app's own — work out where in the loop the audio clock is,
+     find the step that covers it, and sound that chord when it changes.
+     Everything else in here locks to prog.t0 while it runs, so the beat
+     and the pulse sit on the loop rather than drifting across it. */
+  const prog = { steps: [], playing: false, t0: 0, idx: -1 };
+  const barDur = () => 240 / arp.bpm;
+  const totalBars = () => prog.steps.reduce((a, s) => a + s.bars, 0);
+  function progPos() {
+    const tot = totalBars();
+    if (!tot) return 0;
+    return ((Synth.now - prog.t0) / barDur()) % tot;
+  }
+  function setPlaying(on) {
+    prog.playing = !!on && prog.steps.length > 0;
+    if (prog.playing) { prog.t0 = Synth.now + 0.05; prog.idx = -1; drum.next = 0; run(); }
+    else { prog.idx = -1; onChord(null, -1); }
+    return prog.playing;
+  }
+  function tickProg() {
+    if (!prog.playing || !prog.steps.length || !Synth.ready) return;
+    const pos = progPos();
+    let acc = 0, i = 0;
+    for (; i < prog.steps.length; i++) { if (pos < acc + prog.steps[i].bars) break; acc += prog.steps[i].bars; }
+    if (i >= prog.steps.length) i = prog.steps.length - 1;
+    if (i !== prog.idx) { prog.idx = i; onChord(prog.steps[i], i); }
+  }
 
   const arpOn = () => arp.mode >= 2;
   const strum = () => arp.mode === 1;
@@ -113,7 +147,9 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat } = {}) {
      against the notes. Called from the press, not from the scheduler. */
   function lock() {
     const sd = 60 / arp.bpm * RATES[arp.rate];
-    const o = (beat.solo && drum.src === 'solo') ? drum.origin : Synth.now + 0.03;
+    const o = prog.playing ? prog.t0
+            : (beat.solo && drum.src === 'solo') ? drum.origin
+            : Synth.now + 0.03;
     arp.step = 0;
     drum.origin = o;
     arp.origin = o;
@@ -163,10 +199,13 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat } = {}) {
      beat running on its own. */
   function tickDrums() {
     if (!Synth.ready) return;
-    const src = (arpOn() && sounding().length) ? 'live' : (beat.solo ? 'solo' : null);
+    const src = prog.playing ? 'string'
+              : (arpOn() && sounding().length) ? 'live'
+              : (beat.solo ? 'solo' : null);
     if (!src) { drum.src = null; drum.now = -1; return; }
     if (src === 'solo' && drum.src !== 'solo') drum.origin = Synth.now + 0.05;
-    const origin = drum.origin, sd = 60 / arp.bpm / 4, now = Synth.now;   /* sixteenth grid */
+    const origin = src === 'string' ? prog.t0 : drum.origin;
+    const sd = 60 / arp.bpm / 4, now = Synth.now;                         /* sixteenth grid */
     if (src !== drum.src || !drum.next || drum.next < now - 0.05) {
       drum.src = src;
       /* a just-missed downbeat still lands */
@@ -188,18 +227,20 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat } = {}) {
   }
 
   let timer = null;
-  function run() { if (timer == null) timer = setInterval(() => { tickArp(); tickDrums(); }, 25); }
+  function run() { if (timer == null) timer = setInterval(() => { tickProg(); tickArp(); tickDrums(); }, 25); }
   /* Stopping it also forgets where the beat was. Leaving the scheduler's
      last source on the record would have the drums resume mid-bar the
      next time someone steps in. */
   function halt() {
     if (timer != null) { clearInterval(timer); timer = null; }
+    prog.playing = false; prog.idx = -1;
     drum.src = null; drum.now = -1; drum.next = 0; drum.beat = 0;
   }
 
   return {
-    arp, beat, drum, PULSES, RATES, RATE_NAMES, DRUM_ROWS, BPM_MIN, BPM_MAX,
+    arp, beat, drum, prog, PULSES, RATES, RATE_NAMES, DRUM_ROWS, BPM_MIN, BPM_MAX, MAX_BARS,
     arpOn, strum, lock, setBpm, run, halt, pattern, stepNotes,
+    setPlaying, totalBars, progPos, barDur,
     get running() { return timer != null; },
     get playhead() { return drum.src ? drum.now : -1; }
   };

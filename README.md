@@ -25,6 +25,7 @@ headless browser:
     node tools/test-synapse.js     # stepping inside, and the chords
     node tools/test-bends.js       # the twelve bends
     node tools/test-arp.js         # the arp, the beat and the console
+    node tools/test-weave.js       # the loop, octave, inversion, the filter
 
 ## Layout
 
@@ -32,13 +33,13 @@ headless browser:
     projects.js             what stands in it
     shots/*.jpg             a screenshot of each live app, for the signs
     synapse-engine.js       the chord engine, lifted from chords
-    synapse-transport.js    its arp and drums, lifted from the same place
+    synapse-transport.js    its arp, drums and progression, from the same place
     synapse-vr.js           SYNAPSE as a place: the expanse, its neurons
                             and the console
     tools/capture.js        re-captures the screenshots from the live sites
     tools/shrink.py         resizes them and writes the JPEGs
     tools/test-*.js         the suites: the room, the phone, the gyroscope,
-                            SYNAPSE, its bends, its arp and drums
+                            SYNAPSE, its bends, its arp and drums, its weave
     lib/three.module.js     three.js r187, vendored (MIT)
     lib/three.core.js
     lib/three.LICENSE
@@ -374,10 +375,12 @@ you make them ill.
 ### The console
 
 Everything the app's transport bar does, on one panel laid back like a
-desk below the ring: the key and the mode, the voice, the pulse and its
-rate, the tempo, the three arp shapes the app calls octaves, gate and
-chance, the swing, the sixteen-step grid with its kick, snare and hat
-rows, and four faders off the mixer. Seventy-six things to press.
+desk below the ring: the key and the mode, the voice, the octave and the
+inversion, the pulse and its rate, the tempo, the three arp shapes the app
+calls octaves, gate and chance, the swing, the sixteen-step grid with its
+kick, snare and hat rows, four faders off the mixer, the filter pad, and
+the six buttons that work the loop. Ninety-six things to press, in three
+rows of seven with the weave's own row above them.
 
 The key steps **round the circle of fifths**, not up the chromatic scale,
 because that is the way the app's key ring turns. Changing it, or the
@@ -390,7 +393,7 @@ fifty draw calls and fifty things to keep in step; a panel painted once
 and repainted only when something changes is one call, and it can be drawn
 with the app's own type, spacing and palette rather than with whatever a
 3D button looks like. What you press is a second, invisible plane over it:
-the hit's own `uv` says which of the seventy-six controls you are on, so
+the hit's own `uv` says which of the ninety-six controls you are on, so
 the room's interactive list gains one object, not fifty.
 
 **It needs no input code of its own.** `updateHover` already builds the
@@ -403,14 +406,72 @@ was on.
 
 The **playhead** is a bar over the grid, moved on the beat rather than
 painted into the canvas: a sixteenth at 180bpm would otherwise repaint a
-million pixels twelve times a second.
+million pixels twelve times a second. The loop's own playhead, over the
+track, is the same trick on a clock instead of a beat.
+
+**Octave and inversion** are two steppers rather than one, because they
+are two different thoughts: `oct` moves the whole chord by twelves and
+runs the app's −2 to +2, `inv` re-stacks the same three notes and runs
+its 0 to 2. Both go straight into `Harmony.voice(chord, oct, inv)`, the
+app's own function, so a chord held in the room and the same chord in the
+app come out as the same MIDI numbers.
+
+**The filter pad is the one control that is dragged**, because a cutoff
+and a resonance want a slide, not a nudge. It does not get drag code of
+its own: `grabStart` offers the press to the console on the way down, the
+console takes it only if the ray was on the pad, and from then until the
+release `aim()` feeds it the same ray every frame — the three lines the
+bend clock already lives on. That is why it behaves identically under a
+cursor, a thumb and a trigger, and why a drag that happens to finish over
+a button does not press that button.
 
 The room's hint bar sits across the bottom of the screen, which is exactly
 where the console is, so it steps out of the way the moment you play
 something — which is what the 2D app does with its own hint.
 
-Leaving the expanse stops the chord, the pulse **and** the beat. A drum
-track left running behind you in an empty room is a bug, not a feature.
+Leaving the expanse stops the chord, the pulse, the loop **and** the
+beat. A drum track left running behind you in an empty room is a bug, not
+a feature.
+
+### The weave
+
+The app writes a progression by dragging knots along a thin string. That
+is a lovely thing with a mouse six inches from your eye and the wrong
+thing in a room: at five metres a knot is a few pixels of laser, a
+controller shakes with your pulse, and a thumb on a phone covers the
+whole string. Ported honestly, the best edit in the app becomes the
+worst control in the room.
+
+So **the loop keeps its picture and loses its handles.** It still hangs
+outside the seven on the same ellipse — every chord an arc of its own
+colour, a knot where two meet, a bead running round it while it plays,
+the bar you are hearing brightened so you can see where in the loop you
+are. But nothing on it is grabbed. Every edit is a button on the desk,
+where it lands exactly whatever you are pointing with:
+
+| | |
+|---|---|
+| **append** | turn `WEAVE` on and play a chord; letting go writes it down, a bar long, with whatever bend you let go on |
+| **select** | tap the track — where along it you tapped says which step, so the track stays right however long the loop grows |
+| **re-order** | `STEP ◀ ▶` walks the picked chord along the loop |
+| **re-length** | `BARS ◀ ▶`, a quarter-bar at a time, floor of a quarter |
+| **replace** | with a step picked out, play a chord: it takes that step instead of adding one |
+| **remove** | `REMOVE` takes it out and leaves the pick on whatever fell into its place |
+| **play** | `PLAY` runs the loop and the drums re-source to it |
+| **undo** | `UNDO`, eighty deep, and snapshots rather than inverse edits — a whole-array copy of eight small objects costs nothing and cannot drift |
+
+Nothing of the app's capability is lost in the move; what is lost is the
+precision the drag demanded. The ceiling is the app's too: sixty-four
+bars, after which a chord played while weaving is simply not written.
+
+Three details worth keeping. The loop is **rebuilt from a signature**, not
+from flags: `ribbonWatch()` compares a string of every step's degree,
+bead and length plus the pick, the playing index and the key, so no
+mutator has to remember to mark it dirty and none of them can forget. The
+arcs are **one mesh of 240 coloured quads** with a draw range, so a loop
+of two chords and a loop of forty cost the same one call. And the bead is
+moved on a clock, not a frame count, so it runs the loop at the same
+speed whether the room is managing ninety frames a second or five.
 
 ## Resolution
 
@@ -482,3 +543,6 @@ down on is remembered, so dragging off a button cancels rather than misfires.
 - **VR versions come next.** Until a project has one, its plinth sends the
   visitor out of the room. `vr: true` in `projects.js` is the flag for when
   one does.
+- **Still in the 2D SYNAPSE and not yet in the room:** saving and loading a
+  loop to `localStorage`, MIDI out, and the app's key modulation
+  (`state.keyMod`). Everything else of the app is here.

@@ -25,7 +25,7 @@
    --------------------------------------------------------------------------- */
 
 import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
-import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX } from './synapse-transport.js';
+import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX, MAX_BARS } from './synapse-transport.js';
 
 export const ORDER = [0, 4, 1, 5, 2, 6, 3];
 
@@ -58,7 +58,7 @@ export const RING = {
   rx: (1440 * 0.30) / S,   /* 1.33 m: half the width of the constellation */
   ry: (900 * 0.28) / S,    /* 0.78 m: half its height */
   wob: 0.30,               /* the app's z wobble, .3 of a world unit */
-  y: 2.25,                 /* its middle: the ring is 3.4m tall, so its
+  y: 2.10,                 /* its middle: the ring is 3.4m tall, so its
                               middle sits well above eye height and you
                               look up at the tonic, down at the fifth */
   z: -5.20,                /* how far out it floats — far enough to stand
@@ -98,6 +98,10 @@ const KEY_NAMES = {
   major: ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'A\u266d', 'A', 'B\u266d', 'B'],
   minor: ['C', 'C\u266f', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'G\u266f', 'A', 'B\u266d', 'B']
 };
+/* the seven degrees, as the app names them on its sheet */
+const DEGREES = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii\u00b0'];
+/* the app's three spreads, its state.inv */
+const SPREADS = ['close', 'open', 'wide'];
 const VOICE_NAMES = ['nebula', 'glass', 'pluck', 'prism', 'choir', 'organ', 'strings', 'keys',
                      'marimba', 'brass', 'poly', 'flute', 'harp', 'music box', 'chip', 'drone',
                      'shimmer', 'air'];
@@ -541,7 +545,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       deg, slot, seat, nest, mesh, core, mat, halo, fil, filGlow, tips, tipGeo, tipPos,
       den, orbits, at, orbitLines, eGeo, ePos, eGlow, eCore, bb, haloRing, beads, tonicRing,
       chord: null, rgb: [200, 200, 255], quality: 'maj',
-      lit: 0, on: false, act: 0, fire: 0, emit: 0
+      lit: 0, on: false, seq: false, act: 0, fire: 0, emit: 0
     };
   });
 
@@ -749,6 +753,17 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   retune(key, mode);
 
+  /* How the chords are voiced: the app's state.oct (two octaves either
+     way) and state.inv (three spreads). Both feed Harmony.voice, which is
+     the only place a chord becomes pitches. */
+  let oct = 0, inv = 0;
+
+  /* The weave sounds chords of its own, alongside anything your hand is
+     holding — the app keeps both in one `held` map under different ids,
+     and this keeps them in two names for the same reason: the bend clock
+     belongs to your hand and must not follow the loop around. */
+  let seqRing = null;
+
   /* ---- the transport --------------------------------------------------
      The arp and the drums live in synapse-transport.js, which is the 2D
      app's own scheduler. It knows nothing about the expanse: it asks what
@@ -756,7 +771,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      answers below are the app's Scene.step, Scene.kick and Scene.hat
      rebuilt in three dimensions. */
   const transport = makeTransport({
-    sounding: () => (ringing ? [{ deg: ringing.n.deg, pitches: ringing.notes }] : []),
+    sounding: () => {
+      const out = [];
+      if (ringing) out.push({ deg: ringing.n.deg, pitches: ringing.notes });
+      if (seqRing) out.push({ deg: seqRing.deg, pitches: seqRing.notes });
+      return out;
+    },
+
+    /* the weave moving on to its next chord */
+    onChord: (step, i) => { playStep(step); paintPanel(); },
 
     /* a step of the pulse: the neuron flares and flings six sparks out
        along one of its own dendrites, which is the app's step() exactly */
@@ -780,36 +803,32 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       else hatV = 1;
     },
 
-    onBeat: pos => { head.visible = true; head.position.x = (padX(pos) + PAD.w / 2) / PW * PANEL.w - PANEL.w / 2; }
+    onBeat: pos => { head.visible = true; head.position.x = (padX(pos) + GRID.w / 2) / PW * PANEL.w - PANEL.w / 2; }
   });
 
   /* ---- the console ----------------------------------------------------
-     Everything the app's transport bar does, on one panel you look down
-     at: the pulse and its rate, the tempo, the three arp shapes the app
-     calls octaves, gate and chance, the swing, the sixteen-step beat grid
-     with its three rows, and four of the mixer's faders.
+     One desk, laid back in front of you, carrying everything the 2D app's
+     chrome carries: the weave along the top, the sound in the middle, the
+     beat grid and the filter pad along the bottom.
 
-     It is one canvas on one plane. Fifty-odd separate little meshes would
-     be fifty draw calls and fifty things to keep in step; a panel that is
+     It is one canvas on one plane. A hundred separate little meshes would
+     be a hundred draw calls and a hundred things to keep in step; a panel
      painted once and repainted only when something changes is one call,
-     and it can be drawn with the app's own type and spacing rather than
-     with whatever a 3D button looks like. What you press is a second,
-     invisible plane over it: the hit's own uv says which control you are
-     on, so there is one object in the room's interactive list, not fifty.
-
-     It is placed low and close, tilted up at you, the way a console sits
-     under a keyboard — out of the way of the ring, which hangs above it. */
-  const PANEL = { w: 2.10, h: 1.04, x: 0, y: 0.80, z: -1.76 };
-  const PW = 1536, PH = 760;
+     and it can be drawn with the app's own type, spacing and palette
+     rather than with whatever a 3D button looks like. What you press is a
+     second, invisible plane over it: the hit's own uv says which control
+     you are on, so the room's interactive list gains one object. */
+  const PANEL = { w: 2.80, h: 1.04, x: 0, y: 0.82, z: -1.92 };
+  const PW = 2048, PH = 760;
 
   const panel = new THREE.Group();
   panel.position.set(PANEL.x, PANEL.y, PANEL.z);
   group.add(panel);
-    /* Laid back like a desk rather than stood up like a sign: tilted at
-     about forty degrees it takes half the height on screen, which is what
-     keeps it clear of the two low neurons behind it, and it still faces
-     you squarely enough to read. */
-  panel.lookAt(PANEL.x, 2.10, PANEL.z + 0.88);
+  /* Laid back like a desk rather than stood up like a sign: at about
+     forty degrees it takes half the height on screen, which is what keeps
+     it clear of the two low neurons behind it, and it still faces you
+     squarely enough to read. */
+  panel.lookAt(PANEL.x, 2.10, PANEL.z + 1.00);
 
   const pcv = document.createElement('canvas');
   pcv.width = PW; pcv.height = PH;
@@ -832,12 +851,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   panel.add(pick);
 
   /* ---- where everything is, in canvas pixels ---- */
-  const ROWA = 22, ROWB = 106, ROWC = 190;
-  const GRIDY = 286, PADH = 78, PADGAP = 8;
-  const ROWD = 556;
-  const PAD = { x0: 122, w: 80, step: 87.5 };
-  const padX = c => PAD.x0 + c * PAD.step;
-  const padY = r => GRIDY + r * (PADH + PADGAP);
+  const WROW = 14;                                 /* the weave's own buttons */
+  const TRACK = { x: 24, y: 90, w: PW - 48, h: 92 };
+  const ROWS = [196, 274, 352];                    /* three rows of seven */
+  const GRID = { x0: 150, step: 100, w: 90, y: 442, h: 76, gap: 6 };
+  const FILT = { x: 1790, y: 442, s: 240 };
+  const padX = c => GRID.x0 + c * GRID.step;
+  const padY = r => GRID.y + r * (GRID.h + GRID.gap);
+
+  const cellX = (i, n) => i * (PW / n);
 
   /* every hot rect on the panel, in canvas pixels, with what it does */
   const HOT = [];
@@ -845,59 +867,181 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const wrap = (v, n) => ((v % n) + n) % n;
-  const arp = transport.arp, beat = transport.beat;
+  const arp = transport.arp, beat = transport.beat, prog = transport.prog;
 
   /* a stepper: a label, a value, and an arrow at either end */
-  const STEPW = PW / 4;
-  function stepper(i, row, id, dec, inc) {
-    const x = i * STEPW, y = row;
-    hot(id + '-', x + 16, y + 11, 54, 54, dec);
-    hot(id + '+', x + STEPW - 70, y + 11, 54, 54, inc);
-    return { id, x, y };
+  function stepper(i, n, row, id, dec, inc) {
+    const w = PW / n, x = cellX(i, n), y = row;
+    hot(id + '-', x + 14, y + 7, 54, 54, dec);
+    hot(id + '+', x + w - 68, y + 7, 54, 54, inc);
+    return { id, x, y, w };
+  }
+  function toggle(i, n, row, id, act) {
+    const w = PW / n, x = cellX(i, n), y = row;
+    hot(id, x + 14, y + 7, w - 28, 54, act);
+    return { id, x, y, w };
   }
 
-  const steppers = [
-    /* the key, round the circle of fifths the way the app's ring turns */
-    stepper(0, ROWA, 'key',    () => shiftKey(-1), () => shiftKey(1)),
-    stepper(2, ROWA, 'pulse',  () => { arp.mode = wrap(arp.mode - 1, PULSES.length); afterPulse(); },
-                               () => { arp.mode = wrap(arp.mode + 1, PULSES.length); afterPulse(); }),
-    stepper(0, ROWB, 'rate',   () => { arp.rate = clamp(arp.rate - 1, 0, RATES.length - 1); transport.lock(); },
-                               () => { arp.rate = clamp(arp.rate + 1, 0, RATES.length - 1); transport.lock(); }),
-    stepper(1, ROWB, 'bpm',    () => transport.setBpm(arp.bpm - 2),
-                               () => transport.setBpm(arp.bpm + 2)),
-    stepper(2, ROWB, 'octs',   () => { arp.octs = clamp(arp.octs - 1, 1, 4); },
-                               () => { arp.octs = clamp(arp.octs + 1, 1, 4); }),
-    stepper(3, ROWB, 'voice',  () => { Synth.voice = wrap(Synth.voice - 1, VOICE_NAMES.length); },
-                               () => { Synth.voice = wrap(Synth.voice + 1, VOICE_NAMES.length); }),
-    stepper(0, ROWC, 'gate',   () => { arp.gate = clamp(+(arp.gate - 0.05).toFixed(2), 0.05, 1); },
-                               () => { arp.gate = clamp(+(arp.gate + 0.05).toFixed(2), 0.05, 1); }),
-    stepper(1, ROWC, 'chance', () => { arp.chance = clamp(+(arp.chance - 0.05).toFixed(2), 0, 1); },
-                               () => { arp.chance = clamp(+(arp.chance + 0.05).toFixed(2), 0, 1); }),
-    stepper(2, ROWC, 'swing',  () => { beat.swing = clamp(+(beat.swing - 0.1).toFixed(2), 0, 1); },
-                               () => { beat.swing = clamp(+(beat.swing + 0.1).toFixed(2), 0, 1); }),
-    stepper(3, ROWC, 'synth',  () => Synth.setMix('synth', Synth.mix.synth - 0.05),
-                               () => Synth.setMix('synth', Synth.mix.synth + 0.05)),
-    stepper(0, ROWD, 'level',  () => Synth.setMix('drums', Synth.mix.drums - 0.05),
-                               () => Synth.setMix('drums', Synth.mix.drums + 0.05)),
-    stepper(1, ROWD, 'reverb', () => Synth.setMix('reverb', Synth.mix.reverb - 0.05),
-                               () => Synth.setMix('reverb', Synth.mix.reverb + 0.05)),
-    stepper(2, ROWD, 'delay',  () => Synth.setMix('delay', Synth.mix.delay - 0.05),
-                               () => Synth.setMix('delay', Synth.mix.delay + 0.05))
+  /* ---- the weave ------------------------------------------------------
+     The app draws its progression as a knotted string round the
+     constellation and edits it by dragging the knots along it. That is a
+     fine thing to do with a mouse on glass and a poor one with a laser
+     five metres away: a thin ribbon is a precision target, and hand
+     tremor, a phone's thumb and a controller's jitter all miss it.
+
+     So the loop keeps its picture and loses its handles. It still hangs
+     round the neurons, still shows every chord as an arc of its own
+     colour with a knot at each join and a bead running round it — but
+     what you work is the track below, where every edit is a button and
+     lands exactly, with a cursor, a thumb or a trigger alike. Nothing of
+     the app's is lost in the move: append, re-order, re-length, replace,
+     remove, play, undo. */
+  let weaving = false, sel = null;
+  const undo = { back: [] };
+  const snap = () => prog.steps.map(st => ({ ...st }));
+  function remember() {
+    undo.back.push(snap());
+    if (undo.back.length > 80) undo.back.shift();
+  }
+  function undoStep() {
+    if (!undo.back.length) return;
+    prog.steps = undo.back.pop();
+    if (sel != null && sel >= prog.steps.length) sel = null;
+    prog.idx = -1;
+    if (!prog.steps.length) transport.setPlaying(false);
+  }
+
+  /* letting go of a neuron while weaving adds it to the loop — exactly
+     the app's rule, in its release(). With a step picked out instead, the
+     release replaces that step, which is the app's edit mode. */
+  function weaveRelease(deg, bead) {
+    if (sel != null && prog.steps[sel]) {
+      remember();
+      Object.assign(prog.steps[sel], { deg, bead });
+      prog.idx = -1;
+      return true;
+    }
+    if (!weaving) return false;
+    const room = MAX_BARS - transport.totalBars();
+    if (room < 0.25) return false;
+    remember();
+    prog.steps.push({ deg, bead, bars: Math.min(1, room) });
+    prog.idx = -1;
+    return true;
+  }
+
+  const wButtons = [
+    toggle(0, 6, WROW, 'weave', () => { weaving = !weaving; }),
+    toggle(1, 6, WROW, 'play', () => { transport.setPlaying(!prog.playing); }),
+    stepper(2, 6, WROW, 'step',
+      () => moveSel(-1), () => moveSel(1)),
+    stepper(3, 6, WROW, 'bars',
+      () => resize(-0.25), () => resize(0.25)),
+    toggle(4, 6, WROW, 'remove', () => removeSel()),
+    toggle(5, 6, WROW, 'undo', () => undoStep())
   ];
 
-  /* Changing key or mode re-tunes all seven, so anything ringing is in the
-     wrong key the moment it lands: it is stopped first rather than left to
-     clash. The whole ring takes its colours from the new key too, because
-     the hue follows the root pitch class. */
+  function moveSel(d) {
+    if (sel == null || prog.steps.length < 2) return;
+    const to = wrap(sel + d, prog.steps.length);
+    remember();
+    const [st] = prog.steps.splice(sel, 1);
+    prog.steps.splice(to, 0, st);
+    sel = to;
+    prog.idx = -1;
+  }
+  function resize(d) {
+    if (sel == null || !prog.steps[sel]) return;
+    const room = MAX_BARS - transport.totalBars();
+    if (d > 0 && room < d) return;
+    remember();
+    prog.steps[sel].bars = clamp(+(prog.steps[sel].bars + d).toFixed(2), 0.25, MAX_BARS);
+    prog.idx = -1;
+  }
+  function removeSel() {
+    if (sel == null || !prog.steps[sel]) return;
+    remember();
+    prog.steps.splice(sel, 1);
+    sel = prog.steps.length ? Math.min(sel, prog.steps.length - 1) : null;
+    prog.idx = -1;
+    if (!prog.steps.length) transport.setPlaying(false);
+  }
+
+  /* the track is one hot rect: which step you pressed comes from where
+     along it you were, so it needs no rect per step and stays right as
+     the loop grows */
+  hot('track', TRACK.x, TRACK.y, TRACK.w, TRACK.h, (u) => {
+    const tot = transport.totalBars();
+    if (!tot) return;
+    let acc = 0;
+    const at = u * tot;
+    for (let i = 0; i < prog.steps.length; i++) {
+      acc += prog.steps[i].bars;
+      if (at < acc) { sel = (sel === i ? null : i); return; }
+    }
+    sel = prog.steps.length - 1;
+  });
+
+  /* ---- the sound ---- */
+  const C = 7;
+  const steppers = [
+    stepper(0, C, ROWS[0], 'key',    () => shiftKey(-1), () => shiftKey(1)),
+    stepper(2, C, ROWS[0], 'voice',  () => { Synth.voice = wrap(Synth.voice - 1, VOICE_NAMES.length); },
+                                     () => { Synth.voice = wrap(Synth.voice + 1, VOICE_NAMES.length); }),
+    stepper(3, C, ROWS[0], 'oct',    () => { oct = clamp(oct - 1, -2, 2); reVoice(); },
+                                     () => { oct = clamp(oct + 1, -2, 2); reVoice(); }),
+    stepper(4, C, ROWS[0], 'inv',    () => { inv = clamp(inv - 1, 0, 2); reVoice(); },
+                                     () => { inv = clamp(inv + 1, 0, 2); reVoice(); }),
+
+    stepper(5, C, ROWS[0], 'pulse',  () => { arp.mode = wrap(arp.mode - 1, PULSES.length); afterPulse(); },
+                                     () => { arp.mode = wrap(arp.mode + 1, PULSES.length); afterPulse(); }),
+    stepper(6, C, ROWS[0], 'rate',   () => { arp.rate = clamp(arp.rate - 1, 0, RATES.length - 1); transport.lock(); },
+                                     () => { arp.rate = clamp(arp.rate + 1, 0, RATES.length - 1); transport.lock(); }),
+    stepper(0, C, ROWS[1], 'bpm',    () => transport.setBpm(arp.bpm - 2),
+                                     () => transport.setBpm(arp.bpm + 2)),
+    stepper(1, C, ROWS[1], 'octs',   () => { arp.octs = clamp(arp.octs - 1, 1, 4); },
+                                     () => { arp.octs = clamp(arp.octs + 1, 1, 4); }),
+    stepper(2, C, ROWS[1], 'gate',   () => { arp.gate = clamp(+(arp.gate - 0.05).toFixed(2), 0.05, 1); },
+                                     () => { arp.gate = clamp(+(arp.gate + 0.05).toFixed(2), 0.05, 1); }),
+
+    stepper(3, C, ROWS[1], 'chance', () => { arp.chance = clamp(+(arp.chance - 0.05).toFixed(2), 0, 1); },
+                                     () => { arp.chance = clamp(+(arp.chance + 0.05).toFixed(2), 0, 1); }),
+    stepper(4, C, ROWS[1], 'swing',  () => { beat.swing = clamp(+(beat.swing - 0.1).toFixed(2), 0, 1); },
+                                     () => { beat.swing = clamp(+(beat.swing + 0.1).toFixed(2), 0, 1); }),
+    stepper(6, C, ROWS[1], 'synth',  () => Synth.setMix('synth', Synth.mix.synth - 0.05),
+                                     () => Synth.setMix('synth', Synth.mix.synth + 0.05)),
+    stepper(0, C, ROWS[2], 'level',  () => Synth.setMix('drums', Synth.mix.drums - 0.05),
+                                     () => Synth.setMix('drums', Synth.mix.drums + 0.05)),
+
+    stepper(1, C, ROWS[2], 'reverb', () => Synth.setMix('reverb', Synth.mix.reverb - 0.05),
+                                     () => Synth.setMix('reverb', Synth.mix.reverb + 0.05)),
+    stepper(2, C, ROWS[2], 'delay',  () => Synth.setMix('delay', Synth.mix.delay - 0.05),
+                                     () => Synth.setMix('delay', Synth.mix.delay + 0.05)),
+    stepper(3, C, ROWS[2], 'kick',   () => { Synth.drumLv.kick = clamp(+(Synth.drumLv.kick - 0.1).toFixed(2), 0, 1); },
+                                     () => { Synth.drumLv.kick = clamp(+(Synth.drumLv.kick + 0.1).toFixed(2), 0, 1); }),
+    stepper(4, C, ROWS[2], 'snare',  () => { Synth.drumLv.snare = clamp(+(Synth.drumLv.snare - 0.1).toFixed(2), 0, 1); },
+                                     () => { Synth.drumLv.snare = clamp(+(Synth.drumLv.snare + 0.1).toFixed(2), 0, 1); }),
+    stepper(5, C, ROWS[2], 'hat',    () => { Synth.drumLv.hat = clamp(+(Synth.drumLv.hat - 0.1).toFixed(2), 0, 1); },
+                                     () => { Synth.drumLv.hat = clamp(+(Synth.drumLv.hat + 0.1).toFixed(2), 0, 1); })
+  ];
+
+  const modeToggle = toggle(1, C, ROWS[0], 'mode', () => flipMode());
+  const beatToggle = toggle(5, C, ROWS[1], 'solo', () => { beat.solo = !beat.solo; });
+
+  /* Changing key, mode, octave or spread re-voices every chord, so
+     anything ringing is wrong the moment it lands: it is stopped first
+     rather than left to clash. The whole ring takes its colours from a
+     new key too, because the hue follows the root pitch class. */
   function shiftKey(d) {
     const i = FIFTHS.indexOf(key);
-    silence();
+    silence(); stopSeq();
     retune(FIFTHS[wrap((i < 0 ? 0 : i) + d, 12)], mode);
   }
   function flipMode() {
-    silence();
+    silence(); stopSeq();
     retune(key, mode === 'major' ? 'minor' : 'major');
   }
+  function reVoice() { silence(); stopSeq(); prog.idx = -1; }
 
   /* changing the pulse while a chord is sounding has to change what that
      chord is doing: the app's start() decides between sustained voices and
@@ -905,38 +1049,54 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   function afterPulse() {
     transport.lock();
     if (!ringing) return;
-    if (transport.arpOn()) { stopVoices(); }
-    else if (!ringing.voices.size) { startVoices(ringing.notes); }
+    if (transport.arpOn()) stopVoices();
+    else if (!ringing.voices.size) startVoices(ringing.notes);
   }
 
-  /* the drums' own switch */
-  hot('mode', 1 * STEPW + 16, ROWA + 11, STEPW - 32, 54, () => flipMode());
-  hot('solo', 3 * STEPW + 16, ROWA + 11, STEPW - 32, 54, () => { beat.solo = !beat.solo; });
+  /* ---- the filter ------------------------------------------------------
+     The app's one continuous control: an XY pad, cutoff across and
+     resonance up. Every other control on this desk is a button because a
+     button cannot be missed, but a filter wants a slide, so this one is
+     dragged — and it is dragged with the machinery the bend clock already
+     uses, the press taken on the way down and the ray read every frame
+     until it lets go, which is why it behaves the same under a mouse, a
+     thumb and a trigger. */
+  hot('filter', FILT.x, FILT.y, FILT.s, FILT.s, () => {});
 
   /* the grid: three rows of sixteen */
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 16; c++) {
-      hot('pad:' + r + ':' + c, padX(c), padY(r), PAD.w, PADH,
+      hot('pad:' + r + ':' + c, padX(c), padY(r), GRID.w, GRID.h,
           () => { beat.grid[r][c] = beat.grid[r][c] ? 0 : 1; });
     }
   }
 
-  /* the playhead: a bar over the grid, moved on the beat rather than
-     painted into the canvas, so a sixteenth at 180bpm does not repaint a
-     million and a half pixels twelve times a second */
+  /* the beat's playhead: a bar over the grid, moved on the beat rather
+     than painted into the canvas, so a sixteenth at 180bpm does not
+     repaint two million pixels twelve times a second */
   const head = new THREE.Mesh(
-    new THREE.PlaneGeometry(PAD.w / PW * PANEL.w, (padY(2) + PADH - GRIDY) / PH * PANEL.h),
+    new THREE.PlaneGeometry(GRID.w / PW * PANEL.w, (padY(2) + GRID.h - GRID.y) / PH * PANEL.h),
     new THREE.MeshBasicMaterial(additive({ color: 0x62e6d6, opacity: 0.17 }))
   );
-  head.position.set(0, PANEL.h / 2 - (GRIDY + (padY(2) + PADH - GRIDY) / 2) / PH * PANEL.h, 0.002);
+  head.position.set(0, PANEL.h / 2 - (GRID.y + (padY(2) + GRID.h - GRID.y) / 2) / PH * PANEL.h, 0.002);
   head.visible = false;
   head.renderOrder = 21;
   panel.add(head);
 
+  /* and the weave's: it crosses the track once a loop, so it moves every
+     frame and cannot be painted either */
+  const wHead = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.006, TRACK.h / PH * PANEL.h),
+    new THREE.MeshBasicMaterial(additive({ color: 0xffffff, opacity: 0.85 }))
+  );
+  wHead.position.z = 0.002;
+  wHead.visible = false;
+  wHead.renderOrder = 21;
+  panel.add(wHead);
+
   /* ---- painting it ---- */
   const INK = '#e8ebff', DIM = 'rgba(200,208,255,.55)', FAINT = 'rgba(200,208,255,.28)';
   const LINE = 'rgba(150,165,255,.16)', TEAL = '#62e6d6';
-  const MONO = '500 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace, Roboto';
 
   function roundRect(x, y, w, h, r) {
     pg.beginPath();
@@ -950,78 +1110,180 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   let hotId = null;                                  /* what the ray is on */
 
-  function drawStepper(sp, label, value) {
-    const { x, y } = sp;
+  function drawStepper(sp, label, value, live = true) {
+    const { x, y, w } = sp;
     pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
     pg.fillStyle = FAINT;
     pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
     pg.letterSpacing = '3px';
-    pg.fillText(label.toUpperCase(), x + STEPW / 2, y + 26);
+    pg.fillText(label.toUpperCase(), x + w / 2, y + 22);
     pg.letterSpacing = '0px';
-    pg.font = MONO;
-    pg.fillStyle = INK;
+    pg.font = '500 22px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.fillStyle = live ? INK : FAINT;
     pg.textBaseline = 'middle';
-    pg.fillText(value, x + STEPW / 2, y + 52);
-    [['-', x + 16], ['+', x + STEPW - 70]].forEach(([sign, bx]) => {
+    pg.fillText(value, x + w / 2, y + 46);
+    [['-', x + 14], ['+', x + w - 68]].forEach(([sign, bx]) => {
       const on = hotId === sp.id + sign;
       pg.fillStyle = on ? 'rgba(98,230,214,.18)' : 'rgba(150,165,255,.07)';
-      roundRect(bx, y + 11, 54, 54, 14); pg.fill();
+      roundRect(bx, y + 7, 54, 54, 14); pg.fill();
       pg.strokeStyle = on ? TEAL : LINE; pg.lineWidth = 1.5; pg.stroke();
-      pg.fillStyle = on ? TEAL : DIM;
+      pg.fillStyle = on ? TEAL : (live ? DIM : FAINT);
       pg.font = '400 26px ui-monospace, Menlo, Consolas, monospace, Roboto';
       pg.textBaseline = 'middle';
-      pg.fillText(sign === '-' ? '‹' : '›', bx + 27, y + 38);
+      pg.fillText(sign === '-' ? '‹' : '›', bx + 27, y + 34);
     });
   }
 
-  function drawToggle(id, col, row, label, value, on) {
-    const x = col * STEPW + 16, y = row + 11, w = STEPW - 32, lit = hotId === id;
+  function drawToggle(tg, label, value, on, live = true) {
+    const { x, y, w, id } = tg;
+    const bx = x + 14, by = y + 7, bw = w - 28;
+    const lit = hotId === id;
     pg.fillStyle = on ? 'rgba(98,230,214,.20)' : (lit ? 'rgba(150,165,255,.12)' : 'rgba(150,165,255,.06)');
-    roundRect(x, y, w, 54, 16); pg.fill();
+    roundRect(bx, by, bw, 54, 16); pg.fill();
     pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.5)' : LINE);
     pg.lineWidth = 1.5; pg.stroke();
     pg.textAlign = 'center'; pg.textBaseline = 'middle';
     pg.font = '500 19px ui-monospace, Menlo, Consolas, monospace, Roboto';
     pg.letterSpacing = '3px';
-    pg.fillStyle = on ? TEAL : DIM;
-    pg.fillText((label + '  ' + value).toUpperCase(), x + w / 2, y + 28);
+    pg.fillStyle = on ? TEAL : (live ? DIM : FAINT);
+    pg.fillText((value ? label + '  ' + value : label).toUpperCase(), bx + bw / 2, by + 28);
     pg.letterSpacing = '0px';
   }
 
   const pct = v => Math.round(v * 100) + '%';
+  const barsText = b => (b === 0.25 ? '¼' : b === 0.5 ? '½' : b === 0.75 ? '¾'
+                        : Number.isInteger(b) ? String(b) : b.toFixed(2).replace(/0$/, ''));
+
+  function stepRgb(st) {
+    const n = byDeg.get(st.deg);
+    if (!n) return [200, 200, 255];
+    if (st.bead == null) return n.rgb;
+    return rgbOfPc(Harmony.blendPc(n.chord, st.bead),
+                   Harmony.blend(n.chord, st.bead).intervals[1] === 3 ? 'min' : 'maj');
+  }
+
+  function drawTrack() {
+    const tot = transport.totalBars();
+    pg.fillStyle = 'rgba(150,165,255,.05)';
+    roundRect(TRACK.x, TRACK.y, TRACK.w, TRACK.h, 14); pg.fill();
+    pg.strokeStyle = hotId === 'track' ? 'rgba(200,208,255,.35)' : LINE;
+    pg.lineWidth = 1.5; pg.stroke();
+
+    if (!tot) {
+      pg.textAlign = 'center'; pg.textBaseline = 'middle';
+      pg.font = '400 20px ui-monospace, Menlo, Consolas, monospace, Roboto';
+      pg.letterSpacing = '3px';
+      pg.fillStyle = FAINT;
+      pg.fillText(T(weaving ? 'synWeaveNow' : 'synWeaveEmpty').toUpperCase(), PW / 2, TRACK.y + TRACK.h / 2);
+      pg.letterSpacing = '0px';
+      return;
+    }
+
+    let acc = 0;
+    prog.steps.forEach((st, i) => {
+      const x = TRACK.x + acc / tot * TRACK.w;
+      const w = st.bars / tot * TRACK.w;
+      acc += st.bars;
+      const [r, g, b] = stepRgb(st);
+      const now = prog.playing && prog.idx === i;
+      const picked = sel === i;
+      pg.fillStyle = `rgba(${r},${g},${b},${now ? 0.55 : picked ? 0.4 : 0.22})`;
+      roundRect(x + 3, TRACK.y + 5, Math.max(8, w - 6), TRACK.h - 10, 11); pg.fill();
+      pg.strokeStyle = picked ? INK : (now ? `rgb(${r},${g},${b})` : 'rgba(150,165,255,.22)');
+      pg.lineWidth = picked ? 3 : 1.5; pg.stroke();
+      if (w > 56) {
+        pg.textAlign = 'center'; pg.textBaseline = 'middle';
+        pg.font = '500 20px ui-monospace, Menlo, Consolas, monospace, Roboto';
+        pg.fillStyle = INK;
+        pg.fillText(DEGREES[st.deg] + (st.bead == null ? '' : ' ' + Harmony.MODS[st.bead]),
+                    x + w / 2, TRACK.y + TRACK.h / 2 - 9);
+        pg.font = '400 15px ui-monospace, Menlo, Consolas, monospace, Roboto';
+        pg.fillStyle = FAINT;
+        pg.fillText(barsText(st.bars), x + w / 2, TRACK.y + TRACK.h / 2 + 16);
+      }
+    });
+  }
+
+  function drawFilter() {
+    const { x, y, s: sz } = FILT;
+    pg.fillStyle = 'rgba(150,165,255,.05)';
+    roundRect(x, y, sz, sz, 18); pg.fill();
+    pg.strokeStyle = hotId === 'filter' ? 'rgba(200,208,255,.45)' : LINE;
+    pg.lineWidth = 1.5; pg.stroke();
+    pg.strokeStyle = 'rgba(150,165,255,.10)';
+    pg.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      pg.beginPath(); pg.moveTo(x + sz * i / 4, y); pg.lineTo(x + sz * i / 4, y + sz); pg.stroke();
+      pg.beginPath(); pg.moveTo(x, y + sz * i / 4); pg.lineTo(x + sz, y + sz * i / 4); pg.stroke();
+    }
+    const f = Synth.filt;
+    const dx = x + f.x * sz, dy = y + (1 - f.y) * sz;
+    pg.strokeStyle = 'rgba(98,230,214,.35)'; pg.lineWidth = 1.5;
+    pg.beginPath(); pg.moveTo(x, dy); pg.lineTo(x + sz, dy); pg.stroke();
+    pg.beginPath(); pg.moveTo(dx, y); pg.lineTo(dx, y + sz); pg.stroke();
+    pg.fillStyle = TEAL;
+    pg.beginPath(); pg.arc(dx, dy, 12, 0, 6.283); pg.fill();
+    pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
+    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.letterSpacing = '3px';
+    pg.fillStyle = FAINT;
+    pg.fillText(T('synFilter').toUpperCase(), x + sz / 2, y - 12);
+    pg.textBaseline = 'top';
+    pg.font = '400 15px ui-monospace, Menlo, Consolas, monospace, Roboto';
+    pg.fillText(T('synCutoff').toUpperCase() + ' →   ↑ ' + T('synRes').toUpperCase(), x + sz / 2, y + sz + 12);
+    pg.letterSpacing = '0px';
+  }
 
   function paintPanel() {
     pg.clearRect(0, 0, PW, PH);
 
     /* the glass */
-    pg.fillStyle = 'rgba(10,12,30,.72)';
-    roundRect(2, 2, PW - 4, PH - 4, 26); pg.fill();
+    pg.fillStyle = 'rgba(7,9,22,.93)';
+    roundRect(2, 2, PW - 4, PH - 4, 28); pg.fill();
     pg.strokeStyle = LINE; pg.lineWidth = 2; pg.stroke();
 
-    drawStepper(steppers[0], T('synKey'), KEY_NAMES[mode][key]);
-    drawStepper(steppers[1], T('synPulse'), PULSES[arp.mode]);
-    drawStepper(steppers[2], T('synRate'), RATE_NAMES[arp.rate]);
-    drawStepper(steppers[3], T('synTempo'), arp.bpm + ' BPM');
-    drawStepper(steppers[4], T('synOcts'), String(arp.octs));
-    drawStepper(steppers[5], T('synVoice'), VOICE_NAMES[Synth.voice] || VOICE_NAMES[0]);
-    drawStepper(steppers[6], T('synGate'), pct(arp.gate));
-    drawStepper(steppers[7], T('synChance'), pct(arp.chance));
-    drawStepper(steppers[8], T('synSwing'), pct(beat.swing));
-    drawStepper(steppers[9], T('synSynth'), pct(Synth.mix.synth));
-    drawStepper(steppers[10], T('synDrums'), pct(Synth.mix.drums));
-    drawStepper(steppers[11], T('synReverb'), pct(Synth.mix.reverb));
-    drawStepper(steppers[12], T('synDelay'), pct(Synth.mix.delay));
+    /* the weave */
+    const live = sel != null;
+    drawToggle(wButtons[0], T('synWeave'), weaving ? T('synOn') : T('synOff'), weaving);
+    drawToggle(wButtons[1], T('synPlay'), prog.playing ? T('synOn') : T('synOff'), prog.playing);
+    drawStepper(wButtons[2], T('synStep'), live ? (sel + 1) + '/' + prog.steps.length : '–', live);
+    drawStepper(wButtons[3], T('synBars'), live ? barsText(prog.steps[sel].bars) : '–', live);
+    drawToggle(wButtons[4], T('synRemove'), '', false, live);
+    drawToggle(wButtons[5], T('synUndo'), '', false, undo.back.length > 0);
+    drawTrack();
 
-    drawToggle('mode', 1, ROWA, T('synMode'), T(mode === 'major' ? 'synMajor' : 'synMinor'), mode === 'minor');
-    drawToggle('solo', 3, ROWA, T('synBeat'), (beat.solo ? T('synOn') : T('synOff')), beat.solo);
+    /* the sound */
+    const V = [
+      [T('synKey'), KEY_NAMES[mode][key]],
+      [T('synVoice'), VOICE_NAMES[Synth.voice] || VOICE_NAMES[0]],
+      [T('synOct'), (oct > 0 ? '+' : '') + oct],
+      [T('synInv'), SPREADS[inv]],
+      [T('synPulse'), PULSES[arp.mode]],
+      [T('synRate'), RATE_NAMES[arp.rate]],
+      [T('synTempo'), String(arp.bpm)],
+      [T('synOcts'), String(arp.octs)],
+      [T('synGate'), pct(arp.gate)],
+      [T('synChance'), pct(arp.chance)],
+      [T('synSwing'), pct(beat.swing)],
+      [T('synSynth'), pct(Synth.mix.synth)],
+      [T('synDrums'), pct(Synth.mix.drums)],
+      [T('synReverb'), pct(Synth.mix.reverb)],
+      [T('synDelay'), pct(Synth.mix.delay)],
+      [T('synKick'), pct(Synth.drumLv.kick)],
+      [T('synSnare'), pct(Synth.drumLv.snare)],
+      [T('synHat'), pct(Synth.drumLv.hat)]
+    ];
+    steppers.forEach((sp, i) => drawStepper(sp, V[i][0], V[i][1]));
+    drawToggle(modeToggle, T('synMode'), T(mode === 'major' ? 'synMajor' : 'synMinor'), mode === 'minor');
+    drawToggle(beatToggle, T('synBeat'), beat.solo ? T('synOn') : T('synOff'), beat.solo);
 
-    /* the grid */
+    /* the beat grid */
     pg.textAlign = 'right'; pg.textBaseline = 'middle';
     pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
     pg.letterSpacing = '2px';
     [T('synKick'), T('synSnare'), T('synHat')].forEach((label, r) => {
       pg.fillStyle = FAINT;
-      pg.fillText(label.toUpperCase(), PAD.x0 - 18, padY(r) + PADH / 2);
+      pg.fillText(label.toUpperCase(), GRID.x0 - 18, padY(r) + GRID.h / 2);
     });
     pg.letterSpacing = '0px';
     for (let r = 0; r < 3; r++) {
@@ -1031,7 +1293,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         pg.fillStyle = on ? 'rgba(98,230,214,.34)'
                           : (lit ? 'rgba(150,165,255,.17)'
                                  : (downbeat ? 'rgba(150,165,255,.09)' : 'rgba(150,165,255,.045)'));
-        roundRect(padX(c), padY(r), PAD.w, PADH, 12); pg.fill();
+        roundRect(padX(c), padY(r), GRID.w, GRID.h, 12); pg.fill();
         if (on || lit || downbeat) {
           pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.45)' : LINE);
           pg.lineWidth = 1.5; pg.stroke();
@@ -1039,12 +1301,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       }
     }
 
+    drawFilter();
+
     /* the line at the foot */
     pg.textAlign = 'center'; pg.textBaseline = 'middle';
     pg.font = '400 18px ui-monospace, Menlo, Consolas, monospace, Roboto';
     pg.letterSpacing = '3px';
     pg.fillStyle = FAINT;
-    pg.fillText(T('synFoot'), PW / 2, PH - 26);
+    pg.fillText(sel != null ? T('synFootEdit') : weaving ? T('synFootWeave') : T('synFoot'),
+                PW / 2, PH - 26);
     pg.letterSpacing = '0px';
 
     ptex.needsUpdate = true;
@@ -1052,30 +1317,217 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
   /* ---- reading the ray --------------------------------------------- */
   let rayRef = null;
+  const _uv = { u: 0, v: 0 };
   function panelAim(raycaster) {
     if (!raycaster) return null;
     const h = raycaster.intersectObject(pick, false)[0];
     if (!h || !h.uv) return null;
     const px = h.uv.x * PW, py = (1 - h.uv.y) * PH;
     for (const r of HOT) {
-      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return r;
+      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+        _uv.u = (px - r.x) / r.w; _uv.v = (py - r.y) / r.h;
+        return r;
+      }
     }
     return null;
   }
 
-  /* A press anywhere on the console does whatever is under the ray at
-     that instant — worked out from the live raycaster rather than from
-     the last frame, so a tap that lands between two frames still hits
-     what the finger was on. */
+  /* A press anywhere on the desk does whatever is under the ray at that
+     instant — worked out from the live raycaster rather than from the
+     last frame, so a tap that lands between two frames still hits what
+     the finger was on. */
   pick.userData.onSelect = () => {
     const r = panelAim(rayRef);
     if (!r) return;
-    r.act();
+    r.act(_uv.u, _uv.v);
     hotId = r.id;
     paintPanel();
   };
 
+  /* The filter is the one control that is dragged rather than pressed.
+     grabConsole is offered the press on the way down; if the ray is on
+     the pad it takes it, and aim() then follows the ray every frame until
+     the press ends — the same three lines the bend clock lives on. */
+  let dragging = null;
+  function grabConsole(obj) {
+    if (obj !== pick) return false;
+    const r = panelAim(rayRef);
+    if (!r || r.id !== 'filter') return false;
+    dragging = r;
+    Synth.setFilter(_uv.u, 1 - _uv.v);
+    paintPanel();
+    return true;
+  }
+  function dragConsole(raycaster) {
+    if (!dragging) return;
+    const h = raycaster.intersectObject(pick, false)[0];
+    if (!h || !h.uv) return;
+    const px = h.uv.x * PW, py = (1 - h.uv.y) * PH;
+    Synth.setFilter((px - FILT.x) / FILT.s, 1 - (py - FILT.y) / FILT.s);
+    paintPanel();
+  }
+  function releaseConsole() {
+    if (!dragging) return false;
+    dragging = null;
+    return true;
+  }
+
   paintPanel();
+
+  /* ---- the loop in the world ------------------------------------------
+     The app's knotted string, kept as a picture. It hangs outside the
+     seven on the same ellipse, each chord an arc of its own colour, a
+     knot where two meet, and a bead running round it while it plays. The
+     bar you are hearing brightens, so you can see where in the loop you
+     are without looking down at the desk.
+
+     Nothing here is a handle. The desk does the editing; this does the
+     showing — see the note on the weave above for why that way round. */
+  const RIB = { rx: RING.rx * 1.10, ry: RING.ry * 1.16, seg: 240, r: 0.026 };
+  const ribbon = new THREE.Group();
+  ribbon.position.set(0, RING.y, RING.z);
+  group.add(ribbon);
+
+  /* the empty loop: a faint dashed hint that there is a string to weave */
+  const ghost = (() => {
+    const pts = [];
+    for (let i = 0; i < RIB.seg; i += 2) {
+      for (const k of [i, i + 1]) {
+        const a = k / RIB.seg * Math.PI * 2;
+        pts.push(Math.sin(a) * RIB.rx, Math.cos(a) * RIB.ry, 0);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial(additive({
+      color: 0xaab9ff, opacity: 0.07
+    })));
+  })();
+  ribbon.add(ghost);
+
+  /* the string itself: one strip of coloured quads, rebuilt only when the
+     loop changes, and one Points for the knots */
+  const RIBV = RIB.seg * 6;
+  const ribPos = new Float32Array(RIBV * 3);
+  const ribCol = new Float32Array(RIBV * 3);
+  const ribGeo = new THREE.BufferGeometry();
+  ribGeo.setAttribute('position', new THREE.BufferAttribute(ribPos, 3));
+  ribGeo.setAttribute('color', new THREE.BufferAttribute(ribCol, 3));
+  const strip = new THREE.Mesh(ribGeo, new THREE.MeshBasicMaterial(additive({
+    vertexColors: true, side: THREE.DoubleSide
+  })));
+  strip.frustumCulled = false;
+  strip.visible = false;
+  ribbon.add(strip);
+
+  const KNOTS = 64;
+  const knotPos = new Float32Array(KNOTS * 3);
+  const knotCol = new Float32Array(KNOTS * 3);
+  const knotGeo = new THREE.BufferGeometry();
+  knotGeo.setAttribute('position', new THREE.BufferAttribute(knotPos, 3));
+  knotGeo.setAttribute('color', new THREE.BufferAttribute(knotCol, 3));
+  const knots = new THREE.Points(knotGeo, new THREE.PointsMaterial(additive({
+    size: 0.11, sizeAttenuation: true, map: glowTex, opacity: 1
+  })));
+  knots.frustumCulled = false;
+  knots.visible = false;
+  ribbon.add(knots);
+
+  const bead = new THREE.Sprite(new THREE.SpriteMaterial(additive({ map: glowTex, opacity: 0.9 })));
+  bead.scale.setScalar(0.34);
+  bead.visible = false;
+  ribbon.add(bead);
+
+  let ribbonDirty = true;
+  const ribAt = (u, out) => {
+    const a = u * Math.PI * 2;
+    out[0] = Math.sin(a) * RIB.rx;
+    out[1] = Math.cos(a) * RIB.ry;
+    out[2] = 0;
+  };
+
+  /* a flat strip of width RIB.r, laid round the ellipse: for each segment
+     the inner and outer edge of the loop at that angle */
+  function buildRibbon() {
+    const tot = transport.totalBars();
+    const steps = prog.steps;
+    strip.visible = knots.visible = steps.length > 0;
+    ghost.material.opacity = steps.length ? 0.03 : (weaving ? 0.16 : 0.07);
+    if (!steps.length) return;
+
+    /* which step each segment belongs to */
+    const edges = [];
+    let acc = 0;
+    steps.forEach(st => { edges.push(acc / tot); acc += st.bars; });
+    const rgbs = steps.map(stepRgb);
+
+    let v = 0;
+    for (let i = 0; i < RIB.seg; i++) {
+      const u0 = i / RIB.seg, u1 = (i + 1) / RIB.seg;
+      let k = 0;
+      for (let j = steps.length - 1; j >= 0; j--) if (u0 >= edges[j]) { k = j; break; }
+      const [r, g, b] = rgbs[k];
+      const lit = (prog.playing && prog.idx === k) ? 1.0 : (sel === k ? 0.72 : 0.42);
+      const cr = r / 255 * lit, cg = g / 255 * lit, cb = b / 255 * lit;
+      const a0 = u0 * Math.PI * 2, a1 = u1 * Math.PI * 2;
+      const quad = [
+        [Math.sin(a0) * (RIB.rx - RIB.r), Math.cos(a0) * (RIB.ry - RIB.r)],
+        [Math.sin(a0) * (RIB.rx + RIB.r), Math.cos(a0) * (RIB.ry + RIB.r)],
+        [Math.sin(a1) * (RIB.rx + RIB.r), Math.cos(a1) * (RIB.ry + RIB.r)],
+        [Math.sin(a0) * (RIB.rx - RIB.r), Math.cos(a0) * (RIB.ry - RIB.r)],
+        [Math.sin(a1) * (RIB.rx + RIB.r), Math.cos(a1) * (RIB.ry + RIB.r)],
+        [Math.sin(a1) * (RIB.rx - RIB.r), Math.cos(a1) * (RIB.ry - RIB.r)]
+      ];
+      for (const [x, y] of quad) {
+        ribPos[v * 3] = x; ribPos[v * 3 + 1] = y; ribPos[v * 3 + 2] = 0;
+        ribCol[v * 3] = cr; ribCol[v * 3 + 1] = cg; ribCol[v * 3 + 2] = cb;
+        v++;
+      }
+    }
+    ribGeo.attributes.position.needsUpdate = true;
+    ribGeo.attributes.color.needsUpdate = true;
+    ribGeo.setDrawRange(0, v);
+
+    knotPos.fill(0); knotCol.fill(0);
+    const n = Math.min(steps.length, KNOTS);
+    const p = [0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      ribAt(edges[i], p);
+      knotPos[i * 3] = p[0]; knotPos[i * 3 + 1] = p[1]; knotPos[i * 3 + 2] = 0.004;
+      const [r, g, b] = rgbs[i];
+      const lit = sel === i ? 1 : 0.6;
+      knotCol[i * 3] = r / 255 * lit; knotCol[i * 3 + 1] = g / 255 * lit; knotCol[i * 3 + 2] = b / 255 * lit;
+    }
+    knotGeo.attributes.position.needsUpdate = true;
+    knotGeo.attributes.color.needsUpdate = true;
+    knotGeo.setDrawRange(0, n);
+  }
+
+  const _bp = [0, 0, 0];
+  function ribbonStep(u, idx) {
+    if (u < 0) { if (bead.visible) bead.visible = false; }
+    else {
+      bead.visible = true;
+      ribAt(u, _bp);
+      bead.position.set(_bp[0], _bp[1], 0.01);
+      const st = prog.steps[idx];
+      if (st) {
+        const [r, g, b] = stepRgb(st);
+        bead.material.color.setRGB(r / 255, g / 255, b / 255);
+      }
+    }
+  }
+
+  /* The loop can be changed from a dozen places — a release while
+     weaving, six buttons, undo, a key change that recolours it. Rather
+     than ask every one of them to remember, the picture watches a short
+     signature of what it is drawing and rebuilds when that moves. */
+  let ribSig = '';
+  function ribbonWatch() {
+    const sig = prog.steps.map(st => st.deg + ':' + st.bead + ':' + st.bars).join('|')
+              + '#' + sel + '#' + (prog.playing ? prog.idx : -1) + '#' + weaving + '#' + key + mode;
+    if (sig !== ribSig) { ribSig = sig; ribbonDirty = true; }
+  }
 
   /* ---- the frame -----------------------------------------------------
      The app's own activity model, which is what makes a neuron look like
@@ -1106,7 +1558,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
     const ease = 1 - Math.pow(0.0008, dt);
     neurons.forEach(n => {
-      const want = (n.on ? 1 : 0) + (hovered === n.mesh ? 0.45 : 0);
+      const want = (n.on || n.seq ? 1 : 0) + (hovered === n.mesh ? 0.45 : 0);
       n.lit += (Math.min(want, 1) - n.lit) * ease;
       n.fire *= Math.exp(-dt * 2.1);
       const flick = n.quality === 'dim' ? 0.08 * Math.sin(t * 23 + n.slot) * Math.sin(t * 7.1) : 0;
@@ -1115,7 +1567,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       const act = n.act = Math.min(1.5, base + n.fire + held);
       const a1 = Math.min(1, act);
 
-      if (n.on && (n.emit -= dt) < 0) {
+      if ((n.on || n.seq) && (n.emit -= dt) < 0) {
         n.emit = 0.38;
         const nb = neighbours(n.deg);
         pulse(n.deg, nb[(Math.random() * nb.length) | 0], 0.6);
@@ -1202,6 +1654,22 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     dust.material.opacity = Math.min(1, 0.9 * (1 + kickV * 1.2));
 
     if (transport.playhead < 0 && head.visible) head.visible = false;
+
+    /* the weave's playhead crosses the track once a loop, so it moves
+       every frame; the ribbon in the world follows the same number */
+    const tot = transport.totalBars();
+    if (prog.playing && tot) {
+      const u = transport.progPos() / tot;
+      wHead.visible = true;
+      wHead.position.x = (TRACK.x + u * TRACK.w) / PW * PANEL.w - PANEL.w / 2;
+      wHead.position.y = PANEL.h / 2 - (TRACK.y + TRACK.h / 2) / PH * PANEL.h;
+      ribbonStep(u, prog.idx);
+    } else {
+      if (wHead.visible) wHead.visible = false;
+      ribbonStep(-1, -1);
+    }
+    ribbonWatch();
+    if (ribbonDirty) { buildRibbon(); ribbonDirty = false; }
 
     /* the near stars twinkle; the far ones are too small to bother */
     for (let i = 0; i < NEAR_N; i++) {
@@ -1332,6 +1800,8 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      drum track left running behind you in an empty room is a bug, not a
      feature. */
   function allOff() {
+    transport.setPlaying(false);
+    stopSeq();
     letGo();
     transport.beat.solo = false;
     transport.halt();          /* and no scheduler ticking away in the lab */
@@ -1365,12 +1835,45 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     ringing.voices.clear();
   }
 
+  /* The weave's own voice. Same sound as a hand on a neuron — the app
+     runs the sequencer through the very same start() — but it carries no
+     bend clock, because the clock follows your hand. */
+  function stopSeq() {
+    if (!seqRing) return;
+    const r = seqRing;
+    seqRing = null;
+    const n = byDeg.get(r.deg);
+    if (n) n.seq = false;
+    r.bass.stop();
+    r.voices.forEach(v => v.stop());
+    r.voices.clear();
+  }
+
+  function playStep(step) {
+    stopSeq();
+    if (!step) return;
+    const n = byDeg.get(step.deg);
+    if (!n) return;
+    const c = step.bead == null ? n.chord : Harmony.blend(n.chord, step.bead);
+    const v = Harmony.voice(c, oct, inv);
+    seqRing = { deg: step.deg, notes: v.notes, voices: new Map(),
+                bass: Synth.note(v.bass, transport.arpOn() ? 0.26 : BASS_VEL) };
+    if (!transport.arpOn()) {
+      v.notes.forEach((m, k) => seqRing.voices.set(
+        m, Synth.note(m, NOTE_VEL, transport.strum() ? Synth.now + 0.05 * (k + 1) : 0)));
+    }
+    n.seq = true;
+    n.fire = 1;
+    burst(n, 44, 40, 220, 1.1);
+    neighbours(step.deg).forEach(b => pulse(step.deg, b, 1));
+  }
+
   function hold(n) {
     arm();
     silence();
     bend = null;
     beads = beadsFor(n.chord);
-    const v = Harmony.voice(n.chord, 0, 0);
+    const v = Harmony.voice(n.chord, oct, inv);
     /* the app locks the pulse grid on the first sound, so the arp and the
        beat share one origin and cannot drift against each other */
     transport.lock();
@@ -1395,7 +1898,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     paintClock();
     if (!ringing) return;
     const c = m == null ? ringing.n.chord : Harmony.blend(ringing.n.chord, m);
-    const want = Harmony.voice(c, 0, 0).notes;
+    const want = Harmony.voice(c, oct, inv).notes;
     ringing.notes = want;
     /* with a pulse running there are no sustained voices to re-tune: the
        scheduler reads ringing.notes on its next step and bends with it */
@@ -1416,6 +1919,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const _hit = new THREE.Vector3();
   const _n = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   function aim(raycaster) {
+    if (dragging) { dragConsole(raycaster); return; }
     if (!ringing || !clock.visible) return;
     camera.getWorldDirection(_n);
     _plane.setFromNormalAndCoplanarPoint(_n, clock.position);
@@ -1430,6 +1934,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   }
 
   function letGo() {
+    /* the app adds to the string on release, not on press, so that what
+       lands in the loop is the chord you ended on, bend and all */
+    if (ringing && weaveRelease(ringing.n.deg, bend)) paintPanel();
     silence();
     clock.visible = false;
     bend = null;
@@ -1441,18 +1948,40 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
     arm, hold, aim, letGo, allOff, silence, setBend, clock, pulse, burst,
     R0, S, CORE_R, RING,
-    transport, panel, console: pick, paintPanel,
+    transport, panel, console: pick, paintPanel, grabConsole, releaseConsole,
     panelSize: PANEL,
+    get weaving() { return weaving; },
+    set weaving(v) { weaving = !!v; paintPanel(); },
+    get selected() { return sel; },
+    get oct() { return oct; }, get inv() { return inv; },
+    get steps() { return transport.prog.steps.map(st => ({ ...st })); },
+    get seq() { return seqRing ? { deg: seqRing.deg, notes: seqRing.notes.slice() } : null; },
+    undoDepth: () => undo.back.length,
+    /* the loop in the world, as numbers: what a test can see of the picture */
+    ribbon: () => ({
+      visible: strip.visible,
+      knots: strip.visible ? Math.min(prog.steps.length, KNOTS) : 0,
+      bead: bead.visible,
+      lit: (() => {                      /* brightest arc colour, as a string */
+        const n = strip.visible ? Math.min(ribGeo.drawRange.count * 3, ribCol.length) : 0;
+        let best = -1, at = 0;
+        for (let i = 0; i < n; i += 3) {
+          const m = ribCol[i] + ribCol[i + 1] + ribCol[i + 2];
+          if (m > best) { best = m; at = i; }
+        }
+        return [ribCol[at], ribCol[at + 1], ribCol[at + 2]].map(v => v.toFixed(3)).join(',');
+      })()
+    }),
     /* where a control sits on the panel, as a fraction of its face: what a
        test needs to aim a real pointer at a real button */
-    panelPx: id => {
+    panelPx: (id, fu = 0.5, fv = 0.5) => {
       const r = HOT.find(x => x.id === id);
-      return r ? { u: (r.x + r.w / 2) / PW, v: (r.y + r.h / 2) / PH } : null;
+      return r ? { u: (r.x + r.w * fu) / PW, v: (r.y + r.h * fv) / PH } : null;
     },
     get hot() { return hotId; },
     get ringingVoices() { return ringing ? ringing.voices.size : 0; },
     hotIds: () => HOT.map(r => r.id),
-    press: id => { const r = HOT.find(x => x.id === id); if (!r) return false; r.act(); paintPanel(); return true; },
+    press: (id, u = 0.5, v = 0.5) => { const r = HOT.find(x => x.id === id); if (!r) return false; r.act(u, v); paintPanel(); return true; },
     get pulses() { return pulses.length; },
     get bend() { return bend; },
     neuronOf: o => neurons.find(n => n.mesh === o) || null,

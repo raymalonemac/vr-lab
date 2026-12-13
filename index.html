@@ -237,6 +237,13 @@ const STR = {
     hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 the console is below you',
     /* the console: the app's transport, its own words */
     synKey: 'Key', synMode: 'Mode', synMajor: 'major', synMinor: 'minor', synVoice: 'Voice',
+    synOct: 'Octave', synInv: 'Spread', synFilter: 'Filter', synCutoff: 'cutoff', synRes: 'resonance',
+    synWeave: 'Weave', synPlay: 'Play', synStep: 'Step', synBars: 'Bars',
+    synRemove: 'Remove', synUndo: 'Undo',
+    synWeaveEmpty: 'the loop is empty \u00b7 switch Weave on and play some chords',
+    synWeaveNow: 'weaving \u00b7 every chord you let go of joins the loop',
+    synFootWeave: 'WEAVING \u00b7 LET GO OF A CHORD AND IT JOINS THE LOOP',
+    synFootEdit: 'A STEP IS PICKED \u00b7 PLAY A CHORD TO PUT IT THERE, OR TAP THE STEP AGAIN',
     synPulse: 'Pulse', synRate: 'Rate', synTempo: 'Tempo', synOcts: 'Octaves',
     synGate: 'Gate', synChance: 'Chance', synSwing: 'Swing',
     synSynth: 'Synth', synDrums: 'Drums', synReverb: 'Reverb', synDelay: 'Delay',
@@ -277,6 +284,13 @@ const STR = {
     backToLab: 'Retour au labo',
     hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 la console est en bas',
     synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
+    synOct: 'Octave', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
+    synWeave: 'Tisser', synPlay: 'Jouer', synStep: '\u00c9tape', synBars: 'Mesures',
+    synRemove: 'Retirer', synUndo: 'Annuler',
+    synWeaveEmpty: 'la boucle est vide \u00b7 active Tisser et joue des accords',
+    synWeaveNow: 'tissage \u00b7 chaque accord l\u00e2ch\u00e9 rejoint la boucle',
+    synFootWeave: 'TISSAGE \u00b7 L\u00c2CHE UN ACCORD ET IL REJOINT LA BOUCLE',
+    synFootEdit: 'UNE \u00c9TAPE EST CHOISIE \u00b7 JOUE UN ACCORD POUR L\u2019Y METTRE, OU RETOUCHE L\u2019\u00c9TAPE',
     synPulse: 'Pulsation', synRate: 'Vitesse', synTempo: 'Tempo', synOcts: 'Octaves',
     synGate: 'Dur\u00e9e', synChance: 'Chance', synSwing: 'Swing',
     synSynth: 'Synth\u00e9', synDrums: 'Batterie', synReverb: 'R\u00e9verbe', synDelay: 'D\u00e9lai',
@@ -1555,9 +1569,12 @@ function enterSpace() {
    taken, so each input can fall back to what it did before when it was
    not. The aiming ray is whichever one updateHover just built, so a
    mouse, a finger and a controller all steer the clock the same way. */
-let grabbed = null;
+let grabbed = null, justDragged = false;
 function grabStart(obj) {
   if (!inSpace || !synapse) return false;
+  /* the console's filter pad is dragged, not pressed, so it is offered
+     the press first; everything else on the desk acts on release */
+  if (synapse.grabConsole(obj)) { grabbed = 'console'; return true; }
   const n = synapse.neuronOf(obj);
   if (!n) return false;
   synapse.hold(n);
@@ -1567,7 +1584,8 @@ function grabStart(obj) {
 }
 function grabEnd() {
   if (!grabbed) return false;
-  synapse.letGo();
+  if (grabbed === 'console') { synapse.releaseConsole(); justDragged = true; }
+  else synapse.letGo();
   grabbed = null;
   return true;
 }
@@ -1765,6 +1783,7 @@ addEventListener('keyup', e => keys.delete(e.code));
    below still does what it always did. */
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'desktop' || mouseIsEcho(e) || !inSpace) return;
+  justDragged = false;          /* a fresh press is never a drag's echo */
   if (hovered && grabStart(hovered)) e.preventDefault();
 });
 addEventListener('mouseup', () => { grabEnd(); });
@@ -1772,6 +1791,7 @@ addEventListener('mouseup', () => { grabEnd(); });
 canvas.addEventListener('click', e => {
   if (mode !== 'desktop' || mouseIsEcho(e)) return;
   if (grabbed || (inSpace && hovered && synapse && synapse.neuronOf(hovered))) return;
+  if (inSpace && synapse && justDragged) { justDragged = false; return; }
   if (hovered) {
     if (inSpace && synapse && hovered === synapse.console) hudPlayed();
     select(hovered);
