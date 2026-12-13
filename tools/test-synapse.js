@@ -69,7 +69,11 @@ const t = (c, m) => (c ? ok : bad).push(m);
   t(inside.orbs === 7, 'seven neurons are floating in it — ' + inside.orbs);
   t(inside.bg === '#05060a', 'the expanse is black — ' + inside.bg);
   t(inside.labHidden, 'and the lab is gone, not merely behind you');
-  t(inside.calls < 40, 'so it costs almost nothing to draw — ' + inside.calls + ' draw calls');
+  /* ten objects a neuron (core, halo, filaments, their glow, tips,
+     orbits, two for the electrons, the halo ring, the beads) plus the sky,
+     two starfields, the dust, the threads and the sparks: fewer calls than
+     the lab itself, which runs at 110. */
+  t(inside.calls < 90, 'so it costs less to draw than the lab — ' + inside.calls + ' draw calls');
   t(/Back to the lab/.test(inside.hud), 'the hint tells you how to get out — "' + inside.hud + '"');
 
   /* the colours come from the engine, not from a guess */

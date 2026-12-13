@@ -164,20 +164,93 @@ neuron is — `Harmony.chord(key, mode, degree)` — and takes its colour from
 the same hue wheel the 2D app uses, so a chord looks the same in both. The
 room never learns any harmony: it calls `mount()` and gets a group.
 
-**The layout is the 2D app's own**, and deliberately so: seven neurons on a
-circle in x and y with a small wobble in z, in the order `[0,4,1,5,2,6,3]`
-so each neighbour is a fifth away and the colours flow round the ring, with
-the same threads strung between them. Standing in the middle of that circle
-was the obvious first try in three dimensions and it was wrong — you can
-see one neuron at a time, and the threads between the others sweep past
-your face. So it floats in front of you instead, near enough to point at
-and far enough to hold all seven at once.
+**The layout is the 2D app's own**, and deliberately so: seven neurons on
+a wide, shallow ellipse — `(W * .3) / S` across and `(H * .28) / S` high,
+the app's own numbers — with a small wobble in z, in the order
+`[0,4,1,5,2,6,3]` so each neighbour is a fifth away and the colours flow
+round the ring, and the tonic at the top where the app puts it. Standing
+in the middle of that ring was the obvious first try in three dimensions
+and it was wrong — you can see one neuron at a time, and the threads
+between the others sweep past your face. So it floats in front of you
+instead, near enough to point at and far enough to hold all seven at once.
 
-**Lighting.** Nothing lights an expanse, and a sphere lit only by its own
-emissive colour is a flat disc, so one dim lamp sits beside the viewer to
-put a highlight on each orb. The stars are one `Points` cloud on a shell
-rather than in a box, each one a single round sprite drawn once and shared
-— 1400 square point sprites read as pixels, not as stars.
+**The app's axes are a canvas's**: y runs down the screen and z runs away
+from you. Three.js has y up and z coming towards you, so a point of the
+app's is read here as `(x, -y, -z)`, once, in `seatOf` and in the dendrite
+builder. Everything downstream quotes the app's own signs unchanged.
+
+### Everything is the app's drawing
+
+The 2D app is already a 3D scene: it holds its neurons in x, y and z and
+projects them to a canvas by hand. So none of what you see in here was
+re-imagined — each shape was read off its source and rebuilt, and each
+size is the app's pixel number divided by `S`, the pixels-per-unit its
+own stage works in (`min(W,H) * .36`, which is 324 on the landscape stage
+it is built for). Keeping `S` explicit is what lets the code quote a 15px
+core, a 70px halo and a 40px clock without translating anything by hand.
+
+A neuron is not a ball. It is:
+
+* a **core** of 15px — about two centimetres here — lit by one dim lamp,
+  brightening and growing to 22px as it is played;
+* **eight dendrites**, grown by the app's own `grow()`: a filament that
+  wanders, with a one-in-four chance at each interior step of throwing a
+  shorter branch of its own, two deep. The randomness is the point: no two
+  neurons are alike, and they are regrown on every visit. They drift, on
+  the app's `sin(t*.9 + ph + j*.55) * .0045 * j`, like weed in water;
+* a **glow at every tip**, and the app's double stroke — 3.4px wide and
+  nearly invisible, then 0.9px and bright. A line in WebGL is one pixel
+  whatever you ask it for, so the wide pass is a string of soft dots along
+  the same vertices: the same geometry, no extra work per frame;
+* **three tilted orbits** with an electron running round each. This is
+  what gives a neuron volume rather than roundness;
+* a **halo** that grows from 70px to 180px with how hard it is being
+  played, a **breathing ring**, and the **twelve beads** at `R0` that say
+  where the bends are — all of them on a little billboard that turns to
+  face you, because in the app they are drawn flat on the glass. The
+  tonic gets a second ring: in the app, home is marked.
+
+The **threads** between neighbours are curved, not straight: a quadratic
+through the app's own control point, a third of the way along and lifted
+towards you, which is what keeps the constellation from reading as a flat
+wire diagram. All eleven are one geometry, their brightness in the vertex
+colours.
+
+**It is never still.** The app's activity model runs here unchanged: a
+slow breath whose character follows the chord — bright ones breathe
+evenly, minor ones dimmer, the diminished one flickers — plus whatever it
+was last hit by, plus a strong glow while it is held. A neuron you are
+holding fires a **spark** down a thread to a neighbour every 0.38s, and an
+idle one crosses the ring every half second or so. **Dust** rides the ring
+in a thin accretion disc, 420 motes on their own orbits at their own
+speeds with 120 more drifting loose.
+
+**Lighting and sky.** Nothing lights an expanse, and a sphere lit only by
+its own emissive colour is a flat disc, so one dim lamp sits beside the
+viewer. The stars are two `Points` clouds on shells rather than in a box —
+4200 faint and 180 bright and twinkling — each one a round sprite drawn
+once and shared, and each a couple of pixels across, because big soft
+blobs are what makes a starfield look cheap.
+
+The **nebula** is the app's five coloured clouds, but not its canvas. A
+canvas will not do here: it has to cover the whole sky, and a texture big
+enough to look sharp on a headset at arm's reach from your eye would be
+tens of megabytes and still soften when you turn your head. So the clouds
+are worked out per pixel instead — the same five positions, colours and
+weights, as a few lines of arithmetic with no resolution at all, with a
+little hashed grain on top because a gradient that wide bands into visible
+steps on an 8-bit display. It is authored in the app's sRGB numbers and
+decoded once before output; without that step the renderer's own encoding
+turns a near-black sky into a washed grey-blue. It sits 52 metres out,
+inside the room's 60-metre far plane, and rides with you, so it never
+clips at the corners and never parallaxes into a painted wall.
+
+All of that is **77 draw calls** — less than the lab itself, which is 110.
+
+**Pressing one.** Two centimetres of core is nothing to point at in a
+headset, so what you actually press is an invisible ball a hand's width
+across: `material.visible = false` keeps it out of the render and still
+lets the raycaster find it.
 
 **Playing it.** Point at a neuron and it lights; press it and it sounds,
 through the real engine rather than an imitation of it — `Harmony.voice`
@@ -194,8 +267,8 @@ when the press did not land on a neuron.
 
 Hold a neuron and its clock opens: twelve slices around it, each a
 different bend of the chord, and sliding out onto one bends it. The
-numbers are the app's, not invented here — the heart is the orb's own
-radius `R0`, the ring runs from `0.85 R0` to `3 R0`, the slice you are on
+numbers are the app's, not invented here — the heart is `R0`, the app's
+`clamp(min(W,H) * .07, 26, 40)`, which is its halo rather than its core, the ring runs from `0.85 R0` to `3 R0`, the slice you are on
 pops out to `3.25 R0`, each slice is 30 degrees less a small gap at either
 side, the first is centred on twelve o'clock and the rest run clockwise,
 which is also the order of the keys `1`-`9`, `0`, `-`, `=` in the web app.

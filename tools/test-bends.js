@@ -23,7 +23,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
     return { slices: fills.length, inner: +g.innerRadius.toFixed(4), outer: +g.outerRadius.toFixed(4),
              span: +(g.thetaLength * 180 / Math.PI).toFixed(1),
              start: +(g.thetaStart * 180 / Math.PI).toFixed(1),
-             orb: LAB.synapse.neurons[0].mesh.geometry.parameters.radius };
+             orb: LAB.synapse.R0 };
   });
   t(shape.slices === 12, 'the clock has twelve slices — ' + shape.slices);
   t(Math.abs(shape.inner / shape.orb - 0.85) < 0.001, 'it starts at 0.85 of the heart, as the app does — ' + (shape.inner/shape.orb).toFixed(2));
