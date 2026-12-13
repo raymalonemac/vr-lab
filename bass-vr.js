@@ -684,7 +684,10 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     openPage: n => openPage(n), closePage,
     generate, reshape, setParam,
     get root() { return root; }, get scale() { return scaleIdx; },
-    get history() { return history.length; },
+    get takes() { return history.length; },
+    get at() { return hpos; },
+    get seed() { return JSON.stringify(seed); },
+    goHistory,
     get style() { return STYLE ? { on: styleOn, n: STYLE.n } : null; },
     scrub(d) { const L = pattern.length || 1; idlePos = ((idlePos + d) % L + L) % L; },
     hot: () => hotId

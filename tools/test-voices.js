@@ -29,7 +29,7 @@ const t = (c, m) => (c ? ok : bad).push(m);
   await page.waitForFunction(()=>window.LAB&&window.LAB.plinths.length===13,{timeout:40000});
   await page.locator('#btn-desk').click();
   await page.waitForTimeout(1800);
-  await page.evaluate(()=>LAB.enterSpace());
+  await page.evaluate(()=>LAB.enterSpace('synapse'));
   await page.waitForTimeout(3500);
   const live = () => page.evaluate(() => {
     const now = window.__ctx ? window.__ctx.currentTime : 0;

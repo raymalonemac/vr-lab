@@ -13,7 +13,7 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   await page.waitForFunction(()=>window.LAB&&window.LAB.plinths.length===13,{timeout:40000});
   await page.locator('#btn-desk').click();
   await page.waitForTimeout(1800);
-  await page.evaluate(()=>LAB.enterSpace());
+  await page.evaluate(()=>LAB.enterSpace('synapse'));
   await page.waitForTimeout(3500);
   await page.evaluate(() => document.exitPointerLock());
   await page.waitForTimeout(800);

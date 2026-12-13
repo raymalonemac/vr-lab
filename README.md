@@ -669,6 +669,176 @@ the beat is soloed, and the latched key modulation. None of those are
 state — they are things you are doing, and the app does not save them
 either.
 
+## BASSLINER303, in the room
+
+The second project built into the room rather than linked out of it.
+SYNAPSE is a place you stand in the middle of; BASSLINER is a place you
+stand at the near end of. The line lies out ahead of you in the dark and
+travels toward you as it plays.
+
+**Depth is time.** The note at the now-line, two metres in front of you,
+is the one sounding. The bar behind it is the bar you just heard; the
+bar beyond it is the bar you are about to. Nothing scrolls sideways,
+nothing flashes in place: the only motion in the room is the road
+coming at you, at exactly the rate the sixteenths go by.
+
+**Pitch goes across the road, with a lift on top.** This was not the
+first try. Pitch to height alone, with every note on the centre line,
+makes a wire, not a road: by forty metres out the whole line lands on
+three pixels and the shape is gone. Across the lanes it keeps its shape
+all the way to the horizon, and a slide becomes a visible swerve —
+which is what a 303 slide sounds like. The lift is small, just enough
+to say which way is up.
+
+Low notes are lime, accents are white and a size and a half, slides are
+drawn as a sagging line between the two orbs they join. A stem runs
+down from each orb to the floor, which is what gives the road its depth
+when you look along it. A bar line is laid across the floor every
+sixteen steps. Past the now-line a note shrinks out over about a metre
+and a quarter rather than sailing on into your face: a road comes at
+you and then it is behind you, you do not watch it go.
+
+The whole road is four draw calls whatever the line's length — two
+`InstancedMesh`es, a third for the bar lines and one `LineSegments` for
+the slides — because a fixed window of sixty slots is re-filled every
+frame and wrapped around the pattern. A one-bar line and a sixteen-bar
+line cost the same.
+
+### What is here, and what is not
+
+No LFOs, no scribe, no MIDI, no Drive. This is the room's version of
+the app, not a port of it. What is here is everything that makes a
+line: the dice, the faders that reshape it, the synth, the mixer, the
+kick and the hats, the key and the scale, 303 quirks, and the style it
+learned from the beats you have downloaded.
+
+### The dice, and why the faders do not roll them
+
+This is the app's own idea and the reason it is worth standing inside.
+
+`makeSeed()` rolls a fixed set of dice, once. `resolve(seed, root,
+scale, faders)` is a pure function of those dice and where the faders
+are. Moving NOTES, SLIDES, ACCENTS, OCTAVE or VARIATION re-reads *the
+same dice* and hands back a different line — the line you already have,
+reshaped, not a new one. The app calls this tweaker mode and it is
+always on. GENERATE is the only thing in the room that rolls.
+
+That is what makes PREVIOUS and NEXT work: a take is a seed plus where
+the faders were, so going back brings a line back whole, tweaks and
+all, and generating after going back drops the takes ahead of you.
+
+`tools/test-road.js` holds that invariant down: it takes a fader to
+95%, checks the seed did not move, checks the notes did, and checks no
+new take was pushed.
+
+### Style learning, for free
+
+The app writes what it learns from the beats you download into
+`localStorage` under `b303lib`. `localStorage` is per-origin and paths
+do not divide it, so `raymalonemac.github.io/vr-lab/` and
+`raymalonemac.github.io/tb303gen/` share one store. The room reads that
+key and builds a style from it. There is no MIDI code in here at all
+and style learning still works — SETUP says MY DOWNLOADS when it found
+something and NOTHING LEARNED when it did not.
+
+It only ever reads. Nothing the room does writes to the app's library.
+
+### The console
+
+Two printed surfaces, the app's own acid skin painted on canvas:
+
+A **bar** always in front of you, at about chest height: GENERATE wide
+and lime on the left with the transport beside it, the four pages hard
+against the right so the two groups read as two groups.
+
+A **sheet** that stands up behind the bar when you open a page —
+GENERATOR, SYNTH, MIXER, SETUP — and goes away when you close it. It
+stands up rather than lying flat because a sheet at waist height is off
+the bottom of the view and you read it by craning. The bar's top edge
+clips about three centimetres of its foot, which is what a desk does to
+a screen behind it.
+
+The skin is the app's, not a VR panel style: `#f7ffd6` paper, white
+cards, ink `#101113`, lime `#c6f400`, hot pink, cyan, violet; 3 px ink
+borders; and a hard shadow that is a second copy of the shape offset
+down in ink rather than a blur. That last one is the whole reason it
+looks printed — `box-shadow: 0 4px 0 var(--ink)` has no blur radius,
+and the moment you give it one the screenprint turns into a web page.
+Keys shorten their shadow and drop three pixels when pressed, exactly
+as the CSS does on `:active`.
+
+The 57 icons were lifted out of the app's `IC` table by script, not
+retyped, and are parsed into `Path2D`s once and cached.
+
+**Nothing is smaller than about a degree of arc.** The sheet is 1792 px
+across for 1.86 m seen from about 1.5 m, which is roughly 28 canvas
+pixels to the degree; a Quest 2 resolves about 20 screen pixels to the
+degree in the sweet spot. Type under about 20 canvas pixels is mush in
+the headset however crisp it looks on a desk, so the smallest label on
+either surface is 19.
+
+### The sky
+
+SYNAPSE's method, the app's palette. A `BackSide` sphere with a shader
+that computes the background per pixel: no texture, so no resolution,
+sharp at whatever the headset asks for and weighing nothing. The
+sphere rides on the eye, because if its centre is anywhere else the
+interpolated direction stops being the view direction and the floor
+plane the shader intersects comes out at the wrong angle.
+
+Three of them, and **it changes every time you generate** — new dice,
+new weather:
+
+| | |
+|---|---|
+| **print** | domain-warped churn posterised into flat inks: an oil-wheel light show run through a screenprinting screen |
+| **smiley** | the app's own mark, hung ahead of you at about fifteen degrees across, swelling on the kick |
+| **squelch** | hard rings out of the point the road runs to, opening and closing with the filter |
+
+The floor is part of the same shader: a real plane, intersected with
+the view ray, so its grid has true perspective and runs to the same
+horizon the road does. Scrolling it is what gives the road its speed.
+
+Two things learned building it. The first is that the acid skin is flat
+fields and hard edges — the first attempt was soft airbrushed gradients
+and came out as pale yellow mush, because lime only reads as lime next
+to ink. Everything is posterised through a one-pixel-wide `smoothstep`
+now. The second is that `atan(d.z, d.x)` puts straight ahead at *u =
+0.25*, not 0.5; the smiley and the rings were both centred ninety
+degrees to the right and out of frame until they were projected onto a
+forward plane instead of the sphere's uv.
+
+At most two skies are ever evaluated, and only while one is crossfading
+into the next.
+
+### The clock
+
+The scheduler ticks from a `Worker` built out of a Blob URL, not from
+`setInterval`. A `setInterval` on the main thread is throttled when the
+tab is hidden and stalls whenever the main thread is busy, and in a
+headset the main thread is busy; a worker is another thread and is
+immune to both. If the worker cannot be built it falls back to
+`setInterval`, which is worse but is not silence.
+
+Only `onBar` is a callback. A scheduler callback fires up to 250 ms
+*before* the note sounds — that is what look-ahead is — so anything the
+eye sees reads `transport.view` instead, which says where the road is
+now rather than where the scheduler has got to. The kick flash is
+derived the same way, from the step under the now-line, not from the
+kick's own callback.
+
+### Spaces, in general
+
+`enterSpace` and `leaveSpace` no longer know the word *synapse*. A
+space is anything that offers `group`, `arm`, `allOff` and `update`;
+`neurons`, `console`, `touch` and the `grabConsole`/`releaseConsole`
+pair are optional, and the lab asks before it uses them. `SPACES` maps
+a project's `vis` to its builder, each is mounted the first time you go
+and kept after, so coming back is instant and your line, your faders
+and your takes survive the trip out to the lab and back.
+
+A third one would be a builder and a line in that table.
+
 ## Resolution
 
 `QUALITY`, near the top of the script, is the one place that decides how
