@@ -1,0 +1,15 @@
+{
+  "name": "vr-lab-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Presence and voice relay for VR LAB. Runs on Ray's Mac Mini.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node relay.js serve",
+    "test": "node test-relay.js"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}

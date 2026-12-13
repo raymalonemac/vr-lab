@@ -1,0 +1,5 @@
+# The invite store holds the codes that let friends in. Never commit it.
+server/invites.json
+server/node_modules/
+server/*.log
+.DS_Store

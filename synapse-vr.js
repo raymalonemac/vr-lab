@@ -137,7 +137,7 @@ function grow(p, dir, len, depth, out) {
   out.push({ pts, depth, ph: Math.random() * 6.28 });
 }
 
-export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => k }) {
+export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => k, watching = () => false }) {
   const group = new THREE.Group();
   group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
@@ -1884,9 +1884,11 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const int = (v, lo, hi, dflt) =>
     (typeof v === 'number' && isFinite(v)) ? Math.min(hi, Math.max(lo, Math.round(v))) : dflt;
 
-  function loadSaved() {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) { d = null; }
+  /* The same reading, whether it came off this machine's disk or off
+     somebody else's headset. Everything is clamped either way: a store
+     shared with another program and a packet off the network both want
+     checking, and for exactly the same reason. */
+  function readState(d) {
     if (!d || typeof d !== 'object') return false;
     try {
       keptRot = num(d.rot, -1e4, 1e4, 0);
@@ -1943,6 +1945,44 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       retune(int(d.key, 0, 11, key), d.mode === 'minor' ? 'minor' : 'major');
     } catch (_) { return false; }
     return true;
+  }
+
+  function loadSaved() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) { d = null; }
+    return readState(d);
+  }
+
+  /* ---- standing in the same chord as somebody else -------------------
+     The app's own store is already the whole of what it is doing, in the
+     shape it reads back at startup, so there was nothing to invent: the
+     thing that is written to disk is the thing that goes over the wire.
+
+     What is NOT shared: which chamber you have open, where your panels
+     are, and what your own hand is holding. Two people are in the same
+     progression, not in the same menu, and a chord you sound with your
+     hand is yours — it is the loop they hear with you.                    */
+  const shareOf = () => JSON.stringify([
+    key, mode, arp.bpm, oct, inv, Synth.voice, arp.mode, weaving ? 1 : 0,
+    prog.steps.map(st => st.deg + ':' + st.bead + ':' + st.bars).join(','),
+    Synth.filt.x.toFixed(3), Synth.filt.y.toFixed(3),
+    Object.keys(Synth.mix).map(k => Synth.mix[k].toFixed(3)).join(','),
+    beat.grid.map(r => r.join('')).join('/'), beat.swing.toFixed(3),
+    Object.keys(Synth.drumLv).map(k => Synth.drumLv[k].toFixed(3)).join(','),
+    prog.playing ? 1 : 0,
+  ]);
+  let shareSig = '';
+
+  function netSnapshot() { return { ...snapshot(), playing: !!prog.playing, weaving: !!weaving }; }
+
+  function netApply(st) {
+    if (!readState(st)) return;
+    if (typeof st.weaving === 'boolean') weaving = st.weaving;
+    if (typeof st.playing === 'boolean' && st.playing !== !!prog.playing) {
+      transport.setPlaying(st.playing && prog.steps.length > 0);
+    }
+    paintPanel();
+    shareSig = shareOf();           /* taking a change is not making one */
   }
 
   loadSaved();
@@ -2098,6 +2138,16 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      weaving, six buttons, undo, a key change that recolours it. Rather
      than ask every one of them to remember, the picture watches a short
      signature of what it is drawing and rebuilds when that moves. */
+  /* The same watching, for the other headsets. A pad being dragged settles
+     into one message a frame; nothing has to remember to speak up. */
+  function shareWatch() {
+    if (!watching()) return;        /* on your own, none of this is computed */
+    const sh = shareOf();
+    if (sh === shareSig) return;
+    shareSig = sh;
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('vrlab:state'));
+  }
+
   let ribSig = '';
   function ribbonWatch() {
     const sig = prog.steps.map(st => st.deg + ':' + st.bead + ':' + st.bars).join('|')
@@ -2250,6 +2300,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     else ribbonStep(-1, -1);
     ribbonWatch();
     if (ribbonDirty) { buildRibbon(); ribbonDirty = false; }
+    shareWatch();
 
     /* the near stars twinkle; the far ones are too small to bother */
     for (let i = 0; i < NEAR_N; i++) {
@@ -2624,6 +2675,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     get ringing() { return ringing ? { deg: ringing.n.deg, notes: ringing.notes.slice(), bend } : null; },
     get key() { return key; },
     get mode() { return mode; },
+    snapshot: netSnapshot, apply: netApply,
     meshes: neurons.map(n => n.mesh)
   };
 }

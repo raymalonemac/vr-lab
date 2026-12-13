@@ -59,7 +59,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const GEN_IDS = ['notes', 'accents', 'slides', 'octave', 'variation', 'bars'];
 
-export function mount({ THREE, scene, camera, T = k => k } = {}) {
+export function mount({ THREE, scene, camera, T = k => k, watching = () => false } = {}) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -305,6 +305,85 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
   }
   function closePage() { page = null; SHOT.length = 0; sheet.grp.visible = false; paint(); }
   const togglePage = n => (page === n ? closePage() : openPage(n));
+  /* ---- standing in the same line as somebody else -------------------
+     The generator is pure, so the whole of what this app is doing fits in
+     a handful of numbers: the key the dice came off, the root, the scale,
+     every fader, and whether it is running. A few dozen bytes rebuild the
+     same notes on another headset, and because they are rebuilt rather
+     than streamed nobody's line can drift from anybody else's.
+
+     What is NOT shared: which page you have open, where you have pushed
+     your panels, and what is under your pointer. Those are yours. Two
+     people in here are in the same line, not in the same menu.             */
+  const shareOf = () => [
+    seed.key, root, scaleIdx, styleOn ? 1 : 0, Bass.waveType,
+    Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join(''),
+    Object.keys(FADERS).map(k => P[k]).join(','),
+    transport.playing ? 1 : 0,
+  ].join('|');
+  let shareSig = '';
+
+  function snapshot() {
+    return {
+      key: seed.key,
+      root, scale: scaleIdx,
+      p: { ...P },
+      wave: Bass.waveType,
+      quirks: !!Bass.QUIRKS,
+      mute: { ...Bass.MUTE },
+      solo: { ...Bass.SOLO },
+      sty: style(),                 /* a learned style must travel, or the
+                                       same key gives two different lines */
+      sky: sky.mode,                /* the weather is part of the take */
+      playing: transport.playing,
+      pos: Math.round(transport.view.pos),
+    };
+  }
+
+  function apply(st) {
+    if (!st || typeof st !== 'object') return;
+
+    if (st.sty !== undefined) { STYLE = st.sty || STYLE; styleOn = !!st.sty; }
+    if (typeof st.root === 'number') root = st.root;
+    if (typeof st.scale === 'number') scaleIdx = Math.max(0, Math.min(SCALES.length - 1, st.scale));
+    if (st.p) for (const k in FADERS) if (typeof st.p[k] === 'number') { P[k] = st.p[k]; if (k in Bass.P) Bass.set(k, P[k]); }
+    if (typeof st.wave === 'string' && st.wave !== Bass.waveType) Bass.setWave(st.wave);
+    if (typeof st.quirks === 'boolean' && st.quirks !== Bass.QUIRKS) Bass.setQuirks(st.quirks);
+    for (const c of Bass.CHANNELS) {
+      if (st.mute && c in st.mute) Bass.MUTE[c] = !!st.mute[c];
+      if (st.solo && c in st.solo) Bass.SOLO[c] = !!st.solo[c];
+    }
+
+    if (typeof st.key === 'number' && st.key !== seed.key) {
+      seed = makeSeed(st.key);
+      if (styleOn && STYLE) seed.sty = STYLE;
+    }
+    if (typeof st.sky === 'number' && st.sky !== sky.mode) sky.set(st.sky);
+    pattern = resolve(seed, root, sci(), Q(), style());
+    transport.setPattern(pattern, true);
+    rollDirty = true;
+
+    /* Nobody hears anybody else's speakers, so the two transports do not
+       have to agree to the sample — only to the step, so that a playhead
+       somebody points at is the one you are looking at. It is nudged when
+       it starts, and otherwise left alone unless it has drifted off. */
+    if (st.playing && !transport.playing) {
+      transport.stepIndex = st.pos | 0;
+      Bass.init(); transport.play();
+    } else if (!st.playing && transport.playing) {
+      transport.stop();
+    } else if (st.playing && pattern.length) {
+      const here = transport.view.pos, want = st.pos | 0;
+      const off = Math.abs(((here - want + pattern.length * 1.5) % pattern.length) - pattern.length * 0.5);
+      if (off > 2) transport.stepIndex = want;
+    }
+
+    paint();
+    pageSig = sigOf();
+    shareSig = shareOf();            /* taking a change is not making one:
+                                        this must not bounce back out */
+  }
+
   const sigOf = () => [
     page, pattern.length, transport.playing ? 1 : 0, hpos, history.length,
     root, scaleIdx, Bass.waveType, Bass.QUIRKS ? 1 : 0, styleOn ? 1 : 0,
@@ -644,6 +723,18 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     const sig = sigOf();
     if (sig !== pageSig) { pageSig = sig; paint(); }
 
+    /* Same trick for the other headsets: watch what matters rather than
+       remember to tell them at each of the twenty places that can change
+       it. A fader being dragged settles into one message per frame, which
+       at twenty-odd bytes is nothing. */
+    if (watching()) {
+      const sh = shareOf();
+      if (sh !== shareSig) {
+        shareSig = sh;
+        window.dispatchEvent(new CustomEvent('vrlab:state'));
+      }
+    }
+
     const v = transport.view;
     paintRoll();                       /* it scrolls, so it repaints every frame */
 
@@ -704,6 +795,7 @@ export function mount({ THREE, scene, camera, T = k => k } = {}) {
     goHistory,
     get style() { return STYLE ? { on: styleOn, n: STYLE.n } : null; },
     scrub(d) { const L = pattern.length || 1; idlePos = ((idlePos + d) % L + L) % L; },
-    hot: () => hotId
+    hot: () => hotId,
+    snapshot, apply
   };
 }

@@ -32,15 +32,39 @@ export const VEL_N = 80, VEL_A = 124;
 export const GATE = 0.55;
 
 const rnd = Math.random;
-const newRoll = () => ({ d: rnd(), n: rnd(), a: rnd(), s: rnd(), o: rnd() });
 
-export function makeSeed() {
+/* The dice are rolled from a single number.
+
+   They used to come straight off Math.random, which made a take something
+   you could hear once and never again: seven thousand floats with no name.
+   Now GENERATE picks one 32-bit key and every roll is derived from it, so a
+   take is a number — small enough to write down, to keep, and to hand to
+   another headset, which is what lets two people stand in the same line.
+
+   mulberry32: one multiply-shift round, period 2^32, and it passes the
+   small-crush battery. Nothing here needs more than that; what it needs is
+   to give the same answer on every machine, which Math.random does not
+   promise and this does. */
+const mulberry32 = a => () => {
+  a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+export const newKey = () => (Math.random() * 4294967296) >>> 0;
+
+export function makeSeed(key) {
+  const k = key === undefined || key === null ? newKey() : key >>> 0;
+  const r = mulberry32(k);
+  const newRoll = () => ({ d: r(), n: r(), a: r(), s: r(), o: r() });
   return {
+    key: k,                                                /* the whole take, in one number */
     /* one phrase per four bars, up to 64 */
     base: Array.from({ length: MAX_BARS / 4 }, () => Array.from({ length: BAR }, newRoll)),
     alt: Array.from({ length: MAX_STEPS }, newRoll),       /* replacements for varied bars */
-    varRoll: Array.from({ length: MAX_STEPS }, rnd),
-    phraseRoll: Array.from({ length: MAX_BARS / 4 }, rnd)
+    varRoll: Array.from({ length: MAX_STEPS }, r),
+    phraseRoll: Array.from({ length: MAX_BARS / 4 }, r)
   };
 }
 

@@ -1,0 +1,215 @@
+/* =========================================================================
+   NET — the thread back to the Mac Mini.
+   =========================================================================
+
+   The room is served from GitHub Pages, which is public, so this file holds
+   no address and no secret. Both arrive in the link Ray sends a friend:
+
+       https://raymalonemac.github.io/vr-lab/#join=<blob>
+
+   The blob is the relay's hostname and that friend's own code. It is read
+   once, kept in this browser, and wiped from the address bar, so the code is
+   not left sitting in a screenshot or a shared tab.
+
+   What goes over the wire:
+
+       pose    head and hands, twenty times a second, and only while there
+               is somebody else in the room to see them
+       state   the whole of what the app is doing, small enough to send
+               because the generators are pure — a seed and a few numbers
+               rebuild the same notes on every headset
+       act     a thing that happened once and is gone: a key lighting up
+       sig     the WebRTC handshake, so two people can hear each other
+
+   Nothing else. No audio passes through the relay; voices go straight from
+   one headset to the other.
+   ========================================================================= */
+
+const KEY = 'vrlab:join';          /* localStorage is shared across the whole
+                                      github.io origin, so everything here is
+                                      prefixed — /chords/ and /tb303gen/ live
+                                      in the same store */
+const NAME = 'vrlab:name';
+
+const b64url = {
+  dec(s) {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return atob(s);
+  },
+};
+
+/* ---- the invite -------------------------------------------------------- */
+
+export function readInvite() {
+  /* A link beats whatever was here before: the newest one Ray sent wins. */
+  const m = /[#&]join=([A-Za-z0-9\-_]+)/.exec(location.hash);
+  if (m) {
+    try {
+      const d = JSON.parse(b64url.dec(m[1]));
+      if (d && typeof d.h === 'string' && typeof d.c === 'string') {
+        const inv = { host: d.h.replace(/^wss?:\/\//, '').replace(/\/+$/, ''), code: d.c.toUpperCase() };
+        localStorage.setItem(KEY, JSON.stringify(inv));
+        /* Take it out of the address bar. The code stays in this browser and
+           nowhere a screenshot can find it. */
+        const clean = location.hash.replace(/[#&]join=[A-Za-z0-9\-_]+/, '').replace(/^#?&/, '#');
+        history.replaceState(null, '', location.pathname + location.search + (clean === '#' ? '' : clean));
+        return inv;
+      }
+    } catch {}
+  }
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.host && d.code) return d;
+  } catch {}
+  return null;
+}
+
+export const forgetInvite = () => { try { localStorage.removeItem(KEY); } catch {} };
+
+export const myName = () => {
+  try { return localStorage.getItem(NAME) || ''; } catch { return ''; }
+};
+export const setMyName = n => {
+  try { localStorage.setItem(NAME, String(n).slice(0, 18)); } catch {}
+};
+
+/* ---- the connection ---------------------------------------------------- */
+
+const POSE_MS = 50;          /* twenty a second, the same as the relay fans out */
+const RETRY = [1000, 2000, 4000, 8000, 15000, 30000];
+
+export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
+  const inv = invite || readInvite();
+  if (!inv) return null;
+
+  const fire = (k, ...a) => { try { on[k] && on[k](...a); } catch (e) { console.warn('net ' + k, e); } };
+
+  const net = {
+    id: null,
+    name: name || myName() || '',
+    space,
+    peers: new Map(),        /* id -> { id, name, space } */
+    lead: null,
+    status: 'connecting',
+    host: inv.host,
+    tries: 0,
+    shut: false,
+  };
+
+  let ws = null, poseTimer = 0, retryTimer = 0;
+  let lastPose = null;
+
+  const setStatus = s => {
+    if (net.status === s) return;
+    net.status = s;
+    fire('status', s, net);
+  };
+
+  const out = o => { if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(o)); } catch {} } };
+
+  function open() {
+    if (net.shut) return;
+    setStatus(net.tries ? 'reconnecting' : 'connecting');
+    /* wss everywhere it matters. The exception is a relay on this very
+       machine, which has no certificate and does not need one — that is
+       how the thing gets tried without a tunnel in front of it. */
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(inv.host);
+    try { ws = new WebSocket((local ? 'ws://' : 'wss://') + inv.host + '/ws'); }
+    catch (e) { return again(); }
+
+    ws.onopen = () => {
+      net.tries = 0;
+      out({ t: 'hello', code: inv.code, name: net.name, space: net.space });
+    };
+
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      switch (m.t) {
+        case 'welcome':
+          net.id = m.id; net.name = m.name;
+          setStatus('in');
+          fire('welcome', m);
+          break;
+
+        case 'denied':
+          net.shut = true;
+          setStatus('denied');
+          fire('denied', m.why || 'not on the list');
+          break;
+
+        case 'here':
+          net.peers.clear();
+          net.lead = m.lead;
+          for (const p of m.peers || []) net.peers.set(p.id, p);
+          fire('here', m);
+          pump();
+          break;
+
+        case 'join':
+          net.peers.set(m.id, { id: m.id, name: m.name, space: m.space });
+          fire('join', m);
+          pump();
+          break;
+
+        case 'left':
+          net.peers.delete(m.id);
+          fire('left', m.id);
+          pump();
+          break;
+
+        case 'renamed': {
+          const p = net.peers.get(m.id);
+          if (p) p.name = m.name;
+          fire('renamed', m);
+          break;
+        }
+
+        case 'poses': fire('poses', m.p); break;
+        case 'state': fire('state', m); break;
+        case 'act':   fire('act', m); break;
+        case 'sig':   fire('sig', m); break;
+        case 'full':  fire('full', m.space); break;
+        case 'pong':  break;
+      }
+    };
+
+    ws.onclose = () => { ws = null; if (!net.shut) again(); };
+    ws.onerror = () => { /* onclose does the work */ };
+  }
+
+  function again() {
+    setStatus('offline');
+    clearTimeout(retryTimer);
+    const wait = RETRY[Math.min(net.tries++, RETRY.length - 1)];
+    retryTimer = setTimeout(open, wait);
+  }
+
+  /* Bodies only move for somebody. On your own, the socket stays quiet and
+     the headset keeps its battery. */
+  function pump() {
+    clearInterval(poseTimer);
+    poseTimer = 0;
+    if (!net.peers.size) return;
+    poseTimer = setInterval(() => { if (lastPose) out(lastPose); }, POSE_MS);
+  }
+
+  net.pose = (h, l, r, tk) => { lastPose = { t: 'pose', h, l, r, tk }; };
+  net.goto = s => { if (s !== net.space) { net.space = s; out({ t: 'space', space: s }); } };
+  net.state = (k, v) => out({ t: 'state', k, v });
+  net.act = (a, v) => out({ t: 'act', a, v });
+  net.sig = (to, d) => out({ t: 'sig', to, d });
+  net.rename = n => { net.name = String(n).slice(0, 18); setMyName(net.name); out({ t: 'name', name: net.name }); };
+  net.close = () => {
+    net.shut = true;
+    clearInterval(poseTimer); clearTimeout(retryTimer);
+    out({ t: 'bye' });
+    if (ws) try { ws.close(); } catch {}
+    ws = null;
+    setStatus('off');
+  };
+  net.alone = () => net.peers.size === 0;
+
+  open();
+  return net;
+}
