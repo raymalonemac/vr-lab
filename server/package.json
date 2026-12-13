@@ -10,6 +10,6 @@
     "test": "node test-relay.js"
   },
   "dependencies": {
-    "ws": "8.18.0"
+    "ws": "8.23.2"
   }
 }
