@@ -226,10 +226,72 @@ tail -f ~/vr-lab/server/relay.log
 sudo cloudflared service install
 ```
 
-On macOS that installs a **user launch agent**, which runs while you are
-logged in. A Mini that reboots to a login window will not bring it back, so
-set the Mini to log in automatically (System Settings → Users & Groups →
-Automatic login) or the tunnel waits for you.
+That is necessary and not sufficient, and the gap is quiet. It writes
+`/Library/LaunchDaemons/com.cloudflare.cloudflared.plist` and starts it, and
+the plist it writes runs the binary with **no arguments at all**:
+
+```xml
+<key>ProgramArguments</key>
+<array>
+  <string>/opt/homebrew/bin/cloudflared</string>
+</array>
+```
+
+Bare `cloudflared` does not run a tunnel. It reads a config, and if one names
+a tunnel it prints ``use `cloudflared tunnel run` to start tunnel vrlab`` and
+exits. So the service installs, reports success, shows up in `launchctl`, and
+carries no traffic. Nothing in its own log says so, because it never gets far
+enough to log anything.
+
+It also runs as **root**, whose home is `/var/root` — so `~/.cloudflared`,
+where `cloudflared tunnel login` put everything, is not a place it looks.
+
+Three things fix it. The credentials somewhere root owns:
+
+```sh
+sudo mkdir -p /etc/cloudflared
+sudo cp ~/.cloudflared/<the-uuid>.json /etc/cloudflared/
+sudo chmod 600 /etc/cloudflared/<the-uuid>.json
+```
+
+A config beside them, `/etc/cloudflared/config.yml`, pointing `credentials-file`
+at that copy rather than at your home directory. Then the plist, rewritten to
+say what to run:
+
+```xml
+<key>ProgramArguments</key>
+<array>
+  <string>/opt/homebrew/bin/cloudflared</string>
+  <string>--config</string>
+  <string>/etc/cloudflared/config.yml</string>
+  <string>--no-autoupdate</string>
+  <string>tunnel</string>
+  <string>run</string>
+  <string>vrlab</string>
+</array>
+<key>RunAtLoad</key>  <true/>
+<key>KeepAlive</key>  <true/>
+```
+
+`KeepAlive` as a plain `true` rather than the installer's
+`SuccessfulExit: false`, so it comes back from any death and not only an
+unhappy one. Then:
+
+```sh
+sudo launchctl bootout system/com.cloudflare.cloudflared
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.cloudflare.cloudflared.plist
+```
+
+Check it took, rather than trusting it:
+
+```sh
+cloudflared tunnel info vrlab            # a connector, made just now
+curl https://vrlab.raymalone.com/health  # ok 0, with nothing running by hand
+```
+
+**No automatic login needed.** A LaunchDaemon is not a user agent: it starts
+at boot, before anybody signs in, and keeps running when nobody is signed in.
+A Mini sitting at a login window still serves the room.
 
 ---
 
@@ -244,15 +306,23 @@ is what was built from it on 13 December 2026.
 | Node | `/opt/homebrew/bin/node` (Homebrew, Apple silicon) |
 | Hostname | `vrlab.raymalone.com` |
 | Tunnel | named `vrlab`, id `d526a9e0-36b9-4ce0-b4a8-e0a5149bd908` |
-| Tunnel config | `/Users/mini/.cloudflared/config.yml` |
-| Credentials | `/Users/mini/.cloudflared/d526a9e0-36b9-4ce0-b4a8-e0a5149bd908.json` |
-| Relay | `127.0.0.1:8787`, launch agent `com.raymalone.vrlab-relay` |
+| Tunnel config | `/etc/cloudflared/config.yml` — what the daemon reads |
+| Credentials | `/etc/cloudflared/d526a9e0-36b9-4ce0-b4a8-e0a5149bd908.json`, `root:wheel 600` |
+| Tunnel service | system daemon `com.cloudflare.cloudflared`, runs as root at boot |
+| Relay | `127.0.0.1:8787`, user agent `com.raymalone.vrlab-relay` |
 | Relay log | `/Users/mini/vr-lab/server/relay.log` |
 | Guest list | `/Users/mini/vr-lab/server/invites.json` |
+| Tunnel log | `/Library/Logs/com.cloudflare.cloudflared.err.log` |
 
-The relay comes back on its own: `KeepAlive` is set, and killing it has been
-tried. The tunnel needs `sudo cloudflared service install` and automatic login
-for the `mini` account, or a reboot leaves the room down.
+`~/.cloudflared` still holds the login certificate and a second copy of the
+credentials. The daemon does not read either — they are what `cloudflared`
+uses when you run it by hand as yourself.
+
+Both halves are under launchd and neither needs anybody logged in. The relay
+is a user agent with `KeepAlive`, and killing it has been tried — launchd had
+it back before the next request. The tunnel is a system daemon, so its restart
+is asserted by its plist rather than demonstrated: killing a root process
+needs root, and a reboot is the honest test of both.
 
 **The WebSocket path is `/ws`.** `https://vrlab.raymalone.com/health` answering
 `ok 0` only proves ordinary HTTP reaches the relay. A socket opened at `/` is
