@@ -8,6 +8,9 @@
 
    vr: true  means the project has a version built into this room, so its
              plinth opens in here rather than sending the visitor out.
+   shot      a real screenshot of the live app, taken by driving it in a
+             browser rather than drawn: see tools/capture.js. It is what the
+             sign on the plinth shows.
    --------------------------------------------------------------------------- */
 
 export const PROJECTS = [
@@ -17,6 +20,7 @@ export const PROJECTS = [
     text: 'Seven glowing neurons drifting in 3D space, one for each chord in your key. Touch near one to play it; around its heart, twelve directions bend the chord. Tie chords onto a glowing string to build progressions that loop with kick and hats.',
     chips: ['Web Audio', '12 bends', 'Progression string', 'MIDI out · .mid'],
     live: 'https://raymalonemac.github.io/chords/',
+    shot: 'shots/chords.jpg',
     repo: 'https://github.com/raymalonemac/chords'
   },
   {
@@ -25,6 +29,7 @@ export const PROJECTS = [
     text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum and WAV recording.',
     chips: ['32 bands', 'Mic or file voice', 'Formant · freeze', 'AU / VST3'],
     live: 'https://raymalonemac.github.io/roboslam/',
+    shot: 'shots/roboslam.jpg',
     repo: 'https://github.com/raymalonemac/roboslam'
   },
   {
@@ -33,6 +38,7 @@ export const PROJECTS = [
     text: 'Twenty-four synthesis engines behind four knobs: virtual analog, phase distortion, 6-op FM, wave terrain, chiptune, formants, chords, speech, swarms, particles, strings, modal bodies and drums, with a low-pass gate.',
     chips: ['24 engines', 'Plaits DSP', 'Low-pass gate', 'AUv3 / AU / VST3'],
     live: 'https://raymalonemac.github.io/tresses/',
+    shot: 'shots/tresses.jpg',
     repo: 'https://github.com/raymalonemac/tresses'
   },
   {
@@ -41,6 +47,7 @@ export const PROJECTS = [
     text: 'Bow it, blow it, strike it: three exciters drive a 64-mode resonator, a string or a set of strings, into a stereo reverb that can freeze. Plays with keys, MIDI or your microphone.',
     chips: ['Bow · blow · strike', 'Elements DSP', 'Mic exciter', 'AUv3 / AU / VST3'],
     live: 'https://raymalonemac.github.io/leeloo/',
+    shot: 'shots/leeloo.jpg',
     repo: 'https://github.com/raymalonemac/leeloo'
   },
   {
@@ -49,6 +56,7 @@ export const PROJECTS = [
     text: 'Strike, pluck or feed it your own sound: modal bars, sympathetic and inharmonic strings, an FM voice and a hidden string synth, built on the open-source Rings resonator.',
     chips: ['Web Audio + WASM', 'Rings DSP', 'AUv3 / AU / VST3', 'Mic in'],
     live: 'https://raymalonemac.github.io/shimmers/',
+    shot: 'shots/shimmers.jpg',
     repo: 'https://github.com/raymalonemac/shimmers'
   },
   {
@@ -57,6 +65,7 @@ export const PROJECTS = [
     text: 'A random gate and note generator. Coin-toss, divider and drum gates, notes drawn from a bell curve and quantized to a scale, and a déjà vu loop that locks, mutates or shuffles what it just played.',
     chips: ['Web MIDI', 'Déjà vu loops', 'Scales', 'MIDI clock in'],
     live: 'https://raymalonemac.github.io/billes/',
+    shot: 'shots/billes.jpg',
     repo: 'https://github.com/raymalonemac/billes'
   },
   {
@@ -65,6 +74,7 @@ export const PROJECTS = [
     text: 'Drop one or two samples and play them as clouds of tiny grains. Eight XY pads, five LFOs you can watch move every control, an envelope you drag, and a shimmer reverb that can ring forever.',
     chips: ['Web Audio', '8 XY pads', '5 LFOs', 'Shimmer ∞'],
     live: 'https://raymalonemac.github.io/nebule/',
+    shot: 'shots/nebule.jpg',
     repo: 'https://github.com/raymalonemac/nebule'
   },
   {
@@ -73,6 +83,7 @@ export const PROJECTS = [
     text: 'Generates dance-floor drum patterns by genre, from drum & bass and dubstep to hard techno and hardgroove, with synthesized drums, effects and a dice on every track. Learns your style from the beats you save.',
     chips: ['Web Audio', '11 genres', 'Style learning', 'MIDI export'],
     live: 'https://raymalonemac.github.io/beatliner1000/',
+    shot: 'shots/beatliner1000.jpg',
     repo: 'https://github.com/raymalonemac/beatliner1000'
   },
   {
@@ -81,6 +92,7 @@ export const PROJECTS = [
     text: 'Generates TB-303 style basslines with slides and accents, plus a 606-style kick and hats. Tweak everything live with LFOs and XY pads, mix with delay, reverb and distortion, and export clean MIDI.',
     chips: ['Web Audio', 'JUCE', 'VST3 / AU', 'MIDI export'],
     live: 'https://raymalonemac.github.io/tb303gen/',
+    shot: 'shots/tb303gen.jpg',
     repo: 'https://github.com/raymalonemac/tb303gen'
   },
   {
@@ -89,6 +101,7 @@ export const PROJECTS = [
     text: 'A sound and preset editor for the SOMA Laboratory TERRA synth, with 64 presets from classic synth tones to earthy, other-worldly textures. Unofficial: not a SOMA program, presets only.',
     chips: ['Presets', '.smp files', 'Web app'],
     live: 'https://raymalonemac.github.io/terra-editor-web/',
+    shot: 'shots/terra-editor-web.jpg',
     repo: 'https://github.com/raymalonemac/terra-editor-web'
   },
   {
@@ -97,6 +110,7 @@ export const PROJECTS = [
     text: 'Original arcade games, each one a single HTML file. Neon racing, cave shooters, vector battles and more, with 303 acid soundtracks. Insert a coin and play.',
     chips: ['Tether', 'Volt Rider', 'Deepline', 'Shardfield', 'Hivestorm', 'Steel Horizon', 'Starhold'],
     live: 'https://raymalonemac.github.io/retro-arcade/',
+    shot: 'shots/retro-arcade.jpg',
     repo: 'https://github.com/raymalonemac/retro-arcade'
   },
   {
@@ -105,6 +119,7 @@ export const PROJECTS = [
     text: 'A small chat room for family, encrypted end to end. Each device makes its own RSA-2048 key, messages are sealed with AES-256 before they leave the phone, and the relay never sees a word.',
     chips: ['RSA-2048', 'AES-256-GCM', 'Invite + approve', 'FR / EN'],
     live: 'https://raymalonemac.github.io/chatroom/',
+    shot: 'shots/chatroom.jpg',
     repo: 'https://github.com/raymalonemac/chatroom'
   },
   {
@@ -113,6 +128,7 @@ export const PROJECTS = [
     text: 'La Magie de Pluuume: a sparkly Christmas game in French for practising math and words, with Pluuume the sloth as guide. Magic tracing, number dictation, fractions and a countdown box.',
     chips: ['Math + words', 'Voice', 'Tracing', 'Installable'],
     live: 'https://raymalonemac.github.io/pluuume/',
+    shot: 'shots/pluuume.jpg',
     repo: 'https://github.com/raymalonemac/pluuume'
   }
 ];

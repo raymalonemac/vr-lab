@@ -284,12 +284,15 @@ const T = k => (STR[LANG][k] ?? STR.en[k]);
      maxScale  a ceiling, so a wrong report cannot ask for a vast buffer.
      foveation 0 = sharp to the edge of vision, 1 = cheapest periphery.
      plaquePx  width of a plaque's bake; plaques are read from close up.
+     signPx    width of a sign's bake; signs are read from across the room,
+               so they want resolution for their SIZE rather than for how
+               near you get.
      touchPixelRatio  phones report 3; drawing every one of those pixels
                buys little on a 6-inch screen and costs a lot of GPU.
    ========================================================================= */
 const QUALITY = {
   scale: 1.0, minScale: 1.35, maxScale: 2.0,
-  foveation: 0, plaquePx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75
+  foveation: 0, plaquePx: 1024, signPx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75
 };
 
 /* Thumbs rather than a mouse. Asked once, here, because the renderer below
@@ -472,9 +475,89 @@ THEMES.neumorphic = {
   /* ---- plinths ---- */
   plinthBody() { return new THREE.MeshStandardMaterial({ color: 0xdfe3e9, roughness: 0.62, metalness: 0, envMapIntensity: 0.75 }); },
   plinthCap()  { return new THREE.MeshStandardMaterial({ color: 0xeaedf1, roughness: 0.5,  metalness: 0, envMapIntensity: 0.95 }); },
-  pebble(hexColor) {
-    return new THREE.MeshStandardMaterial({ color: new THREE.Color(hexColor), roughness: 0.34, metalness: 0.02, envMapIntensity: 1.15 });
+  /* ---- signs ---- */
+  signBoard() { return new THREE.MeshStandardMaterial({ color: 0xe4e7ec, roughness: 0.58, metalness: 0,    envMapIntensity: 0.9 }); },
+  signLeg()   { return new THREE.MeshStandardMaterial({ color: 0xccd2db, roughness: 0.46, metalness: 0.04, envMapIntensity: 1.05 }); },
+  /* The rail along the top is where the project's colour lives now. It
+     lights from within on hover, which is cheaper than moving a light and
+     reads better across a room full of pale grey. */
+  signRail(hexColor) {
+    const c = new THREE.Color(hexColor);
+    return new THREE.MeshStandardMaterial({
+      color: c, roughness: 0.3, metalness: 0.04, envMapIntensity: 1.2,
+      emissive: c, emissiveIntensity: 0
+    });
   },
+
+  /* The face of a sign: a real screenshot of the app, framed, with its name
+     underneath. The picture is what tells you across a room which project
+     this is; the name tells you what to call it.
+
+     Drawn twice per project: once at load with no picture yet, so the room
+     stands up immediately, and again when the screenshot arrives. */
+  signFace(p, img) {
+    const W = QUALITY.signPx, H = Math.round(W * 742 / 1024);
+    const K = W / 1024;
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const tex = bake(W, H, (ctx) => {
+      ctx.scale(K, K);
+      const w = 1024, h = 742;
+      ctx.fillStyle = '#dfe3e9'; ctx.fillRect(0, 0, w, h);
+      insetPanel(ctx, 14, 14, w - 28, h - 28, 30, {
+        fill: '#e4e7ec', lo: 'rgba(138,147,162,0.9)', hi: 'rgba(255,255,255,0.96)', blur: 14, off: 6
+      });
+
+      /* the picture, pressed into the face */
+      const px = 46, py = 46, pw = w - 92, ph = Math.round(pw / 1.6);
+      ctx.save();
+      roundRect(ctx, px, py, pw, ph, 14); ctx.clip();
+      if (img) {
+        ctx.drawImage(img, px, py, pw, ph);
+      } else {
+        const g = ctx.createLinearGradient(px, py, px, py + ph);
+        g.addColorStop(0, '#d5dae2'); g.addColorStop(1, '#c8cfd9');
+        ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
+      }
+      ctx.restore();
+      /* a hairline so the picture sits IN the panel rather than on it */
+      ctx.strokeStyle = 'rgba(86,94,108,0.38)'; ctx.lineWidth = 2;
+      roundRect(ctx, px, py, pw, ph, 14); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5;
+      roundRect(ctx, px - 1.5, py - 1.5, pw + 3, ph + 3, 15); ctx.stroke();
+
+      /* the name, fitted, with the tag along the right */
+      const yText = py + ph + 60;
+      ctx.textBaseline = 'alphabetic';
+      try { ctx.letterSpacing = '1.6px'; } catch (_) {}
+      ctx.font = '400 22px ' + MONO;
+      ctx.fillStyle = '#6a717d';
+      const tag = p.tag.toUpperCase();
+      const tagW = ctx.measureText(tag).width;
+      ctx.fillText(tag, w - 48 - tagW, yText - 3);
+      try { ctx.letterSpacing = '0px'; } catch (_) {}
+
+      const room = w - 96 - tagW - 28;
+      let size = 58;
+      const full = p.name + p.accent;
+      ctx.font = '600 ' + size + 'px ' + FACE;
+      while (ctx.measureText(full).width > room && size > 24) {
+        size -= 2; ctx.font = '600 ' + size + 'px ' + FACE;
+      }
+      ctx.font = '600 ' + size + 'px ' + FACE;
+      ctx.fillStyle = '#23272e';
+      ctx.fillText(p.name, 48, yText);
+      const nameW = ctx.measureText(p.name).width;
+      ctx.font = '400 ' + size + 'px ' + FACE;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.accent, 48 + nameW, yText);
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      grain(ctx, W, H, 3);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  },
+
   accentRing(hexColor) {
     return new THREE.MeshBasicMaterial({ color: new THREE.Color(hexColor), transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
   },
@@ -740,6 +823,45 @@ function roundedColumn(w, h, r, bevel = 0.01) {
   return g;
 }
 
+/* Several rounded columns in ONE geometry: ExtrudeGeometry takes a list of
+   shapes, so a sign's pair of legs costs a single draw call rather than
+   two, thirteen times over. */
+function roundedColumns(xs, w, h, r, bevel = 0.004) {
+  const hw = w / 2;
+  const shapes = xs.map(ox => {
+    const sh = new THREE.Shape();
+    sh.moveTo(ox - hw + r, -hw);
+    sh.lineTo(ox + hw - r, -hw); sh.quadraticCurveTo(ox + hw, -hw, ox + hw, -hw + r);
+    sh.lineTo(ox + hw, hw - r);  sh.quadraticCurveTo(ox + hw, hw, ox + hw - r, hw);
+    sh.lineTo(ox - hw + r, hw);  sh.quadraticCurveTo(ox - hw, hw, ox - hw, hw - r);
+    sh.lineTo(ox - hw, -hw + r); sh.quadraticCurveTo(ox - hw, -hw, ox - hw + r, -hw);
+    return sh;
+  });
+  const g = new THREE.ExtrudeGeometry(shapes, {
+    depth: h, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: 2, curveSegments: 6
+  });
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+
+/* A rounded plate standing up in the XY plane, extruded toward the viewer
+   and centred on its own thickness: the signboards. */
+function roundedPlate(w, h, depth, r, bevel = 0.004) {
+  const hw = w / 2, hh = h / 2, sh = new THREE.Shape();
+  sh.moveTo(-hw + r, -hh);
+  sh.lineTo(hw - r, -hh); sh.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  sh.lineTo(hw, hh - r);  sh.quadraticCurveTo(hw, hh, hw - r, hh);
+  sh.lineTo(-hw + r, hh); sh.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  sh.lineTo(-hw, -hh + r); sh.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  const g = new THREE.ExtrudeGeometry(sh, {
+    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: 3, curveSegments: 10
+  });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+
 const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
 
 /* --- floor --- */
@@ -935,10 +1057,39 @@ const plinthGeo = roundedColumn(PLINTH.w, PLINTH.h, PLINTH.r);
 plinthGeo.computeBoundingBox();
 const PLINTH_FRONT = plinthGeo.boundingBox.max.z;
 const capGeo    = roundedColumn(PLINTH.w - 0.07, 0.024, PLINTH.r - 0.022, 0.006);
-const pebbleGeo = new THREE.SphereGeometry(0.115, 26, 18);
+/* The sign that stands on each plinth. It tops out just under eye height,
+   so you look slightly down at the near ones and straight at the far side
+   of the ring. */
+const SIGN = { w: 0.58, h: 0.42, d: 0.03, r: 0.028, y: 1.42, rail: 0.014 };
+const signGeo = roundedPlate(SIGN.w, SIGN.h, SIGN.d, SIGN.r);
+signGeo.computeBoundingBox();
+const SIGN_FRONT = signGeo.boundingBox.max.z;      /* the bevel, again, rather than d/2 */
+const signFaceGeo = new THREE.PlaneGeometry(SIGN.w - 0.026, SIGN.h - 0.026);
+const railGeo = new THREE.BoxGeometry(SIGN.w * 0.80, SIGN.rail, SIGN.d + 0.016);
+const LEG_TOP = SIGN.y - SIGN.h / 2 + 0.006;       /* a little way into the board */
+const legGeo = roundedColumns([-0.155, 0.155], 0.03, LEG_TOP - (PLINTH.h + 0.024), 0.009);
+const matBoard = THEME.signBoard();
+const matLeg   = THEME.signLeg();
 const matBody   = THEME.plinthBody();
 const matCap    = THEME.plinthCap();
 const matShadow = THEME.contactShadow();
+
+/* Both faces of a sign come from ONE bake. The back shows it run backwards
+   across u so it reads correctly from behind rather than mirrored; cloning
+   a texture shares its source, so the second face costs a few numbers and
+   not another upload. */
+function paintSign(front, back, p, img) {
+  const old = front.material;
+  const oldBack = back.material;
+  const mat = THEME.signFace(p, img);
+  const backMap = mat.map.clone();
+  backMap.repeat.x = -1; backMap.offset.x = 1;
+  backMap.needsUpdate = true;
+  front.material = mat;
+  back.material = new THREE.MeshBasicMaterial({ map: backMap, toneMapped: false });
+  if (old) { if (old.map) old.map.dispose(); old.dispose(); }
+  if (oldBack) { if (oldBack.map) oldBack.map.dispose(); oldBack.dispose(); }
+}
 
 const plinths = [];      /* one entry per project, with what hover animates */
 const interactive = [];  /* everything the ray can touch, plinths and buttons */
@@ -982,15 +1133,54 @@ PROJECTS.forEach((p, i) => {
   plaque.position.set(0, 0.80, PLINTH_FRONT + 0.003);
   lift.add(plaque);
 
-  /* a stone in the project's colour, standing in until each one gets the
-     3D motif its hub card already has */
-  const pebble = new THREE.Mesh(pebbleGeo, THEME.pebble(p.color));
-  pebble.scale.y = 0.58;
-  pebble.position.y = PLINTH.h + 0.09;
-  lift.add(pebble);
+  /* The sign: two legs off the cap, a bevelled board, the name on both
+     faces and a rail in the project's colour along the top. */
+  const legs = new THREE.Mesh(legGeo, matLeg);
+  legs.position.y = PLINTH.h + 0.024;
+  lift.add(legs);
 
-  plinths.push({ p, root, lift, ring, ringMat, pebble, body, plaque, phase: i * 0.7, hover: 0 });
+  const sign = new THREE.Group();
+  sign.position.y = SIGN.y;
+  lift.add(sign);
+
+  /* The sign is at eye height and is the part you read, so it is also the
+     part you point at: it opens the same card the plinth does. */
+  const board = new THREE.Mesh(signGeo, matBoard);
+  board.userData.i = i;
+  board.userData.onSelect = () => openPanel(i);
+  sign.add(board);
+  interactive.push(board);
+
+  const front = new THREE.Mesh(signFaceGeo, null);
+  front.position.z = SIGN_FRONT + 0.0015;
+  sign.add(front);
+  const back = new THREE.Mesh(signFaceGeo, null);
+  back.rotation.y = Math.PI;
+  back.position.z = -(SIGN_FRONT + 0.0015);
+  sign.add(back);
+  paintSign(front, back, p, null);
+
+  const railMat = THEME.signRail(p.color);
+  const rail = new THREE.Mesh(railGeo, railMat);
+  rail.position.y = SIGN.h / 2 + SIGN.rail / 2 - 0.002;
+  sign.add(rail);
+
+  plinths.push({ p, root, lift, ring, ringMat, sign, board, front, back, railMat, body, plaque, phase: i * 0.7, hover: 0 });
 });
+
+/* The screenshots arrive after the room does: 13 pictures are worth about
+   780 KB, and a headset should not stare at a blank page waiting for them.
+   Each sign is repainted as its own picture lands. */
+function loadShots() {
+  plinths.forEach(q => {
+    if (!q.p.shot) return;
+    const img = new Image();
+    img.onload = () => { paintSign(q.front, q.back, q.p, img); };
+    img.onerror = () => console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
+    img.src = q.p.shot;
+  });
+}
+loadShots();
 
 THEME.lights(scene);
 
@@ -1096,8 +1286,23 @@ function select(obj) {
   if (obj && typeof obj.userData.onSelect === 'function') obj.userData.onSelect();
 }
 
+/* A finger does not only fire touch events: a moment after it lifts, the
+   browser replays the gesture as mousemove, mousedown, mouseup and click,
+   so that pages written before touch still work. This page handles touch
+   itself, so that echo arrives behind the touch handler's back and opens
+   whatever the ray happens to be on — measured: a 2.8 second hold walked
+   AND opened a plinth, because the echoed mousemove had moved the ray onto
+   a sign. Both flags below are the browser telling us the truth about where
+   an event came from; the time window is the belt to their braces. */
+let fingerEcho = -1e9;                            /* when a finger was last seen */
+const ECHO_MS = 700;
+const mouseIsEcho = e =>
+  (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) ||
+  e.pointerType === 'touch' ||
+  performance.now() - fingerEcho < ECHO_MS;
+
 addEventListener('mousemove', e => {
-  if (locked) return;
+  if (locked || mouseIsEcho(e)) return;
   pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
   pointerLive = true;
@@ -1106,14 +1311,15 @@ addEventListener('mousemove', e => {
 function animatePlinths(t, dt) {
   const k = 1 - Math.pow(0.0015, dt);          /* frame-rate independent ease */
   plinths.forEach((q) => {
-    const want = hovered === q.body ? 1 : 0;
+    const want = (hovered === q.body || hovered === q.board) ? 1 : 0;
     q.hover += (want - q.hover) * k;
     q.lift.position.y = q.hover * PLINTH.lift;
     q.ringMat.opacity = 0.2 + q.hover * 0.62;
-    const s = 1 + q.hover * 0.07;
-    q.pebble.scale.set(s, 0.58 * s, s);
-    q.pebble.rotation.y = t * 0.22 + q.phase;
-    q.pebble.position.y = PLINTH.h + 0.09 + q.hover * 0.012;
+    /* the sign leans up and its rail lights when you point at the plinth */
+    const s = 1 + q.hover * 0.035;
+    q.sign.scale.set(s, s, 1);
+    q.sign.position.y = SIGN.y + q.hover * 0.012;
+    q.railMat.emissiveIntensity = q.hover * 0.55;
   });
 }
 
@@ -1364,8 +1570,8 @@ let yaw = 0, pitch = 0, locked = false;
 
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
-canvas.addEventListener('click', () => {
-  if (mode !== 'desktop') return;
+canvas.addEventListener('click', e => {
+  if (mode !== 'desktop' || mouseIsEcho(e)) return;
   if (hovered) { select(hovered); return; }   /* a real click: window.open will pass */
   if (!locked) canvas.requestPointerLock();
 });
@@ -1491,6 +1697,7 @@ function stepHold() {
   const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === finger.id);
 
   canvas.addEventListener('touchstart', e => {
+    fingerEcho = performance.now();
     showPad();                      /* a real finger: the controls earn their place */
     if (mode !== 'desktop' || finger.id !== null) return;
     const t = e.changedTouches[0];
@@ -1526,6 +1733,7 @@ function stepHold() {
   }, { passive: true });
 
   const lift = e => {
+    fingerEcho = performance.now();   /* the mouse echo is right behind this */
     const t = mine(e); if (!t) return;
     const travel = finger.travel;
     const physical = e.timeStamp - finger.t0;    /* how long the finger was really down */

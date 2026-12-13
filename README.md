@@ -19,6 +19,10 @@ Quest browser, once it is on HTTPS.
 
     index.html              the room
     projects.js             what stands in it
+    shots/*.jpg             a screenshot of each live app, for the signs
+    synapse-engine.js       the chord engine, lifted from chords (not wired in yet)
+    tools/capture.js        re-captures the screenshots from the live sites
+    tools/shrink.py         resizes them and writes the JPEGs
     lib/three.module.js     three.js r187, vendored (MIT)
     lib/three.core.js
     lib/three.LICENSE
@@ -32,7 +36,7 @@ Quest browser, once it is on HTTPS.
 | turn | right stick, 30° snaps | mouse | drag anywhere |
 | teleport | hold right trigger, release to go | — | — |
 | point at a plinth | right controller | crosshair, or the free cursor | your finger |
-| pick it up | right trigger | click | tap it |
+| pick it up | right trigger | click | tap it, plinth or sign |
 | close the card | the card's X | the card's X, or Esc | tap the X |
 | look by turning your body | head | — | the gyro button, then turn |
 | back to the middle | — | — | the button, bottom right |
@@ -55,6 +59,16 @@ can steer as you go, and the ring follows it.
 
 Walking is also on the pad, as a second thumb, so you can look and walk at
 once.
+
+**The mouse echo.** A finger does not only fire touch events: a moment
+after it lifts, the browser replays the gesture as `mousemove`, `mousedown`,
+`mouseup` and `click`, so pages written before touch still work. This page
+handles touch itself, so that echo arrives behind the touch handler's back —
+measured: a 2.8 second hold both walked you forward *and* opened a plinth,
+because the echoed `mousemove` had moved the ray onto a sign at eye height.
+The mouse listeners now ignore any event the browser marks as coming from a
+finger (`sourceCapabilities.firesTouchEvents`, `pointerType`), with a 700 ms
+window after the last touch as a backstop. A real mouse is untouched.
 
 **Which clock decides.** When the press *started* comes from `e.timeStamp`,
 not from `performance.now()` inside the handler: the two differ by however
@@ -108,8 +122,31 @@ thirteen with a live web app are here: VELOUR and TIMEBENDER are desktop
 plugins, and a plinth that opens nothing would be a plinth that lies.
 
 Each plinth carries an engraved plaque, baked at load with real type, and a
-stone in the project's own colour. The stone is a placeholder for the 3D
-motif each project already has on its hub card (`vis`).
+sign standing on two legs above it — a rounded board with a rail along the
+top in the project's own colour, which lights up when you look at it. The
+board shows a real screenshot of the app, framed, with the project's name
+under it and its tag on the right. It reads from both sides: the back face
+reuses the same texture mirrored, which costs no extra upload, so a sign is
+legible from across the ring and from behind.
+
+The board itself is what you press, as well as the plinth, so a sign at eye
+height can be opened without looking down.
+
+### The screenshots
+
+`shots/*.jpg` — thirteen real captures of the live apps, 960x600, JPEG
+quality 80, 782 KB for the set. Each project names its own in `projects.js`
+(`shot`), and the signs paint twice: once at load with the frame empty, then
+again per sign as its image arrives, so a slow image never holds up the room.
+
+`tools/capture.js` makes them reproducible: it drives each live URL in a real
+browser and saves the frame. Several apps open on a front door rather than
+the app, so the tool keeps a `GATES` table of the buttons to press first —
+*Enter* for SYNAPSE, two in sequence for TERRA — and presses them with real
+mouse clicks, because at least one of those cards ignores an untrusted
+`element.click()`. A `SETTLE` table gives the slower ones longer to draw.
+`tools/shrink.py` does the resize and the JPEG pass. Re-run both when an app
+changes its look.
 
 ## Resolution
 
