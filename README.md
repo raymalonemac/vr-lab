@@ -24,8 +24,8 @@ headless browser:
     node tools/test-gyro.js        # look by tilting
     node tools/test-synapse.js     # stepping inside, and the chords
     node tools/test-bends.js       # the twelve bends
-    node tools/test-arp.js         # the arp, the beat and the console
-    node tools/test-weave.js       # the loop, octave, inversion, the filter
+    node tools/test-arp.js         # the arp, the beat, the chain and its chambers
+    node tools/test-weave.js       # the loop, height, spread, the filter pad
 
 ## Layout
 
@@ -34,8 +34,10 @@ headless browser:
     shots/*.jpg             a screenshot of each live app, for the signs
     synapse-engine.js       the chord engine, lifted from chords
     synapse-transport.js    its arp, drums and progression, from the same place
-    synapse-vr.js           SYNAPSE as a place: the expanse, its neurons
-                            and the console
+    synapse-vr.js           SYNAPSE as a place: the expanse, its neurons,
+                            the chain and its chambers
+    synapse-ui.js           the app's CSS, transcribed for a canvas
+    synapse-glyphs.js       the app's icon markup, verbatim
     tools/capture.js        re-captures the screenshots from the live sites
     tools/shrink.py         resizes them and writes the JPEGs
     tools/test-*.js         the suites: the room, the phone, the gyroscope,
@@ -170,7 +172,7 @@ changes its look.
 SYNAPSE is not a page the room sends you to. Its card has a fourth button,
 **Step inside**, and pressing it teleports you: the lab goes out, and you
 are in a black expanse with the seven neurons floating in front of you,
-the console below them and stars behind. *Back to the lab* brings you
+the chain of organelles below them and stars behind. *Back to the lab* brings you
 out again, on the spot you left from. `projects.js` marks it with `vr: true`, which is what puts the
 button on the card; every other project still opens on the web, and the
 flat SYNAPSE is still one button along.
@@ -180,8 +182,8 @@ neuron is — `Harmony.chord(key, mode, degree)` — and takes its colour from
 the same hue wheel the 2D app uses, so a chord looks the same in both, and
 it asks `synapse-transport.js` to run the pulse and the beat. The room
 never learns any harmony or any rhythm: it calls `mount()` and gets a
-group, a `console` to put in its interactive list, and an `update()` to
-call with the ray it already has.
+group, the `console` surfaces to put in its interactive list, and an
+`update()` to call with the ray it already has.
 
 **The layout is the 2D app's own**, and deliberately so: seven neurons on
 a wide, shallow ellipse — `(W * .3) / S` across and `(H * .28) / S` high,
@@ -272,8 +274,10 @@ turns a near-black sky into a washed grey-blue. It sits 52 metres out,
 inside the room's 60-metre far plane, and rides with you, so it never
 clips at the corners and never parallaxes into a painted wall.
 
-All of that is **77 draw calls**, or 118 with the console up and the
-instrument playing — against the lab's own 110.
+All of that is **79 draw calls** standing in the expanse with the chain
+up, and 80 with a chamber open over the constellation — against the lab's
+own 110. Two canvases is why opening a chamber costs one call and not
+fifty.
 
 **Pressing one.** Two centimetres of core is nothing to point at in a
 headset, so what you actually press is an invisible ball a hand's width
@@ -374,60 +378,112 @@ you make them ill.
 
 ### The console
 
-Everything the app's transport bar does, on one panel laid back like a
-desk below the ring: the key and the mode, the voice, the octave and the
-inversion, the pulse and its rate, the tempo, the three arp shapes the app
-calls octaves, gate and chance, the swing, the sixteen-step grid with its
-kick, snare and hat rows, four faders off the mixer, the filter pad, and
-the six buttons that work the loop. Ninety-six things to press, in three
-rows of seven with the weave's own row above them.
+The 2D app has a look, and it is not a look made of panels. It has no
+buttons, no borders, no filled rectangles and almost no words. It has
+*organelles* — dark glass spheres with a tilted orbit and one electron
+running round it, lit teal when they are on — strung along a filament;
+beams of light with a hot round head for anything continuous; pillars of
+light in a dark tube for anything with a level; and tiny lowercase
+monospace, hugely letter-spaced and very dim, when a word cannot be
+avoided. Touching an organelle opens a full-screen *chamber* where that
+one thing is tuned, and nothing else is.
 
-The key steps **round the circle of fifths**, not up the chromatic scale,
-because that is the way the app's key ring turns. Changing it, or the
-mode, re-tunes all seven neurons and re-colours them — the hue follows
-the root pitch class — and stops anything ringing first, rather than
-leaving a chord sounding in the wrong key.
+The room copies that exactly, because a generic VR panel in the middle of
+it would read as a different piece of software.
 
-It is **one canvas on one plane**. Fifty separate little meshes would be
-fifty draw calls and fifty things to keep in step; a panel painted once
-and repainted only when something changes is one call, and it can be drawn
-with the app's own type, spacing and palette rather than with whatever a
-3D button looks like. What you press is a second, invisible plane over it:
-the hit's own `uv` says which of the ninety-six controls you are on, so
-the room's interactive list gains one object, not fifty.
+**Two surfaces, not one.**
+
+* **The chain** hangs low in front of you, where the app's `#hud` sits
+  along the bottom of the page: a filament with twelve organelles and the
+  tempo beam on it, in the app's own order — colour, height, spread,
+  voice · pulse, filter, tempo · beat, mix · loop, play, weave.
+* **A chamber** opens in front of the constellation and covers it, which
+  is what the app's sheet does to its own ring. It closes on the red bead
+  in its corner, or by touching the organelle that opened it again.
+
+Eight of the organelles open a chamber, and the chambers are the app's:
+the twelve-colour key ring with the two moods in the middle; five
+octaves, biggest lowest; three voicings; eighteen creatures for the
+eighteen voices; fourteen self-animating pulse shapes with rate, octaves,
+gate and chance under them; the round XY filter pad; the big tempo beam;
+five pillars of light over their creatures for the mixer; and the beat.
+The last two do their work where they stand: `play` runs the loop,
+`weave` arms it.
+
+**The beat chamber is not a grid.** The app does not draw one and neither
+does this: three concentric orbits round a core — kick inside, snare in
+the middle, hat outside — sixteen stations each, an arm sweeping round
+them, and a violet arc of swing along the front edge. Touching the core
+starts and stops the beat on its own. The whole plate is one region, and
+what a press means is worked out in the app's own order: the core first,
+then the swing arc, then the nearest station; a drag after that goes on
+painting stations with the value the press set.
+
+**The app's drawing, not a reading of it.** `synapse-ui.js` is the app's
+CSS transcribed for a canvas — the organelle's radial gradient and inner
+shadows, its orbit ellipse squashed to `cos 70°`, the beam's gradient and
+head, the pillar's track and cap, the filament, the separator bead, the
+`.xy` haze with its inset halo, the one red thing in the app. There is no
+`drawRoundedRect` anywhere in it. `synapse-glyphs.js` holds the app's
+icon markup **verbatim**, as the SVG strings the app ships, and
+`new Path2D(d)` parses them — so the creatures, the pulse shapes, the
+pattern dots and the arrows are the app's own art rather than a
+transcription that drifts from it.
+
+**It is two canvases on two planes.** A hundred little meshes would be a
+hundred draw calls and a hundred things to keep in step; two surfaces
+painted and repainted only when something changes are two calls, and they
+can be drawn with the app's own palette rather than with whatever a 3D
+button looks like. What you press is a second, invisible plane over each:
+the hit's own `uv` says which region you are on, so the room's
+interactive list gains two objects.
+
+Painting runs on **its own clock**, not the frame loop: the electrons
+orbit and the app's blips pulse whether or not anything was pressed, so
+the chain repaints at 12 Hz, an open chamber at 10, and the beat chamber
+— which has a sweeping arm on it — at 20. A hover or a press repaints
+immediately, whatever the clock is doing.
 
 **It needs no input code of its own.** `updateHover` already builds the
 right ray for whichever input is live — camera through the cursor, camera
-through the finger, or straight out of the controller — so the panel is
-handed that same ray and reads its own hit from it. A press works out
-what is under the ray at that instant rather than trusting the last
+through the finger, or straight out of the controller — so both surfaces
+are handed that same ray and read their own hit from it. A press works
+out what is under the ray at that instant rather than trusting the last
 frame, so a tap that lands between two frames still hits what the finger
 was on.
 
-The **playhead** is a bar over the grid, moved on the beat rather than
-painted into the canvas: a sixteenth at 180bpm would otherwise repaint a
-million pixels twelve times a second. The loop's own playhead, over the
-track, is the same trick on a clock instead of a beat.
+**Height and spread** are two chambers rather than one, because they are
+two different thoughts: height moves the whole chord by twelves and runs
+the app's −2 to +2, spread re-stacks the same three notes and runs its 0
+to 2. Both go straight into `Harmony.voice(chord, oct, inv)`, the app's
+own function, so a chord held in the room and the same chord in the app
+come out as the same MIDI numbers. The words are the app's words, too:
+Height and Spread, not Octave and Inversion.
 
-**Octave and inversion** are two steppers rather than one, because they
-are two different thoughts: `oct` moves the whole chord by twelves and
-runs the app's −2 to +2, `inv` re-stacks the same three notes and runs
-its 0 to 2. Both go straight into `Harmony.voice(chord, oct, inv)`, the
-app's own function, so a chord held in the room and the same chord in the
-app come out as the same MIDI numbers.
+The key steps **round the circle of fifths**, because that is how the
+app's key ring is laid out. Changing it, or the mood, re-tunes all seven
+neurons and re-colours them — the hue follows the root pitch class — and
+stops anything ringing first, rather than leaving a chord sounding in the
+wrong key.
 
-**The filter pad is the one control that is dragged**, because a cutoff
-and a resonance want a slide, not a nudge. It does not get drag code of
-its own: `grabStart` offers the press to the console on the way down, the
-console takes it only if the ray was on the pad, and from then until the
-release `aim()` feeds it the same ray every frame — the three lines the
-bend clock already lives on. That is why it behaves identically under a
-cursor, a thumb and a trigger, and why a drag that happens to finish over
-a button does not press that button.
+**Things you drag rather than press**: the filter pad, the tempo beam,
+gate, chance, the mixer's five pillars, the three drum pillars, the swing
+arc, painting the beat, and a chord's length. None of them gets drag code
+of its own: `grabStart` offers the press to the console on the way down,
+the console takes it only if the ray was on a region that has a drag, and
+from then until the release `aim()` feeds it the same ray every frame —
+the three lines the bend clock already lives on. That is why they behave
+identically under a cursor, a thumb and a trigger, and why a drag that
+happens to finish over an organelle does not press it.
 
-The room's hint bar sits across the bottom of the screen, which is exactly
-where the console is, so it steps out of the way the moment you play
-something — which is what the 2D app does with its own hint.
+The chain's own filter pad is hit as wide as the organelles beside it, so
+it is no harder to catch, but the uv is mapped onto the smaller disc that
+is actually drawn — otherwise the corner of the hit circle would set a
+cutoff you never pointed at.
+
+The room's hint bar sits across the bottom of the screen, below the
+chain, and steps out of the way the moment you play something — which is
+what the 2D app does with its own hint.
 
 Leaving the expanse stops the chord, the pulse, the loop **and** the
 beat. A drum track left running behind you in an empty room is a bug, not
@@ -446,19 +502,21 @@ So **the loop keeps its picture and loses its handles.** It still hangs
 outside the seven on the same ellipse — every chord an arc of its own
 colour, a knot where two meet, a bead running round it while it plays,
 the bar you are hearing brightened so you can see where in the loop you
-are. But nothing on it is grabbed. Every edit is a button on the desk,
-where it lands exactly whatever you are pointing with:
+are. But nothing on it is grabbed. The loop is **worked in its own
+chamber**, where every chord is an organelle of its own colour with its
+degree and its length under it, big enough to land on with whatever you
+are pointing with:
 
 | | |
 |---|---|
-| **append** | turn `WEAVE` on and play a chord; letting go writes it down, a bar long, with whatever bend you let go on |
-| **select** | tap the track — where along it you tapped says which step, so the track stays right however long the loop grows |
-| **re-order** | `STEP ◀ ▶` walks the picked chord along the loop |
-| **re-length** | `BARS ◀ ▶`, a quarter-bar at a time, floor of a quarter |
-| **replace** | with a step picked out, play a chord: it takes that step instead of adding one |
-| **remove** | `REMOVE` takes it out and leaves the pick on whatever fell into its place |
-| **play** | `PLAY` runs the loop and the drums re-source to it |
-| **undo** | `UNDO`, eighty deep, and snapshots rather than inverse edits — a whole-array copy of eight small objects costs nothing and cannot drift |
+| **append** | turn `weave` on at the chain and play a chord; letting go writes it down, a bar long, with whatever bend you let go on |
+| **select** | touch a chord's cell in the loop's chamber; touch it again to let it go |
+| **re-order** | the two arrows at the foot of the chamber walk the picked chord along the loop |
+| **re-length** | the beam between them, a quarter-bar at a time, floor of a quarter, ceiling of eight |
+| **replace** | with a chord picked out, play one: it takes that place instead of adding one |
+| **remove** | the cross takes it out and leaves the pick on whatever fell into its place |
+| **play** | `play`, on the chain where it is always within reach, runs the loop and the drums re-source to it |
+| **undo** | the arrow beside the cross, eighty deep, and snapshots rather than inverse edits — a whole-array copy of eight small objects costs nothing and cannot drift |
 
 Nothing of the app's capability is lost in the move; what is lost is the
 precision the drag demanded. The ceiling is the app's too: sixty-four

@@ -25,11 +25,20 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   const screenAt = (id, fu=.5, fv=.5) => ev(({id,fu,fv}) => {
     const s = LAB.synapse, P = s.panelPx(id, fu, fv);
     if (!P) return null;
-    const l = new LAB.THREE.Vector3((P.u - .5) * s.panelSize.w, (.5 - P.v) * s.panelSize.h, 0);
-    s.panel.localToWorld(l);
+    const l = new LAB.THREE.Vector3((P.u - .5) * P.size.w, (.5 - P.v) * P.size.h, 0);
+    P.obj.localToWorld(l);
     const q = l.project(LAB.camera);
-    return { x: Math.round((q.x*.5+.5)*innerWidth), y: Math.round((-q.y*.5+.5)*innerHeight) };
+    return { x: Math.round((q.x*.5+.5)*innerWidth), y: Math.round((-q.y*.5+.5)*innerHeight), on: P.on };
   }, {id,fu,fv});
+  /* the pointer has to sit still for a frame before the button goes
+     down: the room works out what is under the ray on its own clock */
+  const clickAt = async (id, fu=.5, fv=.5) => {
+    const p = await screenAt(id, fu, fv);
+    if (!p) return null;
+    await page.mouse.move(p.x, p.y); await settle(700);
+    await page.mouse.click(p.x, p.y); await settle(700);
+    return p;
+  };
 
   /* play a chord: take the neuron, bend it if asked, let it go */
   const play = (deg, bead) => ev(({deg,bead}) => {
@@ -51,10 +60,9 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   t(await ev(() => LAB.synapse.steps.length === 0), 'playing a chord with the weave off writes nothing down');
 
   /* ---- switching it on through the glass, with a real click ---- */
-  let p = await screenAt('weave');
-  await page.mouse.move(p.x, p.y); await settle(600);
-  await page.mouse.click(p.x, p.y); await settle(600);
-  t(await ev(() => LAB.synapse.weaving), 'a click on WEAVE turns it on');
+  let p = await clickAt('weave');
+  t(p && p.on === 'chain', 'the weave organelle hangs on the chain with the rest');
+  t(await ev(() => LAB.synapse.weaving), 'and a click on it turns the weave on');
 
   /* ---- four chords go in, in the order they were played ---- */
   for (const [d, bend] of [[0,null],[3,null],[4,2],[5,null]]) { await play(d, bend); await settle(350); }
@@ -65,34 +73,45 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   t(r.steps[2].bead === 2, 'and a chord let go on a bend keeps the bend — bead ' + r.steps[2].bead);
   t(r.rib.visible && r.rib.knots === 4, 'the loop appears round the neurons with a knot per chord — ' + r.rib.knots);
 
-  mark('track');
-  /* ---- picking a step out of the track, with the pointer ---- */
-  p = await screenAt('track', 5/8, .5);               /* middle of the third of four */
-  await page.mouse.move(p.x, p.y); await settle(600);
-  await page.mouse.click(p.x, p.y); await settle(600);
-  t(await ev(() => LAB.synapse.selected === 2), 'clicking a third of the way along the track picks the third step — ' + await ev(()=>LAB.synapse.selected));
-  await page.mouse.click(p.x, p.y); await settle(600);
+  mark('the loop’s chamber');
+  /* ---- the chamber where the loop is worked: a cell per chord ---- */
+  p = await clickAt('loop');
+  t(await ev(() => LAB.synapse.chamber === 'weave'), 'the loop organelle opens the loop’s own chamber');
+  r = await ev(() => ({ cells: LAB.synapse.hotIds().filter(i => /^step:/.test(i)).length,
+                        edits: ['back','fwd','bars','remove','undo'].filter(i => LAB.synapse.hotIds().includes(i)) }));
+  t(r.cells === 4, 'with one cell for each chord in it — ' + r.cells);
+  t(r.edits.length === 5, 'and the app’s whole weavebar along the foot of it — ' + r.edits.join(' '));
+
+  /* ---- picking a chord out of it, with the pointer ---- */
+  p = await clickAt('step:2');
+  t(p && p.on === 'chamber', 'the chords are on the chamber, over the constellation');
+  t(await ev(() => LAB.synapse.selected === 2), 'clicking the third cell picks the third chord — ' + await ev(()=>LAB.synapse.selected));
+  await page.mouse.click(p.x, p.y); await settle(700);
   t(await ev(() => LAB.synapse.selected === null), 'and clicking it again lets it go');
-  await page.mouse.click(p.x, p.y); await settle(600);
+  await page.mouse.click(p.x, p.y); await settle(700);
 
   /* ---- re-ordering ---- */
   r = await ev(() => { const s = LAB.synapse;
-    s.press('step-'); const back = s.steps.map(x=>x.deg).join(',') + '/' + s.selected;
-    s.press('step+'); const fwd  = s.steps.map(x=>x.deg).join(',') + '/' + s.selected;
+    s.press('back'); const back = s.steps.map(x=>x.deg).join(',') + '/' + s.selected;
+    s.press('fwd');  const fwd  = s.steps.map(x=>x.deg).join(',') + '/' + s.selected;
     return { back, fwd }; });
-  t(r.back === '0,4,3,5/1', 'STEP ◀ walks the picked chord back down the loop — ' + r.back);
-  t(r.fwd  === '0,3,4,5/2', 'and STEP ▶ walks it up again — ' + r.fwd);
+  t(r.back === '0,4,3,5/1', '◀ walks the picked chord back down the loop — ' + r.back);
+  t(r.fwd  === '0,3,4,5/2', 'and ▶ walks it up again — ' + r.fwd);
 
-  /* ---- re-lengthening ---- */
+  /* ---- re-lengthening: a beam you slide, not a stepper ---- */
   r = await ev(() => { const s = LAB.synapse, out = {};
-    s.press('bars+'); out.up = s.steps[2].bars;
-    s.press('bars-'); s.press('bars-'); out.down = s.steps[2].bars;
-    for (let i = 0; i < 8; i++) s.press('bars-'); out.floor = s.steps[2].bars;
+    s.slide('bars', 1, .5);  out.up = s.steps[2].bars;
+    s.slide('bars', 0, .5);  out.floor = s.steps[2].bars;
+    s.slide('bars', .5, .5); out.mid = s.steps[2].bars;
     out.tot = s.transport.totalBars();
+    out.quarters = [.1,.2,.3,.4,.6,.7,.8,.9].map(u => { s.slide('bars', u, .5); return s.steps[2].bars; });
+    s.slide('bars', 0, .5);
     return out; });
-  t(r.up === 1.25 && r.down === 0.75, 'BARS moves a chord a quarter-bar at a time — ' + r.up + ', ' + r.down);
-  t(r.floor === 0.25, 'and will not shrink it past a quarter — ' + r.floor);
-  t(Math.abs(r.tot - 3.25) < 1e-9, 'which shortens the loop itself — ' + r.tot + ' bars');
+  t(r.up === 8, 'the length beam runs to the app’s eight bars — ' + r.up);
+  t(r.floor === 0.25, 'and will not shrink a chord past a quarter — ' + r.floor);
+  t(r.mid > 3 && r.mid < 5, 'halfway along is about four — ' + r.mid);
+  t(r.quarters.every(b => Math.abs(b * 4 - Math.round(b * 4)) < 1e-9),
+    'and it lands on quarter-bars the whole way — ' + r.quarters.join(' '));
 
   /* ---- replacing: a picked step takes the next chord you play ---- */
   await play(6, 1);
@@ -108,14 +127,14 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
     s.press('remove'); out.after = s.steps.map(x=>x.deg).join(','); out.sel = s.selected;
     s.press('undo');   out.back = s.steps.map(x=>x.deg).join(',');
     return out; });
-  t(r.after === '0,3,5', 'REMOVE takes the picked chord out — ' + r.after);
+  t(r.after === '0,3,5', 'the cross takes the picked chord out — ' + r.after);
   t(r.sel === 2, 'and leaves the pick on what fell into its place — ' + r.sel);
-  t(r.back === '0,3,6,5', 'UNDO puts it back exactly as it was — ' + r.back);
+  t(r.back === '0,3,6,5', 'and the arrow back puts it exactly as it was — ' + r.back);
 
   mark('play');
-  /* ---- playing the loop ---- */
+  /* ---- playing the loop: PLAY is on the chain, under the chamber ---- */
   await ev(() => { const s = LAB.synapse;
-    while (s.selected !== null) s.press('track', 0);   /* drop the pick */
+    if (s.selected !== null) s.press('step:' + s.selected);   /* drop the pick */
     s.press('play'); });
   await settle(1800);
   r = await ev(() => { const s = LAB.synapse;
@@ -152,67 +171,82 @@ const mark = m => { if (process.env.TRACE) console.log('.. ' + m); };
   /* ---- clearing it out again ---- */
   await ev(() => { const s = LAB.synapse;
     while (s.undoDepth()) s.press('undo');
-    s.weaving = false; });
+    s.weaving = false; s.closeChamber(); });
   r = await ev(() => ({ steps: LAB.synapse.steps.length, rib: LAB.synapse.ribbon().visible }));
   t(r.steps === 0 && !r.rib, 'undo walks all the way back to an empty loop');
 
-  mark('oct/inv');
-  /* ---- octave and inversion: the two knobs the voicing hangs on ---- */
+  mark('height/spread');
+  /* ---- height and spread: the two chambers the voicing hangs on ---- */
   r = await ev(() => { const s = LAB.synapse, H = s.engine.Harmony, out = {};
     const c = s.neurons.find(n => n.deg === 0).chord;
     out.oct0 = s.oct; out.inv0 = s.inv;
     out.v0 = H.voice(c, 0, 0).notes.slice();
-    s.press('oct+'); out.oct1 = s.oct; out.v1 = H.voice(c, s.oct, s.inv).notes.slice();
-    s.press('oct-'); s.press('oct-'); out.octm = s.oct;
-    for (let i = 0; i < 9; i++) s.press('oct-'); out.octMin = s.oct;
-    for (let i = 0; i < 9; i++) s.press('oct+'); out.octMax = s.oct;
-    for (let i = 0; i < 9; i++) s.press('oct-'); s.press('oct+'); s.press('oct+');
-    out.octBack = s.oct;
-    s.press('inv+'); out.inv1 = s.inv; out.i1 = H.voice(c, 0, 1).notes.slice();
-    for (let i = 0; i < 9; i++) s.press('inv+'); out.invMax = s.inv;
-    for (let i = 0; i < 9; i++) s.press('inv-'); out.invMin = s.inv;
+    s.press('height');
+    out.cells = s.hotIds().filter(i => /^oct:/.test(i)).sort().join(' ');
+    s.press('oct:1'); out.oct1 = s.oct; out.v1 = H.voice(c, s.oct, s.inv).notes.slice();
+    s.press('oct:-2'); out.octMin = s.oct;
+    s.press('oct:2');  out.octMax = s.oct;
+    s.press('oct:0');  s.press('close');
+    s.press('spread');
+    out.spreads = s.hotIds().filter(i => /^inv:/.test(i)).length;
+    s.press('inv:1'); out.inv1 = s.inv; out.i1 = H.voice(c, 0, 1).notes.slice();
+    s.press('inv:2'); out.invMax = s.inv;
+    s.press('inv:0'); out.invMin = s.inv;
+    s.press('close');
     return out; });
   t(r.oct0 === 0 && r.inv0 === 0, 'the room opens at the middle octave, root position');
-  t(String(r.v1) === String(r.v0.map(n => n + 12)), 'OCT ▶ lifts the whole chord an octave — ' + r.v0 + ' to ' + r.v1);
-  t(r.octMin === -2 && r.octMax === 2, 'and the octave stops where the app stops it — ' + r.octMin + ' to ' + r.octMax);
-  t(r.invMin === 0 && r.invMax === 2, 'the inversion runs the app’s nought to two — ' + r.invMin + ' to ' + r.invMax);
-  t(String(r.i1) !== String(r.v0), 'an inversion re-stacks the chord — ' + r.v0 + ' to ' + r.i1);
+  t(r.cells === 'oct:-1 oct:-2 oct:0 oct:1 oct:2', 'height lays out the app’s five octaves — ' + r.cells);
+  t(String(r.v1) === String(r.v0.map(n => n + 12)), 'the one above the middle lifts the whole chord an octave — ' + r.v0 + ' to ' + r.v1);
+  t(r.octMin === -2 && r.octMax === 2, 'and they stop where the app stops them — ' + r.octMin + ' to ' + r.octMax);
+  t(r.spreads === 3 && r.invMin === 0 && r.invMax === 2, 'spread is the app’s three voicings — ' + r.spreads);
+  t(String(r.i1) !== String(r.v0), 'a spread re-stacks the chord — ' + r.v0 + ' to ' + r.i1);
   t(String(r.i1.map(n=>((n%12)+12)%12).sort()) === String(r.v0.map(n=>((n%12)+12)%12).sort()),
     'without changing a single note of it — ' + r.i1.map(n=>((n%12)+12)%12).sort().join(' '));
 
   /* they reach the sound, not only the number */
   r = await ev(async () => { const s = LAB.synapse;
-    s.press('oct+'); s.hold(s.neurons.find(n => n.deg === 0));
+    s.press('height'); s.press('oct:1'); s.press('close');
+    s.hold(s.neurons.find(n => n.deg === 0));
     await new Promise(r => setTimeout(r, 200));
     const hi = s.ringing.notes.slice();
-    s.letGo(); s.press('oct-'); s.press('oct-');
+    s.letGo();
+    s.press('height'); s.press('oct:-1'); s.press('close');
     s.hold(s.neurons.find(n => n.deg === 0));
     await new Promise(r => setTimeout(r, 200));
     const lo = s.ringing.notes.slice();
-    s.letGo(); s.press('oct+');
+    s.letGo();
+    s.press('height'); s.press('oct:0'); s.press('close');
     return { hi, lo }; });
   t(r.hi[0] - r.lo[0] === 24, 'and a chord held two octaves apart really is two octaves apart — ' + r.lo[0] + ' and ' + r.hi[0]);
 
   mark('filter');
-  /* ---- the filter pad: the one control you drag ---- */
-  const corner = await screenAt('filter', .88, .88);   /* bottom right of the pad */
-  const start = await screenAt('filter', .12, .12);    /* top left */
+  /* ---- the filter pad: the one thing on the chain you drag ----
+     Its disc is hit as wide as the organelles beside it, so a quarter
+     of the way in is near the corner of the pad you are actually
+     setting. What the test is after is that the pad is the right way
+     up — low and dark at the bottom left, open and bright at the top
+     right — and that it reaches both ends. */
+  const corner = await screenAt('filter', .75, .75);   /* bottom right of the pad */
+  const start = await screenAt('filter', .25, .25);    /* top left */
   const before = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
   await page.mouse.move(start.x, start.y); await settle(600);
   await page.mouse.down(); await settle(600);
   const grabbed = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
-  t(Math.abs(grabbed.x - .12) < .06 && Math.abs(grabbed.y - .88) < .06,
-    'pressing the pad puts the filter where you pressed, and the right way up — '
-    + grabbed.x.toFixed(2) + ',' + grabbed.y.toFixed(2) + ' from its top left corner');
+  t(grabbed.x < .25 && grabbed.y > .75,
+    'pressing its top left corner shuts the filter and opens the resonance — '
+    + grabbed.x.toFixed(2) + ',' + grabbed.y.toFixed(2));
   const mid = await screenAt('filter', .5, .5);
   await page.mouse.move(mid.x, mid.y); await settle(700);
+  const middling = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
+  t(Math.abs(middling.x - .5) < .06 && Math.abs(middling.y - .5) < .06,
+    'the middle of it is the middle of both — ' + middling.x.toFixed(2) + ',' + middling.y.toFixed(2));
   await page.mouse.move(corner.x, corner.y); await settle(700);
   const dragged = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
-  t(Math.abs(dragged.x - .88) < .06 && Math.abs(dragged.y - .12) < .06,
-    'and it follows the pointer across the pad — ' + dragged.x.toFixed(2) + ',' + dragged.y.toFixed(2));
+  t(dragged.x > .75 && dragged.y < .25,
+    'and it follows the pointer the whole way across — ' + dragged.x.toFixed(2) + ',' + dragged.y.toFixed(2));
   t(dragged.x !== before.x || dragged.y !== before.y, 'which is a real move from where it started');
   await page.mouse.up(); await settle(600);
-  const away = await screenAt('filter', .12, .5);
+  const away = await screenAt('filter', .25, .5);
   await page.mouse.move(away.x, away.y); await settle(700);
   const let_go = await ev(() => ({ ...LAB.synapse.engine.Synth.filt }));
   t(Math.abs(let_go.x - dragged.x) < 1e-6 && Math.abs(let_go.y - dragged.y) < 1e-6,

@@ -48,6 +48,31 @@ export const DRUM_ROWS = ['kick', 'snare', 'hat'];
 
 export const MAX_BARS = 64;
 
+/* The pulse shapes, the app's own, with nothing of a running transport
+   in them — so an icon can draw the shape it stands for without one. */
+export function shape(n, mode, octs) {
+  let p = [];
+  for (let o = 0; o < octs; o++) p = p.concat(n.map(x => x + 12 * o));
+  const L = p.length;
+  const conv = () => {
+    const o = []; let i = 0, j = L - 1;
+    while (i <= j) { o.push(p[i]); if (i !== j) o.push(p[j]); i++; j--; }
+    return o;
+  };
+  switch (PULSES[mode]) {
+    case 'rise': return p;
+    case 'fall': return p.slice().reverse();
+    case 'wave': return L > 2 ? p.concat(p.slice(1, -1).reverse()) : p;
+    case 'dip': { const r = p.slice().reverse(); return L > 2 ? r.concat(r.slice(1, -1).reverse()) : r; }
+    case 'converge': return conv();
+    case 'diverge': return conv().reverse();
+    case 'thumb': { const o = []; for (let i = 1; i < L; i++) o.push(p[0], p[i]); return o.length ? o : p; }
+    case 'pinky': { const o = []; for (let i = 0; i < L - 1; i++) o.push(p[i], p[L - 1]); return o.length ? o : p; }
+    case 'echo': return p.flatMap(x => [x, x]);
+    default: return p;
+  }
+}
+
 export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}) {
   sounding = sounding || (() => []);
   onStep = onStep || (() => {});
@@ -106,28 +131,7 @@ export function makeTransport({ sounding, onStep, onDrum, onBeat, onChord } = {}
   const swingFor = (r, k) => ((r === 0.25 || r === 0.5) && k % 2 ? beat.swing * r * 0.5 : 0);
 
   /* ---- the pulse shapes, the app's own ------------------------------ */
-  function pattern(n, mode = arp.mode, octs = arp.octs) {
-    let p = [];
-    for (let o = 0; o < octs; o++) p = p.concat(n.map(x => x + 12 * o));
-    const L = p.length;
-    const conv = () => {
-      const o = []; let i = 0, j = L - 1;
-      while (i <= j) { o.push(p[i]); if (i !== j) o.push(p[j]); i++; j--; }
-      return o;
-    };
-    switch (PULSES[mode]) {
-      case 'rise': return p;
-      case 'fall': return p.slice().reverse();
-      case 'wave': return L > 2 ? p.concat(p.slice(1, -1).reverse()) : p;
-      case 'dip': { const r = p.slice().reverse(); return L > 2 ? r.concat(r.slice(1, -1).reverse()) : r; }
-      case 'converge': return conv();
-      case 'diverge': return conv().reverse();
-      case 'thumb': { const o = []; for (let i = 1; i < L; i++) o.push(p[0], p[i]); return o.length ? o : p; }
-      case 'pinky': { const o = []; for (let i = 0; i < L - 1; i++) o.push(p[i], p[L - 1]); return o.length ? o : p; }
-      case 'echo': return p.flatMap(x => [x, x]);
-      default: return p;
-    }
-  }
+  const pattern = (n, mode = arp.mode, octs = arp.octs) => shape(n, mode, octs);
 
   /* what one step plays: most patterns one note, 'stab' the whole chord */
   function stepNotes(seq, k, chord, mode, st) {

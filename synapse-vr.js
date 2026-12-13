@@ -26,6 +26,12 @@
 
 import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
 import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX, MAX_BARS } from './synapse-transport.js';
+import * as UI from './synapse-ui.js';
+import {
+  NEBULA, VOICE_ART, VOICE_GLYPHS, PULSE_ART, PULSE_GLYPHS,
+  rateArt, octsArt, heightArt, heightGlyph, spreadArt, spreadGlyph,
+  MIX_ROWS, DIVS, divArt, DRUM_ART, beatGlyph, mixGlyph, WEAVE_ART, ARROW_L, ARROW_R
+} from './synapse-glyphs.js';
 
 export const ORDER = [0, 4, 1, 5, 2, 6, 3];
 
@@ -779,7 +785,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     },
 
     /* the weave moving on to its next chord */
-    onChord: (step, i) => { playStep(step); paintPanel(); },
+    onChord: (step, i) => { playStep(step); },
 
     /* a step of the pulse: the neuron flares and flings six sparks out
        along one of its own dendrites, which is the app's step() exactly */
@@ -803,84 +809,101 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       else hatV = 1;
     },
 
-    onBeat: pos => { head.visible = true; head.position.x = (padX(pos) + GRID.w / 2) / PW * PANEL.w - PANEL.w / 2; }
+    /* the beat's position is read where it is drawn — the beat
+       chamber's own orbits — rather than pushed into a mesh */
+    onBeat: () => {}
   });
 
   /* ---- the console ----------------------------------------------------
-     One desk, laid back in front of you, carrying everything the 2D app's
-     chrome carries: the weave along the top, the sound in the middle, the
-     beat grid and the filter pad along the bottom.
+     The 2D app has no buttons, no panels and no boxes. It has a thread
+     of organelles along the bottom of the screen — dark glass spheres
+     with a tilted orbit and an electron running it — and touching one
+     opens a chamber, a quiet field where that one thing is tuned with
+     big cells, beams of light and pillars of light. That is the whole
+     of its chrome, and it is the thing people remember about it.
 
-     It is one canvas on one plane. A hundred separate little meshes would
-     be a hundred draw calls and a hundred things to keep in step; a panel
-     painted once and repainted only when something changes is one call,
-     and it can be drawn with the app's own type, spacing and palette
-     rather than with whatever a 3D button looks like. What you press is a
-     second, invisible plane over it: the hit's own uv says which control
-     you are on, so the room's interactive list gains one object. */
-  const PANEL = { w: 2.80, h: 1.04, x: 0, y: 0.82, z: -1.92 };
-  const PW = 2048, PH = 760;
+     So the room has the same two pieces rather than a desk of
+     switches. A chain hangs below the constellation with the app's own
+     eleven organelles on it in the app's own order, and a chamber
+     opens on the surface beneath it, carrying the app's own layout for
+     whichever one you touched. Nothing is drawn with a border, a
+     rectangle or a fill; everything is drawn with synapse-ui.js, which
+     is the app's CSS transcribed for a canvas, and the glyphs are the
+     app's own markup, parsed and drawn rather than redrawn by hand.
 
-  const panel = new THREE.Group();
-  panel.position.set(PANEL.x, PANEL.y, PANEL.z);
-  group.add(panel);
-  /* Laid back like a desk rather than stood up like a sign: at about
-     forty degrees it takes half the height on screen, which is what keeps
-     it clear of the two low neurons behind it, and it still faces you
-     squarely enough to read. */
-  panel.lookAt(PANEL.x, 2.10, PANEL.z + 1.00);
-
-  const pcv = document.createElement('canvas');
-  pcv.width = PW; pcv.height = PH;
-  const pg = pcv.getContext('2d');
-  const ptex = new THREE.CanvasTexture(pcv);
-  ptex.colorSpace = THREE.SRGBColorSpace;
-  ptex.anisotropy = 8;
-
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(PANEL.w, PANEL.h),
-    new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false })
-  );
-  face.renderOrder = 20;
-  panel.add(face);
-
-  const pick = new THREE.Mesh(
-    new THREE.PlaneGeometry(PANEL.w, PANEL.h),
-    new THREE.MeshBasicMaterial({ visible: false })
-  );
-  panel.add(pick);
-
-  /* ---- where everything is, in canvas pixels ---- */
-  const WROW = 14;                                 /* the weave's own buttons */
-  const TRACK = { x: 24, y: 90, w: PW - 48, h: 92 };
-  const ROWS = [196, 274, 352];                    /* three rows of seven */
-  const GRID = { x0: 150, step: 100, w: 90, y: 442, h: 76, gap: 6 };
-  const FILT = { x: 1790, y: 442, s: 240 };
-  const padX = c => GRID.x0 + c * GRID.step;
-  const padY = r => GRID.y + r * (GRID.h + GRID.gap);
-
-  const cellX = (i, n) => i * (PW / n);
-
-  /* every hot rect on the panel, in canvas pixels, with what it does */
-  const HOT = [];
-  const hot = (id, x, y, w, h, act) => HOT.push({ id, x, y, w, h, act });
-
+     Two surfaces, two draw calls. What you press is an invisible plane
+     over each: the hit's uv says which organelle you are on, and an
+     organelle is a disc to the ray, not the box around it. */
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const wrap = (v, n) => ((v % n) + n) % n;
   const arp = transport.arp, beat = transport.beat, prog = transport.prog;
 
-  /* a stepper: a label, a value, and an arrow at either end */
-  function stepper(i, n, row, id, dec, inc) {
-    const w = PW / n, x = cellX(i, n), y = row;
-    hot(id + '-', x + 14, y + 7, 54, 54, dec);
-    hot(id + '+', x + w - 68, y + 7, 54, 54, inc);
-    return { id, x, y, w };
+  /* The chain hangs low and near, where the app's HUD sits and clear of
+     the two neurons at the bottom of the ring; the chamber opens in
+     front of the constellation and covers it, which is what the app's
+     full-screen sheet does and why its close bead is never far. */
+  const BAR  = { w: 2.10, h: 0.234, x: 0, y: 0.95, z: -1.85 };
+  const ROOM = { w: 2.70, h: 1.028, x: 0, y: 1.76, z: -2.60 };
+  const BW = 1792, BH = 200;
+  const RW = 1792, RH = 682;
+
+  function surface(S, w, h, aimY, aimZ) {
+    const grp = new THREE.Group();
+    grp.position.set(S.x, S.y, S.z);
+    group.add(grp);
+    grp.lookAt(S.x, aimY, S.z + aimZ);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(S.w, S.h),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    face.renderOrder = 20;
+    grp.add(face);
+    const pick = new THREE.Mesh(
+      new THREE.PlaneGeometry(S.w, S.h),
+      new THREE.MeshBasicMaterial({ visible: false }));
+    grp.add(pick);
+    return { S, w, h, grp, cv, g, tex, face, pick };
   }
-  function toggle(i, n, row, id, act) {
-    const w = PW / n, x = cellX(i, n), y = row;
-    hot(id, x + 14, y + 7, w - 28, 54, act);
-    return { id, x, y, w };
+
+  const bar  = surface(BAR,  BW, BH, 1.62, 1.20);
+  const room = surface(ROOM, RW, RH, 1.62, 1.90);
+  room.grp.visible = false;
+
+  const bg = bar.g, rg = room.g;
+
+  /* ---- what the ray can be on ----------------------------------------
+     A region is a disc or a box in canvas pixels, with what a press
+     does and, where the app drags rather than taps, what a drag does.
+     The chamber's list is thrown away and rebuilt whenever a different
+     chamber opens, so a control only exists while it is on screen. */
+  const BHOT = [], CHOT = [];
+  let hotId = null, chamberId = null, chamberPaint = null, chamberFps = 10;
+
+  const disc = (list, id, x, y, r, act, o = {}) =>
+    list.push({ id, disc: true, x, y, r, act, ...o });
+  const box = (list, id, x, y, w, h, act, o = {}) =>
+    list.push({ id, x, y, w, h, act, ...o });
+
+  function regionAt(list, px, py) {
+    for (const r of list) {
+      if (r.disc) {
+        if (Math.hypot(px - r.x, py - r.y) <= r.r) {
+          _uv.u = (px - r.x + r.r) / (r.r * 2); _uv.v = (py - r.y + r.r) / (r.r * 2);
+          return r;
+        }
+      } else if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+        _uv.u = (px - r.x) / r.w; _uv.v = (py - r.y) / r.h;
+        return r;
+      }
+    }
+    return null;
   }
+  const _uv = { u: 0, v: 0 };
 
   /* ---- the weave ------------------------------------------------------
      The app draws its progression as a knotted string round the
@@ -892,10 +915,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      So the loop keeps its picture and loses its handles. It still hangs
      round the neurons, still shows every chord as an arc of its own
      colour with a knot at each join and a bead running round it — but
-     what you work is the track below, where every edit is a button and
-     lands exactly, with a cursor, a thumb or a trigger alike. Nothing of
-     the app's is lost in the move: append, re-order, re-length, replace,
-     remove, play, undo. */
+     what you work is its chamber, where every chord is a cell of its own
+     colour you can touch. Nothing of the app's is lost in the move:
+     append, re-order, re-length, replace, remove, play, undo. */
   let weaving = false, sel = null;
   const undo = { back: [] };
   const snap = () => prog.steps.map(st => ({ ...st }));
@@ -929,18 +951,6 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     prog.idx = -1;
     return true;
   }
-
-  const wButtons = [
-    toggle(0, 6, WROW, 'weave', () => { weaving = !weaving; }),
-    toggle(1, 6, WROW, 'play', () => { transport.setPlaying(!prog.playing); }),
-    stepper(2, 6, WROW, 'step',
-      () => moveSel(-1), () => moveSel(1)),
-    stepper(3, 6, WROW, 'bars',
-      () => resize(-0.25), () => resize(0.25)),
-    toggle(4, 6, WROW, 'remove', () => removeSel()),
-    toggle(5, 6, WROW, 'undo', () => undoStep())
-  ];
-
   function moveSel(d) {
     if (sel == null || prog.steps.length < 2) return;
     const to = wrap(sel + d, prog.steps.length);
@@ -952,8 +962,8 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   }
   function resize(d) {
     if (sel == null || !prog.steps[sel]) return;
-    const room = MAX_BARS - transport.totalBars();
-    if (d > 0 && room < d) return;
+    const left = MAX_BARS - transport.totalBars();
+    if (d > 0 && left < d) return;
     remember();
     prog.steps[sel].bars = clamp(+(prog.steps[sel].bars + d).toFixed(2), 0.25, MAX_BARS);
     prog.idx = -1;
@@ -967,80 +977,13 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     if (!prog.steps.length) transport.setPlaying(false);
   }
 
-  /* the track is one hot rect: which step you pressed comes from where
-     along it you were, so it needs no rect per step and stays right as
-     the loop grows */
-  hot('track', TRACK.x, TRACK.y, TRACK.w, TRACK.h, (u) => {
-    const tot = transport.totalBars();
-    if (!tot) return;
-    let acc = 0;
-    const at = u * tot;
-    for (let i = 0; i < prog.steps.length; i++) {
-      acc += prog.steps[i].bars;
-      if (at < acc) { sel = (sel === i ? null : i); return; }
-    }
-    sel = prog.steps.length - 1;
-  });
-
-  /* ---- the sound ---- */
-  const C = 7;
-  const steppers = [
-    stepper(0, C, ROWS[0], 'key',    () => shiftKey(-1), () => shiftKey(1)),
-    stepper(2, C, ROWS[0], 'voice',  () => { Synth.voice = wrap(Synth.voice - 1, VOICE_NAMES.length); },
-                                     () => { Synth.voice = wrap(Synth.voice + 1, VOICE_NAMES.length); }),
-    stepper(3, C, ROWS[0], 'oct',    () => { oct = clamp(oct - 1, -2, 2); reVoice(); },
-                                     () => { oct = clamp(oct + 1, -2, 2); reVoice(); }),
-    stepper(4, C, ROWS[0], 'inv',    () => { inv = clamp(inv - 1, 0, 2); reVoice(); },
-                                     () => { inv = clamp(inv + 1, 0, 2); reVoice(); }),
-
-    stepper(5, C, ROWS[0], 'pulse',  () => { arp.mode = wrap(arp.mode - 1, PULSES.length); afterPulse(); },
-                                     () => { arp.mode = wrap(arp.mode + 1, PULSES.length); afterPulse(); }),
-    stepper(6, C, ROWS[0], 'rate',   () => { arp.rate = clamp(arp.rate - 1, 0, RATES.length - 1); transport.lock(); },
-                                     () => { arp.rate = clamp(arp.rate + 1, 0, RATES.length - 1); transport.lock(); }),
-    stepper(0, C, ROWS[1], 'bpm',    () => transport.setBpm(arp.bpm - 2),
-                                     () => transport.setBpm(arp.bpm + 2)),
-    stepper(1, C, ROWS[1], 'octs',   () => { arp.octs = clamp(arp.octs - 1, 1, 4); },
-                                     () => { arp.octs = clamp(arp.octs + 1, 1, 4); }),
-    stepper(2, C, ROWS[1], 'gate',   () => { arp.gate = clamp(+(arp.gate - 0.05).toFixed(2), 0.05, 1); },
-                                     () => { arp.gate = clamp(+(arp.gate + 0.05).toFixed(2), 0.05, 1); }),
-
-    stepper(3, C, ROWS[1], 'chance', () => { arp.chance = clamp(+(arp.chance - 0.05).toFixed(2), 0, 1); },
-                                     () => { arp.chance = clamp(+(arp.chance + 0.05).toFixed(2), 0, 1); }),
-    stepper(4, C, ROWS[1], 'swing',  () => { beat.swing = clamp(+(beat.swing - 0.1).toFixed(2), 0, 1); },
-                                     () => { beat.swing = clamp(+(beat.swing + 0.1).toFixed(2), 0, 1); }),
-    stepper(6, C, ROWS[1], 'synth',  () => Synth.setMix('synth', Synth.mix.synth - 0.05),
-                                     () => Synth.setMix('synth', Synth.mix.synth + 0.05)),
-    stepper(0, C, ROWS[2], 'level',  () => Synth.setMix('drums', Synth.mix.drums - 0.05),
-                                     () => Synth.setMix('drums', Synth.mix.drums + 0.05)),
-
-    stepper(1, C, ROWS[2], 'reverb', () => Synth.setMix('reverb', Synth.mix.reverb - 0.05),
-                                     () => Synth.setMix('reverb', Synth.mix.reverb + 0.05)),
-    stepper(2, C, ROWS[2], 'delay',  () => Synth.setMix('delay', Synth.mix.delay - 0.05),
-                                     () => Synth.setMix('delay', Synth.mix.delay + 0.05)),
-    stepper(3, C, ROWS[2], 'kick',   () => { Synth.drumLv.kick = clamp(+(Synth.drumLv.kick - 0.1).toFixed(2), 0, 1); },
-                                     () => { Synth.drumLv.kick = clamp(+(Synth.drumLv.kick + 0.1).toFixed(2), 0, 1); }),
-    stepper(4, C, ROWS[2], 'snare',  () => { Synth.drumLv.snare = clamp(+(Synth.drumLv.snare - 0.1).toFixed(2), 0, 1); },
-                                     () => { Synth.drumLv.snare = clamp(+(Synth.drumLv.snare + 0.1).toFixed(2), 0, 1); }),
-    stepper(5, C, ROWS[2], 'hat',    () => { Synth.drumLv.hat = clamp(+(Synth.drumLv.hat - 0.1).toFixed(2), 0, 1); },
-                                     () => { Synth.drumLv.hat = clamp(+(Synth.drumLv.hat + 0.1).toFixed(2), 0, 1); })
-  ];
-
-  const modeToggle = toggle(1, C, ROWS[0], 'mode', () => flipMode());
-  const beatToggle = toggle(5, C, ROWS[1], 'solo', () => { beat.solo = !beat.solo; });
-
-  /* Changing key, mode, octave or spread re-voices every chord, so
+  /* ---- what the controls do -------------------------------------------
+     Changing key, mode, octave or spread re-voices every chord, so
      anything ringing is wrong the moment it lands: it is stopped first
      rather than left to clash. The whole ring takes its colours from a
      new key too, because the hue follows the root pitch class. */
-  function shiftKey(d) {
-    const i = FIFTHS.indexOf(key);
-    silence(); stopSeq();
-    retune(FIFTHS[wrap((i < 0 ? 0 : i) + d, 12)], mode);
-  }
-  function flipMode() {
-    silence(); stopSeq();
-    retune(key, mode === 'major' ? 'minor' : 'major');
-  }
+  function setKey(k) { silence(); stopSeq(); retune(k, mode); }
+  function setMode(m) { if (m === mode) return; silence(); stopSeq(); retune(key, m); }
   function reVoice() { silence(); stopSeq(); prog.idx = -1; }
 
   /* changing the pulse while a chord is sounding has to change what that
@@ -1053,317 +996,768 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     else if (!ringing.voices.size) startVoices(ringing.notes);
   }
 
-  /* ---- the filter ------------------------------------------------------
-     The app's one continuous control: an XY pad, cutoff across and
-     resonance up. Every other control on this desk is a button because a
-     button cannot be missed, but a filter wants a slide, so this one is
-     dragged — and it is dragged with the machinery the bend clock already
-     uses, the press taken on the way down and the ray read every frame
-     until it lets go, which is why it behaves the same under a mouse, a
-     thumb and a trigger. */
-  hot('filter', FILT.x, FILT.y, FILT.s, FILT.s, () => {});
-
-  /* the grid: three rows of sixteen */
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 16; c++) {
-      hot('pad:' + r + ':' + c, padX(c), padY(r), GRID.w, GRID.h,
-          () => { beat.grid[r][c] = beat.grid[r][c] ? 0 : 1; });
-    }
-  }
-
-  /* the beat's playhead: a bar over the grid, moved on the beat rather
-     than painted into the canvas, so a sixteenth at 180bpm does not
-     repaint two million pixels twelve times a second */
-  const head = new THREE.Mesh(
-    new THREE.PlaneGeometry(GRID.w / PW * PANEL.w, (padY(2) + GRID.h - GRID.y) / PH * PANEL.h),
-    new THREE.MeshBasicMaterial(additive({ color: 0x62e6d6, opacity: 0.17 }))
-  );
-  head.position.set(0, PANEL.h / 2 - (GRID.y + (padY(2) + GRID.h - GRID.y) / 2) / PH * PANEL.h, 0.002);
-  head.visible = false;
-  head.renderOrder = 21;
-  panel.add(head);
-
-  /* and the weave's: it crosses the track once a loop, so it moves every
-     frame and cannot be painted either */
-  const wHead = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.006, TRACK.h / PH * PANEL.h),
-    new THREE.MeshBasicMaterial(additive({ color: 0xffffff, opacity: 0.85 }))
-  );
-  wHead.position.z = 0.002;
-  wHead.visible = false;
-  wHead.renderOrder = 21;
-  panel.add(wHead);
-
-  /* ---- painting it ---- */
-  const INK = '#e8ebff', DIM = 'rgba(200,208,255,.55)', FAINT = 'rgba(200,208,255,.28)';
-  const LINE = 'rgba(150,165,255,.16)', TEAL = '#62e6d6';
-
-  function roundRect(x, y, w, h, r) {
-    pg.beginPath();
-    pg.moveTo(x + r, y);
-    pg.arcTo(x + w, y, x + w, y + h, r);
-    pg.arcTo(x + w, y + h, x, y + h, r);
-    pg.arcTo(x, y + h, x, y, r);
-    pg.arcTo(x, y, x + w, y, r);
-    pg.closePath();
-  }
-
-  let hotId = null;                                  /* what the ray is on */
-
-  function drawStepper(sp, label, value, live = true) {
-    const { x, y, w } = sp;
-    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.fillStyle = FAINT;
-    pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
-    pg.letterSpacing = '3px';
-    pg.fillText(label.toUpperCase(), x + w / 2, y + 22);
-    pg.letterSpacing = '0px';
-    pg.font = '500 22px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.fillStyle = live ? INK : FAINT;
-    pg.textBaseline = 'middle';
-    pg.fillText(value, x + w / 2, y + 46);
-    [['-', x + 14], ['+', x + w - 68]].forEach(([sign, bx]) => {
-      const on = hotId === sp.id + sign;
-      pg.fillStyle = on ? 'rgba(98,230,214,.18)' : 'rgba(150,165,255,.07)';
-      roundRect(bx, y + 7, 54, 54, 14); pg.fill();
-      pg.strokeStyle = on ? TEAL : LINE; pg.lineWidth = 1.5; pg.stroke();
-      pg.fillStyle = on ? TEAL : (live ? DIM : FAINT);
-      pg.font = '400 26px ui-monospace, Menlo, Consolas, monospace, Roboto';
-      pg.textBaseline = 'middle';
-      pg.fillText(sign === '-' ? '‹' : '›', bx + 27, y + 34);
-    });
-  }
-
-  function drawToggle(tg, label, value, on, live = true) {
-    const { x, y, w, id } = tg;
-    const bx = x + 14, by = y + 7, bw = w - 28;
-    const lit = hotId === id;
-    pg.fillStyle = on ? 'rgba(98,230,214,.20)' : (lit ? 'rgba(150,165,255,.12)' : 'rgba(150,165,255,.06)');
-    roundRect(bx, by, bw, 54, 16); pg.fill();
-    pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.5)' : LINE);
-    pg.lineWidth = 1.5; pg.stroke();
-    pg.textAlign = 'center'; pg.textBaseline = 'middle';
-    pg.font = '500 19px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.letterSpacing = '3px';
-    pg.fillStyle = on ? TEAL : (live ? DIM : FAINT);
-    pg.fillText((value ? label + '  ' + value : label).toUpperCase(), bx + bw / 2, by + 28);
-    pg.letterSpacing = '0px';
-  }
-
-  const pct = v => Math.round(v * 100) + '%';
-  const barsText = b => (b === 0.25 ? '¼' : b === 0.5 ? '½' : b === 0.75 ? '¾'
-                        : Number.isInteger(b) ? String(b) : b.toFixed(2).replace(/0$/, ''));
-
-  function stepRgb(st) {
+  const stepRgbOf = st => {
     const n = byDeg.get(st.deg);
     if (!n) return [200, 200, 255];
     if (st.bead == null) return n.rgb;
     return rgbOfPc(Harmony.blendPc(n.chord, st.bead),
                    Harmony.blend(n.chord, st.bead).intervals[1] === 3 ? 'min' : 'maj');
-  }
+  };
+  const stepRgb = stepRgbOf;
+  const barsText = b => (b === 0.25 ? '1/4' : b === 0.5 ? '1/2' : b === 0.75 ? '3/4'
+                        : Number.isInteger(b) ? String(b) : String(+b.toFixed(2)));
 
-  function drawTrack() {
-    const tot = transport.totalBars();
-    pg.fillStyle = 'rgba(150,165,255,.05)';
-    roundRect(TRACK.x, TRACK.y, TRACK.w, TRACK.h, 14); pg.fill();
-    pg.strokeStyle = hotId === 'track' ? 'rgba(200,208,255,.35)' : LINE;
-    pg.lineWidth = 1.5; pg.stroke();
+  /* ---- the chain ------------------------------------------------------
+     The app's #hud, in the app's order: colour, height, spread, voice,
+     a bead, pulse, filter, tempo, a bead, beat, mix — and then its
+     weavebar, which on a page lives in the top right corner and here
+     rides the same thread, because in a room there is no corner. */
+  const ORB_R = 42, GAP = 22, TEMPO_W = 220, MID = BH * 0.52;
+  const CHAIN = [];
+  (function layoutChain() {
+    const items = [
+      { id: 'key',    w: ORB_R * 2 },
+      { id: 'height', w: ORB_R * 2 },
+      { id: 'spread', w: ORB_R * 2 },
+      { id: 'voice',  w: ORB_R * 2 },
+      { id: 'sep',    w: 14 },
+      { id: 'pulse',  w: ORB_R * 2 },
+      { id: 'filter', w: ORB_R * 2 },
+      { id: 'tempo',  w: TEMPO_W },
+      { id: 'sep',    w: 14 },
+      { id: 'beat',   w: ORB_R * 2 },
+      { id: 'mix',    w: ORB_R * 2 },
+      { id: 'gap',    w: 34 },
+      { id: 'loop',   w: ORB_R * 2 },
+      { id: 'play',   w: ORB_R * 2 },
+      { id: 'weave',  w: ORB_R * 2 }
+    ];
+    const total = items.reduce((a, it) => a + it.w, 0) + GAP * (items.length - 1);
+    let x = (BW - total) / 2;
+    items.forEach((it, i) => {
+      CHAIN.push({ ...it, x: x + it.w / 2, i });
+      x += it.w + GAP;
+    });
+  })();
+  const chainAt = id => CHAIN.find(c => c.id === id);
 
-    if (!tot) {
-      pg.textAlign = 'center'; pg.textBaseline = 'middle';
-      pg.font = '400 20px ui-monospace, Menlo, Consolas, monospace, Roboto';
-      pg.letterSpacing = '3px';
-      pg.fillStyle = FAINT;
-      pg.fillText(T(weaving ? 'synWeaveNow' : 'synWeaveEmpty').toUpperCase(), PW / 2, TRACK.y + TRACK.h / 2);
-      pg.letterSpacing = '0px';
+  /* every organelle on the chain opens its chamber; the weave's four do
+     their work where they stand, as the app's weavebar does */
+  const CHAIN_ACTS = {
+    key: () => toggleChamber('key'),
+    height: () => toggleChamber('height'),
+    spread: () => toggleChamber('spread'),
+    voice: () => toggleChamber('voice'),
+    pulse: () => toggleChamber('pulse'),
+    filter: () => toggleChamber('filter'),
+    beat: () => toggleChamber('beat'),
+    mix: () => toggleChamber('mix'),
+    loop: () => toggleChamber('weave'),
+    play: () => transport.setPlaying(!prog.playing),
+    weave: () => { weaving = !weaving; }
+  };
+  CHAIN.forEach(c => {
+    if (c.id === 'sep' || c.id === 'gap') return;
+    if (c.id === 'tempo') {
+      box(BHOT, 'tempo', c.x - TEMPO_W / 2 - 10, MID - 46, TEMPO_W + 20, 92,
+          () => toggleChamber('tempo'),
+          { drag: (u) => transport.setBpm(BPM_MIN + clamp((u * (TEMPO_W + 20) - 10 - 8) / (TEMPO_W - 16), 0, 1) * (BPM_MAX - BPM_MIN)) });
       return;
     }
-
-    let acc = 0;
-    prog.steps.forEach((st, i) => {
-      const x = TRACK.x + acc / tot * TRACK.w;
-      const w = st.bars / tot * TRACK.w;
-      acc += st.bars;
-      const [r, g, b] = stepRgb(st);
-      const now = prog.playing && prog.idx === i;
-      const picked = sel === i;
-      pg.fillStyle = `rgba(${r},${g},${b},${now ? 0.55 : picked ? 0.4 : 0.22})`;
-      roundRect(x + 3, TRACK.y + 5, Math.max(8, w - 6), TRACK.h - 10, 11); pg.fill();
-      pg.strokeStyle = picked ? INK : (now ? `rgb(${r},${g},${b})` : 'rgba(150,165,255,.22)');
-      pg.lineWidth = picked ? 3 : 1.5; pg.stroke();
-      if (w > 56) {
-        pg.textAlign = 'center'; pg.textBaseline = 'middle';
-        pg.font = '500 20px ui-monospace, Menlo, Consolas, monospace, Roboto';
-        pg.fillStyle = INK;
-        pg.fillText(DEGREES[st.deg] + (st.bead == null ? '' : ' ' + Harmony.MODS[st.bead]),
-                    x + w / 2, TRACK.y + TRACK.h / 2 - 9);
-        pg.font = '400 15px ui-monospace, Menlo, Consolas, monospace, Roboto';
-        pg.fillStyle = FAINT;
-        pg.fillText(barsText(st.bars), x + w / 2, TRACK.y + TRACK.h / 2 + 16);
-      }
-    });
-  }
-
-  function drawFilter() {
-    const { x, y, s: sz } = FILT;
-    pg.fillStyle = 'rgba(150,165,255,.05)';
-    roundRect(x, y, sz, sz, 18); pg.fill();
-    pg.strokeStyle = hotId === 'filter' ? 'rgba(200,208,255,.45)' : LINE;
-    pg.lineWidth = 1.5; pg.stroke();
-    pg.strokeStyle = 'rgba(150,165,255,.10)';
-    pg.lineWidth = 1;
-    for (let i = 1; i < 4; i++) {
-      pg.beginPath(); pg.moveTo(x + sz * i / 4, y); pg.lineTo(x + sz * i / 4, y + sz); pg.stroke();
-      pg.beginPath(); pg.moveTo(x, y + sz * i / 4); pg.lineTo(x + sz, y + sz * i / 4); pg.stroke();
+    const o = { };
+    /* the filter's disc is hit as wide as its neighbours but the pad you
+       are setting is the drawn one, so the uv is mapped onto that */
+    if (c.id === 'filter') {
+      const hit = ORB_R + 10, pad = ORB_R * 0.82;
+      const f0 = (hit - pad) / (hit * 2), fS = pad / hit;
+      o.drag = (u, v) => Synth.setFilter(clamp((u - f0) / fS, 0, 1),
+                                         clamp(1 - (v - f0) / fS, 0, 1));
     }
+    disc(BHOT, c.id, c.x, MID, ORB_R + 10, CHAIN_ACTS[c.id], o);
+  });
+
+  const chainGlyph = {
+    height: () => heightGlyph(oct),
+    spread: () => spreadGlyph(inv),
+    voice:  () => VOICE_GLYPHS[Synth.voice] || VOICE_GLYPHS[0],
+    pulse:  () => PULSE_GLYPHS[arp.mode],
+    beat:   () => beatGlyph(beat.grid),
+    mix:    () => mixGlyph(Synth.mix),
+    loop:   () => WEAVE_ART.loop,
+    play:   () => prog.playing ? WEAVE_ART.stop : WEAVE_ART.play,
+    weave:  () => WEAVE_ART.weave
+  };
+  const chainWord = {
+    key: 'synKey', height: 'synOct', spread: 'synInv', voice: 'synVoice',
+    pulse: 'synPulse', filter: 'synFilter', tempo: 'synTempo', beat: 'synBeat',
+    mix: 'synMix', loop: 'synLoop', play: 'synPlay', weave: 'synWeave'
+  };
+  const chainOn = {
+    key: () => false, height: () => oct !== 0, spread: () => inv !== 0,
+    voice: () => false, pulse: () => arp.mode !== 0, filter: () => false,
+    beat: () => beat.solo, mix: () => false,
+    loop: () => prog.steps.length > 0,
+    play: () => prog.playing, weave: () => weaving
+  };
+
+  /* the little filter pad on the chain: the app's .xy, a disc of haze
+     with the cutoff eating into it and a star where the ear is */
+  function drawMiniFilter(g, x, y, r, hot) {
     const f = Synth.filt;
-    const dx = x + f.x * sz, dy = y + (1 - f.y) * sz;
-    pg.strokeStyle = 'rgba(98,230,214,.35)'; pg.lineWidth = 1.5;
-    pg.beginPath(); pg.moveTo(x, dy); pg.lineTo(x + sz, dy); pg.stroke();
-    pg.beginPath(); pg.moveTo(dx, y); pg.lineTo(dx, y + sz); pg.stroke();
-    pg.fillStyle = TEAL;
-    pg.beginPath(); pg.arc(dx, dy, 12, 0, 6.283); pg.fill();
-    pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
-    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.letterSpacing = '3px';
-    pg.fillStyle = FAINT;
-    pg.fillText(T('synFilter').toUpperCase(), x + sz / 2, y - 12);
-    pg.textBaseline = 'top';
-    pg.font = '400 15px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.fillText(T('synCutoff').toUpperCase() + ' →   ↑ ' + T('synRes').toUpperCase(), x + sz / 2, y + sz + 12);
-    pg.letterSpacing = '0px';
+    /* .xy, to the letter: the haze, the shade drawn over the part of it
+       the cutoff has passed, an inset blue halo and an outer bloom */
+    UI.glowAt(g, x, y, r * 1.55, [100, 90, 255], hot ? 0.16 : 0.10);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(120,90,230,.22)');
+    gr.addColorStop(0.55, 'rgba(30,140,160,.10)');
+    gr.addColorStop(0.72, 'rgba(6,8,22,.90)');
+    gr.addColorStop(1, 'rgba(6,8,22,.90)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, UI.TAU); g.fill();
+    g.save();
+    g.beginPath(); g.arc(x, y, r, 0, UI.TAU); g.clip();
+    g.fillStyle = 'rgba(1,1,6,.6)';
+    g.fillRect(x - r + f.x * r * 2, y - r, r * 2, r * 2);
+    /* inset 0 0 16px rgba(130,150,255,.25) */
+    const ins = g.createRadialGradient(x, y, r * 0.52, x, y, r);
+    ins.addColorStop(0, 'rgba(130,150,255,0)');
+    ins.addColorStop(1, 'rgba(130,150,255,' + (hot ? 0.24 : 0.15) + ')');
+    g.fillStyle = ins;
+    g.beginPath(); g.arc(x, y, r, 0, UI.TAU); g.fill();
+    g.restore();
+    const sx = x - r + f.x * r * 2, sy = y + r - f.y * r * 2;
+    const was = g.globalCompositeOperation;
+    g.globalCompositeOperation = 'lighter';
+    UI.glowAt(g, sx, sy, 6 + f.y * 22, [160, 230, 255], 0.9);
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(sx, sy, 4.5, 0, UI.TAU); g.fill();
+    g.globalCompositeOperation = was;
   }
 
-  function paintPanel() {
-    pg.clearRect(0, 0, PW, PH);
+  function paintBar(t) {
+    bg.clearRect(0, 0, BW, BH);
+    const first = CHAIN[0], last = CHAIN[CHAIN.length - 1];
+    UI.filament(bg, first.x - ORB_R - 30, last.x + ORB_R + 30, MID);
 
-    /* the glass */
-    pg.fillStyle = 'rgba(7,9,22,.93)';
-    roundRect(2, 2, PW - 4, PH - 4, 28); pg.fill();
-    pg.strokeStyle = LINE; pg.lineWidth = 2; pg.stroke();
-
-    /* the weave */
-    const live = sel != null;
-    drawToggle(wButtons[0], T('synWeave'), weaving ? T('synOn') : T('synOff'), weaving);
-    drawToggle(wButtons[1], T('synPlay'), prog.playing ? T('synOn') : T('synOff'), prog.playing);
-    drawStepper(wButtons[2], T('synStep'), live ? (sel + 1) + '/' + prog.steps.length : '–', live);
-    drawStepper(wButtons[3], T('synBars'), live ? barsText(prog.steps[sel].bars) : '–', live);
-    drawToggle(wButtons[4], T('synRemove'), '', false, live);
-    drawToggle(wButtons[5], T('synUndo'), '', false, undo.back.length > 0);
-    drawTrack();
-
-    /* the sound */
-    const V = [
-      [T('synKey'), KEY_NAMES[mode][key]],
-      [T('synVoice'), VOICE_NAMES[Synth.voice] || VOICE_NAMES[0]],
-      [T('synOct'), (oct > 0 ? '+' : '') + oct],
-      [T('synInv'), SPREADS[inv]],
-      [T('synPulse'), PULSES[arp.mode]],
-      [T('synRate'), RATE_NAMES[arp.rate]],
-      [T('synTempo'), String(arp.bpm)],
-      [T('synOcts'), String(arp.octs)],
-      [T('synGate'), pct(arp.gate)],
-      [T('synChance'), pct(arp.chance)],
-      [T('synSwing'), pct(beat.swing)],
-      [T('synSynth'), pct(Synth.mix.synth)],
-      [T('synDrums'), pct(Synth.mix.drums)],
-      [T('synReverb'), pct(Synth.mix.reverb)],
-      [T('synDelay'), pct(Synth.mix.delay)],
-      [T('synKick'), pct(Synth.drumLv.kick)],
-      [T('synSnare'), pct(Synth.drumLv.snare)],
-      [T('synHat'), pct(Synth.drumLv.hat)]
-    ];
-    steppers.forEach((sp, i) => drawStepper(sp, V[i][0], V[i][1]));
-    drawToggle(modeToggle, T('synMode'), T(mode === 'major' ? 'synMajor' : 'synMinor'), mode === 'minor');
-    drawToggle(beatToggle, T('synBeat'), beat.solo ? T('synOn') : T('synOff'), beat.solo);
-
-    /* the beat grid */
-    pg.textAlign = 'right'; pg.textBaseline = 'middle';
-    pg.font = '500 17px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.letterSpacing = '2px';
-    [T('synKick'), T('synSnare'), T('synHat')].forEach((label, r) => {
-      pg.fillStyle = FAINT;
-      pg.fillText(label.toUpperCase(), GRID.x0 - 18, padY(r) + GRID.h / 2);
-    });
-    pg.letterSpacing = '0px';
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 16; c++) {
-        const on = !!beat.grid[r][c], lit = hotId === 'pad:' + r + ':' + c;
-        const downbeat = c % 4 === 0;
-        pg.fillStyle = on ? 'rgba(98,230,214,.34)'
-                          : (lit ? 'rgba(150,165,255,.17)'
-                                 : (downbeat ? 'rgba(150,165,255,.09)' : 'rgba(150,165,255,.045)'));
-        roundRect(padX(c), padY(r), GRID.w, GRID.h, 12); pg.fill();
-        if (on || lit || downbeat) {
-          pg.strokeStyle = on ? TEAL : (lit ? 'rgba(200,208,255,.45)' : LINE);
-          pg.lineWidth = 1.5; pg.stroke();
-        }
+    for (const c of CHAIN) {
+      if (c.id === 'gap') continue;
+      if (c.id === 'sep') { UI.sepDot(bg, c.x, MID); continue; }
+      const hot = hotId === c.id;
+      if (c.id === 'tempo') {
+        const f = (arp.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN);
+        UI.beam(bg, c.x - TEMPO_W / 2, MID, TEMPO_W, f, UI.TEAL_RGB, { h: 2.5, head: 9 });
+        if (hot) UI.word(bg, String(arp.bpm), c.x, MID - 44, { size: 17, track: 0.3, colour: UI.DIM });
+        continue;
       }
+      if (c.id === 'filter') {
+        drawMiniFilter(bg, c.x, MID, ORB_R * 0.82, hot);
+      } else if (c.id === 'key') {
+        /* #bKey has no body of its own: it is the colour itself, with
+           the orbit still round it */
+        const rgb = rgbOfPc(key, mode === 'major' ? 'maj' : 'min');
+        bg.strokeStyle = 'rgba(' + rgb.map(v => Math.round(v * 0.5)).join(',') + ',.45)';
+        bg.lineWidth = 1.6;
+        bg.beginPath(); bg.ellipse(c.x, MID, ORB_R * 1.18, ORB_R * 1.18 * 0.342, 0.35, 0, UI.TAU); bg.stroke();
+        UI.swatch(bg, c.x, MID, ORB_R * 0.62, rgb, mode === 'minor', { bloom: 0.42 });
+      } else {
+        UI.orb(bg, c.x, MID, ORB_R, {
+          on: chainOn[c.id](), hot, t, tilt: (c.i * 37) % 80 - 40,
+          phase: c.i * 1.3, spin: 0.7 + (c.i % 3) * 0.12
+        });
+        UI.icon(bg, chainGlyph[c.id](), c.x, MID, ORB_R * 0.86,
+                { t, alpha: c.id === 'loop' && !prog.steps.length ? 0.35 : 1 });
+      }
+      if (hot) UI.word(bg, T(chainWord[c.id]), c.x, 26,
+                       { size: 17, track: 0.3, colour: 'rgba(200,215,255,.7)' });
     }
-
-    drawFilter();
-
-    /* the line at the foot */
-    pg.textAlign = 'center'; pg.textBaseline = 'middle';
-    pg.font = '400 18px ui-monospace, Menlo, Consolas, monospace, Roboto';
-    pg.letterSpacing = '3px';
-    pg.fillStyle = FAINT;
-    pg.fillText(sel != null ? T('synFootEdit') : weaving ? T('synFootWeave') : T('synFoot'),
-                PW / 2, PH - 26);
-    pg.letterSpacing = '0px';
-
-    ptex.needsUpdate = true;
+    bar.tex.needsUpdate = true;
   }
+
+  /* ---- the chambers ---------------------------------------------------
+     Each builds its own regions and returns how to paint itself, which
+     is the app's buildChamber in two lines. */
+  const CH_TITLE = {
+    key: 'synKey', height: 'synOct', spread: 'synInv', voice: 'synVoice',
+    pulse: 'synPulse', filter: 'synFilter', tempo: 'synTempo', beat: 'synBeat',
+    mix: 'synMix', weave: 'synWeave'
+  };
+
+  /* a cell: the app's .cell, a big organelle with a word under it on hover */
+  function cellAt(id, x, y, r, art, on, act, o = {}) {
+    disc(CHOT, id, x, y, r * 1.1, act, o);
+    return { id, x, y, r, art, on, tip: o.tip, alpha: o.alpha, tilt: o.tilt };
+  }
+  function drawCell(c, t) {
+    const hot = hotId === c.id;
+    UI.orb(rg, c.x, c.y, c.r, { on: c.on, hot, t, tilt: c.tilt == null ? 24 : c.tilt,
+                                phase: c.x * 0.013, ring: 1.14 });
+    if (c.art === NEBULA) {
+      const was = rg.globalCompositeOperation;
+      rg.globalCompositeOperation = 'lighter';
+      const p = 0.82 + 0.26 * (0.5 + 0.5 * Math.sin(t * 1.85));
+      UI.glowAt(rg, c.x, c.y, c.r * 0.62 * p, [190, 205, 255], 0.75);
+      UI.glowAt(rg, c.x, c.y, c.r * 0.34 * p, [255, 255, 255], 0.8);
+      rg.globalCompositeOperation = was;
+    } else if (c.art) {
+      UI.icon(rg, c.art, c.x, c.y, c.r * 1.16, { t, alpha: c.alpha == null ? 1 : c.alpha });
+    }
+    if (hot && c.tip) UI.word(rg, c.tip, c.x, c.y + c.r * 1.5,
+                              { size: 16, track: 0.4, colour: 'rgba(200,215,255,.6)' });
+  }
+
+  const CHAMBERS = {
+    /* the key ring: twelve colours round a circle, and the two moods in
+       the middle — the app's #keyRing and .moods */
+    key() {
+      const cx = RW / 2, cy = RH * 0.54, R = Math.min(RW, RH) * 0.36;
+      const dots = [];
+      for (let i = 0; i < 12; i++) {
+        const pc = FIFTHS[i], a = i / 12 * UI.TAU - Math.PI / 2;
+        const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+        disc(CHOT, 'key:' + pc, x, y, 34, () => setKey(pc));
+        dots.push({ pc, x, y });
+      }
+      ['major', 'minor'].forEach((m, i) => {
+        const x = cx + (i ? 62 : -62), y = cy;
+        disc(CHOT, 'mood:' + m, x, y, 46, () => setMode(m));
+      });
+      return t => {
+        for (const d of dots) {
+          const on = d.pc === key, hot = hotId === 'key:' + d.pc;
+          UI.swatch(rg, d.x, d.y, on ? 24 : (hot ? 20 : 17),
+                    rgbOfPc(d.pc, mode === 'major' ? 'maj' : 'min'), false, { ring: on });
+        }
+        rg.strokeStyle = UI.LINE; rg.lineWidth = 1;
+        rg.beginPath(); rg.arc(cx, cy, R, 0, UI.TAU); rg.stroke();
+        const rgb = rgbOfPc(key, mode === 'major' ? 'maj' : 'min');
+        ['major', 'minor'].forEach((m, i) => {
+          const on = mode === m, hot = hotId === 'mood:' + m;
+          rg.globalAlpha = on ? 1 : 0.4;
+          UI.swatch(rg, cx + (i ? 62 : -62), cy, on ? 44 : 38, rgb, m === 'minor');
+          rg.globalAlpha = 1;
+          if (hot) UI.word(rg, T(m === 'major' ? 'synMajor' : 'synMinor'),
+                           cx + (i ? 62 : -62), cy + 74, { size: 15, track: 0.4 });
+        });
+        UI.word(rg, KEY_NAMES[mode][key] + ' ' + T(mode === 'major' ? 'synMajor' : 'synMinor'),
+                cx, RH - 42, { size: 20, track: 0.5, colour: UI.DIM });
+      };
+    },
+
+    /* height: the app's five octaves, biggest at the bottom. A column on
+       a page; here a row that climbs, because a row is what a laser
+       sweeps and the climb keeps the app's meaning. */
+    height() {
+      const cells = [];
+      [-2, -1, 0, 1, 2].forEach((o, i) => {
+        const x = RW / 2 + (i - 2) * 206, y = RH * 0.52 - o * 42;
+        const r = (56 + (2 - o) * 14) * 0.95;
+        cells.push(cellAt('oct:' + o, x, y, r, heightArt(o), o === oct,
+          () => { oct = o; reVoice(); }, { tip: (o > 0 ? '+' : '') + o, tilt: o * 16 }));
+      });
+      return t => cells.forEach(c => drawCell(c, t));
+    },
+
+    /* spread: the app's three voicings, its lifted dots and all */
+    spread() {
+      const cells = [0, 1, 2].map(i => cellAt('inv:' + i, RW / 2 + (i - 1) * 300, RH * 0.52, 104,
+        spreadArt(i), i === inv, () => { inv = i; reVoice(); },
+        { tip: SPREADS[i], tilt: i * 30 - 30 }));
+      return t => cells.forEach(c => drawCell(c, t));
+    },
+
+    /* voice: eighteen creatures, the app's own, six to a row */
+    voice() {
+      const cells = VOICE_ART.map((art, i) => {
+        const col = i % 6, rowI = (i / 6) | 0;
+        return cellAt('voice:' + i, RW / 2 + (col - 2.5) * 192, RH * 0.30 + rowI * 176, 62,
+          art, i === Synth.voice, () => { Synth.voice = i; },
+          { tip: VOICE_NAMES[i], tilt: (i * 37) % 80 - 40 });
+      });
+      return t => cells.forEach(c => drawCell(c, t));
+    },
+
+    /* pulse: fourteen shapes that draw themselves playing, and under
+       them the four things that shape one — the app's pulseCtl */
+    pulse() {
+      const cells = PULSE_ART.map((art, i) => {
+        const col = i % 7, rowI = (i / 7) | 0;
+        return cellAt('pulse:' + i, RW / 2 + (col - 3) * 196, RH * 0.24 + rowI * 170, 62,
+          art, i === arp.mode,
+          () => { silence(); arp.mode = i; afterPulse(); },
+          { tip: PULSES[i], tilt: (i * 29) % 80 - 40 });
+      });
+      /* rate, octaves, gate and chance, as one row the width of the
+         pulses above it — the app's pulseCtl */
+      const ctlY = RH * 0.80, bW = 268, SPC = 74;
+      const grpW = [6 * SPC, 4 * SPC, bW, bW];
+      const GGAP = 74;
+      let gx = (RW - (grpW.reduce((a, b) => a + b, 0) + GGAP * 3)) / 2;
+      const rX = gx; gx += grpW[0] + GGAP;
+      const oX = gx; gx += grpW[1] + GGAP;
+      const gX = gx; gx += grpW[2] + GGAP;
+      const cX = gx;
+      const rates = RATES.map((_, i) => cellAt('rate:' + i, rX + (i + 0.5) * SPC, ctlY, 28,
+        rateArt(i), i === arp.rate, () => { arp.rate = i; transport.lock(); },
+        { tip: RATE_NAMES[i], tilt: i * 24 }));
+      const octs = [1, 2, 3, 4].map((o, i) => cellAt('octs:' + o, oX + (i + 0.5) * SPC, ctlY, 28,
+        octsArt(o), o === arp.octs, () => { arp.octs = o; },
+        { tip: String(o), tilt: i * 30 }));
+      box(CHOT, 'gate', gX, ctlY - 34, bW, 68, () => {},
+          { drag: u => { arp.gate = clamp(0.08 + ((u * bW) / bW - 0.06) / 0.94 * 0.92, 0.08, 1); } });
+      box(CHOT, 'chance', cX, ctlY - 34, bW, 68, () => {},
+          { drag: u => { arp.chance = clamp(0.1 + ((u * bW) / bW - 0.06) / 0.94 * 0.9, 0.1, 1); } });
+      return t => {
+        cells.forEach(c => drawCell(c, t));
+        rates.forEach(c => drawCell(c, t));
+        octs.forEach(c => drawCell(c, t));
+        UI.beam(rg, gX, ctlY, bW, (arp.gate - 0.08) / 0.92, [120, 235, 220], { h: 2.5, head: 9 });
+        UI.beam(rg, cX, ctlY, bW, (arp.chance - 0.1) / 0.9, [165, 140, 255], { h: 2.5, head: 9 });
+        const wy = ctlY + 60;
+        UI.word(rg, T('synRate'), rX + 3 * SPC, wy, { size: 15, track: 0.45 });
+        UI.word(rg, T('synOcts'), oX + 2 * SPC, wy, { size: 15, track: 0.45 });
+        UI.word(rg, T('synGate'), gX + bW / 2, wy, { size: 15, track: 0.45 });
+        UI.word(rg, T('synChance'), cX + bW / 2, wy, { size: 15, track: 0.45 });
+      };
+    },
+
+    /* filter: the app's bigXY, a round pad with a star in it */
+    filter() {
+      const cx = RW / 2, cy = RH * 0.52, R = RH * 0.37;
+      box(CHOT, 'pad', cx - R, cy - R, R * 2, R * 2, () => {},
+          { drag: (u, v) => Synth.setFilter(clamp((u - 0.14) / 0.72, 0, 1),
+                                            clamp(1 - (v - 0.14) / 0.72, 0, 1)) });
+      return t => {
+        const f = Synth.filt;
+        const gr = rg.createRadialGradient(cx, cy, 0, cx, cy, R);
+        gr.addColorStop(0, 'rgba(120,90,230,.28)');
+        gr.addColorStop(0.5, 'rgba(30,140,160,.12)');
+        gr.addColorStop(0.71, 'rgba(4,5,16,.96)');
+        gr.addColorStop(1, 'rgba(4,5,16,.98)');
+        rg.fillStyle = gr;
+        rg.beginPath(); rg.arc(cx, cy, R, 0, UI.TAU); rg.fill();
+        rg.save();
+        rg.beginPath(); rg.arc(cx, cy, R, 0, UI.TAU); rg.clip();
+        rg.fillStyle = 'rgba(1,1,6,.72)';
+        rg.fillRect(cx - R + (0.14 + f.x * 0.72) * R * 2 + 10, cy - R, R * 2, R * 2);
+        rg.restore();
+        rg.strokeStyle = 'rgba(150,170,255,.10)'; rg.lineWidth = 1;
+        rg.setLineDash([3, 7]);
+        rg.beginPath(); rg.arc(cx, cy, R * 0.72, 0, UI.TAU); rg.stroke();
+        rg.setLineDash([]);
+        const sx = cx - R + (0.14 + f.x * 0.72) * R * 2, sy = cy - R + (0.14 + (1 - f.y) * 0.72) * R * 2;
+        const was = rg.globalCompositeOperation;
+        rg.globalCompositeOperation = 'lighter';
+        UI.glowAt(rg, sx, sy, 10 + f.y * 46, [160, 230, 255], 0.95);
+        const ring = 14 + ((t * 0.62) % 1) * (30 + f.y * 120);
+        rg.strokeStyle = 'rgba(160,230,255,' + (0.5 * (1 - (t * 0.62) % 1)) + ')';
+        rg.lineWidth = 1.4;
+        rg.beginPath(); rg.arc(sx, sy, ring, 0, UI.TAU); rg.stroke();
+        rg.fillStyle = '#ffffff';
+        rg.beginPath(); rg.arc(sx, sy, 7, 0, UI.TAU); rg.fill();
+        rg.globalCompositeOperation = was;
+        UI.word(rg, T('synCutoff') + '  →', cx, RH - 46, { size: 15, track: 0.45 });
+        UI.word(rg, '↑  ' + T('synRes'), cx - R - 40, cy, { size: 15, track: 0.45 });
+      };
+    },
+
+    /* tempo: the app's bigBeam, with its beats ticked off beneath */
+    tempo() {
+      const x = RW * 0.12, w = RW * 0.70, y = RH * 0.5;
+      box(CHOT, 'bpm', x - 20, y - 60, w + 40, 120, () => {},
+          { drag: u => transport.setBpm(BPM_MIN + clamp(((u * (w + 40) - 20) / w - 0.06) / 0.94, 0, 1) * (BPM_MAX - BPM_MIN)) });
+      return t => {
+        const f = (arp.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN);
+        UI.beam(rg, x, y, w, f, UI.TEAL_RGB, { h: 4, head: 16 });
+        rg.fillStyle = 'rgba(190,210,255,.4)';
+        for (let i = 0; i <= 16; i++) {
+          rg.beginPath(); rg.arc(x + i / 16 * w, y + 34, 2.6, 0, UI.TAU); rg.fill();
+        }
+        UI.word(rg, String(arp.bpm), x + w + 90, y, { size: 30, track: 0.4, weight: 200, colour: 'rgba(200,215,255,.45)' });
+      };
+    },
+
+    /* mix: five pillars of light, each standing on its creature */
+    mix() {
+      const n = MIX_ROWS.length, x0 = RW / 2 - (n - 1) * 150 / 2;
+      const top = RH * 0.14, hgt = RH * 0.46;
+      MIX_ROWS.forEach((row, i) => {
+        const x = x0 + i * 150;
+        box(CHOT, 'mix:' + row.k, x - 34, top - 10, 68, hgt + 20, () => {},
+            { drag: (u, v) => Synth.setMix(row.k, clamp(1 - (v * (hgt + 20) - 10) / hgt, 0, 1)) });
+        disc(CHOT, 'mute:' + row.k, x, top + hgt + 76, 46, () => {
+          const was = Synth.mix[row.k];
+          Synth.setMix(row.k, was > 0.02 ? 0 : (muted[row.k] || 0.6));
+          if (was > 0.02) muted[row.k] = was;
+        }, { tip: row.name });
+      });
+      DIVS.forEach((d, i) => {
+        const x = x0 + 3 * 150 + (i - 1) * 74;
+        disc(CHOT, 'div:' + d, x, top + hgt + 166, 26, () => Synth.setMix('div', d));
+      });
+      return t => {
+        MIX_ROWS.forEach((row, i) => {
+          const x = x0 + i * 150, v = Synth.mix[row.k] || 0;
+          UI.pillar(rg, x, top, 34, hgt, v, row.c, { hot: hotId === 'mix:' + row.k });
+          drawCell({ id: 'mute:' + row.k, x, y: top + hgt + 76, r: 42, art: row.art,
+                     on: false, tip: row.name, alpha: v < 0.02 ? 0.3 : 1, tilt: i * 26 - 40 }, t);
+        });
+        DIVS.forEach((d, i) => {
+          const x = x0 + 3 * 150 + (i - 1) * 74;
+          drawCell({ id: 'div:' + d, x, y: top + hgt + 166, r: 24, art: divArt(d),
+                     on: Synth.mix.div === d, tilt: i * 40 }, t);
+        });
+      };
+    },
+
+    /* beat: the app's three orbits round a core, lifted from its beat
+       canvas — kick inside, snare in the middle, hat outside, sixteen
+       stations each, a violet arc of swing along the front, and the
+       three drum levels standing beside it */
+    beat() {
+      const cx = RW * 0.33, cy = RH * 0.46, R = Math.min(RW * 0.26, RH * 0.40 / 0.5);
+      const SQ = 0.5, SW0 = 145 / 180 * Math.PI, SW1 = 35 / 180 * Math.PI, SWR = 1.13;
+      const ROWS = [
+        { fr: 0.38, c: DRUM_ART[0].c, s: 11, k: 'kick' },
+        { fr: 0.64, c: DRUM_ART[1].c, s: 9,  k: 'snare' },
+        { fr: 0.90, c: DRUM_ART[2].c, s: 7,  k: 'hat' }
+      ];
+      const stepAngle = i => -Math.PI / 2 + i / 16 * UI.TAU + (i % 2 ? beat.swing * 0.5 * UI.TAU / 16 : 0);
+      const pos = (r, i) => {
+        const a = stepAngle(i), k = ROWS[r].fr * R;
+        return { x: cx + Math.cos(a) * k, y: cy + Math.sin(a) * k * SQ, d: Math.sin(a) };
+      };
+      const arcP = a => [cx + Math.cos(a) * R * SWR, cy + Math.sin(a) * R * SWR * SQ];
+      const nearest = (px, py) => {
+        let best = null, bd = 34;
+        ROWS.forEach((_, r) => { for (let i = 0; i < 16; i++) {
+          const q = pos(r, i), d = Math.hypot(px - q.x, py - q.y);
+          if (d < bd) { bd = d; best = { r, i }; }
+        } });
+        return best;
+      };
+      /* The whole plate is one region, and what a press means is worked
+         out the app's own way, in the app's own order: the core first,
+         then the swing arc, then the nearest step. A drag after that
+         goes on painting steps with the value the press set, which is
+         its paintVal. */
+      let paintVal = null, swinging = false;
+      const onSwing = (px, py) => {
+        const nx = (px - cx) / R, ny = (py - cy) / (R * SQ);
+        const rr = Math.hypot(nx, ny), a = Math.atan2(ny, nx);
+        return Math.abs(rr - SWR) < 0.12 && a > SW1 - 0.14 && a < SW0 + 0.14 ? a : null;
+      };
+      const setSwing = a => { beat.swing = clamp((SW0 - clamp(a, SW1, SW0)) / (SW0 - SW1), 0, 1); };
+      const X0 = cx - R * 1.34, Y0 = cy - R * 0.80, PW2 = R * 2.68, PH2 = R * 1.72;
+      box(CHOT, 'plate', X0, Y0, PW2, PH2, (u, v) => {
+        const px = X0 + u * PW2, py = Y0 + v * PH2;
+        if (Math.hypot(px - cx, py - cy) < 40) { beat.solo = !beat.solo; return; }
+        if (onSwing(px, py) != null) return;
+        const st = nearest(px, py);
+        if (st) beat.grid[st.r][st.i] = beat.grid[st.r][st.i] ? 0 : 1;
+      }, { drag: (u, v, first) => {
+        const px = X0 + u * PW2, py = Y0 + v * PH2;
+        if (first) {
+          paintVal = null; swinging = false;
+          if (Math.hypot(px - cx, py - cy) < 40) return;
+          const a = onSwing(px, py);
+          if (a != null) { swinging = true; setSwing(a); return; }
+          const st = nearest(px, py);
+          if (!st) return;
+          paintVal = beat.grid[st.r][st.i] ? 0 : 1;
+          beat.grid[st.r][st.i] = paintVal;
+          return;
+        }
+        if (swinging) {
+          setSwing(Math.atan2(Math.max(0.05, (py - cy) / (R * SQ)), (px - cx) / R));
+          return;
+        }
+        if (paintVal == null) return;
+        const st = nearest(px, py);
+        if (st) beat.grid[st.r][st.i] = paintVal;
+      } });
+      const TBX = RW * 0.10, TBW = RW * 0.44, TBY = RH * 0.895;
+      box(CHOT, 'bpm', TBX - 20, TBY - 34, TBW + 40, 68, () => {},
+          { drag: u => transport.setBpm(BPM_MIN + clamp(((u * (TBW + 40) - 20) / TBW - 0.06) / 0.94, 0, 1) * (BPM_MAX - BPM_MIN)) });
+      const top = RH * 0.10, hgt = RH * 0.46, x0 = RW * 0.72;
+      DRUM_ART.forEach((d, i) => {
+        const x = x0 + i * 140;
+        box(CHOT, 'drum:' + d.k, x - 34, top - 10, 68, hgt + 20, () => {},
+            { drag: (u, v) => { Synth.drumLv[d.k] = clamp(1 - (v * (hgt + 20) - 10) / hgt, 0, 1); } });
+        disc(CHOT, 'dmute:' + d.k, x, top + hgt + 72, 42, () => {
+          const was = Synth.drumLv[d.k];
+          Synth.drumLv[d.k] = was > 0.02 ? 0 : (muted[d.k] || 0.8);
+          if (was > 0.02) muted[d.k] = was;
+        }, { tip: d.k });
+      });
+      return t => {
+        const playing = !!transport.drum.src, now = transport.drum.now;
+        const was = rg.globalCompositeOperation;
+        rg.globalCompositeOperation = 'lighter';
+        rg.save(); rg.translate(cx, cy); rg.scale(1, SQ);
+        let gr = rg.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
+        gr.addColorStop(0, 'rgba(70,80,180,.18)'); gr.addColorStop(1, 'rgba(70,80,180,0)');
+        rg.fillStyle = gr; rg.beginPath(); rg.arc(0, 0, R * 1.05, 0, UI.TAU); rg.fill();
+        ROWS.forEach(row => {
+          rg.strokeStyle = UI.rgba(row.c, 0.2); rg.lineWidth = 1.2 / SQ * 0.6;
+          rg.beginPath(); rg.arc(0, 0, row.fr * R, 0, UI.TAU); rg.stroke();
+        });
+        for (let q = 0; q < 4; q++) {
+          const a = -Math.PI / 2 + q * Math.PI / 2;
+          rg.strokeStyle = 'rgba(160,175,255,.08)';
+          rg.beginPath();
+          rg.moveTo(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2);
+          rg.lineTo(Math.cos(a) * R * 0.96, Math.sin(a) * R * 0.96);
+          rg.stroke();
+        }
+        if (playing && now >= 0) {
+          const a = stepAngle(now);
+          for (let k = 0; k < 14; k++) {
+            rg.fillStyle = 'rgba(160,220,255,' + (0.12 * (1 - k / 14)) + ')';
+            rg.beginPath(); rg.moveTo(0, 0);
+            rg.arc(0, 0, R * 0.97, a - (k + 1) * 0.045, a - k * 0.045);
+            rg.closePath(); rg.fill();
+          }
+          rg.strokeStyle = 'rgba(220,240,255,.75)'; rg.lineWidth = 1.5;
+          rg.beginPath(); rg.moveTo(0, 0);
+          rg.lineTo(Math.cos(a) * R * 0.97, Math.sin(a) * R * 0.97); rg.stroke();
+        }
+        rg.restore();
+
+        const dots = [];
+        ROWS.forEach((row, r) => { for (let i = 0; i < 16; i++) dots.push({ r, i, ...pos(r, i) }); });
+        dots.sort((a, b) => a.d - b.d);
+        for (const dd of dots) {
+          const row = ROWS[dd.r], on = !!beat.grid[dd.r][dd.i];
+          const sc = 0.82 + 0.22 * (dd.d + 1) / 2;
+          const fl = (playing && now === dd.i && on) ? 1 : 0;
+          if (on) {
+            UI.glowAt(rg, dd.x, dd.y, (row.s * 3.2 + fl * 18) * sc, row.c, 0.55 + 0.45 * fl);
+            rg.globalCompositeOperation = 'source-over';
+            gr = rg.createRadialGradient(dd.x - row.s * 0.3 * sc, dd.y - row.s * 0.35 * sc, 0,
+                                         dd.x, dd.y, row.s * sc * (1 + fl * 0.5));
+            gr.addColorStop(0, '#ffffff');
+            gr.addColorStop(0.45, UI.rgba(row.c, 1));
+            gr.addColorStop(1, UI.rgba(row.c.map(v => v * 0.35 | 0), 1));
+            rg.fillStyle = gr;
+            rg.beginPath(); rg.arc(dd.x, dd.y, row.s * sc * (1 + fl * 0.5), 0, UI.TAU); rg.fill();
+            rg.globalCompositeOperation = 'lighter';
+          } else {
+            rg.strokeStyle = UI.rgba(row.c, dd.i % 4 === 0 ? 0.42 : 0.22);
+            rg.lineWidth = 1;
+            rg.beginPath(); rg.arc(dd.x, dd.y, row.s * 0.75 * sc, 0, UI.TAU); rg.stroke();
+            if (dd.i % 4 === 0) {
+              rg.fillStyle = UI.rgba(row.c, 0.35);
+              rg.beginPath(); rg.arc(dd.x, dd.y, 1.6, 0, UI.TAU); rg.fill();
+            }
+          }
+        }
+        /* the core: touch it to hear the beat on its own */
+        const cOn = beat.solo, br = 0.35 + (cOn ? 0.3 + 0.1 * Math.sin(t * 4) : 0);
+        UI.glowAt(rg, cx, cy, 70, cOn ? UI.TEAL_RGB : [150, 165, 255], 0.35 * br);
+        rg.globalCompositeOperation = 'source-over';
+        gr = rg.createRadialGradient(cx - 5, cy - 6, 0, cx, cy, 18);
+        gr.addColorStop(0, '#ffffff');
+        gr.addColorStop(0.5, cOn ? '#7ff0e2' : '#a9b4ff');
+        gr.addColorStop(1, cOn ? '#0f4a44' : '#1b1f4a');
+        rg.fillStyle = gr;
+        rg.beginPath(); rg.arc(cx, cy, 16, 0, UI.TAU); rg.fill();
+        rg.globalCompositeOperation = 'lighter';
+        rg.strokeStyle = cOn ? 'rgba(98,230,214,.5)' : 'rgba(170,185,255,.25)';
+        rg.lineWidth = 1;
+        rg.beginPath(); rg.ellipse(cx, cy, 30, 30 * 0.45, t * 0.5, 0, UI.TAU); rg.stroke();
+
+        /* swing, along the front */
+        const sa = SW0 - beat.swing * (SW0 - SW1);
+        rg.strokeStyle = 'rgba(175,140,255,.30)'; rg.lineWidth = 1.4; rg.setLineDash([2, 6]);
+        rg.beginPath();
+        for (let k = 0; k <= 40; k++) { const [x, y] = arcP(SW0 - k / 40 * (SW0 - SW1)); k ? rg.lineTo(x, y) : rg.moveTo(x, y); }
+        rg.stroke(); rg.setLineDash([]);
+        rg.strokeStyle = 'rgba(185,150,255,.85)'; rg.lineWidth = 2;
+        rg.beginPath();
+        for (let k = 0; k <= 30; k++) { const [x, y] = arcP(SW0 - k / 30 * (SW0 - sa)); k ? rg.lineTo(x, y) : rg.moveTo(x, y); }
+        rg.stroke();
+        const [bx, by] = arcP(sa);
+        UI.glowAt(rg, bx, by, 26, [165, 120, 255], 0.7);
+        rg.globalCompositeOperation = 'source-over';
+        rg.fillStyle = '#f1e9ff';
+        rg.beginPath(); rg.arc(bx, by, 7, 0, UI.TAU); rg.fill();
+        rg.globalCompositeOperation = was;
+        UI.word(rg, T('synSwing'), bx, by + 34, { size: 14, track: 0.4,
+                colour: beat.swing > 0.01 ? UI.DIM : UI.FAINT });
+
+        const bf = (arp.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN);
+        UI.beam(rg, TBX, TBY, TBW, bf, UI.TEAL_RGB, { h: 3, head: 11 });
+        rg.fillStyle = 'rgba(190,210,255,.22)';
+        for (let i = 0; i <= 16; i++) { rg.beginPath(); rg.arc(TBX + i / 16 * TBW, TBY + 22, 1.8, 0, UI.TAU); rg.fill(); }
+        UI.word(rg, String(arp.bpm), TBX + TBW + 58, TBY,
+                { size: 22, track: 0.4, weight: 200, colour: 'rgba(200,215,255,.4)' });
+
+        DRUM_ART.forEach((d, i) => {
+          const x = x0 + i * 140, v = Synth.drumLv[d.k];
+          UI.pillar(rg, x, top, 30, hgt, v, d.c, { hot: hotId === 'drum:' + d.k });
+          drawCell({ id: 'dmute:' + d.k, x, y: top + hgt + 72, r: 38, art: d.art,
+                     on: false, tip: T('syn' + d.k[0].toUpperCase() + d.k.slice(1)),
+                     alpha: v < 0.02 ? 0.3 : 1, tilt: i * 30 - 30 }, t);
+        });
+      };
+    },
+
+    /* the weave: the loop as the app would show it, a chord to a cell
+       in the colour it sounds, the one you picked haloed, and its
+       length as a beam you slide */
+    weave() {
+      const n = prog.steps.length;
+      const perRow = 10, cells = [];
+      prog.steps.forEach((st, i) => {
+        const col = i % perRow, rowI = (i / perRow) | 0;
+        const x = RW / 2 + (col - (Math.min(n, perRow) - 1) / 2) * 148;
+        const y = RH * 0.30 + rowI * 170;
+        disc(CHOT, 'step:' + i, x, y, 56, () => { sel = (sel === i ? null : i); });
+        cells.push({ i, st, x, y });
+      });
+      /* the app's weavebar, laid along the foot of the chamber where the
+         chords are: move the picked chord, stretch it, take it out, take
+         that back. The whole row is centred under the chords. */
+      const bY = RH * 0.76, bW = RW * 0.26, PAIR = 112;
+      const ROW = 2 * PAIR + 240 + bW;    /* move it, stretch it, undo it */
+      const aX = (RW - ROW) / 2 + 30;
+      const bX = aX + PAIR + 90;
+      const rX = bX + bW + 90;
+      box(CHOT, 'bars', bX - 16, bY - 40, bW + 32, 80, () => {}, {
+        drag: u => {
+          if (sel == null || !prog.steps[sel]) return;
+          const want = clamp(0.25 + ((u * (bW + 32) - 16) / bW) * 7.75, 0.25, 8);
+          const q = Math.max(0.25, Math.round(want * 4) / 4);
+          const left = MAX_BARS - transport.totalBars() + prog.steps[sel].bars;
+          prog.steps[sel].bars = Math.min(q, left);
+          prog.idx = -1;
+        }
+      });
+      const arrows = [
+        cellAt('back', aX, bY, 30, ARROW_L, false, () => moveSel(-1), { tilt: 18 }),
+        cellAt('fwd',  aX + PAIR, bY, 30, ARROW_R, false, () => moveSel(1), { tilt: -18 })
+      ];
+      const edits = [
+        cellAt('remove', rX, bY, 30, WEAVE_ART.remove, false, () => removeSel(), { tilt: -22 }),
+        cellAt('undo',   rX + PAIR, bY, 30, WEAVE_ART.undo, false, () => undoStep(), { tilt: 22 })
+      ];
+      return t => {
+        if (!n) {
+          UI.word(rg, T(weaving ? 'synWeaveNow' : 'synWeaveEmpty'), RW / 2, RH * 0.46,
+                  { size: 20, track: 0.4, colour: UI.FAINT });
+          return;
+        }
+        for (const c of cells) {
+          const rgb = stepRgbOf(c.st);
+          const now = prog.playing && prog.idx === c.i;
+          const picked = sel === c.i;
+          UI.orb(rg, c.x, c.y, 54, { on: picked, hot: hotId === 'step:' + c.i, t,
+                                     tilt: (c.i * 31) % 80 - 40, glow: rgb, ring: 1.14 });
+          UI.swatch(rg, c.x, c.y, now ? 26 : 21, rgb, false, { ring: picked });
+          UI.word(rg, DEGREES[c.st.deg], c.x, c.y + 72, { size: 17, track: 0.3,
+                  colour: picked ? UI.INK : UI.DIM });
+          UI.word(rg, barsText(c.st.bars), c.x, c.y + 96, { size: 13, track: 0.3 });
+        }
+        const live = sel != null && prog.steps[sel];
+        arrows.forEach(c => drawCell({ ...c, alpha: live ? 1 : 0.25 }, t));
+        drawCell({ ...edits[0], alpha: live ? 1 : 0.25 }, t);
+        drawCell({ ...edits[1], alpha: undo.back.length ? 1 : 0.25 }, t);
+        UI.beam(rg, bX, bY, bW, live ? (prog.steps[sel].bars - 0.25) / 7.75 : 0,
+                live ? [120, 235, 220] : [90, 100, 140], { h: 2.5, head: 9 });
+        UI.word(rg, T('synBars') + (live ? '  ' + barsText(prog.steps[sel].bars) : ''),
+                bX + bW / 2, bY + 50, { size: 15, track: 0.45 });
+        UI.word(rg, T('synStep') + '  ' + (live ? (sel + 1) + '/' + n : '–'),
+                aX + PAIR / 2, bY + 50, { size: 15, track: 0.45 });
+        UI.word(rg, T('synRemove'), rX, bY + 50, { size: 13, track: 0.32 });
+        UI.word(rg, T('synUndo'), rX + PAIR, bY + 50, { size: 13, track: 0.32 });
+      };
+    }
+  };
+
+  const muted = {};
+
+  function openChamber(id) {
+    if (!CHAMBERS[id]) return;
+    CHOT.length = 0;
+    chamberId = id;
+    chamberPaint = CHAMBERS[id]();
+    chamberFps = id === 'beat' ? 20 : 10;
+    room.grp.visible = true;
+    /* the close bead, in the app's own corner */
+    disc(CHOT, 'close', RW - 54, 52, 32, () => closeChamber());
+    paintRoom(_t);
+  }
+  function closeChamber() {
+    chamberId = null; chamberPaint = null; CHOT.length = 0;
+    room.grp.visible = false;
+  }
+  const toggleChamber = id => (chamberId === id ? closeChamber() : openChamber(id));
+
+  function paintRoom(t) {
+    if (!chamberPaint) return;
+    rg.clearRect(0, 0, RW, RH);
+    UI.chamberWash(rg, RW, RH);
+    UI.word(rg, (T(CH_TITLE[chamberId] || chamberId) || '').toLowerCase(), RW / 2, 46,
+            { size: 19, track: 0.62, colour: 'rgba(200,215,255,.32)' });
+    chamberPaint(t);
+    UI.closeOrb(rg, RW - 54, 52, 22, hotId === 'close');
+    room.tex.needsUpdate = true;
+  }
+
+  let _t = 0;
+  function paintPanel() { paintBar(_t); paintRoom(_t); }
 
   /* ---- reading the ray --------------------------------------------- */
   let rayRef = null;
-  const _uv = { u: 0, v: 0 };
-  function panelAim(raycaster) {
+  function aim2(raycaster, surf, list) {
     if (!raycaster) return null;
-    const h = raycaster.intersectObject(pick, false)[0];
+    const h = raycaster.intersectObject(surf.pick, false)[0];
     if (!h || !h.uv) return null;
-    const px = h.uv.x * PW, py = (1 - h.uv.y) * PH;
-    for (const r of HOT) {
-      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
-        _uv.u = (px - r.x) / r.w; _uv.v = (py - r.y) / r.h;
-        return r;
-      }
-    }
+    return regionAt(list, h.uv.x * surf.w, (1 - h.uv.y) * surf.h);
+  }
+  function hitFor(obj, raycaster) {
+    if (obj === bar.pick) return { surf: bar, r: aim2(raycaster, bar, BHOT) };
+    if (obj === room.pick && room.grp.visible) return { surf: room, r: aim2(raycaster, room, CHOT) };
     return null;
   }
 
-  /* A press anywhere on the desk does whatever is under the ray at that
-     instant — worked out from the live raycaster rather than from the
-     last frame, so a tap that lands between two frames still hits what
-     the finger was on. */
-  pick.userData.onSelect = () => {
-    const r = panelAim(rayRef);
-    if (!r) return;
-    r.act(_uv.u, _uv.v);
-    hotId = r.id;
+  /* A press does whatever is under the ray at that instant — worked out
+     from the live raycaster rather than from the last frame, so a tap
+     that lands between two frames still hits what the finger was on. */
+  const pressOn = surf => () => {
+    const h = hitFor(surf.pick, rayRef);
+    if (!h || !h.r) return;
+    h.r.act(_uv.u, _uv.v);
+    hotId = h.r.id;
     paintPanel();
   };
+  bar.pick.userData.onSelect = pressOn(bar);
+  room.pick.userData.onSelect = pressOn(room);
 
-  /* The filter is the one control that is dragged rather than pressed.
-     grabConsole is offered the press on the way down; if the ray is on
-     the pad it takes it, and aim() then follows the ray every frame until
-     the press ends — the same three lines the bend clock lives on. */
+  /* Everything the app drags — the filter, the tempo, gate, chance, the
+     mixer's pillars, the swing arc, painting the beat — is dragged here
+     too, with the machinery the bend clock already uses: the press is
+     taken on the way down and the ray is read every frame until it
+     lets go, which is why it behaves the same under a mouse, a thumb
+     and a trigger. */
   let dragging = null;
   function grabConsole(obj) {
-    if (obj !== pick) return false;
-    const r = panelAim(rayRef);
-    if (!r || r.id !== 'filter') return false;
-    dragging = r;
-    Synth.setFilter(_uv.u, 1 - _uv.v);
+    const h = hitFor(obj, rayRef);
+    if (!h || !h.r || !h.r.drag) return false;
+    dragging = { surf: h.surf, r: h.r };
+    h.r.drag(_uv.u, _uv.v, true);
     paintPanel();
     return true;
   }
   function dragConsole(raycaster) {
     if (!dragging) return;
-    const h = raycaster.intersectObject(pick, false)[0];
-    if (!h || !h.uv) return;
-    const px = h.uv.x * PW, py = (1 - h.uv.y) * PH;
-    Synth.setFilter((px - FILT.x) / FILT.s, 1 - (py - FILT.y) / FILT.s);
+    const hit = raycaster.intersectObject(dragging.surf.pick, false)[0];
+    if (!hit || !hit.uv) return;
+    const px = hit.uv.x * dragging.surf.w, py = (1 - hit.uv.y) * dragging.surf.h;
+    const r = dragging.r;
+    const u = r.disc ? (px - r.x + r.r) / (r.r * 2) : (px - r.x) / r.w;
+    const v = r.disc ? (py - r.y + r.r) / (r.r * 2) : (py - r.y) / r.h;
+    r.drag(u, v, false);
     paintPanel();
   }
   function releaseConsole() {
@@ -1536,19 +1930,29 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
      ones flicker — plus whatever it was last hit by, plus a strong glow
      while it is held. Everything else above reads that one number. */
   const _cw = new THREE.Vector3();
+  let _lastPaint = -1;
   function update(t, dt = 0.016, hovered = null, raycaster = null) {
     if (clock.visible) clock.quaternion.copy(camera.quaternion);
 
     /* The console is read from the room's own ray — the same one that
        found whatever is hovered, whether that came from a cursor, a
-       finger or a controller — so the panel needs no input code of its
-       own. It repaints only when the control under the ray changes. */
+       finger or a controller — so neither surface needs input code of
+       its own. */
+    _t = t;
     if (raycaster) rayRef = raycaster;
-    if (hovered === pick) {
-      const r = panelAim(raycaster);
-      const id = r ? r.id : null;
-      if (id !== hotId) { hotId = id; paintPanel(); }
-    } else if (hotId !== null) { hotId = null; paintPanel(); }
+    const onSurface = hovered === bar.pick || (hovered === room.pick && room.grp.visible);
+    const under = onSurface ? hitFor(hovered, raycaster) : null;
+    const nowHot = under && under.r ? under.r.id : null;
+    let repaint = nowHot !== hotId;
+    hotId = nowHot;
+    /* The organelles are alive: an electron goes round each one and the
+       app's blips breathe inside the glyphs. That is a repaint, so it
+       runs on its own slow clock rather than on the frame — ten times a
+       second for the chain and whatever chamber is open, twenty while
+       the beat chamber is watching the drums go round. */
+    const fps = chamberId ? chamberFps : 12;
+    if (t - _lastPaint > 1 / fps) { repaint = true; _lastPaint = t; }
+    if (repaint) paintPanel();
 
     /* The sky is 52 metres out, inside the room's 60-metre far plane, and
        it rides with you: a fixed shell would slide past as you walk and
@@ -1653,21 +2057,10 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     starsNear.material.opacity = Math.min(1, 0.95 * lift);
     dust.material.opacity = Math.min(1, 0.9 * (1 + kickV * 1.2));
 
-    if (transport.playhead < 0 && head.visible) head.visible = false;
-
-    /* the weave's playhead crosses the track once a loop, so it moves
-       every frame; the ribbon in the world follows the same number */
+    /* the loop's bead goes round once a loop, so it moves every frame */
     const tot = transport.totalBars();
-    if (prog.playing && tot) {
-      const u = transport.progPos() / tot;
-      wHead.visible = true;
-      wHead.position.x = (TRACK.x + u * TRACK.w) / PW * PANEL.w - PANEL.w / 2;
-      wHead.position.y = PANEL.h / 2 - (TRACK.y + TRACK.h / 2) / PH * PANEL.h;
-      ribbonStep(u, prog.idx);
-    } else {
-      if (wHead.visible) wHead.visible = false;
-      ribbonStep(-1, -1);
-    }
+    if (prog.playing && tot) ribbonStep(transport.progPos() / tot, prog.idx);
+    else ribbonStep(-1, -1);
     ribbonWatch();
     if (ribbonDirty) { buildRibbon(); ribbonDirty = false; }
 
@@ -1948,8 +2341,12 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
     arm, hold, aim, letGo, allOff, silence, setBend, clock, pulse, burst,
     R0, S, CORE_R, RING,
-    transport, panel, console: pick, paintPanel, grabConsole, releaseConsole,
-    panelSize: PANEL,
+    transport, paintPanel, grabConsole, releaseConsole,
+    /* the two surfaces the room has to put in its interactive list */
+    console: [bar.pick, room.pick],
+    chain: bar.pick, chamberFace: room.pick,
+    get chamber() { return chamberId; },
+    openChamber, closeChamber,
     get weaving() { return weaving; },
     set weaving(v) { weaving = !!v; paintPanel(); },
     get selected() { return sel; },
@@ -1972,16 +2369,35 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         return [ribCol[at], ribCol[at + 1], ribCol[at + 2]].map(v => v.toFixed(3)).join(',');
       })()
     }),
-    /* where a control sits on the panel, as a fraction of its face: what a
-       test needs to aim a real pointer at a real button */
+    /* Where a control sits, and on which surface: what a test needs to
+       aim a real pointer at a real organelle. A disc is reported by its
+       bounding box, so the middle of it is the middle of the box. */
     panelPx: (id, fu = 0.5, fv = 0.5) => {
-      const r = HOT.find(x => x.id === id);
-      return r ? { u: (r.x + r.w * fu) / PW, v: (r.y + r.h * fv) / PH } : null;
+      for (const [surf, list] of [[bar, BHOT], [room, CHOT]]) {
+        const r = list.find(x => x.id === id);
+        if (!r) continue;
+        const x = r.disc ? r.x - r.r : r.x, y = r.disc ? r.y - r.r : r.y;
+        const w = r.disc ? r.r * 2 : r.w, h = r.disc ? r.r * 2 : r.h;
+        return { u: (x + w * fu) / surf.w, v: (y + h * fv) / surf.h,
+                 on: surf === bar ? 'chain' : 'chamber',
+                 obj: surf.pick, size: surf.S };
+      }
+      return null;
     },
     get hot() { return hotId; },
     get ringingVoices() { return ringing ? ringing.voices.size : 0; },
-    hotIds: () => HOT.map(r => r.id),
-    press: (id, u = 0.5, v = 0.5) => { const r = HOT.find(x => x.id === id); if (!r) return false; r.act(u, v); paintPanel(); return true; },
+    hotIds: () => BHOT.concat(CHOT).map(r => r.id),
+    press: (id, u = 0.5, v = 0.5) => {
+      const r = BHOT.concat(CHOT).find(x => x.id === id);
+      if (!r) return false;
+      r.act(u, v); hotId = r.id; paintPanel(); return true;
+    },
+    /* and a drag, for the controls the app slides rather than taps */
+    slide: (id, u, v) => {
+      const r = BHOT.concat(CHOT).find(x => x.id === id);
+      if (!r || !r.drag) return false;
+      r.drag(u, v, true); paintPanel(); return true;
+    },
     get pulses() { return pulses.length; },
     get bend() { return bend; },
     neuronOf: o => neurons.find(n => n.mesh === o) || null,

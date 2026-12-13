@@ -237,8 +237,9 @@ const STR = {
     hudSpace: 'Drag to look \u00b7 hold an orb to play it \u00b7 the console is below you',
     /* the console: the app's transport, its own words */
     synKey: 'Key', synMode: 'Mode', synMajor: 'major', synMinor: 'minor', synVoice: 'Voice',
-    synOct: 'Octave', synInv: 'Spread', synFilter: 'Filter', synCutoff: 'cutoff', synRes: 'resonance',
-    synWeave: 'Weave', synPlay: 'Play', synStep: 'Step', synBars: 'Bars',
+    synOct: 'Height', synInv: 'Spread', synFilter: 'Filter', synCutoff: 'cutoff', synRes: 'resonance',
+    synMix: 'Mix',
+    synWeave: 'Weave', synPlay: 'Play', synStep: 'Step', synBars: 'Bars', synLoop: 'Loop',
     synRemove: 'Remove', synUndo: 'Undo',
     synWeaveEmpty: 'the loop is empty \u00b7 switch Weave on and play some chords',
     synWeaveNow: 'weaving \u00b7 every chord you let go of joins the loop',
@@ -284,8 +285,9 @@ const STR = {
     backToLab: 'Retour au labo',
     hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 la console est en bas',
     synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
-    synOct: 'Octave', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
-    synWeave: 'Tisser', synPlay: 'Jouer', synStep: '\u00c9tape', synBars: 'Mesures',
+    synOct: 'Hauteur', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
+    synMix: 'M\u00e9lange',
+    synWeave: 'Tisser', synPlay: 'Jouer', synStep: '\u00c9tape', synBars: 'Mesures', synLoop: 'Boucle',
     synRemove: 'Retirer', synUndo: 'Annuler',
     synWeaveEmpty: 'la boucle est vide \u00b7 active Tisser et joue des accords',
     synWeaveNow: 'tissage \u00b7 chaque accord l\u00e2ch\u00e9 rejoint la boucle',
@@ -1554,7 +1556,7 @@ function enterSpace() {
     exitPlate.visible = true;
     if (!interactive.includes(exitPlate)) interactive.push(exitPlate);
     synapse.neurons.forEach(n => { if (!interactive.includes(n.mesh)) interactive.push(n.mesh); });
-    if (!interactive.includes(synapse.console)) interactive.push(synapse.console);
+    for (const face of synapse.console) if (!interactive.includes(face)) interactive.push(face);
     document.getElementById('hud').classList.remove('fade');
     rig.position.set(0, 0, 0);
     setYaw(0); pitch = 0;
@@ -1603,8 +1605,10 @@ function leaveSpace() {
       const j = interactive.indexOf(n.mesh);
       if (j !== -1) interactive.splice(j, 1);
     });
-    const c = interactive.indexOf(synapse.console);
-    if (c !== -1) interactive.splice(c, 1);
+    for (const face of synapse.console) {
+      const c = interactive.indexOf(face);
+      if (c !== -1) interactive.splice(c, 1);
+    }
     exitPlate.visible = false;
     const k = interactive.indexOf(exitPlate);
     if (k !== -1) interactive.splice(k, 1);
@@ -1793,7 +1797,7 @@ canvas.addEventListener('click', e => {
   if (grabbed || (inSpace && hovered && synapse && synapse.neuronOf(hovered))) return;
   if (inSpace && synapse && justDragged) { justDragged = false; return; }
   if (hovered) {
-    if (inSpace && synapse && hovered === synapse.console) hudPlayed();
+    if (inSpace && synapse && synapse.console.includes(hovered)) hudPlayed();
     select(hovered);
     return;                                  /* a real click: window.open will pass */
   }
