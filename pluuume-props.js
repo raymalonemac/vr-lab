@@ -450,12 +450,16 @@ export function makeProps(THREE) {
       arms.push(pivot);
     });
     /* the wand in his right hand */
-    const wand = new THREE.Group(); wand.position.set(0, -.25, .03); arms[1].add(wand);
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3, 8), std({ color: 0xb48cff, roughness: .3 })); stick.position.y = .12; wand.add(stick);
+    /* held in the paw at the end of the arm, pointing out in front of him,
+       not back up the arm into his body */
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(.04, 14, 10), fur); paw.position.set(0, -.25, .02); arms[1].add(paw);
+    const WT = 1.45;
+    const wand = new THREE.Group(); wand.position.set(0, -.26, .05); wand.rotation.x = WT; arms[1].add(wand);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3, 8), std({ color: 0xb48cff, roughness: .3 })); stick.position.y = .13; wand.add(stick);
     const st = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .022 : .05; i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const star = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: .012, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xffcf3a, emissive: 0xffb000, emissiveIntensity: .6, metalness: .3, roughness: .3 }));
-    star.position.y = .3; wand.add(star);
+    star.position.y = .3; star.rotation.x = -WT; wand.add(star);
     /* legs and feet */
     [-1, 1].forEach(sx => { const f = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 12), furLt); f.scale.set(1, .7, 1.3); f.position.set(sx * .09, .02, .05); g.add(f); });
     const tail = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 10), fur); tail.position.set(0, .12, -.17); g.add(tail);

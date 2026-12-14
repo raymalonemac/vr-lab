@@ -209,7 +209,7 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
       S.geo.attributes.color.needsUpdate = true;
     });
     beams.forEach((b, i) => {
-      const k = (.19 + .05 * Math.sin(t * .7 + i)) * LIGHT.dim / .7;
+      const k = (.19 + .05 * Math.sin(t * .7 + i)) * LIGHT.dim / .7 * (LIGHT.col || LIGHT.rainbow ? 1.7 : 1);
       if (LIGHT.rainbow) _hc.setHSL((t * .08 + i / beams.length) % 1, 1, .55);
       else if (LIGHT.col) _hc.set(LIGHT.col); else _hc.copy(b.userData.col);
       b.material.uniforms.c.value.copy(_hc); b.userData.pool.material.color.copy(_hc); b.userData.lens.material.color.copy(_hc);

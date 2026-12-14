@@ -232,6 +232,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   HOME.bouquet.position.set(5.1, .72, 1.2); HOME.bouquet.rotation.y = -2.2; group.add(HOME.bouquet);
   [[-2.25, -2.55, 1.0], [-4.6, .6, .45], [4.6, -4.6, .5], [5.3, 5.3, .55], [-5.0, 4.8, .4], [5.1, 1.2, .3], [-1.6, 3.6, .2], [1.6, 3.6, .2]].forEach(a => HOME.ob(...a));
   for (let z = -3; z <= 3.4; z += .5) HOME.ob(5.8, z, .14);
+  HOME.ob(5.95, 5.95, .32);   /* the light lectern */
   const EARN_COLS = [0xff6fae, 0xffd36e, 0xc58bff, 0x66e0d0, 0xff9a7a, 0xfff0f6];
   const earned = TREE.earnSpots.map((p, i) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(.06, 18, 12), new THREE.MeshStandardMaterial({ color: EARN_COLS[i % 6], metalness: .55, roughness: .2, emissive: EARN_COLS[i % 6], emissiveIntensity: .35 }));
@@ -439,21 +440,21 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   const BW = 2.6, BH = 1.625, TVX = 1.0, TVZ = -4.4;
   const board = canvasTex(1280, 800);
   const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: board.tex, transparent: true, toneMapped: false }));
-  boardMesh.position.set(TVX, 1.75, TVZ);
+  /* No TV: a roaring fireplace with a stone chimney breast, and the board
+     hung above the mantel in a gold frame like a big painting. The jars, the
+     mugs and the fruit bowl stand on the mantel. */
+  const FIRE = HOME.fireplace(ROOMP.H); FIRE.group.position.set(TVX, 0, TVZ - .05); group.add(FIRE.group);
+  const BOARD_Y = 2.35;
+  boardMesh.position.set(TVX, BOARD_Y, TVZ + .19);
   boardMesh.userData.onSelect = () => { if (lastLine) speak(lastLine); };
   group.add(boardMesh);
-  /* the board is a big TV now, on its own console, since the walls are far */
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .12, BH + .12, .07), new THREE.MeshStandardMaterial({ color: 0x1b1c20, roughness: .35, metalness: .3 }));
-  frame.position.set(TVX, 1.75, TVZ - .05); group.add(frame);
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .06), new THREE.MeshStandardMaterial({ color: 0x2a2b30, metalness: .5, roughness: .3 }));
-  neck.position.set(TVX, .8, TVZ - .07); group.add(neck);
-  const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .5), new THREE.MeshStandardMaterial({ color: 0xe9e2d6, roughness: .55 }));
-  consoleTop.position.set(TVX, .3, TVZ - .05); group.add(consoleTop);
-  [-.6, 0, .6].forEach(dx => { const d = new THREE.Mesh(new THREE.BoxGeometry(.7, .38, .01), new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: .6 })); d.position.set(TVX + dx, .3, TVZ + .206); group.add(d); const k = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc8a868, metalness: .7 })); k.position.set(TVX + dx, .38, TVZ + .215); group.add(k); });
-  [-1.0, -.82, -.64].forEach((dx, i) => { const J = HOME.jars[i]; J.group.position.set(TVX + dx, .55, TVZ + .08); J.group.rotation.y = .1 * (i - 1); group.add(J.group); });
-  HOME.mugRack.position.set(TVX + .6, .55, TVZ + .02); HOME.mugRack.rotation.y = -.35; group.add(HOME.mugRack);
-  HOME.fruitBowl.position.set(TVX + .95, .55, TVZ + .02); group.add(HOME.fruitBowl);
-  [-.9, 0, .9].forEach(dx => HOME.ob(TVX + dx, TVZ, .42));
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .16, BH + .16, .06), new THREE.MeshStandardMaterial({ color: 0xd4b06a, roughness: .3, metalness: .7 }));
+  frame.position.set(TVX, BOARD_Y, TVZ + .155); group.add(frame);
+  const MZ = TVZ - .05 + .32, MY = FIRE.mantelY;
+  [-.92, -.74, -.56].forEach((dx, i) => { const J = HOME.jars[i]; J.group.position.set(TVX + dx, MY, MZ); J.group.rotation.y = .1 * (i - 1); group.add(J.group); });
+  HOME.mugRack.position.set(TVX + .72, MY, MZ - .04); HOME.mugRack.rotation.y = -.35; group.add(HOME.mugRack);
+  HOME.fruitBowl.position.set(TVX + 1.08, MY, MZ - .02); group.add(HOME.fruitBowl);
+  [-1.0, 0, 1.0].forEach(dx => HOME.ob(TVX + dx, TVZ + .1, .5));
   function paintBoard(draw) {
     const c = board.ctx, w = 1280, h = 800;
     c.clearRect(0, 0, w, h);
@@ -1383,7 +1384,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   { const c = gearTex.ctx; const g = c.createRadialGradient(100, 90, 10, 128, 128, 128); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, '#c9b6ff'); g.addColorStop(1, '#6f4fc4');
     c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.font = '120px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚙️', 128, 136); gearTex.tex.needsUpdate = true; }
   const gear = new THREE.Mesh(new THREE.SphereGeometry(.11, 32, 20), new THREE.MeshStandardMaterial({ map: gearTex.tex, metalness: .3, roughness: .2, emissive: 0x2a1a50, emissiveIntensity: .3 }));
-  gear.position.set(TVX + 1.15, 1.75 + .81 + .12, TVZ + .07);
+  gear.position.set(TVX - 1.18, FIRE.mantelY + .12, TVZ - .05 + .3);
   gear.rotation.y = -Math.PI / 2;
   const gearCap = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .03, 12), new THREE.MeshStandardMaterial({ color: 0xd9b54a, metalness: .6, roughness: .3 }));
   gearCap.position.copy(gear.position).add(new THREE.Vector3(0, .12, 0));
@@ -1411,9 +1412,38 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
         { label: '🎵', sub: 'sons ' + yes(S.sfx), col: on(S.sfx) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('sfx') },
         { label: '🐶', sub: 'Abby ' + yes(S.abby), col: on(S.abby) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('abby') },
         { label: '📊', sub: 'niveaux', col: '#ffc95c', size: 90, on: () => { sfx.tap(); openSettings('levels'); } },
+        { label: '👤', sub: 'joueurs', col: '#ff9ec4', size: 90, on: () => { sfx.tap(); openSettings('players'); } },
         { label: '✅', sub: 'fini', col: '#b98bff', size: 90, on: () => { sfx.ding(); menu(false); } }
       ]);
       say('Voici les réglages. Touche une boule pour changer.');
+      return;
+    }
+    /* players: each name on a ball; touch it, then touch again to delete
+       (stars, levels and baubles go with it, here and in the app) */
+    if (page === 'players') {
+      const names = Object.keys(DB.players).sort();
+      let armed = null;
+      const draw = () => paintBoard(c => {
+        title(c, 'Les joueurs 👤', 110, 76);
+        c.font = `500 44px ${FONT}`; c.fillStyle = '#8a4fb5';
+        c.fillText(names.length ? (armed ? `Touche encore ${armed} pour l’effacer pour de bon.` : 'Touche un prénom pour l’effacer.') : 'Il n’y a pas encore de joueurs.', 640, 240);
+        c.font = `500 36px ${FONT}`; c.fillStyle = INK;
+        c.fillText('Ses étoiles, ses niveaux et ses boules partent avec, ici et dans l’app.', 640, 340);
+      });
+      draw();
+      setBaubles([
+        ...names.map((n, i) => ({ label: n, sub: `⭐ ${DB.players[n].stars || 0}`, col: BCOLS[i % BCOLS.length], size: n.length > 7 ? 40 : 52, scale: .85, on: m => {
+          if (armed !== n) { armed = n; sfx.tap(); baubles.forEach(b => { b.userData.glow = 0; }); m.userData.glow = 1; m.userData.wob = 1; draw(); say(`Touche encore ${n} pour l’effacer.`); return; }
+          delete DB.players[n];
+          if (DB.current === n) DB.current = null;
+          if (NAME === n) usePlayer('');
+          save(); HOME.setJars(DB.players); sfx.bad(); burst(m.getWorldPosition(new THREE.Vector3()), 40);
+          say(`C’est fait : on a effacé ${n}.`);
+          openSettings('players');
+        } })),
+        { label: '↩', sub: 'retour', col: '#d8dde8', size: 90, scale: .85, on: () => { sfx.tap(); openSettings('main'); } }
+      ]);
+      say(names.length ? 'Touche un prénom pour l’effacer.' : 'Il n’y a pas encore de joueurs.');
       return;
     }
     /* levels: each game's ball shows its level; a touch moves it up, and round to 1 */
@@ -1506,13 +1536,24 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
 
   /* ================= each frame ================= */
   const _v = new THREE.Vector3(), _c = new THREE.Vector3();
+  const _lc = new THREE.Color(), HEMI0 = hemi.color.clone(), HEMIG0 = hemi.groundColor.clone(), AMB0 = amb.color.clone(), CEIL0 = ceilLight.color.clone();
+  let lightMix = 0;
   function update(t, dt, hovered, ray, held) {
     if (active) active(t, dt, ray, held);
     COLOR.update(t, dt, hovered, ray, held);
+    FIRE.update(t, dt, _c);
     HOME.update(t, dt, talking, ray);
     /* the light panel's dimmer reaches the room's own lights too */
-    const lf = .45 + .55 * DECO.light.dim / .7;
-    hemi.intensity = 1.15 * lf; amb.intensity = .35 * lf; ceilLight.intensity = 2.2 * lf;
+    /* and its colour washes the whole room, not just the spots: the sky
+       light, the fill and the big ceiling lamp all take it on */
+    const lf = .4 + .6 * DECO.light.dim / .7, L = DECO.light;
+    if (L.rainbow) _lc.setHSL((t * .05) % 1, .9, .6); else if (L.col) _lc.set(L.col);
+    const tint = L.rainbow || L.col ? 1 : 0;
+    lightMix += (tint - lightMix) * Math.min(1, dt * 3);
+    hemi.color.copy(HEMI0).lerp(_lc, lightMix * .85); hemi.groundColor.copy(HEMIG0).lerp(_lc, lightMix * .6).multiplyScalar(1 - lightMix * .4);
+    amb.color.copy(AMB0).lerp(_lc, lightMix * .85);
+    ceilLight.color.copy(CEIL0).lerp(_lc, lightMix * .9);
+    hemi.intensity = 1.15 * lf * (1 - lightMix * .15); amb.intensity = .35 * lf; ceilLight.intensity = 2.2 * lf * (1 + lightMix * .8);
     now = t;
     camera.getWorldPosition(_c);
     stepTweens(dt);

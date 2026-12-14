@@ -42,7 +42,10 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
   const headGeo = new THREE.SphereGeometry(0.108, 28, 20);
   headGeo.scale(1, 0.94, 1.06);
   const visorGeo = new THREE.SphereGeometry(0.1092, 28, 16, Math.PI * 0.62, Math.PI * 0.76, Math.PI * 0.28, Math.PI * 0.42);
-  const handGeo = new THREE.CapsuleGeometry(0.021, 0.075, 4, 14);
+  const handGeo = new THREE.CapsuleGeometry(0.03, 0.07, 4, 14);
+  /* a body under the head, so a person reads as a person across the room */
+  const torsoGeo = new THREE.CapsuleGeometry(0.15, 0.32, 6, 18);
+  torsoGeo.scale(1, 1, 0.72);
   const tipGeo = new THREE.SphereGeometry(0.0085, 14, 10);
   const ringGeo = new THREE.RingGeometry(0.17, 0.215, 40);
   ringGeo.rotateX(-Math.PI / 2);
@@ -95,6 +98,10 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     }));
     head.add(visor);
     g.add(head);
+    const torso = new THREE.Mesh(torsoGeo, new THREE.MeshStandardMaterial({
+      color: tint, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.8,
+    }));
+    g.add(torso);
 
     /* a thin band that lifts when they talk */
     const halo = new THREE.Mesh(
@@ -114,7 +121,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     const hands = ['l', 'r'].map(() => {
       const h = new THREE.Group();
       const b = new THREE.Mesh(handGeo, new THREE.MeshStandardMaterial({
-        color: SKIN, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.9,
+        color: tint, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.9,
         transparent: true, opacity: 1,
       }));
       b.rotation.x = Math.PI / 2.35;
@@ -137,7 +144,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     g.add(ring);
 
     const b = {
-      id, name, hue, tint, g, head, visor, halo, tag, hands, ring,
+      id, name, hue, tint, g, head, visor, halo, tag, hands, ring, torso,
       /* targets, from the wire */
       hp: new THREE.Vector3(0, 1.6, 0), hq: new THREE.Quaternion(),
       lp: new THREE.Vector3(), lq: new THREE.Quaternion(),
@@ -236,6 +243,10 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
 
         /* the ring sits under them, flat on the floor */
         b.ring.position.set(b.head.position.x, 0.004, b.head.position.z);
+        /* the body hangs under the head and turns with it, upright */
+        _v.set(0, 0, -1).applyQuaternion(b.head.quaternion); _v.y = 0;
+        if (_v.lengthSq() > 1e-4) b.torso.rotation.y = Math.atan2(-_v.x, -_v.z);
+        b.torso.position.set(b.head.position.x - _v.x * 0.06, Math.max(0.4, b.head.position.y - 0.46), b.head.position.z - _v.z * 0.06);
         b.tag.position.set(b.head.position.x, b.head.position.y + 0.15, b.head.position.z);
 
         for (let i = 0; i < 2; i++) {

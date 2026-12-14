@@ -182,6 +182,18 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
 
   /* ---- what the room calls -------------------------------------------- */
 
+  /* Hear the others without a microphone of your own. The lines are set
+     up at once; the sound starts the first time the page is touched, which
+     is when a browser lets audio play. */
+  v.listen = () => {
+    if (want) return;
+    want = true;
+    audio();
+    const wake = () => { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); for (const p of pears.values()) if (p.el) p.el.play().catch(() => {}); };
+    ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
+    for (const id of net.peers.keys()) { net.sig(id, { hello: 1 }); greet(id); }
+  };
+
   v.start = async () => {
     if (v.on) return true;
     say('asking');
@@ -192,15 +204,19 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
     want = true;
     v.on = true;
     say(net.peers.size ? 'talking' : 'alone');
+    /* the lines that were listening only have no track of ours on them:
+       start each one fresh, whichever side is meant to offer */
     for (const id of net.peers.keys()) {
-      net.sig(id, { hello: 1 });     /* tell anybody already listening */
-      greet(id);                     /* and offer to anybody who was first */
+      drop(id);
+      net.sig(id, { hello: 1 });     /* tell them to offer again, if it is theirs to */
+      greet(id);                     /* and offer, if it is ours */
     }
     return true;
   };
 
   v.stop = () => {
     want = false;
+    v.listening = false;
     v.on = false;
     for (const id of [...pears.keys()]) drop(id);
     if (mine) { for (const t of mine.getTracks()) t.stop(); mine = null; }

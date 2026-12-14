@@ -37,6 +37,8 @@ export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {},
   onState = () => {}, onAct = () => {}, onChange = () => {},
   space = () => 'lab',
+  /* for a guest on a phone or a computer: is the finger or button down, and where is it pointing */
+  pressing = () => false, aim = null,
 } = {}) {
   const invite = readInvite();
   if (!invite) return DEAD;
@@ -80,7 +82,8 @@ export function makeCompany({
     on: {
       status(s) { co.status = s; onChange(co); },
 
-      welcome() { co.status = 'in'; onChange(co); },
+      /* everybody hears the room from the start; only talking needs the mic */
+      welcome() { co.status = 'in'; if (voice) voice.listen(); onChange(co); },
 
       denied(why) { co.status = 'denied'; co.why = why; onChange(co); },
 
@@ -143,6 +146,17 @@ export function makeCompany({
     return g && g.children[0] ? g.children[0].getWorldPosition(_at) : null;
   };
 
+  let fakeT = 0, fakeReach = 0;
+  const _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fe = new THREE.Euler();
+  const fake = (x, y, z, k) => {
+    _fp.set(x, y, z).applyMatrix4(camera.matrixWorld);
+    camera.getWorldQuaternion(_fq);
+    /* level with the floor, the way an arm hangs, tipping forward as it reaches */
+    _fe.setFromQuaternion(_fq, 'YXZ'); _fe.x = -0.9 + k * 0.9; _fe.z = 0;
+    _fq.setFromEuler(_fe);
+    return [_fp.x, _fp.y, _fp.z, _fq.x, _fq.y, _fq.z, _fq.w];
+  };
+
   co.update = dt => {
     putLamp();
 
@@ -151,6 +165,18 @@ export function makeCompany({
       for (const c of controllers) {
         if (!c.userData.handedness || !c.visible) continue;
         hands[c.userData.handedness === 'left' ? 'l' : 'r'] = read(c);
+      }
+      /* No controllers (a phone, a computer): give them hands anyway, at
+         their sides and swinging a little, the right one reaching out to
+         whatever they press, so the others see somebody alive. */
+      if (!hands.l && !hands.r) {
+        fakeT += dt;
+        camera.updateMatrixWorld();
+        const sw = Math.sin(fakeT * 1.7) * 0.025;
+        hands.l = fake(-0.24, -0.46 + sw, -0.12, 0);
+        const reach = pressing() ? 1 : 0;
+        fakeReach += (reach - fakeReach) * Math.min(1, dt * 10);
+        hands.r = fake(0.24 - fakeReach * 0.12, -0.46 - sw + fakeReach * 0.26, -0.12 - fakeReach * 0.38, fakeReach);
       }
       net.pose(read(camera), hands.l, hands.r, 0);
     }
@@ -192,6 +218,7 @@ export function makeCompany({
     return co.muted;
   };
 
+  co.voiceStats = () => voice ? voice.stats() : [];
   co.leave = () => { if (voice) voice.stop(); net.close(); avatars.clear(); };
   co.resume = () => { if (voice) voice.resume(); };
 

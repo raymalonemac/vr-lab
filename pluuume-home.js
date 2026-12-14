@@ -515,8 +515,15 @@ export function makeHome(THREE, o) {
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 
   /* the light panel */
+  /* on a lectern just behind Santa, facing the corner she starts in, so she
+     works the switches looking out over the room and sees it change */
   const LP = panel(.72, .54, 720, 540);
-  LP.m.position.set(7.17, 1.45, 4.6); LP.m.rotation.y = -Math.PI / 2; LP.m.scale.setScalar(1.4); group.add(LP.m);
+  const lectern = new THREE.Group(); lectern.position.set(5.95, 0, 5.95); lectern.rotation.y = Math.PI / 4; group.add(lectern);
+  { const brass = std({ color: 0xc9a25a, metalness: .6, roughness: .35 }), wood = std({ color: 0x5a3a26, roughness: .5 });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, 1.0, 14), brass); post.position.y = .5; lectern.add(post);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.24, .28, .05, 28), wood); foot.position.y = .025; lectern.add(foot);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(.86, .05, .68), wood); top.position.set(0, 1.04, 0); top.rotation.x = -.62; lectern.add(top);
+    LP.m.position.set(0, 1.075, .02); LP.m.rotation.x = -.62; LP.m.scale.setScalar(1.05); lectern.add(LP.m); }
   const LCOLS = [[null, 'Noël', 'multi'], ['#ffd9a0', 'Chaud'], ['#ffffff', 'Blanc'], ['#ff5aa8', 'Rose'], ['#ff2a2a', 'Rouge'], ['#2aff6a', 'Vert'], ['#3a8aff', 'Bleu'], ['#a05aff', 'Violet'], ['#ffd23a', 'Or'], ['rainbow', 'Arc-en-ciel']];
   let lightSel = 0;
   try { const s = JSON.parse(localStorage.getItem('pluuume.lights') || 'null'); if (s) { lightSel = s.sel || 0; light.dim = s.dim ?? .7; } } catch (_) {}
@@ -549,7 +556,6 @@ export function makeHome(THREE, o) {
 
   /* the holiday radio */
   const RADIO_URLS = ['https://ice1.somafm.com/christmas-128-mp3', 'https://ice2.somafm.com/christmas-128-mp3', 'https://ice4.somafm.com/christmas-128-mp3', 'https://ice1.somafm.com/jollysoul-128-mp3'];
-  const ACCU = 'https://www.accuradio.com/accuholidays';
   const radio = { el: null, playing: false, vol: .2, at: 0, status: '', stopped: false, failed: false };
   try { const v = parseFloat(localStorage.getItem('pluuume.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; radio.stopped = localStorage.getItem('pluuume.radioOff') === '1'; } catch (_) {}
   const RP = panel(.9, .42, 900, 420);
@@ -578,8 +584,7 @@ export function makeHome(THREE, o) {
     { x: 40, y: 150, w: 150, h: 150, on: () => { if (radio.playing) { radio.stopped = true; radioStop(); } else { radio.stopped = false; radioStart(); } saveRadio(); sfx.tap(); } },
     { x: 230, y: 190, w: 80, h: 80, on: () => { radio.vol = Math.max(0, Math.round(radio.vol * 10 - 1) / 10); saveRadio(); sfx.tap(); } },
     { x: 760, y: 190, w: 80, h: 80, on: () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); saveRadio(); sfx.tap(); } },
-    { x: 330, y: 190, w: 410, h: 80, on: (x) => { radio.vol = Math.max(0, Math.min(1, Math.round((x - 330) / 41) / 10)); saveRadio(); sfx.tap(); } },
-    { x: 520, y: 330, w: 340, h: 66, on: () => { if (o.leave) o.leave(ACCU); } }
+    { x: 330, y: 190, w: 410, h: 80, on: (x) => { radio.vol = Math.max(0, Math.min(1, Math.round((x - 330) / 41) / 10)); saveRadio(); sfx.tap(); } }
   ];
   function paintRadio() {
     const c = RP.c; c.fillStyle = '#fffaf2'; c.fillRect(0, 0, 900, 420);
@@ -595,12 +600,113 @@ export function makeHome(THREE, o) {
     c.textAlign = 'center'; c.fillStyle = '#5b2a86'; c.font = `700 54px ${FONT}`; c.fillText('−', 270, 232); c.fillText('+', 800, 232);
     for (let i = 0; i < 10; i++) { const on = i < Math.round(radio.vol * 10); rr(c, 338 + i * 41, 200, 32, 60, 8); c.fillStyle = on ? `hsl(${340 - i * 6},85%,${62 - i}%)` : '#e4ddd2'; c.fill(); }
     c.fillStyle = '#8a7a6a'; c.font = `500 24px ${FONT}`; c.fillText(`volume ${Math.round(radio.vol * 100)} %`, 535, 295);
-    rr(c, 520, 330, 340, 66, 18); c.fillStyle = '#fbe9d4'; c.fill(); c.fillStyle = '#8a4a1a'; c.font = `600 26px ${FONT}`; c.fillText('AccuHolidays ↗ (onglet)', 690, 364);
     RP.t.needsUpdate = true;
   }
   wire(RP, radioButtons, paintRadio); paintRadio();
   const radioAuto = () => { if (!radio.playing && !radio.stopped) radioStart(); };
   const radioOff = () => { if (radio.playing) radioStop(); };
+
+  /* ================= the fireplace ================= */
+  /* A stone chimney breast from floor to ceiling with a white mantel, a
+     roaring fire in the firebox, and the big picture (the board) hung above.
+     The flames are drawn by a little shader on crossed cards, so they move
+     like fire and cost almost nothing. */
+  function fireplace(H) {
+    const g = new THREE.Group();
+    const stoneTex = ctex(cv(512, 512, (c, w, h) => {
+      c.fillStyle = '#b9aa98'; c.fillRect(0, 0, w, h);
+      let y = 0;
+      while (y < h) { const rh = 34 + Math.random() * 30; let x = -Math.random() * 60;
+        while (x < w) { const rw = 50 + Math.random() * 70, t = 150 + Math.random() * 60;
+          c.fillStyle = `rgb(${t + 25},${t + 12},${t - 6})`; c.beginPath(); c.roundRect ? c.roundRect(x + 3, y + 3, rw - 6, rh - 6, 8) : c.rect(x + 3, y + 3, rw - 6, rh - 6); c.fill();
+          x += rw; }
+        y += rh; }
+      for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? '60,50,40' : '255,250,240'},.08)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    }));
+    stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+    const stone = std({ map: stoneTex, roughness: .9 });
+    const W = 2.6, Dp = .6, mantelY = 1.22;
+    /* the breast: two jambs, a lintel, and the chimney up to the ceiling */
+    const box = (w, h, d, x, y, z, mat = stone, rep) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
+    const st2 = stone.clone(); st2.map = stoneTex.clone(); st2.map.repeat.set(1.4, 1.6); st2.map.needsUpdate = true;
+    box(.8, mantelY, Dp, -(W / 2 - .4), mantelY / 2, 0, st2);
+    box(.8, mantelY, Dp, (W / 2 - .4), mantelY / 2, 0, st2);
+    box(W - 1.6, mantelY - .82, Dp, 0, .82 + (mantelY - .82) / 2, 0, st2);
+    const st3 = stone.clone(); st3.map = stoneTex.clone(); st3.map.repeat.set(2, (H - mantelY) / 1.2); st3.map.needsUpdate = true;
+    box(W - .2, H - mantelY, Dp - .1, 0, mantelY + (H - mantelY) / 2, -.05, st3);
+    /* the firebox, dark and sooty inside */
+    const soot = std({ color: 0x1a1210, roughness: 1 });
+    box(1.0, .82, .04, 0, .41, -Dp / 2 + .03, soot);
+    box(.04, .82, Dp - .06, -.5, .41, 0, soot); box(.04, .82, Dp - .06, .5, .41, 0, soot);
+    box(1.0, .04, Dp - .06, 0, .82, 0, soot);
+    /* hearth and mantel */
+    const white = std({ color: 0xf3efe6, roughness: .5 });
+    box(W + .5, .08, .55, 0, .04, Dp / 2 + .2, std({ color: 0x6a6460, roughness: .6 }));
+    box(W + .3, .09, Dp + .14, 0, mantelY + .045, .07, white);
+    box(W + .18, .06, Dp + .06, 0, mantelY - .02, .05, white);
+    /* logs and a grate */
+    const bark = std({ color: 0x4a3020, roughness: .9 });
+    [[-.18, .13, .02, .5], [.16, .13, -.02, -.45], [0, .23, -.06, .1]].forEach(([x, y, z, r]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.065, .07, .62, 10), bark); l.rotation.z = Math.PI / 2; l.rotation.y = r; l.position.set(x, y, z); g.add(l); });
+    const iron = std({ color: 0x1c1c1e, metalness: .7, roughness: .5 });
+    for (let k = -2; k <= 2; k++) box(.02, .02, .4, k * .16, .06, 0, iron);
+    /* the glow of the embers under the logs */
+    const ember = new THREE.Mesh(new THREE.PlaneGeometry(.8, .35), new THREE.MeshBasicMaterial({ color: 0xff5a10, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    ember.rotation.x = -Math.PI / 2; ember.position.set(0, .09, 0); g.add(ember);
+    /* the flames */
+    const fireMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uT: { value: 0 }, uSeed: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: `uniform float uT; uniform float uSeed; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+        void main(){
+          vec2 uv = vUv; float t = uT * 1.6 + uSeed;
+          float q = n(vec2(uv.x * 4.0, uv.y * 3.0 - t * 2.2)) * .55 + n(vec2(uv.x * 9.0, uv.y * 6.0 - t * 3.4)) * .35;
+          float w = (1.0 - uv.y) * .42 + .04;
+          float d = abs(uv.x - .5 + (q - .45) * .25 * uv.y) / w;
+          float f = clamp(1.0 - d, 0., 1.) * clamp(1.0 - uv.y * (0.85 + q * .5), 0., 1.) * smoothstep(0., .12, uv.y + .05);
+          f = pow(f, 1.2) * 1.8;
+          vec3 col = mix(vec3(1., .25, .02), vec3(1., .85, .35), clamp(f * 1.2 - uv.y * .4, 0., 1.));
+          gl_FragColor = vec4(col * f, f);
+        }`
+    });
+    const flames = [];
+    [[-.18, .62, .55], [.16, .58, .5], [0, .75, .65], [-.05, .5, .4], [.22, .45, .35]].forEach(([x, w, h], i) => {
+      [0, Math.PI / 2].forEach(r => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w * .6, h), fireMat.clone()); m.material.uniforms.uSeed.value = i * 3.7 + r;
+        m.position.set(x, .17 + h / 2, -.03 + (i % 2) * .05); m.rotation.y = r + (Math.random() - .5) * .4; g.add(m); flames.push(m);
+      });
+    });
+    const light = new THREE.PointLight(0xff8a3a, 2.2, 7, 1.6); light.position.set(0, .55, .55); g.add(light);
+    /* sparks that rise from the fire */
+    const NS = 40, spos = new Float32Array(NS * 3), sv = [];
+    for (let i = 0; i < NS; i++) { sv.push({ life: Math.random() }); spos[i * 3 + 1] = -9; }
+    const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
+    const sparks = new THREE.Points(sgeo, new THREE.PointsMaterial({ color: 0xffb050, size: .02, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    g.add(sparks);
+    let crackleAt = 1;
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, .85, .2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, .42, .3); g.add(hit);
+    hit.userData.onSelect = () => { sfx.tap(); for (let i = 0; i < 3; i++) setTimeout(() => crackle(1), i * 90); say(pick(['Il fait bon près du feu !', 'Crac, crac, fait le feu.', 'Attention, c’est chaud !'])); };
+    picks.push(hit);
+    function crackle(v) { tone(180 + Math.random() * 900, .03 + Math.random() * .04, 'square', .02 * v); }
+    function update(t, dt, cam) {
+      flames.forEach(m => { m.material.uniforms.uT.value = t; });
+      const fl = .85 + Math.sin(t * 9.1) * .08 + Math.sin(t * 23.7) * .06 + Math.random() * .06;
+      light.intensity = 2.2 * fl; ember.material.opacity = .55 + .3 * fl;
+      for (let i = 0; i < NS; i++) {
+        const q = sv[i]; q.life -= dt * (.5 + (i % 5) * .1);
+        if (q.life <= 0) { q.life = 1; spos[i * 3] = (Math.random() - .5) * .5; spos[i * 3 + 1] = .25; spos[i * 3 + 2] = (Math.random() - .5) * .2; q.vx = (Math.random() - .5) * .1; }
+        spos[i * 3] += (q.vx || 0) * dt + Math.sin(t * 3 + i) * .002; spos[i * 3 + 1] += dt * (.35 + (i % 3) * .1);
+        if (spos[i * 3 + 1] > .85) spos[i * 3 + 1] = -9;
+      }
+      sgeo.attributes.position.needsUpdate = true;
+      /* crackles, louder as she comes close */
+      crackleAt -= dt;
+      if (crackleAt <= 0 && cam) { crackleAt = .08 + Math.random() * .5; const d = cam.distanceTo(g.position); if (d < 6) crackle(Math.max(0, 1 - d / 6)); }
+    }
+    return { group: g, mantelY: mantelY + .09, update, light };
+  }
 
   /* ================= placing, and every frame ================= */
   function update(t, dt, talking, ray) {
@@ -636,6 +742,6 @@ export function makeHome(THREE, o) {
   return {
     route, walker, statics, ob, picks,
     jars, setJars, addCoins, mugRack, drawMug, MUGS, fruitBowl, bouquet, cat, startCat,
-    update, radioAuto, radioOff, radio, paintLights
+    update, radioAuto, radioOff, radio, paintLights, fireplace
   };
 }
