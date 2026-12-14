@@ -28,7 +28,9 @@ const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); c ? pass++ 
       const m = s.surfaces.panes.MIXER.grp;
       m.position.set(-1.1, 1.9, -0.8); m.rotation.set(0.3, 0.6, 0, 'YXZ'); m.scale.setScalar(1.4);
       s.surfaces.roll.grp.position.set(0.2, 2.2, -2.6);
+      s.setBacking(0.25);
       s.saveLayout();
+      s.setBacking(0.9);
     });
     ok(await pg.evaluate(() => !!localStorage.getItem('b303vrlayout')), 'SAVE writes it to the browser right away');
 
@@ -40,13 +42,15 @@ const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); c ? pass++ 
       const s = LAB.space; s.openPage('SETUP'); s.loadLayout();
       const m = s.surfaces.panes.MIXER;
       return { p: m.grp.position.toArray(), s: m.grp.scale.x, roll: s.surfaces.roll.grp.position.toArray(),
-               pages: s.pages, tilt: m.mv.tilt };
+               pages: s.pages, tilt: m.mv.tilt, backing: s.backing };
     });
     ok(Math.abs(after.p[0] + 1.1) < 1e-6 && Math.abs(after.p[1] - 1.9) < 1e-6, 'LOAD puts the mixer back where it was');
     ok(Math.abs(after.s - 1.4) < 1e-6, 'at the size you made it');
     ok(Math.abs(after.tilt - 0.3) < 1e-4, 'with its tilt, so the next grab does not snap');
     ok(Math.abs(after.roll[2] + 2.6) < 1e-6, 'and the roll too');
     ok(after.pages.includes('MIXER') && after.pages.includes('SETUP'), 'with the same pages open — ' + after.pages);
+
+    ok(Math.abs(after.backing - 0.25) < 1e-3, 'and the panel backing as it was saved — ' + after.backing);
 
     console.log('\nthe shelf');
     await pg.evaluate(() => { LAB.space.generate(true); });

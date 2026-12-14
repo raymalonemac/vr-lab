@@ -459,7 +459,7 @@ export function mount({
       faces[k] = { p: g.position.toArray(), q: g.quaternion.toArray(), s: g.scale.x };
     }
     try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], when: Date.now() }));
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, when: Date.now() }));
       layoutSays('SAVED');
     } catch (_) { layoutSays('NO ROOM'); }
   }
@@ -478,6 +478,12 @@ export function mount({
       /* the handle keeps its own tilt; give it the saved one so the next
          grab does not snap the panel back to the old angle */
       f.mv.setTilt(new THREE.Euler().setFromQuaternion(f.grp.quaternion, 'YXZ').x);
+    }
+    /* the panel backing comes back with the placement */
+    if (typeof d.backing === 'number' && isFinite(d.backing)) {
+      backing = clamp(d.backing, 0, 1);
+      try { localStorage.setItem('b303vrbacking', backing.toFixed(3)); } catch (_) {}
+      paintRoll();
     }
     const want = new Set((Array.isArray(d.open) ? d.open : []).filter(n => panes[n]));
     want.add('SETUP');
@@ -1441,6 +1447,8 @@ export function mount({
     dropInto, recall, clearSlot, saveSlot, openInto, openFileInto,
     /* your layout, and the shelf the headset opens from */
     saveLayout, loadLayout,
+    get backing() { return backing; },
+    setBacking(v) { backing = clamp(v, 0, 1); paint(); },
     openShelf(i) { picking = i; shelfPage = 0; setRackMode(); paintRack(); },
     shelfPick, shelfCancel, get picking() { return picking; },
     shelf: () => Shelf.list(),
