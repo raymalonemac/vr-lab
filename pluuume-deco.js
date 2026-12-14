@@ -134,7 +134,55 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
     f.position.set(winAt.x + x, y, winAt.z + .05); g.add(f);
   });
 
+  /* ---- fairy dust floating all through the room ---- */
+  const NF = 900, fpos = new Float32Array(NF * 3), fcol = new Float32Array(NF * 3), fseed = [];
+  const FCOL = [[1, .62, .85], [1, .86, .45], [.55, .95, .95], [.85, .7, 1], [1, 1, 1]];
+  for (let i = 0; i < NF; i++) {
+    fseed.push({ x: (Math.random() - .5) * (W - .6), y: .2 + Math.random() * (H - .4), z: (Math.random() - .5) * (D - .6), s: .05 + Math.random() * .12, p: Math.random() * 6.28, c: FCOL[i % FCOL.length] });
+  }
+  const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fpos, 3)); fgeo.setAttribute('color', new THREE.BufferAttribute(fcol, 3));
+  g.add(new THREE.Points(fgeo, new THREE.PointsMaterial({ map: dotTex, size: .045, vertexColors: true, transparent: true, depthWrite: false, blending: add, toneMapped: false })));
+
+  /* ---- a crystal chandelier, gold arms and glass drops ---- */
+  const chand = new THREE.Group(); chand.position.set(0, H, -.8); g.add(chand);
+  const goldM = std({ color: 0xd4b06a, metalness: .85, roughness: .25 });
+  const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, metalness: 0, clearcoat: 1, transparent: true, opacity: .75, emissive: 0xfff0e0, emissiveIntensity: .25 });
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .5, 6), goldM); chain.position.y = -.25; chand.add(chain);
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(.42, .02, 8, 48), goldM); ringA.rotation.x = Math.PI / 2; ringA.position.y = -.75; chand.add(ringA);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(.26, .018, 8, 40), goldM); ringB.rotation.x = Math.PI / 2; ringB.position.y = -.6; chand.add(ringB);
+  const stem = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), goldM); stem.position.y = -.62; chand.add(stem);
+  const drop = new THREE.OctahedronGeometry(.03, 0);
+  const candles = [];
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 6.28;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .42, 6), goldM); arm.position.set(Math.cos(a) * .21, -.7, Math.sin(a) * .21); arm.rotation.z = Math.PI / 2; arm.rotation.y = -a; chand.add(arm);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.03, .02, .04, 10), goldM); cup.position.set(Math.cos(a) * .42, -.72, Math.sin(a) * .42); chand.add(cup);
+    candles.push(new THREE.Vector3(Math.cos(a) * .42, H - .66, Math.sin(a) * .42 - .8));
+    for (let k = 1; k <= 3; k++) { const d = new THREE.Mesh(drop, glassM); d.scale.y = 1.6; d.position.set(Math.cos(a + .26) * .4, -.75 - k * .07, Math.sin(a + .26) * .4); chand.add(d); }
+  }
+  for (let k = 0; k < 7; k++) { const d = new THREE.Mesh(drop, glassM); d.scale.setScalar(1.4 - k * .12); d.scale.y *= 1.6; d.position.y = -.82 - k * .07; chand.add(d); }
+  bulbString(candles, .14, [0xfff2d0]);
+
+  /* ---- a round rug under the play area ---- */
+  const rugTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d');
+    const ring = (r, col, w) => { c.beginPath(); c.arc(512, 512, r, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+    c.fillStyle = '#f6e6ee'; c.beginPath(); c.arc(512, 512, 508, 0, 7); c.fill();
+    ring(490, '#c95a86', 26); ring(455, '#e8c98a', 8); ring(300, '#e9b8cf', 70); ring(160, '#f2d8e4', 50);
+    c.fillStyle = '#c95a86'; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; c.save(); c.translate(512 + Math.cos(a) * 395, 512 + Math.sin(a) * 395); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 26, 12, 0, 0, 7); c.fill(); c.restore(); }
+    c.fillStyle = '#e8c98a'; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; c.beginPath(); c.arc(512 + Math.cos(a) * 225, 512 + Math.sin(a) * 225, 18, 0, 7); c.fill(); }
+    for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .12})`; c.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(2.9, 64), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(0, .006, -1.0); g.add(rug);
+
   function update(t) {
+    for (let i = 0; i < NF; i++) {
+      const q = fseed[i];
+      fpos[i * 3] = q.x + Math.sin(t * q.s + q.p) * .35; fpos[i * 3 + 1] = q.y + Math.sin(t * q.s * 1.3 + q.p * 2) * .25; fpos[i * 3 + 2] = q.z + Math.cos(t * q.s + q.p) * .35;
+      const k = .25 + .75 * Math.max(0, Math.sin(t * (1.5 + q.s * 8) + q.p)) ** 3;
+      fcol[i * 3] = q.c[0] * k; fcol[i * 3 + 1] = q.c[1] * k; fcol[i * 3 + 2] = q.c[2] * k;
+    }
+    fgeo.attributes.position.needsUpdate = true; fgeo.attributes.color.needsUpdate = true;
     strings.forEach(S => {
       for (let i = 0; i < S.base.length; i++) {
         const k = .35 + .65 * Math.max(0, Math.sin(t * 2.2 + S.ph[i]) * .5 + .5) ** 2;

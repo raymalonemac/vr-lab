@@ -10,6 +10,23 @@
    canvases, so it is light enough for a headset. */
 
 export function makeProps(THREE) {
+  /* every snow globe's glitter, swirled by animate() each frame */
+  const swirls = [];
+  function glitterCloud(n, size, shape, col = 0xfff4d8) {
+    const pos = new Float32Array(n * 3), seed = [];
+    for (let i = 0; i < n; i++) { const v = shape(); pos.set([v.x, v.y, v.z], i * 3); seed.push({ a: Math.random() * 6.28, r: Math.hypot(v.x, v.z), y: v.y, s: .3 + Math.random() * .9, f: Math.random() * 6.28 }); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: null, color: col, size, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    swirls.push({ geo, seed, pos });
+    return pts;
+  }
+  function animate(t, dt) {
+    swirls.forEach(S => {
+      const p = S.pos;
+      S.seed.forEach((q, i) => { q.a += dt * q.s * .8; p[i * 3] = Math.cos(q.a) * q.r; p[i * 3 + 2] = Math.sin(q.a) * q.r; p[i * 3 + 1] = q.y + Math.sin(t * q.s + q.f) * .01; });
+      S.geo.attributes.position.needsUpdate = true;
+    });
+  }
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
   const canvas = (w, h, draw, repeat) => {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -21,6 +38,7 @@ export function makeProps(THREE) {
   };
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const glitter = (c, w, h, cols, n) => { for (let i = 0; i < n; i++) { c.fillStyle = cols[i % cols.length]; c.globalAlpha = .4 + Math.random() * .6; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } c.globalAlpha = 1; };
+  const _dot = () => dotTex;
   const dotTex = canvas(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const BRONZE = std({ color: 0x8a6a3c, metalness: .75, roughness: .38 });
   const BRONZE_DK = std({ color: 0x5a4426, metalness: .7, roughness: .45 });
@@ -48,7 +66,19 @@ export function makeProps(THREE) {
     }, [6, 6]);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std({ map: floorTex, roughness: .45, metalness: 0 }));
     floor.rotation.x = -Math.PI / 2; g.add(floor);
-    const wallMat = std({ color: 0xd9d7d3, roughness: .95 });
+    /* soft damask wallpaper */
+    const damask = canvas(256, 256, (c, w, h) => {
+      c.fillStyle = '#e4dfd8'; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(200,180,170,.45)';
+      const motif = (x, y) => { c.save(); c.translate(x, y); for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(14, -10, 22, -34, 0, -52); c.bezierCurveTo(-22, -34, -14, -10, 0, 0); c.fill(); } c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore(); };
+      motif(64, 64); motif(192, 192); motif(192, 64); motif(64, 192);
+      c.fillStyle = 'rgba(210,180,120,.35)'; for (let i = 0; i < 300; i++) c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+    }, [14, 3]);
+    const wallMat = std({ map: damask, roughness: .9 });
+    const panelTex = n => canvas(256 * n > 4096 ? 4096 : 256 * n, 128, (c, w, h) => {
+      c.clearRect(0, 0, w, h); c.strokeStyle = '#d4b06a'; c.lineWidth = 4;
+      for (let k = 0; k < n; k++) { const x0 = k * w / n; c.strokeRect(x0 + 14, 10, w / n - 28, h - 20); }
+    });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std({ color: 0xeeedea, roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil);
     const walls = [[0, -D / 2, 0], [0, D / 2, Math.PI], [-W / 2, 0, Math.PI / 2], [W / 2, 0, -Math.PI / 2]];
@@ -56,8 +86,19 @@ export function makeProps(THREE) {
       const len = i < 2 ? W : D;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H), wallMat);
       m.position.set(x, H / 2, z); m.rotation.y = ry; g.add(m);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(len, .1, .02), std({ color: 0xf2f1ee, roughness: .6 }));
-      base.position.set(x, .05, z); base.rotation.y = ry; base.translateZ(.01); g.add(base);
+      const trim = std({ color: 0xf6f4ef, roughness: .45 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(len, .16, .03), trim);
+      base.position.set(x, .08, z); base.rotation.y = ry; base.translateZ(.015); g.add(base);
+      /* white panelling below a chair rail, gold-edged panels */
+      const wains = new THREE.Mesh(new THREE.BoxGeometry(len, .9, .02), trim); wains.position.set(x, .45, z); wains.rotation.y = ry; wains.translateZ(.012); g.add(wains);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(len, .05, .05), trim); rail.position.set(x, .92, z); rail.rotation.y = ry; rail.translateZ(.025); g.add(rail);
+      const gold = std({ color: 0xd4b06a, metalness: .7, roughness: .3 });
+      const nP = Math.floor(len / 1.2), pw = len / nP;
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(len, .66), new THREE.MeshStandardMaterial({ map: panelTex(nP), transparent: true, metalness: .6, roughness: .35 }));
+      panel.position.set(x, .47, z); panel.rotation.y = ry; panel.translateZ(.024); g.add(panel);
+      /* crown moulding along the ceiling */
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(len, .18, .12), trim); crown.position.set(x, H - .09, z); crown.rotation.y = ry; crown.translateZ(.06); g.add(crown);
+      const crownGold = new THREE.Mesh(new THREE.BoxGeometry(len, .02, .13), gold); crownGold.position.set(x, H - .19, z); crownGold.rotation.y = ry; crownGold.translateZ(.065); g.add(crownGold);
     });
 
     /* the tall window, sheer white and striped brown curtains, snow outside */
@@ -277,7 +318,8 @@ export function makeProps(THREE) {
     const NG = 260, gp = new Float32Array(NG * 3), gv = [];
     for (let i = 0; i < NG; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * R * .9); gp.set([v.x, v.y, v.z], i * 3); gv.push(Math.random()); }
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3));
-    const glitterPts = new THREE.Points(gg, new THREE.PointsMaterial({ map: dotTex, color: 0xfff4d8, size: .018, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    const glitterPts = glitterCloud(NG, .018, () => new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * R * .88));
+    glitterPts.material.map = dotTex;
     glitterPts.position.y = globe.position.y; g.add(glitterPts);
     const lamp = new THREE.PointLight(0xffe0a0, .8, 1.5); lamp.position.y = globe.position.y; g.add(lamp);
     g.scale.setScalar(scale);
@@ -298,6 +340,11 @@ export function makeProps(THREE) {
     }
     const win = canvas(128, 128, (c, w, h) => { c.fillStyle = '#dfe6ef'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f6a40'; c.beginPath(); c.moveTo(64, 30); c.lineTo(88, 96); c.lineTo(40, 96); c.fill(); c.fillStyle = '#ffe070'; c.beginPath(); c.arc(64, 28, 6, 0, 7); c.fill(); c.fillStyle = '#b8394a'; c.fillRect(14, 82, 20, 18); c.fillRect(94, 84, 18, 16); glitter(c, w, h, ['#ffffff', '#cfe0ff', '#ffe8a0'], 500); });
     const window_ = new THREE.Mesh(new THREE.CircleGeometry(.075, 24), new THREE.MeshBasicMaterial({ map: win, toneMapped: false })); window_.position.set(0, .22, .135); g.add(window_);
+    /* the window is a snow globe: glitter swirling behind a bulge of glass */
+    const cg = glitterCloud(90, .01, () => new THREE.Vector3((Math.random() - .5) * .13, (Math.random() - .5) * .13, (Math.random() - .5) * .02));
+    cg.material.map = dotTex; cg.position.set(0, .22, .15); g.add(cg);
+    const bulge = new THREE.Mesh(new THREE.SphereGeometry(.078, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .15, roughness: .05, clearcoat: 1, depthWrite: false }));
+    bulge.rotation.x = Math.PI / 2; bulge.scale.y = .4; bulge.position.set(0, .22, .137); g.add(bulge);
     const sm = new THREE.Mesh(new THREE.OctahedronGeometry(.045, 0), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, toneMapped: false })); sm.position.y = .56; g.add(sm);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: 0xb8c8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(.25); halo.position.y = .56; g.add(halo);
     return { group: g, star: sm };
@@ -317,6 +364,9 @@ export function makeProps(THREE) {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(.24, .025, .26), BRONZE_DK); roof.position.set(-.15, .39, 0); g.add(roof);
     const scene = canvas(128, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(1, '#ffd890'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#d23a2a'; c.beginPath(); c.arc(64, 78, 26, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 50, 16, 0, 7); c.fill(); c.fillStyle = '#f4c8a8'; c.beginPath(); c.arc(64, 46, 10, 0, 7); c.fill(); c.fillStyle = '#d23a2a'; c.beginPath(); c.moveTo(52, 40); c.lineTo(64, 18); c.lineTo(76, 40); c.fill(); glitter(c, w, h, ['#ffffff', '#fff2c0'], 400); });
     const winMat = new THREE.MeshBasicMaterial({ map: scene, toneMapped: false });
+    /* the cab is a snow globe: glitter swirls round Santa inside */
+    const lg = glitterCloud(120, .012, () => new THREE.Vector3((Math.random() - .5) * .16, (Math.random() - .5) * .2, (Math.random() - .5) * .18));
+    lg.material.map = dotTex; lg.position.set(-.15, .26, 0); g.add(lg);
     [.111, -.111].forEach(z => { const w = new THREE.Mesh(new THREE.PlaneGeometry(.13, .14), winMat); w.position.set(-.15, .26, z); if (z < 0) w.rotation.y = Math.PI; g.add(w); });
     const wheelMat = BRONZE_DK;
     [[.2, .055], [.06, .07], [-.1, .085], [-.2, .085]].forEach(([x, r]) => [.1, -.1].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .025, 20), wheelMat); w.rotation.x = Math.PI / 2; w.position.set(x, r, z); g.add(w); }));
@@ -413,5 +463,5 @@ export function makeProps(THREE) {
     return { group: g, headG, arms, wand, star, eyes, mouth, picks };
   }
 
-  return { sloth, room, tree, dodosBox, santa, lantern, ceramicTree, locomotive, wagon, present, canvas, dotTex, rr };
+  return { animate, glitterCloud, sloth, room, tree, dodosBox, santa, lantern, ceramicTree, locomotive, wagon, present, canvas, dotTex, rr };
 }

@@ -1535,6 +1535,7 @@ export function mount({ THREE, scene, camera }) {
     else if (dTree > 1.8) nearTree = false;
     TRAIN_CARS.forEach((c, i) => placeOnTrack(c, trainU - (.62 + i * .36) / TRACK_LEN));
     DECO.update(t);
+    PR.animate(t, dt);
 
     /* Abby pops up from the bottom, then ducks away */
     abbyUp += ((t < abbyUntil ? 1 : 0) - abbyUp) * Math.min(1, dt * 4);
