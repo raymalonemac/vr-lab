@@ -111,10 +111,13 @@ export function makeProps(THREE) {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(.14, .025, .01), std({ color: 0x3a2418 })); bridge.position.set(0, -.16, .095); guitar.add(bridge);
 
     /* a low black sideboard on the left wall, for the little things */
-    const side = new THREE.Mesh(new THREE.BoxGeometry(.45, .8, 1.6), std({ color: 0x15161a, roughness: .25, metalness: .1 }));
-    side.position.set(-W / 2 + .25, .4, .2); g.add(side);
+    /* a little round wooden side table, for the lantern */
+    const tbl = new THREE.Group(); tbl.position.set(-2.7, 0, 1.2); g.add(tbl);
+    const ttop = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .04, 32), std({ color: 0xd9b98a, roughness: .5 })); ttop.position.y = .62; tbl.add(ttop);
+    const tleg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .6, 12), std({ color: 0xc8a878, roughness: .5 })); tleg.position.y = .31; tbl.add(tleg);
+    const tfoot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 24), std({ color: 0xc8a878, roughness: .5 })); tfoot.position.y = .015; tbl.add(tfoot);
 
-    return { group: g, W, D, H, sideTop: new THREE.Vector3(-W / 2 + .25, .8, .2) };
+    return { group: g, W, D, H, tableTop: new THREE.Vector3(-2.7, .64, 1.2) };
   }
 
   /* ---------------- the tree, in its wicker basket ---------------- */
@@ -354,5 +357,57 @@ export function makeProps(THREE) {
     return { group: g, box, lid, lidBox, tag, tagTex, Hb };
   }
 
-  return { room, tree, dodosBox, santa, lantern, ceramicTree, locomotive, wagon, present, canvas, dotTex, rr };
+
+  /* ---------------- Pluuume, in 3D ----------------
+     After the plush in the app's drawing: a round grey sloth with a pale
+     face, the brown masks round big golden eyes, a black button nose, pink
+     cheeks, long arms with three claws, and his wand with its gold star. */
+  function sloth() {
+    const g = new THREE.Group();
+    const fur = std({ color: 0xb7b2ad, roughness: .95 });
+    const furLt = std({ color: 0xe9e6e1, roughness: .95 });
+    const mask = std({ color: 0x5a3a26, roughness: .8 });
+    const dark = std({ color: 0x1b1612, roughness: .35 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(.2, 28, 20), fur); body.scale.set(1, 1.15, .9); body.position.y = .2; g.add(body);
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 16), furLt); belly.scale.set(1, 1.2, .55); belly.position.set(0, .19, .11); g.add(belly);
+    const headG = new THREE.Group(); headG.position.y = .5; g.add(headG);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.19, 32, 24), fur); head.scale.set(1.1, 1, .95); headG.add(head);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(.16, 32, 24), furLt); face.scale.set(1.1, .85, .55); face.position.set(0, -.01, .1); headG.add(face);
+    const eyes = [];
+    [-1, 1].forEach(sx => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.07, 20, 14), mask); m.scale.set(1.25, .85, .5); m.position.set(sx * .075, .02, .16); m.rotation.z = sx * -.35; headG.add(m);
+      const eye = new THREE.Group(); eye.position.set(sx * .075, .025, .19); headG.add(eye);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(.042, 20, 14), std({ color: 0xf2b81c, roughness: .2, metalness: .2, emissive: 0x5a3a00, emissiveIntensity: .3 })); iris.scale.z = .6; eye.add(iris);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 12), dark); pupil.position.z = .018; pupil.scale.z = .5; eye.add(pupil);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(.009, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); glint.position.set(-.012, .014, .032); eye.add(glint);
+      eyes.push(eye);
+      const cheek = new THREE.Mesh(new THREE.CircleGeometry(.025, 16), new THREE.MeshBasicMaterial({ color: 0xf4a6b4, transparent: true, opacity: .8 })); cheek.position.set(sx * .13, -.06, .175); cheek.rotation.y = sx * .5; headG.add(cheek);
+    });
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.028, 16, 12), dark); nose.scale.set(1.3, .9, .8); nose.position.set(0, -.04, .2); headG.add(nose);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 16, Math.PI), std({ color: 0x6a2a3a })); mouth.rotation.z = Math.PI; mouth.position.set(0, -.085, .185); headG.add(mouth);
+    const tongue = new THREE.Mesh(new THREE.SphereGeometry(.015, 10, 8), std({ color: 0xe77a9a })); tongue.scale.set(1.2, .7, .5); tongue.position.set(0, -.1, .18); headG.add(tongue);
+    /* arms: shoulder pivots so they can wave */
+    const arms = [];
+    [-1, 1].forEach(sx => {
+      const pivot = new THREE.Group(); pivot.position.set(sx * .17, .3, 0); g.add(pivot);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .2, 6, 12), fur); arm.position.y = -.12; pivot.add(arm);
+      for (let k = -1; k <= 1; k++) { const claw = new THREE.Mesh(new THREE.ConeGeometry(.01, .05, 6), std({ color: 0x4a4038 })); claw.position.set(k * .018, -.27, .015); claw.rotation.x = .3; pivot.add(claw); }
+      pivot.rotation.z = sx * .35;
+      arms.push(pivot);
+    });
+    /* the wand in his right hand */
+    const wand = new THREE.Group(); wand.position.set(0, -.25, .03); arms[1].add(wand);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .3, 8), std({ color: 0xb48cff, roughness: .3 })); stick.position.y = .12; wand.add(stick);
+    const st = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .022 : .05; i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const star = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: .012, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xffcf3a, emissive: 0xffb000, emissiveIntensity: .6, metalness: .3, roughness: .3 }));
+    star.position.y = .3; wand.add(star);
+    /* legs and feet */
+    [-1, 1].forEach(sx => { const f = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 12), furLt); f.scale.set(1, .7, 1.3); f.position.set(sx * .09, .02, .05); g.add(f); });
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 10), fur); tail.position.set(0, .12, -.17); g.add(tail);
+    const picks = []; g.traverse(o => { if (o.isMesh) picks.push(o); });
+    return { group: g, headG, arms, wand, star, eyes, mouth, picks };
+  }
+
+  return { sloth, room, tree, dodosBox, santa, lantern, ceramicTree, locomotive, wagon, present, canvas, dotTex, rr };
 }

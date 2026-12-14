@@ -1849,8 +1849,8 @@ const RADIO_URLS = [
   'https://bassdrive.radioca.st/stream/1'
 ];
 const RADIO_POPUP = 'http://www.bassdrive.com/pop-up/';
-const radio = { el: null, playing: false, vol: 0.6, wasOn: false, meshes: [], at: 0, failed: false, status: '' };
-try { const v = parseFloat(localStorage.getItem('vrlab.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; } catch (_) {}
+/* it comes on by itself as the page opens, at 20 % */
+const radio = { el: null, playing: false, vol: 0.2, wasOn: false, meshes: [], at: 0, failed: false, status: '' };
 let radioPaint = () => {}, radioIcon = () => {};
 function radioVolume() {
   if (radio.el) radio.el.volume = radio.vol;
@@ -1871,7 +1871,7 @@ function radioTry() {
   const p = radio.el.play();
   if (p && p.catch) p.catch(err => {
     /* NotAllowed means the browser wants a press, not that the address is bad */
-    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'press play again'; radioIcon(); radioPaint(); return; }
+    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'starts on your first tap'; radioIcon(); radioPaint(); return; }
     radio.at++; radioTry();
   });
 }
@@ -1895,7 +1895,7 @@ function radioStop() {
   if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); }
   radioIcon(); radioPaint();
 }
-const radioToggle = () => (radio.playing ? radioStop() : radioStart());
+const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
 
 if (aboutWall) {
   const g = new THREE.Group();
@@ -1946,6 +1946,20 @@ if (aboutWall) {
   interactive.push(faceMesh); radio.meshes.push(faceMesh);
   radioPaint();
 }
+/* A browser lets sound start only after a first touch, click or key on the
+   page. So the radio tries at once, and if it is held back it starts on
+   that first gesture, whatever it was. A stop pressed before then wins. */
+let radioUserStopped = false;
+function radioAuto() {
+  if (radio.playing || radioUserStopped) return;
+  radioStart();
+  if (radio.el) radio.el.play().catch(() => {});
+}
+setTimeout(radioAuto, 300);
+['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, function first() {
+  if (!radio.playing && !radioUserStopped) radioAuto();
+  if (radio.playing) ['pointerdown', 'keydown', 'touchend'].forEach(e2 => removeEventListener(e2, first, true));
+}, true));
 function animateRadio(dt) {
   const k = 1 - Math.pow(0.0015, dt);
   radio.meshes.forEach(m => {
@@ -2670,10 +2684,20 @@ function grabEnd() {
   return true;
 }
 
+/* now: out of the space at once, with no fade, for when the session ends
+   and the front page should show the lab spinning behind it, not the game */
+function leaveSpaceNow() {
+  if (!inSpace || !space) return;
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false;
+  finishLeave(space, true);
+}
 function leaveSpace() {
   if (!inSpace || !space) return;
   const going = space;
-  fadeTo(1, () => {
+  fadeTo(1, () => finishLeave(going));
+}
+function finishLeave(going, now) {
+  {
     inSpace = false;
     grabbed = null;
     going.allOff();                         /* chord, pulse and beat all stop:
@@ -2694,8 +2718,8 @@ function leaveSpace() {
       setYaw(spaceReturn.ry);
     }
     hudText();
-    fadeTo(0);
-  });
+    if (!now) fadeTo(0);
+  }
 }
 
 /* =========================================================================
@@ -2714,7 +2738,7 @@ let pendingLeave = null;
 
 function exitRoom() {
   unpinAll();
-  if (inSpace) leaveSpace();
+  if (inSpace) leaveSpaceNow();
   const session = renderer.xr.getSession();
   if (session) { session.end(); return; }      /* sessionend puts the front page back */
   mode = 'gate';
@@ -3305,6 +3329,7 @@ renderer.xr.addEventListener('sessionstart', () => {
 
 renderer.xr.addEventListener('sessionend', () => {
   flushFiles();   /* whatever the slots asked for while you were in there */
+  leaveSpaceNow();   /* the front page spins the lab behind it, not the app you were in */
   mode = 'gate';
   gate.classList.remove('gone');
   arc.visible = marker.visible = false;

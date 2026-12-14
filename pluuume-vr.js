@@ -136,7 +136,7 @@ export function mount({ THREE, scene, camera }) {
   function gNext() {
     const c = gQueue.shift(); if (!c) { talking = false; return; }
     GA.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=' + encodeURIComponent(c);
-    GA.playbackRate = 1;
+    GA.playbackRate = on(SET().slow) ? .82 : 1;
     const p = GA.play(); if (p && p.catch) p.catch(() => { gFail++; const rest = [c, ...gQueue].join(' '); gQueue = []; synth(rest); });
   }
   function synth(t) {
@@ -148,16 +148,20 @@ export function mount({ THREE, scene, camera }) {
     }
     const u = new SpeechSynthesisUtterance(t);
     u.lang = synthVoice ? synthVoice.lang : 'fr-CA'; if (synthVoice) u.voice = synthVoice;
-    u.rate = .9; u.pitch = 1.05;
+    u.rate = on(SET().slow) ? .74 : .9; u.pitch = 1.05;
     u.onstart = () => { talking = true; }; u.onend = u.onerror = () => { talking = false; };
     speechSynthesis.speak(u);
   }
+  /* the app's own settings, shared through the same save */
+  const SET = () => Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
+  const on = v => !!+v;
   function speak(text) {
+    if (!on(SET().voice)) return;
     const t = fmt(text).replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, '').replace(/pl+u+m+e?/gi, pron()).trim();
     if (!t) return;
     GA.pause(); gQueue = [];
     try { speechSynthesis.cancel(); } catch (_) {}
-    if (gFail < 3 && navigator.onLine !== false) { gQueue = chunks(t); talking = true; gNext(); }
+    if (on(SET().gvoice) && gFail < 3 && navigator.onLine !== false) { gQueue = chunks(t); talking = true; gNext(); }
     else synth(t);
   }
   let refMeta = null;
@@ -169,7 +173,7 @@ export function mount({ THREE, scene, camera }) {
   /* ---------------- little sounds ---------------- */
   let ac = null;
   const tone = (f, d = .15, type = 'sine', vol = .18, at = 0, slide = 0) => {
-    if (!ac) return;
+    if (!ac || !on(SET().sfx)) return;
     const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t0 + d);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
@@ -249,9 +253,16 @@ export function mount({ THREE, scene, camera }) {
   /* the blow-mold Santa and his candle, behind her to the right */
   const SANTA = PR.santa(); SANTA.group.position.set(2.3, 0, 2.2); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
   /* the sideboard things */
-  const smallLantern = PR.lantern(1); smallLantern.group.position.copy(ROOMP.sideTop).add(new THREE.Vector3(0, 0, .55)); group.add(smallLantern.group);
-  const ceramic = PR.ceramicTree(); ceramic.group.position.copy(ROOMP.sideTop).add(new THREE.Vector3(0, 0, -.45)); ceramic.group.rotation.y = Math.PI / 2; group.add(ceramic.group);
-  const smallLoco = PR.locomotive(); smallLoco.group.position.copy(ROOMP.sideTop).add(new THREE.Vector3(0, 0, .05)); smallLoco.group.rotation.y = -Math.PI / 2; group.add(smallLoco.group);
+  /* the little things, spread round the room: the lantern on the side
+     table, the ceramic tree by the railing, and the locomotive running
+     round the tree on its own little track */
+  const smallLantern = PR.lantern(1.3); smallLantern.group.position.copy(ROOMP.tableTop); group.add(smallLantern.group);
+  const ceramic = PR.ceramicTree(); ceramic.group.scale.setScalar(1.7); ceramic.group.position.set(2.15, 0, -1.6); ceramic.group.lookAt(0, 0, 0); group.add(ceramic.group);
+  const LOOP = { c: new THREE.Vector3(-2.25, 0, -2.55), r: .98, a: 0 };
+  const track = new THREE.Mesh(new THREE.TorusGeometry(LOOP.r, .012, 6, 90), new THREE.MeshStandardMaterial({ color: 0x5a4426, metalness: .6, roughness: .4 }));
+  track.rotation.x = Math.PI / 2; track.position.copy(LOOP.c).setY(.012); group.add(track);
+  const track2 = track.clone(); track2.scale.setScalar((LOOP.r + .09) / LOOP.r); group.add(track2);
+  const smallLoco = PR.locomotive(); smallLoco.group.scale.setScalar(1.1); group.add(smallLoco.group);
 
   /* the giant snow globe for the letters, and the big train for words */
   const GIANT = 3.2;
@@ -278,19 +289,35 @@ export function mount({ THREE, scene, camera }) {
   }
 
   /* ================= Pluuume and Abby ================= */
-  const plu = new THREE.Mesh(new THREE.PlaneGeometry(.78, 1.0), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
-  const PLU_HOME = new THREE.Vector3(2.45, 1.5, -2.5);
+  /* Pluuume in 3D. He floats round the room on his magic, from one free
+     spot to the next (as in the app, every 9 to 16 seconds and at each new
+     question), turns to her, waves his wand when he talks, blinks, and
+     giggles when she touches him. */
+  const PLU = PR.sloth();
+  const plu = PLU.group;
+  plu.scale.setScalar(1.35);
+  const PLU_SPOTS = [
+    new THREE.Vector3(2.35, 1.05, -2.6), new THREE.Vector3(-1.35, 1.55, -2.0), new THREE.Vector3(1.9, 1.35, -.6),
+    new THREE.Vector3(-1.9, 1.2, -.7), new THREE.Vector3(2.5, 1.6, -1.7), new THREE.Vector3(-.95, 1.9, -2.7),
+    new THREE.Vector3(1.4, .85, -2.2), new THREE.Vector3(-2.3, 1.5, .6)
+  ];
+  const PLU_HOME = PLU_SPOTS[0].clone();
   plu.position.copy(PLU_HOME);
-  plu.userData.onSelect = () => { sfx.tap(); burst(plu.position, 40); speak(pick(TICKLE)); };
+  const pluFly = { from: PLU_HOME.clone(), to: PLU_HOME.clone(), t: 1, next: 12, wave: 0, blink: 0, giggle: 0 };
+  function pluGo(spot) {
+    const to = spot || pick(PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
+    pluFly.from.copy(plu.position); pluFly.to.copy(to); pluFly.t = 0; pluFly.next = 9 + Math.random() * 7;
+  }
+  PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pick(TICKLE)); }; });
   group.add(plu);
-  loadTex('pluuume/pluuume.png', t => { plu.material.map = t; plu.material.needsUpdate = true; });
   const abby = new THREE.Mesh(new THREE.PlaneGeometry(.82, .9), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
   abby.position.set(-.9, -1, -1.6);
   abby.userData.onSelect = () => { sfx.bark(); burst(abby.position.clone().add(new THREE.Vector3(0, .4, 0)), 30); speak(pick(ABBY_LINES)); };
   group.add(abby);
   loadTex('pluuume/abby.png', t => { abby.material.map = t; abby.material.needsUpdate = true; });
   let abbyUp = 0, abbyUntil = 0, abbyX = -.9;
-  const abbyPop = (secs = 4.5, x) => { abbyUntil = now + secs; abbyX = x ?? pick([-1.0, -.55, .6, 1.0]); sfx.bark(); };
+  const abbyPop = (secs = 4.5, x) => {
+    if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pick([-1.0, -.55, .6, 1.0]); sfx.bark(); };
 
   /* ================= fairy dust ================= */
   const NB = 220, dustPos = new Float32Array(NB * 3), dustCol = new Float32Array(NB * 3), dustVel = [], dustLife = new Float32Array(NB);
@@ -483,17 +510,31 @@ export function mount({ THREE, scene, camera }) {
     if (small) { c.font = `700 40px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(small, 175, 172); }
     p.tagTex.needsUpdate = true;
   }
+  /* the snowy step the back row of presents stands on */
+  const STEP_H = .34;
+  const stepShape = new THREE.Shape();
+  stepShape.absarc(0, 0, 2.3, -Math.PI / 2 - 1.05, -Math.PI / 2 + 1.05, false);
+  stepShape.absarc(0, 0, 1.68, -Math.PI / 2 + 1.05, -Math.PI / 2 - 1.05, true);
+  const step = new THREE.Mesh(new THREE.ExtrudeGeometry(stepShape, { depth: STEP_H, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 48 }), new THREE.MeshStandardMaterial({ color: 0xfbf5f8, roughness: .85 }));
+  step.rotation.x = -Math.PI / 2;   /* the shape's -y becomes -z, in front of her */
+  const stepCut = new THREE.Object3D();
+  step.visible = stepCut.visible = false;
+  group.add(step, stepCut);
   function setPresents(list) {
+    step.visible = stepCut.visible = list.length > 7;
     const k = list.length, span = Math.min(2.2, .45 * (k - 1));
     PRES.forEach((p, i) => {
       const it = list[i];
       const on = !!it;
       p.group.visible = on; [p.box, p.lidBox, p.tag].forEach(m => show(m, on));
       if (!on) { p.on = null; return; }
-      /* one arc round her; with many presents it wraps further round, so she turns to see them all */
-      const sp = Math.min(3.7, .34 * (k - 1)), a = k === 1 ? 0 : -sp / 2 + sp * i / (k - 1), R0 = k > 7 ? 1.65 : 1.45;
-      p.group.position.set(Math.sin(a) * R0, 0, -Math.cos(a) * R0);
-      p.tagLift = 0;
+      /* all in front of her at once: up to seven in one row; more go in two
+         rows, the back row standing on a snowy step so its tags clear the front */
+      const two = k > 7, per = two ? Math.ceil(k / 2) : k, row = two ? Math.floor(i / per) : 0, j = i - row * per, m = two ? (row ? k - per : per) : k;
+      const sp = Math.min(2.1, (two ? .36 : .42) * (m - 1)), a = m === 1 ? 0 : -sp / 2 + sp * j / (m - 1);
+      const R0 = row ? 1.95 : 1.4, y0 = row ? STEP_H : 0;
+      p.group.position.set(Math.sin(a) * R0, y0, -Math.cos(a) * R0);
+      p.tagLift = row ? .12 : 0;
       p.group.lookAt(0, 0, 0);
       p.lidOpen = p.lidWant = 0;
       paintTag(p, it.big, it.small, it.col);
@@ -504,7 +545,7 @@ export function mount({ THREE, scene, camera }) {
       };
     });
   }
-  const hidePresents = () => PRES.forEach(p => { p.group.visible = false; [p.box, p.lidBox, p.tag].forEach(m => show(m, false)); p.on = null; });
+  const hidePresents = () => { step.visible = stepCut.visible = false; PRES.forEach(p => { p.group.visible = false; [p.box, p.lidBox, p.tag].forEach(m => show(m, false)); p.on = null; }); };
 
   /* ================= the game ================= */
   let state = 'who', game = null, R = null, lastLine = '', now = 0;
@@ -552,7 +593,7 @@ export function mount({ THREE, scene, camera }) {
     if (hello) say(NAME ? 'Coucou {n} ! Moi, c’est Pluuume. Ouvre un cadeau pour jouer !' : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
   }
 
-  const levelOf = id => (P && P.games && P.games[id] && P.games[id].level) || 1;
+  const levelOf = id => (P ? (P.games && P.games[id] && P.games[id].level) : (guestLv[id] && guestLv[id].level)) || 1;
   function startGame(id) {
     clearStage();
     game = id;
@@ -565,6 +606,7 @@ export function mount({ THREE, scene, camera }) {
     if (R.i >= R.n) return endRound();
     R.tries = 0; R.locked = false;
     state = 'play';
+    pluGo();
     ASK[game](R.lv);
   }
   function miss(m, line) {
@@ -1209,6 +1251,68 @@ export function mount({ THREE, scene, camera }) {
     say(R.i === 0 ? `Écoute bien, {n}, et écris le nombre avec les chiffres : ${words} !` : `Écris le nombre ${words} !`);
   };
 
+
+  /* ================= settings: a bauble on top of the board =================
+     The app's settings, in the app's save: voice on or off, Google's voice
+     or the device's, slower speech, sounds, Abby, and each game's level. */
+  const gearTex = canvasTex(256, 256);
+  { const c = gearTex.ctx; const g = c.createRadialGradient(100, 90, 10, 128, 128, 128); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, '#c9b6ff'); g.addColorStop(1, '#6f4fc4');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.font = '120px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚙️', 128, 136); gearTex.tex.needsUpdate = true; }
+  const gear = new THREE.Mesh(new THREE.SphereGeometry(.11, 32, 20), new THREE.MeshStandardMaterial({ map: gearTex.tex, metalness: .3, roughness: .2, emissive: 0x2a1a50, emissiveIntensity: .3 }));
+  gear.position.set(.75 + 1.15, 1.75 + .81 + .12, -3.48);
+  gear.rotation.y = -Math.PI / 2;
+  const gearCap = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .03, 12), new THREE.MeshStandardMaterial({ color: 0xd9b54a, metalness: .6, roughness: .3 }));
+  gearCap.position.copy(gear.position).add(new THREE.Vector3(0, .12, 0));
+  group.add(gear, gearCap);
+  gear.userData.hover = 0;
+  gear.userData.onSelect = () => { sfx.ding(); burst(gear.position, 30); openSettings('main'); };
+  const yes = v => on(v) ? 'oui' : 'non';
+  function openSettings(page) {
+    clearStage();
+    state = 'settings';
+    const S = DB.settings = Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
+    const flip = k => () => { S[k] = on(S[k]) ? 0 : 1; save(); sfx.tap(); openSettings('main'); if (k === 'voice' || k === 'gvoice' || k === 'slow') speak('Coucou {n} ! Voilà ma voix.'); };
+    if (page === 'main') {
+      paintBoard(c => {
+        title(c, 'Réglages ⚙️', 110, 80);
+        c.textAlign = 'left'; c.font = `500 50px ${FONT}`; c.fillStyle = INK;
+        [['🔊 Voix de Pluuume', yes(S.voice)], ['🗣️ Voix Google (plus douce)', yes(S.gvoice)], ['🐢 Voix lente', yes(S.slow)], ['🎵 Petits sons', yes(S.sfx)], ['🐶 Abby vient jouer', yes(S.abby)]]
+          .forEach(([k, v], i) => { c.fillStyle = INK; c.fillText(k, 170, 240 + i * 92); c.fillStyle = v === 'oui' ? '#2a9d8f' : '#c0398a'; c.fillText(v, 960, 240 + i * 92); });
+        c.textAlign = 'center';
+      });
+      setBaubles([
+        { label: '🔊', sub: 'voix ' + yes(S.voice), col: on(S.voice) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('voice') },
+        { label: '🗣️', sub: 'Google ' + yes(S.gvoice), col: on(S.gvoice) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('gvoice') },
+        { label: '🐢', sub: 'lente ' + yes(S.slow), col: on(S.slow) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('slow') },
+        { label: '🎵', sub: 'sons ' + yes(S.sfx), col: on(S.sfx) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('sfx') },
+        { label: '🐶', sub: 'Abby ' + yes(S.abby), col: on(S.abby) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('abby') },
+        { label: '📊', sub: 'niveaux', col: '#ffc95c', size: 90, on: () => { sfx.tap(); openSettings('levels'); } },
+        { label: '✅', sub: 'fini', col: '#b98bff', size: 90, on: () => { sfx.ding(); menu(false); } }
+      ]);
+      say('Voici les réglages. Touche une boule pour changer.');
+      return;
+    }
+    /* levels: each game's ball shows its level; a touch moves it up, and round to 1 */
+    paintBoard(c => {
+      title(c, 'Niveaux des jeux 📊', 110, 72);
+      c.font = `500 44px ${FONT}`; c.fillStyle = '#8a4fb5';
+      c.fillText(P ? `Les niveaux de ${NAME}. Touche un jeu pour changer son niveau.` : 'En invitée, les niveaux ne sont pas gardés.', 640, 220);
+      c.font = `500 40px ${FONT}`; c.fillStyle = INK;
+      c.fillText('Le niveau monte tout seul quand elle réussit, et descend si c’est trop dur.', 640, 320);
+    });
+    const lvls = P ? (P.games = P.games || {}) : (R && R.guestLv) || (guestLv);
+    setBaubles([
+      ...GAMES.map(([id, name, emoji, col]) => {
+        const lv = (lvls[id] && lvls[id].level) || 1;
+        return { label: emoji, sub: `${name} ${lv}/${GAME_MAX[id]}`, col, size: 80, scale: .82, on: () => {
+          const g = lvls[id] = lvls[id] || { level: 1, rounds: 0, correct: 0, total: 0 };
+          g.level = g.level >= GAME_MAX[id] ? 1 : g.level + 1; if (P) save(); sfx.tap(); openSettings('levels');
+        } };
+      }),
+      { label: '↩', sub: 'retour', col: '#d8dde8', size: 90, scale: .82, on: () => { sfx.tap(); openSettings('main'); } }
+    ]);
+  }
+  const guestLv = {};
   /* end of a round: stars, and a new bauble flies onto her tree */
   function endRound() {
     state = 'result';
@@ -1272,7 +1376,7 @@ export function mount({ THREE, scene, camera }) {
       if (dustLife[i] <= 0) dustPos[i * 3 + 1] = -99;
     }
     dustGeo.attributes.position.needsUpdate = true; dustGeo.attributes.color.needsUpdate = true;
-    if (Math.random() < dt * 3) { _v.set(plu.position.x + .32, plu.position.y + .4, plu.position.z + .05); burst(_v, 2); }
+    if (Math.random() < dt * 4) { PLU.star.getWorldPosition(_v); burst(_v, 2); }
 
     /* the room breathes: tree lights twinkle, the candle flickers, the globes swirl */
     TREE.lightsMat.opacity = .82 + Math.sin(t * 2.3) * .1 + Math.sin(t * 7.1) * .05;
@@ -1284,11 +1388,40 @@ export function mount({ THREE, scene, camera }) {
     TREE.star.rotation.y = Math.sin(t * .5) * .3;
 
     /* Pluuume floats and bobs as he talks */
-    plu.position.y = PLU_HOME.y + Math.sin(t * 1.1) * .06;
-    plu.lookAt(_c.x, plu.position.y, _c.z);
-    const talk = talking ? Math.abs(Math.sin(t * 11)) * .05 : 0;
-    plu.scale.set(1 - talk * .4, 1 + talk, 1);
-    plu.rotateZ(Math.sin(t * .7) * .05);
+    /* Pluuume floats from spot to spot, bobs, turns to her */
+    pluFly.next -= dt;
+    if (pluFly.next <= 0 && !talking) pluGo();
+    if (pluFly.t < 1) {
+      pluFly.t = Math.min(1, pluFly.t + dt / 2.4);
+      const e = pluFly.t < .5 ? 2 * pluFly.t * pluFly.t : 1 - Math.pow(-2 * pluFly.t + 2, 2) / 2;
+      plu.position.lerpVectors(pluFly.from, pluFly.to, e); plu.position.y += Math.sin(Math.PI * e) * .35;
+      if (Math.random() < dt * 20) burst(plu.position.clone().add(new THREE.Vector3(0, .3, 0)), 2);
+    } else {
+      plu.position.copy(pluFly.to); plu.position.y += Math.sin(t * 1.1) * .05;
+    }
+    _v.set(_c.x, plu.position.y, _c.z);
+    plu.lookAt(_v);
+    plu.rotateZ(Math.sin(t * .7) * .06 + (pluFly.t < 1 ? Math.sin(pluFly.t * Math.PI) * .25 : 0));
+    /* the wand arm waves while he talks; the head tilts and nods; he blinks */
+    pluFly.wave += ((talking ? 1 : 0) - pluFly.wave) * Math.min(1, dt * 5);
+    PLU.arms[1].rotation.z = .35 + .9 * pluFly.wave + Math.sin(t * 7) * .35 * pluFly.wave + Math.sin(t * 1.3) * .08;
+    PLU.arms[1].rotation.x = -.3 * pluFly.wave;
+    PLU.arms[0].rotation.z = -.35 - Math.sin(t * 1.1) * .1 - pluFly.giggle * .8;
+    PLU.headG.rotation.z = Math.sin(t * .8) * .12 + pluFly.giggle * Math.sin(t * 20) * .15;
+    PLU.headG.rotation.x = talking ? Math.sin(t * 9) * .06 : 0;
+    PLU.mouth.scale.y = talking ? 1 + Math.abs(Math.sin(t * 13)) * 1.2 : 1;
+    pluFly.giggle = Math.max(0, pluFly.giggle - dt * .8);
+    pluFly.blink -= dt;
+    const shut = pluFly.blink < .12 && pluFly.blink > 0;
+    PLU.eyes.forEach(e => { e.scale.y = shut ? .1 : 1; });
+    if (pluFly.blink <= 0) pluFly.blink = 2.5 + Math.random() * 3;
+    PLU.star.rotation.y += dt * 2;
+    gear.userData.hover += ((hovered === gear ? 1 : 0) - gear.userData.hover) * Math.min(1, dt * 10);
+    gear.rotation.y += dt * (.4 + gear.userData.hover * 2); gear.scale.setScalar(1 + gear.userData.hover * .2);
+    /* the little locomotive runs round the tree */
+    LOOP.a += dt * .32;
+    smallLoco.group.position.set(LOOP.c.x + Math.cos(LOOP.a) * (LOOP.r + .045), 0, LOOP.c.z + Math.sin(LOOP.a) * (LOOP.r + .045));
+    smallLoco.group.rotation.y = -LOOP.a - Math.PI;
 
     /* Abby pops up from the bottom, then ducks away */
     abbyUp += ((t < abbyUntil ? 1 : 0) - abbyUp) * Math.min(1, dt * 4);
@@ -1361,7 +1494,7 @@ export function mount({ THREE, scene, camera }) {
   }
 
   /* ================= the room's handles ================= */
-  const pickables = [plu, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices];
+  const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices];
   return {
     group,
     console: pickables,
