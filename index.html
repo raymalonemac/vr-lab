@@ -2415,7 +2415,7 @@ const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching,
                                saveFile, pickFile, filesNow: () => !presenting() }),
-  pluuume: () => mountPluuume({ THREE, scene, camera })
+  pluuume: () => mountPluuume({ THREE, scene, camera, leave: url => requestLeave(url) })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -2948,6 +2948,11 @@ addEventListener('keyup', e => keys.delete(e.code));
 /* Out in the expanse a press is held, so the mouse is taken at the button
    rather than at the click. If it did not land on a neuron, the click
    below still does what it always did. */
+let mouseHeld = false, touchHeld = false;
+canvas.addEventListener('mousedown', () => { mouseHeld = true; });
+addEventListener('mouseup', () => { mouseHeld = false; });
+canvas.addEventListener('touchstart', () => { touchHeld = true; }, { passive: true });
+addEventListener('touchend', e => { if (!e.touches || !e.touches.length) touchHeld = false; }, { passive: true });
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'desktop' || mouseIsEcho(e) || !inSpace) return;
   justDragged = false;          /* a fresh press is never a drag's echo */
@@ -3546,7 +3551,10 @@ renderer.setAnimationLoop(now => {
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
   if (grabbed && space && space.aim) space.aim(grabRay || raycaster);
-  if (inSpace && space) space.update(t, dt, hovered, raycaster);
+  /* is a trigger, the mouse button or a finger held down right now? a
+     space can draw only while it is (the mirror game, the colouring book) */
+  const held = mouseHeld || touchHeld || Object.values(hand).some(h => h && h.trig);
+  if (inSpace && space) space.update(t, dt, hovered, raycaster, held);
   animatePlinths(t, dt);
   animateExit(dt);
   animateIcons(dt);

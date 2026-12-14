@@ -27,11 +27,11 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
     [0xff44dd, [-5.2, H, 1.0], [-1.5, 0, .8]],
     [0x33ddff, [5.0, H, 2.5], [1.8, 0, 1.2]],
     [0xffb030, [0, H, 5.4], [0, 0, 2.0]],
-    [0xa866ff, [-2.8, H, 5.2], [-3.6, 0, 2.2]],
+    [0xa866ff, [-2.8, H, 5.2], [-5.0, 0, 4.8]],
     [0x4477ff, [3.2, H, -5.8], [3.6, 0, 3.0]],
     [0xff7fb0, [-5.8, H, -2.0], [-6.2, 1.2, -5.0]],
     [0x66ffd0, [2.4, H, 5.6], [6.3, 0, 0]],
-    [0xffe066, [-.5, H, -5.6], [-.45, 0, -2.55]]   /* the dodos box */
+    [0xffe066, [-5.6, H, 2.0], [-4.6, 0, .6]]   /* the dodos box */
   ];
   const beams = [];
   SPOTS.forEach(([col, from, to]) => {
@@ -55,7 +55,12 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
     else { pool.position.copy(b); pool.lookAt(b.x + (b.x < 0 ? 1 : -1), b.y, b.z); }
     pool.scale.set(1, b.y < .05 ? 1.35 : 1, 1);
     g.add(pool); beam.userData.pool = pool;
+    beam.userData.col = new THREE.Color(col); beam.userData.lens = lens;
   });
+  /* the light panel on the wall sets these: one colour for all (or each
+     its own, or a rainbow that rolls) and how bright */
+  const LIGHT = { col: null, rainbow: false, dim: .7 };
+  const _hc = new THREE.Color();
 
   /* ---- twinkling bulbs: a shared kind of string ---- */
   const strings = [];
@@ -202,7 +207,13 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
       }
       S.geo.attributes.color.needsUpdate = true;
     });
-    beams.forEach((b, i) => { const k = .19 + .05 * Math.sin(t * .7 + i); b.material.uniforms.k.value = k; b.userData.pool.material.opacity = .4 + .12 * Math.sin(t * .7 + i); });
+    beams.forEach((b, i) => {
+      const k = (.19 + .05 * Math.sin(t * .7 + i)) * LIGHT.dim / .7;
+      if (LIGHT.rainbow) _hc.setHSL((t * .08 + i / beams.length) % 1, 1, .55);
+      else if (LIGHT.col) _hc.set(LIGHT.col); else _hc.copy(b.userData.col);
+      b.material.uniforms.c.value.copy(_hc); b.userData.pool.material.color.copy(_hc); b.userData.lens.material.color.copy(_hc);
+      b.material.uniforms.k.value = k; b.userData.pool.material.opacity = (.4 + .12 * Math.sin(t * .7 + i)) * Math.min(1.4, LIGHT.dim / .7);
+    });
   }
-  return { group: g, update };
+  return { group: g, update, light: LIGHT };
 }

@@ -29,6 +29,8 @@
 
 import { makeProps } from './pluuume-props.js';
 import { makeDeco } from './pluuume-deco.js';
+import { makeHome } from './pluuume-home.js';
+import { makeColoring } from './pluuume-color.js';
 
 /* ---------------- the app's own data ---------------- */
 const STORE = 'etincelle_v1';
@@ -48,7 +50,7 @@ const GAMES = [
   ['laby',     'Labyrinthe', '🌀', '#bef264'],
   ['miroir',   'Miroir',     '🦋', '#fbcfe8']
 ];
-const ITEMS = [['🎁', 'cadeaux'], ['🎄', 'sapins'], ['⭐', 'étoiles'], ['🍪', 'biscuits'], ['🦌', 'rennes'], ['🔔', 'cloches'], ['🍬', 'bonbons'], ['❄️', 'flocons'], ['🧦', 'chaussettes'], ['⛄', 'bonshommes de neige']];
+const ITEMS = [['mug', 'tasses'], ['🎁', 'cadeaux'], ['🎄', 'sapins'], ['⭐', 'étoiles'], ['🍪', 'biscuits'], ['🦌', 'rennes'], ['🔔', 'cloches'], ['🍬', 'bonbons'], ['❄️', 'flocons'], ['🧦', 'chaussettes'], ['⛄', 'bonshommes de neige']];
 const PRAISE = ['Bravo {n} !', 'Super, {n} !', 'Tu es magique, {n} !', 'Wouah {n}, quelle championne !', 'Génial, {n} !',
   'Tu brilles comme une étoile, {n} !', 'Excellent, {n} !', 'Les lutins applaudissent, {n} !', 'Hourra pour {n} !', 'Parfait, {n} !',
   'Quelle bonne réponse, {n} !', 'Le père Noël est fier de toi, {n} !'];
@@ -86,7 +88,7 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-export function mount({ THREE, scene, camera }) {
+export function mount({ THREE, scene, camera, leave }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -210,14 +212,26 @@ export function mount({ THREE, scene, camera }) {
   /* ================= the living room ================= */
   const PR = makeProps(THREE);
   const ROOMP = PR.room(); group.add(ROOMP.group);
-  group.add(new THREE.HemisphereLight(0xfff1e0, 0x5a4030, 1.15));
-  group.add(new THREE.AmbientLight(0xffe8d0, .35));
+  const hemi = new THREE.HemisphereLight(0xfff1e0, 0x5a4030, 1.15); group.add(hemi);
+  const amb = new THREE.AmbientLight(0xffe8d0, .35); group.add(amb);
   const winLight = new THREE.DirectionalLight(0xc8d4ff, .55); winLight.position.set(-3, 2.5, -4); group.add(winLight);
   const ceilLight = new THREE.PointLight(0xffe2b8, 2.2, 14, 1.2); ceilLight.position.set(0, 2.6, -.5); group.add(ceilLight);
 
   const TREE = PR.tree(); TREE.group.position.set(-2.25, 0, -2.55); group.add(TREE.group);
   const DECO = makeDeco(THREE, { W: ROOMP.W, D: ROOMP.D, H: ROOMP.H, dotTex: PR.dotTex, garlandPts: ROOMP.garlandPts, tree: TREE.group.position, window: new THREE.Vector3(-2.3, 0, -ROOMP.D / 2) });
   group.add(DECO.group);
+
+  /* the family's own things (pluuume-home.js) and the ways round them */
+  const HOME = makeHome(THREE, { group, camera, sfx: { tap: () => sfx.tap(), ding: () => sfx.ding() }, say: s => say(s), speak: s => speak(s), burst: (p, n) => burst(p, n), show, loadTex, light: DECO.light, tone: (...a) => tone(...a), leave });
+  /* round tables and stands, and where Pluuume and Salem must walk round */
+  const woodStd = new THREE.MeshStandardMaterial({ color: 0x5a3a26, roughness: .5 });
+  const stand = new THREE.Group(); stand.position.set(5.1, 0, 1.2); group.add(stand);
+  { const top = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .04, 28), woodStd); top.position.y = .7; stand.add(top);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .68, 12), woodStd); col.position.y = .35; stand.add(col);
+    const ft = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, .03, 24), woodStd); ft.position.y = .015; stand.add(ft); }
+  HOME.bouquet.position.set(5.1, .72, 1.2); HOME.bouquet.rotation.y = -2.2; group.add(HOME.bouquet);
+  [[-2.25, -2.55, 1.0], [-4.6, .6, .45], [4.6, -4.6, .5], [5.3, 5.3, .55], [-5.0, 4.8, .4], [5.1, 1.2, .3], [-1.6, 3.6, .2], [1.6, 3.6, .2]].forEach(a => HOME.ob(...a));
+  for (let z = -3; z <= 3.4; z += .5) HOME.ob(5.8, z, .14);
   const EARN_COLS = [0xff6fae, 0xffd36e, 0xc58bff, 0x66e0d0, 0xff9a7a, 0xfff0f6];
   const earned = TREE.earnSpots.map((p, i) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(.06, 18, 12), new THREE.MeshStandardMaterial({ color: EARN_COLS[i % 6], metalness: .55, roughness: .2, emissive: EARN_COLS[i % 6], emissiveIntensity: .35 }));
@@ -231,7 +245,7 @@ export function mount({ THREE, scene, camera }) {
   let guestOrn = 0;
 
   /* the dodos box: the real count of sleeps to Christmas */
-  const BOX = PR.dodosBox(); BOX.group.position.set(-.45, 0, -2.55); BOX.group.rotation.y = .15; group.add(BOX.group);
+  const BOX = PR.dodosBox(); BOX.group.position.set(-4.6, 0, .6); BOX.group.lookAt(0, 0, 0); group.add(BOX.group);
   const dodos = () => {
     const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     let x = new Date(n.getFullYear(), 11, 25); if (t0 > x) x = new Date(n.getFullYear() + 1, 11, 25);
@@ -254,13 +268,13 @@ export function mount({ THREE, scene, camera }) {
   BOX.pick.forEach(m => { m.userData.onSelect = openBox; });
 
   /* the blow-mold Santa and his candle, behind her to the right */
-  const SANTA = PR.santa(); SANTA.group.scale.setScalar(1.15); SANTA.group.position.set(3.6, 0, 3.2); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
+  const SANTA = PR.santa(); SANTA.group.scale.setScalar(1.15); SANTA.group.position.set(5.3, 0, 5.3); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
   /* the sideboard things */
   /* the little things, spread round the room: the lantern on the side
      table, the ceramic tree by the railing, and the locomotive running
      round the tree on its own little track */
   const smallLantern = PR.lantern(1.3); smallLantern.group.position.copy(ROOMP.tableTop); group.add(smallLantern.group);
-  const ceramic = PR.ceramicTree(); ceramic.group.scale.setScalar(1.8); ceramic.group.position.set(2.6, 0, -2.2); ceramic.group.lookAt(0, 0, 0); group.add(ceramic.group);
+  const ceramic = PR.ceramicTree(); ceramic.group.scale.setScalar(1.8); ceramic.group.position.set(4.6, 0, -4.6); ceramic.group.lookAt(0, 0, 0); group.add(ceramic.group);
   /* The track: round the whole room by the walls, and a figure 8 with a
      loop round the tree. Where it crosses itself, one pass climbs over the
      other on a little bridge. The locomotive and two wagons follow it,
@@ -355,11 +369,8 @@ export function mount({ THREE, scene, camera }) {
   const plu = PLU.group;
   plu.scale.setScalar(1.35);
   /* places on the floor he walks between, round her but off the middle */
-  const PLU_SPOTS = [
-    new THREE.Vector3(2.3, 0, -2.6), new THREE.Vector3(-1.5, 0, -1.6), new THREE.Vector3(2.0, 0, -.4),
-    new THREE.Vector3(-2.0, 0, -.3), new THREE.Vector3(2.6, 0, -1.4), new THREE.Vector3(-.9, 0, -3.1),
-    new THREE.Vector3(1.6, 0, -3.0), new THREE.Vector3(-1.8, 0, 1.2), new THREE.Vector3(1.7, 0, 1.4)
-  ];
+  const PLU_SPOTS = [[2.4, -2.2], [-.4, -3.2], [3.4, .4], [-3.2, -.2], [1.8, 1.8], [-1.6, 2.6], [3.8, -3.0], [-4.4, -3.8],
+    [.3, 3.6], [-4.8, 2.6], [3.4, 3.2], [-1.2, -.9], [1.4, -.9]].map(([x, z]) => new THREE.Vector3(x, 0, z));
   const PLU_HOME = PLU_SPOTS[0].clone();
   plu.position.copy(PLU_HOME);
   const pluFly = { from: PLU_HOME.clone(), to: PLU_HOME.clone(), t: 1, next: 12, wave: 0, blink: 0, giggle: 0 };
@@ -376,7 +387,24 @@ export function mount({ THREE, scene, camera }) {
     const far = PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5 && (!away || p.distanceTo(her) > pluFly.to.distanceTo(her) + .4));
     const to = spot || pick(far.length ? far : PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
     pluFly.from.copy(plu.position); pluFly.to.copy(to); pluFly.t = 0; pluFly.next = 9 + Math.random() * 7;
+    pluWalk.go(to);
   }
+  /* what is in the way right now: the room's things, the presents and
+     cake tables that are out, the giant globe, her, and each other */
+  const _wp = new THREE.Vector3();
+  const obstacles = who => {
+    const out = HOME.statics.slice();
+    PRES.forEach(p => { if (p.group.visible) out.push({ x: p.group.position.x, z: p.group.position.z, r: .28 }); });
+    stands.forEach(st => { if (st.visible) { st.getWorldPosition(_wp); out.push({ x: _wp.x, z: _wp.z, r: .35 }); } });
+    if (COLOR.isOpen) out.push({ x: 0, z: -1.55, r: 1.05 });
+    if (GLOBE.group.visible) out.push({ x: GLOBE.group.position.x, z: GLOBE.group.position.z, r: 1.3 });
+    camera.getWorldPosition(_wp); out.push({ x: _wp.x, z: _wp.z, r: .35 });
+    if (who !== 'cat') out.push({ x: HOME.cat.position.x, z: HOME.cat.position.z, r: .2 });
+    if (who !== 'plu') out.push({ x: plu.position.x, z: plu.position.z, r: .3 });
+    return out;
+  };
+  const pluWalk = HOME.walker(plu, .75, () => obstacles('plu'));
+  HOME.startCat([[-1.4, -1.0], [-4.0, 1.7], [3.6, -1.8], [-4.2, 4.0], [.5, 5.2], [4.0, -5.4], [-5.4, -1.0], [2.6, 3.8], [-.5, -5.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), () => obstacles('cat'));
   PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pick(TICKLE)); }; });
   group.add(plu);
   const abby = new THREE.Mesh(new THREE.PlaneGeometry(.82, .9), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
@@ -408,20 +436,24 @@ export function mount({ THREE, scene, camera }) {
   }
 
   /* ================= the board, on the wall ================= */
-  const BW = 2.6, BH = 1.625;
+  const BW = 2.6, BH = 1.625, TVX = 1.0, TVZ = -4.4;
   const board = canvasTex(1280, 800);
   const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: board.tex, transparent: true, toneMapped: false }));
-  boardMesh.position.set(.75, 1.75, -3.55);
+  boardMesh.position.set(TVX, 1.75, TVZ);
   boardMesh.userData.onSelect = () => { if (lastLine) speak(lastLine); };
   group.add(boardMesh);
   /* the board is a big TV now, on its own console, since the walls are far */
   const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .12, BH + .12, .07), new THREE.MeshStandardMaterial({ color: 0x1b1c20, roughness: .35, metalness: .3 }));
-  frame.position.set(.75, 1.75, -3.6); group.add(frame);
+  frame.position.set(TVX, 1.75, TVZ - .05); group.add(frame);
   const neck = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .06), new THREE.MeshStandardMaterial({ color: 0x2a2b30, metalness: .5, roughness: .3 }));
-  neck.position.set(.75, .8, -3.62); group.add(neck);
+  neck.position.set(TVX, .8, TVZ - .07); group.add(neck);
   const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .5), new THREE.MeshStandardMaterial({ color: 0xe9e2d6, roughness: .55 }));
-  consoleTop.position.set(.75, .3, -3.6); group.add(consoleTop);
-  [-.6, 0, .6].forEach(dx => { const d = new THREE.Mesh(new THREE.BoxGeometry(.7, .38, .01), new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: .6 })); d.position.set(.75 + dx, .3, -3.344); group.add(d); const k = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc8a868, metalness: .7 })); k.position.set(.75 + dx, .38, -3.335); group.add(k); });
+  consoleTop.position.set(TVX, .3, TVZ - .05); group.add(consoleTop);
+  [-.6, 0, .6].forEach(dx => { const d = new THREE.Mesh(new THREE.BoxGeometry(.7, .38, .01), new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: .6 })); d.position.set(TVX + dx, .3, TVZ + .206); group.add(d); const k = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc8a868, metalness: .7 })); k.position.set(TVX + dx, .38, TVZ + .215); group.add(k); });
+  [-1.0, -.82, -.64].forEach((dx, i) => { const J = HOME.jars[i]; J.group.position.set(TVX + dx, .55, TVZ + .08); J.group.rotation.y = .1 * (i - 1); group.add(J.group); });
+  HOME.mugRack.position.set(TVX + .6, .55, TVZ + .02); HOME.mugRack.rotation.y = -.35; group.add(HOME.mugRack);
+  HOME.fruitBowl.position.set(TVX + .95, .55, TVZ + .02); group.add(HOME.fruitBowl);
+  [-.9, 0, .9].forEach(dx => HOME.ob(TVX + dx, TVZ, .42));
   function paintBoard(draw) {
     const c = board.ctx, w = 1280, h = 800;
     c.clearRect(0, 0, w, h);
@@ -465,7 +497,7 @@ export function mount({ THREE, scene, camera }) {
     show(m, false); group.add(m); things.push(m);
   }
   function setThing(m, e, pos, size = .3) {
-    if (m.userData.e !== e) { const { ctx: c, tex } = m.userData.t; c.clearRect(0, 0, 160, 160); c.font = '128px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, 80, 88); tex.needsUpdate = true; m.userData.e = e; }
+    if (m.userData.e !== e) { const { ctx: c, tex } = m.userData.t; c.clearRect(0, 0, 160, 160); if (e === 'mug') HOME.drawMug(c, things.indexOf(m) % 4, 80, 84, 150); else { c.font = '128px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, 80, 88); } tex.needsUpdate = true; m.userData.e = e; }
     m.position.copy(pos); m.userData.home = pos.clone(); m.scale.setScalar(size / .3); m.userData.onSelect = null; m.userData.done = false;
     show(m, true); return m;
   }
@@ -573,8 +605,8 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= presents: the menu ================= */
   const PRES = [];
-  for (let i = 0; i < 12; i++) {
-    const p = PR.present(i); p.group.visible = false; group.add(p.group);
+  for (let i = 0; i < 14; i++) {
+    const p = PR.present(i % 12); p.group.visible = false; group.add(p.group);
     p.lidOpen = 0; p.lidWant = 0;
     [p.box, p.lidBox, p.tag].forEach(m => { m.userData.onSelect = () => { if (p.on) p.on(); }; show(m, false); });
     PRES.push(p);
@@ -590,18 +622,7 @@ export function mount({ THREE, scene, camera }) {
     if (small) { c.font = `700 40px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(small, 175, 172); }
     p.tagTex.needsUpdate = true;
   }
-  /* the snowy step the back row of presents stands on */
-  const STEP_H = .34;
-  const stepShape = new THREE.Shape();
-  stepShape.absarc(0, 0, 2.3, -Math.PI / 2 - 1.05, -Math.PI / 2 + 1.05, false);
-  stepShape.absarc(0, 0, 1.68, -Math.PI / 2 + 1.05, -Math.PI / 2 - 1.05, true);
-  const step = new THREE.Mesh(new THREE.ExtrudeGeometry(stepShape, { depth: STEP_H, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 48 }), new THREE.MeshStandardMaterial({ color: 0xfbf5f8, roughness: .85 }));
-  step.rotation.x = -Math.PI / 2;   /* the shape's -y becomes -z, in front of her */
-  const stepCut = new THREE.Object3D();
-  step.visible = stepCut.visible = false;
-  group.add(step, stepCut);
   function setPresents(list) {
-    step.visible = stepCut.visible = list.length > 7;
     const k = list.length, span = Math.min(2.2, .45 * (k - 1));
     PRES.forEach((p, i) => {
       const it = list[i];
@@ -609,12 +630,12 @@ export function mount({ THREE, scene, camera }) {
       p.group.visible = on; [p.box, p.lidBox, p.tag].forEach(m => show(m, on));
       if (!on) { p.on = null; return; }
       /* all in front of her at once: up to seven in one row; more go in two
-         rows, the back row standing on a snowy step so its tags clear the front */
+         rows, the back row further off with its tags held higher */
       const two = k > 7, per = two ? Math.ceil(k / 2) : k, row = two ? Math.floor(i / per) : 0, j = i - row * per, m = two ? (row ? k - per : per) : k;
       const sp = Math.min(2.1, (two ? .36 : .42) * (m - 1)), a = m === 1 ? 0 : -sp / 2 + sp * j / (m - 1);
-      const R0 = row ? 1.95 : 1.4, y0 = row ? STEP_H : 0;
+      const R0 = row ? 1.95 : 1.4, y0 = 0;
       p.group.position.set(Math.sin(a) * R0, y0, -Math.cos(a) * R0);
-      p.tagLift = row ? .12 : 0;
+      p.tagLift = row ? .3 : 0;
       p.group.lookAt(0, 0, 0);
       p.lidOpen = p.lidWant = 0;
       paintTag(p, it.big, it.small, it.col);
@@ -625,13 +646,19 @@ export function mount({ THREE, scene, camera }) {
       };
     });
   }
-  const hidePresents = () => { step.visible = stepCut.visible = false; PRES.forEach(p => { p.group.visible = false; [p.box, p.lidBox, p.tag].forEach(m => show(m, false)); p.on = null; }); };
+  const hidePresents = () => { PRES.forEach(p => { p.group.visible = false; [p.box, p.lidBox, p.tag].forEach(m => show(m, false)); p.on = null; }); };
 
   /* ================= the game ================= */
   let state = 'who', game = null, R = null, lastLine = '', now = 0;
   const say = s => { lastLine = s; speak(s); };
   const NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt'];
+  /* the colouring book: just for fun, no stars */
+  const COLOR = makeColoring(THREE, { group, camera, sfx, burst, say: s => say(s), player: () => NAME, onExit: () => menu(false) });
+  function startColoring() { clearStage(); state = 'color'; game = null; pluGo(new THREE.Vector3(-2.0, 0, -.5));
+    paintBoard(c => { title(c, 'Mon livre à colorier', 160, 80); c.font = '200px serif'; c.fillText('🎨', 640, 430); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Pas de points, juste pour le plaisir !', 640, 650); });
+    COLOR.open(); }
   function clearStage() {
+    COLOR.close();
     hideBaubles(); hideThings(); hidePresents();
     active = null; paneMesh.visible = paneFrame.visible = false; MAZE.visible = false; clearCakes();
     GLOBE.group.visible = false;
@@ -669,7 +696,9 @@ export function mount({ THREE, scene, camera }) {
       c.fillText(n === 0 ? 'C’est Noël !' : `Encore ${n} dodo${n > 1 ? 's' : ''} avant Noël`, 640, 580);
     });
     setPresents([...GAMES.map(([id, name, emoji, col]) => ({ big: emoji, small: name, col, go: () => startGame(id) })),
+                 { big: '🎨', small: 'colorier', col: '#ff9ec4', go: startColoring },
                  { big: '🎲', small: 'au hasard', go: () => startGame(pick(GAMES)[0]) }]);
+    HOME.setJars(DB.players);
     if (hello) say(NAME ? 'Coucou {n} ! Moi, c’est Pluuume. Ouvre un cadeau pour jouer !' : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
   }
 
@@ -731,7 +760,7 @@ export function mount({ THREE, scene, camera }) {
     state = 'compte-find';
     boxWant = 1;
     let got = 0;
-    paintBoard(c => { title(c, `Trouve ${tous(pl)} !`, 200, 76); c.font = '200px serif'; c.fillText(e, 640, 450); c.font = `500 48px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Regarde partout autour de toi…', 640, 660); });
+    paintBoard(c => { title(c, `Trouve ${tous(pl)} !`, 200, 76); if (e === 'mug') [0, 1, 2, 3].forEach(k => HOME.drawMug(c, k, 400 + k * 160, 450, 150)); else { c.font = '200px serif'; c.fillText(e, 640, 450); } c.font = `500 48px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Regarde partout autour de toi…', 640, 660); });
     const angles = shuffle([...Array(n).keys()]).map(k => -2.4 + 4.8 * (k + Math.random() * .6) / n);
     hideThings();
     angles.forEach((a, i) => {
@@ -1033,7 +1062,7 @@ export function mount({ THREE, scene, camera }) {
   ASK.chiffres = lv => {
     const ch = freshOf(lv === 1 ? [...'01234'] : lv === 2 ? [...'56789'] : [...'0123456789']);
     const [e] = pick(ITEMS.slice(0, 8));
-    paintBoard(c => { title(c, 'Trace le chiffre dans le givre', 130, 62); c.font = `700 300px ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 420); c.font = '70px serif'; c.fillText(+ch ? e.repeat(+ch) : '🫧', 640, 660); });
+    paintBoard(c => { title(c, 'Trace le chiffre dans le givre', 130, 62); c.font = `700 300px ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 420); if (e === 'mug' && +ch) { for (let k = 0; k < +ch; k++) HOME.drawMug(c, k % 4, 640 + (k - (+ch - 1) / 2) * 76, 660, 70); } else { c.font = '70px serif'; c.fillText(+ch ? (e === 'mug' ? '☕' : e).repeat(+ch) : '🫧', 640, 660); } });
     trace([100, 140], strokesOf(GLYPH[ch]), [20, 70, 120], () => traceDone(ch));
     say(R.i === 0 ? `Trace le ${ch} dans le givre de la fenêtre, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
   };
@@ -1061,6 +1090,14 @@ export function mount({ THREE, scene, camera }) {
     const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
     const dots = right.flat().filter((_, i) => i % 3 === 0);
     const hit = new Set(); const drawn = []; let lastU = null, dirty = true;
+    /* the ink: pick a colour from the pots beside the pane */
+    const INKS = [['🌈', 'rainbow'], ['', '#ff4f9a'], ['', '#b46bff'], ['', '#2f8bff'], ['', '#25c2a0'], ['', '#ffd23a'], ['', '#ff8a3a'], ['', '#e0263c'], ['✨', 'gold']];
+    let ink = 'rainbow';
+    const inkFor = (c, w, h, col) => col === 'rainbow' ? inkStyle(c, w, h) : col === 'gold' ? (() => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#fff3b0'); g.addColorStop(.5, '#d4a017'); g.addColorStop(1, '#fff3b0'); return g; })() : col;
+    setBaubles(INKS.map(([lab, col], i) => ({ label: lab || '●', col: col.startsWith('#') ? col : col === 'gold' ? '#e8c35a' : '#ff9ec4', size: lab ? 90 : 150, scale: .55,
+      on: m => { ink = col; sfx.tap(); baubles.forEach(b => { b.userData.glow = 0; }); m.userData.glow = 1; burst(m.getWorldPosition(new THREE.Vector3()), 10); } })),
+      INKS.map((_, i) => new THREE.Vector3(-.72 - (i % 2) * .24, 1.95 - Math.floor(i / 2) * .26, -1.42)));
+    baubles[0].userData.glow = 1;
     const need = lv === 1 ? .75 : .8, TOL = lv === 1 ? 9 : 7.5;
     openPane([100, 160]);
     paintBoard(c => { title(c, `Dessine l’autre moitié ${nm}`, 140, 60); c.font = '260px serif'; c.fillText(e, 640, 440); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('comme dans un miroir !', 640, 660); });
@@ -1070,14 +1107,15 @@ export function mount({ THREE, scene, camera }) {
       c.strokeStyle = 'rgba(120,120,200,.5)'; c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(50 * k, 0); c.lineTo(50 * k, h); c.stroke(); c.setLineDash([]);
       c.strokeStyle = inkStyle(c, w, h); c.lineWidth = 7 * k; left.forEach(st => drawLine(c, st, k));
       dots.forEach((p, i) => { c.fillStyle = hit.has(i) ? '#2ecc71' : 'rgba(150,120,200,.55)'; c.beginPath(); c.arc(p.x * k, p.y * k, (lv === 1 ? 2.6 : 1.8) * k, 0, 7); c.fill(); });
-      c.strokeStyle = inkStyle(c, w, h); c.lineWidth = 6 * k; drawn.forEach(seg => drawLine(c, seg, k));
+      c.lineWidth = 6 * k; drawn.forEach(seg => { c.strokeStyle = inkFor(c, w, h, seg.col); drawLine(c, seg, k); });
       pane.tex.needsUpdate = true;
     };
     paint();
-    active = (t, dt, ray) => {
+    active = (t, dt, ray, held) => {
       const u = paneUV(ray);
-      if (u && u.x > 50) {
-        if (lastU && Math.hypot(u.x - lastU.x, u.y - lastU.y) < 14) drawn[drawn.length - 1].push(u); else drawn.push([u]);
+      /* ink flows only while the trigger (or the mouse, or a finger) is down */
+      if (u && u.x > 50 && held) {
+        if (lastU && Math.hypot(u.x - lastU.x, u.y - lastU.y) < 14) drawn[drawn.length - 1].push(u); else { const seg = [u]; seg.col = ink; drawn.push(seg); }
         lastU = u;
         dots.forEach((p, i) => { if (!hit.has(i) && Math.hypot(p.x - u.x, p.y - u.y) < TOL) { hit.add(i); if (hit.size % 4 === 0) tone(600 + hit.size * 8, .06, 'triangle', .04); } });
         dirty = true;
@@ -1085,7 +1123,7 @@ export function mount({ THREE, scene, camera }) {
       } else lastU = null;
       if (dirty && Math.random() < .5) { paint(); dirty = false; }
     };
-    say(lv === 1 ? `Comme dans un miroir, {n} ! Dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Dessine l’autre moitié ${nm}, bien pareille.`);
+    say(lv === 1 ? `Comme dans un miroir, {n} ! Choisis ta couleur, puis appuie et dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Choisis ta couleur et dessine l’autre moitié ${nm}, bien pareille.`);
   };
 
   /* ---- Labyrinthe: a maze of snow walls on a tilted table. Abby follows
@@ -1345,7 +1383,7 @@ export function mount({ THREE, scene, camera }) {
   { const c = gearTex.ctx; const g = c.createRadialGradient(100, 90, 10, 128, 128, 128); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, '#c9b6ff'); g.addColorStop(1, '#6f4fc4');
     c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.font = '120px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚙️', 128, 136); gearTex.tex.needsUpdate = true; }
   const gear = new THREE.Mesh(new THREE.SphereGeometry(.11, 32, 20), new THREE.MeshStandardMaterial({ map: gearTex.tex, metalness: .3, roughness: .2, emissive: 0x2a1a50, emissiveIntensity: .3 }));
-  gear.position.set(.75 + 1.15, 1.75 + .81 + .12, -3.48);
+  gear.position.set(TVX + 1.15, 1.75 + .81 + .12, TVZ + .07);
   gear.rotation.y = -Math.PI / 2;
   const gearCap = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .03, 12), new THREE.MeshStandardMaterial({ color: 0xd9b54a, metalness: .6, roughness: .3 }));
   gearCap.position.copy(gear.position).add(new THREE.Vector3(0, .12, 0));
@@ -1434,6 +1472,7 @@ export function mount({ THREE, scene, camera }) {
       if (pct >= .8 && g.level < GAME_MAX[game]) { g.level++; up = true; }
       else if (pct <= .25 && g.level > 1) g.level--;
       P.stars = (P.stars || 0) + stars;
+      HOME.addCoins(NAME, stars);
       P.ornaments = (P.ornaments || 0) + 1;
       P.last = Date.now();
       DB.players[NAME] = P; save();
@@ -1467,8 +1506,13 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= each frame ================= */
   const _v = new THREE.Vector3(), _c = new THREE.Vector3();
-  function update(t, dt, hovered, ray) {
-    if (active) active(t, dt, ray);
+  function update(t, dt, hovered, ray, held) {
+    if (active) active(t, dt, ray, held);
+    COLOR.update(t, dt, hovered, ray, held);
+    HOME.update(t, dt, talking, ray);
+    /* the light panel's dimmer reaches the room's own lights too */
+    const lf = .45 + .55 * DECO.light.dim / .7;
+    hemi.intensity = 1.15 * lf; amb.intensity = .35 * lf; ceilLight.intensity = 2.2 * lf;
     now = t;
     camera.getWorldPosition(_c);
     stepTweens(dt);
@@ -1502,15 +1546,11 @@ export function mount({ THREE, scene, camera }) {
     /* he walks on the floor: a slow sloth waddle, facing where he goes,
        then turns to her when he gets there */
     let walking = false;
-    if (pluFly.t < 1) {
-      const dist = pluFly.from.distanceTo(pluFly.to) || 1;
-      pluFly.t = Math.min(1, pluFly.t + dt * .75 / dist);
-      plu.position.lerpVectors(pluFly.from, pluFly.to, pluFly.t);
-      walking = pluFly.t < 1;
-    } else plu.position.copy(pluFly.to);
+    walking = pluWalk.step(dt);
+    pluFly.t = walking ? 0 : 1;
     const step = walking ? Math.abs(Math.sin(t * 6)) : 0;
     plu.position.y = step * .05;
-    if (walking) _v.copy(pluFly.to).setY(0); else _v.set(_c.x, 0, _c.z);
+    if (walking) _v.copy(plu.position).add(pluWalk.dir).setY(0); else _v.set(_c.x, 0, _c.z);
     _f.copy(_v).sub(plu.position); _f.y = 0;
     const want = Math.atan2(_f.x, _f.z);
     let dy = want - plu.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
@@ -1518,7 +1558,7 @@ export function mount({ THREE, scene, camera }) {
     PLU.arms[0].rotation.x = walking ? Math.sin(t * 6) * .4 : 0;
     /* walking away from her? then a puff of blue hearts, now and then */
     if (walking) {
-      const mv = _f.copy(pluFly.to).sub(pluFly.from).setY(0).normalize();
+      const mv = _f.copy(pluWalk.dir).setY(0).normalize();
       const toHer = new THREE.Vector3(_c.x - plu.position.x, 0, _c.z - plu.position.z).normalize();
       heartClock -= dt;
       if (mv.dot(toHer) < -.3 && heartClock <= 0) {
@@ -1644,7 +1684,7 @@ export function mount({ THREE, scene, camera }) {
   }
 
   /* ================= the room's handles ================= */
-  const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices];
+  const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
   /* she starts in the corner behind Santa and his candle, facing the tree
      in the far corner */
   const START = { x: 6.55, z: 6.55 };
@@ -1661,17 +1701,20 @@ export function mount({ THREE, scene, camera }) {
       quietReferrer(true);
       BOX.paintLabel(dodos());
       startWho();
+      HOME.radioAuto();
     },
     allOff: () => {
       GA.pause(); gQueue = []; talking = false;
       try { speechSynthesis.cancel(); } catch (_) {}
       quietReferrer(false);
+      HOME.radioOff(); COLOR.close();
     },
     /* what a test can see */
     get state() { return state; }, get game() { return game; }, get round() { return R; },
     get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
     /* for a test: finish the question in front of her as if she got it */
     get showing() { return shown ? { scale: +shown.m.scale.x.toFixed(2), halo: +halo.material.opacity.toFixed(2), at: halo.position.toArray().map(v => +v.toFixed(2)) } : null; },
+    _color: COLOR, _home: HOME,
     _win: () => { if (R && !R.locked) { active = null; answered(null, 300); } }
   };
 }

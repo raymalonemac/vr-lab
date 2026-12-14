@@ -66,13 +66,13 @@ export function makeProps(THREE) {
     }, [6, 6]);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std({ map: floorTex, roughness: .45, metalness: 0 }));
     floor.rotation.x = -Math.PI / 2; g.add(floor);
-    /* soft damask wallpaper */
+    /* warm beige-yellow walls, with a faint tone-on-tone damask */
     const damask = canvas(256, 256, (c, w, h) => {
-      c.fillStyle = '#e4dfd8'; c.fillRect(0, 0, w, h);
-      c.fillStyle = 'rgba(200,180,170,.45)';
+      c.fillStyle = '#ead7a4'; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(214,186,124,.28)';
       const motif = (x, y) => { c.save(); c.translate(x, y); for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(14, -10, 22, -34, 0, -52); c.bezierCurveTo(-22, -34, -14, -10, 0, 0); c.fill(); } c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore(); };
       motif(64, 64); motif(192, 192); motif(192, 64); motif(64, 192);
-      c.fillStyle = 'rgba(210,180,120,.35)'; for (let i = 0; i < 300; i++) c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+      c.fillStyle = 'rgba(200,170,105,.25)'; for (let i = 0; i < 300; i++) c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
     }, [14, 3]);
     const wallMat = std({ map: damask, roughness: .9 });
     const panelTex = n => canvas(256 * n > 4096 ? 4096 : 256 * n, 128, (c, w, h) => {
@@ -158,12 +158,12 @@ export function makeProps(THREE) {
 
     /* a low black sideboard on the left wall, for the little things */
     /* a little round wooden side table, for the lantern */
-    const tbl = new THREE.Group(); tbl.position.set(-3.6, 0, 2.2); g.add(tbl);
+    const tbl = new THREE.Group(); tbl.position.set(-5.0, 0, 4.8); g.add(tbl);
     const ttop = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .04, 32), std({ color: 0xd9b98a, roughness: .5 })); ttop.position.y = .62; tbl.add(ttop);
     const tleg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .6, 12), std({ color: 0xc8a878, roughness: .5 })); tleg.position.y = .31; tbl.add(tleg);
     const tfoot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 24), std({ color: 0xc8a878, roughness: .5 })); tfoot.position.y = .015; tbl.add(tfoot);
 
-    return { group: g, W, D, H, tableTop: new THREE.Vector3(-3.6, .64, 2.2), garlandPts };
+    return { group: g, W, D, H, tableTop: new THREE.Vector3(-5.0, .64, 4.8), garlandPts };
   }
 
   /* ---------------- the tree, in its wicker basket ---------------- */
