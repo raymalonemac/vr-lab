@@ -349,7 +349,7 @@ export function makeProps(THREE) {
     const r1 = new THREE.Mesh(new THREE.BoxGeometry(S + .035, .062, .05), ribbon); r1.position.y = .03; lid.add(r1);
     [-1, 1].forEach(s => { const bow = new THREE.Mesh(new THREE.TorusGeometry(.05, .018, 8, 16), ribbon); bow.position.set(s * .045, .09, 0); bow.rotation.set(0, Math.PI / 2, s * .5); lid.add(bow); });
     const tagTex = canvas(320, 220, () => {});
-    const tag = new THREE.Mesh(new THREE.PlaneGeometry(.42, .29), new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, toneMapped: false }));
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(.37, .255), new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, toneMapped: false }));
     tag.position.y = Hb + .36; g.add(tag);
     return { group: g, box, lid, lidBox, tag, tagTex, Hb };
   }

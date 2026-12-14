@@ -31,13 +31,21 @@ import { makeProps } from './pluuume-props.js';
 
 /* ---------------- the app's own data ---------------- */
 const STORE = 'etincelle_v1';
-const GAME_MAX = { compte: 3, calcul: 4, lettres: 3, syllabes: 2, mots: 3 };
+const GAME_MAX = { compte: 3, calcul: 4, dictee: 3, parts: 3, chiffres: 3, ecrire: 3, lettres: 3, syllabes: 2, mots: 3, laby: 3, miroir: 2 };
+const ROUND_N = { chiffres: 4, ecrire: 4, laby: 3, miroir: 3 };
+/* all eleven of the app's games, in the app's order */
 const GAMES = [
-  ['compte',   'Compter',  '🎁', '#fda4af'],
-  ['calcul',   'Calculer', '➕', '#c4b5fd'],
-  ['lettres',  'b ou d ?', '🔎', '#a7f3d0'],
-  ['syllabes', 'Syllabes', '🧩', '#fde68a'],
-  ['mots',     'Mots',     '📖', '#f9a8d4']
+  ['compte',   'Compter',    '🎁', '#fda4af'],
+  ['calcul',   'Calculer',   '➕', '#c4b5fd'],
+  ['dictee',   'Dictée',     '🎧', '#a5b4fc'],
+  ['parts',    'Les parts',  '🍰', '#fdba74'],
+  ['chiffres', 'Chiffres',   '✍️', '#93c5fd'],
+  ['ecrire',   'Lettres',    '🖍️', '#99f6e4'],
+  ['lettres',  'b ou d ?',   '🔎', '#a7f3d0'],
+  ['syllabes', 'Syllabes',   '🧩', '#fde68a'],
+  ['mots',     'Mots',       '📖', '#f9a8d4'],
+  ['laby',     'Labyrinthe', '🌀', '#bef264'],
+  ['miroir',   'Miroir',     '🦋', '#fbcfe8']
 ];
 const ITEMS = [['🎁', 'cadeaux'], ['🎄', 'sapins'], ['⭐', 'étoiles'], ['🍪', 'biscuits'], ['🦌', 'rennes'], ['🔔', 'cloches'], ['🍬', 'bonbons'], ['❄️', 'flocons'], ['🧦', 'chaussettes'], ['⛄', 'bonshommes de neige']];
 const PRAISE = ['Bravo {n} !', 'Super, {n} !', 'Tu es magique, {n} !', 'Wouah {n}, quelle championne !', 'Génial, {n} !',
@@ -458,7 +466,7 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= presents: the menu ================= */
   const PRES = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 12; i++) {
     const p = PR.present(i); p.group.visible = false; group.add(p.group);
     p.lidOpen = 0; p.lidWant = 0;
     [p.box, p.lidBox, p.tag].forEach(m => { m.userData.onSelect = () => { if (p.on) p.on(); }; show(m, false); });
@@ -482,8 +490,10 @@ export function mount({ THREE, scene, camera }) {
       const on = !!it;
       p.group.visible = on; [p.box, p.lidBox, p.tag].forEach(m => show(m, on));
       if (!on) { p.on = null; return; }
-      const a = k === 1 ? 0 : -span / 2 + span * i / (k - 1);
-      p.group.position.set(Math.sin(a) * 1.45, 0, -Math.cos(a) * 1.45);
+      /* one arc round her; with many presents it wraps further round, so she turns to see them all */
+      const sp = Math.min(3.7, .34 * (k - 1)), a = k === 1 ? 0 : -sp / 2 + sp * i / (k - 1), R0 = k > 7 ? 1.65 : 1.45;
+      p.group.position.set(Math.sin(a) * R0, 0, -Math.cos(a) * R0);
+      p.tagLift = 0;
       p.group.lookAt(0, 0, 0);
       p.lidOpen = p.lidWant = 0;
       paintTag(p, it.big, it.small, it.col);
@@ -502,6 +512,7 @@ export function mount({ THREE, scene, camera }) {
   const NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt'];
   function clearStage() {
     hideBaubles(); hideThings(); hidePresents();
+    active = null; paneMesh.visible = paneFrame.visible = false; MAZE.visible = false; clearCakes();
     GLOBE.group.visible = false;
     if (TRAIN.visible && trainTo === 0) trainTo = 7;
     boxWant = 0;
@@ -545,7 +556,7 @@ export function mount({ THREE, scene, camera }) {
   function startGame(id) {
     clearStage();
     game = id;
-    R = { i: 0, n: 5, first: 0, tries: 0, used: [], lv: Math.min(GAME_MAX[id], levelOf(id)) };
+    R = { i: 0, n: ROUND_N[id] || 5, first: 0, tries: 0, used: [], lv: Math.min(GAME_MAX[id], levelOf(id)) };
     if (id === 'lettres') { GLOBE.group.visible = true; GLOBE.group.scale.setScalar(.01); globeGrow = 0; }
     nextQ();
   }
@@ -774,6 +785,426 @@ export function mount({ THREE, scene, camera }) {
     say(`Quelle lettre manque dans le mot ${word}, {n} ? Mets-la dans le train !`);
   };
 
+  /* ================= the six other games of the app ================= */
+  let active = null;               /* a per-frame hook for the games you play by pointing */
+  const _ray = new THREE.Raycaster();
+  const hitOn = (mesh, ray) => { if (!ray || !mesh.visible) return null; const h = ray.intersectObject(mesh, false)[0]; return h ? h.point : null; };
+
+  /* ---- shapes from the app's SVG paths, sampled into points ---- */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svgHost = document.createElementNS(svgNS, 'svg'); svgHost.setAttribute('width', '0'); svgHost.setAttribute('height', '0');
+  svgHost.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svgHost);
+  function strokesOf(d, list = false) {
+    const parts = (Array.isArray(d) ? d : [d]).flatMap(x => x.split(/(?=M)/).map(s => s.trim()).filter(Boolean));
+    return parts.map(sd => {
+      const p = document.createElementNS(svgNS, 'path'); p.setAttribute('d', sd); svgHost.appendChild(p);
+      const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / 2.2)), out = [];
+      for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n); out.push({ x: q.x, y: q.y }); }
+      p.remove(); return out;
+    });
+  }
+
+  /* ---- the frosted window pane: trace in the frost with your pointer ---- */
+  const pane = canvasTex(1024, 1024);
+  const paneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pane.tex, transparent: true, toneMapped: false }));
+  paneMesh.position.set(0, 1.42, -1.45); paneMesh.visible = false; group.add(paneMesh);
+  const paneFrame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .03), new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: .5 }));
+  paneFrame.position.set(0, 1.42, -1.47); paneFrame.visible = false; group.add(paneFrame);
+  const frost = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#eef6ff'); g.addColorStop(1, '#dde9f8'); c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 1600; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; const r = Math.random() * 3; c.beginPath(); c.arc(Math.random() * 512, Math.random() * 512, r, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5;
+    for (let i = 0; i < 40; i++) { let x = Math.random() * 512, y = Math.random() * 512; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
+    return cv; })();
+  /* box: the app's drawing box in its own units (100 wide); the pane is sized to it */
+  let PB = { w: 100, h: 140 }, paneW = 1, paneH = 1;
+  function openPane(box) {
+    PB = { w: box[0], h: box[1] };
+    paneH = 1.3; paneW = paneH * PB.w / PB.h;
+    paneMesh.scale.set(paneW, paneH, 1); paneFrame.scale.set(paneW + .08, paneH + .08, 1);
+    paneMesh.visible = paneFrame.visible = true;
+    const h = Math.round(1024 * PB.h / PB.w);
+    if (pane.cv.height !== h) {
+      /* a texture cannot change size once on the GPU: give the new shape a new one */
+      pane.cv.width = 1024; pane.cv.height = h;
+      pane.tex.dispose();
+      pane.tex = new THREE.CanvasTexture(pane.cv); pane.tex.colorSpace = THREE.SRGBColorSpace; pane.tex.anisotropy = 8;
+      paneMesh.material.map = pane.tex; paneMesh.material.needsUpdate = true;
+    }
+  }
+  const P2C = () => pane.cv.width / PB.w;
+  function paneUV(ray) {
+    const p = hitOn(paneMesh, ray); if (!p) return null;
+    const l = paneMesh.worldToLocal(p.clone());
+    return { x: (l.x + .5) * PB.w, y: (.5 - l.y) * PB.h };
+  }
+  function drawLine(c, pts, k) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x * k, p.y * k) : c.moveTo(p.x * k, p.y * k)); c.stroke(); }
+  function inkStyle(c, w, h) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ff5fa8'); g.addColorStop(.5, '#b46bff'); g.addColorStop(1, '#35c8d6'); return g; }
+
+  /* tracing: the groove is wiped clear in the frost; pointing along it from
+     the green dot fills it with glitter ink, stroke by stroke, in order */
+  function trace(box, strokes, guides, done) {
+    openPane(box);
+    const prog = strokes.map(() => 0); let s = 0, dirty = true, last = 0;
+    const TOL = 10;
+    const paint = t => {
+      const c = pane.cv.getContext('2d'), k = P2C(), w = pane.cv.width, h = pane.cv.height;
+      c.drawImage(frost, 0, 0, w, h);
+      c.strokeStyle = 'rgba(120,150,200,.35)'; c.lineWidth = 3; c.setLineDash([16, 12]);
+      (guides || []).forEach(y => { c.beginPath(); c.moveTo(0, y * k); c.lineTo(w, y * k); c.stroke(); });
+      c.setLineDash([]); c.lineCap = c.lineJoin = 'round';
+      strokes.forEach(st => { c.strokeStyle = 'rgba(70,90,140,.25)'; c.lineWidth = 15 * k; drawLine(c, st, k); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 11 * k; drawLine(c, st, k); });
+      strokes.forEach((st, i) => { if (prog[i] > 0) { c.strokeStyle = inkStyle(c, w, h); c.lineWidth = 9 * k; drawLine(c, st.slice(0, prog[i] + 1), k); } });
+      if (s < strokes.length) {
+        const st = strokes[s], p = st[prog[s]], q = st[Math.min(st.length - 1, prog[s] + 6)];
+        c.fillStyle = '#2ecc71'; c.beginPath(); c.arc(p.x * k, p.y * k, 7 * k, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.font = `700 ${8 * k}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s + 1), p.x * k, p.y * k + 1);
+        const a = Math.atan2(q.y - p.y, q.x - p.x);
+        c.fillStyle = '#2ecc71'; c.save(); c.translate((p.x + Math.cos(a) * 12) * k, (p.y + Math.sin(a) * 12) * k); c.rotate(a);
+        c.beginPath(); c.moveTo(5 * k, 0); c.lineTo(-3 * k, -4 * k); c.lineTo(-3 * k, 4 * k); c.fill(); c.restore();
+      }
+      pane.tex.needsUpdate = true;
+    };
+    paint(0);
+    active = (t, dt, ray) => {
+      if (s >= strokes.length) return;
+      const u = paneUV(ray);
+      if (u) {
+        const st = strokes[s]; let i = prog[s], moved = false;
+        for (let j = i; j < Math.min(st.length, i + 8); j++) {
+          if (Math.hypot(st[j].x - u.x, st[j].y - u.y) < TOL) { if (j > prog[s] || (j === 0 && prog[s] === 0)) { prog[s] = Math.max(prog[s], j); moved = true; } }
+        }
+        if (moved) {
+          dirty = true;
+          if (t - last > .06) { tone(500 + prog[s] * 6, .06, 'triangle', .04); last = t; }
+          if (Math.random() < .5) burst(paneMesh.localToWorld(new THREE.Vector3(u.x / PB.w - .5, .5 - u.y / PB.h, .02)), 2);
+          if (prog[s] >= st.length - 2) { prog[s] = st.length - 1; s++; sfx.ding(); if (s >= strokes.length) { paint(t); active = null; done(); return; } }
+        }
+      }
+      if (dirty) { paint(t); dirty = false; }
+    };
+  }
+  const GLYPH = {
+    '0': 'M50 20 C26 20 20 52 20 70 C20 98 32 120 50 120 C68 120 80 98 80 70 C80 44 72 20 50 20', '1': 'M30 42 L56 20 L56 120',
+    '2': 'M24 44 C24 28 38 20 50 20 C68 20 80 32 78 50 C76 70 44 94 22 120 L82 120', '3': 'M24 30 C38 14 78 16 76 44 C74 64 56 68 44 68 C62 68 82 74 80 96 C78 126 32 126 20 106',
+    '4': 'M62 20 L20 90 L84 90 M66 52 L66 120', '5': 'M74 20 L32 20 L27 64 C44 52 82 56 80 90 C78 122 36 126 22 106',
+    '6': 'M74 26 C56 14 22 30 22 76 C22 108 36 120 52 120 C70 120 80 106 80 90 C80 70 66 62 52 62 C36 62 24 72 22 86', '7': 'M20 22 L80 22 L40 120',
+    '8': 'M50 68 C26 60 26 22 50 22 C74 22 74 60 50 68 C22 76 22 120 50 120 C78 120 78 76 50 68', '9': 'M78 48 C78 30 66 22 50 22 C32 22 22 34 22 48 C22 64 34 74 50 74 C66 74 78 64 78 48 L78 120',
+    a: 'M74 72 C68 62 58 60 48 60 C30 60 22 76 22 92 C22 110 34 120 48 120 C62 120 72 108 74 94 M74 60 L74 120',
+    b: 'M28 20 L28 120 M28 92 C28 72 40 60 55 60 C72 60 80 76 80 90 C80 108 70 120 55 120 C40 120 28 110 28 92',
+    c: 'M74 70 C68 62 58 60 50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C60 120 70 116 76 108',
+    d: 'M72 90 C72 72 62 60 48 60 C30 60 22 76 22 90 C22 108 32 120 48 120 C62 120 72 108 72 90 M72 20 L72 120',
+    e: 'M24 90 L76 90 C76 72 64 60 50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C62 120 70 115 76 106', i: 'M50 62 L50 120 M50 36 L50 44', l: 'M50 20 L50 120',
+    m: 'M20 60 L20 120 M20 82 C20 66 30 60 38 60 C46 60 50 68 50 80 L50 120 M50 82 C50 66 60 60 68 60 C76 60 80 68 80 80 L80 120',
+    n: 'M26 60 L26 120 M26 82 C26 68 36 60 48 60 C62 60 74 66 74 82 L74 120', o: 'M50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C66 120 78 108 78 90 C78 74 68 60 50 60',
+    p: 'M28 60 L28 155 M28 90 C28 70 40 60 55 60 C72 60 80 75 80 90 C80 108 70 120 55 120 C40 120 28 108 28 90',
+    q: 'M72 90 C72 72 62 60 48 60 C30 60 22 76 22 90 C22 108 32 120 48 120 C62 120 72 108 72 90 M72 60 L72 155',
+    s: 'M72 68 C64 58 30 56 28 74 C26 92 74 86 74 104 C74 124 36 126 24 112', t: 'M46 28 L46 108 C46 118 54 122 64 118 M28 62 L66 62',
+    u: 'M26 60 L26 98 C26 112 36 120 48 120 C62 120 74 112 74 98 M74 60 L74 120'
+  };
+  const LWORD = { a: ['👼', 'ange'], b: ['🍬', 'bonbon'], c: ['🎁', 'cadeau'], d: ['🦃', 'dinde'], e: ['🧝', 'elfe'], i: ['🏝️', 'île'], l: ['🌙', 'lune'], m: ['🧤', 'mitaine'],
+    n: ['❄️', 'neige'], o: ['🧸', 'ours'], p: ['🎅', 'père Noël'], q: ['4️⃣', 'quatre'], s: ['🎄', 'sapin'], t: ['🛷', 'traîneau'], u: ['🌌', 'univers'] };
+  const freshOf = list => { const a = list.filter(x => !R.used.includes(x)); const v = pick(a.length ? a : list); R.used.push(v); return v; };
+  const traceDone = word => { const pr = pick(PRAISE); say(`${word} ! ${pr}`); answered(null, 2200); };
+
+  ASK.chiffres = lv => {
+    const ch = freshOf(lv === 1 ? [...'01234'] : lv === 2 ? [...'56789'] : [...'0123456789']);
+    const [e] = pick(ITEMS.slice(0, 8));
+    paintBoard(c => { title(c, 'Trace le chiffre dans le givre', 130, 62); c.font = `700 300px ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 420); c.font = '70px serif'; c.fillText(+ch ? e.repeat(+ch) : '🫧', 640, 660); });
+    trace([100, 140], strokesOf(GLYPH[ch]), [20, 70, 120], () => traceDone(ch));
+    say(R.i === 0 ? `Trace le ${ch} dans le givre de la fenêtre, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
+  };
+  ASK.ecrire = lv => {
+    const ch = freshOf(lv === 1 ? [...'lioce'] : lv === 2 ? [...'aunmts'] : [...'bdpq']);
+    const [e, w] = LWORD[ch];
+    paintBoard(c => { title(c, 'Trace la lettre dans le givre', 130, 62); c.font = `700 300px "Andika", ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 410); c.font = `600 64px ${FONT}`; c.fillStyle = INK; c.fillText(`comme ${e} ${w}`, 640, 660); });
+    trace([100, 165], strokesOf(GLYPH[ch]), [20, 60, 120, 155], () => traceDone(`${ch}, comme ${w}`));
+    say(`Trace la lettre ${ch}, comme ${w}, {n}. Pars du point vert !`);
+  };
+
+  /* Miroir: half the picture is drawn; she draws the other half in the
+     frost on the far side of the line, over faint guide dots */
+  const MIRROR = [
+    ['du sapin', '🎄', ['M50 10 L28 48 L40 48 L20 84 L34 84 L12 122 L44 122 L44 146 L50 146']],
+    ['de l’étoile', '⭐', ['M50 14 L39 55 L6 58 L32 82 L22 124 L50 102']],
+    ['du cœur', '❤️', ['M50 50 C46 30 18 22 12 50 C8 78 36 100 50 128']],
+    ['de la cloche', '🔔', ['M50 22 C32 22 28 42 28 64 C28 90 22 104 12 116 L50 116', 'M50 116 C42 118 42 132 50 134']],
+    ['du bonhomme de neige', '⛄', ['M50 22 C38 22 32 32 32 44 C32 56 40 64 50 64', 'M50 64 C34 68 22 84 22 104 C22 128 36 144 50 144']],
+    ['du papillon', '🦋', ['M50 44 C34 16 6 24 14 58 C18 74 38 76 50 72', 'M50 72 C36 80 20 100 30 116 C38 124 48 108 50 94']],
+    ['du cadeau', '🎁', ['M50 56 L14 56 L14 140 L50 140', 'M14 86 L50 86', 'M50 56 C42 34 20 36 28 50 C32 56 44 56 50 56']]
+  ];
+  ASK.miroir = lv => {
+    const [nm, e, ds] = freshOf(MIRROR);
+    const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
+    const dots = right.flat().filter((_, i) => i % 3 === 0);
+    const hit = new Set(); const drawn = []; let lastU = null, dirty = true;
+    const need = lv === 1 ? .75 : .8, TOL = lv === 1 ? 9 : 7.5;
+    openPane([100, 160]);
+    paintBoard(c => { title(c, `Dessine l’autre moitié ${nm}`, 140, 60); c.font = '260px serif'; c.fillText(e, 640, 440); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('comme dans un miroir !', 640, 660); });
+    const paint = () => {
+      const c = pane.cv.getContext('2d'), k = P2C(), w = pane.cv.width, h = pane.cv.height;
+      c.drawImage(frost, 0, 0, w, h); c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(120,120,200,.5)'; c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(50 * k, 0); c.lineTo(50 * k, h); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = inkStyle(c, w, h); c.lineWidth = 7 * k; left.forEach(st => drawLine(c, st, k));
+      dots.forEach((p, i) => { c.fillStyle = hit.has(i) ? '#2ecc71' : 'rgba(150,120,200,.55)'; c.beginPath(); c.arc(p.x * k, p.y * k, (lv === 1 ? 2.6 : 1.8) * k, 0, 7); c.fill(); });
+      c.strokeStyle = inkStyle(c, w, h); c.lineWidth = 6 * k; drawn.forEach(seg => drawLine(c, seg, k));
+      pane.tex.needsUpdate = true;
+    };
+    paint();
+    active = (t, dt, ray) => {
+      const u = paneUV(ray);
+      if (u && u.x > 50) {
+        if (lastU && Math.hypot(u.x - lastU.x, u.y - lastU.y) < 14) drawn[drawn.length - 1].push(u); else drawn.push([u]);
+        lastU = u;
+        dots.forEach((p, i) => { if (!hit.has(i) && Math.hypot(p.x - u.x, p.y - u.y) < TOL) { hit.add(i); if (hit.size % 4 === 0) tone(600 + hit.size * 8, .06, 'triangle', .04); } });
+        dirty = true;
+        if (hit.size / dots.length >= need) { paint(); active = null; traceDone('Magnifique'); return; }
+      } else lastU = null;
+      if (dirty && Math.random() < .5) { paint(); dirty = false; }
+    };
+    say(lv === 1 ? `Comme dans un miroir, {n} ! Dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Dessine l’autre moitié ${nm}, bien pareille.`);
+  };
+
+  /* ---- Labyrinthe: a maze of snow walls on a tilted table. Abby follows
+     where she points, corridor by corridor: the bones first, then the gift ---- */
+  const MAZE = new THREE.Group(); MAZE.position.set(0, 1.0, -1.25); MAZE.rotation.x = -.75; MAZE.visible = false; group.add(MAZE);
+  const mazeBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0xbfe3d0, roughness: .9 }));
+  MAZE.add(mazeBoard);
+  const mazeRim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.18, .04), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: .6 }));
+  mazeRim.position.z = -.025; MAZE.add(mazeRim);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7, emissive: 0x506070, emissiveIntensity: .25 });
+  let mazeWalls = null;
+  const mazeTok = new THREE.Mesh(new THREE.PlaneGeometry(.12, .13), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: .05 }));
+  MAZE.add(mazeTok);
+  const mazeEmo = [];
+  const emoMesh = (e, s) => { const t = canvasTex(128, 128); t.ctx.font = '104px serif'; t.ctx.textAlign = 'center'; t.ctx.textBaseline = 'middle'; t.ctx.fillText(e, 64, 72); t.tex.needsUpdate = true; return new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t.tex, transparent: true, toneMapped: false, depthWrite: false })); };
+  ASK.laby = lv => {
+    const n = [6, 8, 10][lv - 1] || 6, N = n * n, conn = Array.from({ length: N }, () => new Set()), seen = new Set([0]), stack = [0];
+    while (stack.length) {
+      const c = stack[stack.length - 1], r = Math.floor(c / n), k = c % n;
+      const nb = [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b).filter(x => !seen.has(x));
+      if (!nb.length) { stack.pop(); continue; }
+      const x = pick(nb); conn[c].add(x); conn[x].add(c); seen.add(x); stack.push(x);
+    }
+    const nbones = [2, 3, 4][lv - 1] || 2, goal = N - 1;
+    const deadEnds = shuffle([...Array(N).keys()].filter(c => c > n && c !== goal && conn[c].size === 1));
+    const others = shuffle([...Array(N).keys()].filter(c => c > n && c !== goal && conn[c].size > 1));
+    const bones = new Set([...deadEnds, ...others].slice(0, nbones)), got = new Set();
+    const S = 1.1, cs = S / n, ctr = i => new THREE.Vector3(-S / 2 + (i % n + .5) * cs, S / 2 - (Math.floor(i / n) + .5) * cs, 0);
+    /* snow walls between cells that are not joined, and round the edge */
+    if (mazeWalls) { MAZE.remove(mazeWalls); mazeWalls.geometry.dispose(); }
+    const segs = [];
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+      const c = r * n + k, x0 = -S / 2 + k * cs, y0 = S / 2 - r * cs;
+      if (k < n - 1 && !conn[c].has(c + 1)) segs.push([x0 + cs, y0 - cs / 2, .018, cs + .018]);
+      if (r < n - 1 && !conn[c].has(c + n)) segs.push([x0 + cs / 2, y0 - cs, cs + .018, .018]);
+    }
+    segs.push([0, S / 2, S + .02, .02], [0, -S / 2, S + .02, .02], [-S / 2, 0, .02, S + .02], [S / 2, 0, .02, S + .02]);
+    mazeWalls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), wallMat, segs.length);
+    const mtx = new THREE.Matrix4();
+    segs.forEach(([x, y, w, h], i) => { mtx.compose(new THREE.Vector3(x, y, .025), new THREE.Quaternion(), new THREE.Vector3(w, h, .05)); mazeWalls.setMatrixAt(i, mtx); });
+    MAZE.add(mazeWalls);
+    mazeEmo.forEach(m => MAZE.remove(m)); mazeEmo.length = 0;
+    const boneMesh = {};
+    bones.forEach(c => { const m = emoMesh('🦴', cs * .75); m.position.copy(ctr(c)).setZ(.04); MAZE.add(m); mazeEmo.push(m); boneMesh[c] = m; });
+    const gift = emoMesh('🎁', cs * .85); gift.position.copy(ctr(goal)).setZ(.045); MAZE.add(gift); mazeEmo.push(gift);
+    mazeTok.material.map = abby.material.map; mazeTok.material.needsUpdate = true;
+    mazeTok.scale.setScalar(cs / .12 * .95);
+    const path = [0]; let done = false, warned = false, lastC = null;
+    const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff5fa8, linewidth: 3 }));
+    MAZE.add(trail); mazeEmo.push(trail);
+    const redraw = () => { trail.geometry.setFromPoints(path.map(c => ctr(c).setZ(.03))); mazeTok.position.copy(ctr(path[path.length - 1])).setZ(.06); };
+    redraw();
+    MAZE.visible = true;
+    paintBoard(c => { title(c, 'Le labyrinthe d’Abby', 130, 72); c.font = '150px serif'; c.fillText('🐶 🦴 🎁', 640, 360); c.font = `600 60px ${FONT}`; c.fillStyle = '#2a9d8f'; c.fillText(`Os : ${got.size} / ${nbones}`, 640, 600); });
+    const stepTo = c => {
+      const top = path[path.length - 1]; if (c < 0 || c === top) return;
+      if (path.length > 1 && c === path[path.length - 2]) { path.pop(); redraw(); return; }
+      if (!conn[top].has(c)) return;
+      path.push(c); redraw(); tone(700 + Math.min(path.length, 40) * 20, .08, 'sine', .04);
+      if (bones.has(c) && !got.has(c)) {
+        got.add(c); sfx.ding(); sfx.bark(); boneMesh[c].visible = false; burst(MAZE.localToWorld(ctr(c)), 25);
+        paintBoard(cc => { title(cc, 'Le labyrinthe d’Abby', 130, 72); cc.font = '150px serif'; cc.fillText('🐶 🦴 🎁', 640, 360); cc.font = `600 60px ${FONT}`; cc.fillStyle = '#2a9d8f'; cc.fillText(`Os : ${got.size} / ${nbones}`, 640, 600); });
+      }
+      if (c === goal) {
+        if (got.size === nbones) { done = true; active = null; burst(MAZE.localToWorld(ctr(goal)), 80); abbyPop(); say('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !'); answered(null, 2600); }
+        else if (!warned) { warned = true; say(`Il manque encore ${nbones - got.size} os pour Abby ! Cherche-les dans le labyrinthe.`); }
+      }
+    };
+    const cellAt = l => { const k = Math.floor((l.x + S / 2) / cs), r = Math.floor((S / 2 - l.y) / cs); return k < 0 || r < 0 || k >= n || r >= n ? -1 : r * n + k; };
+    active = (t, dt, ray) => {
+      if (done) return;
+      const p = hitOn(mazeBoard, ray); if (!p) { lastC = null; return; }
+      const l = MAZE.worldToLocal(p.clone());
+      /* walk the line from the last point so a quick sweep still goes cell by cell */
+      if (lastC) { const d = l.distanceTo(lastC), m = Math.max(1, Math.ceil(d / (cs / 4))); for (let i = 1; i <= m && !done; i++) stepTo(cellAt(lastC.clone().lerp(l, i / m))); }
+      else stepTo(cellAt(l));
+      lastC = l;
+    };
+    say(R.i === 0 ? `Abby a faim ! Avec ton doigt magique, guide Abby dans le labyrinthe : ramasse les ${nbones} os, puis va jusqu’au cadeau, {n} !` : `Encore un labyrinthe ! Trouve les ${nbones} os, puis le cadeau.`);
+  };
+
+  /* ---- Les parts: real cakes and chocolate bars on a cake stand ---- */
+  const FRAC = { 2: ['la moitié', '½'], 3: ['le tiers', '⅓'], 4: ['le quart', '¼'] };
+  const CAKES = new THREE.Group(); CAKES.visible = false; group.add(CAKES);
+  const sponge = new THREE.MeshStandardMaterial({ color: 0xe9c48f, roughness: .8 });
+  const NSL = 24, slices = [];
+  for (let i = 0; i < NSL; i++) {
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), [new THREE.MeshStandardMaterial({ color: 0xfff6ee, roughness: .5 }), sponge]);
+    m.userData.hover = 0; show(m, false); CAKES.add(m); slices.push(m);
+  }
+  const stands = [];
+  for (let i = 0; i < 3; i++) {
+    const s = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .02, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .2, metalness: .1 }));
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.05, .12, .16, 20), new THREE.MeshStandardMaterial({ color: 0xf3e8ea, roughness: .3 }));
+    foot.position.y = -.09; s.add(plate, foot); s.visible = false; CAKES.add(s); stands.push(s);
+  }
+  const PINK = 0xff7eb6, WHITE = 0xfff6ee, CHOC = 0x6b3a22;
+  function setColored(m, on, kind) { m.userData.on = on; m.material[0].color.setHex(on ? PINK : (kind === 'bar' ? CHOC : WHITE)); if (kind === 'bar') m.material[1].color.setHex(on ? 0xff9ec8 : 0x5a2f1a); }
+  /* lay out one cake (or bar) of n parts, k of them pink, at a spot; returns its slice meshes */
+  let sliceAt = 0;
+  function makeCake(kind, n, colored, at, onPick) {
+    const out = [];
+    if (kind === 'gateau') {
+      for (let i = 0; i < n; i++) {
+        const m = slices[sliceAt++]; const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.absarc(0, 0, .28, a0, a1, false); sh.lineTo(0, 0);
+        m.geometry.dispose(); m.geometry = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: false, curveSegments: 20 });
+        m.geometry.rotateX(-Math.PI / 2); m.geometry.translate(0, 0, 0);
+        const mid = (a0 + a1) / 2;
+        m.position.set(at.x + Math.cos(mid) * .012, at.y + .01, at.z - Math.sin(mid) * .012);
+        m.material[1] = sponge;
+        setColored(m, !!colored[i], 'gateau');
+        m.userData.onSelect = () => onPick(m);
+        show(m, true); out.push(m);
+      }
+    } else {
+      const cols = n <= 4 ? n : Math.ceil(n / 2), rows = n <= 4 ? 1 : 2, w = .5 / cols, d = rows === 1 ? .22 : .16;
+      for (let i = 0; i < n; i++) {
+        const m = slices[sliceAt++], r = Math.floor(i / cols), k = i % cols;
+        m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(w - .012, .05, d - .012);
+        m.material[1] = new THREE.MeshStandardMaterial({ color: 0x5a2f1a, roughness: .4 });
+        m.position.set(at.x - .25 + (k + .5) * w, at.y + .035, at.z - (rows - 1) * d / 2 + r * d);
+        setColored(m, !!colored[i], 'bar');
+        m.userData.onSelect = () => onPick(m);
+        show(m, true); out.push(m);
+      }
+    }
+    return out;
+  }
+  function clearCakes() { slices.forEach(m => { show(m, false); m.userData.onSelect = null; m.userData.glowing = 0; m.userData.on = false; }); stands.forEach(s => { s.visible = false; }); sliceAt = 0; CAKES.visible = false; }
+  ASK.parts = lv => {
+    clearCakes(); CAKES.visible = true;
+    const type = lv === 1 ? pick(['total', 'colored']) : lv === 2 ? 'color' : pick(['color', 'which', 'which']);
+    const kind = pick(['gateau', 'gateau', 'bar']), nm = kind === 'gateau' ? 'le gâteau' : 'la tablette de chocolat';
+    const spot = new THREE.Vector3(0, 1.0, -1.15);
+    if (type === 'total' || type === 'colored') {
+      const n = rand(2, 6), k = rand(1, n - 1), col = shuffle(Array.from({ length: n }, (_, i) => i < k));
+      stands[0].position.set(spot.x, spot.y - .01, spot.z); stands[0].visible = true;
+      makeCake(kind, n, col, spot, m => { sfx.tap(); burst(m.getWorldPosition(new THREE.Vector3()), 6); });
+      const ans = type === 'total' ? n : k;
+      paintBoard(c => { title(c, type === 'total' ? `En combien de parts est coupé ${nm} ?` : 'Combien de parts sont roses ?', 200, 58); c.font = '200px serif'; c.fillText(kind === 'gateau' ? '🎂' : '🍫', 640, 470); });
+      choices(near(ans, 3, 1, 8), ans, null, arcLayout(3, 1.55, 1.5));
+      say(type === 'total' ? `En combien de parts est coupé ${nm}, {n} ?` : 'Compte les parts roses, {n} !');
+      return;
+    }
+    if (type === 'color') {
+      const den = pick(lv === 2 ? [2, 2, 4] : [2, 3, 4]), n = den * (Math.random() < .4 ? 2 : 1), need = n / den;
+      const [fw, fs] = FRAC[den];
+      stands[0].position.set(spot.x, spot.y - .01, spot.z); stands[0].visible = true;
+      let over = false;
+      const mine = makeCake(kind, n, [], spot, m => {
+        if (R.locked) return;
+        setColored(m, !m.userData.on, kind); sfx.tap(); burst(m.getWorldPosition(new THREE.Vector3()), 10);
+        const c = mine.filter(x => x.userData.on).length;
+        if (c === need) { say(pick(PRAISE)); answered(m); }
+        else if (c > need && !over) { over = true; R.tries++; sfx.bad(); say(`Oups, c’est trop ! ${fw.charAt(0).toUpperCase() + fw.slice(1)}, c’est ${need} part${need > 1 ? 's' : ''} sur ${n}. Touche une part pour l’enlever.`); }
+      });
+      paintBoard(c => { title(c, `Colorie ${fw} ${fs}`, 200, 80); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(kind === 'gateau' ? 'du gâteau' : 'de la tablette', 640, 330); c.fillText('Touche les parts pour les colorier 🍓', 640, 560); });
+      say(`Colorie ${fw} ${kind === 'gateau' ? 'du gâteau' : 'de la tablette'}, {n} ! ${n === den ? '' : `Il y a ${n} parts.`}`);
+      return;
+    }
+    /* which: three cakes on three stands; touch the one that shows the fraction */
+    const den = pick([2, 3, 4]), [fw, fs] = FRAC[den];
+    const good = { n: den, k: 1 }, opts = [good];
+    const bad = [{ n: den, k: den - 1 }, { n: den + 1, k: 1 }, { n: den === 2 ? 3 : 2, k: 1 }, { n: 4, k: 3 }].filter(o => o.k / o.n !== 1 / den);
+    const sig = new Set(); shuffle(bad).filter(o => { const k = o.n + '/' + o.k; if (sig.has(k)) return false; sig.add(k); return true; }).slice(0, 2).forEach(o => opts.push(o));
+    paintBoard(c => { title(c, `Quel gâteau montre ${fw} ${fs} ?`, 220, 66); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.', 640, 420); });
+    let wrongs = 0;
+    shuffle(opts).forEach((o, i) => {
+      const a = (i - 1) * .55, at = new THREE.Vector3(Math.sin(a) * 1.3, 1.0, -Math.cos(a) * 1.3);
+      stands[i].position.set(at.x, at.y - .01, at.z); stands[i].visible = true;
+      const mine = makeCake('gateau', o.n, Array.from({ length: o.n }, (_, j) => j < o.k), at, m => {
+        if (R.locked) return;
+        if (o === good) { say(pick(PRAISE)); answered(m); }
+        else { R.tries++; wrongs++; sfx.bad(); mine.forEach(x => { x.userData.wob = 1; }); say(wrongs >= 2 ? pick(HINT) : pick(ENCOURAGE)); if (wrongs >= 2) goodSet.forEach(x => { x.userData.glowing = 1; }); }
+      });
+      if (o === good) goodSet = mine;
+    });
+    say(`Quel gâteau montre ${fw}, {n} ? ${fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.'}`);
+  };
+  let goodSet = [];
+
+  /* ---- Dictée: Pluuume says a number; she types it on a pad of baubles
+     into the hundreds, tens and units on the board ---- */
+  const NUM_U = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'];
+  const NUM_T = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
+  function u99(n) {
+    if (n < 17) return NUM_U[n];
+    if (n < 20) return 'dix-' + NUM_U[n - 10];
+    const t = Math.floor(n / 10), u = n % 10;
+    if (t === 7) return u === 1 ? 'soixante et onze' : 'soixante-' + u99(10 + u);
+    if (t === 8) return u === 0 ? 'quatre-vingts' : 'quatre-vingt-' + NUM_U[u];
+    if (t === 9) return 'quatre-vingt-' + u99(10 + u);
+    return NUM_T[t] + (u === 0 ? '' : u === 1 ? ' et un' : '-' + NUM_U[u]);
+  }
+  function nombre(n) { const h = Math.floor(n / 100), r = n % 100; if (!h) return u99(r); const c = h === 1 ? 'cent' : NUM_U[h] + ' cent' + (r === 0 ? 's' : ''); return r ? c + ' ' + u99(r) : c; }
+  ASK.dictee = lv => {
+    const three = Math.random() < [0, .45, .55, .75][lv];
+    const pick2 = () => lv === 1 ? rand(10, 69) : Math.random() < .5 ? rand(70, 99) : rand(10, 99);
+    const pick3 = () => lv === 3 ? rand(100, 999) : lv === 1 ? rand(1, 4) * 100 + rand(0, 69) : rand(100, 499);
+    let n = three ? pick3() : pick2();
+    for (let g = 0; R.used.includes(n) && g < 10; g++) n = three ? pick3() : pick2();
+    if (R.i === 4 && !R.used.some(x => x >= 100)) n = pick3();
+    R.used.push(n);
+    const s = String(n), L = s.length, words = nombre(n);
+    const labels = L === 3 ? [['centaines', '#e0457b'], ['dizaines', '#3b7dd8'], ['unités', '#2a9d8f']] : [['dizaines', '#3b7dd8'], ['unités', '#2a9d8f']];
+    const vals = Array(L).fill(null); let hints = false, good = false;
+    const draw = () => paintBoard(c => {
+      title(c, 'Écoute et écris le nombre 🎧', 110, 62);
+      const bw = 230, x0 = 640 - (L - 1) * (bw + 30) / 2;
+      labels.forEach(([lab, col], i) => {
+        const x = x0 + i * (bw + 30);
+        rr(c, x - bw / 2, 210, bw, 280, 30); c.fillStyle = good ? '#e8fff1' : '#fff'; c.fill(); c.lineWidth = 8; c.strokeStyle = col; c.stroke();
+        if (vals[i] != null) { c.font = `700 210px ${FONT}`; c.fillStyle = col; c.fillText(vals[i], x, 360); }
+        else if (hints) { c.font = `700 60px ${FONT}`; c.fillStyle = 'rgba(0,0,0,.18)'; c.fillText(s[i], x, 360); }
+        c.font = `600 40px ${FONT}`; c.fillStyle = col; c.fillText(lab, x, 540);
+      });
+      if (good) { c.font = `600 44px ${FONT}`; c.fillStyle = INK; c.fillText(labels.map(([lab], i) => `${s[i]} ${+s[i] > 1 ? lab : lab.replace(/s$/, '')}`).join(' · '), 640, 660); }
+    });
+    draw();
+    const sayIt = () => speak(`Écris le nombre ${words}, {n} !`);
+    const put = d => {
+      if (R.locked) return; const i = vals.indexOf(null); if (i < 0) return;
+      vals[i] = d; sfx.tap(); draw();
+      if (!vals.includes(null)) setTimeout(check, 300);
+    };
+    const check = () => {
+      if (vals.join('') === s) { good = true; draw(); say(`${words} ! ${pick(PRAISE)}`); answered(null, 2600); return; }
+      R.tries++; sfx.bad();
+      const first = vals.findIndex((v, i) => String(v) !== s[i]);
+      setTimeout(() => { for (let i = first; i < L; i++) vals[i] = null; if (R.tries >= 2) hints = true; draw(); }, 700);
+      speak(R.tries >= 2 ? `Regarde bien les petits chiffres, {n}. ${words}.` : `Presque ! Écoute encore : ${words}.`);
+    };
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => ({ label: String(d), col: BCOLS[d % 6], on: () => put(d) }));
+    keys.push({ label: '⌫', col: '#d8dde8', size: 90, on: () => { if (R.locked) return; let i = L - 1; while (i >= 0 && vals[i] == null) i--; if (i >= 0) { vals[i] = null; sfx.tap(); draw(); } } });
+    keys.push({ label: '🔊', col: '#d8dde8', size: 90, on: sayIt });
+    setBaubles(keys, arcLayout(12, 1.0, 1.45));
+    say(R.i === 0 ? `Écoute bien, {n}, et écris le nombre avec les chiffres : ${words} !` : `Écris le nombre ${words} !`);
+  };
+
   /* end of a round: stars, and a new bauble flies onto her tree */
   function endRound() {
     state = 'result';
@@ -821,7 +1252,8 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= each frame ================= */
   const _v = new THREE.Vector3(), _c = new THREE.Vector3();
-  function update(t, dt, hovered) {
+  function update(t, dt, hovered, ray) {
+    if (active) active(t, dt, ray);
     now = t;
     camera.getWorldPosition(_c);
     stepTweens(dt);
@@ -871,7 +1303,7 @@ export function mount({ THREE, scene, camera }) {
       p.lid.position.y = p.Hb + p.lidOpen * .35; p.lid.rotation.z = p.lidOpen * .6;
       const hov = (hovered === p.box || hovered === p.lidBox || hovered === p.tag) ? 1 : 0;
       p.tag.scale.setScalar(1 + hov * .1);
-      p.tag.position.y = p.Hb + .36 + Math.sin(t * 1.4 + p.group.position.x) * .015;
+      p.tag.position.y = p.Hb + .36 + (p.tagLift || 0) + Math.sin(t * 1.4 + p.group.position.x) * .015;
     });
 
     /* the train rolls in, and away */
@@ -892,6 +1324,17 @@ export function mount({ THREE, scene, camera }) {
       if (!u.flying && u.home) { m.position.y = u.home.y + Math.sin(t * 1.6 + i) * .02; }
     });
 
+    /* cake slices swell under the pointer, shake when wrong, glow when they are the answer */
+    slices.forEach(m => {
+      if (!m.visible) return;
+      const u = m.userData;
+      u.hover += ((hovered === m ? 1 : 0) - u.hover) * Math.min(1, dt * 10);
+      u.wob = Math.max(0, (u.wob || 0) - dt * 2.2);
+      m.scale.setScalar(1 + u.hover * .06);
+      m.rotation.y = Math.sin(t * 30) * u.wob * .05;
+      if (u.glowing) { m.material[0].emissive = m.material[0].emissive || new THREE.Color(); m.material[0].emissive.setHex(0xffd36e); m.material[0].emissiveIntensity = .4 + .4 * Math.sin(t * 6); }
+      else if (m.material[0].emissiveIntensity) m.material[0].emissiveIntensity = 0;
+    });
     /* baubles: sway, swell under the pointer, shake when wrong, glow when they are the answer */
     baubles.forEach((m, i) => {
       if (!m.visible) return;
@@ -914,7 +1357,7 @@ export function mount({ THREE, scene, camera }) {
   }
 
   /* ================= the room's handles ================= */
-  const pickables = [plu, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things];
+  const pickables = [plu, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices];
   return {
     group,
     console: pickables,
@@ -933,6 +1376,8 @@ export function mount({ THREE, scene, camera }) {
     },
     /* what a test can see */
     get state() { return state; }, get game() { return game; }, get round() { return R; },
-    get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos
+    get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
+    /* for a test: finish the question in front of her as if she got it */
+    _win: () => { if (R && !R.locked) { active = null; answered(null, 300); } }
   };
 }
