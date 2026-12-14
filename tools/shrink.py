@@ -19,9 +19,9 @@ for src in sorted(glob.glob(os.path.join(SHOTS, '*.png'))):
     want = w / 1.6
     if h > want:
         im = im.crop((0, 0, w, int(want)))
-    im = im.resize((960, 600), Image.LANCZOS)
+    im = im.resize((1600, 1000), Image.LANCZOS)
     dst = src[:-4] + '.jpg'
-    im.save(dst, 'JPEG', quality=80, optimize=True, progressive=True)
+    im.save(dst, 'JPEG', quality=86, optimize=True, progressive=True)
     os.remove(src)
     size = os.path.getsize(dst)
     total += size

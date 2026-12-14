@@ -7,7 +7,7 @@ const only = process.argv.slice(3);
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const id of (only.length ? only : STYLES)) {
-    const pg = await b.newPage({ viewport: { width: 1280, height: 760 } });
+    const pg = await b.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: +(process.env.DPR || 1) });
     const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://127.0.0.1:8777/index.html?style=' + id, { waitUntil: 'load' });

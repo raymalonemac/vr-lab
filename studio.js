@@ -11,7 +11,8 @@
    ========================================================================= */
 export function dressStudio(THREE, K) {
   const { scene, room, renderer, ROOM, plinths, floor, halo, ST } = K;
-  if (halo) halo.visible = false;        /* a set has no ornaments; the light is the show */
+  if (halo) halo.visible = false;
+  if (K.mark) K.mark.visible = false;     /* the LED ring marks the middle now */        /* a set has no ornaments; the light is the show */
   const glows = [];                        /* additive light, kept out of the reflection capture */
   const add = m => { room.add(m); return m; };
   const A = new THREE.Color(ST.accent), B = new THREE.Color(ST.accent2 || ST.accent), Wt = new THREE.Color(ST.white || '#f4f6ff');
@@ -172,19 +173,31 @@ export function dressStudio(THREE, K) {
     spill.rotation.x = -Math.PI / 2; spill.position.set(0, 0.008, C.z - r1 - 0.3); add(spill);
   }
 
-  /* ---------- the floor reflects the finished room ---------- */
+  /* ---------- reflections ----------
+     The floor is a true mirror: every frame, and for each eye, the room is
+     drawn again from below the floor and laid over the black gloss, so the
+     screens and the light lines read crisp in it, not smeared. Stronger at
+     a glancing angle, the way polished resin is. Everything else glossy
+     (the desk, the steel) takes one captured cube of the room instead. */
   const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
   const cube = new THREE.CubeCamera(0.1, 60, rt);
-  cube.position.set(0, 1.0, 0); scene.add(cube);
-  floor.material.envMap = rt.texture;
-  floor.material.envMapIntensity = ST.floorReflect ?? 1.2;
+  cube.position.set(0, 1.2, 0); scene.add(cube);
+  matBlack.envMap = rt.texture; matSteel.envMap = rt.texture;
+  floor.material.envMapIntensity = 0.15;
+  floor.material.roughness = 0.35;
+
+  const mirror = makeMirror(THREE, renderer, ROOM.w, ROOM.d, ST.mirror ?? 0.55, ST.mirrorScale ?? 1);
+  mirror.rotation.x = -Math.PI / 2;
+  mirror.position.y = 0.002;
+  add(mirror);
+
   function capture() {
-    const was = floor.visible; floor.visible = false;
-    const hidden = [];
-    scene.traverse(o => { if (o.visible && o.material && o.material.userData && o.material.userData.glow) { o.visible = false; hidden.push(o); } });
+    const hidden = [floor, mirror].filter(o => o.visible);
+    scene.traverse(o => { if (o.visible && o.material && o.material.userData && o.material.userData.glow) hidden.push(o); });
+    hidden.forEach(o => { o.visible = false; });
     const xr = renderer.xr.enabled; renderer.xr.enabled = false;
     cube.update(renderer, scene);
-    renderer.xr.enabled = xr; floor.visible = was;
+    renderer.xr.enabled = xr;
     hidden.forEach(o => { o.visible = true; });
     rt.texture.needsPMREMUpdate = true;
   }
@@ -193,4 +206,96 @@ export function dressStudio(THREE, K) {
   setTimeout(capture, 6000);
 
   return { capture };
+}
+
+/* A planar mirror, after three's Reflector: a second camera mirrored in the
+   plane renders the scene into a texture, clipped at the plane so nothing
+   below the floor leaks in, and the plane shows it projected back. Done in
+   onBeforeRender, which three calls once per eye in a headset, so each eye
+   gets its own correct reflection. */
+function makeMirror(THREE, renderer, w, d, strength, scale) {
+  const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+  const textureMatrix = new THREE.Matrix4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tMirror: { value: rt.texture }, textureMatrix: { value: textureMatrix }, strength: { value: strength } },
+    vertexShader: `
+      uniform mat4 textureMatrix;
+      varying vec4 vUv;
+      varying vec3 vWorld;
+      void main() {
+        vUv = textureMatrix * vec4(position, 1.0);
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform sampler2D tMirror;
+      uniform float strength;
+      varying vec4 vUv;
+      varying vec3 vWorld;
+      void main() {
+        vec3 c = texture2DProj(tMirror, vUv).rgb;
+        vec3 v = normalize(cameraPosition - vWorld);
+        float f = 0.3 + 0.7 * pow(1.0 - clamp(v.y, 0.0, 1.0), 3.0);
+        gl_FragColor = vec4(c * strength * f, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  const cam = new THREE.PerspectiveCamera();
+  const P = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), V = new THREE.Vector3(),
+        T = new THREE.Vector3(), L = new THREE.Vector3(), R = new THREE.Matrix4(),
+        plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2();
+  mesh.onBeforeRender = (r, scene, camera) => {
+    P.setFromMatrixPosition(mesh.matrixWorld);
+    C.setFromMatrixPosition(camera.matrixWorld);
+    R.extractRotation(mesh.matrixWorld);
+    N.set(0, 0, 1).applyMatrix4(R);
+    V.subVectors(P, C);
+    if (V.dot(N) > 0) return;
+    V.reflect(N).negate().add(P);
+    R.extractRotation(camera.matrixWorld);
+    L.set(0, 0, -1).applyMatrix4(R).add(C);
+    T.subVectors(P, L).reflect(N).negate().add(P);
+    cam.position.copy(V);
+    cam.up.set(0, 1, 0).applyMatrix4(R).reflect(N);
+    cam.lookAt(T);
+    cam.far = camera.far;
+    cam.updateMatrixWorld();
+    cam.projectionMatrix.copy(camera.projectionMatrix);
+
+    textureMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    textureMatrix.multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(mesh.matrixWorld);
+
+    plane.setFromNormalAndCoplanarPoint(N, P).applyMatrix4(cam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const e = cam.projectionMatrix.elements;
+    q.x = (Math.sign(clip.x) + e[8]) / e[0];
+    q.y = (Math.sign(clip.y) + e[9]) / e[5];
+    q.z = -1.0;
+    q.w = (1.0 + e[10]) / e[14];
+    clip.multiplyScalar(2.0 / clip.dot(q));
+    e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1.0 - 0.003; e[14] = clip.w;
+
+    /* match the eye's own resolution, so the reflection is as sharp as the room */
+    if (camera.viewport) size.set(camera.viewport.z, camera.viewport.w);
+    else r.getDrawingBufferSize(size);
+    const W = Math.max(16, Math.round(size.x * scale)), H = Math.max(16, Math.round(size.y * scale));
+    if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+
+    mesh.visible = false;
+    const prevRT = r.getRenderTarget(), prevXR = r.xr.enabled, prevShadow = r.shadowMap.autoUpdate;
+    r.xr.enabled = false; r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(rt);
+    r.state.buffers.depth.setMask(true);
+    if (r.autoClear === false) r.clear();
+    r.render(scene, cam);
+    r.xr.enabled = prevXR; r.shadowMap.autoUpdate = prevShadow;
+    r.setRenderTarget(prevRT);
+    if (camera.viewport !== undefined) r.state.viewport(camera.viewport);
+    mesh.visible = true;
+  };
+  return mesh;
 }

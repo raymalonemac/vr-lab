@@ -23,7 +23,7 @@ const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'shots');
+const OUT = process.env.OUT || path.join(ROOT, 'shots');
 
 /* Which button opens each app, in the order they must be pressed. A real
    mouse click, not element.click(): TERRA's card ignores an untrusted one. */
@@ -38,11 +38,13 @@ const SETTLE = { 'chords': 4000 };
 const GENERIC = /^(start|enter|play|begin|launch|new|continue|got it)/i;
 
 async function shoot(browser, app) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   const notes = [];
   try {
-    const res = await page.goto(app.live, { waitUntil: 'load', timeout: 45000 });
+    /* BASE=http://127.0.0.1:8790/ shoots local clones of the apps instead of the live sites */
+    const url = process.env.BASE ? app.live.replace('https://raymalonemac.github.io/', process.env.BASE) : app.live;
+    const res = await page.goto(url, { waitUntil: 'load', timeout: 45000 });
     notes.push('HTTP ' + (res ? res.status() : '?'));
     await page.waitForTimeout(2200);
 

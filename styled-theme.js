@@ -610,7 +610,8 @@ export function makeStyledTheme(THREE, S, K) {
 
     windowFace(p, img) {
       const G = S.glass || {};
-      const tex = bake(1024, 640, (ctx, w, h) => {
+      const tex = bake(2048, 1280, (ctx, w, h) => {
+        ctx.imageSmoothingQuality = 'high';
         if (img) ctx.drawImage(img, 0, 0, w, h);
         else {
           const g = ctx.createLinearGradient(0, 0, w, h);

@@ -392,7 +392,7 @@ function studio(id, name, blurb, accent, accent2, extra = {}) {
     plaque: { edge: 'chyron', bg: 'rgba(8,12,26,0.94)', bg2: 'rgba(8,12,26,0.55)', line: accent, ink: '#ffffff', band: '#f2f4f8', bandInk: '#0b0c10' },
     glass: { sheen: 0.04, vignette: 0 },
     light: { sky: '#1c2440', ground: '#000000', hemi: 0.3, keyCol: '#ffffff', key: 0.7, fillCol: accent, fill: 0.3 },
-    studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, floorReflect: 1.5 }
+    studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, mirror: 0.34 }
   }, extra);
 }
 
@@ -403,10 +403,13 @@ export const STUDIOS = [
   studio('studio-gold', 'Gold Hour', 'Warm amber and ember orange on black, like a late-night talk-show set.', '#ffb547', '#ff6a2a')
 ];
 
-/* the style named in the address (?style=noir), or null for the house look */
+export const DEFAULT_STYLE = 'studio-ops';
+
+/* the style named in the address (?style=noir), or the default; ?style=house for the old neumorphic room */
 export function chosenStyle() {
   try {
-    const id = new URLSearchParams(location.search).get('style');
+    /* the Control Room set is the house look now; ?style=house brings back the old one */
+    const id = new URLSearchParams(location.search).get('style') || DEFAULT_STYLE;
     return STYLES.concat(STUDIOS).find(s => s.id === id) || null;
   } catch (_) { return null; }
 }

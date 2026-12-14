@@ -1371,6 +1371,7 @@ perimeter(0, span => {
 /* --- floor inlay: a ring that gives the room a centre and a sense of
        scale, with a small purple mark at the middle --- */
 /* (the ring itself is inlaid in the floor's bake now) */
+let centreMark = null;
 {
   const mark = new THREE.Mesh(
     new THREE.CircleGeometry(0.075, 40),
@@ -1379,6 +1380,7 @@ perimeter(0, span => {
   mark.rotation.x = -Math.PI / 2;
   mark.position.y = 0.004;
   room.add(mark);
+  centreMark = mark;
 }
 
 /* --- the centrepiece: three pearl rings turning slowly round a lit core,
@@ -1540,7 +1542,7 @@ const roomLights = THEME.lights(scene);
 
 /* A studio style dresses the room as a broadcast set; see studio.js. */
 const studio = THEME.studio
-  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, ST: THEME.studio })
+  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, mark: centreMark, ST: THEME.studio })
   : null;
 
 /* =========================================================================
