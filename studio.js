@@ -156,7 +156,7 @@ export function dressStudio(THREE, K) {
   const cube = new THREE.CubeCamera(0.1, 60, rt);
   cube.position.set(0, 1.2, 0); scene.add(cube);
   matBlack.envMap = rt.texture; matSteel.envMap = rt.texture;
-  floor.material.envMapIntensity = 0.15;
+  floor.material.envMapIntensity = 0.05;
   floor.material.roughness = 0.35;
 
   const mirror = makeMirror(THREE, renderer, ROOM.w, ROOM.d, ST.mirror ?? 0.55, ST.mirrorScale ?? 1);

@@ -393,7 +393,7 @@ function studio(id, name, blurb, accent, accent2, extra = {}) {
     glass: { sheen: 0.04, vignette: 0 },
     light: { sky: '#1c2440', ground: '#000000', hemi: 0.3, keyCol: '#ffffff', key: 0.7, fillCol: accent, fill: 0.3 },
     noView: true,
-    studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, mirror: 0.34 }
+    studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, mirror: 0.10 }
   }, extra);
 }
 

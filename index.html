@@ -295,6 +295,11 @@ const STR = {
     synKick: 'Kick', synSnare: 'Snare', synHat: 'Hat',
     synFoot: 'HOLD AN ORB TO PLAY IT \u00b7 SLIDE OUT TO BEND IT',
     source: 'Source',
+    btnVR: 'VR', btnApp: 'App', btnVRSoon: 'VR \u00b7 soon', btnExit: 'Exit',
+    aboutTitle: 'RAY MALONE // LAB',
+    aboutSub: 'A room full of things I made.',
+    aboutBody: 'Every screen on these walls is a working app I built: synths, sequencers, a vocoder, games, learning games and small tools. Point at a screen to read about it. App opens it in your browser. VR steps inside it, for the ones that have a room of their own.',
+    aboutFoot: 'DESIGNED BY RAY MALONE',
     leaveTitle: 'This leaves the room',
     leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
     leaveGo: 'Open',
@@ -1490,6 +1495,90 @@ WALLS.filter(w => w.opts.panels).forEach(w => {
 const plinths = [];      /* one entry per project, with what hover animates */
 const interactive = [];  /* everything the ray can touch, windows and buttons */
 
+/* ---- the turned-over screen: what a project is, in the set's own look ---- */
+const INFO_ACCENT = () => (THEME.studio && THEME.studio.accent) || '#19d3ff';
+const UI_FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const UI_MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+function windowInfo(p) {
+  const tex = bake(1600, 1000, (ctx, w, h) => {
+    /* dark glass, lit from the project's side */
+    ctx.fillStyle = '#05080d'; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, p.color + '55'); g.addColorStop(0.55, 'rgba(5,8,13,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(160,215,255,0.16)'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, w - 36, h - 36);
+
+    const L = 110;
+    ctx.fillStyle = p.color; ctx.fillRect(L - 40, 104, 10, 112);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 96px ' + UI_FACE; ctx.fillStyle = '#f2f7ff';
+    ctx.fillText(p.name, L, 184);
+    const nw = ctx.measureText(p.name).width;
+    ctx.font = '400 96px ' + UI_FACE; ctx.fillStyle = p.color;
+    ctx.fillText(p.accent || '', L + nw, 184);
+
+    ctx.font = '400 44px ' + UI_FACE; ctx.fillStyle = '#b4c2d3';
+    ctx.fillText(p.kind || '', L, 256);
+    try { ctx.letterSpacing = '3px'; } catch (_) {}
+    ctx.font = '500 30px ' + UI_MONO; ctx.fillStyle = INFO_ACCENT();
+    ctx.fillText(String(p.tag || '').toUpperCase(), L, 318);
+    try { ctx.letterSpacing = '0px'; } catch (_) {}
+
+    ctx.fillStyle = 'rgba(160,215,255,0.14)'; ctx.fillRect(L, 352, w - L * 2, 2);
+    ctx.font = '400 42px ' + UI_FACE; ctx.fillStyle = '#dbe5f1';
+    let y = wrapText(ctx, p.text || '', L, 424, w - L * 2, 60);
+
+    /* chips, if there is room above the buttons */
+    y += 30; let cx = L;
+    ctx.font = '500 26px ' + UI_MONO;
+    if (y < h - 300) (p.chips || []).forEach(chip => {
+      const label = chip.toUpperCase(), cw = ctx.measureText(label).width + 44;
+      if (cx + cw > w - L) return;
+      ctx.strokeStyle = 'rgba(160,215,255,0.3)'; ctx.lineWidth = 2;
+      roundRect(ctx, cx, y, cw, 52, 26); ctx.stroke();
+      ctx.fillStyle = '#9fb0c4'; ctx.fillText(label, cx + 22, y + 35);
+      cx += cw + 14;
+    });
+  }, { free: true });
+  return tex;
+}
+
+const WBTN = { w: 0.42, h: 0.13 };
+const wbtnGeo = new THREE.PlaneGeometry(WBTN.w, WBTN.h);
+function paintButton(label, fill, ink, ring) {
+  return bake(512, 160, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    roundRect(ctx, 6, 6, w - 12, h - 12, 72);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(5,8,13,0.7)'; ctx.fill(); }
+    ctx.strokeStyle = ring; ctx.lineWidth = 5; ctx.stroke();
+    try { ctx.letterSpacing = '6px'; } catch (_) {}
+    ctx.font = '700 ' + (label.length > 4 ? 46 : 64) + 'px ' + UI_FACE;
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label.toUpperCase(), w / 2 + 3, h / 2 + 3);
+  }, { free: true });
+}
+function winButton(p, kind, x) {
+  const on = kind === 'app' || p.vr;
+  const tex = kind === 'app' ? paintButton(T('btnApp'), p.color, '#05080d', p.color)
+            : p.vr ? paintButton(T('btnVR'), INFO_ACCENT(), '#04121a', INFO_ACCENT())
+            : paintButton(T('btnVRSoon'), null, 'rgba(180,195,215,0.45)', 'rgba(180,195,215,0.25)');
+  const m = new THREE.Mesh(wbtnGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  m.position.set(x, -WIN.h / 2 + 0.16, WIN.glass + 0.008);
+  m.visible = false;
+  m.userData.live = on;     /* a VR button with nowhere to go is shown, not pressed */
+  m.userData.hover = 0;
+  return m;
+}
+
+/* a tap holds a screen turned over (a finger cannot hover); a second tap
+   on it, or a tap on another, lets it go */
+function pinWindow(i) {
+  plinths.forEach((q, k) => { q.pinned = k === i ? !q.pinned : false; });
+}
+function unpinAll() { plinths.forEach(q => { q.pinned = false; }); }
+
 PROJECTS.forEach((p, i) => {
   const slot = SLOTS[i % SLOTS.length];
   const root = new THREE.Group();
@@ -1512,10 +1601,12 @@ PROJECTS.forEach((p, i) => {
   ring.position.set(0, 0.006, 0.09);
   root.add(ring);
 
+  /* just off the wall, behind the screen and its buttons, so a ray on the
+     window lands on them first and this only catches the sill and plaque */
   const body = new THREE.Mesh(hitGeo, matHit);
-  body.position.z = WIN.depth + 0.01;
+  body.position.z = 0.002;
   body.userData.i = i;
-  body.userData.onSelect = () => openPanel(i);
+  body.userData.onSelect = () => pinWindow(i);
   root.add(body);
   interactive.push(body);
 
@@ -1543,10 +1634,25 @@ PROJECTS.forEach((p, i) => {
   const front = new THREE.Mesh(winFaceGeo, null);
   front.position.z = WIN.glass;
   front.userData.i = i;
-  front.userData.onSelect = () => openPanel(i);
+  front.userData.onSelect = () => pinWindow(i);
   sign.add(front);
   interactive.push(front);
   const board = front;
+
+  /* Pointed at (or tapped, on a phone), the screen turns over: the
+     screenshot gives way to what the project is, with two buttons on the
+     glass, VR to step inside and App to open it. */
+  const info = new THREE.Mesh(winFaceGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  info.position.z = WIN.glass + 0.004;
+  info.visible = false;
+  info.userData.i = i;
+  info.userData.onSelect = () => pinWindow(i);
+  sign.add(info);
+  const btnVRw  = winButton(p, 'vr',  -0.25);
+  const btnAppw = winButton(p, 'app',  0.25);
+  sign.add(btnVRw, btnAppw);
+  btnVRw.userData.onSelect  = () => { if (p.vr) { unpinAll(); enterSpace(p.vis); } };
+  btnAppw.userData.onSelect = () => { unpinAll(); requestLeave(p.live); };
 
   /* the sill, in the project's colour; it lights when you point */
   const railMat = THEME.signRail(p.color);
@@ -1559,7 +1665,8 @@ PROJECTS.forEach((p, i) => {
   plaque.position.set(0, 0.9, 0.004);
   root.add(plaque);
 
-  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0, wall: WALLS.indexOf(slot.w) });
+  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0, wall: WALLS.indexOf(slot.w),
+                info, btns: [btnVRw, btnAppw], pinned: false, shown: false });
   paintWindow(plinths[plinths.length - 1], null);
 });
 
@@ -1621,6 +1728,79 @@ function loadShots() {
   });
 }
 loadShots();
+
+/* =========================================================================
+   5c. THE BACK WALL — what this place is, and the way out
+   ========================================================================= */
+const aboutWall = WALLS.find(w => !w.view && !SLOTS.some(sl => sl.w === w));
+let exitBtn = null;
+if (aboutWall) {
+  const g = new THREE.Group();
+  g.position.copy(onWall(aboutWall, 0, 0.02));
+  g.rotation.y = aboutWall.ry;
+  room.add(g);                 /* goes dark with the room when you step into a space */
+
+  const AW = 8.6, AH = 2.69;
+  const tex = bake(2560, 800, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const A = INFO_ACCENT();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    try { ctx.letterSpacing = '22px'; } catch (_) {}
+    ctx.font = '700 150px ' + UI_FACE; ctx.fillStyle = '#f2f7ff';
+    ctx.shadowColor = A; ctx.shadowBlur = 40;
+    ctx.fillText(T('aboutTitle'), w / 2 + 11, 190);
+    ctx.shadowBlur = 0;
+    try { ctx.letterSpacing = '2px'; } catch (_) {}
+    ctx.fillStyle = A; ctx.fillRect(w / 2 - 160, 240, 320, 5);
+    ctx.font = '500 70px ' + UI_FACE; ctx.fillStyle = A;
+    ctx.fillText(T('aboutSub'), w / 2, 352);
+    try { ctx.letterSpacing = '0px'; } catch (_) {}
+    ctx.font = '400 52px ' + UI_FACE; ctx.fillStyle = '#cfdbe9';
+    /* centred wrap */
+    const words = T('aboutBody').split(/\s+/), max = w * 0.74, lines = [];
+    let line = '';
+    words.forEach(wd => { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > max && line) { lines.push(line); line = wd; } else line = t; });
+    if (line) lines.push(line);
+    lines.forEach((l, k) => ctx.fillText(l, w / 2, 470 + k * 74));
+    try { ctx.letterSpacing = '10px'; } catch (_) {}
+    ctx.font = '500 34px ' + UI_MONO; ctx.fillStyle = '#7f8ea2';
+    ctx.fillText(T('aboutFoot'), w / 2 + 5, 470 + lines.length * 74 + 70);
+  }, { free: true });
+  const about = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+  about.position.set(0, 2.05, 0.01);
+  g.add(about);
+
+  /* Exit: out of the headset if you are in one, back to the front page if not */
+  const A = INFO_ACCENT();
+  const exitTex = paintButton(T('btnExit'), null, '#f2f7ff', A);
+  exitBtn = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.26), new THREE.MeshBasicMaterial({ map: exitTex, transparent: true, toneMapped: false, depthWrite: false }));
+  exitBtn.position.set(0, 0.78, 0.03);
+  exitBtn.userData.hover = 0;
+  exitBtn.userData.onSelect = () => exitRoom();
+  g.add(exitBtn);
+  interactive.push(exitBtn);
+  const glowTex = bake(256, 128, (ctx, w, h) => {
+    const r = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, A + 'aa'); r.addColorStop(1, A + '00');
+    ctx.fillStyle = r; ctx.fillRect(0, 0, w, h);
+  });
+  const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  exitGlow.position.set(0, 0.78, 0.02);
+  exitGlow.userData.glow = true;
+  g.add(exitGlow);
+  exitBtn.userData.glowMat = exitGlow.material;
+}
+
+function animateExit(dt) {
+  if (!exitBtn) return;
+  const at = interactive.indexOf(exitBtn);
+  if (!room.visible) { if (at !== -1) interactive.splice(at, 1); return; }
+  if (at === -1) interactive.push(exitBtn);
+  const k = 1 - Math.pow(0.0015, dt);
+  exitBtn.userData.hover += ((hovered === exitBtn ? 1 : 0) - exitBtn.userData.hover) * k;
+  exitBtn.scale.setScalar(1 + exitBtn.userData.hover * 0.08);
+  exitBtn.userData.glowMat.opacity = 0.35 + exitBtn.userData.hover * 0.5;
+}
 
 const roomLights = THEME.lights(scene);
 
@@ -1783,11 +1963,36 @@ addEventListener('mousemove', e => {
   pointerLive = true;
 });
 
+/* the screen turning over: the info face fades in over the screenshot,
+   and its buttons join what the pointer can press only while they show */
+function turnWindow(q, k, on) {
+  q.flip = (q.flip || 0) + ((on ? 1 : 0) - (q.flip || 0)) * Math.min(1, k * 1.6);
+  const f = q.flip;
+  if (on && !q.info.material.map) { q.info.material.map = windowInfo(q.p); q.info.material.needsUpdate = true; }
+  q.info.visible = f > 0.01;
+  q.info.material.opacity = f;
+  const show = f > 0.5;
+  q.btns.forEach(b => {
+    b.visible = f > 0.01;
+    b.userData.hover += ((hovered === b && b.userData.live ? 1 : 0) - b.userData.hover) * k;
+    b.material.opacity = f * (b.userData.live ? 0.88 + b.userData.hover * 0.12 : 1);
+    b.scale.setScalar(1 + b.userData.hover * 0.07);
+    const at = interactive.indexOf(b);
+    if (show && b.userData.live && at === -1) interactive.push(b);
+    if (!show && at !== -1) interactive.splice(at, 1);
+  });
+  const ia = interactive.indexOf(q.info);
+  if (show && ia === -1) interactive.push(q.info);
+  if (!show && ia !== -1) interactive.splice(ia, 1);
+}
+
 function animatePlinths(t, dt) {
   const k = 1 - Math.pow(0.0015, dt);          /* frame-rate independent ease */
   plinths.forEach((q) => {
-    const want = (hovered === q.body || hovered === q.board) ? 1 : 0;
+    const on = q.pinned || hovered === q.body || hovered === q.board || hovered === q.info || q.btns.includes(hovered);
+    const want = on ? 1 : 0;
     q.hover += (want - q.hover) * k;
+    turnWindow(q, k, on);
     q.lift.position.z = q.hover * WIN.lift;
     q.ringMat.opacity = 0.35 + q.hover * 0.5;
     q.poolMat.opacity = 0.26 + q.hover * 0.3;
@@ -1890,6 +2095,7 @@ function openPanel(i) {
 }
 
 function closePanel() {
+  unpinAll();
   panel.visible = false;
   panelProject = null;
   plinths.forEach(o => { o.plaque.visible = true; });
@@ -2336,6 +2542,23 @@ function leaveSpace() {
    this navigates in place rather than failing quietly.
    ========================================================================= */
 let pendingLeave = null;
+
+function exitRoom() {
+  unpinAll();
+  if (inSpace) leaveSpace();
+  const session = renderer.xr.getSession();
+  if (session) { session.end(); return; }      /* sessionend puts the front page back */
+  mode = 'gate';
+  if (gyro.on) stopGyro();
+  if (document.pointerLockElement) document.exitPointerLock();
+  hud.classList.remove('on', 'fade');
+  padShown = false;
+  document.body.classList.remove('touch');
+  padEl.classList.remove('on');
+  arc.visible = marker.visible = false;
+  closePanel();
+  gate.classList.remove('gone');
+}
 
 function requestLeave(url) {
   if (!url) return;
@@ -3096,6 +3319,7 @@ renderer.setAnimationLoop(now => {
   if (grabbed && space && space.aim) space.aim(grabRay || raycaster);
   if (inSpace && space) space.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
+  animateExit(dt);
   animateHalo(t);
   animateButtons(dt);
   company.update(dt);
@@ -3113,7 +3337,7 @@ addEventListener('wheel', e => {
   push(-Math.sign(e.deltaY) * 0.9, 0.08);
 }, { passive: false });
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, SPACES, built, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, SPACES, built, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
