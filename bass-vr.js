@@ -679,19 +679,21 @@ export function mount({
     paint();
   }
 
-  function drawV(g, id, x, y, w, h) {
+  /* the mixer asks for big knobs and no numbers: o = { knob, bare } */
+  function drawV(g, id, x, y, w, h, o = {}) {
     const f = FADERS[id];
-    UI.fader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id) });
+    UI.fader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id), knob: o.knob || 1 });
     UI.word(g, f.label, x + w / 2, y - 30, { size: 22, track: 0.18 });
-    UI.word(g, f.fmt(P[id]), x + w / 2, y + h + 32, { size: 24, track: 0.1, colour: UI.MUT });
+    if (!o.bare) UI.word(g, f.fmt(P[id]), x + w / 2, y + h + 32, { size: 24, track: 0.1, colour: UI.MUT });
   }
-  function drawH(g, id, x, y, w, h) {
+  function drawH(g, id, x, y, w, h, o = {}) {
     const f = FADERS[id];
     icon(g, ICON_OF[id] || 'lfo', x - 48, y + h / 2, 40, { colour: UI.INK, width: 2.4 });
-    UI.hfader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id) });
+    UI.hfader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id), knob: o.knob || 1 });
     UI.word(g, f.label, x + 6, y - 18, { size: 22, track: 0.18, align: 'left' });
-    UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
+    if (!o.bare) UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
   }
+  const MIXK = { knob: 2.3, bare: true };
 
   /* What the line is, in the app's own words, on its own card. It is the
      only thing on these pages that is not a control, so it gets the
@@ -791,7 +793,7 @@ export function mount({
         strips.forEach(([id, ch], i) => {
           const x = sx(i), quiet = !Bass.aud(ch);
           g.save(); g.globalAlpha = quiet ? 0.42 : 1;
-          drawV(g, id, x, 140, 126, 440);
+          drawV(g, id, x, 140, 126, 440, MIXK);
           g.restore();
           const pwr = ch === 'del' || ch === 'rev' || ch === 'dist';
           UI.key(g, x + 4, 626, 58, 58, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === 'm:' + ch,
@@ -806,10 +808,10 @@ export function mount({
         UI.key(g, 72, 716, 320, 84, { hot: hotId === 'soloclear', col: UI.CY, r: 16, disabled: !anyS });
         UI.word(g, 'CLEAR SOLO', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
                 { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
-        drawH(g, 'deltime',   1120, 150, 600, 84);
-        drawH(g, 'revamt',    1120, 310, 600, 84);
-        drawH(g, 'distdrive', 1120, 470, 600, 84);
-        drawH(g, 'distcolor', 1120, 630, 600, 84);
+        drawH(g, 'deltime',   1120, 150, 600, 84, MIXK);
+        drawH(g, 'revamt',    1120, 310, 600, 84, MIXK);
+        drawH(g, 'distdrive', 1120, 470, 600, 84, MIXK);
+        drawH(g, 'distcolor', 1120, 630, 600, 84, MIXK);
       };
     },
 
