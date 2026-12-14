@@ -1500,7 +1500,7 @@ const INFO_ACCENT = () => (THEME.studio && THEME.studio.accent) || '#19d3ff';
 const UI_FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const UI_MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
-function windowInfo(p) {
+function windowInfo(p, iconImg) {
   const tex = bake(1600, 1000, (ctx, w, h) => {
     /* dark glass, lit from the project's side */
     ctx.fillStyle = '#05080d'; ctx.fillRect(0, 0, w, h);
@@ -1509,8 +1509,13 @@ function windowInfo(p) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(160,215,255,0.16)'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, w - 36, h - 36);
 
-    const L = 110;
-    ctx.fillStyle = p.color; ctx.fillRect(L - 40, 104, 10, 112);
+    let L = 110;
+    if (iconImg && iconImg.complete && iconImg.naturalWidth) {
+      ctx.drawImage(iconImg, L - 30, 96, 180, 180);
+      L += 190;
+    } else {
+      ctx.fillStyle = p.color; ctx.fillRect(L - 40, 104, 10, 112);
+    }
     ctx.textBaseline = 'alphabetic';
     ctx.font = '600 96px ' + UI_FACE; ctx.fillStyle = '#f2f7ff';
     ctx.fillText(p.name, L, 184);
@@ -1525,6 +1530,7 @@ function windowInfo(p) {
     ctx.fillText(String(p.tag || '').toUpperCase(), L, 318);
     try { ctx.letterSpacing = '0px'; } catch (_) {}
 
+    L = 110;
     ctx.fillStyle = 'rgba(160,215,255,0.14)'; ctx.fillRect(L, 352, w - L * 2, 2);
     ctx.font = '400 42px ' + UI_FACE; ctx.fillStyle = '#dbe5f1';
     let y = wrapText(ctx, p.text || '', L, 424, w - L * 2, 60);
@@ -1544,6 +1550,8 @@ function windowInfo(p) {
   return tex;
 }
 
+const ICON = 0.22;
+const iconGeo = new THREE.PlaneGeometry(ICON, ICON);
 const WBTN = { w: 0.42, h: 0.13 };
 const wbtnGeo = new THREE.PlaneGeometry(WBTN.w, WBTN.h);
 function paintButton(label, fill, ink, ring) {
@@ -1665,8 +1673,28 @@ PROJECTS.forEach((p, i) => {
   plaque.position.set(0, 0.9, 0.004);
   root.add(plaque);
 
+  /* the link as an icon: the app's own tile beside its name, and pressing
+     it opens the app. The picture is a copy kept in this repo (icons/), so
+     no other site is asked for it and Safari has nothing to refuse. */
+  const icon = new THREE.Mesh(iconGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  icon.position.set(-0.31 - 0.04 - ICON / 2, 0.9, 0.012);
+  icon.userData.i = i;
+  icon.userData.hover = 0;
+  icon.userData.onSelect = () => { unpinAll(); requestLeave(p.live); };
+  root.add(icon);
+  interactive.push(icon);
+  const iconImg = new Image();
+  iconImg.crossOrigin = 'anonymous';
+  iconImg.onload = () => {
+    const t = new THREE.Texture(iconImg);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+    icon.material.map = t; icon.material.opacity = 1; icon.material.needsUpdate = true;
+  };
+  iconImg.onerror = () => { icon.visible = false; interactive.splice(interactive.indexOf(icon), 1); };
+  if (p.icon) iconImg.src = p.icon; else iconImg.onerror();
+
   plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0, wall: WALLS.indexOf(slot.w),
-                info, btns: [btnVRw, btnAppw], pinned: false, shown: false });
+                info, btns: [btnVRw, btnAppw], pinned: false, shown: false, icon, iconImg });
   paintWindow(plinths[plinths.length - 1], null);
 });
 
@@ -1789,6 +1817,16 @@ if (aboutWall) {
   exitGlow.userData.glow = true;
   g.add(exitGlow);
   exitBtn.userData.glowMat = exitGlow.material;
+}
+
+function animateIcons(dt) {
+  const k = 1 - Math.pow(0.0015, dt);
+  plinths.forEach(q => {
+    const u = q.icon.userData;
+    u.hover += ((hovered === q.icon ? 1 : 0) - u.hover) * k;
+    q.icon.scale.setScalar(1 + u.hover * 0.12);
+    q.icon.position.z = 0.012 + u.hover * 0.03;
+  });
 }
 
 function animateExit(dt) {
@@ -1968,7 +2006,7 @@ addEventListener('mousemove', e => {
 function turnWindow(q, k, on) {
   q.flip = (q.flip || 0) + ((on ? 1 : 0) - (q.flip || 0)) * Math.min(1, k * 1.6);
   const f = q.flip;
-  if (on && !q.info.material.map) { q.info.material.map = windowInfo(q.p); q.info.material.needsUpdate = true; }
+  if (on && !q.info.material.map) { q.info.material.map = windowInfo(q.p, q.iconImg); q.info.material.needsUpdate = true; }
   q.info.visible = f > 0.01;
   q.info.material.opacity = f;
   const show = f > 0.5;
@@ -3320,6 +3358,7 @@ renderer.setAnimationLoop(now => {
   if (inSpace && space) space.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
   animateExit(dt);
+  animateIcons(dt);
   animateHalo(t);
   animateButtons(dt);
   company.update(dt);
