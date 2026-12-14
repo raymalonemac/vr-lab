@@ -246,7 +246,8 @@ export function mount({ THREE, scene, camera }) {
   const smallLoco = PR.locomotive(); smallLoco.group.position.copy(ROOMP.sideTop).add(new THREE.Vector3(0, 0, .05)); smallLoco.group.rotation.y = -Math.PI / 2; group.add(smallLoco.group);
 
   /* the giant snow globe for the letters, and the big train for words */
-  const GLOBE = PR.lantern(3.2); GLOBE.group.position.set(0, 0, -1.95); GLOBE.inner.visible = false; GLOBE.group.visible = false; group.add(GLOBE.group);
+  const GIANT = 3.2;
+  const GLOBE = PR.lantern(GIANT); GLOBE.group.position.set(0, 0, -1.95); GLOBE.inner.visible = false; GLOBE.group.visible = false; group.add(GLOBE.group);
   const globeC = () => GLOBE.group.position.clone().add(new THREE.Vector3(0, GLOBE.center.y, 0));
   const TRAIN = new THREE.Group(); TRAIN.visible = false; group.add(TRAIN);
   const LOCO = PR.locomotive(); LOCO.group.scale.setScalar(1.6); TRAIN.add(LOCO.group);
@@ -270,7 +271,7 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= Pluuume and Abby ================= */
   const plu = new THREE.Mesh(new THREE.PlaneGeometry(.78, 1.0), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
-  const PLU_HOME = new THREE.Vector3(1.55, 1.5, -2.35);
+  const PLU_HOME = new THREE.Vector3(2.45, 1.5, -2.5);
   plu.position.copy(PLU_HOME);
   plu.userData.onSelect = () => { sfx.tap(); burst(plu.position, 40); speak(pick(TICKLE)); };
   group.add(plu);
@@ -680,9 +681,9 @@ export function mount({ THREE, scene, camera }) {
       c.font = `600 66px ${FONT}`; c.fillStyle = '#2a9d8f'; c.fillText(`${found} / ${nt} ✨`, 640, 660);
     });
     draw();
-    const C = globeC(), RG = GLOBE.R * .62;
+    const C = globeC(), RG = GLOBE.R * .7;
     setBaubles(grid.map(l => ({
-      label: l, right: l === tg, font: '"Andika", ' + FONT, scale: .48, col: '#9fd8ff',
+      label: l, right: l === tg, font: '"Andika", ' + FONT, scale: .62, col: '#9fd8ff',
       on: m => {
         if (R.locked || m.userData.item.done) return;
         if (l === tg) {
@@ -880,7 +881,7 @@ export function mount({ THREE, scene, camera }) {
       if (trainTo === 7 && trainX > 6.5) TRAIN.visible = false;
       TRAIN.position.x = trainX;
     }
-    if (GLOBE.group.visible && globeGrow < 1) { globeGrow = Math.min(1, globeGrow + dt * 1.5); GLOBE.group.scale.setScalar(.01 + .99 * (1 - Math.pow(1 - globeGrow, 3))); }
+    if (GLOBE.group.visible && globeGrow < 1) { globeGrow = Math.min(1, globeGrow + dt * 1.5); GLOBE.group.scale.setScalar(GIANT * (.01 + .99 * (1 - Math.pow(1 - globeGrow, 3)))); }
 
     /* things bob gently and face her */
     things.forEach((m, i) => {
