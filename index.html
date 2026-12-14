@@ -1588,8 +1588,27 @@ function windowInfo(p, iconImg) {
 
 const ICON = 0.22;
 const iconGeo = new THREE.PlaneGeometry(ICON, ICON);
-const WBTN = { w: 0.42, h: 0.13 };
-const wbtnGeo = new THREE.PlaneGeometry(WBTN.w, WBTN.h);
+const WBTN = { w: 0.48, h: 0.15 };
+/* The buttons are real keys: a rounded slab standing proud of the glass,
+   label on its face, that sinks when pressed. Flat planes a few millimetres
+   off the info face lost the depth sort to it from some angles and went
+   missing; a solid key in front of it, drawn after it, cannot. */
+const WBTN_D = 0.035;
+const wbtnGeo = (() => {
+  const w = WBTN.w, h = WBTN.h, r = h / 2 - 0.004, sh = new THREE.Shape();
+  sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.absarc(w / 2 - r, 0, h / 2, -Math.PI / 2, Math.PI / 2, false);
+  sh.lineTo(-w / 2 + r, h / 2); sh.absarc(-w / 2 + r, 0, h / 2, Math.PI / 2, Math.PI * 1.5, false);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: WBTN_D - 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3, curveSegments: 16 });
+  g.translate(0, 0, -(WBTN_D - 0.008) / 2);
+  /* the cap faces carry the label: their uvs are the shape's own metres, so map them to 0..1 */
+  const uv = g.attributes.uv, pos = g.attributes.position, cap = g.groups[0];
+  for (let i = cap.start; i < cap.start + cap.count; i++) {
+    const k = g.index ? g.index.getX(i) : i;
+    uv.setXY(k, (pos.getX(k) + w / 2) / w, (pos.getY(k) + h / 2) / h);
+  }
+  uv.needsUpdate = true;
+  return g;
+})();
 function paintButton(label, fill, ink, ring) {
   return bake(512, 160, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
@@ -1603,13 +1622,35 @@ function paintButton(label, fill, ink, ring) {
     ctx.fillText(label.toUpperCase(), w / 2 + 3, h / 2 + 3);
   }, { free: true });
 }
+/* a soft click, and a tap in the hand holding the controller */
+let clickAC = null;
+function clickSound() {
+  try {
+    clickAC = clickAC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = clickAC.currentTime, o = clickAC.createOscillator(), g = clickAC.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(500, t + 0.05);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    o.connect(g).connect(clickAC.destination); o.start(t); o.stop(t + 0.08);
+  } catch (_) {}
+  try {
+    const ses = renderer.xr.getSession();
+    if (ses) for (const src of ses.inputSources) { const h = src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (h) h.pulse(0.5, 30); }
+  } catch (_) {}
+}
 function winButton(p, kind, x) {
   const on = kind === 'app' || p.vr;
   const tex = kind === 'app' ? paintButton(T('btnApp'), p.color, '#05080d', p.color)
             : p.vr ? paintButton(T('btnVR'), INFO_ACCENT(), '#04121a', INFO_ACCENT())
             : paintButton(T('btnVRSoon'), null, 'rgba(180,195,215,0.45)', 'rgba(180,195,215,0.25)');
-  const m = new THREE.Mesh(wbtnGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
-  m.position.set(x, -WIN.h / 2 + 0.16, WIN.glass + 0.008);
+  const edge = new THREE.Color(kind === 'app' ? p.color : p.vr ? INFO_ACCENT() : '#3a4250').multiplyScalar(0.55);
+  const m = new THREE.Mesh(wbtnGeo, [
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: edge, transparent: true, opacity: 0, toneMapped: false })
+  ]);
+  m.userData.z0 = WIN.glass + 0.006 + WBTN_D / 2;
+  m.position.set(x, -WIN.h / 2 + 0.16, m.userData.z0);
+  m.renderOrder = 3;        /* after the info face, always */
+  m.userData.press = 0;
   m.visible = false;
   m.userData.live = on;     /* a VR button with nowhere to go is shown, not pressed */
   m.userData.hover = 0;
@@ -1692,11 +1733,13 @@ PROJECTS.forEach((p, i) => {
   info.userData.i = i;
   info.userData.onSelect = () => pinWindow(i);
   sign.add(info);
-  const btnVRw  = winButton(p, 'vr',  -0.25);
-  const btnAppw = winButton(p, 'app',  0.25);
+  const btnVRw  = winButton(p, 'vr',  -0.28);
+  const btnAppw = winButton(p, 'app',  0.28);
   sign.add(btnVRw, btnAppw);
-  btnVRw.userData.onSelect  = () => { if (p.vr) { unpinAll(); enterSpace(p.vis); } };
-  btnAppw.userData.onSelect = () => { unpinAll(); requestLeave(p.live); };
+  /* the key goes down, then the thing happens, so the press is felt */
+  const pressThen = (b, go) => () => { if (b.userData.pressing) return; b.userData.pressing = true; b.userData.press = 1; clickSound(); setTimeout(() => { b.userData.pressing = false; go(); }, 170); };
+  btnVRw.userData.onSelect  = pressThen(btnVRw, () => { if (p.vr) { unpinAll(); enterSpace(p.vis); } });
+  btnAppw.userData.onSelect = () => { btnAppw.userData.press = 1; clickSound(); unpinAll(); requestLeave(p.live); };
 
   /* the sill, in the project's colour; it lights when you point */
   const railMat = THEME.signRail(p.color);
@@ -2196,8 +2239,13 @@ function turnWindow(q, k, on) {
   q.btns.forEach(b => {
     b.visible = f > 0.01;
     b.userData.hover += ((hovered === b && b.userData.live ? 1 : 0) - b.userData.hover) * k;
-    b.material.opacity = f * (b.userData.live ? 0.88 + b.userData.hover * 0.12 : 1);
-    b.scale.setScalar(1 + b.userData.hover * 0.07);
+    const op = f * (b.userData.live ? 0.9 + b.userData.hover * 0.1 : 0.75);
+    b.material.forEach(mt => { mt.opacity = op; });
+    /* a key: it rises a touch toward the pointer, and sinks when pressed */
+    b.userData.press = Math.max(0, b.userData.press - k * 1.4);
+    const pr = Math.sin(Math.min(1, b.userData.press) * Math.PI);
+    b.position.z = b.userData.z0 + b.userData.hover * 0.008 - pr * 0.022;
+    b.scale.set(1 + b.userData.hover * 0.05, 1 + b.userData.hover * 0.05, 1 - pr * 0.45);
     const at = interactive.indexOf(b);
     if (show && b.userData.live && at === -1) interactive.push(b);
     if (!show && at !== -1) interactive.splice(at, 1);
