@@ -32,6 +32,7 @@ let osc, f1, f2, shaper, amp, bassOut, bassDry, master;
 let dIn, dSh, dTone, dOut, dIn2, dSh2, dTone2, dOut2;
 let dirGate, sendGate, dlSend, fxDl, dlOut, dlDry, dlMix, rvSend, rvIn, fxCv, rvOut;
 let noiseBuf = null;
+let anAll = null, anBass = null, tBuf = null, fBass = null, fAll = null;
 
 /* live parameter values — the app's own ids and defaults */
 export const P = {
@@ -39,7 +40,10 @@ export const P = {
   volume: 1, kickvol: .71, hatvol: 1.0,
   delsend: .25, revsend: .25, deltime: 2, revamt: .5,
   distlevel: .25, distdrive: .5, distcolor: .5,
-  tempo: 130, pitch: 0, master: .85
+  tempo: 130, pitch: 0, master: .85,
+  /* the DRUMS page — defaults are exactly the sound these always made */
+  kpitch: 180, kend: 48, ksweep: .07, kdecay: .30, kclick: .25, kdrive: 0, ktone: 12000,
+  hpitch: 1, hdecay: .06, htone: 7000, hreso: .8, hnoise: .25, hmetal: 1
 };
 
 /* delay, reverb and distortion start OFF, as they do in the app */
@@ -81,6 +85,9 @@ export function init() {
   comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 3;
   comp.attack.value = .004; comp.release.value = .15;
   master.connect(comp); comp.connect(ctx.destination);
+  /* ears for the room: everything you hear, for the kick and the hats */
+  anAll = ctx.createAnalyser(); anAll.fftSize = 1024; anAll.smoothingTimeConstant = .35;
+  comp.connect(anAll);
 
   osc = ctx.createOscillator(); osc.type = waveType; osc.frequency.value = 110;
   f1 = ctx.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = 500;
@@ -94,6 +101,10 @@ export function init() {
   bassDry = ctx.createGain();
   osc.connect(f1); f1.connect(f2); f2.connect(shaper); shaper.connect(amp);
   amp.connect(bassDry); bassDry.connect(bassOut);
+  /* and one on the 303 itself, before the faders, so the lights follow
+     the synth even with its fader down */
+  anBass = ctx.createAnalyser(); anBass.fftSize = 1024; anBass.smoothingTimeConstant = .3;
+  amp.connect(anBass);
 
   /* distortion, parallel to the clean bass */
   dIn = ctx.createGain(); dSh = ctx.createWaveShaper(); dSh.oversample = '2x';
@@ -189,47 +200,77 @@ export function set(id, v) {
   apply();
 }
 
-/* ---- 606-style kick: fast pitch drop, tight decay, a tiny click ---- */
+/* ---- 606-style kick: fast pitch drop, tight decay, a tiny click ----
+   Every number in it is now a fader on the DRUMS page: where the drop
+   starts and lands, how fast it falls, how long it rings, the click, a
+   drive stage and a low-pass. At their defaults it is the same kick. */
+const driveCurves = new Map();
+function driveCurve(d) {
+  const k = Math.round(d * 40) / 40;
+  if (driveCurves.has(k)) return driveCurves.get(k);
+  const n = 1024, c = new Float32Array(n), a = 1 + k * 24, norm = Math.tanh(a);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(a * x) / norm; }
+  driveCurves.set(k, c);
+  return c;
+}
 export function kick(t) {
   if (!ctx || !aud('kick') || P.kickvol < .005) return;
   const v = P.kickvol * 0.5;
+  const dec = Math.max(.03, P.kdecay), sw = Math.max(.005, P.ksweep);
+  let out = master;
+  /* the drive and the tone sit on this one hit only, and only when used */
+  if (P.ktone < 11900) {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = P.ktone; lp.Q.value = .7;
+    lp.connect(out); out = lp;
+  }
+  if (P.kdrive > .01) {
+    const sh = ctx.createWaveShaper(); sh.curve = driveCurve(P.kdrive); sh.oversample = '2x';
+    const trim = ctx.createGain(); trim.gain.value = 1 / (1 + P.kdrive * 1.2);
+    sh.connect(trim); trim.connect(out); out = sh;
+  }
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = 'sine';
-  o.frequency.setValueAtTime(180, t);
-  o.frequency.exponentialRampToValueAtTime(48, t + .07);
+  o.frequency.setValueAtTime(Math.max(P.kend + 1, P.kpitch), t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(10, P.kend), t + sw);
   g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(.001, t + .30);
-  o.connect(g); g.connect(master);
-  o.start(t); o.stop(t + .32);
+  g.gain.exponentialRampToValueAtTime(.001, t + dec);
+  o.connect(g); g.connect(out);
+  o.start(t); o.stop(t + dec + .02);
 
-  const n = ctx.createBufferSource(), ng = ctx.createGain();
-  n.buffer = noiseBuf;
-  ng.gain.setValueAtTime(.25 * v, t);
-  ng.gain.exponentialRampToValueAtTime(.001, t + .01);
-  n.connect(ng); ng.connect(master);
-  n.start(t); n.stop(t + .02);
+  if (P.kclick > .005) {
+    const n = ctx.createBufferSource(), ng = ctx.createGain();
+    n.buffer = noiseBuf;
+    ng.gain.setValueAtTime(P.kclick * v, t);
+    ng.gain.exponentialRampToValueAtTime(.001, t + .01);
+    n.connect(ng); ng.connect(out);
+    n.start(t); n.stop(t + .02);
+  }
 }
 
-/* ---- closed hat: six squares and noise, high-passed, about 40ms ---- */
+/* ---- closed hat: six squares and noise, high-passed, about 40ms ----
+   Pitch scales all six squares together, so it stays a metal chord. */
 const HAT_F = [205.3, 304.4, 369.6, 522.7, 540, 800];
 export function hat(t) {
   if (!ctx) return;
   const v = P.hatvol; if (!aud('hat') || v < .005) return;
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000; hp.Q.value = .8;
+  const dec = Math.max(.01, P.hdecay);
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = P.htone; hp.Q.value = P.hreso;
   const g = ctx.createGain();
   g.gain.setValueAtTime(v * .7 * 6.32, t);
-  g.gain.exponentialRampToValueAtTime(.001, t + .06);
+  g.gain.exponentialRampToValueAtTime(.001, t + dec);
   hp.connect(g); g.connect(master);
-  HAT_F.forEach(f => {
+  if (P.hmetal > .005) HAT_F.forEach(f => {
     const o = ctx.createOscillator(), og = ctx.createGain();
-    o.type = 'square'; o.frequency.value = f; og.gain.value = .12;
+    o.type = 'square'; o.frequency.value = f * P.hpitch; og.gain.value = .12 * P.hmetal;
     o.connect(og); og.connect(hp);
-    o.start(t); o.stop(t + .07);
+    o.start(t); o.stop(t + dec + .01);
   });
-  const n = ctx.createBufferSource(), ng = ctx.createGain();
-  n.buffer = noiseBuf; ng.gain.value = .25;
-  n.connect(ng); ng.connect(hp);
-  n.start(t); n.stop(t + .07);
+  if (P.hnoise > .005) {
+    const n = ctx.createBufferSource(), ng = ctx.createGain();
+    n.buffer = noiseBuf; ng.gain.value = P.hnoise;
+    n.connect(ng); ng.connect(hp);
+    n.start(t); n.stop(t + dec + .01);
+  }
 }
 
 /* ---- the 303 voice ------------------------------------------------ */
@@ -304,3 +345,37 @@ export const now = () => ctx ? ctx.currentTime : 0;
 export const ready = () => !!ctx;
 export const state = () => ctx ? ctx.state : 'none';
 export function resume() { if (ctx && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } }
+
+/* What the room hears, for the lights and the sky, every frame.
+   bass   how loud the 303 is right now, 0..1
+   bright how open its filter sounds (its spectral centre, log), 0..1
+   low    the kick region of everything, 0..1
+   high   the hats region of everything, 0..1 */
+export function levels() {
+  if (!ctx || !anBass || !anAll || ctx.state !== 'running') return { bass: 0, bright: 0, low: 0, high: 0 };
+  if (!tBuf) {
+    tBuf = new Float32Array(anBass.fftSize);
+    fBass = new Uint8Array(anBass.frequencyBinCount);
+    fAll = new Uint8Array(anAll.frequencyBinCount);
+  }
+  anBass.getFloatTimeDomainData(tBuf);
+  let sq = 0;
+  for (let i = 0; i < tBuf.length; i++) sq += tBuf[i] * tBuf[i];
+  /* a soft curve, so a loud line still pumps instead of sitting at the top */
+  const bass = 1 - Math.exp(-Math.sqrt(sq / tBuf.length) * 2.4);
+
+  anBass.getByteFrequencyData(fBass);
+  const hzPer = ctx.sampleRate / anBass.fftSize;
+  let num = 0, den = 0;
+  for (let i = 1; i < fBass.length; i++) { const m = fBass[i]; num += m * i * hzPer; den += m; }
+  const cen = den > 0 ? num / den : 0;
+  const bright = den > 0 ? Math.max(0, Math.min(1, Math.log2(Math.max(100, cen) / 100) / 6)) : 0;
+
+  anAll.getByteFrequencyData(fAll);
+  const band = (lo, hi) => {
+    const a = Math.max(1, Math.floor(lo / hzPer)), b = Math.min(fAll.length - 1, Math.ceil(hi / hzPer));
+    let t = 0; for (let i = a; i <= b; i++) t += fAll[i];
+    return t / ((b - a + 1) * 255);
+  };
+  return { bass, bright, low: Math.min(1, band(35, 130)), high: Math.min(1, band(6000, 15000) * 2.2) };
+}

@@ -33,8 +33,8 @@ export const MAX_DIST = 5.0;         /* further and the type is under a degree *
 export const PUSH_SPEED = 1.6;       /* metres a second at full stick */
 export const TILT_SPEED = 1.1;       /* radians a second at full stick */
 export const MAX_TILT = 1.15;        /* about sixty-six degrees either way */
-export const MIN_SCALE = 0.22;       /* a thumbnail you park out of the way */
-export const MAX_SCALE = 2.60;       /* a wall, if that is what you want */
+export const MIN_SCALE = 0.06;       /* a postage stamp you park out of the way */
+export const MAX_SCALE = 8.00;       /* a cinema screen, if that is what you want */
 
 /* The bar is drawn once, at this width, and stretched per panel: it is a
    flat pill, so stretching it costs nothing and saves a texture each. */
