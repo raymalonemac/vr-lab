@@ -212,6 +212,8 @@ import { mount as mountSynapse } from './synapse-vr.js';
 import { mount as mountBass }    from './bass-vr.js';
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 import { makeCompany } from './company.js';  /* the other people, when there are any */
+import { chosenStyle } from './styles.js';
+import { makeStyledTheme } from './styled-theme.js';
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -1075,7 +1077,15 @@ THEMES.neumorphic = {
   }
 };
 
-const THEME = THEMES.neumorphic;   /* <- the one line a future style changes */
+/* A style from styles.js, named in the address as ?style=<id>, is laid over
+   the neumorphic theme; without one the room keeps its own look. */
+const STYLE = chosenStyle();
+const THEME = STYLE
+  ? Object.assign({}, THEMES.neumorphic, makeStyledTheme(THREE, STYLE, {
+      bake, grain, insetPanel, roundRect, QUALITY,
+      ROOM: () => ROOM, PANELS: () => PANELS
+    }))
+  : THEMES.neumorphic;
 
 /* The room, in metres. */
 const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
@@ -1187,7 +1197,7 @@ function roundedPlate(w, h, depth, r, bevel = 0.004) {
 }
 
 const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
-const matCoveA = THEME.cove(0xe6dcff), matCoveB = THEME.cove(0xd4f6f1);   /* lavender, and a hint of teal */
+const matCoveA = THEME.cove(THEME.coveA ?? 0xe6dcff), matCoveB = THEME.cove(THEME.coveB ?? 0xd4f6f1);   /* lavender, and a hint of teal */
 
 /* --- floor --- */
 const floor = plane(ROOM.w, ROOM.d, THEME.floor());
@@ -1373,11 +1383,12 @@ perimeter(0, span => {
 const halo = new THREE.Group();
 halo.position.set(0, 2.95, 0);
 room.add(halo);
-const haloRings = [[0.56, 0x6a4fd6], [0.45, 0x14a394], [0.35, 0x2ec4b6]].map(([r, c], i) => {
+const HALO = THEME.halo || { rings: ['#6a4fd6', '#14a394', '#2ec4b6'], body: '#f3f1fa', metal: 0.55, rough: 0.2, emit: 0.55 };
+const haloRings = [0.56, 0.45, 0.35].map((r, i) => {
   const m = new THREE.Mesh(
     new THREE.TorusGeometry(r, 0.016, 12, 128),
-    new THREE.MeshStandardMaterial({ color: 0xf3f1fa, roughness: 0.2, metalness: 0.55, envMapIntensity: 1.4,
-                                     emissive: new THREE.Color(c), emissiveIntensity: 0.55 })
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(HALO.body), roughness: HALO.rough, metalness: HALO.metal, envMapIntensity: 1.4,
+                                     emissive: new THREE.Color(HALO.rings[i]), emissiveIntensity: HALO.emit })
   );
   m.rotation.set(i * 0.9, i * 0.5, 0);
   halo.add(m);
@@ -1388,7 +1399,7 @@ const haloRings = [[0.56, 0x6a4fd6], [0.45, 0x14a394], [0.35, 0x2ec4b6]].map(([r
     new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
   halo.add(core);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: THEME.pool(), color: 0xcfc2ff, transparent: true, opacity: 0.85, depthWrite: false, fog: false
+    map: THEME.pool(), color: new THREE.Color(HALO.rings[0]).lerp(new THREE.Color(0xffffff), 0.6), transparent: true, opacity: 0.85, depthWrite: false, fog: false
   }));
   glow.scale.set(0.9, 0.9, 1);
   halo.add(glow);
