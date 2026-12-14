@@ -148,8 +148,10 @@ export function card(g, x, y, w, h, { r = 26, drop = 7, fill = '#ffffff', edge =
 export function key(g, x, y, w, h, {
   on = false, hot = false, down = false, col = LIME, r = 14, disabled = false
 } = {}) {
-  const drop = down ? 1 : hot ? 5 : 4;
-  const dy = down ? 3 : hot ? -1 : 0;
+  /* a keycap: a deep ink side under a white top, so it reads as a thing
+     that stands proud of the panel — and visibly sinks when pressed */
+  const drop = down ? 2 : hot ? 11 : 10;
+  const dy = down ? 8 : hot ? -1 : 0;
   if (disabled) {
     g.save();
     g.setLineDash([5, 4]);
