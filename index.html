@@ -1830,6 +1830,113 @@ function animateIcons(dt) {
   });
 }
 
+/* =========================================================================
+   5d. BASSDRIVE — the radio on the back wall, beside the way out
+   Drum & bass, live, with a play button and a volume you can step up and
+   down. On an iPhone a page cannot set an audio element's volume, so the
+   sound goes through a Web Audio gain when the stream allows it (CORS),
+   and falls back to the element's own volume where it does not.
+   ========================================================================= */
+const RADIO_URL = 'https://bassdrive.radioca.st/stream/1';
+const radio = { el: null, gain: null, playing: false, vol: 0.6, wasOn: false, meshes: [] };
+try { const v = parseFloat(localStorage.getItem('vrlab.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; } catch (_) {}
+let radioPaint = () => {};
+function radioVolume() {
+  if (radio.gain) radio.gain.gain.value = radio.vol;
+  else if (radio.el) radio.el.volume = radio.vol;
+  try { localStorage.setItem('vrlab.radioVol', String(radio.vol)); } catch (_) {}
+  radioPaint();
+}
+function radioStart() {
+  if (!radio.el) {
+    const el = new Audio();
+    el.preload = 'none';
+    el.crossOrigin = 'anonymous';
+    let triedPlain = false;
+    el.addEventListener('error', () => {
+      /* no CORS on the stream: play it plainly, with the element's own volume */
+      if (!triedPlain && radio.playing) { triedPlain = true; radio.gain = null; const e2 = new Audio(RADIO_URL); radio.el = e2; e2.volume = radio.vol; e2.play().catch(() => {}); }
+    });
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      radio.ctx = radio.ctx || new AC();
+      const src = radio.ctx.createMediaElementSource(el);
+      radio.gain = radio.ctx.createGain();
+      src.connect(radio.gain).connect(radio.ctx.destination);
+    } catch (_) { radio.gain = null; }
+    radio.el = el;
+  }
+  if (radio.ctx && radio.ctx.state !== 'running') radio.ctx.resume().catch(() => {});
+  radio.el.src = RADIO_URL + (RADIO_URL.includes('?') ? '&' : '?') + 't=' + Date.now();   /* live: always join now, not a stale buffer */
+  radio.playing = true;
+  radioVolume();
+  radio.el.play().catch(() => {});
+}
+function radioStop() {
+  radio.playing = false;
+  if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); }
+  radioPaint();
+}
+const radioToggle = () => (radio.playing ? radioStop() : radioStart());
+
+if (aboutWall) {
+  const g = new THREE.Group();
+  g.position.copy(onWall(aboutWall, 2.35, 0.03));
+  g.rotation.y = aboutWall.ry;
+  room.add(g);
+  const A = INFO_ACCENT();
+  const face = bake(1024, 300, () => {}, {});
+  const faceMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.5), new THREE.MeshBasicMaterial({ map: face, transparent: true, toneMapped: false, depthWrite: false }));
+  faceMesh.position.set(0, 0.78, 0.025);   /* clear of the wall's own trim */
+  g.add(faceMesh);
+  radioPaint = () => {
+    const c = face.image.getContext('2d'), w = 1024, h = 300;
+    c.clearRect(0, 0, w, h);
+    roundRect(c, 6, 6, w - 12, h - 12, 40); c.fillStyle = 'rgba(5,8,13,0.82)'; c.fill();
+    c.lineWidth = 4; c.strokeStyle = radio.playing ? A : 'rgba(160,215,255,0.25)'; c.stroke();
+    c.textBaseline = 'middle';
+    try { c.letterSpacing = '8px'; } catch (_) {}
+    c.font = '700 64px ' + UI_FACE; c.fillStyle = '#f2f7ff'; c.fillText('BASSDRIVE', 250, 100);
+    try { c.letterSpacing = '2px'; } catch (_) {}
+    c.font = '500 32px ' + UI_MONO; c.fillStyle = radio.playing ? A : '#8a98ab';
+    c.fillText(radio.playing ? '● LIVE  DRUM & BASS RADIO' : 'DRUM & BASS RADIO', 250, 168);
+    /* the volume: ten bars */
+    for (let i = 0; i < 10; i++) {
+      const on = i < Math.round(radio.vol * 10);
+      c.fillStyle = on ? A : 'rgba(160,215,255,0.16)';
+      roundRect(c, 250 + i * 46, 214, 34, 40, 6); c.fill();
+    }
+    face.needsUpdate = true;
+  };
+  const btnTex = (draw) => bake(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.85)'; c.fill(); c.lineWidth = 8; c.strokeStyle = A; c.stroke(); c.fillStyle = '#f2f7ff'; draw(c); }, {});
+  const playTex = btnTex(c => { c.beginPath(); c.moveTo(100, 76); c.lineTo(186, 128); c.lineTo(100, 180); c.closePath(); c.fill(); });
+  const stopTex = btnTex(c => { c.fillRect(88, 80, 30, 96); c.fillRect(140, 80, 30, 96); });
+  const minusTex = btnTex(c => { c.fillRect(76, 116, 104, 24); });
+  const plusTex = btnTex(c => { c.fillRect(76, 116, 104, 24); c.fillRect(116, 76, 24, 104); });
+  const mk = (tex, x, y, size, on) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+    m.position.set(x, y, 0.045); m.userData.onSelect = on; m.userData.hover = 0;
+    g.add(m); interactive.push(m); radio.meshes.push(m); return m;
+  };
+  const playBtn = mk(playTex, -0.62, 0.78, 0.34, () => { radioToggle(); playBtn.material.map = radio.playing ? stopTex : playTex; });
+  mk(minusTex, 0.98, 0.78, 0.2, () => { radio.vol = Math.max(0, Math.round(radio.vol * 10 - 1) / 10); radioVolume(); });
+  mk(plusTex, 1.22, 0.78, 0.2, () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); radioVolume(); });
+  faceMesh.userData.onSelect = () => playBtn.userData.onSelect();
+  faceMesh.userData.hover = 0;
+  interactive.push(faceMesh); radio.meshes.push(faceMesh);
+  radioPaint();
+}
+function animateRadio(dt) {
+  const k = 1 - Math.pow(0.0015, dt);
+  radio.meshes.forEach(m => {
+    m.userData.hover += ((hovered === m ? 1 : 0) - m.userData.hover) * k;
+    m.scale.setScalar(1 + m.userData.hover * (m.geometry.parameters.width > 1 ? 0.02 : 0.1));
+    const at = interactive.indexOf(m);
+    if (!room.visible && at !== -1) interactive.splice(at, 1);
+    if (room.visible && at === -1) interactive.push(m);
+  });
+}
+
 function animateExit(dt) {
   if (!exitBtn) return;
   const at = interactive.indexOf(exitBtn);
@@ -2483,6 +2590,7 @@ function enterSpace(id) {
      this call stack — the press — is long gone. */
   if (!built[id]) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
+  radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
   space.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
@@ -2558,6 +2666,7 @@ function leaveSpace() {
     exitPlate.visible = false;
     arm([exitPlate], false);
     space = null; spaceId = null;
+    if (radio.wasOn) { radio.wasOn = false; radioStart(); }
     company.goto('lab');
     showLab(true);
     if (spaceReturn) {
@@ -3361,6 +3470,7 @@ renderer.setAnimationLoop(now => {
   animatePlinths(t, dt);
   animateExit(dt);
   animateIcons(dt);
+  animateRadio(dt);
   animateHalo(t);
   animateButtons(dt);
   company.update(dt);
