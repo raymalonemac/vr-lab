@@ -179,6 +179,10 @@
   #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
   #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
   #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
+  /* in a headset: no choice to make, the whole card is the way in */
+  #gate.auto { cursor: pointer; }
+  #gate.auto #btn-desk { display: none; }
+  #gate.auto #btn-vr { font-size: 1.25em; padding: 18px 44px; }
 </style>
 </head>
 <body>
@@ -259,6 +263,7 @@ const STR = {
     desk: 'Walk through it here instead',
     noVR: 'No headset here',
     noteVR: 'Headset detected. Put it on, then press Enter VR.',
+    noteAuto: 'Press the trigger anywhere to go in.',
     noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     deskTouch: 'Step inside on this phone',
@@ -321,6 +326,7 @@ const STR = {
     desk: 'Visiter ici, sans casque',
     noVR: 'Aucun casque ici',
     noteVR: 'Casque détecté. Mets-le, puis appuie sur Entrer en VR.',
+    noteAuto: 'Appuie sur la gâchette n’importe où pour entrer.',
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
@@ -394,8 +400,37 @@ const T = k => (STR[LANG][k] ?? STR.en[k]);
    ========================================================================= */
 const QUALITY = {
   scale: 1.0, minScale: 1.35, maxScale: 2.0,
-  foveation: 0, plaquePx: 1024, signPx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75
+  foveation: 0, plaquePx: 1024, signPx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75,
+  low: false, headset: ''
 };
+/* Which headset? The Quest's browser names it in its user agent ("Quest 2",
+   "Quest 3" — a 3S also says "Quest 3"); the graphics chip backs that up
+   (Adreno 650 in a Quest 2, 740 in a Quest 3). A Quest 2 (or the first
+   Quest) gets the light version: native resolution, the cheapest edges of
+   vision, no mirror floor, no light beams. A Quest 3 keeps everything.
+   ?quality=low or ?quality=high overrides it, for testing. */
+(() => {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Quest(?: (\d\w*|Pro))?[;)]/);
+  let low = false;
+  if (/OculusBrowser/.test(ua) || m) {
+    const model = m ? (m[1] || '1') : '';
+    QUALITY.headset = model ? 'Quest ' + model : 'Quest';
+    if (model === '2' || model === '1') low = true;
+    else if (!model) {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl');
+        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+        if (/Adreno[^0-9]*(5|6)\d\d/.test(gpu)) low = true;
+        if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
+      } catch (_) {}
+    }
+  }
+  const force = new URLSearchParams(location.search).get('quality');
+  if (force === 'low') low = true; else if (force === 'high') low = false;
+  if (low) Object.assign(QUALITY, { low: true, minScale: 1.0, maxScale: 1.15, foveation: 1, plaquePx: 768, signPx: 768 });
+})();
 
 /* Thumbs rather than a mouse. Asked once, here, because the renderer below
    needs the answer before anything is drawn. A headset also answers yes, so
@@ -1991,7 +2026,7 @@ if (THEME.studio) {
   document.body.style.setProperty('--accent-2', THEME.studio.accent2);
 }
 const studio = THEME.studio
-  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, mark: centreMark, ST: THEME.studio })
+  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, mark: centreMark, ST: THEME.studio, low: QUALITY.low })
   : null;
 
 /* =========================================================================
@@ -2413,9 +2448,9 @@ function flushFiles() {
 
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
-  roll:    () => mountBass   ({ THREE, scene, camera, T, watching,
+  roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
                                saveFile, pickFile, filesNow: () => !presenting() }),
-  pluuume: () => mountPluuume({ THREE, scene, camera, leave: url => requestLeave(url) })
+  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url) })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -3500,6 +3535,23 @@ btnHome.addEventListener('click', () => {
   if (ok) btnVR.addEventListener('click', enterVR);
   document.getElementById('t-note').textContent =
     ok ? T('noteVR') : (TOUCH ? T('noteTouch') : T('noteNoVR'));
+  /* In a headset's own browser there is nothing to choose: VR it is.
+     Arriving from another VR page, the browser hands the session over
+     (sessiongranted) and we go straight in. Otherwise a browser will not
+     start VR without one press, so the page asks for nothing but that:
+     the first trigger press anywhere puts you in. */
+  const inHeadset = ok && (QUALITY.headset || /OculusBrowser|PicoBrowser|Wolvic| VR /.test(navigator.userAgent));
+  if (inHeadset) {
+    navigator.xr.addEventListener('sessiongranted', () => { if (!renderer.xr.isPresenting) enterVR(); });
+    gate.classList.add('auto');
+    document.getElementById('t-note').textContent = T('noteAuto');
+    const go = e => {
+      if (renderer.xr.isPresenting || document.getElementById('modal').classList.contains('on')) return;
+      e.preventDefault(); e.stopPropagation();
+      enterVR();
+    };
+    gate.addEventListener('click', go, true);
+  }
 })();
 
 /* =========================================================================

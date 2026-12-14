@@ -106,7 +106,7 @@ export function dressStudio(THREE, K) {
     const body = new THREE.Mesh(fixtureGeo, matBlack); g.add(body);
     const lens = new THREE.Mesh(lensGeo, led(color, 2)); lens.rotation.x = Math.PI / 2; lens.position.y = -0.131; g.add(lens);
     const flare = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), glow(radial, color, 0.6)); flare.position.y = -0.14; flare.rotation.x = Math.PI / 2; g.add(flare);
-    if (beamOn) {
+    if (beamOn && !K.low) {
       const len = target.distanceTo(g.position);
       const b = new THREE.Mesh(beamGeo, beamMat(color)); b.position.y = -0.13; b.scale.set(0.55 * len / 3, len, 0.55 * len / 3); g.add(b);
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), glow(radial, color, 0.12));
@@ -159,7 +159,8 @@ export function dressStudio(THREE, K) {
   floor.material.envMapIntensity = 0.01;
   floor.material.roughness = 0.35;
 
-  const mirror = makeMirror(THREE, renderer, ROOM.w, ROOM.d, ST.mirror ?? 0.55, ST.mirrorScale ?? 1);
+  /* a Quest 2 cannot afford the room drawn twice more per frame: no mirror */
+  const mirror = K.low ? new THREE.Object3D() : makeMirror(THREE, renderer, ROOM.w, ROOM.d, ST.mirror ?? 0.55, ST.mirrorScale ?? 1);
   mirror.rotation.x = -Math.PI / 2;
   mirror.position.y = 0.002;
   add(mirror);

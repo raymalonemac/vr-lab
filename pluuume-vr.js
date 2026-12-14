@@ -88,7 +88,7 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-export function mount({ THREE, scene, camera, leave }) {
+export function mount({ THREE, scene, camera, leave, low = false }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -218,7 +218,7 @@ export function mount({ THREE, scene, camera, leave }) {
   const ceilLight = new THREE.PointLight(0xffe2b8, 2.2, 14, 1.2); ceilLight.position.set(0, 2.6, -.5); group.add(ceilLight);
 
   const TREE = PR.tree(); TREE.group.position.set(-2.25, 0, -2.55); group.add(TREE.group);
-  const DECO = makeDeco(THREE, { W: ROOMP.W, D: ROOMP.D, H: ROOMP.H, dotTex: PR.dotTex, garlandPts: ROOMP.garlandPts, tree: TREE.group.position, window: new THREE.Vector3(-2.3, 0, -ROOMP.D / 2) });
+  const DECO = makeDeco(THREE, { W: ROOMP.W, D: ROOMP.D, H: ROOMP.H, dotTex: PR.dotTex, garlandPts: ROOMP.garlandPts, tree: TREE.group.position, window: new THREE.Vector3(-2.3, 0, -ROOMP.D / 2), low });
   group.add(DECO.group);
 
   /* the family's own things (pluuume-home.js) and the ways round them */

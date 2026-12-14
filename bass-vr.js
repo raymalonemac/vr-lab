@@ -91,16 +91,18 @@ export function mount({
      eyes to put a save dialog or a file picker in. The room supplies both,
      and decides for itself whether that means now or on the way out. */
   saveFile = null, pickFile = null, filesNow = () => true,
+  /* a Quest 2: no reflections in the floor, no lighting effects */
+  low = false,
 } = {}) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
 
   /* ---- the sky and the floor --------------------------------------- */
-  const sky = makeSky({ THREE, eye: 1.6 });
+  const sky = makeSky({ THREE, eye: 1.6, low });
   group.add(sky.mesh);
   /* the light rig: beams that ride the music and light up the panels */
-  const rave = makeRave({ THREE });
+  const rave = low ? { group: new THREE.Group(), wire() {}, update() {} } : makeRave({ THREE });
   group.add(rave.group);
 
   /* The face is worked out per pixel on the sphere, so there is nothing

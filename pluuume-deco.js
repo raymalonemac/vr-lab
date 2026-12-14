@@ -8,7 +8,7 @@
    for any of it: a headset pays for every light on every surface, so the
    beams, pools and bulbs are glowing shapes instead. */
 
-export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: winAt }) {
+export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: winAt, low = false }) {
   const g = new THREE.Group();
   const std = o => new THREE.MeshStandardMaterial(o);
   const add = THREE.AdditiveBlending;
@@ -43,7 +43,8 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
     const beam = new THREE.Mesh(geo, beamMat(col));
     beam.position.copy(a).lerp(b, .5);
     beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.clone().sub(b).normalize());
-    g.add(beam); beams.push(beam);
+    /* a Quest 2 keeps the lamps and their pools, not the beams in the air */
+    if (!low) g.add(beam); beams.push(beam);
     /* the lamp itself, a little can on the ceiling */
     const can = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, .16, 16), std({ color: 0x222226, metalness: .6, roughness: .4 }));
     can.position.copy(a).add(new THREE.Vector3(0, -.08, 0)); can.quaternion.copy(beam.quaternion); g.add(can);
@@ -142,7 +143,7 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   /* ---- fairy dust floating all through the room ---- */
   /* pink motes, each drifting slowly up or down on its own, swaying a little;
      now and then one catches the light and sparkles */
-  const NF = 450, fpos = new Float32Array(NF * 3), fcol = new Float32Array(NF * 3), fseed = [];
+  const NF = low ? 200 : 450, fpos = new Float32Array(NF * 3), fcol = new Float32Array(NF * 3), fseed = [];
   const FCOL = [[1, .55, .8], [1, .7, .88], [1, .45, .72], [1, .8, .92]];
   for (let i = 0; i < NF; i++) {
     fseed.push({ x: (Math.random() - .5) * (W - .6), y: .1 + Math.random() * (H - .2), z: (Math.random() - .5) * (D - .6),

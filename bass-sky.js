@@ -222,6 +222,12 @@ vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   float lod = clamp(fwidth(tw.x) + fwidth(tw.y), 0.0, 1.0);
   tile = mix(tile * inner, neon(uHue) * 0.22, smoothstep(0.25, 0.7, lod));
 
+#ifdef LOW
+  /* a Quest 2: a dark floor and its grid, nothing lit, nothing reflected */
+  vec2 gl = abs(fract(tw) - 0.5) / fwidth(tw);
+  float gr = 1.0 - min(min(gl.x, gl.y), 1.0);
+  return mix(INK, neon(uHue) * 0.5, gr * 0.6 * fade);
+#endif
   vec3 col = INK + tile;
 
   /* the sky, as light on a wet floor */
@@ -247,11 +253,15 @@ void main(){
   vec3 col;
 
   if (d.y < -0.0015) {
+#ifdef LOW
+    col = floorAt(d, uv, vec3(0.0));
+#else
     vec3 m = vec3(d.x, -d.y, d.z);
     vec2 muv = dirUV(m);
     vec3 ref = skyOf(uA, m, muv, 0.0);
     if (uMix < 0.999) ref = mix(skyOf(uB, m, muv, 0.0), ref, uMix);
     col = floorAt(d, uv, ref);
+#endif
   } else {
     col = skyOf(uA, d, uv, 1.0);
     if (uMix < 0.999) col = mix(skyOf(uB, d, uv, 1.0), col, uMix);
@@ -262,14 +272,16 @@ void main(){
   col = mix(col, neon(uv.x * 3.0 + uT * 0.3), line);
 
   /* the kick: a coloured lift, not a white strobe */
+#ifndef LOW
   col += neon(uHue + 0.5) * uFlash * 0.12;
+#endif
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.008;
 
   gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)), 1.0);
   #include <colorspace_fragment>
 }`;
 
-export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
+export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45, low = false }) {
   const uniforms = {
     uT:     { value: 0 },
     uA:     { value: 0 },
@@ -291,7 +303,7 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
     new THREE.SphereGeometry(radius, 48, 32),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms, vertexShader: VERT, fragmentShader: FRAG
+      uniforms, vertexShader: VERT, fragmentShader: (low ? '#define LOW\n' : '') + FRAG
     })
   );
   mesh.renderOrder = -1;
