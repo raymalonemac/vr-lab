@@ -51,8 +51,29 @@ export const FADERS = {
   distlevel: { label: 'DIST',      min: 0,  max: 1,    def: .25, fmt: pct },
   distdrive: { label: 'D.SEND',    min: 0,  max: 1,    def: .5,  fmt: pct },
   distcolor: { label: 'COLOR',     min: 0,  max: 1,    def: .5,  fmt: v => v < .34 ? 'dark' : v < .67 ? 'warm' : 'bright' },
-  tempo:     { label: 'BPM',       min: 60, max: 200,  def: 130, step: 1, fmt: v => String(Math.round(v)) }
+  tempo:     { label: 'BPM',       min: 60, max: 200,  def: 130, step: 1, fmt: v => String(Math.round(v)) },
+  /* the DRUMS page */
+  kpitch:    { label: 'START PITCH', min: 60,  max: 600,  def: 180, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  kend:      { label: 'END PITCH',   min: 25,  max: 150,  def: 48,  exp: true, fmt: v => Math.round(v) + 'Hz' },
+  ksweep:    { label: 'SWEEP',       min: .005, max: .4,  def: .07, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kdecay:    { label: 'DECAY',       min: .05, max: 1.5,  def: .30, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kclick:    { label: 'CLICK',       min: 0,   max: 1,    def: .25, fmt: pct },
+  kdrive:    { label: 'DRIVE',       min: 0,   max: 1,    def: 0,   fmt: pct },
+  ktone:     { label: 'TONE',        min: 150, max: 12000, def: 12000, exp: true, fmt: v => v >= 11900 ? 'OPEN' : Math.round(v) + 'Hz' },
+  hpitch:    { label: 'PITCH',       min: .4,  max: 2.5,  def: 1,   exp: true, fmt: v => v.toFixed(2) + 'x' },
+  hdecay:    { label: 'DECAY',       min: .01, max: .8,   def: .06, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  htone:     { label: 'TONE',        min: 1500, max: 15000, def: 7000, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  hreso:     { label: 'RESO',        min: .3,  max: 14,   def: .8,  exp: true, fmt: v => v.toFixed(1) },
+  hnoise:    { label: 'NOISE',       min: 0,   max: 1,    def: .25, fmt: pct },
+  hmetal:    { label: 'METAL',       min: 0,   max: 2,    def: 1,   fmt: pct }
 };
+const KICK_IDS = ['kpitch', 'kend', 'ksweep', 'kdecay', 'kclick', 'kdrive', 'ktone'];
+const HAT_IDS  = ['hpitch', 'hdecay', 'htone', 'hreso', 'hnoise', 'hmetal'];
+const DRUM_IDS = [...KICK_IDS, ...HAT_IDS];
+Object.assign(ICON_OF, {
+  kpitch: 'pitch', kend: 'pitch', ksweep: 'slides', kdecay: 'decay', kclick: 'kick', kdrive: 'dist', ktone: 'cutoff',
+  hpitch: 'pitch', hdecay: 'decay', htone: 'cutoff', hreso: 'reso', hnoise: 'hat', hmetal: 'timbre'
+});
 const nearIdx = (f, v) => { let b = 0; for (let i = 1; i < f.vals.length; i++) if (Math.abs(v - f.vals[i]) < Math.abs(v - f.vals[b])) b = i; return b; };
 const toVal  = (f, n) => f.vals ? f.vals[Math.max(0, Math.min(f.vals.length - 1, Math.round(n * (f.vals.length - 1))))]
                                : f.exp ? f.min * Math.pow(f.max / f.min, n) : f.min + (f.max - f.min) * n;
@@ -372,8 +393,8 @@ export function mount({
   }
 
   /* ---- the bar: transport, then the four pages --------------------- */
-  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'SETUP'];
-  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', SETUP: 'gear' };
+  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'DRUMS', 'SETUP'];
+  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', DRUMS: 'kick', SETUP: 'gear' };
 
   /* ---- four panes, not one sheet ------------------------------------
      It used to be one surface that swapped its contents, so looking at
@@ -398,6 +419,8 @@ export function mount({
     SYNTH:     { x:  0.70, y: 1.30, z: -1.52 },
     MIXER:     { x: -0.70, y: 0.66, z: -1.52 },
     SETUP:     { x:  0.70, y: 0.66, z: -1.52 },
+    /* off to your left, turned toward you, mirroring the slots on the right */
+    DRUMS:     { x: -1.55, y: 1.05, z: -0.95, aimX: 0 },
   };
   const panes = {};
   for (const n of PAGES) {
@@ -459,7 +482,7 @@ export function mount({
       faces[k] = { p: g.position.toArray(), q: g.quaternion.toArray(), s: g.scale.x };
     }
     try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, when: Date.now() }));
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, drums: Object.fromEntries(DRUM_IDS.map(k => [k, P[k]])), when: Date.now() }));
       layoutSays('SAVED');
     } catch (_) { layoutSays('NO ROOM'); }
   }
@@ -478,6 +501,13 @@ export function mount({
       /* the handle keeps its own tilt; give it the saved one so the next
          grab does not snap the panel back to the old angle */
       f.mv.setTilt(new THREE.Euler().setFromQuaternion(f.grp.quaternion, 'YXZ').x);
+    }
+    /* the drum sound comes back with the placement */
+    if (d.drums && typeof d.drums === 'object') {
+      for (const k of DRUM_IDS) {
+        const v = d.drums[k], f = FADERS[k];
+        if (typeof v === 'number' && isFinite(v)) { P[k] = clamp(v, f.min, f.max); Bass.P[k] = P[k]; }
+      }
     }
     /* the panel backing comes back with the placement */
     if (typeof d.backing === 'number' && isFinite(d.backing)) {
@@ -608,6 +638,37 @@ export function mount({
     PAGES.forEach(n => { box(BHOT, 'page:' + n, x, Y, pw, H, () => togglePage(n)); x += pw + gap; });
   })();
 
+  /* ---- buttons that go in -------------------------------------------
+     Every key stands on a deep ink side. When you press one, its top —
+     label and all — drops into that side for a moment, so you see it go
+     in under your finger. Done after the surface is painted, by lifting
+     the key's pixels and putting them back lower, so it works the same
+     for every key on every panel without each one knowing about it. */
+  const SINK = 8, SINK_MS = 170;
+  let downId = null, downFace = null, downAt = 0;
+  const sinkCv = document.createElement('canvas');
+  function sinkPressed(face) {
+    if (!downId || downFace !== face) return;
+    const r = face.hot.find(q => q.id === downId);
+    if (!r || r.drag) return;
+    const g = face.g, pad = 3;
+    const x = Math.max(0, r.x - pad), y = Math.max(0, r.y - pad);
+    const w = Math.min(face.px - x, r.w + pad * 2), h = Math.min(face.py - y, r.h + pad * 2);
+    if (w <= 0 || h <= 0) return;
+    sinkCv.width = w; sinkCv.height = h;
+    const sg = sinkCv.getContext('2d');
+    sg.clearRect(0, 0, w, h);
+    sg.drawImage(face.cv, x, y, w, h, 0, 0, w, h);
+    g.save();
+    g.beginPath(); g.rect(x, y, w, h + SINK + 4); g.clip();
+    g.clearRect(x, y, w, h + SINK + 4);
+    backPlate(g, face.px, face.py);
+    g.fillStyle = UI.INK;
+    UI.rr(g, r.x, r.y + SINK + 2, r.w, r.h, 14); g.fill();      /* the side it sinks into */
+    g.drawImage(sinkCv, x, y + SINK);
+    g.restore();
+  }
+
   function paintBar() {
     const g = bar.g;
     UI.clear(g, BARW, BARH);
@@ -635,6 +696,7 @@ export function mount({
         icon(g, ic, r.x + r.w / 2, cy, 46, { colour: UI.INK, width: 2.2, alpha: dis ? .4 : 1 });
       }
     }
+    sinkPressed(bar);
     bar.tex.needsUpdate = true;
   }
 
@@ -694,6 +756,7 @@ export function mount({
     if (!o.bare) UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
   }
   const MIXK = { knob: 2.3, bare: true };
+  const DRMK = { knob: 2.0 };
 
   /* What the line is, in the app's own words, on its own card. It is the
      only thing on these pages that is not a control, so it gets the
@@ -799,19 +862,39 @@ export function mount({
           UI.key(g, x + 4, 626, 58, 58, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === 'm:' + ch,
                                           r: 13, col: pwr ? UI.LIME : UI.HOT });
           if (pwr) UI.word(g, 'ON', x + 33, 655, { size: 19, track: 0.14 });
-          else icon(g, Bass.MUTE[ch] ? 'muted' : 'speaker', x + 33, 655, 30, { colour: UI.INK, width: 2 });
+          else UI.word(g, 'M', x + 33, 655, { size: 30, track: 0, halo: false });
           UI.key(g, x + 66, 626, 58, 58, { on: Bass.SOLO[ch], hot: hotId === 's:' + ch, r: 13, col: UI.CY });
-          icon(g, 'solo', x + 95, 655, 30, { colour: UI.INK, width: 2 });
+          UI.word(g, 'S', x + 95, 655, { size: 30, track: 0, halo: false });
           if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 95, 702, { size: 18, track: 0.18, colour: UI.MUT });
         });
         const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
         UI.key(g, 72, 716, 320, 84, { hot: hotId === 'soloclear', col: UI.CY, r: 16, disabled: !anyS });
-        UI.word(g, 'CLEAR SOLO', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
+        UI.word(g, 'CLEAR', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
                 { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
         drawH(g, 'deltime',   1120, 150, 600, 84, MIXK);
         drawH(g, 'revamt',    1120, 310, 600, 84, MIXK);
         drawH(g, 'distdrive', 1120, 470, 600, 84, MIXK);
         drawH(g, 'distcolor', 1120, 630, 600, 84, MIXK);
+      };
+    },
+
+    DRUMS() {
+      const col = (ids, x) => ids.forEach((id, i) => hfaderR(SHOT, id, x, 186 + i * 92, 690, 60));
+      col(KICK_IDS, 150); col(HAT_IDS, 1000);
+      /* tap a heading to hear that drum once, playing or not */
+      const hit = fn => () => { Bass.init(); Bass.resume(); fn(Bass.now() + .02); };
+      box(SHOT, 'aud:kick', 560, 24, 280, 64, hit(Bass.kick));
+      box(SHOT, 'aud:hat', 1300, 24, 280, 64, hit(Bass.hat));
+      return () => {
+        const g = sheet.g;
+        const head = (id, label, x) => {
+          UI.key(g, x, 24, 280, 64, { hot: hotId === id, r: 14 });
+          UI.word(g, label, x + 140, 56, { size: 24, track: 0.2 });
+        };
+        head('aud:kick', '\u25b6 KICK', 560);
+        head('aud:hat', '\u25b6 HATS', 1300);
+        KICK_IDS.forEach((id, i) => drawH(g, id, 150, 186 + i * 92, 690, 60, DRMK));
+        HAT_IDS.forEach((id, i) => drawH(g, id, 1000, 186 + i * 92, 690, 60, DRMK));
       };
     },
 
@@ -892,6 +975,7 @@ export function mount({
     g.beginPath(); g.moveTo(cx - 13, cy - 13); g.lineTo(cx + 13, cy + 13);
     g.moveTo(cx + 13, cy - 13); g.lineTo(cx - 13, cy + 13); g.stroke();
     pn.draw();
+    sinkPressed(pn);
     pn.tex.needsUpdate = true;
   }
   function paintSheet() { for (const n of open) paintPane(n); }
@@ -1176,13 +1260,14 @@ export function mount({
       if (hot) { UI.rr(g, b.x, b.y, b.w, b.h, 22); g.strokeStyle = UI.INK; g.lineWidth = 7; g.stroke(); }
     }
 
+    sinkPressed(rack);
     rack.tex.needsUpdate = true;
   }
 
   /* a small printed key on the rack, registered as it is drawn */
   function key(g, id, x, y, w, h, label, act) {
     const on = hotId === id;
-    g.save(); g.translate(0, 4); UI.rr(g, x, y, w, h, 14); g.fillStyle = UI.INK; g.fill(); g.restore();
+    g.save(); g.translate(0, 10); UI.rr(g, x, y, w, h, 14); g.fillStyle = UI.INK; g.fill(); g.restore();
     UI.rr(g, x, y, w, h, 14);
     g.fillStyle = on ? UI.LIME : UI.WHITE; g.fill();
     g.strokeStyle = UI.INK; g.lineWidth = 2; g.stroke();
@@ -1203,7 +1288,7 @@ export function mount({
     if (!h || !h.r) return false;
     hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
-    else h.r.act(h.u, h.v);
+    else { downId = h.r.id; downFace = face; downAt = performance.now(); h.r.act(h.u, h.v); }
     paint();
     return true;
   }
@@ -1359,6 +1444,9 @@ export function mount({
        the transport running, a take moving, a channel going quiet —
        is caught here rather than by remembering to repaint at each
        of the places that could change it. */
+    /* a pressed key comes back up a moment later */
+    if (downId && performance.now() - downAt > SINK_MS) { downId = null; downFace = null; paint(); }
+
     /* the word a slot says after you do something to it, fading out */
     for (let i = 0; i < Slots.N; i++) {
       if (!msgT[i]) continue;
@@ -1450,6 +1538,9 @@ export function mount({
     /* your layout, and the shelf the headset opens from */
     saveLayout, loadLayout,
     get backing() { return backing; },
+    /* hold a key down, as a press would, for a picture or a test */
+    holdKey(id, face) { downId = id; downFace = face; downAt = performance.now() + 1e9; paint(); },
+    releaseKey() { downId = null; downFace = null; paint(); },
     setBacking(v) { backing = clamp(v, 0, 1); paint(); },
     openShelf(i) { picking = i; shelfPage = 0; setRackMode(); paintRack(); },
     shelfPick, shelfCancel, get picking() { return picking; },

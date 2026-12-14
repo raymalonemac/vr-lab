@@ -285,7 +285,8 @@ const sig = () => {
 
     console.log('\nand nothing of this is in the way when you leave');
     await pg.evaluate(() => { LAB.leaveSpace(); });
-    await pg.waitForTimeout(1200);
+    /* the veil runs on frames, and a software renderer is slow to draw them */
+    await pg.waitForFunction(() => !LAB.inSpace, null, { timeout: 8000 }).catch(() => {});
     const gone = await pg.evaluate(() => ({
       inSpace: LAB.inSpace,
       armed: LAB.interactive.filter(o => o.name && o.name.indexOf('rack') === 0).length,
