@@ -357,7 +357,12 @@ export function mount({ THREE, scene, camera }) {
     draw(c, w, h);
     board.tex.needsUpdate = true;
   }
-  const title = (c, text, y = 110, size = 70) => { c.font = `700 ${size}px ${FONT}`; c.fillStyle = INK; c.fillText(text, 640, y); };
+  const title = (c, text, y = 110, size = 70) => {
+    /* shrink a long title until it fits the board */
+    c.font = `700 ${size}px ${FONT}`;
+    while (size > 30 && c.measureText(text).width > 1160) { size -= 2; c.font = `700 ${size}px ${FONT}`; }
+    c.fillStyle = INK; c.fillText(text, 640, y);
+  };
 
   /* ================= tweens: things fly ================= */
   const tweens = [];
@@ -1101,7 +1106,13 @@ export function mount({ THREE, scene, camera }) {
     const s = new THREE.Group();
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .02, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .2, metalness: .1 }));
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(.05, .12, .16, 20), new THREE.MeshStandardMaterial({ color: 0xf3e8ea, roughness: .3 }));
-    foot.position.y = -.09; s.add(plate, foot); s.visible = false; CAKES.add(s); stands.push(s);
+    foot.position.y = -.09; s.add(plate, foot);
+    /* a little wooden table under the cake stand, down to the floor (the plate is at 1 m) */
+    const wood = new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: .5 });
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .04, 40), wood); top.position.y = -.19; s.add(top);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .76, 16), wood); leg.position.y = -.59; s.add(leg);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.25, .28, .03, 32), wood); base.position.y = -.975; s.add(base);
+    s.visible = false; CAKES.add(s); stands.push(s);
   }
   const PINK = 0xff7eb6, WHITE = 0xfff6ee, CHOC = 0x6b3a22;
   function setColored(m, on, kind) { m.userData.on = on; m.material[0].color.setHex(on ? PINK : (kind === 'bar' ? CHOC : WHITE)); if (kind === 'bar') m.material[1].color.setHex(on ? 0xff9ec8 : 0x5a2f1a); }
@@ -1178,7 +1189,7 @@ export function mount({ THREE, scene, camera }) {
     paintBoard(c => { title(c, `Quel gâteau montre ${fw} ${fs} ?`, 220, 66); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.', 640, 420); });
     let wrongs = 0;
     shuffle(opts).forEach((o, i) => {
-      const a = (i - 1) * .55, at = new THREE.Vector3(Math.sin(a) * 1.3, 1.0, -Math.cos(a) * 1.3);
+      const a = (i - 1) * .7, at = new THREE.Vector3(Math.sin(a) * 1.35, 1.0, -Math.cos(a) * 1.35);
       stands[i].position.set(at.x, at.y - .01, at.z); stands[i].visible = true;
       const mine = makeCake('gateau', o.n, Array.from({ length: o.n }, (_, j) => j < o.k), at, m => {
         if (R.locked) return;
@@ -1313,6 +1324,27 @@ export function mount({ THREE, scene, camera }) {
     ]);
   }
   const guestLv = {};
+  /* the new bauble shows itself: it swells and shrinks, wiggles on its
+     branch and glows, for long enough that she finds the one Pluuume means */
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: PR.dotTex, color: 0xffe0f0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  halo.scale.setScalar(.4); group.add(halo);
+  let shown = null;
+  function showOff(m) {
+    if (shown) { shown.m.scale.setScalar(1); shown.m.position.copy(shown.home); }
+    shown = { m, home: m.position.clone(), until: now + 10 };
+  }
+  function stepShowOff(t, dt) {
+    if (!shown) { halo.material.opacity = 0; return; }
+    const { m, home } = shown, left = shown.until - t;
+    if (left <= 0) { m.scale.setScalar(1); m.position.copy(home); shown = null; halo.material.opacity = 0; return; }
+    const fadeOut = Math.min(1, left / 1.5);
+    m.scale.setScalar(1 + (1.3 + .7 * Math.sin(t * 6)) * fadeOut);
+    m.position.set(home.x + Math.sin(t * 9) * .02 * fadeOut, home.y + Math.abs(Math.sin(t * 4.5)) * .05 * fadeOut, home.z + Math.cos(t * 7) * .015 * fadeOut);
+    m.getWorldPosition(halo.position);
+    halo.scale.setScalar(.55 + .25 * Math.sin(t * 6));
+    halo.material.opacity = (.55 + .35 * Math.sin(t * 6)) * fadeOut;
+    if (Math.random() < dt * 14) burst(halo.position, 2);
+  }
   /* end of a round: stars, and a new bauble flies onto her tree */
   function endRound() {
     state = 'result';
@@ -1338,7 +1370,7 @@ export function mount({ THREE, scene, camera }) {
     group.add(flyer);
     flyer.position.set(0, 1.4, -.9);
     const dest = TREE.group.localToWorld(target.position.clone());
-    setTimeout(() => fly(flyer, dest, 1.6, { arc: .5, done: () => { group.remove(flyer); dressTree(); burst(dest, 40); sfx.star(); } }), 700);
+    setTimeout(() => fly(flyer, dest, 1.6, { arc: .5, done: () => { group.remove(flyer); dressTree(); burst(dest, 40); sfx.star(); showOff(target); } }), 700);
     abbyPop();
     paintBoard(c => {
       title(c, 'Bravo ! ✨', 150, 110);
@@ -1365,6 +1397,7 @@ export function mount({ THREE, scene, camera }) {
     now = t;
     camera.getWorldPosition(_c);
     stepTweens(dt);
+    stepShowOff(t, dt);
 
     /* fairy dust */
     for (let i = 0; i < NB; i++) {
@@ -1515,6 +1548,7 @@ export function mount({ THREE, scene, camera }) {
     get state() { return state; }, get game() { return game; }, get round() { return R; },
     get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
     /* for a test: finish the question in front of her as if she got it */
+    get showing() { return shown ? { scale: +shown.m.scale.x.toFixed(2), halo: +halo.material.opacity.toFixed(2), at: halo.position.toArray().map(v => +v.toFixed(2)) } : null; },
     _win: () => { if (R && !R.locked) { active = null; answered(null, 300); } }
   };
 }
