@@ -21,6 +21,7 @@ import { makeSky } from './bass-sky.js';
 import { movable } from './panel-move.js';
 import * as Slots from './bass-slots.js';
 import * as Midi from './bass-midi.js';
+import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
@@ -418,6 +419,56 @@ export function mount({
     paint();
   }
   const togglePage = n => (open.has(n) ? closePage(n) : openPage(n));
+
+  /* ---- your layout, kept ---------------------------------------------
+     Where every panel stands, which way it faces, how big you made it and
+     which pages are open. SAVE on the SETUP page writes it to the
+     browser's own storage — that happens right away, headset on — and
+     LOAD puts everything back where it was. The SETUP pane stays open
+     either way, since that is where your hand is. */
+  const LAYOUT_KEY = 'b303vrlayout';
+  let layoutMsg = '', layoutTimer = 0;
+  const layoutSays = m => {
+    layoutMsg = m; paint();
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(() => { layoutMsg = ''; paint(); }, 2600);
+  };
+  const LAYOUT_FACES = () => ({ bar, roll, rack, ...Object.fromEntries(PAGES.map(n => ['pane:' + n, panes[n]])) });
+  const hasLayout = () => { try { return !!localStorage.getItem(LAYOUT_KEY); } catch (_) { return false; } };
+
+  function saveLayout() {
+    const faces = {};
+    for (const [k, f] of Object.entries(LAYOUT_FACES())) {
+      const g = f.grp;
+      faces[k] = { p: g.position.toArray(), q: g.quaternion.toArray(), s: g.scale.x };
+    }
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], when: Date.now() }));
+      layoutSays('SAVED');
+    } catch (_) { layoutSays('NO ROOM'); }
+  }
+
+  function loadLayout() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (_) { d = null; }
+    if (!d || !d.faces) { layoutSays('NOTHING SAVED'); return; }
+    const ok = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
+    for (const [k, f] of Object.entries(LAYOUT_FACES())) {
+      const L = d.faces[k];
+      if (!L || !ok(L.p) || L.p.length !== 3 || !ok(L.q) || L.q.length !== 4) continue;
+      f.grp.position.fromArray(L.p);
+      f.grp.quaternion.fromArray(L.q).normalize();
+      if (typeof L.s === 'number' && isFinite(L.s)) f.mv.setScale(L.s);
+      /* the handle keeps its own tilt; give it the saved one so the next
+         grab does not snap the panel back to the old angle */
+      f.mv.setTilt(new THREE.Euler().setFromQuaternion(f.grp.quaternion, 'YXZ').x);
+    }
+    const want = new Set((Array.isArray(d.open) ? d.open : []).filter(n => panes[n]));
+    want.add('SETUP');
+    for (const n of PAGES) if (!want.has(n) && open.has(n)) closePage(n);
+    for (const n of PAGES) if (want.has(n) && !open.has(n)) openPage(n);
+    layoutSays('LOADED');
+  }
   /* ---- standing in the same line as somebody else -------------------
      The generator is pure, so the whole of what this app is doing fits in
      a handful of numbers: the key the dice came off, the root, the scale,
@@ -752,6 +803,8 @@ export function mount({
         try { localStorage.setItem('b303libon', styleOn ? '1' : '0'); } catch (_) {}
         reshape(); paint();
       });
+      box(SHOT, 'laysave', RX, 752, 250, 84, () => saveLayout());
+      box(SHOT, 'layload', RX + RW - 250, 752, 250, 84, () => loadLayout());
       return () => {
         const g = sheet.g;
         icon(g, 'root', 34, 188, 40, { colour: UI.INK, width: 2.4 });
@@ -777,6 +830,13 @@ export function mount({
         UI.word(g, STYLE ? (styleOn ? 'MY DOWNLOADS' : 'OFF') : 'NOTHING LEARNED', 820, 708,
                 { size: 21, track: 0.16, colour: STYLE ? UI.INK : UI.MUT });
         readout(g, RX, RY, RW, RH);
+
+        UI.word(g, layoutMsg ? 'LAYOUT \u00b7 ' + layoutMsg : 'MY LAYOUT', RX + RW / 2, 732,
+                { size: 20, track: 0.2, colour: layoutMsg ? UI.INK : UI.MUT });
+        UI.key(g, RX, 752, 250, 84, { hot: hotId === 'laysave', r: 14 });
+        UI.word(g, 'SAVE', RX + 125, 794, { size: 26, track: 0.2 });
+        UI.key(g, RX + RW - 250, 752, 250, 84, { hot: hotId === 'layload', r: 14, disabled: !hasLayout() });
+        UI.word(g, 'LOAD', RX + RW - 125, 794, { size: 26, track: 0.2, colour: hasLayout() ? UI.INK : UI.MUT });
       };
     }
   };
@@ -881,10 +941,15 @@ export function mount({
     if (!pat.length) { says(i, 'EMPTY'); return; }
     const bytes = Midi.write(pat, { bpm: sl.bpm, name: 'BASSLINER303 ' + (i + 1) });
     const name = Midi.filename(sl.bpm, sl.bars);
-    const now = filesNow();
+    /* onto the shelf now, headset or not: that is the save you can use
+       straight away, OPEN in the headset picks from it */
+    const kept = Shelf.put(name, bytes);
+    says(i, kept ? 'SAVED' : 'NO ROOM');
+    /* and the copy on disk, which the browser writes now outside the
+       headset and on the way out inside it */
     Promise.resolve(saveFile(name, bytes)).then(ok => {
-      says(i, ok === false ? 'NO' : now ? 'SAVED' : 'ON EXIT');
-    }).catch(() => says(i, 'NO'));
+      if (!kept) says(i, ok === false ? 'NO' : filesNow() ? 'SAVED' : 'ON EXIT');
+    }).catch(() => { if (!kept) says(i, 'NO'); });
   }
 
   /* A file, once it has been chosen, into a slot. Split out from the
@@ -907,19 +972,36 @@ export function mount({
       when: Date.now(),
     });
     if (!take) { says(i, 'EMPTY'); return false; }
+    /* a file brought in from disk goes on the shelf too, so it is there
+       to open next time you are in the headset */
+    if (file.fromDisk) Shelf.put(file.name, file.bytes);
     slots[i] = take;
     Slots.save(slots);
     says(i, 'IN');
     return true;
   }
 
+  /* OPEN: outside the headset, the normal picker. Inside, the shelf, as a
+     list on the rack itself — no waiting for the way out. */
+  let picking = -1, shelfPage = 0;
+  const SHELF_ROWS = 7;
+
   function openInto(i) {
+    if (!filesNow()) { picking = i; shelfPage = 0; setRackMode(); paintRack(); return; }
     if (!pickFile) return;
-    says(i, filesNow() ? 'PICK…' : 'ON EXIT');
+    says(i, 'PICK…');
     Promise.resolve(pickFile())
-      .then(file => openFileInto(i, file))
+      .then(file => openFileInto(i, file ? { ...file, fromDisk: true } : file))
       .catch(() => says(i, 'NO'));
   }
+  function shelfPick(k) {
+    const i = picking;
+    picking = -1; setRackMode();
+    const f = Shelf.get(k);
+    if (f) openFileInto(i, f); else says(i, 'GONE');
+    paintRack();
+  }
+  function shelfCancel() { picking = -1; setRackMode(); paintRack(); }
 
   /* ---- the rack, drawn ------------------------------------------------ */
 
@@ -932,9 +1014,51 @@ export function mount({
 
   let overSlot = -1;              /* the slot a dragged take is hovering */
 
+  /* The rack's hit list is either the four slots or the shelf list. */
+  function setRackMode() {
+    RHOT.length = 0;
+    if (picking < 0) for (let i = 0; i < Slots.N; i++) {
+      const b = slotBox(i);
+      box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
+    }
+  }
+
+  function paintShelf(g) {
+    const files = Shelf.list();
+    const pages = Math.max(1, Math.ceil(files.length / SHELF_ROWS));
+    shelfPage = Math.min(shelfPage, pages - 1);
+    UI.word(g, 'OPEN INTO ' + (picking + 1), SLOT_X0, 32, { size: 26, track: 0.3, align: 'left', colour: UI.INK });
+    UI.word(g, 'SAVED IN THIS BROWSER', RACKW - SLOT_X0, 32,
+            { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
+    if (!files.length) {
+      UI.word(g, 'NOTHING ON THE SHELF YET', RACKW / 2, 250, { size: 26, track: 0.2, colour: UI.MUT });
+      UI.word(g, 'SAVE A SLOT, OR OPEN A FILE', RACKW / 2, 300, { size: 21, track: 0.16, colour: UI.MUT });
+      UI.word(g, 'OUTSIDE THE HEADSET ONCE', RACKW / 2, 336, { size: 21, track: 0.16, colour: UI.MUT });
+    }
+    const rh = 70, y0 = 66;
+    for (let r = 0; r < SHELF_ROWS; r++) {
+      const k = shelfPage * SHELF_ROWS + r, f = files[k];
+      if (!f) break;
+      const y = y0 + r * (rh + 8);
+      key(g, 'shelf:' + k, SLOT_X0, y, RACKW - 2 * SLOT_X0, rh,
+          f.name.replace(/\.midi?$/i, '').toUpperCase().slice(0, 34), () => shelfPick(k));
+    }
+    const by = RACKH - 86;
+    key(g, 'shelfcancel', SLOT_X0, by, 220, 64, 'CANCEL', shelfCancel);
+    if (pages > 1) {
+      key(g, 'shelfprev', RACKW - SLOT_X0 - 300, by, 120, 64, '\u2039',
+          () => { shelfPage = (shelfPage + pages - 1) % pages; setRackMode(); paintRack(); });
+      UI.word(g, (shelfPage + 1) + '/' + pages, RACKW - SLOT_X0 - 150, by + 32,
+              { size: 22, track: 0.1, colour: UI.MUT });
+      key(g, 'shelfnext', RACKW - SLOT_X0 - 120, by, 120, 64, '\u203a',
+          () => { shelfPage = (shelfPage + 1) % pages; setRackMode(); paintRack(); });
+    }
+  }
+
   function paintRack() {
     const g = rack.g;
     UI.clear(g, RACKW, RACKH);
+    if (picking >= 0) { paintShelf(g); rack.tex.needsUpdate = true; return; }
 
     UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
     UI.word(g, 'DRAG A LINE OFF THE ROLL', RACKW - SLOT_X0, 32,
@@ -1031,10 +1155,7 @@ export function mount({
   /* The slot bodies, registered once. The keys drawn on top of them
      register themselves as they are drawn, and sit later in the list, so
      a press on SAVE finds SAVE and not the slot underneath. */
-  for (let i = 0; i < Slots.N; i++) {
-    const b = slotBox(i);
-    box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
-  }
+  setRackMode();
 
   rack.pick.userData.onSelect = () => press(rack, rayRef);
 
@@ -1288,6 +1409,11 @@ export function mount({
     /* the four slots, and every door into them */
     get slots() { return slots; },
     dropInto, recall, clearSlot, saveSlot, openInto, openFileInto,
+    /* your layout, and the shelf the headset opens from */
+    saveLayout, loadLayout,
+    openShelf(i) { picking = i; shelfPage = 0; setRackMode(); paintRack(); },
+    shelfPick, shelfCancel, get picking() { return picking; },
+    shelf: () => Shelf.list(),
     get holding() { return inHand; },
     patternOf,
     goHistory,
