@@ -449,32 +449,245 @@ THEMES.neumorphic = {
   id: 'neumorphic',
   /* the hub's tokens, as numbers a renderer can use */
   base: 0xe3e6eb, base2: 0xdadee4, hi: 0xffffff, lo: 0xbcc2cc, ink: 0x262a31,
-  accent: 0x6a4fd6, accent2: 0x14a394,
-  exposure: 0.92,
+  accent: 0x6a4fd6, accent2: 0x14a394, accent3: 0x2ec4b6,
+  /* the air: what the fog fades into and what shows past the windows'
+     edges. A touch of lavender, so the room reads as dusk and not as an
+     operating theatre. */
+  air: 0xe2e1ec,
+  exposure: 0.95,
   fog: { near: 17, far: 40 },
 
-  /* an equirectangular sky, blurred into an environment map. Soft indoor
-     light is most of what makes these surfaces look like plaster. */
+  /* an equirectangular sky, blurred into an environment map. A warm band
+     where the windows are and two coloured patches low down, so the
+     polished floor and the plinths pick up a little purple and teal. */
   sky(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0.00, '#f4f6f9');
-    g.addColorStop(0.42, '#e6e9ee');
-    g.addColorStop(0.62, '#d8dce3');
-    g.addColorStop(1.00, '#bcc2cc');
+    g.addColorStop(0.00, '#f6f4fb');
+    g.addColorStop(0.40, '#e8e6f0');
+    g.addColorStop(0.50, '#f3dfe4');
+    g.addColorStop(0.62, '#d6d8e4');
+    g.addColorStop(1.00, '#b9bfcc');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    [[0.25, 'rgba(106,79,214,0.38)'], [0.75, 'rgba(20,163,148,0.34)']].forEach(([x, c]) => {
+      ctx.save();
+      ctx.translate(x * w, h * 0.56); ctx.scale(1, 0.35);
+      const r = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.2);
+      r.addColorStop(0, c); r.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = r; ctx.fillRect(-w * 0.2, -w * 0.2, w * 0.4, w * 0.4);
+      ctx.restore();
+    });
   },
 
-  floor(PPM) {
-    const S = 1024;
+  /* Polished terrazzo: pale stone with chips in it, a few of them in the
+     lab's colours, and an inlaid band that runs purple to teal around the
+     ring of plinths. Low roughness, so it catches the skylight. */
+  floor() {
+    const S = 2048, PPM = S / ROOM.w;
     const tex = bake(S, S, (ctx, w, h) => {
-      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.04, w / 2, h / 2, w * 0.60);
-      g.addColorStop(0.00, '#e9ecf0');
-      g.addColorStop(0.50, '#dcdfe5');
-      g.addColorStop(1.00, '#c5cad3');
+      const cx = w / 2, cy = h / 2;
+      const g = ctx.createRadialGradient(cx, cy, w * 0.03, cx, cy, w * 0.64);
+      g.addColorStop(0.00, '#f0eff5');
+      g.addColorStop(0.50, '#e3e3eb');
+      g.addColorStop(1.00, '#c9cbd6');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      grain(ctx, w, h, 8);
+
+      let seed = 1337;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const CHIPS = [
+        [0.40, 'rgba(118,122,140,0.30)'], [0.30, 'rgba(255,255,255,0.75)'],
+        [0.18, 'rgba(160,160,182,0.32)'], [0.05, 'rgba(106,79,214,0.42)'],
+        [0.04, 'rgba(20,163,148,0.40)'],  [0.03, 'rgba(46,196,182,0.40)']
+      ];
+      for (let i = 0; i < 30000; i++) {
+        const x = rnd() * w, y = rnd() * h;
+        const r = 0.7 + Math.pow(rnd(), 3) * 3.6;
+        let pick = rnd(), col = CHIPS[0][1];
+        for (const [p, c] of CHIPS) { if (pick < p) { col = c; break; } pick -= p; }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        const n = 5, a0 = rnd() * 6.28;
+        for (let k = 0; k < n; k++) {
+          const a = a0 + k / n * 6.283, rr = r * (0.6 + rnd() * 0.6);
+          ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      /* the skylight's pool on the floor */
+      const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, 3.6 * PPM);
+      pool.addColorStop(0, 'rgba(255,255,255,0.45)');
+      pool.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
+
+      /* the inlay: a band that walks round the colours, two hairlines
+         either side and a tick every 15 degrees */
+      const R = 3.32 * PPM;
+      let band = '#6a4fd6';
+      if (ctx.createConicGradient) {
+        band = ctx.createConicGradient(0, cx, cy);
+        band.addColorStop(0.00, '#6a4fd6'); band.addColorStop(0.33, '#14a394');
+        band.addColorStop(0.66, '#2ec4b6'); band.addColorStop(1.00, '#6a4fd6');
+      }
+      ctx.strokeStyle = band; ctx.lineWidth = 0.075 * PPM;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+      [R - 0.06 * PPM, R + 0.06 * PPM].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(106,79,214,0.35)'; ctx.lineWidth = 1.5;
+      [R - 0.16 * PPM, R + 0.16 * PPM].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(58,63,72,0.35)'; ctx.lineWidth = 2;
+      for (let k = 0; k < 24; k++) {
+        const a = k / 24 * Math.PI * 2, r0 = R + 0.2 * PPM, r1 = R + (k % 6 ? 0.28 : 0.4) * PPM;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+      }
+      grain(ctx, w, h, 5);
     });
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.93, metalness: 0, envMapIntensity: 0.30 });
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.34, metalness: 0, envMapIntensity: 0.95 });
+  },
+
+  /* What you see through the side windows: the hills over a lake at dusk,
+     painted once. It stands a few metres outside the wall, so it moves
+     against the window frames as you walk, like a real view does. */
+  landscape(seed, sunX) {
+    const tex = bake(2048, 1024, (ctx, w, h) => {
+      const HZ = h * 0.72;
+      let s = seed;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, HZ);
+      sky.addColorStop(0.00, '#7a73cc');
+      sky.addColorStop(0.35, '#a79fe5');
+      sky.addColorStop(0.70, '#dccbee');
+      sky.addColorStop(0.92, '#f7d6df');
+      sky.addColorStop(1.00, '#fde5d6');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, HZ + 2);
+
+      for (let i = 0; i < 140; i++) {           /* the first stars */
+        const y = rnd() * HZ * 0.45;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.5) * (1 - y / (HZ * 0.45)) + ')';
+        ctx.fillRect(rnd() * w, y, 2, 2);
+      }
+
+      const sx = sunX * w, sy = HZ - h * 0.05;
+      const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, w * 0.33);
+      glow.addColorStop(0, 'rgba(255,238,220,0.95)');
+      glow.addColorStop(0.25, 'rgba(255,214,214,0.45)');
+      glow.addColorStop(1, 'rgba(255,214,214,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, HZ);
+      ctx.fillStyle = '#fff6ec';
+      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+
+      for (let i = 0; i < 9; i++) {             /* long, thin evening cloud */
+        const cy = HZ * (0.30 + rnd() * 0.45), cx = rnd() * w, cw = 200 + rnd() * 420;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.09);
+        const c = ctx.createRadialGradient(0, 0, 0, 0, 0, cw);
+        c.addColorStop(0, 'rgba(255,222,232,0.55)'); c.addColorStop(1, 'rgba(255,222,232,0)');
+        ctx.fillStyle = c; ctx.fillRect(-cw, -cw, cw * 2, cw * 2);
+        ctx.restore();
+      }
+
+      /* four ridges, hazier the further away they are */
+      const RIDGES = [
+        { col: '#c3b8e6', amp: 0.13, base: 0.010 },
+        { col: '#9e95d4', amp: 0.10, base: 0.004 },
+        { col: '#6f78b8', amp: 0.07, base: 0.000 },
+        { col: '#3e6a86', amp: 0.05, base: -0.004 }
+      ];
+      const ridges = RIDGES.map(r => {
+        const f = [rnd() * 3 + 2, rnd() * 7 + 5, rnd() * 17 + 11], p = [rnd() * 6, rnd() * 6, rnd() * 6];
+        const pts = [];
+        for (let x = 0; x <= w; x += 8) {
+          const u = x / w;
+          const n = 0.55 * Math.sin(u * f[0] + p[0]) + 0.3 * Math.sin(u * f[1] + p[1]) + 0.15 * Math.sin(u * f[2] + p[2]);
+          pts.push([x, HZ - h * (r.base + r.amp * (0.5 + 0.5 * n))]);
+        }
+        return { r, pts };
+      });
+
+      /* the lake, under it all, with the sky turned over in it */
+      const lake = ctx.createLinearGradient(0, HZ, 0, h);
+      lake.addColorStop(0.00, '#efd3df');
+      lake.addColorStop(0.25, '#b9b0e4');
+      lake.addColorStop(1.00, '#6964b2');
+      ctx.fillStyle = lake; ctx.fillRect(0, HZ, w, h - HZ);
+
+      ridges.forEach(({ r, pts }) => {          /* their reflections */
+        ctx.fillStyle = r.col; ctx.globalAlpha = 0.28;
+        ctx.beginPath(); ctx.moveTo(0, HZ);
+        pts.forEach(([x, y]) => ctx.lineTo(x, HZ + (HZ - y) * 0.85));
+        ctx.lineTo(w, HZ); ctx.closePath(); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ridges.forEach(({ r, pts }) => {
+        ctx.fillStyle = r.col;
+        ctx.beginPath(); ctx.moveTo(0, HZ + 1);
+        pts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(w, HZ + 1); ctx.closePath(); ctx.fill();
+      });
+
+      /* the sun's path on the water, and wind lines across it */
+      for (let y = HZ + 4; y < h; y += 5 + (y - HZ) * 0.04) {
+        const k = (y - HZ) / (h - HZ), half = 14 + k * 90 * (0.5 + rnd());
+        ctx.fillStyle = 'rgba(255,240,228,' + (0.75 * (1 - k)) + ')';
+        ctx.fillRect(sx - half + (rnd() - 0.5) * 30, y, half * 2, 1.5 + k * 2);
+      }
+      for (let i = 0; i < 160; i++) {
+        const y = HZ + Math.pow(rnd(), 1.6) * (h - HZ), k = (y - HZ) / (h - HZ);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.10 + 0.18 * (1 - k)) + ')';
+        ctx.fillRect(rnd() * w, y, 30 + rnd() * 160 * (0.3 + k), 1 + k * 1.5);
+      }
+
+      /* the near shore: firs, low on both edges */
+      [[0, 0.30], [0.72, 1]].forEach(([a, b]) => {
+        for (let i = 0; i < 70; i++) {
+          const x = (a + rnd() * (b - a)) * w;
+          const edge = Math.min(x / w - a, b - x / w) / (b - a);
+          const tall = (30 + rnd() * 50) * (0.6 + Math.min(1, edge * 4));
+          const foot = HZ + 6 + rnd() * 6;
+          ctx.fillStyle = rnd() < 0.5 ? '#2f5468' : '#36606f';
+          ctx.beginPath();
+          ctx.moveTo(x, foot - tall);
+          ctx.lineTo(x + tall * 0.22, foot); ctx.lineTo(x - tall * 0.22, foot);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#2f5468';
+        ctx.fillRect(a * w, HZ + 4, (b - a) * w, 10);
+      });
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false });
+  },
+
+  /* The skylight: a pale evening sky with soft cloud, seen straight up. */
+  skylight() {
+    const tex = bake(1024, 1024, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w * 0.42, h * 0.45, 0, w / 2, h / 2, w * 0.75);
+      g.addColorStop(0.00, '#fbfaff');
+      g.addColorStop(0.55, '#e6e1f8');
+      g.addColorStop(1.00, '#cdc4ef');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      let s = 91;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 26; i++) {
+        const x = rnd() * w, y = rnd() * h, r = 60 + rnd() * 160;
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55);
+        const c = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        c.addColorStop(0, 'rgba(255,255,255,0.55)'); c.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = c; ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
+      }
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+  },
+
+  /* a soft round light, tinted per use */
+  pool() {
+    return bake(256, 256, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      g.addColorStop(0.0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.4, 'rgba(255,255,255,0.45)');
+      g.addColorStop(1.0, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
   },
 
   /* A panelled wall: five pressed-in panels, a dado reveal, and the air
@@ -485,21 +698,21 @@ THEMES.neumorphic = {
     const tex = bake(W, H, (ctx, w, h) => {
       const Y = m => h - m * PPM;                   // metres from the floor
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0.00, '#eceef2');
-      g.addColorStop(0.60, '#e1e4ea');
-      g.addColorStop(0.90, '#d6dae1');
-      g.addColorStop(1.00, '#c2c8d2');              // contact shade at the floor
+      g.addColorStop(0.00, '#efeef4');
+      g.addColorStop(0.60, '#e3e3eb');
+      g.addColorStop(0.90, '#d7d8e2');
+      g.addColorStop(1.00, '#c3c6d3');              // contact shade at the floor
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
       if (!panelled) {
-        /* the light each opening spills onto the wall around it */
+        /* the evening light each window spills onto the wall around it */
         NICHE.at.forEach(off => {
           const cx = (span / 2 + off) * PPM, cy = Y(NICHE.y);
           const r = NICHE.h * 0.95 * PPM;
           const gl = ctx.createRadialGradient(cx, cy, NICHE.w * 0.3 * PPM, cx, cy, r);
-          gl.addColorStop(0.0, 'rgba(255,255,255,0.55)');
-          gl.addColorStop(0.45, 'rgba(255,255,255,0.22)');
-          gl.addColorStop(1.0, 'rgba(255,255,255,0)');
+          gl.addColorStop(0.0, 'rgba(255,228,226,0.55)');
+          gl.addColorStop(0.45, 'rgba(226,214,255,0.25)');
+          gl.addColorStop(1.0, 'rgba(226,214,255,0)');
           ctx.fillStyle = gl;
           ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
         });
@@ -521,7 +734,26 @@ THEMES.neumorphic = {
         ctx.fillRect(0, Y(3.06), w, 2);
         ctx.fillStyle = 'rgba(150,158,172,0.35)';
         ctx.fillRect(0, Y(3.06) + 2, w, 1);
+
+        /* uplights between the panels, purple and teal in turn, washing
+           up over the panel edges the way real light would */
+        for (let i = 0; i <= n; i++) {
+          const x = (side - gap / 2 + i * (pw + gap)) * PPM;
+          ctx.save();
+          ctx.translate(x, Y(0.12)); ctx.scale(1, 3.2);
+          const r = 0.75 * PPM;
+          const u = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+          u.addColorStop(0, i % 2 ? 'rgba(20,163,148,0.30)' : 'rgba(106,79,214,0.30)');
+          u.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = u; ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.restore();
+        }
       }
+      /* the cove's glow, falling down the top of every wall */
+      const cove = ctx.createLinearGradient(0, 0, 0, 0.7 * PPM);
+      cove.addColorStop(0, 'rgba(214,204,255,0.55)');
+      cove.addColorStop(1, 'rgba(214,204,255,0)');
+      ctx.fillStyle = cove; ctx.fillRect(0, 0, w, 0.7 * PPM);
       grain(ctx, w, h, 6);
     });
     return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0, envMapIntensity: 0.24 });
@@ -533,7 +765,8 @@ THEMES.neumorphic = {
   trim()    { return new THREE.MeshStandardMaterial({ color: 0xe8ebf0, roughness: 0.8, metalness: 0, envMapIntensity: 0.35 }); },
   skirt()   { return new THREE.MeshStandardMaterial({ color: 0xc9cfd9, roughness: 0.76, metalness: 0, envMapIntensity: 0.4 }); },
   glow()    { return new THREE.MeshBasicMaterial({ color: 0xffffff }); },
-  reveal()  { return new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.4 }); },
+  cove(hex) { return new THREE.MeshBasicMaterial({ color: hex, toneMapped: false }); },
+  reveal()  { return new THREE.MeshBasicMaterial({ color: 0x2ec4b6, transparent: true, opacity: 0.85, toneMapped: false }); },
 
   /* ---- plinths ---- */
   plinthBody() { return new THREE.MeshStandardMaterial({ color: 0xdfe3e9, roughness: 0.62, metalness: 0, envMapIntensity: 0.75 }); },
@@ -802,12 +1035,12 @@ THEMES.neumorphic = {
 
   lights(scene) {
     const g = new THREE.Group();
-    g.add(new THREE.HemisphereLight(0xffffff, 0xb9c0cc, 0.40));
-    const key = new THREE.DirectionalLight(0xfffdf8, 0.30);      // upper left
-    key.position.set(-6, 8, 5);
+    g.add(new THREE.HemisphereLight(0xf4f1ff, 0xbcc6cf, 0.42));
+    const key = new THREE.DirectionalLight(0xfff0e6, 0.36);      // the low sun, through the west windows
+    key.position.set(-8, 5, 3);
     g.add(key);
-    const fill = new THREE.DirectionalLight(0xd9e0ea, 0.10);    // cool, lower right
-    fill.position.set(6, 2.2, -5);
+    const fill = new THREE.DirectionalLight(0xd2f0ee, 0.16);    // teal, from the east
+    fill.position.set(7, 2.6, -4);
     g.add(fill);
     scene.add(g);
     return g;
