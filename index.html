@@ -1258,7 +1258,10 @@ const WALLS = [
   { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, opts: { panels: 4 } },
   { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, opts: { panels: 5 } },
   { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, opts: { panels: 4 } },
-  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: { view: VIEW }, view: true }
+  /* the back wall: a view out to the lake, unless the style closes it */
+  THEME.noView
+    ? { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: {} }
+    : { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: { view: VIEW }, view: true }
 ];
 WALLS.forEach(w => { w.mat = THEME.wall(w.span, ROOM.h, w.opts); });
 
@@ -1372,7 +1375,7 @@ perimeter(0, span => {
        and the lake beyond. The landscape is half a cylinder 15 m out, so
        whichever way you look through the glass there is hillside there,
        and it slides against the frame as you walk. --- */
-{
+if (WALLS.some(w => w.view)) {
   const w = WALLS.find(w => w.view);
   const g = new THREE.Group();
   const W = VIEW.w, H = VIEW.h, D = VIEW.d, F = VIEW.frame;
@@ -1563,12 +1566,43 @@ PROJECTS.forEach((p, i) => {
 /* The screenshots arrive after the room does: 13 pictures are worth about
    780 KB, and a headset should not stare at a blank page waiting for them.
    Each window is repainted as its own picture lands. */
+/* ?diag puts a small readout in the corner: how many screenshots arrived,
+   what the GPU is, and any error. For checking a phone you cannot debug. */
+const DIAG = new URLSearchParams(location.search).has('diag') ? (() => {
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;margin:0;padding:8px 10px;max-width:70vw;' +
+    'font:11px/1.4 ui-monospace,monospace;color:#bff;background:rgba(0,0,0,.75);border-radius:8px;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(el);
+  const d = { ok: 0, bad: [], errs: [], el };
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  d.gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  d.max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  addEventListener('error', e => { d.errs.push(String(e.message)); d.show(); });
+  addEventListener('unhandledrejection', e => { d.errs.push(String(e.reason)); d.show(); });
+  d.show = () => {
+    const i = renderer.info;
+    el.textContent = 'shots ' + d.ok + '/' + plinths.filter(q => q.p.shot).length + (d.bad.length ? '  missing: ' + d.bad.join(', ') : '') +
+      '\ngpu ' + d.gpu + '  max tex ' + d.max + '  dpr ' + renderer.getPixelRatio().toFixed(2) +
+      '\ntextures ' + i.memory.textures + '  geometries ' + i.memory.geometries +
+      '\ngl error ' + gl.getError() + (d.errs.length ? '\n' + d.errs.slice(-4).join('\n') : '');
+  };
+  setInterval(d.show, 1000);
+  return d;
+})() : null;
+
 function loadShots() {
   plinths.forEach(q => {
     if (!q.p.shot) return;
     const img = new Image();
-    img.onload = () => { paintWindow(q, img); };
-    img.onerror = () => console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
+    img.onload = () => {
+      try { paintWindow(q, img); if (DIAG) DIAG.ok++; }
+      catch (e) { if (DIAG) DIAG.errs.push(q.p.name + ': ' + e.message); console.warn(e); }
+    };
+    img.onerror = () => {
+      if (DIAG) DIAG.bad.push(q.p.name);
+      console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
+    };
     img.src = q.p.shot;
   });
 }

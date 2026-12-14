@@ -392,12 +392,13 @@ function studio(id, name, blurb, accent, accent2, extra = {}) {
     plaque: { edge: 'chyron', bg: 'rgba(8,12,26,0.94)', bg2: 'rgba(8,12,26,0.55)', line: accent, ink: '#ffffff', band: '#f2f4f8', bandInk: '#0b0c10' },
     glass: { sheen: 0.04, vignette: 0 },
     light: { sky: '#1c2440', ground: '#000000', hemi: 0.3, keyCol: '#ffffff', key: 0.7, fillCol: accent, fill: 0.3 },
+    noView: true,
     studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, mirror: 0.34 }
   }, extra);
 }
 
 export const STUDIOS = [
-  studio('studio-election', 'Election Night', 'Red and blue LED lines on black, a mirror floor, beams in the haze, a city skyline behind the desk.', '#e4002b', '#1f6bff'),
+  studio('studio-election', 'Election Night', 'Red and blue LED lines on black, a mirror floor, beams in the haze.', '#e4002b', '#1f6bff'),
   studio('studio-ops', 'Control Room', 'All cyan on graphite, cool white key light, the same set read as a newsroom at 3 a.m.', '#19d3ff', '#0a6cff'),
   studio('studio-lab', 'Lab After Dark', 'Your purple and teal, as studio light: violet LEDs, teal underglow, black gloss.', '#7a5cff', '#14c8b8'),
   studio('studio-gold', 'Gold Hour', 'Warm amber and ember orange on black, like a late-night talk-show set.', '#ffb547', '#ff6a2a')

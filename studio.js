@@ -1,7 +1,6 @@
 /* =========================================================================
    STUDIO — the room dressed as a broadcast set: a lighting grid overhead
-   with fixtures and their beams in the haze, a curved anchor desk in front
-   of the big video wall, an LED ring set into the floor, light bleeding
+   with fixtures and their beams in the haze, an LED ring set into the floor, light bleeding
    off every screen onto the wall and the floor, and a polished black floor
    that reflects all of it.
 
@@ -146,32 +145,6 @@ export function dressStudio(THREE, K) {
   crown.rotation.x = Math.PI / 2; crown.position.y = H + 0.05; add(crown);
   const crown2 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.006, 8, 200), led(B, 1.0));
   crown2.rotation.x = Math.PI / 2; crown2.position.y = H + 0.05; add(crown2);
-
-  /* ---------- the anchor desk, in front of the video wall ---------- */
-  {
-    const C = new THREE.Vector3(0, 0, 5.4), r0 = 1.55, r1 = 2.15, span = THREE.MathUtils.degToRad(104);
-    const sh = new THREE.Shape();
-    const a0 = Math.PI / 2 - span / 2;      /* centred on shape +y, which the turn below makes world -z: toward the room */
-    sh.absarc(0, 0, r1, a0, a0 + span, false);
-    sh.absarc(0, 0, r0, a0 + span, a0, true);
-    const top = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, curveSegments: 64 }), matBlack);
-    top.rotation.x = -Math.PI / 2; top.position.set(C.x, 0.98, C.z); add(top);
-    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.94, bevelEnabled: false, curveSegments: 64 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x0d0f14, roughness: 0.35, metalness: 0.3, clearcoat: 0.6, envMapIntensity: 1 }));
-    body.scale.set(0.97, 0.97, 1); body.rotation.x = -Math.PI / 2; body.position.set(C.x, 0.02, C.z); add(body);
-    /* the LED band across its face, and a kick light at its foot */
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(r1 * 0.985, r1 * 0.985, 0.12, 96, 1, true, Math.PI - span / 2, span),
-      new THREE.MeshBasicMaterial({ map: canvasTex(1024, 16, (x, w, h) => {
-        const g = x.createLinearGradient(0, 0, w, 0);
-        g.addColorStop(0, '#' + B.getHexString()); g.addColorStop(0.5, '#' + A.getHexString()); g.addColorStop(1, '#' + B.getHexString());
-        x.fillStyle = g; x.fillRect(0, 0, w, h);
-      }), toneMapped: false, side: THREE.DoubleSide }));
-    band.position.set(C.x, 0.72, C.z); add(band);
-    const kick = new THREE.Mesh(new THREE.CylinderGeometry(r1 * 0.99, r1 * 0.99, 0.02, 96, 1, true, Math.PI - span / 2, span), led(A, 1.8));
-    kick.position.set(C.x, 0.03, C.z); add(kick);
-    const spill = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.2), glow(radial, A, 0.3));
-    spill.rotation.x = -Math.PI / 2; spill.position.set(0, 0.008, C.z - r1 - 0.3); add(spill);
-  }
 
   /* ---------- reflections ----------
      The floor is a true mirror: every frame, and for each eye, the room is

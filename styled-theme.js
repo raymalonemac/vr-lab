@@ -303,6 +303,7 @@ export function makeStyledTheme(THREE, S, K) {
     toneMapping: S.tone || null,
     studio: S.studio || null,
     noSkylight: !!(S.skylight && S.skylight.off),
+    noView: !!S.noView,
 
     sky(ctx, w, h) {
       const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -610,15 +611,25 @@ export function makeStyledTheme(THREE, S, K) {
 
     windowFace(p, img) {
       const G = S.glass || {};
+      /* A clear screen shows the screenshot itself, handed to the GPU as it
+         came off the network: no canvas in between, so nothing for iPhone
+         Safari's canvas memory cap to blank out. */
+      if (img && !G.tint && (G.sheen ?? 0.18) <= 0.05 && !(G.vignette ?? 0.2)) {
+        const tex = new THREE.Texture(img);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 16;              /* three clamps this to what the GPU offers */
+        tex.needsUpdate = true;
+        return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      }
       /* the size of the screenshots themselves: any bigger only stretches them */
-      const tex = bake(1600, 1000, (ctx, w, h) => {
+      const tex = bake(img ? 1600 : 800, img ? 1000 : 500, (ctx, w, h) => {
         ctx.imageSmoothingQuality = 'high';
         if (img) ctx.drawImage(img, 0, 0, w, h);
         else {
           const g = ctx.createLinearGradient(0, 0, w, h);
           g.addColorStop(0, S.wall.base[0]); g.addColorStop(1, p.color);
           ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-          ctx.font = `600 72px ${font}`; ctx.fillStyle = '#1d1f24'; ctx.fillText(p.name, 64, h / 2 + 24);
+          ctx.font = `600 ${Math.round(h * 0.07)}px ${font}`; ctx.fillStyle = '#1d1f24'; ctx.fillText(p.name, w * 0.04, h / 2 + h * 0.02);
         }
         if (G.tint) { ctx.fillStyle = G.tint; ctx.fillRect(0, 0, w, h); }
         const sheen = ctx.createLinearGradient(0, 0, w * 0.7, h);
