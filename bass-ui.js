@@ -192,7 +192,7 @@ export function pad(g, x, y, w, h, nx, ny, { hot = false, col = LIME, r = 18 } =
 
 /* A vertical fader: a light rail with an ink outline, a lime fill up to
    the value, and a white thumb with a hard shadow. */
-export function fader(g, x, y, w, h, n, { hot = false, col = LIME } = {}) {
+export function fader(g, x, y, w, h, n, { hot = false, col = LIME, knob = 1 } = {}) {
   const cx = x + w / 2, top = y + 12, bot = y + h - 12, span = bot - top;
   g.fillStyle = RAIL; rr(g, cx - 6, top, 12, span, 6); g.fill();
   g.strokeStyle = INK; g.lineWidth = 2; rr(g, cx - 6, top, 12, span, 6); g.stroke();
@@ -201,16 +201,16 @@ export function fader(g, x, y, w, h, n, { hot = false, col = LIME } = {}) {
     g.fillStyle = col; rr(g, cx - 6, fy, 12, bot - fy, 6); g.fill();
     g.strokeStyle = INK; g.lineWidth = 2; rr(g, cx - 6, fy, 12, bot - fy, 6); g.stroke();
   }
-  const tw = hot ? 34 : 30, th = 17;
-  hardShadow(g, cx - tw / 2, fy - th / 2, tw, th, 7, 3);
-  g.fillStyle = WHITE; rr(g, cx - tw / 2, fy - th / 2, tw, th, 7); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 2.5; rr(g, cx - tw / 2, fy - th / 2, tw, th, 7); g.stroke();
+  const tw = (hot ? 34 : 30) * knob, th = 17 * knob, kr = 7 * Math.sqrt(knob);
+  hardShadow(g, cx - tw / 2, fy - th / 2, tw, th, kr, 3);
+  g.fillStyle = WHITE; rr(g, cx - tw / 2, fy - th / 2, tw, th, kr); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 2.5; rr(g, cx - tw / 2, fy - th / 2, tw, th, kr); g.stroke();
   g.fillStyle = INK;
-  g.beginPath(); g.rect(cx - tw / 2 + 7, fy - 1, tw - 14, 2); g.fill();
+  g.beginPath(); g.rect(cx - tw / 2 + 7 * knob, fy - knob, tw - 14 * knob, 2 * knob); g.fill();
 }
 
 /* and the same thing lying down */
-export function hfader(g, x, y, w, h, n, { hot = false, col = LIME } = {}) {
+export function hfader(g, x, y, w, h, n, { hot = false, col = LIME, knob = 1 } = {}) {
   const cy = y + h / 2, l = x + 12, r2 = x + w - 12, span = r2 - l;
   g.fillStyle = RAIL; rr(g, l, cy - 6, span, 12, 6); g.fill();
   g.strokeStyle = INK; g.lineWidth = 2; rr(g, l, cy - 6, span, 12, 6); g.stroke();
@@ -219,12 +219,12 @@ export function hfader(g, x, y, w, h, n, { hot = false, col = LIME } = {}) {
     g.fillStyle = col; rr(g, l, cy - 6, fx - l, 12, 6); g.fill();
     g.strokeStyle = INK; g.lineWidth = 2; rr(g, l, cy - 6, fx - l, 12, 6); g.stroke();
   }
-  const tw = 17, th = hot ? 34 : 30;
-  hardShadow(g, fx - tw / 2, cy - th / 2, tw, th, 7, 3);
-  g.fillStyle = WHITE; rr(g, fx - tw / 2, cy - th / 2, tw, th, 7); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 2.5; rr(g, fx - tw / 2, cy - th / 2, tw, th, 7); g.stroke();
+  const tw = 17 * knob, th = (hot ? 34 : 30) * knob, kr = 7 * Math.sqrt(knob);
+  hardShadow(g, fx - tw / 2, cy - th / 2, tw, th, kr, 3);
+  g.fillStyle = WHITE; rr(g, fx - tw / 2, cy - th / 2, tw, th, kr); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 2.5; rr(g, fx - tw / 2, cy - th / 2, tw, th, kr); g.stroke();
   g.fillStyle = INK;
-  g.beginPath(); g.rect(fx - 1, cy - th / 2 + 7, 2, th - 14); g.fill();
+  g.beginPath(); g.rect(fx - knob, cy - th / 2 + 7 * knob, 2 * knob, th - 14 * knob); g.fill();
 }
 
 /* the segmented switch: two or more keys sharing one outline */
