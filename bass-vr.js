@@ -745,7 +745,7 @@ export function mount({
   function drawV(g, id, x, y, w, h, o = {}) {
     const f = FADERS[id];
     UI.fader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id), knob: o.knob || 1 });
-    UI.word(g, f.label, x + w / 2, y - 30, { size: 22, track: 0.18 });
+    UI.word(g, f.label, x + w / 2, o.labelY !== undefined ? o.labelY : y - 30, { size: 22, track: 0.18 });
     if (!o.bare) UI.word(g, f.fmt(P[id]), x + w / 2, y + h + 32, { size: 24, track: 0.1, colour: UI.MUT });
   }
   function drawH(g, id, x, y, w, h, o = {}) {
@@ -756,7 +756,26 @@ export function mount({
     if (!o.bare) UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
   }
   const MIXK = { knob: 2.3, bare: true };
-  const DRMK = { knob: 2.0 };
+  const DRMK = { knob: 1.7 };
+
+  /* the mute, solo and clear keys, shared by the mixer and the drums */
+  function clearSolos() { for (const c of Bass.CHANNELS) Bass.SOLO[c] = false; Bass.apply(); paint(); }
+  function muteKey(g, ch, x, y, w, h, pre = 'm:') {
+    const pwr = ch === 'del' || ch === 'rev' || ch === 'dist';
+    UI.key(g, x, y, w, h, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === pre + ch,
+                            r: 13, col: pwr ? UI.LIME : UI.HOT });
+    UI.word(g, pwr ? 'ON' : 'M', x + w / 2, y + h / 2, pwr ? { size: 19, track: 0.14 } : { size: 30, track: 0, halo: false });
+  }
+  function soloKey(g, ch, x, y, w, h, pre = 's:') {
+    UI.key(g, x, y, w, h, { on: Bass.SOLO[ch], hot: hotId === pre + ch, r: 13, col: UI.CY });
+    UI.word(g, 'S', x + w / 2, y + h / 2, { size: 30, track: 0, halo: false });
+  }
+  function clearKey(g, id, x, y, w, h) {
+    const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
+    UI.key(g, x, y, w, h, { hot: hotId === id, col: UI.CY, r: 16, disabled: !anyS });
+    UI.word(g, 'CLEAR', x + w / 2, y + h / 2 + (hotId === id && anyS ? -1 : 0),
+            { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
+  }
 
   /* What the line is, in the app's own words, on its own card. It is the
      only thing on these pages that is not a control, so it gets the
@@ -838,63 +857,67 @@ export function mount({
         ['delsend', 'del'], ['revsend', 'rev'], ['distlevel', 'dist']
       ];
       const sx = i => 72 + i * 158;
+      /* S on top of each fader, M (or ON) under it, CLEAR in the corner */
       strips.forEach(([id, ch], i) => {
-        vfader(SHOT, id, sx(i), 140, 126, 440);
-        box(SHOT, 'm:' + ch, sx(i) + 4, 626, 58, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
-        box(SHOT, 's:' + ch, sx(i) + 66, 626, 58, 58, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+        box(SHOT, 's:' + ch, sx(i) + 35, 122, 56, 56, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+        vfader(SHOT, id, sx(i), 200, 126, 400);
+        box(SHOT, 'm:' + ch, sx(i) + 35, 634, 56, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
       });
-      box(SHOT, 'soloclear', 72, 716, 320, 84, () => {
-        for (const c of Bass.CHANNELS) Bass.SOLO[c] = false;
-        Bass.apply(); paint();
-      });
+      box(SHOT, 'soloclear', 1450, 752, 270, 80, clearSolos);
       hfaderR(SHOT, 'deltime',   1120, 150, 600, 84);
-      hfaderR(SHOT, 'revamt',    1120, 310, 600, 84);
-      hfaderR(SHOT, 'distdrive', 1120, 470, 600, 84);
-      hfaderR(SHOT, 'distcolor', 1120, 630, 600, 84);
+      hfaderR(SHOT, 'revamt',    1120, 300, 600, 84);
+      hfaderR(SHOT, 'distdrive', 1120, 450, 600, 84);
+      hfaderR(SHOT, 'distcolor', 1120, 600, 600, 84);
       return () => {
         const g = sheet.g;
         strips.forEach(([id, ch], i) => {
           const x = sx(i), quiet = !Bass.aud(ch);
+          soloKey(g, ch, x + 35, 122, 56, 56);
+          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 63, 196, { size: 15, track: 0.18, colour: UI.MUT });
           g.save(); g.globalAlpha = quiet ? 0.42 : 1;
-          drawV(g, id, x, 140, 126, 440, MIXK);
+          drawV(g, id, x, 200, 126, 400, { ...MIXK, labelY: 98 });
           g.restore();
-          const pwr = ch === 'del' || ch === 'rev' || ch === 'dist';
-          UI.key(g, x + 4, 626, 58, 58, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === 'm:' + ch,
-                                          r: 13, col: pwr ? UI.LIME : UI.HOT });
-          if (pwr) UI.word(g, 'ON', x + 33, 655, { size: 19, track: 0.14 });
-          else UI.word(g, 'M', x + 33, 655, { size: 30, track: 0, halo: false });
-          UI.key(g, x + 66, 626, 58, 58, { on: Bass.SOLO[ch], hot: hotId === 's:' + ch, r: 13, col: UI.CY });
-          UI.word(g, 'S', x + 95, 655, { size: 30, track: 0, halo: false });
-          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 95, 702, { size: 18, track: 0.18, colour: UI.MUT });
+          muteKey(g, ch, x + 35, 634, 56, 58);
         });
-        const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
-        UI.key(g, 72, 716, 320, 84, { hot: hotId === 'soloclear', col: UI.CY, r: 16, disabled: !anyS });
-        UI.word(g, 'CLEAR', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
-                { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
+        clearKey(g, 'soloclear', 1450, 752, 270, 80);
         drawH(g, 'deltime',   1120, 150, 600, 84, MIXK);
-        drawH(g, 'revamt',    1120, 310, 600, 84, MIXK);
-        drawH(g, 'distdrive', 1120, 470, 600, 84, MIXK);
-        drawH(g, 'distcolor', 1120, 630, 600, 84, MIXK);
+        drawH(g, 'revamt',    1120, 300, 600, 84, MIXK);
+        drawH(g, 'distdrive', 1120, 450, 600, 84, MIXK);
+        drawH(g, 'distcolor', 1120, 600, 600, 84, MIXK);
       };
     },
 
     DRUMS() {
-      const col = (ids, x) => ids.forEach((id, i) => hfaderR(SHOT, id, x, 186 + i * 92, 690, 60));
+      const ROW0 = 168, STEP = 82, FH = 56;
+      const col = (ids, x) => ids.forEach((id, i) => hfaderR(SHOT, id, x, ROW0 + i * STEP, 690, FH));
       col(KICK_IDS, 150); col(HAT_IDS, 1000);
       /* tap a heading to hear that drum once, playing or not */
       const hit = fn => () => { Bass.init(); Bass.resume(); fn(Bass.now() + .02); };
       box(SHOT, 'aud:kick', 560, 24, 280, 64, hit(Bass.kick));
       box(SHOT, 'aud:hat', 1300, 24, 280, 64, hit(Bass.hat));
+      /* along the bottom: mute and solo for each drum, CLEAR in the corner */
+      const MY = 760, MH = 72;
+      for (const [ch, x] of [['kick', 150], ['hat', 1000]]) {
+        box(SHOT, 'dm:' + ch, x, MY, 72, MH, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
+        box(SHOT, 'ds:' + ch, x + 88, MY, 72, MH, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+      }
+      box(SHOT, 'dsoloclear', 1450, MY, 270, MH, clearSolos);
       return () => {
         const g = sheet.g;
         const head = (id, label, x) => {
           UI.key(g, x, 24, 280, 64, { hot: hotId === id, r: 14 });
           UI.word(g, label, x + 140, 56, { size: 24, track: 0.2 });
         };
-        head('aud:kick', '\u25b6 KICK', 560);
-        head('aud:hat', '\u25b6 HATS', 1300);
-        KICK_IDS.forEach((id, i) => drawH(g, id, 150, 186 + i * 92, 690, 60, DRMK));
-        HAT_IDS.forEach((id, i) => drawH(g, id, 1000, 186 + i * 92, 690, 60, DRMK));
+        head('aud:kick', '▶ KICK', 560);
+        head('aud:hat', '▶ HATS', 1300);
+        KICK_IDS.forEach((id, i) => drawH(g, id, 150, ROW0 + i * STEP, 690, FH, DRMK));
+        HAT_IDS.forEach((id, i) => drawH(g, id, 1000, ROW0 + i * STEP, 690, FH, DRMK));
+        for (const [ch, x, name] of [['kick', 150, 'KICK'], ['hat', 1000, 'HATS']]) {
+          muteKey(g, ch, x, MY, 72, MH, 'dm:');
+          soloKey(g, ch, x + 88, MY, 72, MH, 'ds:');
+          UI.word(g, name, x + 180, MY + MH / 2, { size: 20, track: 0.2, colour: UI.MUT, align: 'left' });
+        }
+        clearKey(g, 'dsoloclear', 1450, MY, 270, MH);
       };
     },
 
