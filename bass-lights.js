@@ -34,7 +34,7 @@ const BEAM_F = `
   varying float vZ;
   varying float vFace;
   void main() {
-    float a = uI * (1.0 - 0.65 * vZ) * pow(vFace, 1.6);
+    float a = uI * (1.0 - 0.45 * vZ) * (0.25 + 0.75 * vFace);
     gl_FragColor = vec4(uC * a, a);
   }`;
 
@@ -97,9 +97,9 @@ vec3 raveLit(vec3 c) {
   vec3 add = vec3(0.0);
   for (int i = 0; i < ${N}; i++) {
     float d = distance(vRaveW, uRaveP[i]);
-    add += uRaveC[i] * uRaveI[i] * (1.0 - smoothstep(0.15, 0.85, d));
+    add += uRaveC[i] * uRaveI[i] * (1.0 - smoothstep(0.2, 1.1, d));
   }
-  return c * (1.0 + add * 0.9) + add * 0.10;
+  return c * (1.0 + add * 1.4) + add * 0.16;
 }
 ` + sh.fragmentShader.replace('#include <opaque_fragment>',
         'outgoingLight = raveLit(outgoingLight);\n#include <opaque_fragment>');
@@ -133,10 +133,10 @@ vec3 raveLit(vec3 c) {
       const spread = 0.16 + 0.10 * bassEnv + 0.04 * hiEnv;
       b.m.scale.set(spread * len, spread * len, len);
 
-      const I = 0.10 + 0.32 * bassEnv + 0.45 * kickEnv + 0.12 * hiEnv * (i % 2);
+      const I = 0.14 + 0.36 * bassEnv + 0.45 * kickEnv + 0.12 * hiEnv * (i % 2);
       neon(hue + i * 0.25 + step * 0.125, col);
       b.mat.uniforms.uC.value.copy(col);
-      b.mat.uniforms.uI.value = I * 0.55;
+      b.mat.uniforms.uI.value = Math.min(1, I * 1.5);
 
       shared.uRaveP.value[i].copy(b.tgt).applyMatrix4(group.matrixWorld);
       shared.uRaveC.value[i].copy(col);
