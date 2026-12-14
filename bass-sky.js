@@ -40,6 +40,11 @@ uniform float uFlash;     /* 0..1, a kick */
 uniform float uRoad;      /* metres the floor has run, so it keeps pace with the road */
 uniform float uEye;       /* eye height above the floor */
 uniform vec3  uMark;      /* the smiley's colour — two taps on it turns the wheel */
+uniform float uHue;       /* where the neon wheel is: drifts, and steps on every kick */
+uniform float uBeat;      /* kicks so far — the dance floor reshuffles on each */
+uniform float uBass;      /* how loud the 303 is, smoothed, 0..1 */
+uniform float uBright;    /* how open its filter sounds, 0..1 */
+uniform float uSynT;      /* time that only runs while the synth sounds, faster when it is loud */
 
 const vec3 PAPER = vec3(0.969, 0.980, 0.945);
 const vec3 PALE  = vec3(0.925, 0.984, 0.745);
@@ -76,40 +81,84 @@ float edge(float v, float at){
   return smoothstep(at - w, at + w, v);
 }
 
+/* ---- the rave ------------------------------------------------------
+   It used to be a screenprint: two inks, flat and polite. This is a
+   rave, so the inks are gone and the whole sphere runs through a neon
+   wheel that drifts on its own and jumps a notch on every kick. Edges
+   are still hard — rainbow BANDS rather than a smooth gradient — because
+   a hard edge stays sharp in a headset and a soft one turns to soup.
+
+   Flashing is kept under three a second (one per kick at any sane
+   tempo) and never takes the whole field to white: a full-field strobe
+   in a headset is a seizure risk and a guaranteed headache. */
+
+/* a neon wheel: hue in, saturated colour out */
+vec3 neon(float h){
+  vec3 c = 0.5 + 0.5 * cos(6.2831853 * (h + vec3(0.0, 0.33, 0.67)));
+  return clamp(pow(c, vec3(1.5)) * 1.35, 0.0, 1.0);
+}
+/* posterise into n hard bands that still antialias at the step */
+float bands(float v, float n){
+  float x = v * n, f = fract(x), w = fwidth(x) * 0.9 + 1e-5;
+  return (floor(x) + smoothstep(1.0 - w, 1.0, f)) / n;
+}
+/* a thin ink line wherever v crosses a band edge */
+float seams(float v, float n, float width){
+  float x = v * n;
+  return 1.0 - edge(abs(fract(x + 0.5) - 0.5), width);
+}
+/* polar about straight ahead: angle around, and how far off-axis (0..pi) */
+vec2 aroundAhead(vec3 d){ return vec2(atan(d.y, d.x), acos(clamp(-d.z, -1.0, 1.0))); }
+
 /* ---- the three skies ------------------------------------------------ */
 
-/* PRINT — domain-warped churn posterised into flat inks. An oil-wheel
-   light show run through a screenprinting screen. */
+/* PRINT, now LIQUID — the oil-wheel light show turned up to full: a
+   triple domain warp, much faster, through the neon wheel in seven hard
+   bands, with ink seams riding the edges. */
 vec3 skyPrint(vec3 d, vec2 uv){
-  vec2 p = vec2(uv.x * 5.0, (uv.y - 0.5) * 4.2);
-  vec2 q = vec2(fbm(p + vec2(0.0, uT*0.026)), fbm(p + vec2(5.2,1.3) - uT*0.019));
-  vec2 r = vec2(fbm(p + 3.0*q + vec2(1.7,9.2) + uT*0.014),
-                fbm(p + 3.0*q + vec2(8.3,2.8) - uT*0.011));
-  float f = fbm(p + 3.4*r);
-  vec3 col = PAPER;
-  col = mix(col, PALE, edge(f, 0.47));
-  col = mix(col, LIME, edge(f, 0.66));
-  col = mix(col, INK,  edge(f, 0.82));
+  vec2 p = vec2(uv.x * 6.0, (uv.y - 0.5) * 5.0);
+  float tt = uT * 0.11 + uSynT;                   /* the synth pushes the churn along */
+  float warp = 4.0 + 2.5 * uBass;                 /* and folds it harder as it gets loud */
+  vec2 q = vec2(fbm(p + vec2(0.0, tt)), fbm(p + vec2(5.2, 1.3) - tt));
+  vec2 r = vec2(fbm(p + warp*q + vec2(1.7, 9.2) + tt*1.3),
+                fbm(p + warp*q + vec2(8.3, 2.8) - tt*0.9));
+  float f = fbm(p + 4.0*r + uFlash * 0.5);
+  float v = f * 1.7 + length(r) * 0.9 + uHue + uBright * 0.8;
+  vec3 col = neon(bands(v, 7.0));
+  col = mix(col, INK, seams(v, 7.0, 0.07) * 0.9);
+  /* the deepest folds go dark, so it has depth and not just colour */
+  col *= 0.55 + 0.6 * smoothstep(0.25, 0.65, f) + 0.35 * uBass;
   return col;
 }
 
-/* SMILEY — the app's own mark at the size of weather, hung ahead of you.
-   It swells on the kick, because the smiley is the app's own switch. */
+/* SMILEY — a spinning ten-way kaleidoscope behind the app's own face,
+   which now wobbles, wears a rainbow aura and swells on the kick. */
 vec3 skySmiley(vec3 d, vec2 uv, float mark){
-  vec2 p = vec2(uv.x * 5.0, (uv.y - 0.5) * 4.2);
-  float f = fbm(p + vec2(fbm(p + uT*0.02), fbm(p + 4.0)) * 2.4);
-  vec3 col = PAPER;
-  col = mix(col, PALE, edge(f, 0.52));
+  vec2 pr = aroundAhead(d);
+  float n = 10.0, seg = 6.2831853 / n;
+  float a = mod(pr.x + uT * 0.18 + uSynT * 0.6, seg);
+  a = abs(a - seg * 0.5);
+  vec2 k = vec2(cos(a), sin(a)) * pr.y;
+  float f = fbm(k * 3.0 + vec2(uT * 0.25, -uT * 0.1));
+  float rings = pr.y * (9.0 + 8.0 * uBright) - uT * 1.6 - uSynT * 3.0 + f * 4.0;
+  float v = f + pr.y * 0.35 - uT * 0.05 + uHue;
+  vec3 col = neon(bands(v, 6.0));
+  col = mix(col, INK, seams(rings * 0.25, 1.0, 0.09) * 0.85);
+  col = mix(col, INK, seams(v, 6.0, 0.06) * 0.6);
 
-  /* It hangs high and it is big: fifty-six degrees across, its foot five
-     degrees above the horizon. Four times across what it was. The one thing in
-     the sky that the floor does not take a copy of — a reflected face
-     reads as a second face, and there is only one of it. */
   vec3 A = ahead(d, 0.78);
   if (A.z > 0.5 && mark > 0.5) {
-    float sc = 0.75 / (1.0 + uFlash * 0.10);
+    float sc = 0.75 / (1.0 + uFlash * 0.16 + uBass * 0.12);
     vec2 s = A.xy * sc;
+    float wob = sin(uT * 0.9) * 0.18;
+    s = mat2(cos(wob), -sin(wob), sin(wob), cos(wob)) * s;
     float rad = length(s);
+    /* the aura: rays turning one way, a ring breathing the other */
+    float ang = atan(s.y, s.x);
+    float rays = step(0.0, sin(ang * 18.0 - uT * 2.5)) * (1.0 - edge(rad, 0.62)) * edge(rad, 0.40);
+    col = mix(col, neon(ang / 6.2831853 + uT * 0.4 + uHue), rays * 0.85);
+    float halo = 1.0 - edge(abs(rad - 0.44 - 0.02 * sin(uT * 5.0)), 0.022);
+    col = mix(col, neon(ang / 6.2831853 - uT * 0.6), halo);
     float face  = 1.0 - edge(rad, 0.40);
     float ring  = 1.0 - edge(abs(rad - 0.40), 0.018);
     float eyeL  = 1.0 - edge(length((s - vec2(-0.135, 0.115)) * vec2(1.0, 0.60)), 0.041);
@@ -122,20 +171,25 @@ vec3 skySmiley(vec3 d, vec2 uv, float mark){
   return col;
 }
 
-/* SQUELCH — hard rings out of the point the road runs to, opening and
-   closing with the filter. The sky as part of the instrument. */
+/* SQUELCH — a twisting checkered tunnel pulling you toward the point
+   the road runs to. The filter sets how fast you fall in and how hard
+   it twists, so the sky is still part of the instrument. */
 vec3 skySquelch(vec3 d, vec2 uv){
-  vec3 col = PAPER;
-  vec3 A = ahead(d, 0.0);
-  if (A.z > 0.5) {
-    float rr = length(A.xy);
-    float warp = fbm(A.xy * 2.2 + uT * 0.018);
-    float sweep = 0.55 + 0.55 * uCut;
-    float g = sin(pow(rr, 0.55) * 26.0 * sweep - uT * 1.1 + warp * 0.9);
-    float out_ = 1.0 - edge(rr, 1.9);
-    col = mix(col, LIME, edge(g, 0.20) * 0.92 * out_);
-    col = mix(col, INK,  edge(g, 0.95) * out_ * 0.75);
-  }
+  vec2 pr = aroundAhead(d);
+  float z = 0.55 / (pr.y + 0.04);                 /* depth down the tunnel */
+  float v = z + uT * 0.8 + uSynT * 6.0;           /* the synth drives you down it */
+  float u = pr.x / 6.2831853 * 12.0 + z * (0.25 + 0.6 * uCut) + uT * 0.15;
+  float chk = sin(u * 3.1415927) * sin(v * 3.1415927);
+  float w = fwidth(chk) + 1e-4;
+  float cells = smoothstep(-w, w, chk);
+  vec3 col = neon(bands(v * 0.06 + pr.x / 6.2831853 + uHue, 8.0));
+  col = mix(col, col * 0.18, cells * 0.8);
+  /* past the point a pixel can show it, the pattern gives way to glow
+     instead of shimmering */
+  float far = smoothstep(0.35, 1.2, fwidth(v));
+  col = mix(col, neon(uHue + 0.5), far);
+  col *= 0.75 + 0.6 * uBass;
+  col += vec3(1.0, 0.95, 1.0) * exp(-pr.y * (7.0 - 3.0 * uBright)) * (0.45 + 0.5 * uFlash + 0.4 * uBass);
   return col;
 }
 
@@ -145,39 +199,52 @@ vec3 skyOf(float which, vec3 d, vec2 uv, float mark){
   return skySquelch(d, uv);
 }
 
-/* ---- the floor ------------------------------------------------------
-   A real plane, not a gradient: the view ray is intersected with it, so
-   its grid has true perspective and runs to the same horizon the road
-   does. Scrolling it is what gives the road its speed.
-
-   The sky lies in it. Not a gloss and not a blur — the same per-pixel
-   sky, worked out for the mirrored ray, laid into wet ink. It is
-   strongest where you look along the floor and gone by your feet, which
-   is how a flooded car park behaves and also what keeps the grid
-   readable: the part of the floor you stand on stays ink. */
-/* The sky's own fields, printed in the floor's inks. A straight mirror
-   gives you the sky's PAPER mixed into the floor's INK, which is a grey
-   wash — the one thing this room does not do. So the reflection keeps
-   the sky's shapes and swaps its palette: paper goes to ink, lime stays
-   lime. The floor shows you what the weather is doing, in the floor's
-   own two colours, with every edge still hard. */
-vec3 wetInk(vec3 c){
-  float lum  = dot(c, vec3(0.299, 0.587, 0.114));
-  float lime = clamp((c.g - c.b * 1.2) * 1.6, 0.0, 1.0);
-  vec3 o = mix(INK, vec3(0.105, 0.125, 0.080), smoothstep(0.55, 0.96, lum));
-  return mix(o, LIME, lime);
-}
-
+/* ---- the floor: a dance floor ---------------------------------------
+   Still a real plane with true perspective, still scrolling with the
+   road. Now it is two-metre light-up tiles that reshuffle on every kick,
+   neon rings rippling out from where you stand, glowing rainbow grid
+   lines, and the sky laid into it as coloured light. Far away, where a
+   tile would be smaller than a pixel and start to sparkle, it settles
+   into the average glow instead. */
 vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   float t = uEye / -d.y;
-  vec2 w = vec2(d.x, d.z) * t;
-  w.y += uRoad;
+  vec2 here = vec2(d.x, d.z) * t;
+  vec2 w = here; w.y += uRoad;
   float fade = 1.0 / (1.0 + t * t * 0.0022);
-  vec2 g = abs(fract(w * 0.5) - 0.5) / fwidth(w * 0.5);
-  float grid = 1.0 - min(min(g.x, g.y), 1.0);
+
+  vec2 tw = w * 0.5;
+  vec2 cell = floor(tw), f = fract(tw);
+  float h = hash(cell + floor(uBeat) * vec2(7.13, 3.71));
+  float lit = step(0.52, h);
+  vec3 tile = neon(h * 2.0 + uHue) * lit * (0.45 + 0.55 * uFlash + 0.5 * uBass);
+  float rim = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+  float inner = edge(rim, 0.06);
+  float lod = clamp(fwidth(tw.x) + fwidth(tw.y), 0.0, 1.0);
+  tile = mix(tile * inner, neon(uHue) * 0.22, smoothstep(0.25, 0.7, lod));
+
+#ifdef LOW
+  /* a Quest 2: a dark floor and its grid, nothing lit, nothing reflected */
+  vec2 gl = abs(fract(tw) - 0.5) / fwidth(tw);
+  float gr = 1.0 - min(min(gl.x, gl.y), 1.0);
+  return mix(INK, neon(uHue) * 0.5, gr * 0.6 * fade);
+#endif
+  vec3 col = INK + tile;
+
+  /* the sky, as light on a wet floor */
   float wet = clamp(1.0 + d.y * 1.9, 0.0, 1.0);
-  vec3 col = mix(INK, wetInk(ref), wet);
-  return mix(col, LIME, grid * 0.55 * fade);
+  col += ref * wet * 0.4;
+
+  /* rings rolling out from your feet, one per beat */
+  float dist = length(here);
+  float rp = fract(dist * 0.18 - uT * 0.55);
+  float ripple = (1.0 - edge(abs(rp - 0.5), 0.03 + 0.05 * uBass)) * fade;
+  col = mix(col, neon(dist * 0.04 - uT * 0.2 + uHue + 0.5), ripple * 0.8);
+
+  /* the grid, glowing, its colour running away from you */
+  vec2 g = abs(fract(tw) - 0.5) / fwidth(tw);
+  float grid = 1.0 - min(min(g.x, g.y), 1.0);
+  col = mix(col, neon(dist * 0.03 - uT * 0.35 + uHue), grid * 0.85 * fade);
+  return col;
 }
 
 void main(){
@@ -186,31 +253,35 @@ void main(){
   vec3 col;
 
   if (d.y < -0.0015) {
+#ifdef LOW
+    col = floorAt(d, uv, vec3(0.0));
+#else
     vec3 m = vec3(d.x, -d.y, d.z);
     vec2 muv = dirUV(m);
     vec3 ref = skyOf(uA, m, muv, 0.0);
     if (uMix < 0.999) ref = mix(skyOf(uB, m, muv, 0.0), ref, uMix);
     col = floorAt(d, uv, ref);
+#endif
   } else {
     col = skyOf(uA, d, uv, 1.0);
     if (uMix < 0.999) col = mix(skyOf(uB, d, uv, 1.0), col, uMix);
   }
 
-  /* the horizon, where the two meet */
-  float line = 1.0 - edge(abs(uv.y - 0.5), 0.0040);
-  col = mix(col, LIME, line * 0.9);
+  /* the horizon, a rainbow running round you */
+  float line = 1.0 - edge(abs(uv.y - 0.5), 0.0045 + 0.006 * uBass);
+  col = mix(col, neon(uv.x * 3.0 + uT * 0.3), line);
 
-  col = mix(col, PAPER, uFlash * 0.06);
+  /* the kick: a coloured lift, not a white strobe */
+#ifndef LOW
+  col += neon(uHue + 0.5) * uFlash * 0.12;
+#endif
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.008;
 
-  /* the numbers above are the app's own sRGB, as a canvas would mix
-     them. The renderer works in linear light and encodes on the way
-     out, so decode once here or everything comes out washed. */
   gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)), 1.0);
   #include <colorspace_fragment>
 }`;
 
-export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
+export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45, low = false }) {
   const uniforms = {
     uT:     { value: 0 },
     uA:     { value: 0 },
@@ -220,20 +291,25 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
     uFlash: { value: 0 },
     uRoad:  { value: 0 },
     uEye:   { value: eye },
-    uMark:  { value: new THREE.Color(MARKS[0]) }
+    uMark:  { value: new THREE.Color(MARKS[0]) },
+    uHue:   { value: 0 },
+    uBeat:  { value: 0 },
+    uBass:  { value: 0 },
+    uBright:{ value: 0 },
+    uSynT:  { value: 0 }
   };
 
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(radius, 48, 32),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms, vertexShader: VERT, fragmentShader: FRAG
+      uniforms, vertexShader: VERT, fragmentShader: (low ? '#define LOW\n' : '') + FRAG
     })
   );
   mesh.renderOrder = -1;
   mesh.frustumCulled = false;
 
-  let mode = 0, t = 0, mark = 0;
+  let mode = 0, t = 0, mark = 0, lastFlash = 0, hue = 0, beat = 0;
 
   return {
     mesh,
@@ -272,14 +348,29 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
 
     /* cut is the filter 0..1, flash is a kick 0..1, road is how far the
        floor has run in metres */
-    update(dt, { cut, flash, road } = {}) {
+    update(dt, { cut, flash, road, bass, bright } = {}) {
+      /* the synth: a quick rise, a slower fall, so it pumps with the line */
+      if (bass !== undefined) {
+        const u = uniforms.uBass;
+        u.value = bass > u.value ? u.value + (bass - u.value) * Math.min(1, dt * 25) : Math.max(bass, u.value - dt * 1.8);
+        uniforms.uSynT.value = (uniforms.uSynT.value + dt * u.value * 0.35) % 1000;
+      }
+      if (bright !== undefined) uniforms.uBright.value += (bright - uniforms.uBright.value) * Math.min(1, dt * 8);
       t += dt;
       uniforms.uT.value = t;
       if (uniforms.uMix.value < 1) {
         uniforms.uMix.value = Math.min(1, uniforms.uMix.value + dt / fade);
       }
       if (cut   !== undefined) uniforms.uCut.value   = cut;
-      if (flash !== undefined) uniforms.uFlash.value = flash;
+      if (flash !== undefined) {
+        uniforms.uFlash.value = flash;
+        /* a kick is the flash jumping up: count it and step the wheel */
+        if (flash > 0.6 && lastFlash <= 0.6) { beat++; hue += 0.07; }
+        lastFlash = flash;
+      }
+      hue += dt * 0.035;
+      uniforms.uHue.value = hue % 1000;
+      uniforms.uBeat.value = beat % 4096;
       if (road  !== undefined) uniforms.uRoad.value  = road;
     },
 

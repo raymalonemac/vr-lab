@@ -135,11 +135,13 @@ const check = (c, name, extra = '') => (c ? ok : bad).push(name + (extra ? ' —
     const t = targets[0];
     await tap(t.x, t.y);
     await settle(800);
+    /* a tap turns the screen over: its info and its VR / App buttons */
     const card = await page.evaluate(() => ({
-      open: LAB.interactive.length,
+      pinned: LAB.pinned === -1 ? null : LAB.plinths[LAB.pinned].p.name,
+      btns: LAB.pinned === -1 ? 0 : LAB.plinths[LAB.pinned].btns.filter(b => LAB.interactive.includes(b)).length,
       name: document.title
     }));
-    check(card.open === BASE + 3, 'tapping a plinth opens its card', t.name + ', ' + card.open + ' interactive');
+    check(card.pinned === t.name && card.btns >= 1, 'tapping a window turns it over to its info and buttons', t.name + ', ' + card.btns + ' buttons live');
     await page.screenshot({ path: F + 'phone-4-card.png' });
 
     /* the card's own buttons answer a finger */

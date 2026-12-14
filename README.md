@@ -1,7 +1,13 @@
 # VR LAB
 
 A room you can walk into from a headset browser, where the projects from
-RAY MALONE // LAB stand around you on their own plinths.
+RAY MALONE // LAB play on LED screens around a dark broadcast set: a mirror
+floor, a lighting grid with beams in the haze, and an anchor desk in front of
+a city skyline.
+
+The look is a style (styles.js, drawn by styled-theme.js and studio.js). The
+house style is the Control Room set; `?style=<id>` tries another, and
+`?style=house` brings back the original light room.
 
 WebXR, three.js, no build step, no runtime downloads.
 

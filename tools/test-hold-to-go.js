@@ -87,7 +87,7 @@ const DEG = 180 / Math.PI;
     await down(t.x, t.y);
     await page.waitForFunction(() => LAB.hold.on, { timeout: 9000 }).catch(() => {});
     await wait(120); await up(); await wait(500);
-    check(await page.evaluate(b => LAB.interactive.length === b, BASE), 'holding on a plinth walks, it does not open it');
+    check(await page.evaluate(() => LAB.pinned === -1), 'holding on a plinth walks, it does not open it');
     /* you coast to a stop, so let the glide finish before aiming at
        anything: otherwise the camera has moved by the time the tap lands */
     await page.waitForFunction(() => LAB.hold.v < 0.02, { timeout: 9000 }).catch(() => {});
@@ -105,7 +105,7 @@ const DEG = 180 / Math.PI;
       return null;
     });
     if (t2) { await tap(t2.x, t2.y); await wait(600);
-      check(await page.evaluate(b => LAB.interactive.length > b, BASE), 'but a quick tap still opens it'); }
+      check(await page.evaluate(() => LAB.pinned !== -1), 'but a quick tap still opens it'); }
     else check(false, 'but a quick tap still opens it', 'walked out of view');
     await page.evaluate(() => LAB.closePanel());
     await wait(400);
@@ -125,10 +125,10 @@ const DEG = 180 / Math.PI;
     });
     if (t3) {
       await press(t3.x, t3.y, 200); await wait(600);
-      check(await page.evaluate(b => LAB.interactive.length > b, BASE), 'a 200 ms press is still an open');
+      check(await page.evaluate(() => LAB.pinned !== -1), 'a 200 ms press is still an open');
       await page.evaluate(() => LAB.closePanel()); await wait(400);
       await press(t3.x, t3.y, 1200); await wait(600);
-      check(await page.evaluate(b => LAB.interactive.length === b, BASE), 'a 1200 ms press is a walk, not an open');
+      check(await page.evaluate(() => LAB.pinned === -1), 'a 1200 ms press is a walk, not an open');
     } else { check(false, 'a 200 ms press is still an open', 'none in view'); }
   }
 

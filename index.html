@@ -149,6 +149,36 @@
   }
   #go.on { opacity: .5; transform: scale(1); animation: gopulse 1.5s ease-in-out infinite; }
   @keyframes gopulse { 50% { opacity: .22; transform: scale(1.12); } }
+
+  /* ---------- the broadcast set: the page around the room goes dark too ----------
+     Raised and sunken shadows only work on a pale surface; on black glass the
+     same controls read as frosted panels with a thin lit edge. */
+  body.studio {
+    --base: #0b1017; --hi: rgba(255,255,255,0); --lo: rgba(0,0,0,.6);
+    --ink: #e9f4ff; --ink-2: #a8b7c8; --dim: #7f8c9d; --rule: rgba(140,205,255,.14);
+    --edge: rgba(150,215,255,.20);
+    --raised: 0 14px 34px rgba(0,0,0,.6), inset 0 0 0 1px var(--edge);
+    --raised-sm: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px var(--edge);
+    --inset: inset 0 0 0 1px var(--edge), inset 0 8px 18px rgba(0,0,0,.55);
+    --inset-sm: inset 0 0 0 1px var(--accent), inset 0 2px 8px rgba(0,0,0,.6);
+  }
+  html:has(body.studio), body.studio { background: #05080c; }
+  body.studio #gate { background: linear-gradient(180deg, rgba(3,6,10,.35), rgba(3,6,10,.78)); }
+  body.studio .card { background: rgba(10,15,22,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  body.studio button { background: rgba(255,255,255,.04); }
+  body.studio button.primary { background: var(--accent); color: #031018; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); }
+  body.studio button.ghost { background: none; }
+  body.studio button.primary:disabled { background: rgba(255,255,255,.05); color: var(--dim); box-shadow: inset 0 0 0 1px var(--edge); }
+  body.studio #hud { background: rgba(8,12,18,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  body.studio #hud kbd { background: rgba(255,255,255,.06); }
+  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro {
+    background: rgba(8,12,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    opacity: 1;
+  }
+  body.studio #knob { background: rgba(200,235,255,.14); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+  body.studio #stick.live #knob { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  body.studio #btn-home, body.studio #btn-gyro { color: var(--ink-2); }
+  body.studio #btn-gyro.on { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { #go.on { animation: none; } }
   /* display:grid above would otherwise beat the hidden attribute */
   #btn-gyro[hidden] { display: none; }
@@ -160,6 +190,10 @@
   #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
   #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
   #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
+  /* in a headset: no choice to make, the whole card is the way in */
+  #gate.auto { cursor: pointer; }
+  #gate.auto #btn-desk { display: none; }
+  #gate.auto #btn-vr { font-size: 1.25em; padding: 18px 44px; }
 </style>
 </head>
 <body>
@@ -225,9 +259,13 @@ import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
 import { mount as mountBass }    from './bass-vr.js';
+import { mount as mountPluuume } from './pluuume-vr.js';
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 import { makeCompany } from './company.js';  /* the other people, when there are any */
 import { myName, setMyName } from './net.js';   /* what to call you in there */
+import { chosenStyle } from './styles.js';
+import { makeStyledTheme } from './styled-theme.js';
+import { dressStudio } from './studio.js';
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -236,17 +274,19 @@ const STR = {
   en: {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'The VR room', titleB: ' — a place for the things I build',
+    tagline: 'Step inside and the projects stand around you, each in its own window. Point at one and it opens.',
     tagline: 'Step inside and the projects stand around you, each on its own plinth. Pick one up and it opens.',
     yourName: 'Your name, for the room',
     enterVR: 'Enter VR',
     desk: 'Walk through it here instead',
     noVR: 'No headset here',
     noteVR: 'Headset detected. Put it on, then press Enter VR.',
+    noteAuto: 'Press the trigger anywhere to go in.',
     noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     deskTouch: 'Step inside on this phone',
-    noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a plinth to open it.',
-    hudTouch: 'Drag to look · hold to go · tap a plinth',
+    noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a window to open it.',
+    hudTouch: 'Drag to look · hold to go · tap a window',
     portrait: 'turn sideways for a wider view',
     recentre: 'Back to the middle of the room',
     gyro: 'Look around by turning the phone',
@@ -279,6 +319,11 @@ const STR = {
     synKick: 'Kick', synSnare: 'Snare', synHat: 'Hat',
     synFoot: 'HOLD AN ORB TO PLAY IT \u00b7 SLIDE OUT TO BEND IT',
     source: 'Source',
+    btnVR: 'VR', btnApp: 'App', btnVRSoon: 'VR \u00b7 soon', btnExit: 'Exit',
+    aboutTitle: 'RAY MALONE // LAB',
+    aboutSub: 'A room full of things I made.',
+    aboutBody: 'Every screen on these walls is a working app I built: synths, sequencers, a vocoder, games, learning games and small tools. Point at a screen to read about it. App opens it in your browser. VR steps inside it, for the ones that have a room of their own.',
+    aboutFoot: 'DESIGNED BY RAY MALONE',
     leaveTitle: 'This leaves the room',
     leaveBody: 'A page inside VR cannot show another site, so opening a project closes the room. Your browser’s back button brings you straight back to it.',
     leaveGo: 'Open',
@@ -294,17 +339,19 @@ const STR = {
   fr: {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'La salle VR', titleB: ' — un lieu pour ce que je fabrique',
+    tagline: 'Entre, et les projets t’entourent, chacun dans sa fenêtre. Pointe-en une et elle s’ouvre.',
     tagline: 'Entre, et les projets t’entourent, chacun sur son socle. Prends-en un et il s’ouvre.',
     yourName: 'Ton nom, pour la salle',
     enterVR: 'Entrer en VR',
     desk: 'Visiter ici, sans casque',
     noVR: 'Aucun casque ici',
     noteVR: 'Casque détecté. Mets-le, puis appuie sur Entrer en VR.',
+    noteAuto: 'Appuie sur la gâchette n’importe où pour entrer.',
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
-    noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche un socle pour l’ouvrir.',
-    hudTouch: 'Glisse pour regarder · appuie pour avancer · touche un socle',
+    noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche une fenêtre pour l’ouvrir.',
+    hudTouch: 'Glisse pour regarder · appuie pour avancer · touche une fenêtre',
     portrait: 'tourne le téléphone pour voir plus large',
     recentre: 'Revenir au centre de la salle',
     gyro: 'Regarder en tournant le téléphone',
@@ -373,8 +420,37 @@ const T = k => (STR[LANG][k] ?? STR.en[k]);
    ========================================================================= */
 const QUALITY = {
   scale: 1.0, minScale: 1.35, maxScale: 2.0,
-  foveation: 0, plaquePx: 1024, signPx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75
+  foveation: 0, plaquePx: 1024, signPx: 1024, desktopPixelRatio: 2, touchPixelRatio: 1.75,
+  low: false, headset: ''
 };
+/* Which headset? The Quest's browser names it in its user agent ("Quest 2",
+   "Quest 3" — a 3S also says "Quest 3"); the graphics chip backs that up
+   (Adreno 650 in a Quest 2, 740 in a Quest 3). A Quest 2 (or the first
+   Quest) gets the light version: native resolution, the cheapest edges of
+   vision, no mirror floor, no light beams. A Quest 3 keeps everything.
+   ?quality=low or ?quality=high overrides it, for testing. */
+(() => {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Quest(?: (\d\w*|Pro))?[;)]/);
+  let low = false;
+  if (/OculusBrowser/.test(ua) || m) {
+    const model = m ? (m[1] || '1') : '';
+    QUALITY.headset = model ? 'Quest ' + model : 'Quest';
+    if (model === '2' || model === '1') low = true;
+    else if (!model) {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl');
+        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+        if (/Adreno[^0-9]*(5|6)\d\d/.test(gpu)) low = true;
+        if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
+      } catch (_) {}
+    }
+  }
+  const force = new URLSearchParams(location.search).get('quality');
+  if (force === 'low') low = true; else if (force === 'high') low = false;
+  if (low) Object.assign(QUALITY, { low: true, minScale: 1.0, maxScale: 1.15, foveation: 1, plaquePx: 768, signPx: 768 });
+})();
 
 /* Thumbs rather than a mouse. Asked once, here, because the renderer below
    needs the answer before anything is drawn. A headset also answers yes, so
@@ -389,13 +465,19 @@ const TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ||
       real-time shadow map on a standalone headset by a wide margin.
       Grain is what keeps the surfaces from reading as flat CG plastic.
    ========================================================================= */
-function bake(w, h, draw) {
+/* free: once the picture is on the GPU, shrink its canvas to nothing.
+   iPhone Safari caps the memory all canvases may hold together (a few
+   hundred MB); past it, new canvases come out blank, which is how the
+   thirteen screens went black on a phone. Only for textures that are never
+   cloned or redrawn, since a freed canvas has nothing left to upload. */
+function bake(w, h, draw, opts) {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   draw(cv.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = MAX_ANISO;
+  if (opts && opts.free) tex.onUpdate = () => { tex.onUpdate = null; cv.width = cv.height = 1; };
   return tex;
 }
 function grain(ctx, w, h, amount) {
@@ -467,66 +549,278 @@ THEMES.neumorphic = {
   id: 'neumorphic',
   /* the hub's tokens, as numbers a renderer can use */
   base: 0xe3e6eb, base2: 0xdadee4, hi: 0xffffff, lo: 0xbcc2cc, ink: 0x262a31,
-  accent: 0x6a4fd6, accent2: 0x14a394,
-  exposure: 0.92,
+  accent: 0x6a4fd6, accent2: 0x14a394, accent3: 0x2ec4b6,
+  /* the air: what the fog fades into and what shows past the windows'
+     edges. A touch of lavender, so the room reads as dusk and not as an
+     operating theatre. */
+  air: 0xe2e1ec,
+  exposure: 0.95,
   fog: { near: 17, far: 40 },
 
-  /* an equirectangular sky, blurred into an environment map. Soft indoor
-     light is most of what makes these surfaces look like plaster. */
+  /* an equirectangular sky, blurred into an environment map. A warm band
+     where the windows are and two coloured patches low down, so the
+     polished floor and the window frames pick up a little purple and teal. */
   sky(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0.00, '#f4f6f9');
-    g.addColorStop(0.42, '#e6e9ee');
-    g.addColorStop(0.62, '#d8dce3');
-    g.addColorStop(1.00, '#bcc2cc');
+    g.addColorStop(0.00, '#f6f4fb');
+    g.addColorStop(0.40, '#e8e6f0');
+    g.addColorStop(0.50, '#f3dfe4');
+    g.addColorStop(0.62, '#d6d8e4');
+    g.addColorStop(1.00, '#b9bfcc');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    [[0.25, 'rgba(106,79,214,0.38)'], [0.75, 'rgba(20,163,148,0.34)']].forEach(([x, c]) => {
+      ctx.save();
+      ctx.translate(x * w, h * 0.56); ctx.scale(1, 0.35);
+      const r = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.2);
+      r.addColorStop(0, c); r.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = r; ctx.fillRect(-w * 0.2, -w * 0.2, w * 0.4, w * 0.4);
+      ctx.restore();
+    });
   },
 
-  floor(PPM) {
-    const S = 1024;
+  /* Polished terrazzo: pale stone with chips in it, a few of them in the
+     lab's colours, and an inlaid band that runs purple to teal around the
+     middle of the room. Low roughness, so it catches the skylight. */
+  floor() {
+    const S = 2048, PPM = S / ROOM.w;
     const tex = bake(S, S, (ctx, w, h) => {
-      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.04, w / 2, h / 2, w * 0.60);
-      g.addColorStop(0.00, '#e9ecf0');
-      g.addColorStop(0.50, '#dcdfe5');
-      g.addColorStop(1.00, '#c5cad3');
+      const cx = w / 2, cy = h / 2;
+      const g = ctx.createRadialGradient(cx, cy, w * 0.03, cx, cy, w * 0.64);
+      g.addColorStop(0.00, '#f0eff5');
+      g.addColorStop(0.50, '#e3e3eb');
+      g.addColorStop(1.00, '#c9cbd6');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      grain(ctx, w, h, 8);
+
+      let seed = 1337;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const CHIPS = [
+        [0.40, 'rgba(118,122,140,0.30)'], [0.30, 'rgba(255,255,255,0.75)'],
+        [0.18, 'rgba(160,160,182,0.32)'], [0.05, 'rgba(106,79,214,0.42)'],
+        [0.04, 'rgba(20,163,148,0.40)'],  [0.03, 'rgba(46,196,182,0.40)']
+      ];
+      for (let i = 0; i < 30000; i++) {
+        const x = rnd() * w, y = rnd() * h;
+        const r = 0.7 + Math.pow(rnd(), 3) * 3.6;
+        let pick = rnd(), col = CHIPS[0][1];
+        for (const [p, c] of CHIPS) { if (pick < p) { col = c; break; } pick -= p; }
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        const n = 5, a0 = rnd() * 6.28;
+        for (let k = 0; k < n; k++) {
+          const a = a0 + k / n * 6.283, rr = r * (0.6 + rnd() * 0.6);
+          ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      /* the skylight's pool on the floor */
+      const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, 3.6 * PPM);
+      pool.addColorStop(0, 'rgba(255,255,255,0.45)');
+      pool.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
+
+      /* the inlay: a band that walks round the colours, two hairlines
+         either side and a tick every 15 degrees */
+      const R = 3.32 * PPM;
+      let band = '#6a4fd6';
+      if (ctx.createConicGradient) {
+        band = ctx.createConicGradient(0, cx, cy);
+        band.addColorStop(0.00, '#6a4fd6'); band.addColorStop(0.33, '#14a394');
+        band.addColorStop(0.66, '#2ec4b6'); band.addColorStop(1.00, '#6a4fd6');
+      }
+      ctx.strokeStyle = band; ctx.lineWidth = 0.075 * PPM;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+      [R - 0.06 * PPM, R + 0.06 * PPM].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(106,79,214,0.35)'; ctx.lineWidth = 1.5;
+      [R - 0.16 * PPM, R + 0.16 * PPM].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(58,63,72,0.35)'; ctx.lineWidth = 2;
+      for (let k = 0; k < 24; k++) {
+        const a = k / 24 * Math.PI * 2, r0 = R + 0.2 * PPM, r1 = R + (k % 6 ? 0.28 : 0.4) * PPM;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+      }
+      grain(ctx, w, h, 5);
     });
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.93, metalness: 0, envMapIntensity: 0.30 });
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.34, metalness: 0, envMapIntensity: 0.95 });
+  },
+
+  /* What you see through the side windows: the hills over a lake at dusk,
+     painted once. It stands a few metres outside the wall, so it moves
+     against the window frames as you walk, like a real view does. */
+  landscape(seed, sunX) {
+    const tex = bake(2048, 1024, (ctx, w, h) => {
+      const HZ = h * 0.72;
+      let s = seed;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, HZ);
+      sky.addColorStop(0.00, '#7a73cc');
+      sky.addColorStop(0.35, '#a79fe5');
+      sky.addColorStop(0.70, '#dccbee');
+      sky.addColorStop(0.92, '#f7d6df');
+      sky.addColorStop(1.00, '#fde5d6');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, HZ + 2);
+
+      for (let i = 0; i < 140; i++) {           /* the first stars */
+        const y = rnd() * HZ * 0.45;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.5) * (1 - y / (HZ * 0.45)) + ')';
+        ctx.fillRect(rnd() * w, y, 2, 2);
+      }
+
+      const sx = sunX * w, sy = HZ - h * 0.05;
+      const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, w * 0.33);
+      glow.addColorStop(0, 'rgba(255,238,220,0.95)');
+      glow.addColorStop(0.25, 'rgba(255,214,214,0.45)');
+      glow.addColorStop(1, 'rgba(255,214,214,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, HZ);
+      ctx.fillStyle = '#fff6ec';
+      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+
+      for (let i = 0; i < 9; i++) {             /* long, thin evening cloud */
+        const cy = HZ * (0.30 + rnd() * 0.45), cx = rnd() * w, cw = 200 + rnd() * 420;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.09);
+        const c = ctx.createRadialGradient(0, 0, 0, 0, 0, cw);
+        c.addColorStop(0, 'rgba(255,222,232,0.55)'); c.addColorStop(1, 'rgba(255,222,232,0)');
+        ctx.fillStyle = c; ctx.fillRect(-cw, -cw, cw * 2, cw * 2);
+        ctx.restore();
+      }
+
+      /* four ridges, hazier the further away they are */
+      const RIDGES = [
+        { col: '#c3b8e6', amp: 0.13, base: 0.010 },
+        { col: '#9e95d4', amp: 0.10, base: 0.004 },
+        { col: '#6f78b8', amp: 0.07, base: 0.000 },
+        { col: '#3e6a86', amp: 0.05, base: -0.004 }
+      ];
+      const ridges = RIDGES.map(r => {
+        const f = [rnd() * 3 + 2, rnd() * 7 + 5, rnd() * 17 + 11], p = [rnd() * 6, rnd() * 6, rnd() * 6];
+        const pts = [];
+        for (let x = 0; x <= w; x += 8) {
+          const u = x / w;
+          const n = 0.55 * Math.sin(u * f[0] + p[0]) + 0.3 * Math.sin(u * f[1] + p[1]) + 0.15 * Math.sin(u * f[2] + p[2]);
+          pts.push([x, HZ - h * (r.base + r.amp * (0.5 + 0.5 * n))]);
+        }
+        return { r, pts };
+      });
+
+      /* the lake, under it all, with the sky turned over in it */
+      const lake = ctx.createLinearGradient(0, HZ, 0, h);
+      lake.addColorStop(0.00, '#efd3df');
+      lake.addColorStop(0.25, '#b9b0e4');
+      lake.addColorStop(1.00, '#6964b2');
+      ctx.fillStyle = lake; ctx.fillRect(0, HZ, w, h - HZ);
+
+      ridges.forEach(({ r, pts }) => {          /* their reflections */
+        ctx.fillStyle = r.col; ctx.globalAlpha = 0.28;
+        ctx.beginPath(); ctx.moveTo(0, HZ);
+        pts.forEach(([x, y]) => ctx.lineTo(x, HZ + (HZ - y) * 0.85));
+        ctx.lineTo(w, HZ); ctx.closePath(); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ridges.forEach(({ r, pts }) => {
+        ctx.fillStyle = r.col;
+        ctx.beginPath(); ctx.moveTo(0, HZ + 1);
+        pts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(w, HZ + 1); ctx.closePath(); ctx.fill();
+      });
+
+      /* the sun's path on the water, and wind lines across it */
+      for (let y = HZ + 4; y < h; y += 5 + (y - HZ) * 0.04) {
+        const k = (y - HZ) / (h - HZ), half = 14 + k * 90 * (0.5 + rnd());
+        ctx.fillStyle = 'rgba(255,240,228,' + (0.75 * (1 - k)) + ')';
+        ctx.fillRect(sx - half + (rnd() - 0.5) * 30, y, half * 2, 1.5 + k * 2);
+      }
+      for (let i = 0; i < 160; i++) {
+        const y = HZ + Math.pow(rnd(), 1.6) * (h - HZ), k = (y - HZ) / (h - HZ);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.10 + 0.18 * (1 - k)) + ')';
+        ctx.fillRect(rnd() * w, y, 30 + rnd() * 160 * (0.3 + k), 1 + k * 1.5);
+      }
+
+      /* the near shore: firs, low on both edges */
+      [[0, 0.30], [0.72, 1]].forEach(([a, b]) => {
+        for (let i = 0; i < 70; i++) {
+          const x = (a + rnd() * (b - a)) * w;
+          const edge = Math.min(x / w - a, b - x / w) / (b - a);
+          const tall = (30 + rnd() * 50) * (0.6 + Math.min(1, edge * 4));
+          const foot = HZ + 6 + rnd() * 6;
+          ctx.fillStyle = rnd() < 0.5 ? '#2f5468' : '#36606f';
+          ctx.beginPath();
+          ctx.moveTo(x, foot - tall);
+          ctx.lineTo(x + tall * 0.22, foot); ctx.lineTo(x - tall * 0.22, foot);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#2f5468';
+        ctx.fillRect(a * w, HZ + 4, (b - a) * w, 10);
+      });
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false });
+  },
+
+  /* The skylight: a pale evening sky with soft cloud, seen straight up. */
+  skylight() {
+    const tex = bake(1024, 1024, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w * 0.42, h * 0.45, 0, w / 2, h / 2, w * 0.75);
+      g.addColorStop(0.00, '#fbfaff');
+      g.addColorStop(0.55, '#e6e1f8');
+      g.addColorStop(1.00, '#cdc4ef');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      let s = 91;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 26; i++) {
+        const x = rnd() * w, y = rnd() * h, r = 60 + rnd() * 160;
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55);
+        const c = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        c.addColorStop(0, 'rgba(255,255,255,0.55)'); c.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = c; ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
+      }
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+  },
+
+  /* a soft round light, tinted per use */
+  pool() {
+    return bake(256, 256, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      g.addColorStop(0.0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.4, 'rgba(255,255,255,0.45)');
+      g.addColorStop(1.0, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
   },
 
   /* A panelled wall: five pressed-in panels, a dado reveal, and the air
      darkening where the wall meets the floor. */
-  wall(span, height, panelled) {
+  wall(span, height, opts) {
     const PPM = 104;
     const W = Math.round(span * PPM), H = Math.round(height * PPM);
     const tex = bake(W, H, (ctx, w, h) => {
       const Y = m => h - m * PPM;                   // metres from the floor
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0.00, '#eceef2');
-      g.addColorStop(0.60, '#e1e4ea');
-      g.addColorStop(0.90, '#d6dae1');
-      g.addColorStop(1.00, '#c2c8d2');              // contact shade at the floor
+      g.addColorStop(0.00, '#efeef4');
+      g.addColorStop(0.60, '#e3e3eb');
+      g.addColorStop(0.90, '#d7d8e2');
+      g.addColorStop(1.00, '#c3c6d3');              // contact shade at the floor
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-      if (!panelled) {
-        /* the light each opening spills onto the wall around it */
-        NICHE.at.forEach(off => {
-          const cx = (span / 2 + off) * PPM, cy = Y(NICHE.y);
-          const r = NICHE.h * 0.95 * PPM;
-          const gl = ctx.createRadialGradient(cx, cy, NICHE.w * 0.3 * PPM, cx, cy, r);
-          gl.addColorStop(0.0, 'rgba(255,255,255,0.55)');
-          gl.addColorStop(0.45, 'rgba(255,255,255,0.22)');
-          gl.addColorStop(1.0, 'rgba(255,255,255,0)');
-          ctx.fillStyle = gl;
-          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        });
+      if (opts.view) {
+        /* the evening light the big window spills onto the wall round it */
+        const v = opts.view, cx = (span / 2) * PPM, cy = Y(v.y);
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1.9, 1);
+        const r = v.h * 1.1 * PPM;
+        const gl = ctx.createRadialGradient(0, 0, v.h * 0.3 * PPM, 0, 0, r);
+        gl.addColorStop(0.0, 'rgba(255,228,226,0.6)');
+        gl.addColorStop(0.45, 'rgba(226,214,255,0.28)');
+        gl.addColorStop(1.0, 'rgba(226,214,255,0)');
+        ctx.fillStyle = gl; ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
       }
 
-      if (panelled) {
-        const n = 5, side = 0.62, gap = 0.26;
+      if (opts.panels) {
+        const n = opts.panels, side = PANELS.side, gap = PANELS.gap;
         const pw = (span - side * 2 - gap * (n - 1)) / n;
-        const top = 2.88, bottom = 0.44;
+        const top = PANELS.top, bottom = PANELS.bottom;
         for (let i = 0; i < n; i++) {
           const x = (side + i * (pw + gap)) * PPM;
           insetPanel(ctx, x, Y(top), pw * PPM, (top - bottom) * PPM, 0.09 * PPM, {
@@ -539,7 +833,26 @@ THEMES.neumorphic = {
         ctx.fillRect(0, Y(3.06), w, 2);
         ctx.fillStyle = 'rgba(150,158,172,0.35)';
         ctx.fillRect(0, Y(3.06) + 2, w, 1);
+
+        /* uplights between the panels, purple and teal in turn, washing
+           up over the panel edges the way real light would */
+        for (let i = 0; i <= n; i++) {
+          const x = (side - gap / 2 + i * (pw + gap)) * PPM;
+          ctx.save();
+          ctx.translate(x, Y(0.12)); ctx.scale(1, 3.2);
+          const r = 0.75 * PPM;
+          const u = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+          u.addColorStop(0, i % 2 ? 'rgba(20,163,148,0.30)' : 'rgba(106,79,214,0.30)');
+          u.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = u; ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.restore();
+        }
       }
+      /* the cove's glow, falling down the top of every wall */
+      const cove = ctx.createLinearGradient(0, 0, 0, 0.7 * PPM);
+      cove.addColorStop(0, 'rgba(214,204,255,0.55)');
+      cove.addColorStop(1, 'rgba(214,204,255,0)');
+      ctx.fillStyle = cove; ctx.fillRect(0, 0, w, 0.7 * PPM);
       grain(ctx, w, h, 6);
     });
     return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0, envMapIntensity: 0.24 });
@@ -551,7 +864,8 @@ THEMES.neumorphic = {
   trim()    { return new THREE.MeshStandardMaterial({ color: 0xe8ebf0, roughness: 0.8, metalness: 0, envMapIntensity: 0.35 }); },
   skirt()   { return new THREE.MeshStandardMaterial({ color: 0xc9cfd9, roughness: 0.76, metalness: 0, envMapIntensity: 0.4 }); },
   glow()    { return new THREE.MeshBasicMaterial({ color: 0xffffff }); },
-  reveal()  { return new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.4 }); },
+  cove(hex) { return new THREE.MeshBasicMaterial({ color: hex, toneMapped: false }); },
+  reveal()  { return new THREE.MeshBasicMaterial({ color: 0x2ec4b6, transparent: true, opacity: 0.85, toneMapped: false }); },
 
   /* ---- plinths ---- */
   plinthBody() { return new THREE.MeshStandardMaterial({ color: 0xdfe3e9, roughness: 0.62, metalness: 0, envMapIntensity: 0.75 }); },
@@ -636,6 +950,35 @@ THEMES.neumorphic = {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       grain(ctx, W, H, 3);
     });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  },
+
+  /* What a window shows: the app itself, edge to edge, under a little
+     glass. Before the screenshot lands, the project's colour stands in,
+     with its name, so no window is ever blank. */
+  windowFace(p, img) {
+    const W = 1024, H = 640;
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const tex = bake(W, H, (ctx, w, h) => {
+      if (img) {
+        ctx.drawImage(img, 0, 0, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#eeecf6'); g.addColorStop(1, p.color);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.font = '600 72px ' + FACE; ctx.fillStyle = '#262a31';
+        ctx.fillText(p.name, 64, h / 2 + 24);
+      }
+      /* the glass: a soft sheen across the top left and a faint edge */
+      const sheen = ctx.createLinearGradient(0, 0, w * 0.7, h);
+      sheen.addColorStop(0.00, 'rgba(255,255,255,0.20)');
+      sheen.addColorStop(0.35, 'rgba(255,255,255,0.05)');
+      sheen.addColorStop(0.36, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+      const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62);
+      v.addColorStop(0, 'rgba(40,36,70,0)'); v.addColorStop(1, 'rgba(40,36,70,0.22)');
+      ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    }, { free: true });
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   },
 
@@ -820,19 +1163,27 @@ THEMES.neumorphic = {
 
   lights(scene) {
     const g = new THREE.Group();
-    g.add(new THREE.HemisphereLight(0xffffff, 0xb9c0cc, 0.40));
-    const key = new THREE.DirectionalLight(0xfffdf8, 0.30);      // upper left
-    key.position.set(-6, 8, 5);
+    g.add(new THREE.HemisphereLight(0xf4f1ff, 0xbcc6cf, 0.42));
+    const key = new THREE.DirectionalLight(0xfff0e6, 0.36);      // the low sun, through the west windows
+    key.position.set(-8, 5, 3);
     g.add(key);
-    const fill = new THREE.DirectionalLight(0xd9e0ea, 0.10);    // cool, lower right
-    fill.position.set(6, 2.2, -5);
+    const fill = new THREE.DirectionalLight(0xd2f0ee, 0.16);    // teal, from the east
+    fill.position.set(7, 2.6, -4);
     g.add(fill);
     scene.add(g);
     return g;
   }
 };
 
-const THEME = THEMES.neumorphic;   /* <- the one line a future style changes */
+/* A style from styles.js, named in the address as ?style=<id>, is laid over
+   the neumorphic theme; without one the room keeps its own look. */
+const STYLE = chosenStyle();
+const THEME = STYLE
+  ? Object.assign({}, THEMES.neumorphic, makeStyledTheme(THREE, STYLE, {
+      bake, grain, insetPanel, roundRect, QUALITY,
+      ROOM: () => ROOM, PANELS: () => PANELS
+    }))
+  : THEMES.neumorphic;
 
 /* The room, in metres. */
 const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
@@ -844,8 +1195,9 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */
+renderer.toneMapping = THEME.toneMapping === 'aces' ? THREE.ACESFilmicToneMapping
+                     : THEME.toneMapping === 'agx' ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
 renderer.toneMappingExposure = THEME.exposure;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');       // the headset owns eye height
@@ -855,8 +1207,8 @@ renderer.xr.setFoveation(QUALITY.foveation);
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(THEME.base);
-scene.fog = new THREE.Fog(THEME.base, THEME.fog.near, THEME.fog.far);
+scene.background = new THREE.Color(THEME.air);
+scene.fog = new THREE.Fog(THEME.air, THEME.fog.near, THEME.fog.far);
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 60);
 
@@ -944,6 +1296,7 @@ function roundedPlate(w, h, depth, r, bevel = 0.004) {
 }
 
 const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
+const matCoveA = THEME.cove(THEME.coveA ?? 0xe6dcff), matCoveB = THEME.cove(THEME.coveB ?? 0xd4f6f1);   /* lavender, and a hint of teal */
 
 /* --- floor --- */
 const floor = plane(ROOM.w, ROOM.d, THEME.floor());
@@ -951,40 +1304,44 @@ floor.rotation.x = -Math.PI / 2;
 room.add(floor);
 
 /* --- walls. Four planes facing inward, each with correct normals, rather
-       than one inverted box. Front and back are panelled; the side walls
-       carry the light niches instead. --- */
-const NICHE = { w: 1.0, h: 2.35, d: 0.17, frame: 0.055, y: 1.52, at: [-3.7, 0, 3.7] };
-const HOLE_W = NICHE.w + NICHE.frame * 2;
-const HOLE_H = NICHE.h + NICHE.frame * 2;
-
-const matWallPanelled = THEME.wall(ROOM.w, ROOM.h, true);
-const matWallPlain    = THEME.wall(ROOM.d, ROOM.h, false);
+       than one inverted box. Three are panelled, and every panel holds a
+       project's window. The fourth, behind you as you arrive, opens onto
+       the lake. --- */
+const PANELS = { side: 0.62, gap: 0.26, top: 2.88, bottom: 0.44 };
+/* where the middle of each panel falls, in the wall's own x */
+function panelCentres(span, n) {
+  const pw = (span - PANELS.side * 2 - PANELS.gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i) => -span / 2 + PANELS.side + pw / 2 + i * (pw + PANELS.gap));
+}
+const VIEW = { w: 7.2, h: 2.3, y: 1.55, d: 0.32, frame: 0.07 };
 
 const WALLS = [
-  { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, mat: matWallPanelled },
-  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, mat: matWallPanelled },
-  { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, mat: matWallPlain, niches: true },
-  { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, mat: matWallPlain, niches: true }
+  { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, opts: { panels: 4 } },
+  { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, opts: { panels: 5 } },
+  { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, opts: { panels: 4 } },
+  /* the back wall: a view out to the lake, unless the style closes it */
+  THEME.noView
+    ? { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: {} }
+    : { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: { view: VIEW }, view: true }
 ];
+WALLS.forEach(w => { w.mat = THEME.wall(w.span, ROOM.h, w.opts); });
 
-/* A wall with openings cut out of it. ShapeGeometry writes the shape's own
+/* A wall with the view cut out of it. ShapeGeometry writes the shape's own
    coordinates into the UVs, so the map is scaled back to 0..1 by hand. */
-function wallWithHoles(span, h, mat) {
+function wallWithView(span, h, mat) {
   const shape = new THREE.Shape();
   shape.moveTo(-span / 2, 0);
   shape.lineTo( span / 2, 0);
   shape.lineTo( span / 2, h);
   shape.lineTo(-span / 2, h);
   shape.closePath();
-  NICHE.at.forEach(x => {
-    const cut = new THREE.Path();
-    cut.moveTo(x - HOLE_W / 2, NICHE.y - HOLE_H / 2);
-    cut.lineTo(x - HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y - HOLE_H / 2);
-    cut.closePath();
-    shape.holes.push(cut);
-  });
+  const cut = new THREE.Path(), hw = VIEW.w / 2, hh = VIEW.h / 2;
+  cut.moveTo(-hw, VIEW.y - hh);
+  cut.lineTo(-hw, VIEW.y + hh);
+  cut.lineTo( hw, VIEW.y + hh);
+  cut.lineTo( hw, VIEW.y - hh);
+  cut.closePath();
+  shape.holes.push(cut);
   const m = mat.clone();
   m.map = mat.map.clone();
   m.map.repeat.set(1 / span, 1 / h);
@@ -993,10 +1350,16 @@ function wallWithHoles(span, h, mat) {
   return new THREE.Mesh(new THREE.ShapeGeometry(shape), m);
 }
 
+/* step along a wall in its own local x, and out from it along its normal */
+function onWall(w, along, out = 0) {
+  const r = new THREE.Vector3(along, 0, out).applyAxisAngle(new THREE.Vector3(0, 1, 0), w.ry);
+  return new THREE.Vector3(w.x + r.x, 0, w.z + r.z);
+}
+
 WALLS.forEach(w => {
   let m;
-  if (w.niches) {
-    m = wallWithHoles(w.span, ROOM.h, w.mat);
+  if (w.view) {
+    m = wallWithView(w.span, ROOM.h, w.mat);
     m.position.set(w.x, 0, w.z);
   } else {
     m = plane(w.span, ROOM.h, w.mat);
@@ -1009,18 +1372,19 @@ WALLS.forEach(w => {
 /* --- cornice and skirting. Two mouldings are what turn a box into a room. --- */
 function perimeter(y, build) {
   WALLS.forEach(w => {
-    const g = build(w.span);
+    const g = build(w.span, w);
     g.position.set(w.x, y, w.z);
     g.rotation.y = w.ry;
     room.add(g);
   });
 }
 /* cornice: a stepped profile tucked under the ceiling, lit from the cove */
-perimeter(0, span => {
+perimeter(0, (span, wall) => {
   const g = new THREE.Group();
   const a = box(span, 0.10, 0.075, matTrim); a.position.set(0, ROOM.h - 0.07, 0.038); g.add(a);
   const b = box(span, 0.055, 0.14, matTrim); b.position.set(0, ROOM.h - 0.155, 0.07); g.add(b);
-  const cove = box(span - 0.02, 0.028, 0.02, matGlow); cove.position.set(0, ROOM.h - 0.195, 0.012); g.add(cove);
+  const cove = box(span - 0.02, 0.028, 0.02, wall.view ? matCoveB : matCoveA);
+  cove.position.set(0, ROOM.h - 0.195, 0.012); g.add(cove);
   return g;
 });
 /* skirting: a shallow board with a teal reveal line above it */
@@ -1053,65 +1417,62 @@ perimeter(0, span => {
       room.add(r);
     });
 
-  /* the light itself: a soft sheet you can look up at */
-  const light = plane(tw - 0.16, td - 0.16, matGlow);
+  /* the light itself: a skylight onto an evening sky, crossed by two
+     mullions each way so it reads as glass in a roof */
+  const lw = tw - 0.16, ld = td - 0.16, ly = ROOM.h - drop + 0.02;
+  if (!THEME.noSkylight) {
+  const light = plane(lw, ld, THEME.skylight());
   light.rotation.x = Math.PI / 2;
-  light.position.y = ROOM.h - drop + 0.02;
+  light.position.y = ly;
   room.add(light);
+  }
+  if (!THEME.noSkylight) [-1, 1].forEach(k => {
+    const a = box(lw, 0.045, 0.06, matTrim); a.position.set(0, ly - 0.025, k * ld / 6); room.add(a);
+    const b = box(0.06, 0.045, ld, matTrim); b.position.set(k * lw / 6, ly - 0.025, 0); room.add(b);
+  });
 }
 
-/* --- tall light niches on the side walls: windows without an outside --- */
-function niche() {
+/* --- the view: a deep reveal round the opening, a sill, two mullions,
+       and the lake beyond. The landscape is half a cylinder 15 m out, so
+       whichever way you look through the glass there is hillside there,
+       and it slides against the frame as you walk. --- */
+if (WALLS.some(w => w.view)) {
+  const w = WALLS.find(w => w.view);
   const g = new THREE.Group();
-  const W = NICHE.w, H = NICHE.h, D = NICHE.d, F = NICHE.frame;
-  /* the reveal: four thin returns going back into the wall */
-  const sides = [
-    [0,  H / 2 + F / 2, W + F * 2, F, D],
-    [0, -H / 2 - F / 2, W + F * 2, F, D],
-    [ W / 2 + F / 2, 0, F, H, D],
-    [-W / 2 - F / 2, 0, F, H, D]
-  ];
-  sides.forEach(([x, y, w, h, d]) => {
-    const m = box(w, h, d, matTrim);
-    m.position.set(x, y, -d / 2);
+  const W = VIEW.w, H = VIEW.h, D = VIEW.d, F = VIEW.frame;
+  [[0,  H / 2 + F / 2, W + F * 2, F], [0, -H / 2 - F / 2, W + F * 2, F],
+   [ W / 2 + F / 2, 0, F, H], [-W / 2 - F / 2, 0, F, H]].forEach(([x, y, bw, bh]) => {
+    const m = box(bw, bh, D, matTrim);
+    m.position.set(x, y, -D / 2 + 0.02);
     g.add(m);
   });
-  /* the lit back face, and a slim accent line down its middle */
-  const back = plane(W, H, matGlow);
-  back.position.z = -D + 0.004;
-  g.add(back);
-  return g;
-}
-WALLS.filter(w => w.niches).forEach(w => {
-  NICHE.at.forEach(off => {
-    const n = niche();
-    n.rotation.y = w.ry;
-    /* step along the wall in its own local x */
-    const along = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), w.ry);
-    n.position.set(w.x + along.x * off, NICHE.y, w.z + along.z * off);
-    room.add(n);
+  const sill = box(W + F * 2 + 0.1, 0.035, D + 0.1, matTrim);
+  sill.position.set(0, -H / 2 - F - 0.017, -D / 2 + 0.05);
+  g.add(sill);
+  [-W / 6, W / 6].forEach(x => {
+    const m = box(0.05, H, 0.06, matTrim);
+    m.position.set(x, 0, -D + 0.04);
+    g.add(m);
   });
-});
+  g.rotation.y = w.ry;
+  g.position.copy(onWall(w, 0)); g.position.y = VIEW.y;
+  room.add(g);
+
+  const R = 15;
+  const pano = new THREE.Mesh(
+    new THREE.CylinderGeometry(R, R, 24, 72, 1, true, -Math.PI / 2, Math.PI),
+    THEME.landscape(2024, 0.5)
+  );
+  pano.material.side = THREE.BackSide;
+  pano.position.set(0, 7, 0);
+  room.add(pano);
+}
 
 /* --- floor inlay: a ring that gives the room a centre and a sense of
        scale, with a small purple mark at the middle --- */
+/* (the ring itself is inlaid in the floor's bake now) */
+let centreMark = null;
 {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(3.3, 3.345, 160),
-    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  room.add(ring);
-
-  const ring2 = new THREE.Mesh(
-    new THREE.RingGeometry(3.42, 3.432, 160),
-    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
-  );
-  ring2.rotation.x = -Math.PI / 2;
-  ring2.position.y = 0.003;
-  room.add(ring2);
-
   const mark = new THREE.Mesh(
     new THREE.CircleGeometry(0.075, 40),
     new THREE.MeshBasicMaterial({ color: THEME.accent })
@@ -1119,151 +1480,574 @@ WALLS.filter(w => w.niches).forEach(w => {
   mark.rotation.x = -Math.PI / 2;
   mark.position.y = 0.004;
   room.add(mark);
+  centreMark = mark;
+}
+
+/* --- the centrepiece: three pearl rings turning slowly round a lit core,
+       hung under the skylight, high enough to walk beneath. Each ring
+       carries one of the lab's colours. --- */
+const halo = new THREE.Group();
+halo.position.set(0, 2.95, 0);
+room.add(halo);
+const HALO = THEME.halo || { rings: ['#6a4fd6', '#14a394', '#2ec4b6'], body: '#f3f1fa', metal: 0.55, rough: 0.2, emit: 0.55 };
+const haloRings = [0.56, 0.45, 0.35].map((r, i) => {
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(r, 0.016, 12, 128),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(HALO.body), roughness: HALO.rough, metalness: HALO.metal, envMapIntensity: 1.4,
+                                     emissive: new THREE.Color(HALO.rings[i]), emissiveIntensity: HALO.emit })
+  );
+  m.rotation.set(i * 0.9, i * 0.5, 0);
+  halo.add(m);
+  return m;
+});
+{
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.09, 32, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  halo.add(core);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: THEME.pool(), color: new THREE.Color(HALO.rings[0]).lerp(new THREE.Color(0xffffff), 0.6), transparent: true, opacity: 0.85, depthWrite: false, fog: false
+  }));
+  glow.scale.set(0.9, 0.9, 1);
+  halo.add(glow);
+}
+function animateHalo(t) {
+  if (!room.visible || !halo.visible) return;
+  halo.position.y = 2.95 + Math.sin(t * 0.6) * 0.04;
+  haloRings[0].rotation.x = t * 0.21;        haloRings[0].rotation.y = t * 0.13;
+  haloRings[1].rotation.y = t * -0.27 + 0.5; haloRings[1].rotation.z = t * 0.17;
+  haloRings[2].rotation.x = t * -0.19 + 1.8; haloRings[2].rotation.z = t * 0.31;
 }
 
 
 /* =========================================================================
-   5b. THE PLINTHS
-   Thirteen of them, in a ring with a gap left where you walk in, each
-   turned to face the middle of the room.
+   5b. THE WINDOWS
+   Thirteen of them, one in each panel of the three panelled walls, and
+   each one shows its app. They run round the room from the left wall,
+   across the front and back down the right, so the lake is behind you
+   when you arrive. The project list still calls them `plinths`: the
+   card, the hover and the tests all reach them by that name.
    ========================================================================= */
-const PLINTH = { w: 0.44, h: 1.08, r: 0.085, lift: 0.042 };
-const RING_R = 4.55;
-const ENTRY_GAP = THREE.MathUtils.degToRad(34);
+const WIN = { w: 1.92, h: 1.2, y: 1.84, frame: 0.065, depth: 0.12, glass: 0.035, lift: 0.03 };
 
-const plinthGeo = roundedColumn(PLINTH.w, PLINTH.h, PLINTH.r);
-/* The bevel pushes the column out past w/2, so the plaque's depth is taken
-   from the geometry rather than assumed: 3 mm proud of whatever the front
-   face actually is. */
-plinthGeo.computeBoundingBox();
-const PLINTH_FRONT = plinthGeo.boundingBox.max.z;
-const capGeo    = roundedColumn(PLINTH.w - 0.07, 0.024, PLINTH.r - 0.022, 0.006);
-/* The sign that stands on each plinth. It tops out just under eye height,
-   so you look slightly down at the near ones and straight at the far side
-   of the ring. */
-const SIGN = { w: 0.58, h: 0.42, d: 0.03, r: 0.028, y: 1.42, rail: 0.014 };
-const signGeo = roundedPlate(SIGN.w, SIGN.h, SIGN.d, SIGN.r);
-signGeo.computeBoundingBox();
-const SIGN_FRONT = signGeo.boundingBox.max.z;      /* the bevel, again, rather than d/2 */
-const signFaceGeo = new THREE.PlaneGeometry(SIGN.w - 0.026, SIGN.h - 0.026);
-const railGeo = new THREE.BoxGeometry(SIGN.w * 0.80, SIGN.rail, SIGN.d + 0.016);
-const LEG_TOP = SIGN.y - SIGN.h / 2 + 0.006;       /* a little way into the board */
-const legGeo = roundedColumns([-0.155, 0.155], 0.03, LEG_TOP - (PLINTH.h + 0.024), 0.009);
-const matBoard = THEME.signBoard();
-const matLeg   = THEME.signLeg();
-const matBody   = THEME.plinthBody();
-const matCap    = THEME.plinthCap();
 const matShadow = THEME.contactShadow();
+const poolTex = THEME.pool();
+const winFaceGeo = new THREE.PlaneGeometry(WIN.w, WIN.h);
+/* what the pointer hits: the window, its sill and its plaque, one invisible
+   sheet from the skirting to the cornice, origin at the floor */
+const hitGeo = new THREE.PlaneGeometry(2.0, 2.0).translate(0, 1.25, 0);
+const matHit = new THREE.MeshBasicMaterial({ visible: false });
 
-/* Both faces of a sign come from ONE bake. The back shows it run backwards
-   across u so it reads correctly from behind rather than mirrored; cloning
-   a texture shares its source, so the second face costs a few numbers and
-   not another upload. */
-function paintSign(front, back, p, img) {
-  const old = front.material;
-  const oldBack = back.material;
-  const mat = THEME.signFace(p, img);
-  const backMap = mat.map.clone();
-  backMap.repeat.x = -1; backMap.offset.x = 1;
-  backMap.needsUpdate = true;
-  front.material = mat;
-  back.material = new THREE.MeshBasicMaterial({ map: backMap, toneMapped: false });
+function paintWindow(q, img) {
+  const old = q.front.material;
+  q.front.material = THEME.windowFace(q.p, img);
   if (old) { if (old.map) old.map.dispose(); old.dispose(); }
-  if (oldBack) { if (oldBack.map) oldBack.map.dispose(); oldBack.dispose(); }
 }
 
+const SLOTS = [];
+WALLS.filter(w => w.opts.panels).forEach(w => {
+  panelCentres(w.span, w.opts.panels).forEach(along => SLOTS.push({ w, along }));
+});
+
 const plinths = [];      /* one entry per project, with what hover animates */
-const interactive = [];  /* everything the ray can touch, plinths and buttons */
+const interactive = [];  /* everything the ray can touch, windows and buttons */
+
+/* ---- the turned-over screen: what a project is, in the set's own look ---- */
+const INFO_ACCENT = () => (THEME.studio && THEME.studio.accent) || '#19d3ff';
+const UI_FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const UI_MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+function windowInfo(p, iconImg) {
+  const tex = bake(1600, 1000, (ctx, w, h) => {
+    /* dark glass, lit from the project's side */
+    ctx.fillStyle = '#05080d'; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, p.color + '55'); g.addColorStop(0.55, 'rgba(5,8,13,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(160,215,255,0.16)'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, w - 36, h - 36);
+
+    let L = 110;
+    if (iconImg && iconImg.complete && iconImg.naturalWidth) {
+      ctx.drawImage(iconImg, L - 30, 96, 180, 180);
+      L += 190;
+    } else {
+      ctx.fillStyle = p.color; ctx.fillRect(L - 40, 104, 10, 112);
+    }
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 96px ' + UI_FACE; ctx.fillStyle = '#f2f7ff';
+    ctx.fillText(p.name, L, 184);
+    const nw = ctx.measureText(p.name).width;
+    ctx.font = '400 96px ' + UI_FACE; ctx.fillStyle = p.color;
+    ctx.fillText(p.accent || '', L + nw, 184);
+
+    ctx.font = '400 44px ' + UI_FACE; ctx.fillStyle = '#b4c2d3';
+    ctx.fillText(p.kind || '', L, 256);
+    try { ctx.letterSpacing = '3px'; } catch (_) {}
+    ctx.font = '500 30px ' + UI_MONO; ctx.fillStyle = INFO_ACCENT();
+    ctx.fillText(String(p.tag || '').toUpperCase(), L, 318);
+    try { ctx.letterSpacing = '0px'; } catch (_) {}
+
+    L = 110;
+    ctx.fillStyle = 'rgba(160,215,255,0.14)'; ctx.fillRect(L, 352, w - L * 2, 2);
+    ctx.font = '400 42px ' + UI_FACE; ctx.fillStyle = '#dbe5f1';
+    let y = wrapText(ctx, p.text || '', L, 424, w - L * 2, 60);
+
+    /* chips, if there is room above the buttons */
+    y += 30; let cx = L;
+    ctx.font = '500 26px ' + UI_MONO;
+    if (y < h - 300) (p.chips || []).forEach(chip => {
+      const label = chip.toUpperCase(), cw = ctx.measureText(label).width + 44;
+      if (cx + cw > w - L) return;
+      ctx.strokeStyle = 'rgba(160,215,255,0.3)'; ctx.lineWidth = 2;
+      roundRect(ctx, cx, y, cw, 52, 26); ctx.stroke();
+      ctx.fillStyle = '#9fb0c4'; ctx.fillText(label, cx + 22, y + 35);
+      cx += cw + 14;
+    });
+  }, { free: true });
+  return tex;
+}
+
+const ICON = 0.22;
+const iconGeo = new THREE.PlaneGeometry(ICON, ICON);
+const WBTN = { w: 0.42, h: 0.13 };
+const wbtnGeo = new THREE.PlaneGeometry(WBTN.w, WBTN.h);
+function paintButton(label, fill, ink, ring) {
+  return bake(512, 160, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    roundRect(ctx, 6, 6, w - 12, h - 12, 72);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(5,8,13,0.7)'; ctx.fill(); }
+    ctx.strokeStyle = ring; ctx.lineWidth = 5; ctx.stroke();
+    try { ctx.letterSpacing = '6px'; } catch (_) {}
+    ctx.font = '700 ' + (label.length > 4 ? 46 : 64) + 'px ' + UI_FACE;
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label.toUpperCase(), w / 2 + 3, h / 2 + 3);
+  }, { free: true });
+}
+function winButton(p, kind, x) {
+  const on = kind === 'app' || p.vr;
+  const tex = kind === 'app' ? paintButton(T('btnApp'), p.color, '#05080d', p.color)
+            : p.vr ? paintButton(T('btnVR'), INFO_ACCENT(), '#04121a', INFO_ACCENT())
+            : paintButton(T('btnVRSoon'), null, 'rgba(180,195,215,0.45)', 'rgba(180,195,215,0.25)');
+  const m = new THREE.Mesh(wbtnGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  m.position.set(x, -WIN.h / 2 + 0.16, WIN.glass + 0.008);
+  m.visible = false;
+  m.userData.live = on;     /* a VR button with nowhere to go is shown, not pressed */
+  m.userData.hover = 0;
+  return m;
+}
+
+/* a tap holds a screen turned over (a finger cannot hover); a second tap
+   on it, or a tap on another, lets it go */
+function pinWindow(i) {
+  plinths.forEach((q, k) => { q.pinned = k === i ? !q.pinned : false; });
+}
+function unpinAll() { plinths.forEach(q => { q.pinned = false; }); }
 
 PROJECTS.forEach((p, i) => {
-  const span = Math.PI * 2 - ENTRY_GAP;
-  const th = ENTRY_GAP / 2 + span * (i + 0.5) / PROJECTS.length;
-
+  const slot = SLOTS[i % SLOTS.length];
   const root = new THREE.Group();
-  root.position.set(Math.sin(th) * RING_R, 0, Math.cos(th) * RING_R);
-  root.rotation.y = th + Math.PI;            /* front face toward the centre */
+  root.position.copy(onWall(slot.w, slot.along));
+  root.rotation.y = slot.w.ry;                /* the wall's facing: into the room */
   scene.add(root);
 
-  /* the shadow and the inlay stay on the floor when the plinth rises */
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), matShadow);
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.004;
-  root.add(shadow);
+  /* a pool of the project's own colour on the floor under its window */
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: new THREE.Color(p.color),
+                                                transparent: true, opacity: 0.26, depthWrite: false });
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), poolMat);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.005, 0.35);
+  root.add(pool);
 
+  /* a line of its colour along the foot of the wall */
   const ringMat = THEME.accentRing(p.color);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.315, 0.345, 64), ringMat);
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(WIN.w + 0.2, 0.012), ringMat);
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.006;
+  ring.position.set(0, 0.006, 0.09);
   root.add(ring);
 
-  /* everything that lifts together on hover */
+  /* just off the wall, behind the screen and its buttons, so a ray on the
+     window lands on them first and this only catches the sill and plaque */
+  const body = new THREE.Mesh(hitGeo, matHit);
+  body.position.z = 0.002;
+  body.userData.i = i;
+  body.userData.onSelect = () => pinWindow(i);
+  root.add(body);
+  interactive.push(body);
+
+  /* everything that comes forward together on hover */
   const lift = new THREE.Group();
   root.add(lift);
 
-  const body = new THREE.Mesh(plinthGeo, matBody);
-  body.userData.i = i;
-  body.userData.onSelect = () => openPanel(i);
-  lift.add(body);
-  interactive.push(body);
-
-  const cap = new THREE.Mesh(capGeo, matCap);
-  cap.position.y = PLINTH.h;
-  lift.add(cap);
-
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.142), THEME.plaque(p));
-  plaque.position.set(0, 0.80, PLINTH_FRONT + 0.003);
-  lift.add(plaque);
-
-  /* The sign: two legs off the cap, a bevelled board, the name on both
-     faces and a rail in the project's colour along the top. */
-  const legs = new THREE.Mesh(legGeo, matLeg);
-  legs.position.y = PLINTH.h + 0.024;
-  lift.add(legs);
+  /* the casing: four bars standing proud of the wall, the glass set back
+     inside them so the frame has depth when you look along the wall */
+  const W = WIN.w, H = WIN.h, F = WIN.frame, D = WIN.depth;
+  const casing = new THREE.Group();
+  casing.position.y = WIN.y;
+  [[0,  H / 2 + F / 2, W + F * 2, F], [0, -H / 2 - F / 2, W + F * 2, F],
+   [ W / 2 + F / 2, 0, F, H], [-W / 2 - F / 2, 0, F, H]].forEach(([x, y, bw, bh]) => {
+    const m = box(bw, bh, D, matTrim);
+    m.position.set(x, y, D / 2);
+    casing.add(m);
+  });
+  lift.add(casing);
 
   const sign = new THREE.Group();
-  sign.position.y = SIGN.y;
+  sign.position.y = WIN.y;
   lift.add(sign);
 
-  /* The sign is at eye height and is the part you read, so it is also the
-     part you point at: it opens the same card the plinth does. */
-  const board = new THREE.Mesh(signGeo, matBoard);
-  board.userData.i = i;
-  board.userData.onSelect = () => openPanel(i);
-  sign.add(board);
-  interactive.push(board);
-
-  const front = new THREE.Mesh(signFaceGeo, null);
-  front.position.z = SIGN_FRONT + 0.0015;
+  const front = new THREE.Mesh(winFaceGeo, null);
+  front.position.z = WIN.glass;
+  front.userData.i = i;
+  front.userData.onSelect = () => pinWindow(i);
   sign.add(front);
-  const back = new THREE.Mesh(signFaceGeo, null);
-  back.rotation.y = Math.PI;
-  back.position.z = -(SIGN_FRONT + 0.0015);
-  sign.add(back);
-  paintSign(front, back, p, null);
+  interactive.push(front);
+  const board = front;
 
+  /* Pointed at (or tapped, on a phone), the screen turns over: the
+     screenshot gives way to what the project is, with two buttons on the
+     glass, VR to step inside and App to open it. */
+  const info = new THREE.Mesh(winFaceGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  info.position.z = WIN.glass + 0.004;
+  info.visible = false;
+  info.userData.i = i;
+  info.userData.onSelect = () => pinWindow(i);
+  sign.add(info);
+  const btnVRw  = winButton(p, 'vr',  -0.25);
+  const btnAppw = winButton(p, 'app',  0.25);
+  sign.add(btnVRw, btnAppw);
+  btnVRw.userData.onSelect  = () => { if (p.vr) { unpinAll(); enterSpace(p.vis); } };
+  btnAppw.userData.onSelect = () => { unpinAll(); requestLeave(p.live); };
+
+  /* the sill, in the project's colour; it lights when you point */
   const railMat = THEME.signRail(p.color);
-  const rail = new THREE.Mesh(railGeo, railMat);
-  rail.position.y = SIGN.h / 2 + SIGN.rail / 2 - 0.002;
-  sign.add(rail);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(W + F * 2 + 0.12, 0.034, D + 0.05), railMat);
+  rail.position.set(0, WIN.y - H / 2 - F - 0.017, (D + 0.05) / 2);
+  lift.add(rail);
 
-  plinths.push({ p, root, lift, ring, ringMat, sign, board, front, back, railMat, body, plaque, phase: i * 0.7, hover: 0 });
+  /* the name, on a plaque set into the panel under the window */
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.22), THEME.plaque(p));
+  plaque.position.set(0, 0.9, 0.004);
+  root.add(plaque);
+
+  /* the link as an icon: the app's own tile beside its name, and pressing
+     it opens the app. The picture is a copy kept in this repo (icons/), so
+     no other site is asked for it and Safari has nothing to refuse. */
+  const icon = new THREE.Mesh(iconGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  icon.position.set(-0.31 - 0.04 - ICON / 2, 0.9, 0.012);
+  icon.userData.i = i;
+  icon.userData.hover = 0;
+  icon.userData.onSelect = () => { unpinAll(); requestLeave(p.live); };
+  root.add(icon);
+  interactive.push(icon);
+  const iconImg = new Image();
+  iconImg.crossOrigin = 'anonymous';
+  iconImg.onload = () => {
+    const t = new THREE.Texture(iconImg);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+    icon.material.map = t; icon.material.opacity = 1; icon.material.needsUpdate = true;
+  };
+  iconImg.onerror = () => { icon.visible = false; interactive.splice(interactive.indexOf(icon), 1); };
+  if (p.icon) iconImg.src = p.icon; else iconImg.onerror();
+
+  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0, wall: WALLS.indexOf(slot.w),
+                info, btns: [btnVRw, btnAppw], pinned: false, shown: false, icon, iconImg });
+  paintWindow(plinths[plinths.length - 1], null);
 });
 
 /* The screenshots arrive after the room does: 13 pictures are worth about
    780 KB, and a headset should not stare at a blank page waiting for them.
-   Each sign is repainted as its own picture lands. */
+   Each window is repainted as its own picture lands. */
+/* ?diag puts a small readout in the corner: how many screenshots arrived,
+   what the GPU is, and any error. For checking a phone you cannot debug. */
+const DIAG = new URLSearchParams(location.search).has('diag') ? (() => {
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;margin:0;padding:8px 10px;max-width:70vw;' +
+    'font:11px/1.4 ui-monospace,monospace;color:#bff;background:rgba(0,0,0,.75);border-radius:8px;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(el);
+  const d = { ok: 0, bad: [], errs: [], el };
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  d.gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  d.max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  addEventListener('error', e => { d.errs.push(String(e.message)); d.show(); });
+  ['error', 'warn'].forEach(k => { const f = console[k].bind(console);
+    console[k] = (...a) => { d.errs.push(k + ': ' + a.map(String).join(' ').slice(0, 160)); f(...a); }; });
+  renderer.debug.onShaderError = (gl2, prog, vs, fs) => {
+    d.errs.push('shader: ' + (gl2.getProgramInfoLog(prog) || '') + (gl2.getShaderInfoLog(fs) || '').slice(0, 200));
+  };
+  addEventListener('unhandledrejection', e => { d.errs.push(String(e.reason)); d.show(); });
+  d.show = () => {
+    const i = renderer.info;
+    el.textContent = 'shots ' + d.ok + '/' + plinths.filter(q => q.p.shot).length + (d.bad.length ? '  missing: ' + d.bad.join(', ') : '') +
+      '\ngpu ' + d.gpu + '  max tex ' + d.max + '  dpr ' + renderer.getPixelRatio().toFixed(2) +
+      '\ntextures ' + i.memory.textures + '  geometries ' + i.memory.geometries + '  programs ' + (i.programs ? i.programs.length : '?') +
+      '\nscreen 1: ' + (() => { const q = plinths.find(q => q.wall === 2); if (!q) return '-'; const m = q.front.material, t = m && m.map;
+        return (m ? m.type : 'none') + ' vis ' + q.front.visible + '/' + q.sign.visible + ' scale ' + q.sign.scale.x.toFixed(3) +
+          ' map ' + (t ? (t.image ? (t.image.naturalWidth || t.image.width) + 'x' + (t.image.naturalHeight || t.image.height) : 'no image') + ' v' + t.version +
+          ' gpu ' + !!renderer.properties.get(t).__webglTexture : 'none'); })() +
+      '\ngl error ' + gl.getError() + (d.errs.length ? '\n' + d.errs.slice(-4).join('\n') : '');
+  };
+  setInterval(d.show, 1000);
+  return d;
+})() : null;
+
 function loadShots() {
   plinths.forEach(q => {
     if (!q.p.shot) return;
     const img = new Image();
-    img.onload = () => { paintSign(q.front, q.back, q.p, img); };
-    img.onerror = () => console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
+    /* Asked for with CORS, so a picture served from another address (a
+       preview mirror, a CDN) can still go onto the GPU. Without it, Safari
+       refuses the upload as insecure and the screen stays black. Same-origin
+       hosting, like GitHub Pages, is unaffected. */
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try { paintWindow(q, img); if (DIAG) DIAG.ok++; }
+      catch (e) { if (DIAG) DIAG.errs.push(q.p.name + ': ' + e.message); console.warn(e); }
+    };
+    img.onerror = () => {
+      if (DIAG) DIAG.bad.push(q.p.name);
+      console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
+    };
     img.src = q.p.shot;
   });
 }
 loadShots();
 
+/* =========================================================================
+   5c. THE BACK WALL — what this place is, and the way out
+   ========================================================================= */
+const aboutWall = WALLS.find(w => !w.view && !SLOTS.some(sl => sl.w === w));
+let exitBtn = null;
+if (aboutWall) {
+  const g = new THREE.Group();
+  g.position.copy(onWall(aboutWall, 0, 0.02));
+  g.rotation.y = aboutWall.ry;
+  room.add(g);                 /* goes dark with the room when you step into a space */
+
+  const AW = 8.6, AH = 2.69;
+  const tex = bake(2560, 800, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const A = INFO_ACCENT();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    try { ctx.letterSpacing = '22px'; } catch (_) {}
+    ctx.font = '700 150px ' + UI_FACE; ctx.fillStyle = '#f2f7ff';
+    ctx.shadowColor = A; ctx.shadowBlur = 40;
+    ctx.fillText(T('aboutTitle'), w / 2 + 11, 190);
+    ctx.shadowBlur = 0;
+    try { ctx.letterSpacing = '2px'; } catch (_) {}
+    ctx.fillStyle = A; ctx.fillRect(w / 2 - 160, 240, 320, 5);
+    ctx.font = '500 70px ' + UI_FACE; ctx.fillStyle = A;
+    ctx.fillText(T('aboutSub'), w / 2, 352);
+    try { ctx.letterSpacing = '0px'; } catch (_) {}
+    ctx.font = '400 52px ' + UI_FACE; ctx.fillStyle = '#cfdbe9';
+    /* centred wrap */
+    const words = T('aboutBody').split(/\s+/), max = w * 0.74, lines = [];
+    let line = '';
+    words.forEach(wd => { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > max && line) { lines.push(line); line = wd; } else line = t; });
+    if (line) lines.push(line);
+    lines.forEach((l, k) => ctx.fillText(l, w / 2, 470 + k * 74));
+    try { ctx.letterSpacing = '10px'; } catch (_) {}
+    ctx.font = '500 34px ' + UI_MONO; ctx.fillStyle = '#7f8ea2';
+    ctx.fillText(T('aboutFoot'), w / 2 + 5, 470 + lines.length * 74 + 70);
+  }, { free: true });
+  const about = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+  about.position.set(0, 2.05, 0.01);
+  g.add(about);
+
+  /* Exit: out of the headset if you are in one, back to the front page if not */
+  const A = INFO_ACCENT();
+  const exitTex = paintButton(T('btnExit'), null, '#f2f7ff', A);
+  exitBtn = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.26), new THREE.MeshBasicMaterial({ map: exitTex, transparent: true, toneMapped: false, depthWrite: false }));
+  exitBtn.position.set(0, 0.78, 0.03);
+  exitBtn.userData.hover = 0;
+  exitBtn.userData.onSelect = () => exitRoom();
+  g.add(exitBtn);
+  interactive.push(exitBtn);
+  const glowTex = bake(256, 128, (ctx, w, h) => {
+    const r = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, A + 'aa'); r.addColorStop(1, A + '00');
+    ctx.fillStyle = r; ctx.fillRect(0, 0, w, h);
+  });
+  const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  exitGlow.position.set(0, 0.78, 0.02);
+  exitGlow.userData.glow = true;
+  g.add(exitGlow);
+  exitBtn.userData.glowMat = exitGlow.material;
+}
+
+function animateIcons(dt) {
+  const k = 1 - Math.pow(0.0015, dt);
+  plinths.forEach(q => {
+    const u = q.icon.userData;
+    u.hover += ((hovered === q.icon ? 1 : 0) - u.hover) * k;
+    q.icon.scale.setScalar(1 + u.hover * 0.12);
+    q.icon.position.z = 0.012 + u.hover * 0.03;
+  });
+}
+
+/* =========================================================================
+   5d. BASSDRIVE — the radio on the back wall, beside the way out
+   Drum & bass, live, with a play button and a volume you can step up and
+   down. On an iPhone a page cannot set an audio element's volume, so the
+   sound goes through a Web Audio gain when the stream allows it (CORS),
+   and falls back to the element's own volume where it does not.
+   ========================================================================= */
+/* Bassdrive's stream lives on a SHOUTcast host; it answers on one of these
+   paths. Each is tried in turn on the same audio element (so a phone keeps
+   the permission the first press gave), and if none plays, the press opens
+   Bassdrive's own pop-up player instead. Plain element, no Web Audio
+   routing: that needs CORS from the stream and fails silently without it. */
+const RADIO_URLS = [
+  'https://bassdrive.radioca.st/stream/1/',
+  'https://bassdrive.radioca.st/stream',
+  'https://bassdrive.radioca.st/;',
+  'https://bassdrive.radioca.st/stream/1'
+];
+const RADIO_POPUP = 'http://www.bassdrive.com/pop-up/';
+/* it comes on by itself as the page opens, at 20 % */
+const radio = { el: null, playing: false, vol: 0.2, wasOn: false, meshes: [], at: 0, failed: false, status: '' };
+let radioPaint = () => {}, radioIcon = () => {};
+function radioVolume() {
+  if (radio.el) radio.el.volume = radio.vol;
+  try { localStorage.setItem('vrlab.radioVol', String(radio.vol)); } catch (_) {}
+  radioPaint();
+}
+function radioTry() {
+  if (!radio.playing) return;
+  if (radio.at >= RADIO_URLS.length) {
+    radio.playing = false; radio.failed = true; radio.status = 'tap to open the Bassdrive player';
+    radioIcon(); radioPaint();
+    return;
+  }
+  const url = RADIO_URLS[radio.at];
+  radio.status = 'tuning in…'; radioPaint();
+  radio.el.src = url;
+  radio.el.volume = radio.vol;
+  const p = radio.el.play();
+  if (p && p.catch) p.catch(err => {
+    /* NotAllowed means the browser wants a press, not that the address is bad */
+    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'starts on your first tap'; radioIcon(); radioPaint(); return; }
+    radio.at++; radioTry();
+  });
+}
+function radioStart() {
+  if (radio.failed) { radio.failed = false; radio.at = 0; requestLeave(RADIO_POPUP); return; }
+  if (!radio.el) {
+    const el = new Audio();
+    el.preload = 'none';
+    el.addEventListener('error', () => { if (radio.playing && el.src) { radio.at++; radioTry(); } });
+    el.addEventListener('playing', () => { radio.status = ''; radioPaint(); });
+    el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'buffering…'; radioPaint(); } });
+    radio.el = el;
+  }
+  radio.playing = true;
+  radio.at = Math.min(radio.at, RADIO_URLS.length - 1);
+  radioTry();
+  radioIcon();
+}
+function radioStop() {
+  radio.playing = false; radio.status = '';
+  if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); }
+  radioIcon(); radioPaint();
+}
+const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
+
+if (aboutWall) {
+  const g = new THREE.Group();
+  g.position.copy(onWall(aboutWall, 2.35, 0.03));
+  g.rotation.y = aboutWall.ry;
+  room.add(g);
+  const A = INFO_ACCENT();
+  const face = bake(1024, 300, () => {}, {});
+  const faceMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.5), new THREE.MeshBasicMaterial({ map: face, transparent: true, toneMapped: false, depthWrite: false }));
+  faceMesh.position.set(0, 0.78, 0.025);   /* clear of the wall's own trim */
+  g.add(faceMesh);
+  radioPaint = () => {
+    const c = face.image.getContext('2d'), w = 1024, h = 300;
+    c.clearRect(0, 0, w, h);
+    roundRect(c, 6, 6, w - 12, h - 12, 40); c.fillStyle = 'rgba(5,8,13,0.82)'; c.fill();
+    c.lineWidth = 4; c.strokeStyle = radio.playing ? A : 'rgba(160,215,255,0.25)'; c.stroke();
+    c.textBaseline = 'middle';
+    try { c.letterSpacing = '8px'; } catch (_) {}
+    c.font = '700 64px ' + UI_FACE; c.fillStyle = '#f2f7ff'; c.fillText('BASSDRIVE', 250, 100);
+    try { c.letterSpacing = '2px'; } catch (_) {}
+    c.font = '500 32px ' + UI_MONO; c.fillStyle = radio.playing ? A : '#8a98ab';
+    c.fillText(radio.failed ? 'STREAM UNAVAILABLE' : radio.live ? '● LIVE  DRUM & BASS RADIO' : radio.playing ? 'TUNING IN…' : 'DRUM & BASS RADIO', 250, 168);
+    /* the volume: ten bars */
+    for (let i = 0; i < 10; i++) {
+      const on = i < Math.round(radio.vol * 10);
+      c.fillStyle = on ? A : 'rgba(160,215,255,0.16)';
+      roundRect(c, 250 + i * 46, 214, 34, 40, 6); c.fill();
+    }
+    face.needsUpdate = true;
+  };
+  const btnTex = (draw) => bake(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.85)'; c.fill(); c.lineWidth = 8; c.strokeStyle = A; c.stroke(); c.fillStyle = '#f2f7ff'; draw(c); }, {});
+  const playTex = btnTex(c => { c.beginPath(); c.moveTo(100, 76); c.lineTo(186, 128); c.lineTo(100, 180); c.closePath(); c.fill(); });
+  const stopTex = btnTex(c => { c.fillRect(88, 80, 30, 96); c.fillRect(140, 80, 30, 96); });
+  const minusTex = btnTex(c => { c.fillRect(76, 116, 104, 24); });
+  const plusTex = btnTex(c => { c.fillRect(76, 116, 104, 24); c.fillRect(116, 76, 24, 104); });
+  const mk = (tex, x, y, size, on) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+    m.position.set(x, y, 0.045); m.userData.onSelect = on; m.userData.hover = 0;
+    g.add(m); interactive.push(m); radio.meshes.push(m); return m;
+  };
+  const playBtn = mk(playTex, -0.62, 0.78, 0.34, () => { radioToggle(); });
+  const _paint = radioPaint;
+  radioPaint = () => { _paint(); playBtn.material.map = radio.playing ? stopTex : playTex; };
+  mk(minusTex, 0.98, 0.78, 0.2, () => { radio.vol = Math.max(0, Math.round(radio.vol * 10 - 1) / 10); radioVolume(); });
+  mk(plusTex, 1.22, 0.78, 0.2, () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); radioVolume(); });
+  faceMesh.userData.onSelect = () => playBtn.userData.onSelect();
+  faceMesh.userData.hover = 0;
+  interactive.push(faceMesh); radio.meshes.push(faceMesh);
+  radioPaint();
+}
+/* A browser lets sound start only after a first touch, click or key on the
+   page. So the radio tries at once, and if it is held back it starts on
+   that first gesture, whatever it was. A stop pressed before then wins. */
+let radioUserStopped = false;
+function radioAuto() {
+  if (radio.playing || radioUserStopped) return;
+  radioStart();
+  if (radio.el) radio.el.play().catch(() => {});
+}
+setTimeout(radioAuto, 300);
+['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, function first() {
+  if (!radio.playing && !radioUserStopped) radioAuto();
+  if (radio.playing) ['pointerdown', 'keydown', 'touchend'].forEach(e2 => removeEventListener(e2, first, true));
+}, true));
+function animateRadio(dt) {
+  const k = 1 - Math.pow(0.0015, dt);
+  radio.meshes.forEach(m => {
+    m.userData.hover += ((hovered === m ? 1 : 0) - m.userData.hover) * k;
+    m.scale.setScalar(1 + m.userData.hover * (m.geometry.parameters.width > 1 ? 0.02 : 0.1));
+    const at = interactive.indexOf(m);
+    if (!room.visible && at !== -1) interactive.splice(at, 1);
+    if (room.visible && at === -1) interactive.push(m);
+  });
+}
+
+function animateExit(dt) {
+  if (!exitBtn) return;
+  const at = interactive.indexOf(exitBtn);
+  if (!room.visible) { if (at !== -1) interactive.splice(at, 1); return; }
+  if (at === -1) interactive.push(exitBtn);
+  const k = 1 - Math.pow(0.0015, dt);
+  exitBtn.userData.hover += ((hovered === exitBtn ? 1 : 0) - exitBtn.userData.hover) * k;
+  exitBtn.scale.setScalar(1 + exitBtn.userData.hover * 0.08);
+  exitBtn.userData.glowMat.opacity = 0.35 + exitBtn.userData.hover * 0.5;
+}
+
 const roomLights = THEME.lights(scene);
+
+/* A studio style dresses the room as a broadcast set; see studio.js. */
+if (THEME.studio) {
+  document.body.classList.add('studio');
+  document.body.style.setProperty('--accent', THEME.studio.accent);
+  document.body.style.setProperty('--accent-2', THEME.studio.accent2);
+}
+const studio = THEME.studio
+  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, mark: centreMark, ST: THEME.studio, low: QUALITY.low })
+  : null;
 
 /* =========================================================================
    6. CONTROLLERS — drawn here, not downloaded. The usual
@@ -1414,18 +2198,43 @@ addEventListener('mousemove', e => {
   pointerLive = true;
 });
 
+/* the screen turning over: the info face fades in over the screenshot,
+   and its buttons join what the pointer can press only while they show */
+function turnWindow(q, k, on) {
+  q.flip = (q.flip || 0) + ((on ? 1 : 0) - (q.flip || 0)) * Math.min(1, k * 1.6);
+  const f = q.flip;
+  if (on && !q.info.material.map) { q.info.material.map = windowInfo(q.p, q.iconImg); q.info.material.needsUpdate = true; }
+  q.info.visible = f > 0.01;
+  q.info.material.opacity = f;
+  const show = f > 0.5;
+  q.btns.forEach(b => {
+    b.visible = f > 0.01;
+    b.userData.hover += ((hovered === b && b.userData.live ? 1 : 0) - b.userData.hover) * k;
+    b.material.opacity = f * (b.userData.live ? 0.88 + b.userData.hover * 0.12 : 1);
+    b.scale.setScalar(1 + b.userData.hover * 0.07);
+    const at = interactive.indexOf(b);
+    if (show && b.userData.live && at === -1) interactive.push(b);
+    if (!show && at !== -1) interactive.splice(at, 1);
+  });
+  const ia = interactive.indexOf(q.info);
+  if (show && ia === -1) interactive.push(q.info);
+  if (!show && ia !== -1) interactive.splice(ia, 1);
+}
+
 function animatePlinths(t, dt) {
   const k = 1 - Math.pow(0.0015, dt);          /* frame-rate independent ease */
   plinths.forEach((q) => {
-    const want = (hovered === q.body || hovered === q.board) ? 1 : 0;
+    const on = q.pinned || hovered === q.body || hovered === q.board || hovered === q.info || q.btns.includes(hovered);
+    const want = on ? 1 : 0;
     q.hover += (want - q.hover) * k;
-    q.lift.position.y = q.hover * PLINTH.lift;
-    q.ringMat.opacity = 0.2 + q.hover * 0.62;
+    turnWindow(q, k, on);
+    q.lift.position.z = q.hover * WIN.lift;
+    q.ringMat.opacity = 0.35 + q.hover * 0.5;
+    q.poolMat.opacity = 0.26 + q.hover * 0.3;
     /* the sign leans up and its rail lights when you point at the plinth */
-    const s = 1 + q.hover * 0.035;
+    const s = 1 + q.hover * 0.02;
     q.sign.scale.set(s, s, 1);
-    q.sign.position.y = SIGN.y + q.hover * 0.012;
-    q.railMat.emissiveIntensity = q.hover * 0.55;
+    q.railMat.emissiveIntensity = (q.railBase || 0) + q.hover * (q.railBase ? 2 : 0.55);
   });
 }
 
@@ -1435,7 +2244,7 @@ function animatePlinths(t, dt) {
    inherits that plinth's facing and always turns toward the middle of the
    room, where you are standing.
    ========================================================================= */
-const PANEL = { w: 1.12, h: 0.642, y: 1.45, out: 0.78 };
+const PANEL = { w: 1.12, h: 0.642, y: 1.45, out: 1.05 };
 
 const panel = new THREE.Group();
 panel.visible = false;
@@ -1521,6 +2330,7 @@ function openPanel(i) {
 }
 
 function closePanel() {
+  unpinAll();
   panel.visible = false;
   panelProject = null;
   plinths.forEach(o => { o.plaque.visible = true; });
@@ -1658,8 +2468,9 @@ function flushFiles() {
 
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
-  roll:    () => mountBass   ({ THREE, scene, camera, T, watching,
-                               saveFile, pickFile, filesNow: () => !presenting() })
+  roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
+                               saveFile, pickFile, filesNow: () => !presenting() }),
+  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url) })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -1708,7 +2519,7 @@ function showLab(on) {
   plinths.forEach(q => { q.root.visible = on; });
   roomLights.visible = on;
   scene.fog.far = on ? THEME.fog.far : 1e6;
-  scene.background.set(on ? THEME.base : 0x05060a);
+  scene.background.set(on ? THEME.air : 0x05060a);
 }
 
 /* The way out. A neumorphic plate with a word on it was the lab's
@@ -1859,6 +2670,17 @@ function faceTheSpace() {
 
   camera.getWorldPosition(_fv);
   rig.position.set(-_fv.x, 0, -_fv.z);
+
+  /* a space may ask to start you somewhere else, turned some way */
+  const st = space && space.start;
+  if (st) {
+    setYaw(-headYaw + st.yaw);
+    rig.rotation.y = -headYaw + st.yaw;
+    rig.position.set(0, 0, 0);
+    rig.updateMatrixWorld(true);
+    camera.getWorldPosition(_fv);
+    rig.position.set(st.x - _fv.x, 0, st.z - _fv.z);
+  }
 }
 
 function enterSpace(id) {
@@ -1868,6 +2690,7 @@ function enterSpace(id) {
      this call stack — the press — is long gone. */
   if (!built[id]) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
+  radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
   space.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
@@ -1927,10 +2750,20 @@ function grabEnd() {
   return true;
 }
 
+/* now: out of the space at once, with no fade, for when the session ends
+   and the front page should show the lab spinning behind it, not the game */
+function leaveSpaceNow() {
+  if (!inSpace || !space) return;
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false;
+  finishLeave(space, true);
+}
 function leaveSpace() {
   if (!inSpace || !space) return;
   const going = space;
-  fadeTo(1, () => {
+  fadeTo(1, () => finishLeave(going));
+}
+function finishLeave(going, now) {
+  {
     inSpace = false;
     grabbed = null;
     going.allOff();                         /* chord, pulse and beat all stop:
@@ -1943,6 +2776,7 @@ function leaveSpace() {
     exitPlate.visible = false;
     arm([exitPlate], false);
     space = null; spaceId = null;
+    if (radio.wasOn) { radio.wasOn = false; radioStart(); }
     company.goto('lab');
     showLab(true);
     if (spaceReturn) {
@@ -1950,8 +2784,8 @@ function leaveSpace() {
       setYaw(spaceReturn.ry);
     }
     hudText();
-    fadeTo(0);
-  });
+    if (!now) fadeTo(0);
+  }
 }
 
 /* =========================================================================
@@ -1967,6 +2801,23 @@ function leaveSpace() {
    this navigates in place rather than failing quietly.
    ========================================================================= */
 let pendingLeave = null;
+
+function exitRoom() {
+  unpinAll();
+  if (inSpace) leaveSpaceNow();
+  const session = renderer.xr.getSession();
+  if (session) { session.end(); return; }      /* sessionend puts the front page back */
+  mode = 'gate';
+  if (gyro.on) stopGyro();
+  if (document.pointerLockElement) document.exitPointerLock();
+  hud.classList.remove('on', 'fade');
+  padShown = false;
+  document.body.classList.remove('touch');
+  padEl.classList.remove('on');
+  arc.visible = marker.visible = false;
+  closePanel();
+  gate.classList.remove('gone');
+}
 
 function requestLeave(url) {
   if (!url) return;
@@ -2012,6 +2863,24 @@ function walk(x, y, dt) {
   rig.position.addScaledVector(_right, x * SPEED * dt);
 }
 
+/* In the headset the stick moves you in jumps, not a glide: gliding
+   through a room while standing still is what makes people dizzy. Push
+   past halfway and you hop a metre that way, with a blink; let the stick
+   come back to the middle before the next hop. */
+const JUMP = 1.0;
+let jumpArmed = true;
+function jumpStick(x, y) {
+  const m = Math.hypot(x, y);
+  if (m < 0.25) { jumpArmed = true; return; }
+  if (!jumpArmed || m < 0.6) return;
+  jumpArmed = false;
+  camera.getWorldQuaternion(_q);
+  const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
+  _right.crossVectors(UP, fwd).normalize().negate();
+  const step = fwd.clone().multiplyScalar(-y / m * JUMP).addScaledVector(_right, x / m * JUMP);
+  fadeTo(.85, () => { rig.position.add(step); fadeTo(0); });
+}
+
 /* Land the HEAD on the target, not the rig's origin. */
 function teleportTo(p) {
   const h = head();
@@ -2028,7 +2897,9 @@ function clampToRoom() {
 
 /* Parabolic aim: walk the curve forward until it crosses the floor. */
 function aimArc(controller) {
-  if (inSpace) { arc.visible = false; marker.visible = false; return null; }
+  /* inside an app's room, only where that room says it has a floor to land on */
+  const floor = inSpace ? (space && space.floor) : ROOM;
+  if (!floor) { arc.visible = false; marker.visible = false; return null; }
   controller.getWorldPosition(_o);
   controller.getWorldQuaternion(_q);
   _d.set(0, 0, -1).applyQuaternion(_q).multiplyScalar(7.8);
@@ -2043,7 +2914,7 @@ function aimArc(controller) {
     if (!hit && y <= 0) hit = new THREE.Vector3(x, 0, z);
   }
   pos.needsUpdate = true;
-  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
+  const lx = floor.w / 2 - floor.margin, lz = floor.d / 2 - floor.margin;
   const ok = hit && Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz;
   arc.visible = true;
   marker.visible = !!ok;
@@ -2075,7 +2946,7 @@ function pollXR(dt) {
          busy holding the thing. Walking and shoving at the same time is
          how you lose a panel behind you, so it is one or the other. */
       if (carrying()) { push(-sy, dt); tiltBy(sx, dt); }
-      else walk(sx, sy, dt);
+      else jumpStick(sx, sy);
       /* X opens the mic the first time and mutes it after that */
       const x = bt[4] && bt[4].pressed;
       if (x && !latch.mic) { latch.mic = true; toggleMic(); }
@@ -2132,6 +3003,11 @@ addEventListener('keyup', e => keys.delete(e.code));
 /* Out in the expanse a press is held, so the mouse is taken at the button
    rather than at the click. If it did not land on a neuron, the click
    below still does what it always did. */
+let mouseHeld = false, touchHeld = false;
+canvas.addEventListener('mousedown', () => { mouseHeld = true; });
+addEventListener('mouseup', () => { mouseHeld = false; });
+canvas.addEventListener('touchstart', () => { touchHeld = true; }, { passive: true });
+addEventListener('touchend', e => { if (!e.touches || !e.touches.length) touchHeld = false; }, { passive: true });
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'desktop' || mouseIsEcho(e) || !inSpace) return;
   justDragged = false;          /* a fresh press is never a drag's echo */
@@ -2544,6 +3420,7 @@ renderer.xr.addEventListener('sessionstart', () => {
 
 renderer.xr.addEventListener('sessionend', () => {
   flushFiles();   /* whatever the slots asked for while you were in there */
+  leaveSpaceNow();   /* the front page spins the lab behind it, not the app you were in */
   mode = 'gate';
   gate.classList.remove('gone');
   arc.visible = marker.visible = false;
@@ -2595,8 +3472,12 @@ mAction.addEventListener('click', () => {
   if (!url) return;
   /* A real click, outside any session: this is the moment a browser will
      allow a tab. If it still refuses, go there in this one. */
-  const tab = window.open(url, '_blank', 'noopener');
-  if (!tab) window.location.href = url;
+  /* Not with the 'noopener' feature: with it, window.open always returns
+     null even when the tab opened, which read as "blocked" and loaded the
+     app a second time in this tab too. Open it, then cut the link back. */
+  const tab = window.open(url, '_blank');
+  if (tab) { try { tab.opener = null; } catch (_) {} }
+  else window.location.href = url;
 });
 
 addEventListener('keydown', e => {
@@ -2688,6 +3569,23 @@ btnHome.addEventListener('click', () => {
   if (ok) btnVR.addEventListener('click', enterVR);
   document.getElementById('t-note').textContent =
     ok ? T('noteVR') : (TOUCH ? T('noteTouch') : T('noteNoVR'));
+  /* In a headset's own browser there is nothing to choose: VR it is.
+     Arriving from another VR page, the browser hands the session over
+     (sessiongranted) and we go straight in. Otherwise a browser will not
+     start VR without one press, so the page asks for nothing but that:
+     the first trigger press anywhere puts you in. */
+  const inHeadset = ok && (QUALITY.headset || /OculusBrowser|PicoBrowser|Wolvic| VR /.test(navigator.userAgent));
+  if (inHeadset) {
+    navigator.xr.addEventListener('sessiongranted', () => { if (!renderer.xr.isPresenting) enterVR(); });
+    gate.classList.add('auto');
+    document.getElementById('t-note').textContent = T('noteAuto');
+    const go = e => {
+      if (renderer.xr.isPresenting || document.getElementById('modal').classList.contains('on')) return;
+      e.preventDefault(); e.stopPropagation();
+      enterVR();
+    };
+    gate.addEventListener('click', go, true);
+  }
 })();
 
 /* =========================================================================
@@ -2702,7 +3600,11 @@ btnHome.addEventListener('click', () => {
 const FOV = 62, H_FOV = 70, FOV_MAX = 74;
 
 function fitCamera() {
-  const w = window.innerWidth, h = window.innerHeight;
+  /* measured from the canvas itself, which CSS stretches over the whole
+     screen, notch side included; innerWidth can come up short of that in a
+     landscape iPhone and leave a bare strip down one edge */
+  const cv = renderer.domElement;
+  const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
   camera.aspect = w / h;
   if (camera.aspect < 1) {
     const want = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(H_FOV) / 2) / camera.aspect);
@@ -2711,7 +3613,7 @@ function fitCamera() {
     camera.fov = FOV;
   }
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  renderer.setSize(w, h, false);
   hudText();
 }
 
@@ -2735,8 +3637,15 @@ renderer.setAnimationLoop(now => {
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
   if (grabbed && space && space.aim) space.aim(grabRay || raycaster);
-  if (inSpace && space) space.update(t, dt, hovered, raycaster);
+  /* is a trigger, the mouse button or a finger held down right now? a
+     space can draw only while it is (the mirror game, the colouring book) */
+  const held = mouseHeld || touchHeld || Object.values(hand).some(h => h && h.trig);
+  if (inSpace && space) space.update(t, dt, hovered, raycaster, held);
   animatePlinths(t, dt);
+  animateExit(dt);
+  animateIcons(dt);
+  animateRadio(dt);
+  animateHalo(t);
   animateButtons(dt);
   company.update(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
@@ -2753,7 +3662,7 @@ addEventListener('wheel', e => {
   push(-Math.sign(e.deltaY) * 0.9, 0.08);
 }, { passive: false });
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, SPACES, built, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);

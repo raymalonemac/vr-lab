@@ -18,9 +18,11 @@ import * as Bass from './bass-engine.js';
 import * as UI from './bass-ui.js';
 import { icon, ICON_OF, setHalo as setGlyphHalo } from './bass-glyphs.js';
 import { makeSky } from './bass-sky.js';
+import { makeRave } from './bass-lights.js';
 import { movable } from './panel-move.js';
 import * as Slots from './bass-slots.js';
 import * as Midi from './bass-midi.js';
+import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
@@ -50,8 +52,29 @@ export const FADERS = {
   distlevel: { label: 'DIST',      min: 0,  max: 1,    def: .25, fmt: pct },
   distdrive: { label: 'D.SEND',    min: 0,  max: 1,    def: .5,  fmt: pct },
   distcolor: { label: 'COLOR',     min: 0,  max: 1,    def: .5,  fmt: v => v < .34 ? 'dark' : v < .67 ? 'warm' : 'bright' },
-  tempo:     { label: 'BPM',       min: 60, max: 200,  def: 130, step: 1, fmt: v => String(Math.round(v)) }
+  tempo:     { label: 'BPM',       min: 60, max: 200,  def: 130, step: 1, fmt: v => String(Math.round(v)) },
+  /* the DRUMS page */
+  kpitch:    { label: 'START PITCH', min: 60,  max: 600,  def: 180, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  kend:      { label: 'END PITCH',   min: 25,  max: 150,  def: 48,  exp: true, fmt: v => Math.round(v) + 'Hz' },
+  ksweep:    { label: 'SWEEP',       min: .005, max: .4,  def: .07, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kdecay:    { label: 'DECAY',       min: .05, max: 1.5,  def: .30, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kclick:    { label: 'CLICK',       min: 0,   max: 1,    def: .25, fmt: pct },
+  kdrive:    { label: 'DRIVE',       min: 0,   max: 1,    def: 0,   fmt: pct },
+  ktone:     { label: 'TONE',        min: 150, max: 12000, def: 12000, exp: true, fmt: v => v >= 11900 ? 'OPEN' : Math.round(v) + 'Hz' },
+  hpitch:    { label: 'PITCH',       min: .4,  max: 2.5,  def: 1,   exp: true, fmt: v => v.toFixed(2) + 'x' },
+  hdecay:    { label: 'DECAY',       min: .01, max: .8,   def: .06, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  htone:     { label: 'TONE',        min: 1500, max: 15000, def: 7000, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  hreso:     { label: 'RESO',        min: .3,  max: 14,   def: .8,  exp: true, fmt: v => v.toFixed(1) },
+  hnoise:    { label: 'NOISE',       min: 0,   max: 1,    def: .25, fmt: pct },
+  hmetal:    { label: 'METAL',       min: 0,   max: 2,    def: 1,   fmt: pct }
 };
+const KICK_IDS = ['kpitch', 'kend', 'ksweep', 'kdecay', 'kclick', 'kdrive', 'ktone'];
+const HAT_IDS  = ['hpitch', 'hdecay', 'htone', 'hreso', 'hnoise', 'hmetal'];
+const DRUM_IDS = [...KICK_IDS, ...HAT_IDS];
+Object.assign(ICON_OF, {
+  kpitch: 'pitch', kend: 'pitch', ksweep: 'slides', kdecay: 'decay', kclick: 'kick', kdrive: 'dist', ktone: 'cutoff',
+  hpitch: 'pitch', hdecay: 'decay', htone: 'cutoff', hreso: 'reso', hnoise: 'hat', hmetal: 'timbre'
+});
 const nearIdx = (f, v) => { let b = 0; for (let i = 1; i < f.vals.length; i++) if (Math.abs(v - f.vals[i]) < Math.abs(v - f.vals[b])) b = i; return b; };
 const toVal  = (f, n) => f.vals ? f.vals[Math.max(0, Math.min(f.vals.length - 1, Math.round(n * (f.vals.length - 1))))]
                                : f.exp ? f.min * Math.pow(f.max / f.min, n) : f.min + (f.max - f.min) * n;
@@ -68,14 +91,19 @@ export function mount({
      eyes to put a save dialog or a file picker in. The room supplies both,
      and decides for itself whether that means now or on the way out. */
   saveFile = null, pickFile = null, filesNow = () => true,
+  /* a Quest 2: no reflections in the floor, no lighting effects */
+  low = false,
 } = {}) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
 
   /* ---- the sky and the floor --------------------------------------- */
-  const sky = makeSky({ THREE, eye: 1.6 });
+  const sky = makeSky({ THREE, eye: 1.6, low });
   group.add(sky.mesh);
+  /* the light rig: beams that ride the music and light up the panels */
+  const rave = low ? { group: new THREE.Group(), wire() {}, update() {} } : makeRave({ THREE });
+  group.add(rave.group);
 
   /* The face is worked out per pixel on the sphere, so there is nothing
      there for a ray to hit. This disc is where it is: a 28-degree cone
@@ -106,6 +134,21 @@ export function mount({
   let STYLE = learnedStyle();          /* what the 2D app learned from your downloads */
   let styleOn = false;
   try { styleOn = !!STYLE && localStorage.getItem('b303libon') === '1'; } catch (_) {}
+
+  /* A light card behind every panel, so the ink reads over a sky that
+     is now doing a great deal. How solid it is lives on the SETUP page
+     and is kept in the browser: 0 is the bare print, 1 is solid paper. */
+  let backing = 0.6;
+  try { const b = parseFloat(localStorage.getItem('b303vrbacking')); if (isFinite(b)) backing = clamp(b, 0, 1); } catch (_) {}
+  function backPlate(g, w, h) {
+    if (backing <= 0.005) return;
+    g.save();
+    g.globalAlpha = backing;
+    g.fillStyle = UI.PAPER;
+    UI.rr(g, 4, 4, w - 8, h - 8, Math.min(36, h * 0.2));
+    g.fill();
+    g.restore();
+  }
 
   let seed = makeSeed(), root = 36 + 9, scaleIdx = 0;   /* A, minor pentatonic */
   let pattern = [];
@@ -197,6 +240,7 @@ export function mount({
   function paintRoll() {
     const g = roll.g;
     g.clearRect(0, 0, ROLLW, ROLLH);
+    backPlate(g, ROLLW, ROLLH);
     const L = pattern.length;
     if (!L) {
       UI.word(g, 'PRESS GENERATE', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
@@ -297,6 +341,7 @@ export function mount({
     grp.lookAt(aimX === null ? x : aimX, aimY, aimZ);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    rave.wire(mesh.material);
     const pick = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ visible: false }));
     grp.add(mesh); grp.add(pick);
@@ -355,8 +400,8 @@ export function mount({
   }
 
   /* ---- the bar: transport, then the four pages --------------------- */
-  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'SETUP'];
-  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', SETUP: 'gear' };
+  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'DRUMS', 'SETUP'];
+  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', DRUMS: 'kick', SETUP: 'gear' };
 
   /* ---- four panes, not one sheet ------------------------------------
      It used to be one surface that swapped its contents, so looking at
@@ -381,6 +426,8 @@ export function mount({
     SYNTH:     { x:  0.70, y: 1.30, z: -1.52 },
     MIXER:     { x: -0.70, y: 0.66, z: -1.52 },
     SETUP:     { x:  0.70, y: 0.66, z: -1.52 },
+    /* off to your left, turned toward you, mirroring the slots on the right */
+    DRUMS:     { x: -1.55, y: 1.05, z: -0.95, aimX: 0 },
   };
   const panes = {};
   for (const n of PAGES) {
@@ -418,6 +465,69 @@ export function mount({
     paint();
   }
   const togglePage = n => (open.has(n) ? closePage(n) : openPage(n));
+
+  /* ---- your layout, kept ---------------------------------------------
+     Where every panel stands, which way it faces, how big you made it and
+     which pages are open. SAVE on the SETUP page writes it to the
+     browser's own storage — that happens right away, headset on — and
+     LOAD puts everything back where it was. The SETUP pane stays open
+     either way, since that is where your hand is. */
+  const LAYOUT_KEY = 'b303vrlayout';
+  let layoutMsg = '', layoutTimer = 0;
+  const layoutSays = m => {
+    layoutMsg = m; paint();
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(() => { layoutMsg = ''; paint(); }, 2600);
+  };
+  const LAYOUT_FACES = () => ({ bar, roll, rack, ...Object.fromEntries(PAGES.map(n => ['pane:' + n, panes[n]])) });
+  const hasLayout = () => { try { return !!localStorage.getItem(LAYOUT_KEY); } catch (_) { return false; } };
+
+  function saveLayout() {
+    const faces = {};
+    for (const [k, f] of Object.entries(LAYOUT_FACES())) {
+      const g = f.grp;
+      faces[k] = { p: g.position.toArray(), q: g.quaternion.toArray(), s: g.scale.x };
+    }
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, drums: Object.fromEntries(DRUM_IDS.map(k => [k, P[k]])), when: Date.now() }));
+      layoutSays('SAVED');
+    } catch (_) { layoutSays('NO ROOM'); }
+  }
+
+  function loadLayout() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (_) { d = null; }
+    if (!d || !d.faces) { layoutSays('NOTHING SAVED'); return; }
+    const ok = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
+    for (const [k, f] of Object.entries(LAYOUT_FACES())) {
+      const L = d.faces[k];
+      if (!L || !ok(L.p) || L.p.length !== 3 || !ok(L.q) || L.q.length !== 4) continue;
+      f.grp.position.fromArray(L.p);
+      f.grp.quaternion.fromArray(L.q).normalize();
+      if (typeof L.s === 'number' && isFinite(L.s)) f.mv.setScale(L.s);
+      /* the handle keeps its own tilt; give it the saved one so the next
+         grab does not snap the panel back to the old angle */
+      f.mv.setTilt(new THREE.Euler().setFromQuaternion(f.grp.quaternion, 'YXZ').x);
+    }
+    /* the drum sound comes back with the placement */
+    if (d.drums && typeof d.drums === 'object') {
+      for (const k of DRUM_IDS) {
+        const v = d.drums[k], f = FADERS[k];
+        if (typeof v === 'number' && isFinite(v)) { P[k] = clamp(v, f.min, f.max); Bass.P[k] = P[k]; }
+      }
+    }
+    /* the panel backing comes back with the placement */
+    if (typeof d.backing === 'number' && isFinite(d.backing)) {
+      backing = clamp(d.backing, 0, 1);
+      try { localStorage.setItem('b303vrbacking', backing.toFixed(3)); } catch (_) {}
+      paintRoll();
+    }
+    const want = new Set((Array.isArray(d.open) ? d.open : []).filter(n => panes[n]));
+    want.add('SETUP');
+    for (const n of PAGES) if (!want.has(n) && open.has(n)) closePage(n);
+    for (const n of PAGES) if (want.has(n) && !open.has(n)) openPage(n);
+    layoutSays('LOADED');
+  }
   /* ---- standing in the same line as somebody else -------------------
      The generator is pure, so the whole of what this app is doing fits in
      a handful of numbers: the key the dice came off, the root, the scale,
@@ -535,9 +645,41 @@ export function mount({
     PAGES.forEach(n => { box(BHOT, 'page:' + n, x, Y, pw, H, () => togglePage(n)); x += pw + gap; });
   })();
 
+  /* ---- buttons that go in -------------------------------------------
+     Every key stands on a deep ink side. When you press one, its top —
+     label and all — drops into that side for a moment, so you see it go
+     in under your finger. Done after the surface is painted, by lifting
+     the key's pixels and putting them back lower, so it works the same
+     for every key on every panel without each one knowing about it. */
+  const SINK = 8, SINK_MS = 170;
+  let downId = null, downFace = null, downAt = 0;
+  const sinkCv = document.createElement('canvas');
+  function sinkPressed(face) {
+    if (!downId || downFace !== face) return;
+    const r = face.hot.find(q => q.id === downId);
+    if (!r || r.drag) return;
+    const g = face.g, pad = 3;
+    const x = Math.max(0, r.x - pad), y = Math.max(0, r.y - pad);
+    const w = Math.min(face.px - x, r.w + pad * 2), h = Math.min(face.py - y, r.h + pad * 2);
+    if (w <= 0 || h <= 0) return;
+    sinkCv.width = w; sinkCv.height = h;
+    const sg = sinkCv.getContext('2d');
+    sg.clearRect(0, 0, w, h);
+    sg.drawImage(face.cv, x, y, w, h, 0, 0, w, h);
+    g.save();
+    g.beginPath(); g.rect(x, y, w, h + SINK + 4); g.clip();
+    g.clearRect(x, y, w, h + SINK + 4);
+    backPlate(g, face.px, face.py);
+    g.fillStyle = UI.INK;
+    UI.rr(g, r.x, r.y + SINK + 2, r.w, r.h, 14); g.fill();      /* the side it sinks into */
+    g.drawImage(sinkCv, x, y + SINK);
+    g.restore();
+  }
+
   function paintBar() {
     const g = bar.g;
     UI.clear(g, BARW, BARH);
+    backPlate(g, BARW, BARH);
     for (const r of BHOT) {
       const hot = hotId === r.id;
       const id = r.id;
@@ -561,6 +703,7 @@ export function mount({
         icon(g, ic, r.x + r.w / 2, cy, 46, { colour: UI.INK, width: 2.2, alpha: dis ? .4 : 1 });
       }
     }
+    sinkPressed(bar);
     bar.tex.needsUpdate = true;
   }
 
@@ -605,18 +748,40 @@ export function mount({
     paint();
   }
 
-  function drawV(g, id, x, y, w, h) {
+  /* the mixer asks for big knobs and no numbers: o = { knob, bare } */
+  function drawV(g, id, x, y, w, h, o = {}) {
     const f = FADERS[id];
-    UI.fader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id) });
-    UI.word(g, f.label, x + w / 2, y - 30, { size: 22, track: 0.18 });
-    UI.word(g, f.fmt(P[id]), x + w / 2, y + h + 32, { size: 24, track: 0.1, colour: UI.MUT });
+    UI.fader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id), knob: o.knob || 1 });
+    UI.word(g, f.label, x + w / 2, o.labelY !== undefined ? o.labelY : y - 30, { size: 22, track: 0.18 });
+    if (!o.bare) UI.word(g, f.fmt(P[id]), x + w / 2, y + h + 32, { size: 24, track: 0.1, colour: UI.MUT });
   }
-  function drawH(g, id, x, y, w, h) {
+  function drawH(g, id, x, y, w, h, o = {}) {
     const f = FADERS[id];
     icon(g, ICON_OF[id] || 'lfo', x - 48, y + h / 2, 40, { colour: UI.INK, width: 2.4 });
-    UI.hfader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id) });
+    UI.hfader(g, x, y, w, h, toNorm(f, P[id]), { hot: hotId === id, col: faderCol(id), knob: o.knob || 1 });
     UI.word(g, f.label, x + 6, y - 18, { size: 22, track: 0.18, align: 'left' });
-    UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
+    if (!o.bare) UI.word(g, f.fmt(P[id]), x + w - 6, y - 18, { size: 24, track: 0.1, colour: UI.MUT, align: 'right' });
+  }
+  const MIXK = { knob: 2.3, bare: true };
+  const DRMK = { knob: 1.7 };
+
+  /* the mute, solo and clear keys, shared by the mixer and the drums */
+  function clearSolos() { for (const c of Bass.CHANNELS) Bass.SOLO[c] = false; Bass.apply(); paint(); }
+  function muteKey(g, ch, x, y, w, h, pre = 'm:') {
+    const pwr = ch === 'del' || ch === 'rev' || ch === 'dist';
+    UI.key(g, x, y, w, h, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === pre + ch,
+                            r: 13, col: pwr ? UI.LIME : UI.HOT });
+    UI.word(g, pwr ? 'ON' : 'M', x + w / 2, y + h / 2, pwr ? { size: 19, track: 0.14 } : { size: 30, track: 0, halo: false });
+  }
+  function soloKey(g, ch, x, y, w, h, pre = 's:') {
+    UI.key(g, x, y, w, h, { on: Bass.SOLO[ch], hot: hotId === pre + ch, r: 13, col: UI.CY });
+    UI.word(g, 'S', x + w / 2, y + h / 2, { size: 30, track: 0, halo: false });
+  }
+  function clearKey(g, id, x, y, w, h) {
+    const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
+    UI.key(g, x, y, w, h, { hot: hotId === id, col: UI.CY, r: 16, disabled: !anyS });
+    UI.word(g, 'CLEAR', x + w / 2, y + h / 2 + (hotId === id && anyS ? -1 : 0),
+            { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
   }
 
   /* What the line is, in the app's own words, on its own card. It is the
@@ -699,43 +864,67 @@ export function mount({
         ['delsend', 'del'], ['revsend', 'rev'], ['distlevel', 'dist']
       ];
       const sx = i => 72 + i * 158;
+      /* S on top of each fader, M (or ON) under it, CLEAR in the corner */
       strips.forEach(([id, ch], i) => {
-        vfader(SHOT, id, sx(i), 140, 126, 440);
-        box(SHOT, 'm:' + ch, sx(i) + 4, 626, 58, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
-        box(SHOT, 's:' + ch, sx(i) + 66, 626, 58, 58, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+        box(SHOT, 's:' + ch, sx(i) + 35, 122, 56, 56, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+        vfader(SHOT, id, sx(i), 200, 126, 400);
+        box(SHOT, 'm:' + ch, sx(i) + 35, 634, 56, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
       });
-      box(SHOT, 'soloclear', 72, 716, 320, 84, () => {
-        for (const c of Bass.CHANNELS) Bass.SOLO[c] = false;
-        Bass.apply(); paint();
-      });
+      box(SHOT, 'soloclear', 1450, 752, 270, 80, clearSolos);
       hfaderR(SHOT, 'deltime',   1120, 150, 600, 84);
-      hfaderR(SHOT, 'revamt',    1120, 310, 600, 84);
-      hfaderR(SHOT, 'distdrive', 1120, 470, 600, 84);
-      hfaderR(SHOT, 'distcolor', 1120, 630, 600, 84);
+      hfaderR(SHOT, 'revamt',    1120, 300, 600, 84);
+      hfaderR(SHOT, 'distdrive', 1120, 450, 600, 84);
+      hfaderR(SHOT, 'distcolor', 1120, 600, 600, 84);
       return () => {
         const g = sheet.g;
         strips.forEach(([id, ch], i) => {
           const x = sx(i), quiet = !Bass.aud(ch);
+          soloKey(g, ch, x + 35, 122, 56, 56);
+          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 63, 196, { size: 15, track: 0.18, colour: UI.MUT });
           g.save(); g.globalAlpha = quiet ? 0.42 : 1;
-          drawV(g, id, x, 140, 126, 440);
+          drawV(g, id, x, 200, 126, 400, { ...MIXK, labelY: 98 });
           g.restore();
-          const pwr = ch === 'del' || ch === 'rev' || ch === 'dist';
-          UI.key(g, x + 4, 626, 58, 58, { on: pwr ? !Bass.MUTE[ch] : Bass.MUTE[ch], hot: hotId === 'm:' + ch,
-                                          r: 13, col: pwr ? UI.LIME : UI.HOT });
-          if (pwr) UI.word(g, 'ON', x + 33, 655, { size: 19, track: 0.14 });
-          else icon(g, Bass.MUTE[ch] ? 'muted' : 'speaker', x + 33, 655, 30, { colour: UI.INK, width: 2 });
-          UI.key(g, x + 66, 626, 58, 58, { on: Bass.SOLO[ch], hot: hotId === 's:' + ch, r: 13, col: UI.CY });
-          icon(g, 'solo', x + 95, 655, 30, { colour: UI.INK, width: 2 });
-          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 95, 702, { size: 18, track: 0.18, colour: UI.MUT });
+          muteKey(g, ch, x + 35, 634, 56, 58);
         });
-        const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
-        UI.key(g, 72, 716, 320, 84, { hot: hotId === 'soloclear', col: UI.CY, r: 16, disabled: !anyS });
-        UI.word(g, 'CLEAR SOLO', 232, 758 + (hotId === 'soloclear' && anyS ? -1 : 0),
-                { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
-        drawH(g, 'deltime',   1120, 150, 600, 84);
-        drawH(g, 'revamt',    1120, 310, 600, 84);
-        drawH(g, 'distdrive', 1120, 470, 600, 84);
-        drawH(g, 'distcolor', 1120, 630, 600, 84);
+        clearKey(g, 'soloclear', 1450, 752, 270, 80);
+        drawH(g, 'deltime',   1120, 150, 600, 84, MIXK);
+        drawH(g, 'revamt',    1120, 300, 600, 84, MIXK);
+        drawH(g, 'distdrive', 1120, 450, 600, 84, MIXK);
+        drawH(g, 'distcolor', 1120, 600, 600, 84, MIXK);
+      };
+    },
+
+    DRUMS() {
+      const ROW0 = 168, STEP = 82, FH = 56;
+      const col = (ids, x) => ids.forEach((id, i) => hfaderR(SHOT, id, x, ROW0 + i * STEP, 690, FH));
+      col(KICK_IDS, 150); col(HAT_IDS, 1000);
+      /* tap a heading to hear that drum once, playing or not */
+      const hit = fn => () => { Bass.init(); Bass.resume(); fn(Bass.now() + .02); };
+      box(SHOT, 'aud:kick', 560, 24, 280, 64, hit(Bass.kick));
+      box(SHOT, 'aud:hat', 1300, 24, 280, 64, hit(Bass.hat));
+      /* along the bottom: mute and solo for each drum, CLEAR in the corner */
+      const MY = 760, MH = 72;
+      for (const [ch, x] of [['kick', 150], ['hat', 1000]]) {
+        box(SHOT, 'dm:' + ch, x, MY, 72, MH, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
+        box(SHOT, 'ds:' + ch, x + 88, MY, 72, MH, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+      }
+      box(SHOT, 'dsoloclear', 1450, MY, 270, MH, clearSolos);
+      return () => {
+        const g = sheet.g;
+        const head = (id, label, x) => {
+          UI.key(g, x, 24, 280, 64, { hot: hotId === id, r: 14 });
+          UI.word(g, label, x + 140, 56, { size: 24, track: 0.2 });
+        };
+        head('aud:kick', '▶ KICK', 560);
+        head('aud:hat', '▶ HATS', 1300);
+        KICK_IDS.forEach((id, i) => drawH(g, id, 150, ROW0 + i * STEP, 690, FH, DRMK));
+        HAT_IDS.forEach((id, i) => drawH(g, id, 1000, ROW0 + i * STEP, 690, FH, DRMK));
+        for (const [ch, x, name] of [['kick', 150, 'KICK'], ['hat', 1000, 'HATS']]) {
+          muteKey(g, ch, x, MY, 72, MH, 'dm:');
+          soloKey(g, ch, x + 88, MY, 72, MH, 'ds:');
+          UI.word(g, name, x + 180, MY + MH / 2, { size: 20, track: 0.2, colour: UI.MUT, align: 'left' });
+        }
+        clearKey(g, 'dsoloclear', 1450, MY, 270, MH);
       };
     },
 
@@ -752,6 +941,15 @@ export function mount({
         try { localStorage.setItem('b303libon', styleOn ? '1' : '0'); } catch (_) {}
         reshape(); paint();
       });
+      box(SHOT, 'backing', 110, 790, 900, 60, () => {}, {
+        drag: u => {
+          backing = clamp((u - 110 - 12) / (900 - 24), 0, 1);
+          try { localStorage.setItem('b303vrbacking', backing.toFixed(3)); } catch (_) {}
+          paintRoll(); paint();
+        }
+      });
+      box(SHOT, 'laysave', RX, 752, 250, 84, () => saveLayout());
+      box(SHOT, 'layload', RX + RW - 250, 752, 250, 84, () => loadLayout());
       return () => {
         const g = sheet.g;
         icon(g, 'root', 34, 188, 40, { colour: UI.INK, width: 2.4 });
@@ -777,6 +975,17 @@ export function mount({
         UI.word(g, STYLE ? (styleOn ? 'MY DOWNLOADS' : 'OFF') : 'NOTHING LEARNED', 820, 708,
                 { size: 21, track: 0.16, colour: STYLE ? UI.INK : UI.MUT });
         readout(g, RX, RY, RW, RH);
+
+        UI.word(g, 'PANEL BACKING', 116, 778, { size: 18, track: 0.2, colour: UI.MUT, align: 'left' });
+        UI.word(g, Math.round(backing * 100) + '%', 1004, 778, { size: 20, track: 0.1, colour: UI.MUT, align: 'right' });
+        UI.hfader(g, 110, 790, 900, 60, backing, { hot: hotId === 'backing', col: UI.LIME });
+
+        UI.word(g, layoutMsg ? 'LAYOUT \u00b7 ' + layoutMsg : 'MY LAYOUT', RX + RW / 2, 732,
+                { size: 20, track: 0.2, colour: layoutMsg ? UI.INK : UI.MUT });
+        UI.key(g, RX, 752, 250, 84, { hot: hotId === 'laysave', r: 14 });
+        UI.word(g, 'SAVE', RX + 125, 794, { size: 26, track: 0.2 });
+        UI.key(g, RX + RW - 250, 752, 250, 84, { hot: hotId === 'layload', r: 14, disabled: !hasLayout() });
+        UI.word(g, 'LOAD', RX + RW - 125, 794, { size: 26, track: 0.2, colour: hasLayout() ? UI.INK : UI.MUT });
       };
     }
   };
@@ -788,6 +997,7 @@ export function mount({
     const g = pn.g;
     const shut = hotFace === pn && hotId === 'close:' + name;
     UI.clear(g, SHW, SHH);
+    backPlate(g, SHW, SHH);
     UI.word(g, name, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
     UI.key(g, SHW - 110, 24, 70, 70, { hot: shut, col: UI.HOT, r: 18 });
     const cx = SHW - 75, cy = 59 + (shut ? -1 : 0);
@@ -795,6 +1005,7 @@ export function mount({
     g.beginPath(); g.moveTo(cx - 13, cy - 13); g.lineTo(cx + 13, cy + 13);
     g.moveTo(cx + 13, cy - 13); g.lineTo(cx - 13, cy + 13); g.stroke();
     pn.draw();
+    sinkPressed(pn);
     pn.tex.needsUpdate = true;
   }
   function paintSheet() { for (const n of open) paintPane(n); }
@@ -881,10 +1092,15 @@ export function mount({
     if (!pat.length) { says(i, 'EMPTY'); return; }
     const bytes = Midi.write(pat, { bpm: sl.bpm, name: 'BASSLINER303 ' + (i + 1) });
     const name = Midi.filename(sl.bpm, sl.bars);
-    const now = filesNow();
+    /* onto the shelf now, headset or not: that is the save you can use
+       straight away, OPEN in the headset picks from it */
+    const kept = Shelf.put(name, bytes);
+    says(i, kept ? 'SAVED' : 'NO ROOM');
+    /* and the copy on disk, which the browser writes now outside the
+       headset and on the way out inside it */
     Promise.resolve(saveFile(name, bytes)).then(ok => {
-      says(i, ok === false ? 'NO' : now ? 'SAVED' : 'ON EXIT');
-    }).catch(() => says(i, 'NO'));
+      if (!kept) says(i, ok === false ? 'NO' : filesNow() ? 'SAVED' : 'ON EXIT');
+    }).catch(() => { if (!kept) says(i, 'NO'); });
   }
 
   /* A file, once it has been chosen, into a slot. Split out from the
@@ -907,19 +1123,36 @@ export function mount({
       when: Date.now(),
     });
     if (!take) { says(i, 'EMPTY'); return false; }
+    /* a file brought in from disk goes on the shelf too, so it is there
+       to open next time you are in the headset */
+    if (file.fromDisk) Shelf.put(file.name, file.bytes);
     slots[i] = take;
     Slots.save(slots);
     says(i, 'IN');
     return true;
   }
 
+  /* OPEN: outside the headset, the normal picker. Inside, the shelf, as a
+     list on the rack itself — no waiting for the way out. */
+  let picking = -1, shelfPage = 0;
+  const SHELF_ROWS = 7;
+
   function openInto(i) {
+    if (!filesNow()) { picking = i; shelfPage = 0; setRackMode(); paintRack(); return; }
     if (!pickFile) return;
-    says(i, filesNow() ? 'PICK…' : 'ON EXIT');
+    says(i, 'PICK…');
     Promise.resolve(pickFile())
-      .then(file => openFileInto(i, file))
+      .then(file => openFileInto(i, file ? { ...file, fromDisk: true } : file))
       .catch(() => says(i, 'NO'));
   }
+  function shelfPick(k) {
+    const i = picking;
+    picking = -1; setRackMode();
+    const f = Shelf.get(k);
+    if (f) openFileInto(i, f); else says(i, 'GONE');
+    paintRack();
+  }
+  function shelfCancel() { picking = -1; setRackMode(); paintRack(); }
 
   /* ---- the rack, drawn ------------------------------------------------ */
 
@@ -932,9 +1165,52 @@ export function mount({
 
   let overSlot = -1;              /* the slot a dragged take is hovering */
 
+  /* The rack's hit list is either the four slots or the shelf list. */
+  function setRackMode() {
+    RHOT.length = 0;
+    if (picking < 0) for (let i = 0; i < Slots.N; i++) {
+      const b = slotBox(i);
+      box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
+    }
+  }
+
+  function paintShelf(g) {
+    const files = Shelf.list();
+    const pages = Math.max(1, Math.ceil(files.length / SHELF_ROWS));
+    shelfPage = Math.min(shelfPage, pages - 1);
+    UI.word(g, 'OPEN INTO ' + (picking + 1), SLOT_X0, 32, { size: 26, track: 0.3, align: 'left', colour: UI.INK });
+    UI.word(g, 'SAVED IN THIS BROWSER', RACKW - SLOT_X0, 32,
+            { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
+    if (!files.length) {
+      UI.word(g, 'NOTHING ON THE SHELF YET', RACKW / 2, 250, { size: 26, track: 0.2, colour: UI.MUT });
+      UI.word(g, 'SAVE A SLOT, OR OPEN A FILE', RACKW / 2, 300, { size: 21, track: 0.16, colour: UI.MUT });
+      UI.word(g, 'OUTSIDE THE HEADSET ONCE', RACKW / 2, 336, { size: 21, track: 0.16, colour: UI.MUT });
+    }
+    const rh = 70, y0 = 66;
+    for (let r = 0; r < SHELF_ROWS; r++) {
+      const k = shelfPage * SHELF_ROWS + r, f = files[k];
+      if (!f) break;
+      const y = y0 + r * (rh + 8);
+      key(g, 'shelf:' + k, SLOT_X0, y, RACKW - 2 * SLOT_X0, rh,
+          f.name.replace(/\.midi?$/i, '').toUpperCase().slice(0, 34), () => shelfPick(k));
+    }
+    const by = RACKH - 86;
+    key(g, 'shelfcancel', SLOT_X0, by, 220, 64, 'CANCEL', shelfCancel);
+    if (pages > 1) {
+      key(g, 'shelfprev', RACKW - SLOT_X0 - 300, by, 120, 64, '\u2039',
+          () => { shelfPage = (shelfPage + pages - 1) % pages; setRackMode(); paintRack(); });
+      UI.word(g, (shelfPage + 1) + '/' + pages, RACKW - SLOT_X0 - 150, by + 32,
+              { size: 22, track: 0.1, colour: UI.MUT });
+      key(g, 'shelfnext', RACKW - SLOT_X0 - 120, by, 120, 64, '\u203a',
+          () => { shelfPage = (shelfPage + 1) % pages; setRackMode(); paintRack(); });
+    }
+  }
+
   function paintRack() {
     const g = rack.g;
     UI.clear(g, RACKW, RACKH);
+    backPlate(g, RACKW, RACKH);
+    if (picking >= 0) { paintShelf(g); rack.tex.needsUpdate = true; return; }
 
     UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
     UI.word(g, 'DRAG A LINE OFF THE ROLL', RACKW - SLOT_X0, 32,
@@ -1014,13 +1290,14 @@ export function mount({
       if (hot) { UI.rr(g, b.x, b.y, b.w, b.h, 22); g.strokeStyle = UI.INK; g.lineWidth = 7; g.stroke(); }
     }
 
+    sinkPressed(rack);
     rack.tex.needsUpdate = true;
   }
 
   /* a small printed key on the rack, registered as it is drawn */
   function key(g, id, x, y, w, h, label, act) {
     const on = hotId === id;
-    g.save(); g.translate(0, 4); UI.rr(g, x, y, w, h, 14); g.fillStyle = UI.INK; g.fill(); g.restore();
+    g.save(); g.translate(0, 10); UI.rr(g, x, y, w, h, 14); g.fillStyle = UI.INK; g.fill(); g.restore();
     UI.rr(g, x, y, w, h, 14);
     g.fillStyle = on ? UI.LIME : UI.WHITE; g.fill();
     g.strokeStyle = UI.INK; g.lineWidth = 2; g.stroke();
@@ -1031,10 +1308,7 @@ export function mount({
   /* The slot bodies, registered once. The keys drawn on top of them
      register themselves as they are drawn, and sit later in the list, so
      a press on SAVE finds SAVE and not the slot underneath. */
-  for (let i = 0; i < Slots.N; i++) {
-    const b = slotBox(i);
-    box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
-  }
+  setRackMode();
 
   rack.pick.userData.onSelect = () => press(rack, rayRef);
 
@@ -1044,7 +1318,7 @@ export function mount({
     if (!h || !h.r) return false;
     hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
-    else h.r.act(h.u, h.v);
+    else { downId = h.r.id; downFace = face; downAt = performance.now(); h.r.act(h.u, h.v); }
     paint();
     return true;
   }
@@ -1200,6 +1474,9 @@ export function mount({
        the transport running, a take moving, a channel going quiet —
        is caught here rather than by remembering to repaint at each
        of the places that could change it. */
+    /* a pressed key comes back up a moment later */
+    if (downId && performance.now() - downAt > SINK_MS) { downId = null; downFace = null; paint(); }
+
     /* the word a slot says after you do something to it, fading out */
     for (let i = 0; i < Slots.N; i++) {
       if (!msgT[i]) continue;
@@ -1242,7 +1519,10 @@ export function mount({
        accent envelope and all, so the rings breathe per note; stopped,
        it follows the fader, so dragging CUTOFF still shows you
        something. */
-    sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road });
+    const lv = Bass.levels();
+    sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road,
+                     bass: lv.bass, bright: lv.bright });
+    rave.update(dt, lv, sky.uniforms.uHue.value, v.playing);
 
     /* The sphere rides on the eye. If its centre is anywhere else the
        interpolated vDir stops being the view direction and the floor
@@ -1275,7 +1555,7 @@ export function mount({
               ...FACES().map(f => f.mv.grip),
               markPick],
     touch: [],
-    transport, P, Bass, sky,
+    transport, P, Bass, sky, rave,
     get pattern() { return pattern; },
     get page() { return page; },
     get pages() { return [...open]; },
@@ -1288,6 +1568,16 @@ export function mount({
     /* the four slots, and every door into them */
     get slots() { return slots; },
     dropInto, recall, clearSlot, saveSlot, openInto, openFileInto,
+    /* your layout, and the shelf the headset opens from */
+    saveLayout, loadLayout,
+    get backing() { return backing; },
+    /* hold a key down, as a press would, for a picture or a test */
+    holdKey(id, face) { downId = id; downFace = face; downAt = performance.now() + 1e9; paint(); },
+    releaseKey() { downId = null; downFace = null; paint(); },
+    setBacking(v) { backing = clamp(v, 0, 1); paint(); },
+    openShelf(i) { picking = i; shelfPage = 0; setRackMode(); paintRack(); },
+    shelfPick, shelfCancel, get picking() { return picking; },
+    shelf: () => Shelf.list(),
     get holding() { return inHand; },
     patternOf,
     goHistory,
