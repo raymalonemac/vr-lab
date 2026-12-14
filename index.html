@@ -1476,9 +1476,15 @@ const winFaceGeo = new THREE.PlaneGeometry(WIN.w, WIN.h);
 const hitGeo = new THREE.PlaneGeometry(2.0, 2.0).translate(0, 1.25, 0);
 const matHit = new THREE.MeshBasicMaterial({ visible: false });
 
+/* ?diag also runs a test on each wall, to see why a phone shows black
+   screens: left wall plain red (is the screen drawn at all?), back wall the
+   picture drawn in the see-through pass, right wall left as it is. */
+const DIAG_ON = new URLSearchParams(location.search).has('diag');
 function paintWindow(q, img) {
   const old = q.front.material;
   q.front.material = THEME.windowFace(q.p, img);
+  if (DIAG_ON && q.wall === 0) q.front.material = new THREE.MeshBasicMaterial({ color: 0xff2030 });
+  if (DIAG_ON && q.wall === 1) { q.front.material.transparent = true; q.front.material.needsUpdate = true; }
   if (old) { if (old.map) old.map.dispose(); old.dispose(); }
 }
 
@@ -1559,7 +1565,7 @@ PROJECTS.forEach((p, i) => {
   plaque.position.set(0, 0.9, 0.004);
   root.add(plaque);
 
-  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0 });
+  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0, wall: WALLS.indexOf(slot.w) });
   paintWindow(plinths[plinths.length - 1], null);
 });
 
@@ -1579,12 +1585,21 @@ const DIAG = new URLSearchParams(location.search).has('diag') ? (() => {
   d.gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   d.max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   addEventListener('error', e => { d.errs.push(String(e.message)); d.show(); });
+  ['error', 'warn'].forEach(k => { const f = console[k].bind(console);
+    console[k] = (...a) => { d.errs.push(k + ': ' + a.map(String).join(' ').slice(0, 160)); f(...a); }; });
+  renderer.debug.onShaderError = (gl2, prog, vs, fs) => {
+    d.errs.push('shader: ' + (gl2.getProgramInfoLog(prog) || '') + (gl2.getShaderInfoLog(fs) || '').slice(0, 200));
+  };
   addEventListener('unhandledrejection', e => { d.errs.push(String(e.reason)); d.show(); });
   d.show = () => {
     const i = renderer.info;
     el.textContent = 'shots ' + d.ok + '/' + plinths.filter(q => q.p.shot).length + (d.bad.length ? '  missing: ' + d.bad.join(', ') : '') +
       '\ngpu ' + d.gpu + '  max tex ' + d.max + '  dpr ' + renderer.getPixelRatio().toFixed(2) +
-      '\ntextures ' + i.memory.textures + '  geometries ' + i.memory.geometries +
+      '\ntextures ' + i.memory.textures + '  geometries ' + i.memory.geometries + '  programs ' + (i.programs ? i.programs.length : '?') +
+      '\nscreen 1: ' + (() => { const q = plinths.find(q => q.wall === 2); if (!q) return '-'; const m = q.front.material, t = m && m.map;
+        return (m ? m.type : 'none') + ' vis ' + q.front.visible + '/' + q.sign.visible + ' scale ' + q.sign.scale.x.toFixed(3) +
+          ' map ' + (t ? (t.image ? (t.image.naturalWidth || t.image.width) + 'x' + (t.image.naturalHeight || t.image.height) : 'no image') + ' v' + t.version +
+          ' gpu ' + !!renderer.properties.get(t).__webglTexture : 'none'); })() +
       '\ngl error ' + gl.getError() + (d.errs.length ? '\n' + d.errs.slice(-4).join('\n') : '');
   };
   setInterval(d.show, 1000);
