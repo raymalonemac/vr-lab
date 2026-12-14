@@ -3381,8 +3381,12 @@ mAction.addEventListener('click', () => {
   if (!url) return;
   /* A real click, outside any session: this is the moment a browser will
      allow a tab. If it still refuses, go there in this one. */
-  const tab = window.open(url, '_blank', 'noopener');
-  if (!tab) window.location.href = url;
+  /* Not with the 'noopener' feature: with it, window.open always returns
+     null even when the tab opened, which read as "blocked" and loaded the
+     app a second time in this tab too. Open it, then cut the link back. */
+  const tab = window.open(url, '_blank');
+  if (tab) { try { tab.opener = null; } catch (_) {} }
+  else window.location.href = url;
 });
 
 addEventListener('keydown', e => {
