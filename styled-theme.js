@@ -610,7 +610,8 @@ export function makeStyledTheme(THREE, S, K) {
 
     windowFace(p, img) {
       const G = S.glass || {};
-      const tex = bake(2048, 1280, (ctx, w, h) => {
+      /* the size of the screenshots themselves: any bigger only stretches them */
+      const tex = bake(1600, 1000, (ctx, w, h) => {
         ctx.imageSmoothingQuality = 'high';
         if (img) ctx.drawImage(img, 0, 0, w, h);
         else {
@@ -626,7 +627,7 @@ export function makeStyledTheme(THREE, S, K) {
         const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62);
         v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${G.vignette ?? 0.2})`);
         ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
-      });
+      }, { free: true });
       return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
     },
 

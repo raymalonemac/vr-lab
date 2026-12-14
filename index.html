@@ -138,6 +138,36 @@
   }
   #go.on { opacity: .5; transform: scale(1); animation: gopulse 1.5s ease-in-out infinite; }
   @keyframes gopulse { 50% { opacity: .22; transform: scale(1.12); } }
+
+  /* ---------- the broadcast set: the page around the room goes dark too ----------
+     Raised and sunken shadows only work on a pale surface; on black glass the
+     same controls read as frosted panels with a thin lit edge. */
+  body.studio {
+    --base: #0b1017; --hi: rgba(255,255,255,0); --lo: rgba(0,0,0,.6);
+    --ink: #e9f4ff; --ink-2: #a8b7c8; --dim: #7f8c9d; --rule: rgba(140,205,255,.14);
+    --edge: rgba(150,215,255,.20);
+    --raised: 0 14px 34px rgba(0,0,0,.6), inset 0 0 0 1px var(--edge);
+    --raised-sm: 0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px var(--edge);
+    --inset: inset 0 0 0 1px var(--edge), inset 0 8px 18px rgba(0,0,0,.55);
+    --inset-sm: inset 0 0 0 1px var(--accent), inset 0 2px 8px rgba(0,0,0,.6);
+  }
+  html:has(body.studio), body.studio { background: #05080c; }
+  body.studio #gate { background: linear-gradient(180deg, rgba(3,6,10,.35), rgba(3,6,10,.78)); }
+  body.studio .card { background: rgba(10,15,22,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  body.studio button { background: rgba(255,255,255,.04); }
+  body.studio button.primary { background: var(--accent); color: #031018; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); }
+  body.studio button.ghost { background: none; }
+  body.studio button.primary:disabled { background: rgba(255,255,255,.05); color: var(--dim); box-shadow: inset 0 0 0 1px var(--edge); }
+  body.studio #hud { background: rgba(8,12,18,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  body.studio #hud kbd { background: rgba(255,255,255,.06); }
+  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro {
+    background: rgba(8,12,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    opacity: 1;
+  }
+  body.studio #knob { background: rgba(200,235,255,.14); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+  body.studio #stick.live #knob { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  body.studio #btn-home, body.studio #btn-gyro { color: var(--ink-2); }
+  body.studio #btn-gyro.on { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { #go.on { animation: none; } }
   /* display:grid above would otherwise beat the hidden attribute */
   #btn-gyro[hidden] { display: none; }
@@ -374,13 +404,19 @@ const TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ||
       real-time shadow map on a standalone headset by a wide margin.
       Grain is what keeps the surfaces from reading as flat CG plastic.
    ========================================================================= */
-function bake(w, h, draw) {
+/* free: once the picture is on the GPU, shrink its canvas to nothing.
+   iPhone Safari caps the memory all canvases may hold together (a few
+   hundred MB); past it, new canvases come out blank, which is how the
+   thirteen screens went black on a phone. Only for textures that are never
+   cloned or redrawn, since a freed canvas has nothing left to upload. */
+function bake(w, h, draw, opts) {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   draw(cv.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = MAX_ANISO;
+  if (opts && opts.free) tex.onUpdate = () => { tex.onUpdate = null; cv.width = cv.height = 1; };
   return tex;
 }
 function grain(ctx, w, h, amount) {
@@ -881,7 +917,7 @@ THEMES.neumorphic = {
       const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62);
       v.addColorStop(0, 'rgba(40,36,70,0)'); v.addColorStop(1, 'rgba(40,36,70,0.22)');
       ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
-    });
+    }, { free: true });
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   },
 
@@ -1098,7 +1134,7 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */
 renderer.toneMapping = THEME.toneMapping === 'aces' ? THREE.ACESFilmicToneMapping
                      : THEME.toneMapping === 'agx' ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
 renderer.toneMappingExposure = THEME.exposure;
@@ -1541,6 +1577,11 @@ loadShots();
 const roomLights = THEME.lights(scene);
 
 /* A studio style dresses the room as a broadcast set; see studio.js. */
+if (THEME.studio) {
+  document.body.classList.add('studio');
+  document.body.style.setProperty('--accent', THEME.studio.accent);
+  document.body.style.setProperty('--accent-2', THEME.studio.accent2);
+}
 const studio = THEME.studio
   ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, mark: centreMark, ST: THEME.studio })
   : null;
@@ -2968,7 +3009,11 @@ btnHome.addEventListener('click', () => {
 const FOV = 62, H_FOV = 70, FOV_MAX = 74;
 
 function fitCamera() {
-  const w = window.innerWidth, h = window.innerHeight;
+  /* measured from the canvas itself, which CSS stretches over the whole
+     screen, notch side included; innerWidth can come up short of that in a
+     landscape iPhone and leave a bare strip down one edge */
+  const cv = renderer.domElement;
+  const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
   camera.aspect = w / h;
   if (camera.aspect < 1) {
     const want = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(H_FOV) / 2) / camera.aspect);
@@ -2977,7 +3022,7 @@ function fitCamera() {
     camera.fov = FOV;
   }
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  renderer.setSize(w, h, false);
   hudText();
 }
 
