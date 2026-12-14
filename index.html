@@ -2119,6 +2119,12 @@ function rightHand() {
   return controllers.find(c => c.userData.handedness === 'right') || controllers[1];
 }
 
+/* The raycaster hits anything on its layer, shown or not, and a mesh can be
+   visible itself inside a hidden group: the lab's panels are still in the
+   list while you are in a space, sitting invisibly where they were. Only
+   what you can actually see may catch the pointer. */
+function shownAll(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+
 function updateHover() {
   let hit = null;
 
@@ -2133,7 +2139,7 @@ function updateHover() {
       ctl.getWorldQuaternion(_rq);
       _rd.set(0, 0, -1).applyQuaternion(_rq);
       hd.ray.set(_ro, _rd);
-      const h = hd.ray.intersectObjects(interactive, false)[0];
+      const h = hd.ray.intersectObjects(interactive, false).find(h => shownAll(h.object));
       if (h) hd.hit = h.object;
       /* let the ray land on what it touches instead of running through it */
       if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
@@ -2143,7 +2149,7 @@ function updateHover() {
     if (lead.ctl) raycaster.set(lead.ray.ray.origin, lead.ray.ray.direction);
   } else if (mode === 'desktop' && (locked || pointerLive)) {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
-    const h = raycaster.intersectObjects(interactive, false)[0];
+    const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
     if (h) hit = h.object;
   }
 
@@ -3065,7 +3071,7 @@ function pickAt(clientX, clientY) {
   _pick.x = (clientX / window.innerWidth) * 2 - 1;
   _pick.y = -(clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(_pick, camera);
-  const h = raycaster.intersectObjects(interactive, false)[0];
+  const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
   return h ? h.object : null;
 }
 
