@@ -22,13 +22,13 @@ export function newCode(n = 20) {
   return s;
 }
 
-const BLANK = { host: '', invites: [] };
+const BLANK = { host: '', open: false, invites: [] };
 
 export function load() {
   if (!existsSync(STORE)) return { ...BLANK, invites: [] };
   try {
     const d = JSON.parse(readFileSync(STORE, 'utf8'));
-    return { host: d.host || '', invites: Array.isArray(d.invites) ? d.invites : [] };
+    return { host: d.host || '', open: d.open === true, invites: Array.isArray(d.invites) ? d.invites : [] };
   } catch (e) {
     throw new Error('invites.json is there but will not parse: ' + e.message);
   }
@@ -92,6 +92,18 @@ export function revoke(name) {
   save(d);
   return n;
 }
+
+// The door. Shut, a code off the guest list is the only way in. Open, anybody
+// who has the address walks in and the codes stop mattering — which is a
+// different thing to run, so it is written down rather than guessed at.
+export function setOpen(on) {
+  const d = load();
+  d.open = !!on;
+  save(d);
+  return d.open;
+}
+
+export const isOpen = () => load().open === true;
 
 export function setHost(host) {
   const d = load();

@@ -182,19 +182,24 @@ function serve() {
 
       if (!c.ok) {
         if (m.t !== 'hello') return drop(c, 'hello first');
+        // The code is read either way: with the door open it still carries a
+        // friend's name, which is better than the one they typed or none.
+        const open = Inv.isOpen();
         const inv = Inv.check(m.code);
-        if (!inv) {
+        if (!inv && !open) {
           send(c, { t: 'denied', why: 'That invite is not on the list. Ask Ray for a fresh link.' });
           log('turned away a socket from', c.ip, '— bad code');
           return setTimeout(() => drop(c, 'denied'), 50);
         }
         c.ok = true;
-        c.invite = inv.name;
-        c.name = clean(m.name) === 'someone' ? inv.name : clean(m.name);
+        c.invite = inv ? inv.name : null;
+        c.name = inv && clean(m.name) === 'someone' ? inv.name : clean(m.name);
         clearTimeout(c.helloTimer);
-        try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); }
+        if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
         send(c, { t: 'welcome', id: c.id, name: c.name });
-        log(`${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`);
+        log(inv
+          ? `${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`
+          : `${c.name} is in, through the open door, from ${c.ip}`);
         enter(c, SPACES.has(m.space) ? m.space : 'lab');
         return;
       }
@@ -274,6 +279,7 @@ function serve() {
 
   http.listen(PORT, '127.0.0.1', () => {
     log(`relay listening on 127.0.0.1:${PORT}${DEV ? '  (dev: localhost pages allowed)' : ''}`);
+    if (Inv.isOpen()) log('the door is OPEN — anybody with the address can walk in');
     log(`${live} invite${live === 1 ? '' : 's'} live`);
     if (!DEV) log('it only answers the loopback — cloudflared is what puts it on the internet');
   });
@@ -314,6 +320,7 @@ function cli() {
     case 'list': {
       const d = Inv.load();
       console.log('\n  relay host: ' + (d.host || '(not set)'));
+      console.log('  the door:   ' + (d.open ? 'OPEN to anybody with the address' : 'invites only'));
       if (!d.invites.length) { console.log('  nobody on the list yet\n'); return; }
       console.log('');
       for (const i of d.invites) {
@@ -333,6 +340,21 @@ function cli() {
       return;
     }
 
+    case 'open': {
+      if (!arg) {
+        console.log('\n  the door is ' + (Inv.isOpen()
+          ? 'OPEN — anybody with the address can walk in'
+          : 'shut — a code off the guest list is the only way in') + '\n');
+        return;
+      }
+      const on = /^(on|open|yes|true|1)$/i.test(arg);
+      Inv.setOpen(on);
+      console.log(on
+        ? '\n  The door is open. Anybody with the address can walk in, codes or not.\n  Running relays pick this up at once — no restart.\n'
+        : '\n  Invites only again. Anybody already inside stays until they leave.\n');
+      return;
+    }
+
     case 'host': {
       if (!arg) { console.log('host is: ' + (Inv.load().host || '(not set)')); return; }
       console.log('links will point at ' + Inv.setHost(arg));
@@ -340,7 +362,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | host [name]');
+      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off]');
       process.exit(1);
   }
 }

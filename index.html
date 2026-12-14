@@ -72,6 +72,17 @@
   button.ghost { box-shadow: none; color: var(--dim); padding: 0 8px; }
   button.ghost:hover { box-shadow: none; color: var(--ink); transform: none; }
   button:disabled { color: var(--dim); box-shadow: var(--inset-sm); cursor: default; }
+  /* your name, for the other people in the room */
+  .namer { margin: 0 0 20px; }
+  .namer input {
+    font: inherit; font-size: 15px; color: var(--ink);
+    width: min(280px, 100%); height: 54px; padding: 0 22px;
+    border: 0; border-radius: 16px; background: var(--base);
+    box-shadow: var(--inset-sm); outline: none;
+    transition: box-shadow .18s ease;
+  }
+  .namer input::placeholder { color: var(--dim); }
+  .namer input:focus { box-shadow: var(--inset); }
   .note { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule);
           font-size: 13px; line-height: 1.5; color: var(--dim); }
   /* who is already inside, on the way in. Hidden until there is somebody. */
@@ -194,6 +205,10 @@
     <p class="eyebrow" id="t-eyebrow"></p>
     <h1 id="t-title"></h1>
     <p class="tagline" id="t-tagline"></p>
+    <p class="namer">
+      <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
+             spellcheck="false" enterkeyhint="done">
+    </p>
     <div class="row">
       <button class="primary" id="btn-vr"></button>
       <button class="ghost" id="btn-desk"></button>
@@ -247,6 +262,7 @@ import { mount as mountBass }    from './bass-vr.js';
 import { mount as mountPluuume } from './pluuume-vr.js';
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 import { makeCompany } from './company.js';  /* the other people, when there are any */
+import { myName, setMyName } from './net.js';   /* what to call you in there */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
 import { dressStudio } from './studio.js';
@@ -259,6 +275,8 @@ const STR = {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'The VR room', titleB: ' — a place for the things I build',
     tagline: 'Step inside and the projects stand around you, each in its own window. Point at one and it opens.',
+    tagline: 'Step inside and the projects stand around you, each on its own plinth. Pick one up and it opens.',
+    yourName: 'Your name, for the room',
     enterVR: 'Enter VR',
     desk: 'Walk through it here instead',
     noVR: 'No headset here',
@@ -322,6 +340,8 @@ const STR = {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'La salle VR', titleB: ' — un lieu pour ce que je fabrique',
     tagline: 'Entre, et les projets t’entourent, chacun dans sa fenêtre. Pointe-en une et elle s’ouvre.',
+    tagline: 'Entre, et les projets t’entourent, chacun sur son socle. Prends-en un et il s’ouvre.',
+    yourName: 'Ton nom, pour la salle',
     enterVR: 'Entrer en VR',
     desk: 'Visiter ici, sans casque',
     noVR: 'Aucun casque ici',
@@ -2649,7 +2669,7 @@ function gateWho(co) {
   if (!co.live) { el.classList.remove('on'); return; }
   const n = co.peers;
   el.innerHTML =
-      co.status === 'denied' ? 'That invite is no longer good. ' + (co.why || '')
+      co.status === 'denied' ? (co.why || 'The lab is not letting anyone in just now.')
     : co.status === 'connecting' ? 'Looking for the lab…'
     : (co.status === 'offline' || co.status === 'reconnecting') ? 'The lab is not answering. Trying again…'
     : n === 0 ? 'Nobody in the lab just now. Go in and wait, or come back later.'
@@ -3527,6 +3547,20 @@ addEventListener('keydown', e => {
 document.getElementById('t-eyebrow').textContent = T('eyebrow');
 document.getElementById('t-title').innerHTML = T('titleA') + '<span class="thin">' + T('titleB') + '</span>';
 document.getElementById('t-tagline').textContent = T('tagline');
+
+/* Your name, for the other people in the room. It lives in this browser, so
+   it is remembered next time. An invite link still wins: a code carries the
+   name Ray gave it, and the relay prefers that to whatever is typed here. */
+const nameEl = document.getElementById('t-name');
+nameEl.placeholder = T('yourName');
+nameEl.value = myName();
+/* Typing only writes it down. Telling the room waits until you are done,
+   so a name being typed does not go out a letter at a time. */
+nameEl.addEventListener('input', () => setMyName(nameEl.value));
+nameEl.addEventListener('change', () => {
+  setMyName(nameEl.value);
+  if (company.rename) company.rename(nameEl.value.slice(0, 18));
+});
 mClose.textContent = T('close');
 btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
 btnDesk.addEventListener('click', enterDesktop);

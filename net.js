@@ -3,13 +3,18 @@
    =========================================================================
 
    The room is served from GitHub Pages, which is public, so this file holds
-   no address and no secret. Both arrive in the link Ray sends a friend:
+   the relay's address but never a code. HOME below is where the lab lives;
+   anybody who opens the page tries it, and whether they get in is the
+   relay's business, not the page's.
+
+   An invite link still works and still wins:
 
        https://raymalonemac.github.io/vr-lab/#join=<blob>
 
    The blob is the relay's hostname and that friend's own code. It is read
    once, kept in this browser, and wiped from the address bar, so the code is
-   not left sitting in a screenshot or a shared tab.
+   not left sitting in a screenshot or a shared tab. A code carries a name
+   with it, which is why a friend's link still greets them properly.
 
    What goes over the wire:
 
@@ -24,6 +29,10 @@
    Nothing else. No audio passes through the relay; voices go straight from
    one headset to the other.
    ========================================================================= */
+
+/* Where the lab is. Set this to '' and the room goes back to being a place
+   you only reach with an invite link. */
+const HOME = 'vrlab.raymalone.com';
 
 const KEY = 'vrlab:join';          /* localStorage is shared across the whole
                                       github.io origin, so everything here is
@@ -62,7 +71,8 @@ export function readInvite() {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && d.host && d.code) return d;
   } catch {}
-  return null;
+  /* No link, no code: the front door. The relay decides whether it opens. */
+  return HOME ? { host: HOME, code: '' } : null;
 }
 
 export const forgetInvite = () => { try { localStorage.removeItem(KEY); } catch {} };
