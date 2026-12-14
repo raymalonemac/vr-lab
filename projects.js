@@ -136,7 +136,7 @@ export const PROJECTS = [
   },
   {
     name: 'PLUUUME', accent: ' magie', kind: 'French learning game', color: '#d04f8f',
-    tag: 'Web app · FR', vis: 'sparkle', vr: false,
+    tag: 'Web app · FR · VR', vis: 'pluuume', vr: true,
     text: 'La Magie de Pluuume: a sparkly Christmas game in French for practising math and words, with Pluuume the sloth as guide. Magic tracing, number dictation, fractions and a countdown box.',
     chips: ['Math + words', 'Voice', 'Tracing', 'Installable'],
     live: 'https://raymalonemac.github.io/pluuume/',
