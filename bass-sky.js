@@ -42,6 +42,9 @@ uniform float uEye;       /* eye height above the floor */
 uniform vec3  uMark;      /* the smiley's colour — two taps on it turns the wheel */
 uniform float uHue;       /* where the neon wheel is: drifts, and steps on every kick */
 uniform float uBeat;      /* kicks so far — the dance floor reshuffles on each */
+uniform float uBass;      /* how loud the 303 is, smoothed, 0..1 */
+uniform float uBright;    /* how open its filter sounds, 0..1 */
+uniform float uSynT;      /* time that only runs while the synth sounds, faster when it is loud */
 
 const vec3 PAPER = vec3(0.969, 0.980, 0.945);
 const vec3 PALE  = vec3(0.925, 0.984, 0.745);
@@ -114,16 +117,17 @@ vec2 aroundAhead(vec3 d){ return vec2(atan(d.y, d.x), acos(clamp(-d.z, -1.0, 1.0
    bands, with ink seams riding the edges. */
 vec3 skyPrint(vec3 d, vec2 uv){
   vec2 p = vec2(uv.x * 6.0, (uv.y - 0.5) * 5.0);
-  float tt = uT * 0.11;
+  float tt = uT * 0.11 + uSynT;                   /* the synth pushes the churn along */
+  float warp = 4.0 + 2.5 * uBass;                 /* and folds it harder as it gets loud */
   vec2 q = vec2(fbm(p + vec2(0.0, tt)), fbm(p + vec2(5.2, 1.3) - tt));
-  vec2 r = vec2(fbm(p + 4.0*q + vec2(1.7, 9.2) + tt*1.3),
-                fbm(p + 4.0*q + vec2(8.3, 2.8) - tt*0.9));
+  vec2 r = vec2(fbm(p + warp*q + vec2(1.7, 9.2) + tt*1.3),
+                fbm(p + warp*q + vec2(8.3, 2.8) - tt*0.9));
   float f = fbm(p + 4.0*r + uFlash * 0.5);
-  float v = f * 1.7 + length(r) * 0.9 + uHue;
+  float v = f * 1.7 + length(r) * 0.9 + uHue + uBright * 0.8;
   vec3 col = neon(bands(v, 7.0));
   col = mix(col, INK, seams(v, 7.0, 0.07) * 0.9);
   /* the deepest folds go dark, so it has depth and not just colour */
-  col *= 0.55 + 0.6 * smoothstep(0.25, 0.65, f);
+  col *= 0.55 + 0.6 * smoothstep(0.25, 0.65, f) + 0.35 * uBass;
   return col;
 }
 
@@ -132,11 +136,11 @@ vec3 skyPrint(vec3 d, vec2 uv){
 vec3 skySmiley(vec3 d, vec2 uv, float mark){
   vec2 pr = aroundAhead(d);
   float n = 10.0, seg = 6.2831853 / n;
-  float a = mod(pr.x + uT * 0.18, seg);
+  float a = mod(pr.x + uT * 0.18 + uSynT * 0.6, seg);
   a = abs(a - seg * 0.5);
   vec2 k = vec2(cos(a), sin(a)) * pr.y;
   float f = fbm(k * 3.0 + vec2(uT * 0.25, -uT * 0.1));
-  float rings = pr.y * 9.0 - uT * 1.6 + f * 4.0;
+  float rings = pr.y * (9.0 + 8.0 * uBright) - uT * 1.6 - uSynT * 3.0 + f * 4.0;
   float v = f + pr.y * 0.35 - uT * 0.05 + uHue;
   vec3 col = neon(bands(v, 6.0));
   col = mix(col, INK, seams(rings * 0.25, 1.0, 0.09) * 0.85);
@@ -144,7 +148,7 @@ vec3 skySmiley(vec3 d, vec2 uv, float mark){
 
   vec3 A = ahead(d, 0.78);
   if (A.z > 0.5 && mark > 0.5) {
-    float sc = 0.75 / (1.0 + uFlash * 0.16);
+    float sc = 0.75 / (1.0 + uFlash * 0.16 + uBass * 0.12);
     vec2 s = A.xy * sc;
     float wob = sin(uT * 0.9) * 0.18;
     s = mat2(cos(wob), -sin(wob), sin(wob), cos(wob)) * s;
@@ -173,8 +177,7 @@ vec3 skySmiley(vec3 d, vec2 uv, float mark){
 vec3 skySquelch(vec3 d, vec2 uv){
   vec2 pr = aroundAhead(d);
   float z = 0.55 / (pr.y + 0.04);                 /* depth down the tunnel */
-  float speed = 0.8 + 3.2 * uCut;
-  float v = z + uT * speed;
+  float v = z + uT * 0.8 + uSynT * 6.0;           /* the synth drives you down it */
   float u = pr.x / 6.2831853 * 12.0 + z * (0.25 + 0.6 * uCut) + uT * 0.15;
   float chk = sin(u * 3.1415927) * sin(v * 3.1415927);
   float w = fwidth(chk) + 1e-4;
@@ -185,7 +188,8 @@ vec3 skySquelch(vec3 d, vec2 uv){
      instead of shimmering */
   float far = smoothstep(0.35, 1.2, fwidth(v));
   col = mix(col, neon(uHue + 0.5), far);
-  col += vec3(1.0, 0.95, 1.0) * exp(-pr.y * 7.0) * (0.45 + 0.5 * uFlash);
+  col *= 0.75 + 0.6 * uBass;
+  col += vec3(1.0, 0.95, 1.0) * exp(-pr.y * (7.0 - 3.0 * uBright)) * (0.45 + 0.5 * uFlash + 0.4 * uBass);
   return col;
 }
 
@@ -212,7 +216,7 @@ vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   vec2 cell = floor(tw), f = fract(tw);
   float h = hash(cell + floor(uBeat) * vec2(7.13, 3.71));
   float lit = step(0.52, h);
-  vec3 tile = neon(h * 2.0 + uHue) * lit * (0.55 + 0.55 * uFlash);
+  vec3 tile = neon(h * 2.0 + uHue) * lit * (0.45 + 0.55 * uFlash + 0.5 * uBass);
   float rim = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
   float inner = edge(rim, 0.06);
   float lod = clamp(fwidth(tw.x) + fwidth(tw.y), 0.0, 1.0);
@@ -227,7 +231,7 @@ vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   /* rings rolling out from your feet, one per beat */
   float dist = length(here);
   float rp = fract(dist * 0.18 - uT * 0.55);
-  float ripple = (1.0 - edge(abs(rp - 0.5), 0.035)) * fade;
+  float ripple = (1.0 - edge(abs(rp - 0.5), 0.03 + 0.05 * uBass)) * fade;
   col = mix(col, neon(dist * 0.04 - uT * 0.2 + uHue + 0.5), ripple * 0.8);
 
   /* the grid, glowing, its colour running away from you */
@@ -254,7 +258,7 @@ void main(){
   }
 
   /* the horizon, a rainbow running round you */
-  float line = 1.0 - edge(abs(uv.y - 0.5), 0.0045);
+  float line = 1.0 - edge(abs(uv.y - 0.5), 0.0045 + 0.006 * uBass);
   col = mix(col, neon(uv.x * 3.0 + uT * 0.3), line);
 
   /* the kick: a coloured lift, not a white strobe */
@@ -277,7 +281,10 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
     uEye:   { value: eye },
     uMark:  { value: new THREE.Color(MARKS[0]) },
     uHue:   { value: 0 },
-    uBeat:  { value: 0 }
+    uBeat:  { value: 0 },
+    uBass:  { value: 0 },
+    uBright:{ value: 0 },
+    uSynT:  { value: 0 }
   };
 
   const mesh = new THREE.Mesh(
@@ -329,7 +336,14 @@ export function makeSky({ THREE, radius = 52, eye = 1.6, fade = 0.45 }) {
 
     /* cut is the filter 0..1, flash is a kick 0..1, road is how far the
        floor has run in metres */
-    update(dt, { cut, flash, road } = {}) {
+    update(dt, { cut, flash, road, bass, bright } = {}) {
+      /* the synth: a quick rise, a slower fall, so it pumps with the line */
+      if (bass !== undefined) {
+        const u = uniforms.uBass;
+        u.value = bass > u.value ? u.value + (bass - u.value) * Math.min(1, dt * 25) : Math.max(bass, u.value - dt * 1.8);
+        uniforms.uSynT.value = (uniforms.uSynT.value + dt * u.value * 0.35) % 1000;
+      }
+      if (bright !== undefined) uniforms.uBright.value += (bright - uniforms.uBright.value) * Math.min(1, dt * 8);
       t += dt;
       uniforms.uT.value = t;
       if (uniforms.uMix.value < 1) {

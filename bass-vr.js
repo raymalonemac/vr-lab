@@ -18,6 +18,7 @@ import * as Bass from './bass-engine.js';
 import * as UI from './bass-ui.js';
 import { icon, ICON_OF, setHalo as setGlyphHalo } from './bass-glyphs.js';
 import { makeSky } from './bass-sky.js';
+import { makeRave } from './bass-lights.js';
 import { movable } from './panel-move.js';
 import * as Slots from './bass-slots.js';
 import * as Midi from './bass-midi.js';
@@ -98,6 +99,9 @@ export function mount({
   /* ---- the sky and the floor --------------------------------------- */
   const sky = makeSky({ THREE, eye: 1.6 });
   group.add(sky.mesh);
+  /* the light rig: beams that ride the music and light up the panels */
+  const rave = makeRave({ THREE });
+  group.add(rave.group);
 
   /* The face is worked out per pixel on the sphere, so there is nothing
      there for a ray to hit. This disc is where it is: a 28-degree cone
@@ -335,6 +339,7 @@ export function mount({
     grp.lookAt(aimX === null ? x : aimX, aimY, aimZ);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    rave.wire(mesh.material);
     const pick = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ visible: false }));
     grp.add(mesh); grp.add(pick);
@@ -1512,7 +1517,10 @@ export function mount({
        accent envelope and all, so the rings breathe per note; stopped,
        it follows the fader, so dragging CUTOFF still shows you
        something. */
-    sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road });
+    const lv = Bass.levels();
+    sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road,
+                     bass: lv.bass, bright: lv.bright });
+    rave.update(dt, lv, sky.uniforms.uHue.value, v.playing);
 
     /* The sphere rides on the eye. If its centre is anywhere else the
        interpolated vDir stops being the view direction and the floor
@@ -1545,7 +1553,7 @@ export function mount({
               ...FACES().map(f => f.mv.grip),
               markPick],
     touch: [],
-    transport, P, Bass, sky,
+    transport, P, Bass, sky, rave,
     get pattern() { return pattern; },
     get page() { return page; },
     get pages() { return [...open]; },

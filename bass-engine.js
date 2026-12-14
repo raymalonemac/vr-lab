@@ -32,6 +32,7 @@ let osc, f1, f2, shaper, amp, bassOut, bassDry, master;
 let dIn, dSh, dTone, dOut, dIn2, dSh2, dTone2, dOut2;
 let dirGate, sendGate, dlSend, fxDl, dlOut, dlDry, dlMix, rvSend, rvIn, fxCv, rvOut;
 let noiseBuf = null;
+let anAll = null, anBass = null, tBuf = null, fBass = null, fAll = null;
 
 /* live parameter values — the app's own ids and defaults */
 export const P = {
@@ -84,6 +85,9 @@ export function init() {
   comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 3;
   comp.attack.value = .004; comp.release.value = .15;
   master.connect(comp); comp.connect(ctx.destination);
+  /* ears for the room: everything you hear, for the kick and the hats */
+  anAll = ctx.createAnalyser(); anAll.fftSize = 1024; anAll.smoothingTimeConstant = .35;
+  comp.connect(anAll);
 
   osc = ctx.createOscillator(); osc.type = waveType; osc.frequency.value = 110;
   f1 = ctx.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = 500;
@@ -97,6 +101,10 @@ export function init() {
   bassDry = ctx.createGain();
   osc.connect(f1); f1.connect(f2); f2.connect(shaper); shaper.connect(amp);
   amp.connect(bassDry); bassDry.connect(bassOut);
+  /* and one on the 303 itself, before the faders, so the lights follow
+     the synth even with its fader down */
+  anBass = ctx.createAnalyser(); anBass.fftSize = 1024; anBass.smoothingTimeConstant = .3;
+  amp.connect(anBass);
 
   /* distortion, parallel to the clean bass */
   dIn = ctx.createGain(); dSh = ctx.createWaveShaper(); dSh.oversample = '2x';
@@ -337,3 +345,37 @@ export const now = () => ctx ? ctx.currentTime : 0;
 export const ready = () => !!ctx;
 export const state = () => ctx ? ctx.state : 'none';
 export function resume() { if (ctx && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } }
+
+/* What the room hears, for the lights and the sky, every frame.
+   bass   how loud the 303 is right now, 0..1
+   bright how open its filter sounds (its spectral centre, log), 0..1
+   low    the kick region of everything, 0..1
+   high   the hats region of everything, 0..1 */
+export function levels() {
+  if (!ctx || !anBass || !anAll || ctx.state !== 'running') return { bass: 0, bright: 0, low: 0, high: 0 };
+  if (!tBuf) {
+    tBuf = new Float32Array(anBass.fftSize);
+    fBass = new Uint8Array(anBass.frequencyBinCount);
+    fAll = new Uint8Array(anAll.frequencyBinCount);
+  }
+  anBass.getFloatTimeDomainData(tBuf);
+  let sq = 0;
+  for (let i = 0; i < tBuf.length; i++) sq += tBuf[i] * tBuf[i];
+  /* a soft curve, so a loud line still pumps instead of sitting at the top */
+  const bass = 1 - Math.exp(-Math.sqrt(sq / tBuf.length) * 2.4);
+
+  anBass.getByteFrequencyData(fBass);
+  const hzPer = ctx.sampleRate / anBass.fftSize;
+  let num = 0, den = 0;
+  for (let i = 1; i < fBass.length; i++) { const m = fBass[i]; num += m * i * hzPer; den += m; }
+  const cen = den > 0 ? num / den : 0;
+  const bright = den > 0 ? Math.max(0, Math.min(1, Math.log2(Math.max(100, cen) / 100) / 6)) : 0;
+
+  anAll.getByteFrequencyData(fAll);
+  const band = (lo, hi) => {
+    const a = Math.max(1, Math.floor(lo / hzPer)), b = Math.min(fAll.length - 1, Math.ceil(hi / hzPer));
+    let t = 0; for (let i = a; i <= b; i++) t += fAll[i];
+    return t / ((b - a + 1) * 255);
+  };
+  return { bass, bright, low: Math.min(1, band(35, 130)), high: Math.min(1, band(6000, 15000) * 2.2) };
+}
