@@ -363,8 +363,18 @@ export function mount({ THREE, scene, camera }) {
   const PLU_HOME = PLU_SPOTS[0].clone();
   plu.position.copy(PLU_HOME);
   const pluFly = { from: PLU_HOME.clone(), to: PLU_HOME.clone(), t: 1, next: 12, wave: 0, blink: 0, giggle: 0 };
+  /* little blue hearts that puff out behind him when he walks away from her */
+  const heartTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d');
+    c.fillStyle = '#5ab4ff'; c.beginPath(); c.moveTo(32, 54); c.bezierCurveTo(4, 36, 6, 10, 22, 10); c.bezierCurveTo(28, 10, 32, 16, 32, 20); c.bezierCurveTo(32, 16, 36, 10, 42, 10); c.bezierCurveTo(58, 10, 60, 36, 32, 54); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(22, 20, 5, 3, -.6, 0, 7); c.fill(); return new THREE.CanvasTexture(cv); })();
+  const hearts = [...Array(18)].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); sp.visible = false; sp.userData.life = 0; group.add(sp); return sp; });
+  let heartAt = 0, heartClock = 0;
   function pluGo(spot) {
-    const to = spot || pick(PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
+    /* now and then he wanders off away from her, on purpose */
+    const away = Math.random() < .4;
+    const her = new THREE.Vector3(); camera.getWorldPosition(her); her.y = 0;
+    const far = PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5 && (!away || p.distanceTo(her) > pluFly.to.distanceTo(her) + .4));
+    const to = spot || pick(far.length ? far : PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
     pluFly.from.copy(plu.position); pluFly.to.copy(to); pluFly.t = 0; pluFly.next = 9 + Math.random() * 7;
   }
   PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pick(TICKLE)); }; });
@@ -1506,6 +1516,32 @@ export function mount({ THREE, scene, camera }) {
     let dy = want - plu.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     plu.rotation.set(0, plu.rotation.y + dy * Math.min(1, dt * 4), walking ? Math.sin(t * 6) * .12 : Math.sin(t * .7) * .04);
     PLU.arms[0].rotation.x = walking ? Math.sin(t * 6) * .4 : 0;
+    /* walking away from her? then a puff of blue hearts, now and then */
+    if (walking) {
+      const mv = _f.copy(pluFly.to).sub(pluFly.from).setY(0).normalize();
+      const toHer = new THREE.Vector3(_c.x - plu.position.x, 0, _c.z - plu.position.z).normalize();
+      heartClock -= dt;
+      if (mv.dot(toHer) < -.3 && heartClock <= 0) {
+        heartClock = .9 + Math.random() * 1.4;
+        const n = 2 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < n; k++) {
+          const sp = hearts[heartAt++ % hearts.length];
+          sp.position.copy(plu.position).addScaledVector(mv, -.26).add(new THREE.Vector3((Math.random() - .5) * .08, .2 + k * .04, (Math.random() - .5) * .08));
+          sp.userData.v = mv.clone().multiplyScalar(-.15).add(new THREE.Vector3((Math.random() - .5) * .1, .25 + Math.random() * .15, (Math.random() - .5) * .1));
+          sp.userData.life = 1; sp.visible = true; sp.scale.setScalar(.05);
+        }
+        tone(95, .16, 'sawtooth', .05, 0, .55); tone(140, .1, 'square', .025, .05, .6);
+      }
+    }
+    hearts.forEach(sp => {
+      if (!sp.visible) return;
+      sp.userData.life -= dt * .5;
+      if (sp.userData.life <= 0) { sp.visible = false; return; }
+      sp.position.addScaledVector(sp.userData.v, dt);
+      sp.scale.setScalar(.05 + (1 - sp.userData.life) * .09);
+      sp.material.opacity = Math.min(1, sp.userData.life * 1.6);
+      sp.material.rotation = Math.sin(t * 4 + sp.id) * .3;
+    });
     /* the wand arm waves while he talks; the head tilts and nods; he blinks */
     pluFly.wave += ((talking ? 1 : 0) - pluFly.wave) * Math.min(1, dt * 5);
     PLU.arms[1].rotation.z = .35 + .9 * pluFly.wave + Math.sin(t * 7) * .35 * pluFly.wave + Math.sin(t * 1.3) * .08;
@@ -1609,8 +1645,14 @@ export function mount({ THREE, scene, camera }) {
 
   /* ================= the room's handles ================= */
   const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices];
+  /* she starts in the corner behind Santa and his candle, facing the tree
+     in the far corner */
+  const START = { x: 6.55, z: 6.55 };
+  START.yaw = Math.atan2(START.x - TREE.group.position.x, START.z - TREE.group.position.z);
   return {
     group,
+    start: START,
+    floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
     console: pickables,
     update,
     arm: async () => {

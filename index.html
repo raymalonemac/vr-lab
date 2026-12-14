@@ -2615,6 +2615,17 @@ function faceTheSpace() {
 
   camera.getWorldPosition(_fv);
   rig.position.set(-_fv.x, 0, -_fv.z);
+
+  /* a space may ask to start you somewhere else, turned some way */
+  const st = space && space.start;
+  if (st) {
+    setYaw(-headYaw + st.yaw);
+    rig.rotation.y = -headYaw + st.yaw;
+    rig.position.set(0, 0, 0);
+    rig.updateMatrixWorld(true);
+    camera.getWorldPosition(_fv);
+    rig.position.set(st.x - _fv.x, 0, st.z - _fv.z);
+  }
 }
 
 function enterSpace(id) {
@@ -2797,6 +2808,24 @@ function walk(x, y, dt) {
   rig.position.addScaledVector(_right, x * SPEED * dt);
 }
 
+/* In the headset the stick moves you in jumps, not a glide: gliding
+   through a room while standing still is what makes people dizzy. Push
+   past halfway and you hop a metre that way, with a blink; let the stick
+   come back to the middle before the next hop. */
+const JUMP = 1.0;
+let jumpArmed = true;
+function jumpStick(x, y) {
+  const m = Math.hypot(x, y);
+  if (m < 0.25) { jumpArmed = true; return; }
+  if (!jumpArmed || m < 0.6) return;
+  jumpArmed = false;
+  camera.getWorldQuaternion(_q);
+  const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
+  _right.crossVectors(UP, fwd).normalize().negate();
+  const step = fwd.clone().multiplyScalar(-y / m * JUMP).addScaledVector(_right, x / m * JUMP);
+  fadeTo(.85, () => { rig.position.add(step); fadeTo(0); });
+}
+
 /* Land the HEAD on the target, not the rig's origin. */
 function teleportTo(p) {
   const h = head();
@@ -2813,7 +2842,9 @@ function clampToRoom() {
 
 /* Parabolic aim: walk the curve forward until it crosses the floor. */
 function aimArc(controller) {
-  if (inSpace) { arc.visible = false; marker.visible = false; return null; }
+  /* inside an app's room, only where that room says it has a floor to land on */
+  const floor = inSpace ? (space && space.floor) : ROOM;
+  if (!floor) { arc.visible = false; marker.visible = false; return null; }
   controller.getWorldPosition(_o);
   controller.getWorldQuaternion(_q);
   _d.set(0, 0, -1).applyQuaternion(_q).multiplyScalar(7.8);
@@ -2828,7 +2859,7 @@ function aimArc(controller) {
     if (!hit && y <= 0) hit = new THREE.Vector3(x, 0, z);
   }
   pos.needsUpdate = true;
-  const lx = ROOM.w / 2 - ROOM.margin, lz = ROOM.d / 2 - ROOM.margin;
+  const lx = floor.w / 2 - floor.margin, lz = floor.d / 2 - floor.margin;
   const ok = hit && Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz;
   arc.visible = true;
   marker.visible = !!ok;
@@ -2860,7 +2891,7 @@ function pollXR(dt) {
          busy holding the thing. Walking and shoving at the same time is
          how you lose a panel behind you, so it is one or the other. */
       if (carrying()) { push(-sy, dt); tiltBy(sx, dt); }
-      else walk(sx, sy, dt);
+      else jumpStick(sx, sy);
       /* X opens the mic the first time and mutes it after that */
       const x = bt[4] && bt[4].pressed;
       if (x && !latch.mic) { latch.mic = true; toggleMic(); }

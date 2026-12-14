@@ -135,13 +135,18 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   });
 
   /* ---- fairy dust floating all through the room ---- */
-  const NF = 900, fpos = new Float32Array(NF * 3), fcol = new Float32Array(NF * 3), fseed = [];
-  const FCOL = [[1, .62, .85], [1, .86, .45], [.55, .95, .95], [.85, .7, 1], [1, 1, 1]];
+  /* pink motes, each drifting slowly up or down on its own, swaying a little;
+     now and then one catches the light and sparkles */
+  const NF = 450, fpos = new Float32Array(NF * 3), fcol = new Float32Array(NF * 3), fseed = [];
+  const FCOL = [[1, .55, .8], [1, .7, .88], [1, .45, .72], [1, .8, .92]];
   for (let i = 0; i < NF; i++) {
-    fseed.push({ x: (Math.random() - .5) * (W - .6), y: .2 + Math.random() * (H - .4), z: (Math.random() - .5) * (D - .6), s: .05 + Math.random() * .12, p: Math.random() * 6.28, c: FCOL[i % FCOL.length] });
+    fseed.push({ x: (Math.random() - .5) * (W - .6), y: .1 + Math.random() * (H - .2), z: (Math.random() - .5) * (D - .6),
+      vy: (Math.random() < .5 ? -1 : 1) * (.03 + Math.random() * .1), s: .2 + Math.random() * .5, p: Math.random() * 6.28,
+      c: FCOL[i % FCOL.length], spark: 0, turn: 2 + Math.random() * 6 });
   }
   const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fpos, 3)); fgeo.setAttribute('color', new THREE.BufferAttribute(fcol, 3));
-  g.add(new THREE.Points(fgeo, new THREE.PointsMaterial({ map: dotTex, size: .045, vertexColors: true, transparent: true, depthWrite: false, blending: add, toneMapped: false })));
+  g.add(new THREE.Points(fgeo, new THREE.PointsMaterial({ map: dotTex, size: .0135, vertexColors: true, transparent: true, depthWrite: false, blending: add, toneMapped: false })));
+  let lastT = 0;
 
   /* ---- a crystal chandelier, gold arms and glass drops ---- */
   const chand = new THREE.Group(); chand.position.set(0, H, -.8); g.add(chand);
@@ -176,10 +181,17 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   rug.rotation.x = -Math.PI / 2; rug.position.set(0, .006, -1.0); g.add(rug);
 
   function update(t) {
+    const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
     for (let i = 0; i < NF; i++) {
       const q = fseed[i];
-      fpos[i * 3] = q.x + Math.sin(t * q.s + q.p) * .35; fpos[i * 3 + 1] = q.y + Math.sin(t * q.s * 1.3 + q.p * 2) * .25; fpos[i * 3 + 2] = q.z + Math.cos(t * q.s + q.p) * .35;
-      const k = .25 + .75 * Math.max(0, Math.sin(t * (1.5 + q.s * 8) + q.p)) ** 3;
+      /* drift up or down; now and then change its mind; wrap at floor and ceiling */
+      q.turn -= dt; if (q.turn <= 0) { q.vy = (Math.random() < .5 ? -1 : 1) * (.03 + Math.random() * .1); q.turn = 2 + Math.random() * 6; }
+      q.y += q.vy * dt; if (q.y > H - .05) q.y = .1; else if (q.y < .05) q.y = H - .1;
+      fpos[i * 3] = q.x + Math.sin(t * q.s + q.p) * .25; fpos[i * 3 + 1] = q.y; fpos[i * 3 + 2] = q.z + Math.cos(t * q.s * .8 + q.p) * .25;
+      /* a soft glow, and once in a while a bright sparkle that fades */
+      if (q.spark <= 0 && Math.random() < dt * .08) q.spark = 1;
+      q.spark = Math.max(0, q.spark - dt * 2.2);
+      const k = .35 + .2 * Math.sin(t * 2 + q.p) + q.spark * 2.2;
       fcol[i * 3] = q.c[0] * k; fcol[i * 3 + 1] = q.c[1] * k; fcol[i * 3 + 2] = q.c[2] * k;
     }
     fgeo.attributes.position.needsUpdate = true; fgeo.attributes.color.needsUpdate = true;
