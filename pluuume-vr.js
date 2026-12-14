@@ -1085,6 +1085,7 @@ export function mount({ THREE, scene, camera }) {
       for (let i = 0; i < n; i++) {
         const m = slices[sliceAt++], r = Math.floor(i / cols), k = i % cols;
         m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(w - .012, .05, d - .012);
+        m.geometry.groups.forEach((g, gi) => { g.materialIndex = gi === 2 ? 0 : 1; });   /* top in the colour, sides in chocolate */
         m.material[1] = new THREE.MeshStandardMaterial({ color: 0x5a2f1a, roughness: .4 });
         m.position.set(at.x - .25 + (k + .5) * w, at.y + .035, at.z - (rows - 1) * d / 2 + r * d);
         setColored(m, !!colored[i], 'bar');
@@ -1106,7 +1107,8 @@ export function mount({ THREE, scene, camera }) {
       makeCake(kind, n, col, spot, m => { sfx.tap(); burst(m.getWorldPosition(new THREE.Vector3()), 6); });
       const ans = type === 'total' ? n : k;
       paintBoard(c => { title(c, type === 'total' ? `En combien de parts est coupé ${nm} ?` : 'Combien de parts sont roses ?', 200, 58); c.font = '200px serif'; c.fillText(kind === 'gateau' ? '🎂' : '🍫', 640, 470); });
-      choices(near(ans, 3, 1, 8), ans, null, arcLayout(3, 1.55, 1.5));
+      /* answers to the right of the cake, clear of the board */
+      choices(near(ans, 3, 1, 8), ans, null, [new THREE.Vector3(.85, 1.5, -1.2), new THREE.Vector3(.95, 1.15, -1.1), new THREE.Vector3(1.05, .8, -1.0)]);
       say(type === 'total' ? `En combien de parts est coupé ${nm}, {n} ?` : 'Compte les parts roses, {n} !');
       return;
     }
@@ -1201,7 +1203,9 @@ export function mount({ THREE, scene, camera }) {
     const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => ({ label: String(d), col: BCOLS[d % 6], on: () => put(d) }));
     keys.push({ label: '⌫', col: '#d8dde8', size: 90, on: () => { if (R.locked) return; let i = L - 1; while (i >= 0 && vals[i] == null) i--; if (i >= 0) { vals[i] = null; sfx.tap(); draw(); } } });
     keys.push({ label: '🔊', col: '#d8dde8', size: 90, on: sayIt });
-    setBaubles(keys, arcLayout(12, 1.0, 1.45));
+    keys.forEach(k => { k.scale = .72; });
+    /* a keypad below the board: three rows of four, at arm's length */
+    setBaubles(keys, keys.map((_, i) => new THREE.Vector3((i % 4 - 1.5) * .36, 1.18 - Math.floor(i / 4) * .32, -1.25)));
     say(R.i === 0 ? `Écoute bien, {n}, et écris le nombre avec les chiffres : ${words} !` : `Écris le nombre ${words} !`);
   };
 

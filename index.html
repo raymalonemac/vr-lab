@@ -1837,45 +1837,63 @@ function animateIcons(dt) {
    sound goes through a Web Audio gain when the stream allows it (CORS),
    and falls back to the element's own volume where it does not.
    ========================================================================= */
-const RADIO_URL = 'https://bassdrive.radioca.st/stream/1';
-const radio = { el: null, gain: null, playing: false, vol: 0.6, wasOn: false, meshes: [] };
+/* Bassdrive's stream lives on a SHOUTcast host; it answers on one of these
+   paths. Each is tried in turn on the same audio element (so a phone keeps
+   the permission the first press gave), and if none plays, the press opens
+   Bassdrive's own pop-up player instead. Plain element, no Web Audio
+   routing: that needs CORS from the stream and fails silently without it. */
+const RADIO_URLS = [
+  'https://bassdrive.radioca.st/stream/1/',
+  'https://bassdrive.radioca.st/stream',
+  'https://bassdrive.radioca.st/;',
+  'https://bassdrive.radioca.st/stream/1'
+];
+const RADIO_POPUP = 'http://www.bassdrive.com/pop-up/';
+const radio = { el: null, playing: false, vol: 0.6, wasOn: false, meshes: [], at: 0, failed: false, status: '' };
 try { const v = parseFloat(localStorage.getItem('vrlab.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; } catch (_) {}
-let radioPaint = () => {};
+let radioPaint = () => {}, radioIcon = () => {};
 function radioVolume() {
-  if (radio.gain) radio.gain.gain.value = radio.vol;
-  else if (radio.el) radio.el.volume = radio.vol;
+  if (radio.el) radio.el.volume = radio.vol;
   try { localStorage.setItem('vrlab.radioVol', String(radio.vol)); } catch (_) {}
   radioPaint();
 }
+function radioTry() {
+  if (!radio.playing) return;
+  if (radio.at >= RADIO_URLS.length) {
+    radio.playing = false; radio.failed = true; radio.status = 'tap to open the Bassdrive player';
+    radioIcon(); radioPaint();
+    return;
+  }
+  const url = RADIO_URLS[radio.at];
+  radio.status = 'tuning in…'; radioPaint();
+  radio.el.src = url;
+  radio.el.volume = radio.vol;
+  const p = radio.el.play();
+  if (p && p.catch) p.catch(err => {
+    /* NotAllowed means the browser wants a press, not that the address is bad */
+    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'press play again'; radioIcon(); radioPaint(); return; }
+    radio.at++; radioTry();
+  });
+}
 function radioStart() {
+  if (radio.failed) { radio.failed = false; radio.at = 0; requestLeave(RADIO_POPUP); return; }
   if (!radio.el) {
     const el = new Audio();
     el.preload = 'none';
-    el.crossOrigin = 'anonymous';
-    let triedPlain = false;
-    el.addEventListener('error', () => {
-      /* no CORS on the stream: play it plainly, with the element's own volume */
-      if (!triedPlain && radio.playing) { triedPlain = true; radio.gain = null; const e2 = new Audio(RADIO_URL); radio.el = e2; e2.volume = radio.vol; e2.play().catch(() => {}); }
-    });
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      radio.ctx = radio.ctx || new AC();
-      const src = radio.ctx.createMediaElementSource(el);
-      radio.gain = radio.ctx.createGain();
-      src.connect(radio.gain).connect(radio.ctx.destination);
-    } catch (_) { radio.gain = null; }
+    el.addEventListener('error', () => { if (radio.playing && el.src) { radio.at++; radioTry(); } });
+    el.addEventListener('playing', () => { radio.status = ''; radioPaint(); });
+    el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'buffering…'; radioPaint(); } });
     radio.el = el;
   }
-  if (radio.ctx && radio.ctx.state !== 'running') radio.ctx.resume().catch(() => {});
-  radio.el.src = RADIO_URL + (RADIO_URL.includes('?') ? '&' : '?') + 't=' + Date.now();   /* live: always join now, not a stale buffer */
   radio.playing = true;
-  radioVolume();
-  radio.el.play().catch(() => {});
+  radio.at = Math.min(radio.at, RADIO_URLS.length - 1);
+  radioTry();
+  radioIcon();
 }
 function radioStop() {
-  radio.playing = false;
+  radio.playing = false; radio.status = '';
   if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); }
-  radioPaint();
+  radioIcon(); radioPaint();
 }
 const radioToggle = () => (radio.playing ? radioStop() : radioStart());
 
@@ -1899,7 +1917,7 @@ if (aboutWall) {
     c.font = '700 64px ' + UI_FACE; c.fillStyle = '#f2f7ff'; c.fillText('BASSDRIVE', 250, 100);
     try { c.letterSpacing = '2px'; } catch (_) {}
     c.font = '500 32px ' + UI_MONO; c.fillStyle = radio.playing ? A : '#8a98ab';
-    c.fillText(radio.playing ? '● LIVE  DRUM & BASS RADIO' : 'DRUM & BASS RADIO', 250, 168);
+    c.fillText(radio.failed ? 'STREAM UNAVAILABLE' : radio.live ? '● LIVE  DRUM & BASS RADIO' : radio.playing ? 'TUNING IN…' : 'DRUM & BASS RADIO', 250, 168);
     /* the volume: ten bars */
     for (let i = 0; i < 10; i++) {
       const on = i < Math.round(radio.vol * 10);
@@ -1918,7 +1936,9 @@ if (aboutWall) {
     m.position.set(x, y, 0.045); m.userData.onSelect = on; m.userData.hover = 0;
     g.add(m); interactive.push(m); radio.meshes.push(m); return m;
   };
-  const playBtn = mk(playTex, -0.62, 0.78, 0.34, () => { radioToggle(); playBtn.material.map = radio.playing ? stopTex : playTex; });
+  const playBtn = mk(playTex, -0.62, 0.78, 0.34, () => { radioToggle(); });
+  const _paint = radioPaint;
+  radioPaint = () => { _paint(); playBtn.material.map = radio.playing ? stopTex : playTex; };
   mk(minusTex, 0.98, 0.78, 0.2, () => { radio.vol = Math.max(0, Math.round(radio.vol * 10 - 1) / 10); radioVolume(); });
   mk(plusTex, 1.22, 0.78, 0.2, () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); radioVolume(); });
   faceMesh.userData.onSelect = () => playBtn.userData.onSelect();
