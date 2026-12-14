@@ -199,7 +199,43 @@ async function main() {
     ok(dv.used >= 2, "Dave's invite counted the visits — " + dv.used);
     ok(!!dv.last, 'and when he was last in');
 
-    for (const c of [dave, mo, late]) try { c.ws.close(); } catch {}
+    console.log('\nthe door, opened');
+    // Flip the store, not the server: a running relay reads the guest list on
+    // every hello, so opening the door must not need a restart.
+    const store = JSON.parse((await import('node:fs')).readFileSync(STORE, 'utf8'));
+    store.open = true;
+    writeFileSync(STORE, JSON.stringify(store, null, 2), { mode: 0o600 });
+
+    const stranger = visitor('NOTACODEATALLNOTACODE', 'Jo');
+    ok(await stranger.open, 'a socket still opens');
+    await wait(200);
+    ok(!!stranger.id, 'and now a nonsense code gets in');
+    eq(stranger.last('welcome').name, 'Jo', 'under the name they typed');
+    ok(!stranger.last('denied'), 'nothing was denied');
+
+    const nameless = visitor('', '');
+    await nameless.open;
+    await wait(200);
+    eq(nameless.last('welcome').name, 'someone', 'and no name at all becomes someone');
+
+    // A code still beats a typed name, so a friend's link keeps naming them.
+    const known = visitor(OTHER, '');
+    await known.open;
+    await wait(200);
+    eq(known.last('welcome').name, 'Mo', 'a real code still carries its own name');
+
+    // Shut it again and the guest list rules once more.
+    store.open = false;
+    writeFileSync(STORE, JSON.stringify(store, null, 2), { mode: 0o600 });
+    const turned = visitor('NOTACODEATALLNOTACODE', 'Jo');
+    await turned.open;
+    await wait(200);
+    ok(!!turned.last('denied'), 'shutting it turns strangers away again');
+
+    const foreign = visitor('NOTACODEATALLNOTACODE', 'Jo', 'lab', 'https://elsewhere.example');
+    ok(!(await foreign.open), 'and a foreign origin never gets that far');
+
+    for (const c of [dave, mo, late, stranger, nameless, known, turned]) try { c.ws.close(); } catch {}
     await wait(200);
   } finally {
     srv.kill('SIGTERM');

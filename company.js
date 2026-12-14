@@ -2,10 +2,11 @@
    COMPANY — other people in the lab.
    =========================================================================
 
-   One object the room can ignore. With no invite in this browser it is inert
-   and nothing changes: VR LAB stays a place you visit alone. With an invite
-   it joins the relay, puts bodies in the room, carries whatever the current
-   space is doing to everybody else, and opens a voice line.
+   One object the room can ignore. It joins the relay, puts bodies in the
+   room, carries whatever the current space is doing to everybody else, and
+   opens a voice line. If the relay turns it away — or there is no address to
+   try — it goes inert and nothing changes: VR LAB stays a place you visit
+   alone.
 
    The room only has to do four things with it:
 
