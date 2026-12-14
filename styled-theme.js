@@ -300,6 +300,9 @@ export function makeStyledTheme(THREE, S, K) {
     coveA: num(S.cove[0]), coveB: num(S.cove[1] || S.cove[0]),
     halo: S.halo,
     accent: num(S.halo.rings[0]),
+    toneMapping: S.tone || null,
+    studio: S.studio || null,
+    noSkylight: !!(S.skylight && S.skylight.off),
 
     sky(ctx, w, h) {
       const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -330,6 +333,7 @@ export function makeStyledTheme(THREE, S, K) {
         }
         grain(ctx, w, h, f.grain ?? 6);
       });
+      if (f.gloss) return new THREE.MeshPhysicalMaterial({ map: tex, roughness: f.rough ?? 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: f.cc ?? 0.03, envMapIntensity: f.env ?? 1.2 });
       return new THREE.MeshStandardMaterial({ map: tex, roughness: f.rough ?? 0.6, metalness: 0, envMapIntensity: f.env ?? 0.6 });
     },
 
@@ -401,7 +405,21 @@ export function makeStyledTheme(THREE, S, K) {
         }
         grain(ctx, w, h, wd.grain ?? 6);
       });
-      return new THREE.MeshStandardMaterial({ map: tex, roughness: wd.rough ?? 0.92, metalness: 0, envMapIntensity: wd.env ?? 0.3 });
+      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: wd.rough ?? 0.92, metalness: wd.metal ?? 0, envMapIntensity: wd.env ?? 0.3 });
+      if (wd.leds) {                                /* lines of LED in the wall, lit from within */
+        const em = bake(W, H, (ctx, w, h) => {
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+          wd.leds.forEach(l => {
+            const y = h - l.y * PPM, t = (l.t || 0.012) * PPM;
+            const g = ctx.createLinearGradient(0, y - t * 6, 0, y + t * 6);
+            g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, rgba(l.c, 0.35)); g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, y - t * 6, w, t * 12);
+            ctx.fillStyle = l.c; ctx.fillRect(0, y - t / 2, w, t);
+          });
+        });
+        mat.emissiveMap = em; mat.emissive = new THREE.Color(0xffffff); mat.emissiveIntensity = wd.ledI ?? 1.6;
+      }
+      return mat;
     },
 
     ceiling() { return new THREE.MeshStandardMaterial({ color: num(S.ceil), roughness: 1, metalness: 0, envMapIntensity: 0.2 }); },
@@ -437,6 +455,36 @@ export function makeStyledTheme(THREE, S, K) {
           const c = ctx.createRadialGradient(0, 0, 0, 0, 0, cw);
           c.addColorStop(0, rgba(L.clouds, 0.6)); c.addColorStop(1, rgba(L.clouds, 0));
           ctx.fillStyle = c; ctx.fillRect(-cw, -cw, cw * 2, cw * 2); ctx.restore();
+        }
+        if (L.city) {                              /* a city at night across the water */
+          const rows = [[0.16, '#0c1226', 0.55], [0.11, '#080d1c', 0.75], [0.07, '#05080f', 1]];
+          rows.forEach(([maxH, col, lit]) => {
+            let x = 0;
+            while (x < w) {
+              const bw = 14 + r() * 46, bh = h * maxH * (0.25 + Math.pow(r(), 1.6));
+              ctx.fillStyle = col; ctx.fillRect(x, HZ - bh, bw, bh + 2);
+              const floorLit = r() < 0.5;
+              for (let wy = HZ - bh + 4; wy < HZ - 3; wy += 3.5) for (let wx = x + 2; wx < x + bw - 2; wx += 3) {
+                if (r() < (floorLit ? 0.4 : 0.12) * lit) { ctx.fillStyle = r() < 0.75 ? L.city : (L.city2 || L.city); ctx.globalAlpha = 0.35 + r() * 0.6; ctx.fillRect(wx, wy, 1.3, 1.6); }
+              }
+              ctx.globalAlpha = 1;
+              if (r() < 0.08) { ctx.fillStyle = L.beacon || '#ff3b30'; ctx.fillRect(x + bw / 2 - 1, HZ - bh - 4, 3, 3); }
+              x += bw + r() * 4;
+            }
+          });
+          const hz = ctx.createLinearGradient(0, HZ - h * 0.2, 0, HZ);
+          hz.addColorStop(0, 'rgba(255,190,140,0)'); hz.addColorStop(1, 'rgba(255,190,140,0.10)');
+          ctx.fillStyle = hz; ctx.fillRect(0, HZ - h * 0.2, w, h * 0.2);
+          const lake = ctx.createLinearGradient(0, HZ, 0, h);
+          L.lake.forEach((c, i) => lake.addColorStop(i / (L.lake.length - 1), c));
+          ctx.fillStyle = lake; ctx.fillRect(0, HZ, w, h - HZ);
+          for (let i = 0; i < 900; i++) {                      /* the lights, broken up on the water */
+            const x = r() * w, y = HZ + Math.pow(r(), 1.8) * (h - HZ), k = (y - HZ) / (h - HZ);
+            ctx.fillStyle = r() < 0.75 ? L.city : (L.city2 || L.city); ctx.globalAlpha = 0.45 * (1 - k);
+            ctx.fillRect(x, y, 1.5, 3 + r() * 10 * (1 - k));
+          }
+          ctx.globalAlpha = 1;
+          return;
         }
         const ridges = L.ridges.map((col, k) => {
           const f = [r() * 3 + 2, r() * 7 + 5, r() * 17 + 11], p = [r() * 6, r() * 6, r() * 6];
@@ -527,6 +575,24 @@ export function makeStyledTheme(THREE, S, K) {
         if (P.edge === 'line') { ctx.strokeStyle = P.line || P.ink; ctx.lineWidth = 6; ctx.strokeRect(14, 14, w - 28, h - 28); }
         else if (P.edge === 'double') { ctx.strokeStyle = P.line || P.ink; ctx.lineWidth = 3; ctx.strokeRect(12, 12, w - 24, h - 24); ctx.strokeRect(24, 24, w - 48, h - 48); }
         else if (P.edge === 'inset') insetPanel(ctx, 10, 10, w - 20, h - 20, 24, { fill: P.bg, lo: 'rgba(0,0,0,0.35)', hi: 'rgba(255,255,255,0.5)', blur: 11, off: 5 });
+        if (P.edge === 'chyron') {                 /* a lower third, the way a broadcast writes a name */
+          ctx.clearRect(0, 0, w, h);
+          const g = ctx.createLinearGradient(0, 0, w, 0);
+          g.addColorStop(0, P.bg); g.addColorStop(1, P.bg2 || P.bg);
+          ctx.fillStyle = g; ctx.fillRect(0, 40, w, 150);
+          ctx.fillStyle = P.line; ctx.fillRect(0, 40, w, 6);
+          ctx.fillStyle = p.color; ctx.fillRect(0, 46, 18, 144);
+          ctx.fillStyle = P.band || '#ffffff'; ctx.fillRect(0, 190, w, 52);
+          ctx.textAlign = 'left';
+          const nm = (p.name + p.accent).toUpperCase();
+          let sz = 84; ctx.font = `800 ${sz}px ${font}`;
+          while (ctx.measureText(nm).width > w - 80 && sz > 30) { sz -= 2; ctx.font = `800 ${sz}px ${font}`; }
+          ctx.fillStyle = P.ink; ctx.fillText(nm, 44, 40 + 75 + sz * 0.32);
+          ctx.font = `700 30px ${font}`; ctx.fillStyle = P.bandInk || '#0b0c10';
+          ctx.fillText(p.kind.toUpperCase(), 44, 227);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          return;
+        }
         const L = P.center ? w / 2 : 78;
         ctx.textAlign = P.center ? 'center' : 'left';
         if (!P.center) { ctx.fillStyle = p.color; ctx.fillRect(44, 54, 9, 164); }
@@ -539,7 +605,7 @@ export function makeStyledTheme(THREE, S, K) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         grain(ctx, W, H, 5);
       });
-      return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: P.edge === 'chyron' });
     },
 
     windowFace(p, img) {

@@ -371,10 +371,42 @@ export const STYLES = [
   }
 ];
 
+/* ---------- the broadcast studio: one set, four colourways ----------
+   Dark, glossy and lit like a television set on election night. These
+   dress the room with real set pieces (studio.js), not just paint. */
+function studio(id, name, blurb, accent, accent2, extra = {}) {
+  return Object.assign({
+    id, name, blurb, font: 'grot', tone: 'aces',
+    air: '#04060b', exposure: 1.15, fog: [11, 32],
+    env: ['#0e1220', '#06080e', '#121828', '#05060a', '#020305'],
+    cove: [accent, accent2], ceil: '#030406', trim: '#15171c', skirt: '#0a0b0e', trimMetal: 0.85, trimRough: 0.28,
+    reveal: { c: accent, a: 1 },
+    floor: { kind: 'tiles', base: ['#07080b', '#040506'], a: '#07080a', b: '#010102', size: 1.2, grout: 0.003, jit: 3, gloss: true, rough: 0.06, cc: 0.02, env: 1.4, edge: 0.25, grain: 2, poolA: 0 },
+    wall: { kind: 'slats', base: ['#0b0d12', '#08090d'], shade: '#030406', a: '#0e1016', b: '#020304', size: 0.12, gap: 0.008, jit: 7,
+            slot: 'flat', slotFill: '#040508', leds: [{ y: 0.15, c: accent, t: 0.012 }, { y: 3.1, c: accent2, t: 0.009 }], ledI: 2.2,
+            coveA: 0, rough: 0.55, metal: 0.2, env: 0.7, grain: 3 },
+    skylight: { off: true, stops: ['#000000', '#000000'] },
+    land: { city: '#ffd9a6', city2: '#a8ccff', beacon: '#ff3b30', stars: true,
+            sky: ['#010208', '#040818', '#0b1434', '#16224c', '#22305e'], lake: ['#0f1630', '#060a18', '#010207'], ridges: [] },
+    halo: { rings: [accent, accent2, '#ffffff'], body: '#0e1014', metal: 0.9, rough: 0.2, emit: 2.2 },
+    plaque: { edge: 'chyron', bg: 'rgba(8,12,26,0.94)', bg2: 'rgba(8,12,26,0.55)', line: accent, ink: '#ffffff', band: '#f2f4f8', bandInk: '#0b0c10' },
+    glass: { sheen: 0.04, vignette: 0 },
+    light: { sky: '#1c2440', ground: '#000000', hemi: 0.3, keyCol: '#ffffff', key: 0.7, fillCol: accent, fill: 0.3 },
+    studio: { accent, accent2, white: '#f2f5ff', haze: 0.075, floorReflect: 1.5 }
+  }, extra);
+}
+
+export const STUDIOS = [
+  studio('studio-election', 'Election Night', 'Red and blue LED lines on black, a mirror floor, beams in the haze, a city skyline behind the desk.', '#e4002b', '#1f6bff'),
+  studio('studio-ops', 'Control Room', 'All cyan on graphite, cool white key light, the same set read as a newsroom at 3 a.m.', '#19d3ff', '#0a6cff'),
+  studio('studio-lab', 'Lab After Dark', 'Your purple and teal, as studio light: violet LEDs, teal underglow, black gloss.', '#7a5cff', '#14c8b8'),
+  studio('studio-gold', 'Gold Hour', 'Warm amber and ember orange on black, like a late-night talk-show set.', '#ffb547', '#ff6a2a')
+];
+
 /* the style named in the address (?style=noir), or null for the house look */
 export function chosenStyle() {
   try {
     const id = new URLSearchParams(location.search).get('style');
-    return STYLES.find(s => s.id === id) || null;
+    return STYLES.concat(STUDIOS).find(s => s.id === id) || null;
   } catch (_) { return null; }
 }

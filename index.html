@@ -214,6 +214,7 @@ import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way o
 import { makeCompany } from './company.js';  /* the other people, when there are any */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
+import { dressStudio } from './studio.js';
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -1098,7 +1099,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMapping = THEME.toneMapping === 'aces' ? THREE.ACESFilmicToneMapping
+                     : THEME.toneMapping === 'agx' ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
 renderer.toneMappingExposure = THEME.exposure;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');       // the headset owns eye height
@@ -1318,11 +1320,13 @@ perimeter(0, span => {
   /* the light itself: a skylight onto an evening sky, crossed by two
      mullions each way so it reads as glass in a roof */
   const lw = tw - 0.16, ld = td - 0.16, ly = ROOM.h - drop + 0.02;
+  if (!THEME.noSkylight) {
   const light = plane(lw, ld, THEME.skylight());
   light.rotation.x = Math.PI / 2;
   light.position.y = ly;
   room.add(light);
-  [-1, 1].forEach(k => {
+  }
+  if (!THEME.noSkylight) [-1, 1].forEach(k => {
     const a = box(lw, 0.045, 0.06, matTrim); a.position.set(0, ly - 0.025, k * ld / 6); room.add(a);
     const b = box(0.06, 0.045, ld, matTrim); b.position.set(k * lw / 6, ly - 0.025, 0); room.add(b);
   });
@@ -1405,7 +1409,7 @@ const haloRings = [0.56, 0.45, 0.35].map((r, i) => {
   halo.add(glow);
 }
 function animateHalo(t) {
-  if (!room.visible) return;
+  if (!room.visible || !halo.visible) return;
   halo.position.y = 2.95 + Math.sin(t * 0.6) * 0.04;
   haloRings[0].rotation.x = t * 0.21;        haloRings[0].rotation.y = t * 0.13;
   haloRings[1].rotation.y = t * -0.27 + 0.5; haloRings[1].rotation.z = t * 0.17;
@@ -1533,6 +1537,11 @@ function loadShots() {
 loadShots();
 
 const roomLights = THEME.lights(scene);
+
+/* A studio style dresses the room as a broadcast set; see studio.js. */
+const studio = THEME.studio
+  ? dressStudio(THREE, { scene, room, renderer, ROOM, plinths, floor, halo, ST: THEME.studio })
+  : null;
 
 /* =========================================================================
    6. CONTROLLERS — drawn here, not downloaded. The usual
@@ -1694,7 +1703,7 @@ function animatePlinths(t, dt) {
     /* the sign leans up and its rail lights when you point at the plinth */
     const s = 1 + q.hover * 0.02;
     q.sign.scale.set(s, s, 1);
-    q.railMat.emissiveIntensity = q.hover * 0.55;
+    q.railMat.emissiveIntensity = (q.railBase || 0) + q.hover * (q.railBase ? 2 : 0.55);
   });
 }
 
