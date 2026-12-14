@@ -1,7 +1,9 @@
 # VR LAB
 
 A room you can walk into from a headset browser, where the projects from
-RAY MALONE // LAB stand around you on their own plinths.
+RAY MALONE // LAB look out at you from windows on three walls. The fourth
+opens onto a lake at dusk; a skylight and three slowly turning rings hang
+overhead, over a terrazzo floor with a purple-to-teal inlay.
 
 WebXR, three.js, no build step, no runtime downloads.
 

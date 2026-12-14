@@ -220,7 +220,7 @@ const STR = {
   en: {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'The VR room', titleB: ' — a place for the things I build',
-    tagline: 'Step inside and the projects stand around you, each on its own plinth. Pick one up and it opens.',
+    tagline: 'Step inside and the projects stand around you, each in its own window. Point at one and it opens.',
     enterVR: 'Enter VR',
     desk: 'Walk through it here instead',
     noVR: 'No headset here',
@@ -228,8 +228,8 @@ const STR = {
     noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     deskTouch: 'Step inside on this phone',
-    noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a plinth to open it.',
-    hudTouch: 'Drag to look · hold to go · tap a plinth',
+    noteTouch: 'No headset here, so the room opens on this screen instead. Drag to look around, walk with the pad in the corner, and tap a window to open it.',
+    hudTouch: 'Drag to look · hold to go · tap a window',
     portrait: 'turn sideways for a wider view',
     recentre: 'Back to the middle of the room',
     gyro: 'Look around by turning the phone',
@@ -277,7 +277,7 @@ const STR = {
   fr: {
     eyebrow: 'Ray Malone // Lab',
     titleA: 'La salle VR', titleB: ' — un lieu pour ce que je fabrique',
-    tagline: 'Entre, et les projets t’entourent, chacun sur son socle. Prends-en un et il s’ouvre.',
+    tagline: 'Entre, et les projets t’entourent, chacun dans sa fenêtre. Pointe-en une et elle s’ouvre.',
     enterVR: 'Entrer en VR',
     desk: 'Visiter ici, sans casque',
     noVR: 'Aucun casque ici',
@@ -285,8 +285,8 @@ const STR = {
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
-    noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche un socle pour l’ouvrir.',
-    hudTouch: 'Glisse pour regarder · appuie pour avancer · touche un socle',
+    noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche une fenêtre pour l’ouvrir.',
+    hudTouch: 'Glisse pour regarder · appuie pour avancer · touche une fenêtre',
     portrait: 'tourne le téléphone pour voir plus large',
     recentre: 'Revenir au centre de la salle',
     gyro: 'Regarder en tournant le téléphone',
@@ -459,7 +459,7 @@ THEMES.neumorphic = {
 
   /* an equirectangular sky, blurred into an environment map. A warm band
      where the windows are and two coloured patches low down, so the
-     polished floor and the plinths pick up a little purple and teal. */
+     polished floor and the window frames pick up a little purple and teal. */
   sky(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0.00, '#f6f4fb');
@@ -480,7 +480,7 @@ THEMES.neumorphic = {
 
   /* Polished terrazzo: pale stone with chips in it, a few of them in the
      lab's colours, and an inlaid band that runs purple to teal around the
-     ring of plinths. Low roughness, so it catches the skylight. */
+     middle of the room. Low roughness, so it catches the skylight. */
   floor() {
     const S = 2048, PPM = S / ROOM.w;
     const tex = bake(S, S, (ctx, w, h) => {
@@ -692,7 +692,7 @@ THEMES.neumorphic = {
 
   /* A panelled wall: five pressed-in panels, a dado reveal, and the air
      darkening where the wall meets the floor. */
-  wall(span, height, panelled) {
+  wall(span, height, opts) {
     const PPM = 104;
     const W = Math.round(span * PPM), H = Math.round(height * PPM);
     const tex = bake(W, H, (ctx, w, h) => {
@@ -704,24 +704,23 @@ THEMES.neumorphic = {
       g.addColorStop(1.00, '#c3c6d3');              // contact shade at the floor
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-      if (!panelled) {
-        /* the evening light each window spills onto the wall around it */
-        NICHE.at.forEach(off => {
-          const cx = (span / 2 + off) * PPM, cy = Y(NICHE.y);
-          const r = NICHE.h * 0.95 * PPM;
-          const gl = ctx.createRadialGradient(cx, cy, NICHE.w * 0.3 * PPM, cx, cy, r);
-          gl.addColorStop(0.0, 'rgba(255,228,226,0.55)');
-          gl.addColorStop(0.45, 'rgba(226,214,255,0.25)');
-          gl.addColorStop(1.0, 'rgba(226,214,255,0)');
-          ctx.fillStyle = gl;
-          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        });
+      if (opts.view) {
+        /* the evening light the big window spills onto the wall round it */
+        const v = opts.view, cx = (span / 2) * PPM, cy = Y(v.y);
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1.9, 1);
+        const r = v.h * 1.1 * PPM;
+        const gl = ctx.createRadialGradient(0, 0, v.h * 0.3 * PPM, 0, 0, r);
+        gl.addColorStop(0.0, 'rgba(255,228,226,0.6)');
+        gl.addColorStop(0.45, 'rgba(226,214,255,0.28)');
+        gl.addColorStop(1.0, 'rgba(226,214,255,0)');
+        ctx.fillStyle = gl; ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
       }
 
-      if (panelled) {
-        const n = 5, side = 0.62, gap = 0.26;
+      if (opts.panels) {
+        const n = opts.panels, side = PANELS.side, gap = PANELS.gap;
         const pw = (span - side * 2 - gap * (n - 1)) / n;
-        const top = 2.88, bottom = 0.44;
+        const top = PANELS.top, bottom = PANELS.bottom;
         for (let i = 0; i < n; i++) {
           const x = (side + i * (pw + gap)) * PPM;
           insetPanel(ctx, x, Y(top), pw * PPM, (top - bottom) * PPM, 0.09 * PPM, {
@@ -850,6 +849,35 @@ THEMES.neumorphic = {
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       grain(ctx, W, H, 3);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  },
+
+  /* What a window shows: the app itself, edge to edge, under a little
+     glass. Before the screenshot lands, the project's colour stands in,
+     with its name, so no window is ever blank. */
+  windowFace(p, img) {
+    const W = 1024, H = 640;
+    const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const tex = bake(W, H, (ctx, w, h) => {
+      if (img) {
+        ctx.drawImage(img, 0, 0, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#eeecf6'); g.addColorStop(1, p.color);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.font = '600 72px ' + FACE; ctx.fillStyle = '#262a31';
+        ctx.fillText(p.name, 64, h / 2 + 24);
+      }
+      /* the glass: a soft sheen across the top left and a faint edge */
+      const sheen = ctx.createLinearGradient(0, 0, w * 0.7, h);
+      sheen.addColorStop(0.00, 'rgba(255,255,255,0.20)');
+      sheen.addColorStop(0.35, 'rgba(255,255,255,0.05)');
+      sheen.addColorStop(0.36, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+      const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62);
+      v.addColorStop(0, 'rgba(40,36,70,0)'); v.addColorStop(1, 'rgba(40,36,70,0.22)');
+      ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
     });
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   },
@@ -1070,8 +1098,8 @@ renderer.xr.setFoveation(QUALITY.foveation);
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(THEME.base);
-scene.fog = new THREE.Fog(THEME.base, THEME.fog.near, THEME.fog.far);
+scene.background = new THREE.Color(THEME.air);
+scene.fog = new THREE.Fog(THEME.air, THEME.fog.near, THEME.fog.far);
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 60);
 
@@ -1159,6 +1187,7 @@ function roundedPlate(w, h, depth, r, bevel = 0.004) {
 }
 
 const matTrim = THEME.trim(), matSkirt = THEME.skirt(), matGlow = THEME.glow(), matReveal = THEME.reveal();
+const matCoveA = THEME.cove(0xe6dcff), matCoveB = THEME.cove(0xd4f6f1);   /* lavender, and a hint of teal */
 
 /* --- floor --- */
 const floor = plane(ROOM.w, ROOM.d, THEME.floor());
@@ -1166,40 +1195,41 @@ floor.rotation.x = -Math.PI / 2;
 room.add(floor);
 
 /* --- walls. Four planes facing inward, each with correct normals, rather
-       than one inverted box. Front and back are panelled; the side walls
-       carry the light niches instead. --- */
-const NICHE = { w: 1.0, h: 2.35, d: 0.17, frame: 0.055, y: 1.52, at: [-3.7, 0, 3.7] };
-const HOLE_W = NICHE.w + NICHE.frame * 2;
-const HOLE_H = NICHE.h + NICHE.frame * 2;
-
-const matWallPanelled = THEME.wall(ROOM.w, ROOM.h, true);
-const matWallPlain    = THEME.wall(ROOM.d, ROOM.h, false);
+       than one inverted box. Three are panelled, and every panel holds a
+       project's window. The fourth, behind you as you arrive, opens onto
+       the lake. --- */
+const PANELS = { side: 0.62, gap: 0.26, top: 2.88, bottom: 0.44 };
+/* where the middle of each panel falls, in the wall's own x */
+function panelCentres(span, n) {
+  const pw = (span - PANELS.side * 2 - PANELS.gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i) => -span / 2 + PANELS.side + pw / 2 + i * (pw + PANELS.gap));
+}
+const VIEW = { w: 7.2, h: 2.3, y: 1.55, d: 0.32, frame: 0.07 };
 
 const WALLS = [
-  { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, mat: matWallPanelled },
-  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, mat: matWallPanelled },
-  { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, mat: matWallPlain, niches: true },
-  { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, mat: matWallPlain, niches: true }
+  { x: -ROOM.w / 2, z: 0, ry: Math.PI / 2,  span: ROOM.d, opts: { panels: 4 } },
+  { x: 0, z: -ROOM.d / 2, ry: 0,            span: ROOM.w, opts: { panels: 5 } },
+  { x:  ROOM.w / 2, z: 0, ry: -Math.PI / 2, span: ROOM.d, opts: { panels: 4 } },
+  { x: 0, z:  ROOM.d / 2, ry: Math.PI,      span: ROOM.w, opts: { view: VIEW }, view: true }
 ];
+WALLS.forEach(w => { w.mat = THEME.wall(w.span, ROOM.h, w.opts); });
 
-/* A wall with openings cut out of it. ShapeGeometry writes the shape's own
+/* A wall with the view cut out of it. ShapeGeometry writes the shape's own
    coordinates into the UVs, so the map is scaled back to 0..1 by hand. */
-function wallWithHoles(span, h, mat) {
+function wallWithView(span, h, mat) {
   const shape = new THREE.Shape();
   shape.moveTo(-span / 2, 0);
   shape.lineTo( span / 2, 0);
   shape.lineTo( span / 2, h);
   shape.lineTo(-span / 2, h);
   shape.closePath();
-  NICHE.at.forEach(x => {
-    const cut = new THREE.Path();
-    cut.moveTo(x - HOLE_W / 2, NICHE.y - HOLE_H / 2);
-    cut.lineTo(x - HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y + HOLE_H / 2);
-    cut.lineTo(x + HOLE_W / 2, NICHE.y - HOLE_H / 2);
-    cut.closePath();
-    shape.holes.push(cut);
-  });
+  const cut = new THREE.Path(), hw = VIEW.w / 2, hh = VIEW.h / 2;
+  cut.moveTo(-hw, VIEW.y - hh);
+  cut.lineTo(-hw, VIEW.y + hh);
+  cut.lineTo( hw, VIEW.y + hh);
+  cut.lineTo( hw, VIEW.y - hh);
+  cut.closePath();
+  shape.holes.push(cut);
   const m = mat.clone();
   m.map = mat.map.clone();
   m.map.repeat.set(1 / span, 1 / h);
@@ -1208,10 +1238,16 @@ function wallWithHoles(span, h, mat) {
   return new THREE.Mesh(new THREE.ShapeGeometry(shape), m);
 }
 
+/* step along a wall in its own local x, and out from it along its normal */
+function onWall(w, along, out = 0) {
+  const r = new THREE.Vector3(along, 0, out).applyAxisAngle(new THREE.Vector3(0, 1, 0), w.ry);
+  return new THREE.Vector3(w.x + r.x, 0, w.z + r.z);
+}
+
 WALLS.forEach(w => {
   let m;
-  if (w.niches) {
-    m = wallWithHoles(w.span, ROOM.h, w.mat);
+  if (w.view) {
+    m = wallWithView(w.span, ROOM.h, w.mat);
     m.position.set(w.x, 0, w.z);
   } else {
     m = plane(w.span, ROOM.h, w.mat);
@@ -1224,18 +1260,19 @@ WALLS.forEach(w => {
 /* --- cornice and skirting. Two mouldings are what turn a box into a room. --- */
 function perimeter(y, build) {
   WALLS.forEach(w => {
-    const g = build(w.span);
+    const g = build(w.span, w);
     g.position.set(w.x, y, w.z);
     g.rotation.y = w.ry;
     room.add(g);
   });
 }
 /* cornice: a stepped profile tucked under the ceiling, lit from the cove */
-perimeter(0, span => {
+perimeter(0, (span, wall) => {
   const g = new THREE.Group();
   const a = box(span, 0.10, 0.075, matTrim); a.position.set(0, ROOM.h - 0.07, 0.038); g.add(a);
   const b = box(span, 0.055, 0.14, matTrim); b.position.set(0, ROOM.h - 0.155, 0.07); g.add(b);
-  const cove = box(span - 0.02, 0.028, 0.02, matGlow); cove.position.set(0, ROOM.h - 0.195, 0.012); g.add(cove);
+  const cove = box(span - 0.02, 0.028, 0.02, wall.view ? matCoveB : matCoveA);
+  cove.position.set(0, ROOM.h - 0.195, 0.012); g.add(cove);
   return g;
 });
 /* skirting: a shallow board with a teal reveal line above it */
@@ -1268,65 +1305,59 @@ perimeter(0, span => {
       room.add(r);
     });
 
-  /* the light itself: a soft sheet you can look up at */
-  const light = plane(tw - 0.16, td - 0.16, matGlow);
+  /* the light itself: a skylight onto an evening sky, crossed by two
+     mullions each way so it reads as glass in a roof */
+  const lw = tw - 0.16, ld = td - 0.16, ly = ROOM.h - drop + 0.02;
+  const light = plane(lw, ld, THEME.skylight());
   light.rotation.x = Math.PI / 2;
-  light.position.y = ROOM.h - drop + 0.02;
+  light.position.y = ly;
   room.add(light);
+  [-1, 1].forEach(k => {
+    const a = box(lw, 0.045, 0.06, matTrim); a.position.set(0, ly - 0.025, k * ld / 6); room.add(a);
+    const b = box(0.06, 0.045, ld, matTrim); b.position.set(k * lw / 6, ly - 0.025, 0); room.add(b);
+  });
 }
 
-/* --- tall light niches on the side walls: windows without an outside --- */
-function niche() {
+/* --- the view: a deep reveal round the opening, a sill, two mullions,
+       and the lake beyond. The landscape is half a cylinder 15 m out, so
+       whichever way you look through the glass there is hillside there,
+       and it slides against the frame as you walk. --- */
+{
+  const w = WALLS.find(w => w.view);
   const g = new THREE.Group();
-  const W = NICHE.w, H = NICHE.h, D = NICHE.d, F = NICHE.frame;
-  /* the reveal: four thin returns going back into the wall */
-  const sides = [
-    [0,  H / 2 + F / 2, W + F * 2, F, D],
-    [0, -H / 2 - F / 2, W + F * 2, F, D],
-    [ W / 2 + F / 2, 0, F, H, D],
-    [-W / 2 - F / 2, 0, F, H, D]
-  ];
-  sides.forEach(([x, y, w, h, d]) => {
-    const m = box(w, h, d, matTrim);
-    m.position.set(x, y, -d / 2);
+  const W = VIEW.w, H = VIEW.h, D = VIEW.d, F = VIEW.frame;
+  [[0,  H / 2 + F / 2, W + F * 2, F], [0, -H / 2 - F / 2, W + F * 2, F],
+   [ W / 2 + F / 2, 0, F, H], [-W / 2 - F / 2, 0, F, H]].forEach(([x, y, bw, bh]) => {
+    const m = box(bw, bh, D, matTrim);
+    m.position.set(x, y, -D / 2 + 0.02);
     g.add(m);
   });
-  /* the lit back face, and a slim accent line down its middle */
-  const back = plane(W, H, matGlow);
-  back.position.z = -D + 0.004;
-  g.add(back);
-  return g;
-}
-WALLS.filter(w => w.niches).forEach(w => {
-  NICHE.at.forEach(off => {
-    const n = niche();
-    n.rotation.y = w.ry;
-    /* step along the wall in its own local x */
-    const along = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), w.ry);
-    n.position.set(w.x + along.x * off, NICHE.y, w.z + along.z * off);
-    room.add(n);
+  const sill = box(W + F * 2 + 0.1, 0.035, D + 0.1, matTrim);
+  sill.position.set(0, -H / 2 - F - 0.017, -D / 2 + 0.05);
+  g.add(sill);
+  [-W / 6, W / 6].forEach(x => {
+    const m = box(0.05, H, 0.06, matTrim);
+    m.position.set(x, 0, -D + 0.04);
+    g.add(m);
   });
-});
+  g.rotation.y = w.ry;
+  g.position.copy(onWall(w, 0)); g.position.y = VIEW.y;
+  room.add(g);
+
+  const R = 15;
+  const pano = new THREE.Mesh(
+    new THREE.CylinderGeometry(R, R, 24, 72, 1, true, -Math.PI / 2, Math.PI),
+    THEME.landscape(2024, 0.5)
+  );
+  pano.material.side = THREE.BackSide;
+  pano.position.set(0, 7, 0);
+  room.add(pano);
+}
 
 /* --- floor inlay: a ring that gives the room a centre and a sense of
        scale, with a small purple mark at the middle --- */
+/* (the ring itself is inlaid in the floor's bake now) */
 {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(3.3, 3.345, 160),
-    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  room.add(ring);
-
-  const ring2 = new THREE.Mesh(
-    new THREE.RingGeometry(3.42, 3.432, 160),
-    new THREE.MeshBasicMaterial({ color: 0x0e7a6e, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
-  );
-  ring2.rotation.x = -Math.PI / 2;
-  ring2.position.y = 0.003;
-  room.add(ring2);
-
   const mark = new THREE.Mesh(
     new THREE.CircleGeometry(0.075, 40),
     new THREE.MeshBasicMaterial({ color: THEME.accent })
@@ -1336,142 +1367,154 @@ WALLS.filter(w => w.niches).forEach(w => {
   room.add(mark);
 }
 
-
-/* =========================================================================
-   5b. THE PLINTHS
-   Thirteen of them, in a ring with a gap left where you walk in, each
-   turned to face the middle of the room.
-   ========================================================================= */
-const PLINTH = { w: 0.44, h: 1.08, r: 0.085, lift: 0.042 };
-const RING_R = 4.55;
-const ENTRY_GAP = THREE.MathUtils.degToRad(34);
-
-const plinthGeo = roundedColumn(PLINTH.w, PLINTH.h, PLINTH.r);
-/* The bevel pushes the column out past w/2, so the plaque's depth is taken
-   from the geometry rather than assumed: 3 mm proud of whatever the front
-   face actually is. */
-plinthGeo.computeBoundingBox();
-const PLINTH_FRONT = plinthGeo.boundingBox.max.z;
-const capGeo    = roundedColumn(PLINTH.w - 0.07, 0.024, PLINTH.r - 0.022, 0.006);
-/* The sign that stands on each plinth. It tops out just under eye height,
-   so you look slightly down at the near ones and straight at the far side
-   of the ring. */
-const SIGN = { w: 0.58, h: 0.42, d: 0.03, r: 0.028, y: 1.42, rail: 0.014 };
-const signGeo = roundedPlate(SIGN.w, SIGN.h, SIGN.d, SIGN.r);
-signGeo.computeBoundingBox();
-const SIGN_FRONT = signGeo.boundingBox.max.z;      /* the bevel, again, rather than d/2 */
-const signFaceGeo = new THREE.PlaneGeometry(SIGN.w - 0.026, SIGN.h - 0.026);
-const railGeo = new THREE.BoxGeometry(SIGN.w * 0.80, SIGN.rail, SIGN.d + 0.016);
-const LEG_TOP = SIGN.y - SIGN.h / 2 + 0.006;       /* a little way into the board */
-const legGeo = roundedColumns([-0.155, 0.155], 0.03, LEG_TOP - (PLINTH.h + 0.024), 0.009);
-const matBoard = THEME.signBoard();
-const matLeg   = THEME.signLeg();
-const matBody   = THEME.plinthBody();
-const matCap    = THEME.plinthCap();
-const matShadow = THEME.contactShadow();
-
-/* Both faces of a sign come from ONE bake. The back shows it run backwards
-   across u so it reads correctly from behind rather than mirrored; cloning
-   a texture shares its source, so the second face costs a few numbers and
-   not another upload. */
-function paintSign(front, back, p, img) {
-  const old = front.material;
-  const oldBack = back.material;
-  const mat = THEME.signFace(p, img);
-  const backMap = mat.map.clone();
-  backMap.repeat.x = -1; backMap.offset.x = 1;
-  backMap.needsUpdate = true;
-  front.material = mat;
-  back.material = new THREE.MeshBasicMaterial({ map: backMap, toneMapped: false });
-  if (old) { if (old.map) old.map.dispose(); old.dispose(); }
-  if (oldBack) { if (oldBack.map) oldBack.map.dispose(); oldBack.dispose(); }
+/* --- the centrepiece: three pearl rings turning slowly round a lit core,
+       hung under the skylight, high enough to walk beneath. Each ring
+       carries one of the lab's colours. --- */
+const halo = new THREE.Group();
+halo.position.set(0, 2.95, 0);
+room.add(halo);
+const haloRings = [[0.56, 0x6a4fd6], [0.45, 0x14a394], [0.35, 0x2ec4b6]].map(([r, c], i) => {
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(r, 0.016, 12, 128),
+    new THREE.MeshStandardMaterial({ color: 0xf3f1fa, roughness: 0.2, metalness: 0.55, envMapIntensity: 1.4,
+                                     emissive: new THREE.Color(c), emissiveIntensity: 0.55 })
+  );
+  m.rotation.set(i * 0.9, i * 0.5, 0);
+  halo.add(m);
+  return m;
+});
+{
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.09, 32, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  halo.add(core);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: THEME.pool(), color: 0xcfc2ff, transparent: true, opacity: 0.85, depthWrite: false, fog: false
+  }));
+  glow.scale.set(0.9, 0.9, 1);
+  halo.add(glow);
+}
+function animateHalo(t) {
+  if (!room.visible) return;
+  halo.position.y = 2.95 + Math.sin(t * 0.6) * 0.04;
+  haloRings[0].rotation.x = t * 0.21;        haloRings[0].rotation.y = t * 0.13;
+  haloRings[1].rotation.y = t * -0.27 + 0.5; haloRings[1].rotation.z = t * 0.17;
+  haloRings[2].rotation.x = t * -0.19 + 1.8; haloRings[2].rotation.z = t * 0.31;
 }
 
+
+/* =========================================================================
+   5b. THE WINDOWS
+   Thirteen of them, one in each panel of the three panelled walls, and
+   each one shows its app. They run round the room from the left wall,
+   across the front and back down the right, so the lake is behind you
+   when you arrive. The project list still calls them `plinths`: the
+   card, the hover and the tests all reach them by that name.
+   ========================================================================= */
+const WIN = { w: 1.92, h: 1.2, y: 1.84, frame: 0.065, depth: 0.12, glass: 0.035, lift: 0.03 };
+
+const matShadow = THEME.contactShadow();
+const poolTex = THEME.pool();
+const winFaceGeo = new THREE.PlaneGeometry(WIN.w, WIN.h);
+/* what the pointer hits: the window, its sill and its plaque, one invisible
+   sheet from the skirting to the cornice, origin at the floor */
+const hitGeo = new THREE.PlaneGeometry(2.0, 2.0).translate(0, 1.25, 0);
+const matHit = new THREE.MeshBasicMaterial({ visible: false });
+
+function paintWindow(q, img) {
+  const old = q.front.material;
+  q.front.material = THEME.windowFace(q.p, img);
+  if (old) { if (old.map) old.map.dispose(); old.dispose(); }
+}
+
+const SLOTS = [];
+WALLS.filter(w => w.opts.panels).forEach(w => {
+  panelCentres(w.span, w.opts.panels).forEach(along => SLOTS.push({ w, along }));
+});
+
 const plinths = [];      /* one entry per project, with what hover animates */
-const interactive = [];  /* everything the ray can touch, plinths and buttons */
+const interactive = [];  /* everything the ray can touch, windows and buttons */
 
 PROJECTS.forEach((p, i) => {
-  const span = Math.PI * 2 - ENTRY_GAP;
-  const th = ENTRY_GAP / 2 + span * (i + 0.5) / PROJECTS.length;
-
+  const slot = SLOTS[i % SLOTS.length];
   const root = new THREE.Group();
-  root.position.set(Math.sin(th) * RING_R, 0, Math.cos(th) * RING_R);
-  root.rotation.y = th + Math.PI;            /* front face toward the centre */
+  root.position.copy(onWall(slot.w, slot.along));
+  root.rotation.y = slot.w.ry;                /* the wall's facing: into the room */
   scene.add(root);
 
-  /* the shadow and the inlay stay on the floor when the plinth rises */
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), matShadow);
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.004;
-  root.add(shadow);
+  /* a pool of the project's own colour on the floor under its window */
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: new THREE.Color(p.color),
+                                                transparent: true, opacity: 0.26, depthWrite: false });
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), poolMat);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.005, 0.35);
+  root.add(pool);
 
+  /* a line of its colour along the foot of the wall */
   const ringMat = THEME.accentRing(p.color);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.315, 0.345, 64), ringMat);
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(WIN.w + 0.2, 0.012), ringMat);
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.006;
+  ring.position.set(0, 0.006, 0.09);
   root.add(ring);
 
-  /* everything that lifts together on hover */
+  const body = new THREE.Mesh(hitGeo, matHit);
+  body.position.z = WIN.depth + 0.01;
+  body.userData.i = i;
+  body.userData.onSelect = () => openPanel(i);
+  root.add(body);
+  interactive.push(body);
+
+  /* everything that comes forward together on hover */
   const lift = new THREE.Group();
   root.add(lift);
 
-  const body = new THREE.Mesh(plinthGeo, matBody);
-  body.userData.i = i;
-  body.userData.onSelect = () => openPanel(i);
-  lift.add(body);
-  interactive.push(body);
-
-  const cap = new THREE.Mesh(capGeo, matCap);
-  cap.position.y = PLINTH.h;
-  lift.add(cap);
-
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.142), THEME.plaque(p));
-  plaque.position.set(0, 0.80, PLINTH_FRONT + 0.003);
-  lift.add(plaque);
-
-  /* The sign: two legs off the cap, a bevelled board, the name on both
-     faces and a rail in the project's colour along the top. */
-  const legs = new THREE.Mesh(legGeo, matLeg);
-  legs.position.y = PLINTH.h + 0.024;
-  lift.add(legs);
+  /* the casing: four bars standing proud of the wall, the glass set back
+     inside them so the frame has depth when you look along the wall */
+  const W = WIN.w, H = WIN.h, F = WIN.frame, D = WIN.depth;
+  const casing = new THREE.Group();
+  casing.position.y = WIN.y;
+  [[0,  H / 2 + F / 2, W + F * 2, F], [0, -H / 2 - F / 2, W + F * 2, F],
+   [ W / 2 + F / 2, 0, F, H], [-W / 2 - F / 2, 0, F, H]].forEach(([x, y, bw, bh]) => {
+    const m = box(bw, bh, D, matTrim);
+    m.position.set(x, y, D / 2);
+    casing.add(m);
+  });
+  lift.add(casing);
 
   const sign = new THREE.Group();
-  sign.position.y = SIGN.y;
+  sign.position.y = WIN.y;
   lift.add(sign);
 
-  /* The sign is at eye height and is the part you read, so it is also the
-     part you point at: it opens the same card the plinth does. */
-  const board = new THREE.Mesh(signGeo, matBoard);
-  board.userData.i = i;
-  board.userData.onSelect = () => openPanel(i);
-  sign.add(board);
-  interactive.push(board);
-
-  const front = new THREE.Mesh(signFaceGeo, null);
-  front.position.z = SIGN_FRONT + 0.0015;
+  const front = new THREE.Mesh(winFaceGeo, null);
+  front.position.z = WIN.glass;
+  front.userData.i = i;
+  front.userData.onSelect = () => openPanel(i);
   sign.add(front);
-  const back = new THREE.Mesh(signFaceGeo, null);
-  back.rotation.y = Math.PI;
-  back.position.z = -(SIGN_FRONT + 0.0015);
-  sign.add(back);
-  paintSign(front, back, p, null);
+  interactive.push(front);
+  const board = front;
 
+  /* the sill, in the project's colour; it lights when you point */
   const railMat = THEME.signRail(p.color);
-  const rail = new THREE.Mesh(railGeo, railMat);
-  rail.position.y = SIGN.h / 2 + SIGN.rail / 2 - 0.002;
-  sign.add(rail);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(W + F * 2 + 0.12, 0.034, D + 0.05), railMat);
+  rail.position.set(0, WIN.y - H / 2 - F - 0.017, (D + 0.05) / 2);
+  lift.add(rail);
 
-  plinths.push({ p, root, lift, ring, ringMat, sign, board, front, back, railMat, body, plaque, phase: i * 0.7, hover: 0 });
+  /* the name, on a plaque set into the panel under the window */
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.22), THEME.plaque(p));
+  plaque.position.set(0, 0.9, 0.004);
+  root.add(plaque);
+
+  plinths.push({ p, root, lift, ring, ringMat, poolMat, sign, board, front, back: null, railMat, body, plaque, phase: i * 0.7, hover: 0 });
+  paintWindow(plinths[plinths.length - 1], null);
 });
 
 /* The screenshots arrive after the room does: 13 pictures are worth about
    780 KB, and a headset should not stare at a blank page waiting for them.
-   Each sign is repainted as its own picture lands. */
+   Each window is repainted as its own picture lands. */
 function loadShots() {
   plinths.forEach(q => {
     if (!q.p.shot) return;
     const img = new Image();
-    img.onload = () => { paintSign(q.front, q.back, q.p, img); };
+    img.onload = () => { paintWindow(q, img); };
     img.onerror = () => console.warn('[vr-lab] no screenshot for ' + q.p.name + ' at ' + q.p.shot);
     img.src = q.p.shot;
   });
@@ -1634,12 +1677,12 @@ function animatePlinths(t, dt) {
   plinths.forEach((q) => {
     const want = (hovered === q.body || hovered === q.board) ? 1 : 0;
     q.hover += (want - q.hover) * k;
-    q.lift.position.y = q.hover * PLINTH.lift;
-    q.ringMat.opacity = 0.2 + q.hover * 0.62;
+    q.lift.position.z = q.hover * WIN.lift;
+    q.ringMat.opacity = 0.35 + q.hover * 0.5;
+    q.poolMat.opacity = 0.26 + q.hover * 0.3;
     /* the sign leans up and its rail lights when you point at the plinth */
-    const s = 1 + q.hover * 0.035;
+    const s = 1 + q.hover * 0.02;
     q.sign.scale.set(s, s, 1);
-    q.sign.position.y = SIGN.y + q.hover * 0.012;
     q.railMat.emissiveIntensity = q.hover * 0.55;
   });
 }
@@ -1650,7 +1693,7 @@ function animatePlinths(t, dt) {
    inherits that plinth's facing and always turns toward the middle of the
    room, where you are standing.
    ========================================================================= */
-const PANEL = { w: 1.12, h: 0.642, y: 1.45, out: 0.78 };
+const PANEL = { w: 1.12, h: 0.642, y: 1.45, out: 1.05 };
 
 const panel = new THREE.Group();
 panel.visible = false;
@@ -1923,7 +1966,7 @@ function showLab(on) {
   plinths.forEach(q => { q.root.visible = on; });
   roomLights.visible = on;
   scene.fog.far = on ? THEME.fog.far : 1e6;
-  scene.background.set(on ? THEME.base : 0x05060a);
+  scene.background.set(on ? THEME.air : 0x05060a);
 }
 
 /* The way out. A neumorphic plate with a word on it was the lab's
@@ -2938,6 +2981,7 @@ renderer.setAnimationLoop(now => {
   if (grabbed && space && space.aim) space.aim(grabRay || raycaster);
   if (inSpace && space) space.update(t, dt, hovered, raycaster);
   animatePlinths(t, dt);
+  animateHalo(t);
   animateButtons(dt);
   company.update(dt);
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
