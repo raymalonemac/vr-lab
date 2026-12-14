@@ -108,6 +108,21 @@ export function mount({
   let styleOn = false;
   try { styleOn = !!STYLE && localStorage.getItem('b303libon') === '1'; } catch (_) {}
 
+  /* A light card behind every panel, so the ink reads over a sky that
+     is now doing a great deal. How solid it is lives on the SETUP page
+     and is kept in the browser: 0 is the bare print, 1 is solid paper. */
+  let backing = 0.6;
+  try { const b = parseFloat(localStorage.getItem('b303vrbacking')); if (isFinite(b)) backing = clamp(b, 0, 1); } catch (_) {}
+  function backPlate(g, w, h) {
+    if (backing <= 0.005) return;
+    g.save();
+    g.globalAlpha = backing;
+    g.fillStyle = UI.PAPER;
+    UI.rr(g, 4, 4, w - 8, h - 8, Math.min(36, h * 0.2));
+    g.fill();
+    g.restore();
+  }
+
   let seed = makeSeed(), root = 36 + 9, scaleIdx = 0;   /* A, minor pentatonic */
   let pattern = [];
   const history = []; let hpos = -1;
@@ -198,6 +213,7 @@ export function mount({
   function paintRoll() {
     const g = roll.g;
     g.clearRect(0, 0, ROLLW, ROLLH);
+    backPlate(g, ROLLW, ROLLH);
     const L = pattern.length;
     if (!L) {
       UI.word(g, 'PRESS GENERATE', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
@@ -589,6 +605,7 @@ export function mount({
   function paintBar() {
     const g = bar.g;
     UI.clear(g, BARW, BARH);
+    backPlate(g, BARW, BARH);
     for (const r of BHOT) {
       const hot = hotId === r.id;
       const id = r.id;
@@ -803,6 +820,13 @@ export function mount({
         try { localStorage.setItem('b303libon', styleOn ? '1' : '0'); } catch (_) {}
         reshape(); paint();
       });
+      box(SHOT, 'backing', 110, 790, 900, 60, () => {}, {
+        drag: u => {
+          backing = clamp((u - 110 - 12) / (900 - 24), 0, 1);
+          try { localStorage.setItem('b303vrbacking', backing.toFixed(3)); } catch (_) {}
+          paintRoll(); paint();
+        }
+      });
       box(SHOT, 'laysave', RX, 752, 250, 84, () => saveLayout());
       box(SHOT, 'layload', RX + RW - 250, 752, 250, 84, () => loadLayout());
       return () => {
@@ -831,6 +855,10 @@ export function mount({
                 { size: 21, track: 0.16, colour: STYLE ? UI.INK : UI.MUT });
         readout(g, RX, RY, RW, RH);
 
+        UI.word(g, 'PANEL BACKING', 116, 778, { size: 18, track: 0.2, colour: UI.MUT, align: 'left' });
+        UI.word(g, Math.round(backing * 100) + '%', 1004, 778, { size: 20, track: 0.1, colour: UI.MUT, align: 'right' });
+        UI.hfader(g, 110, 790, 900, 60, backing, { hot: hotId === 'backing', col: UI.LIME });
+
         UI.word(g, layoutMsg ? 'LAYOUT \u00b7 ' + layoutMsg : 'MY LAYOUT', RX + RW / 2, 732,
                 { size: 20, track: 0.2, colour: layoutMsg ? UI.INK : UI.MUT });
         UI.key(g, RX, 752, 250, 84, { hot: hotId === 'laysave', r: 14 });
@@ -848,6 +876,7 @@ export function mount({
     const g = pn.g;
     const shut = hotFace === pn && hotId === 'close:' + name;
     UI.clear(g, SHW, SHH);
+    backPlate(g, SHW, SHH);
     UI.word(g, name, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
     UI.key(g, SHW - 110, 24, 70, 70, { hot: shut, col: UI.HOT, r: 18 });
     const cx = SHW - 75, cy = 59 + (shut ? -1 : 0);
@@ -1058,6 +1087,7 @@ export function mount({
   function paintRack() {
     const g = rack.g;
     UI.clear(g, RACKW, RACKH);
+    backPlate(g, RACKW, RACKH);
     if (picking >= 0) { paintShelf(g); rack.tex.needsUpdate = true; return; }
 
     UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
