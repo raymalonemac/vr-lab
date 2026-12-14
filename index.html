@@ -1476,15 +1476,9 @@ const winFaceGeo = new THREE.PlaneGeometry(WIN.w, WIN.h);
 const hitGeo = new THREE.PlaneGeometry(2.0, 2.0).translate(0, 1.25, 0);
 const matHit = new THREE.MeshBasicMaterial({ visible: false });
 
-/* ?diag also runs a test on each wall, to see why a phone shows black
-   screens: left wall plain red (is the screen drawn at all?), back wall the
-   picture drawn in the see-through pass, right wall left as it is. */
-const DIAG_ON = new URLSearchParams(location.search).has('diag');
 function paintWindow(q, img) {
   const old = q.front.material;
   q.front.material = THEME.windowFace(q.p, img);
-  if (DIAG_ON && q.wall === 0) q.front.material = new THREE.MeshBasicMaterial({ color: 0xff2030 });
-  if (DIAG_ON && q.wall === 1) { q.front.material.transparent = true; q.front.material.needsUpdate = true; }
   if (old) { if (old.map) old.map.dispose(); old.dispose(); }
 }
 
@@ -1610,6 +1604,11 @@ function loadShots() {
   plinths.forEach(q => {
     if (!q.p.shot) return;
     const img = new Image();
+    /* Asked for with CORS, so a picture served from another address (a
+       preview mirror, a CDN) can still go onto the GPU. Without it, Safari
+       refuses the upload as insecure and the screen stays black. Same-origin
+       hosting, like GitHub Pages, is unaffected. */
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       try { paintWindow(q, img); if (DIAG) DIAG.ok++; }
       catch (e) { if (DIAG) DIAG.errs.push(q.p.name + ': ' + e.message); console.warn(e); }
