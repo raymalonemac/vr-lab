@@ -28,7 +28,7 @@ export function makeProps(THREE) {
   /* ---------------- the room ---------------- */
   function room() {
     const g = new THREE.Group();
-    const W = 7.2, D = 7.2, H = 3.0;
+    const W = 14.4, D = 14.4, H = 3.4;   /* four times the floor of the first room */
     const floorTex = canvas(1024, 1024, (c, w, h) => {
       c.fillStyle = '#c9a77c'; c.fillRect(0, 0, w, h);
       const rows = 8;
@@ -45,7 +45,7 @@ export function makeProps(THREE) {
         }
         c.fillStyle = 'rgba(60,40,20,.4)'; c.fillRect(0, r * h / rows, w, 2);
       }
-    }, [3, 3]);
+    }, [6, 6]);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std({ map: floorTex, roughness: .45, metalness: 0 }));
     floor.rotation.x = -Math.PI / 2; g.add(floor);
     const wallMat = std({ color: 0xd9d7d3, roughness: .95 });
@@ -61,7 +61,7 @@ export function makeProps(THREE) {
     });
 
     /* the tall window, sheer white and striped brown curtains, snow outside */
-    const win = new THREE.Group(); win.position.set(-2.95, 0, -D / 2 + .01); g.add(win);
+    const win = new THREE.Group(); win.position.set(-2.3, 0, -D / 2 + .01); g.add(win);
     const outside = canvas(256, 512, (c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2b3a6b'); gr.addColorStop(.6, '#6a74a8'); gr.addColorStop(1, '#e9e6f4');
       c.fillStyle = gr; c.fillRect(0, 0, w, h);
@@ -86,18 +86,23 @@ export function makeProps(THREE) {
     const knob = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 10), BRONZE_DK); knob.position.set(1.3, 2.58, .16); win.add(knob);
 
     /* the wooden railing along the right, with its garland */
-    const rail = new THREE.Group(); rail.position.set(W / 2 - .9, 0, -1.2); g.add(rail);
+    const rail = new THREE.Group(); rail.position.set(W / 2 - 1.4, 0, -3.0); g.add(rail);
+    const RL = 6.4;
     const wood = std({ color: 0xe3c08a, roughness: .55 });
-    const top = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, 3.2), wood); top.position.set(0, .98, 1.6); rail.add(top);
-    for (let i = 0; i <= 26; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.035, .95, .035), wood); b.position.set(0, .48, i * .123); rail.add(b); }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, RL), wood); top.position.set(0, .98, RL / 2); rail.add(top);
+    for (let i = 0; i <= 52; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.035, .95, .035), wood); b.position.set(0, .48, i * RL / 52); rail.add(b); }
+    const post2 = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.1, .11), wood); post2.position.set(0, .55, RL); rail.add(post2);
     const post = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.1, .11), wood); post.position.set(0, .55, 0); rail.add(post);
-    const pts = []; for (let i = 0; i <= 40; i++) pts.push(new THREE.Vector3(Math.sin(i * .9) * .05, 1.06 + Math.sin(i * .5) * .03, i * .08));
-    const garland = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, .07, 8), std({ color: 0x1f4a32, roughness: .9 }));
+    const pts = []; for (let i = 0; i <= 80; i++) pts.push(new THREE.Vector3(Math.sin(i * .9) * .05, 1.06 + Math.sin(i * .5) * .03, i * RL / 80));
+    const garlandCurve = new THREE.CatmullRomCurve3(pts);
+    const garland = new THREE.Mesh(new THREE.TubeGeometry(garlandCurve, 240, .07, 8), std({ color: 0x1f4a32, roughness: .9 }));
     rail.add(garland);
-    for (let i = 0; i < 22; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), std({ color: i % 3 ? 0xb3162c : 0xd94b5c, roughness: .3 })); s.position.set((Math.random() - .5) * .12, 1.08 + Math.random() * .06, Math.random() * 3.2); rail.add(s); }
+    for (let i = 0; i < 44; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), std({ color: i % 3 ? 0xb3162c : 0xd94b5c, roughness: .3 })); s.position.set((Math.random() - .5) * .12, 1.08 + Math.random() * .06, Math.random() * RL); rail.add(s); }
+    /* points along the garland, in the room's frame, for its twinkling lights */
+    const garlandPts = garlandCurve.getSpacedPoints(90).map(p => p.clone().add(rail.position).add(new THREE.Vector3((Math.random() - .5) * .1, (Math.random() - .3) * .1, 0)));
 
     /* the guitar on the wall above the railing */
-    const guitar = new THREE.Group(); guitar.position.set(W / 2 - .02, 1.55, -1.6); guitar.rotation.y = -Math.PI / 2; g.add(guitar);
+    const guitar = new THREE.Group(); guitar.position.set(W / 2 - .02, 1.65, -4.2); guitar.rotation.y = -Math.PI / 2; g.add(guitar);
     const bodyShape = new THREE.Shape();
     bodyShape.absellipse(0, -.12, .2, .2, 0, Math.PI * 2);
     const upper = new THREE.Shape(); upper.absellipse(0, .14, .15, .15, 0, Math.PI * 2);
@@ -112,12 +117,12 @@ export function makeProps(THREE) {
 
     /* a low black sideboard on the left wall, for the little things */
     /* a little round wooden side table, for the lantern */
-    const tbl = new THREE.Group(); tbl.position.set(-2.7, 0, 1.2); g.add(tbl);
+    const tbl = new THREE.Group(); tbl.position.set(-3.6, 0, 2.2); g.add(tbl);
     const ttop = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .04, 32), std({ color: 0xd9b98a, roughness: .5 })); ttop.position.y = .62; tbl.add(ttop);
     const tleg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .6, 12), std({ color: 0xc8a878, roughness: .5 })); tleg.position.y = .31; tbl.add(tleg);
     const tfoot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 24), std({ color: 0xc8a878, roughness: .5 })); tfoot.position.y = .015; tbl.add(tfoot);
 
-    return { group: g, W, D, H, tableTop: new THREE.Vector3(-2.7, .64, 1.2) };
+    return { group: g, W, D, H, tableTop: new THREE.Vector3(-3.6, .64, 2.2), garlandPts };
   }
 
   /* ---------------- the tree, in its wicker basket ---------------- */
@@ -316,7 +321,6 @@ export function makeProps(THREE) {
     const wheelMat = BRONZE_DK;
     [[.2, .055], [.06, .07], [-.1, .085], [-.2, .085]].forEach(([x, r]) => [.1, -.1].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .025, 20), wheelMat); w.rotation.x = Math.PI / 2; w.position.set(x, r, z); g.add(w); }));
     const catcher = new THREE.Mesh(new THREE.ConeGeometry(.08, .08, 4), BRONZE_DK); catcher.rotation.z = -Math.PI / 2; catcher.rotation.x = Math.PI / 4; catcher.position.set(.32, .06, 0); g.add(catcher);
-    const glow = new THREE.PointLight(0xffd890, .6, 1.2); glow.position.set(-.15, .26, .2); g.add(glow);
     return { group: g, length: .7 };
   }
   /* a wagon for the train: bronze, open, with a sign on the side facing her */

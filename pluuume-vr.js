@@ -28,6 +28,7 @@
    so her name, stars and baubles are the ones she has in the app. */
 
 import { makeProps } from './pluuume-props.js';
+import { makeDeco } from './pluuume-deco.js';
 
 /* ---------------- the app's own data ---------------- */
 const STORE = 'etincelle_v1';
@@ -209,12 +210,14 @@ export function mount({ THREE, scene, camera }) {
   /* ================= the living room ================= */
   const PR = makeProps(THREE);
   const ROOMP = PR.room(); group.add(ROOMP.group);
-  group.add(new THREE.HemisphereLight(0xfff1e0, 0x5a4030, .95));
-  group.add(new THREE.AmbientLight(0xffe8d0, .25));
+  group.add(new THREE.HemisphereLight(0xfff1e0, 0x5a4030, 1.15));
+  group.add(new THREE.AmbientLight(0xffe8d0, .35));
   const winLight = new THREE.DirectionalLight(0xc8d4ff, .55); winLight.position.set(-3, 2.5, -4); group.add(winLight);
-  const ceilLight = new THREE.PointLight(0xffe2b8, 1.4, 8); ceilLight.position.set(0, 2.1, .5); group.add(ceilLight);
+  const ceilLight = new THREE.PointLight(0xffe2b8, 2.2, 14, 1.2); ceilLight.position.set(0, 2.6, -.5); group.add(ceilLight);
 
   const TREE = PR.tree(); TREE.group.position.set(-2.25, 0, -2.55); group.add(TREE.group);
+  const DECO = makeDeco(THREE, { W: ROOMP.W, D: ROOMP.D, H: ROOMP.H, dotTex: PR.dotTex, garlandPts: ROOMP.garlandPts, tree: TREE.group.position, window: new THREE.Vector3(-2.3, 0, -ROOMP.D / 2) });
+  group.add(DECO.group);
   const EARN_COLS = [0xff6fae, 0xffd36e, 0xc58bff, 0x66e0d0, 0xff9a7a, 0xfff0f6];
   const earned = TREE.earnSpots.map((p, i) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(.06, 18, 12), new THREE.MeshStandardMaterial({ color: EARN_COLS[i % 6], metalness: .55, roughness: .2, emissive: EARN_COLS[i % 6], emissiveIntensity: .35 }));
@@ -228,7 +231,7 @@ export function mount({ THREE, scene, camera }) {
   let guestOrn = 0;
 
   /* the dodos box: the real count of sleeps to Christmas */
-  const BOX = PR.dodosBox(); BOX.group.position.set(-1.2, 0, -2.0); BOX.group.rotation.y = .3; group.add(BOX.group);
+  const BOX = PR.dodosBox(); BOX.group.position.set(-.45, 0, -2.55); BOX.group.rotation.y = .15; group.add(BOX.group);
   const dodos = () => {
     const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     let x = new Date(n.getFullYear(), 11, 25); if (t0 > x) x = new Date(n.getFullYear() + 1, 11, 25);
@@ -251,18 +254,73 @@ export function mount({ THREE, scene, camera }) {
   BOX.pick.forEach(m => { m.userData.onSelect = openBox; });
 
   /* the blow-mold Santa and his candle, behind her to the right */
-  const SANTA = PR.santa(); SANTA.group.position.set(2.3, 0, 2.2); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
+  const SANTA = PR.santa(); SANTA.group.scale.setScalar(1.15); SANTA.group.position.set(3.6, 0, 3.2); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
   /* the sideboard things */
   /* the little things, spread round the room: the lantern on the side
      table, the ceramic tree by the railing, and the locomotive running
      round the tree on its own little track */
   const smallLantern = PR.lantern(1.3); smallLantern.group.position.copy(ROOMP.tableTop); group.add(smallLantern.group);
-  const ceramic = PR.ceramicTree(); ceramic.group.scale.setScalar(1.7); ceramic.group.position.set(2.15, 0, -1.6); ceramic.group.lookAt(0, 0, 0); group.add(ceramic.group);
-  const LOOP = { c: new THREE.Vector3(-2.25, 0, -2.55), r: .98, a: 0 };
-  const track = new THREE.Mesh(new THREE.TorusGeometry(LOOP.r, .012, 6, 90), new THREE.MeshStandardMaterial({ color: 0x5a4426, metalness: .6, roughness: .4 }));
-  track.rotation.x = Math.PI / 2; track.position.copy(LOOP.c).setY(.012); group.add(track);
-  const track2 = track.clone(); track2.scale.setScalar((LOOP.r + .09) / LOOP.r); group.add(track2);
+  const ceramic = PR.ceramicTree(); ceramic.group.scale.setScalar(1.8); ceramic.group.position.set(2.6, 0, -2.2); ceramic.group.lookAt(0, 0, 0); group.add(ceramic.group);
+  /* The track: round the whole room by the walls, and a figure 8 with a
+     loop round the tree. Where it crosses itself, one pass climbs over the
+     other on a little bridge. The locomotive and two wagons follow it,
+     always facing along the rails. */
+  const TRACK_PTS = [[6.6, -6.6], [2, -6.7], [-2.0, -6.6], [-3.0, -5.2], [-2.2, -3.9], [-1.15, -3.0], [-1.2, -1.9], [-2.2, -1.35], [-3.25, -1.9], [-3.4, -3.0], [-2.7, -3.9], [-2.4, -5.0], [-3.6, -6.0], [-6.6, -5.6], [-6.7, 0], [-6.6, 6.6], [0, 6.7], [6.6, 6.6], [6.7, 0]];
+  const flat = new THREE.CatmullRomCurve3(TRACK_PTS.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'catmullrom', .5);
+  const NS_ = 1400, samp = flat.getSpacedPoints(NS_).slice(0, NS_);
+  /* find where it crosses itself and lift one pass over the other */
+  const segX = (a, b, c, d) => { const den = (b.x - a.x) * (d.z - c.z) - (b.z - a.z) * (d.x - c.x); if (Math.abs(den) < 1e-9) return false; const u = ((c.x - a.x) * (d.z - c.z) - (c.z - a.z) * (d.x - c.x)) / den, v = ((c.x - a.x) * (b.z - a.z) - (c.z - a.z) * (b.x - a.x)) / den; return u >= 0 && u <= 1 && v >= 0 && v <= 1; };
+  let cross = -1;
+  for (let i = 0; i < NS_ && cross < 0; i += 2) for (let j = i + 60; j < NS_ - 2; j += 2) { if (j - i > NS_ - 60) break; if (segX(samp[i], samp[i + 2], samp[j], samp[j + 2])) { cross = j; break; } }
+  const BR = 90, BRIDGE_H = .22;
+  const lifted = samp.map((p, i) => { const d = cross < 0 ? 999 : Math.min(Math.abs(i - cross), NS_ - Math.abs(i - cross)); const k = d < BR ? (1 + Math.cos(Math.PI * d / BR)) / 2 : 0; return new THREE.Vector3(p.x, .012 + BRIDGE_H * k, p.z); });
+  const trackCurve = new THREE.CatmullRomCurve3(lifted, true);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x9a8a70, metalness: .8, roughness: .3 });
+  const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .8 });
+  const RS = trackCurve.getSpacedPoints(2400), _t = new THREE.Vector3(), _n = new THREE.Vector3();
+  [-1, 1].forEach(side => {
+    const off = RS.map((p, i) => { trackCurve.getTangentAt(i / 2400, _t); _n.set(-_t.z, 0, _t.x).normalize(); return p.clone().addScaledVector(_n, side * .045).setY(p.y + .02); });
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off, true), 2400, .008, 5, true), railMat));
+  });
+  const nSl = Math.floor(trackCurve.getLength() / .1);
+  const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .015, .035), sleeperMat, nSl);
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
+  for (let i = 0; i < nSl; i++) {
+    const u = i / nSl, p = trackCurve.getPointAt(u); trackCurve.getTangentAt(u, _t);
+    _q.setFromUnitVectors(X, new THREE.Vector3(-_t.z, 0, _t.x).normalize());
+    _m.compose(p.clone().setY(p.y + .008), _q, new THREE.Vector3(1, 1, 1)); sleepers.setMatrixAt(i, _m);
+  }
+  group.add(sleepers);
+  /* posts under the bridge */
+  if (cross >= 0) for (let k = -BR + 15; k <= BR - 15; k += 15) {
+    const p = lifted[(cross + k + NS_) % NS_]; if (p.y < .06) continue;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, p.y, 6), sleeperMat); post.position.set(p.x, p.y / 2, p.z); group.add(post);
+  }
   const smallLoco = PR.locomotive(); smallLoco.group.scale.setScalar(1.1); group.add(smallLoco.group);
+  const TRAIN_CARS = [0, 1].map(() => { const w = PR.wagon(); w.group.scale.setScalar(.7); w.sign.visible = false; group.add(w.group); return w.group; });
+  const TRACK_LEN = trackCurve.getLength();
+  /* smoke from the chimney: soft puffs that rise, swell and fade */
+  const puffTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(.6, 'rgba(240,240,245,.5)'); r.addColorStop(1, 'rgba(240,240,245,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })();
+  const puffs = [...Array(28)].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.userData.life = 0; group.add(sp); return sp; });
+  let puffAt = 0, puffClock = 0, nearTree = false;
+  const chimney = new THREE.Vector3(.2, .38, 0);   /* in the locomotive's own frame */
+  function choo() {
+    /* a steam whistle: two notes a third apart, breathy, twice — choo choo! */
+    [0, .55].forEach(at => { tone(587, .38, 'sawtooth', .05, at); tone(740, .38, 'sawtooth', .04, at); tone(880, .38, 'triangle', .04, at); });
+    if (ac && on(SET().sfx)) { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .9, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * .2 * (1 - i / d.length); n.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2000; const gn = ac.createGain(); gn.gain.value = .5; n.connect(f).connect(gn).connect(ac.destination); n.start(); }
+  }
+  let trainU = 0;
+  const _up = new THREE.Vector3(0, 1, 0), _f = new THREE.Vector3(), _qq = new THREE.Quaternion(), _mm = new THREE.Matrix4();
+  function placeOnTrack(obj, u) {
+    u = ((u % 1) + 1) % 1;
+    const p = trackCurve.getPointAt(u); trackCurve.getTangentAt(u, _f);
+    obj.position.copy(p).setY(p.y + .02);
+    /* the models face +x: turn +x onto the direction of travel, keeping upright-ish on the ramps */
+    const side = new THREE.Vector3().crossVectors(_up, _f).normalize();
+    const up = new THREE.Vector3().crossVectors(_f, side).normalize();
+    _mm.makeBasis(_f.clone().normalize(), up, side.negate());
+    obj.quaternion.setFromRotationMatrix(_mm);
+  }
 
   /* the giant snow globe for the letters, and the big train for words */
   const GIANT = 3.2;
@@ -296,10 +354,11 @@ export function mount({ THREE, scene, camera }) {
   const PLU = PR.sloth();
   const plu = PLU.group;
   plu.scale.setScalar(1.35);
+  /* places on the floor he walks between, round her but off the middle */
   const PLU_SPOTS = [
-    new THREE.Vector3(2.35, 1.05, -2.6), new THREE.Vector3(-1.35, 1.55, -2.0), new THREE.Vector3(1.9, 1.35, -.6),
-    new THREE.Vector3(-1.9, 1.2, -.7), new THREE.Vector3(2.5, 1.6, -1.7), new THREE.Vector3(-.95, 1.9, -2.7),
-    new THREE.Vector3(1.4, .85, -2.2), new THREE.Vector3(-2.3, 1.5, .6)
+    new THREE.Vector3(2.3, 0, -2.6), new THREE.Vector3(-1.5, 0, -1.6), new THREE.Vector3(2.0, 0, -.4),
+    new THREE.Vector3(-2.0, 0, -.3), new THREE.Vector3(2.6, 0, -1.4), new THREE.Vector3(-.9, 0, -3.1),
+    new THREE.Vector3(1.6, 0, -3.0), new THREE.Vector3(-1.8, 0, 1.2), new THREE.Vector3(1.7, 0, 1.4)
   ];
   const PLU_HOME = PLU_SPOTS[0].clone();
   plu.position.copy(PLU_HOME);
@@ -345,8 +404,14 @@ export function mount({ THREE, scene, camera }) {
   boardMesh.position.set(.75, 1.75, -3.55);
   boardMesh.userData.onSelect = () => { if (lastLine) speak(lastLine); };
   group.add(boardMesh);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .1, BH + .1, .04), new THREE.MeshStandardMaterial({ color: 0xd8b98a, roughness: .5 }));
-  frame.position.set(.75, 1.75, -3.585); group.add(frame);
+  /* the board is a big TV now, on its own console, since the walls are far */
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .12, BH + .12, .07), new THREE.MeshStandardMaterial({ color: 0x1b1c20, roughness: .35, metalness: .3 }));
+  frame.position.set(.75, 1.75, -3.6); group.add(frame);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .06), new THREE.MeshStandardMaterial({ color: 0x2a2b30, metalness: .5, roughness: .3 }));
+  neck.position.set(.75, .8, -3.62); group.add(neck);
+  const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .5), new THREE.MeshStandardMaterial({ color: 0xe9e2d6, roughness: .55 }));
+  consoleTop.position.set(.75, .3, -3.6); group.add(consoleTop);
+  [-.6, 0, .6].forEach(dx => { const d = new THREE.Mesh(new THREE.BoxGeometry(.7, .38, .01), new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: .6 })); d.position.set(.75 + dx, .3, -3.344); group.add(d); const k = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc8a868, metalness: .7 })); k.position.set(.75 + dx, .38, -3.335); group.add(k); });
   function paintBoard(draw) {
     const c = board.ctx, w = 1280, h = 800;
     c.clearRect(0, 0, w, h);
@@ -1424,17 +1489,23 @@ export function mount({ THREE, scene, camera }) {
     /* Pluuume floats from spot to spot, bobs, turns to her */
     pluFly.next -= dt;
     if (pluFly.next <= 0 && !talking) pluGo();
+    /* he walks on the floor: a slow sloth waddle, facing where he goes,
+       then turns to her when he gets there */
+    let walking = false;
     if (pluFly.t < 1) {
-      pluFly.t = Math.min(1, pluFly.t + dt / 2.4);
-      const e = pluFly.t < .5 ? 2 * pluFly.t * pluFly.t : 1 - Math.pow(-2 * pluFly.t + 2, 2) / 2;
-      plu.position.lerpVectors(pluFly.from, pluFly.to, e); plu.position.y += Math.sin(Math.PI * e) * .35;
-      if (Math.random() < dt * 20) burst(plu.position.clone().add(new THREE.Vector3(0, .3, 0)), 2);
-    } else {
-      plu.position.copy(pluFly.to); plu.position.y += Math.sin(t * 1.1) * .05;
-    }
-    _v.set(_c.x, plu.position.y, _c.z);
-    plu.lookAt(_v);
-    plu.rotateZ(Math.sin(t * .7) * .06 + (pluFly.t < 1 ? Math.sin(pluFly.t * Math.PI) * .25 : 0));
+      const dist = pluFly.from.distanceTo(pluFly.to) || 1;
+      pluFly.t = Math.min(1, pluFly.t + dt * .75 / dist);
+      plu.position.lerpVectors(pluFly.from, pluFly.to, pluFly.t);
+      walking = pluFly.t < 1;
+    } else plu.position.copy(pluFly.to);
+    const step = walking ? Math.abs(Math.sin(t * 6)) : 0;
+    plu.position.y = step * .05;
+    if (walking) _v.copy(pluFly.to).setY(0); else _v.set(_c.x, 0, _c.z);
+    _f.copy(_v).sub(plu.position); _f.y = 0;
+    const want = Math.atan2(_f.x, _f.z);
+    let dy = want - plu.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    plu.rotation.set(0, plu.rotation.y + dy * Math.min(1, dt * 4), walking ? Math.sin(t * 6) * .12 : Math.sin(t * .7) * .04);
+    PLU.arms[0].rotation.x = walking ? Math.sin(t * 6) * .4 : 0;
     /* the wand arm waves while he talks; the head tilts and nods; he blinks */
     pluFly.wave += ((talking ? 1 : 0) - pluFly.wave) * Math.min(1, dt * 5);
     PLU.arms[1].rotation.z = .35 + .9 * pluFly.wave + Math.sin(t * 7) * .35 * pluFly.wave + Math.sin(t * 1.3) * .08;
@@ -1452,9 +1523,18 @@ export function mount({ THREE, scene, camera }) {
     gear.userData.hover += ((hovered === gear ? 1 : 0) - gear.userData.hover) * Math.min(1, dt * 10);
     gear.rotation.y += dt * (.4 + gear.userData.hover * 2); gear.scale.setScalar(1 + gear.userData.hover * .2);
     /* the little locomotive runs round the tree */
-    LOOP.a += dt * .32;
-    smallLoco.group.position.set(LOOP.c.x + Math.cos(LOOP.a) * (LOOP.r + .045), 0, LOOP.c.z + Math.sin(LOOP.a) * (LOOP.r + .045));
-    smallLoco.group.rotation.y = -LOOP.a - Math.PI;
+    trainU = (trainU + dt * .55 / TRACK_LEN) % 1;
+    placeOnTrack(smallLoco.group, trainU);
+    /* puffs of smoke, more of them as it chugs */
+    puffClock -= dt;
+    if (puffClock <= 0) { puffClock = .22; const sp = puffs[puffAt++ % puffs.length]; sp.position.copy(chimney).applyMatrix4(smallLoco.group.matrixWorld); sp.userData.life = 1; sp.visible = true; sp.scale.setScalar(.06); }
+    puffs.forEach(sp => { if (!sp.visible) return; sp.userData.life -= dt * .55; if (sp.userData.life <= 0) { sp.visible = false; return; } sp.position.y += dt * .25; sp.position.x += dt * .05; sp.scale.setScalar(.06 + (1 - sp.userData.life) * .3); sp.material.opacity = sp.userData.life * .7; });
+    /* choo choo each time it comes round past the tree */
+    const dTree = Math.hypot(smallLoco.group.position.x - TREE.group.position.x, smallLoco.group.position.z - TREE.group.position.z);
+    if (dTree < 1.25 && !nearTree) { nearTree = true; choo(); for (let k = 0; k < 6; k++) { const sp = puffs[puffAt++ % puffs.length]; sp.position.copy(chimney).applyMatrix4(smallLoco.group.matrixWorld).add(new THREE.Vector3((Math.random() - .5) * .1, k * .04, 0)); sp.userData.life = 1; sp.visible = true; sp.scale.setScalar(.08); } }
+    else if (dTree > 1.8) nearTree = false;
+    TRAIN_CARS.forEach((c, i) => placeOnTrack(c, trainU - (.62 + i * .36) / TRACK_LEN));
+    DECO.update(t);
 
     /* Abby pops up from the bottom, then ducks away */
     abbyUp += ((t < abbyUntil ? 1 : 0) - abbyUp) * Math.min(1, dt * 4);
