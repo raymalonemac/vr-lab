@@ -3,3 +3,5 @@ server/invites.json
 server/node_modules/
 server/*.log
 .DS_Store
+# The key that opens raymalone.com/vrstats.html. Never commit it.
+server/stats-key.txt

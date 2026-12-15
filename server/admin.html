@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>VR Lab relay</title>
 <style>
-  /* The relay's own page, served only to a browser on the Mini:
-     http://localhost:8787/admin. Light, purple and teal, no pop-ups. */
+  /* The relay's numbers and logs. Two homes, one file:
+     - on the Mini, served by the relay at http://localhost:8787/admin, no key;
+     - at https://raymalone.com/vrstats.html (a copy of this file in the
+       raymalone-com repo), reading through the tunnel with the stats key.
+     Light, purple and teal, no pop-ups. */
   :root {
     --bg: #eef0f6; --card: #f6f7fb; --ink: #2b2540; --mut: #77718c; --line: #dcdcea;
     --pur: #7b4fd6; --pur2: #efe7ff; --teal: #11a3a0; --teal2: #dff7f5; --red: #d63a5a; --red2: #ffe6ec; --amb: #c98a10; --amb2: #fff3d6;
@@ -54,6 +58,12 @@
   pre { margin: 0; max-height: 460px; overflow: auto; background: #1f1a33; color: #e9e4ff; border-radius: 16px; padding: 14px 16px; font: 12.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
   pre .in { color: #6ff0dc; } pre .out { color: #b9a6ff; } pre .err { color: #ff8fa6; } pre .tm { color: #8d84ad; }
   .note { color: var(--mut); font-size: 12px; margin-top: 8px; }
+  /* the key, asked for once in a modal (never a browser prompt) */
+  #keyBox { position: fixed; inset: 0; background: rgba(238, 240, 246, .94); display: none; align-items: center; justify-content: center; z-index: 9; }
+  #keyBox .card { width: min(440px, 92vw); text-align: center; padding: 28px; }
+  #keyBox input { width: 100%; margin: 14px 0; font: 15px ui-monospace, Menlo, monospace; border: 0; border-radius: 12px; padding: 12px 14px; background: var(--bg); box-shadow: var(--in); color: var(--ink); outline: none; text-align: center; }
+  #keyBox p { color: var(--mut); margin: 6px 0; }
+  #keyMsg { color: var(--red); min-height: 1.4em; font-weight: 600; }
   #err { display: none; margin: 0 28px; padding: 12px 16px; border-radius: 14px; background: var(--red2); color: var(--red); font-weight: 600; }
 </style>
 </head>
@@ -66,8 +76,18 @@
   <span class="grow"></span>
   <span class="mut small" id="when"></span>
   <button id="pause">Pause</button>
+  <button id="forget" style="display:none">Forget key</button>
 </header>
 <div id="err"></div>
+<div id="keyBox"><div class="card">
+  <h2 style="margin-bottom:4px">VR Lab stats</h2>
+  <p>Type the stats key. On the Mac mini, in Terminal:</p>
+  <p><code>cd ~/vr-lab/server && node relay.js statskey</code></p>
+  <input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="stats key">
+  <div id="keyMsg"></div>
+  <button id="keyGo">Open</button>
+  <p class="small" style="margin-top:14px">It is kept on this device only.</p>
+</div></div>
 
 <main>
   <section class="card c12">
@@ -122,12 +142,37 @@
       <span class="mut small" id="logInfo"></span>
     </div>
     <pre id="log"></pre>
-    <div class="note">This page is served only to a browser on this Mac (localhost). Through the tunnel the same address answers “nothing here”.</div>
+    <div class="note" id="where"></div>
   </section>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+/* On the Mini the relay serves this page itself; anywhere else it reads the
+   relay through the tunnel and needs the key. */
+const HOME = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const BASE = HOME ? '' : 'https://vrlab.raymalone.com';
+let KEY = ''; try { KEY = localStorage.getItem('vrstats.key') || ''; } catch (_) {}
+const ask = (why = '') => { $('keyBox').style.display = 'flex'; $('keyMsg').textContent = why; $('keyIn').value = ''; setTimeout(() => $('keyIn').focus(), 50); };
+const get = async path => {
+  const r = await fetch(BASE + path, { cache: 'no-store', headers: HOME ? {} : { 'x-stats-key': KEY } });
+  if (r.status === 401) { const e = new Error('key'); e.key = true; throw e; }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+};
+$('keyGo').onclick = () => {
+  KEY = $('keyIn').value.trim();
+  if (!KEY) return;
+  try { localStorage.setItem('vrstats.key', KEY); } catch (_) {}
+  $('keyBox').style.display = 'none'; $('forget').style.display = '';
+  $('where').textContent = HOME
+  ? 'Served by the relay to this Mac only. From anywhere else: raymalone.com/vrstats.html, with the stats key.'
+  : 'Read from the Mac mini through the tunnel with your stats key. Change the key on the Mini with: node relay.js statskey new';
+pull(); pullLog(true);
+};
+$('keyIn').onkeydown = e => { if (e.key === 'Enter') $('keyGo').onclick(); };
+$('forget').onclick = () => { try { localStorage.removeItem('vrstats.key'); } catch (_) {} KEY = ''; $('forget').style.display = 'none'; ask(); };
+if (!HOME) { if (KEY) $('forget').style.display = ''; else ask(); }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ago = t => {
   if (!t) return '—';
@@ -248,21 +293,23 @@ function drawLog() {
 async function pull() {
   if (paused) return;
   try {
-    const r = await fetch('/admin/stats.json', { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    draw(await r.json());
+    if (!HOME && !KEY) return;
+    draw(await get('/admin/stats.json'));
     $('err').style.display = 'none';
   } catch (e) {
+    if (e.key) { KEY = ''; try { localStorage.removeItem('vrstats.key'); } catch (_) {} $('forget').style.display = 'none'; return ask('That key did not work.'); }
     pill('pRelay', 'bad', 'relay not answering');
     $('err').style.display = 'block';
-    $('err').textContent = 'The relay is not answering (' + e.message + '). Is it running? In Terminal: launchctl kickstart -k gui/$(id -u)/com.raymalone.vrlab-relay';
+    $('err').textContent = HOME
+      ? 'The relay is not answering (' + e.message + '). Is it running? In Terminal: launchctl kickstart -k gui/$(id -u)/com.raymalone.vrlab-relay'
+      : 'Cannot reach the relay at vrlab.raymalone.com (' + e.message + '). The Mac mini or its tunnel may be down.';
   }
 }
 async function pullLog(force) {
   if (paused && !force) return;
   try {
-    const r = await fetch('/admin/log.json?file=' + logWhich, { cache: 'no-store' });
-    lastLog = await r.json(); drawLog();
+    if (!HOME && !KEY) return;
+    lastLog = await get('/admin/log.json?file=' + logWhich); drawLog();
   } catch (_) {}
 }
 pull(); pullLog(true);

@@ -12,7 +12,8 @@
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
 import { createServer } from 'node:http';
-import { readFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
@@ -136,6 +137,33 @@ function drop(c, why) {
 }
 
 // ---- the page on the Mini ---------------------------------------------------
+/* From away (raymalone.com/vrstats.html) the numbers need the stats key,
+   which lives in server/stats-key.txt next to the invites and never goes
+   into Git. Made with: node relay.js statskey */
+const KEY_FILE = join(HERE, 'stats-key.txt');
+const STATS_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com']);
+const statsKey = () => { try { return readFileSync(KEY_FILE, 'utf8').trim(); } catch { return ''; } };
+let keyMiss = { at: 0, n: 0 };
+function keyOk(req) {
+  const want = statsKey(), got = String(req.headers['x-stats-key'] || '');
+  if (!want || want.length < 16) return false;
+  if (Date.now() - keyMiss.at > 60000) keyMiss = { at: Date.now(), n: 0 };
+  if (keyMiss.n >= 20) return false;                     /* too many wrong keys: a minute's rest */
+  const a = Buffer.from(want), b = Buffer.from(got);
+  const ok = a.length === b.length && timingSafeEqual(a, b);
+  if (!ok) { keyMiss.n++; if (got) log('stats page: wrong key from', req.headers['cf-connecting-ip'] || 'somewhere'); }
+  return ok;
+}
+const cors = (req, res) => {
+  const o = req.headers.origin;
+  if (o && STATS_ORIGINS.has(o)) {
+    res.setHeader('access-control-allow-origin', o);
+    res.setHeader('vary', 'origin');
+    res.setHeader('access-control-allow-headers', 'x-stats-key');
+    res.setHeader('access-control-allow-methods', 'GET');
+    res.setHeader('access-control-max-age', '600');
+  }
+};
 const atHome = req => !req.headers['cf-connecting-ip'] && !req.headers['cf-ray'] &&
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''));
 const json = (res, o) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -236,6 +264,18 @@ function serve() {
     /* The page on the Mini. Only for a browser on the Mini itself: whatever
        comes in through the tunnel carries Cloudflare's headers and the public
        host name, and gets the same 'nothing here' as any other path. */
+    /* the same numbers from raymalone.com, with the key */
+    if (req.url.startsWith('/admin/') && !atHome(req) && STATS_ORIGINS.has(req.headers.origin)) {
+      cors(req, res);
+      if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+      if (keyOk(req)) {
+        const path = req.url.split('?')[0];
+        if (path === '/admin/stats.json') return json(res, await statsNow());
+        if (path === '/admin/log.json') return json(res, logOf(new URL(req.url, 'http://x').searchParams.get('file') || 'live'));
+      }
+      res.writeHead(401, { 'content-type': 'text/plain' });
+      return res.end('no\n');
+    }
     if (req.url.startsWith('/admin') && atHome(req)) {
       const path = req.url.split('?')[0];
       if (path === '/admin' || path === '/admin/') {
@@ -487,6 +527,20 @@ function cli() {
       return;
     }
 
+    case 'statskey': {
+      /* the key for raymalone.com/vrstats.html; 'new' makes a fresh one */
+      let k = statsKey();
+      if (!k || arg === 'new') {
+        k = randomBytes(18).toString('base64url');
+        writeFileSync(KEY_FILE, k + '\n', { mode: 0o600 });
+        console.log('\n  A new stats key (any old one stops working):');
+      } else console.log('\n  The stats key:');
+      console.log('\n    ' + k + '\n');
+      console.log('  Type it once into https://raymalone.com/vrstats.html on each device.');
+      console.log('  Running relays pick up a new key at once — no restart.\n');
+      return;
+    }
+
     case 'host': {
       if (!arg) { console.log('host is: ' + (Inv.load().host || '(not set)')); return; }
       console.log('links will point at ' + Inv.setHost(arg));
@@ -494,7 +548,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off]');
+      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off] | statskey [new]');
       process.exit(1);
   }
 }

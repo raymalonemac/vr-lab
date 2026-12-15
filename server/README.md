@@ -225,6 +225,19 @@ recent visits, invites, traffic, the tunnel's health, and the relay and tunnel
 logs, refreshed every few seconds. It answers only a browser on the Mini; through
 the tunnel the same path says "nothing here".
 
+From anywhere else: **https://raymalone.com/vrstats.html** (a copy of
+`server/admin.html` in the raymalone-com repo). It reads the same numbers
+through the tunnel, and only with the stats key, which you make on the Mini:
+
+```
+node relay.js statskey        # shows the key (makes one the first time)
+node relay.js statskey new    # a fresh key; the old one stops working at once
+```
+
+The key lives in `server/stats-key.txt` (never committed). Only pages on
+raymalone.com may use it, and twenty wrong keys in a minute shut the door
+for a minute.
+
 ```
 ```
 
