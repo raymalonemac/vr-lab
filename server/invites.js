@@ -93,6 +93,14 @@ export function revoke(name) {
   return n;
 }
 
+// Clear the guest list: every invite gone at once, no copy kept. The host and
+// the door are left as they were.
+export function clearAll() {
+  const d = load();
+  save({ ...d, invites: [] });
+  return d.invites.length;
+}
+
 // The door. Shut, a code off the guest list is the only way in. Open, anybody
 // who has the address walks in and the codes stop mattering — which is a
 // different thing to run, so it is written down rather than guessed at.

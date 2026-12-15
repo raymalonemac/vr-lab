@@ -584,6 +584,17 @@ function cli() {
       return;
     }
 
+    case 'clear': {
+      const n = Inv.clearAll();
+      console.log(n
+        ? `\n  Cleared ${n} invite${n === 1 ? '' : 's'}. Anybody inside right now stays until they leave.`
+        : '\n  There were no invites to clear.');
+      console.log(Inv.isOpen()
+        ? '  The door is open: anybody who opens the lab walks in, no code needed.\n'
+        : '  The door is shut, so nobody can get in now. To let anybody in without a code: node relay.js open on\n');
+      return;
+    }
+
     case 'open': {
       if (!arg) {
         console.log('\n  the door is ' + (Inv.isOpen()
@@ -639,7 +650,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off] | statskey [new] | notify [imessage <to> | ntfy <topic> | test | off]');
+      console.log('serve | invite <name> | list | revoke <name> | clear | host [name] | open [on|off] | statskey [new] | notify [imessage <to> | ntfy <topic> | test | off]');
       process.exit(1);
   }
 }
