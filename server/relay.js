@@ -120,6 +120,7 @@ function enter(c, space) {
 
 function drop(c, why) {
   if (!clients.has(c.id)) return;
+  if (c.ok && !c.toldIn) tellIn(c);              /* a short visit still counts */
   clients.delete(c.id);
   if (c.space && rooms.has(c.space)) {
     const r = rooms.get(c.space);
@@ -233,6 +234,20 @@ function notify(text, { force = false, who = '' } = {}) {
   }
   return Promise.all(jobs).then(r => r.join(', '));
 }
+/* The arrival text, once per visit. The quiet ten minutes are per person
+   (name and address together), so one anonymous visitor never silences the
+   next one. */
+function tellIn(c) {
+  if (c.toldIn) return;
+  c.toldIn = true;
+  clearTimeout(c.inTimer);
+  if (DEV && !process.env.NOTIFY_IN_DEV) return;
+  const others = [...clients.values()].filter(x => x.ok && x !== c).map(x => x.name);
+  const dev = deviceOf(c.ua);
+  notify(`🥽 ${c.name} just came into the VR Lab${dev ? ' on ' + dev : ''}${c.invite ? '' : ' (open door)'}.` +
+         (others.length ? ` Also in: ${others.join(', ')}.` : ''), { who: c.name + '|' + c.ip });
+}
+
 const deviceOf = ua => /Quest 3/i.test(ua) ? 'a Quest 3' : /Quest 2/i.test(ua) ? 'a Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'a Quest'
   : /iPhone/i.test(ua) ? 'an iPhone' : /iPad/i.test(ua) ? 'an iPad' : /Android/i.test(ua) ? 'Android' : /Macintosh/i.test(ua) ? 'a Mac' : /Windows/i.test(ua) ? 'Windows' : '';
 
@@ -461,12 +476,11 @@ function serve() {
           ? `${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`
           : `${c.name} is in, through the open door, from ${c.ip}`);
         enter(c, SPACES.has(m.space) ? m.space : 'lab');
-        if (!DEV || process.env.NOTIFY_IN_DEV) {
-          const others = [...clients.values()].filter(x => x.ok && x !== c).map(x => x.name);
-          const dev = deviceOf(c.ua);
-          notify(`🥽 ${c.name} just came into the VR Lab${dev ? ' on ' + dev : ''}${inv ? '' : ' (open door)'}.` +
-                 (others.length ? ` Also in: ${others.join(', ')}.` : ''), { who: c.name });
-        }
+        /* With a name already: tell at once. A first visit arrives as
+           "someone" before the name is typed: wait for it (up to 20 s, or
+           until they leave), so the text says who it is. */
+        if (c.name && c.name !== 'someone') tellIn(c);
+        else c.inTimer = setTimeout(() => tellIn(c), 20000);
         return;
       }
 
@@ -505,6 +519,7 @@ function serve() {
         case 'name': {
           c.name = clean(m.name);
           toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
+          if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
           break;
         }
         case 'ping': send(c, { t: 'pong', s: m.s }); break;
