@@ -50,7 +50,7 @@ export function makeCompany({
     live: true,
     invite,
     status: 'connecting',
-    get peers() { return net ? net.peers.size : 0; },
+    get peers() { return net ? near() : 0; },
     names: () => avatars.names(),
     voiceOn: false,
     muted: false,
@@ -76,6 +76,39 @@ export function makeCompany({
 
   let voice = null;
 
+  /* ---- one space at a time ------------------------------------------- */
+  /* You are in exactly one place: the lab or one space. Only the people in
+     that same place are drawn, and only their voices reach you. The relay
+     sorts people into rooms; on top of that, each page says where it is
+     whenever the relay could not move it (an older relay that does not know
+     the space), so nobody is ever left standing in two places at once. */
+  const where = new Map();          /* peer id -> the space they said they are in */
+  let told = null;                  /* the space I last announced, if I had to */
+  let tellTimer = 0;
+  const placeOf = id => where.get(id) || (net && net.room) || 'lab';
+  const visible = id => !!net && placeOf(id) === net.space;
+  const near = () => { let n = 0; for (const id of net.peers.keys()) if (visible(id)) n++; return n; };
+
+  /* bring the bodies and voices in line with who is here */
+  const sync = () => {
+    for (const [id, p] of net.peers) {
+      if (visible(id)) avatars.add(id, p.name);
+      else avatars.remove(id);
+    }
+    if (voice) voice.sync();
+    onChange(co);
+  };
+
+  /* Say where I am, if the relay's own rooms do not already say it. */
+  const tell = () => {
+    clearTimeout(tellTimer);
+    if (!net || co.status !== 'in') return;
+    if (net.room !== net.space || (told && told !== net.space)) {
+      told = net.space;
+      net.act('@where', net.space);
+    }
+  };
+
   const net = connect({
     invite,
     name: myName(),
@@ -89,19 +122,23 @@ export function makeCompany({
       denied(why) { co.status = 'denied'; co.why = why; onChange(co); },
 
       here(m) {
+        /* a fresh room from the relay: whatever anybody said before is over */
+        where.clear(); told = null;
         avatars.clear();
-        for (const p of m.peers) avatars.add(p.id, p.name);
-        if (m.state != null) onState(m.state, m.by, m.space);
+        sync();
+        tell();
+        if (m.state != null && net.room === net.space) onState(m.state, m.by, m.space);
         onChange(co);
       },
 
       join(m) {
-        avatars.add(m.id, m.name);
-        if (voice) voice.met(m.id);
-        onChange(co);
+        where.delete(m.id);
+        if (told) net.act('@where', net.space);   /* the newcomer needs to know too */
+        sync();
       },
 
       left(id) {
+        where.delete(id);
         avatars.remove(id);
         if (voice) voice.lost(id);
         onChange(co);
@@ -111,16 +148,23 @@ export function makeCompany({
 
       poses(list) { avatars.poses(list); },
 
-      state(m) { onState(m.v, m.from, m.k); },
+      state(m) { if (visible(m.from)) onState(m.v, m.from, m.k); },
 
-      act(m) { onAct(m.a, m.v, m.from); },
+      act(m) {
+        if (m.a === '@where') {
+          if (typeof m.v === 'string') where.set(m.from, m.v);
+          sync();
+          return;
+        }
+        if (visible(m.from)) onAct(m.a, m.v, m.from);
+      },
 
       sig(m) { if (voice) voice.signal(m); },
     },
   });
 
   voice = makeVoice({
-    net, avatars,
+    net, avatars, allow: id => visible(id),
     onStatus(s) { co.voiceStatus = s; onChange(co); },
   });
 
@@ -161,7 +205,7 @@ export function makeCompany({
   co.update = dt => {
     putLamp();
 
-    if (net.peers.size) {
+    if (near()) {
       const hands = { l: null, r: null };
       let code = 0;
       for (const c of controllers) {
@@ -194,7 +238,7 @@ export function makeCompany({
 
     /* teal while the mic is open, dark while it is muted, invisible when
        there is nobody to talk to */
-    const want = !net.peers.size ? 0 : (co.voiceOn ? (co.muted ? 0.3 : 1) : 0.14);
+    const want = !near() ? 0 : (co.voiceOn ? (co.muted ? 0.3 : 1) : 0.14);
     const m = lamp.material;
     m.opacity += (want - m.opacity) * (1 - Math.exp(-8 * dt));
     m.color.setHex(co.voiceOn && !co.muted ? 0x14a394 : 0x6b7280);
@@ -202,7 +246,14 @@ export function makeCompany({
 
   /* ---- what the room asks for ------------------------------------------ */
 
-  co.goto = id => net.goto(id);
+  co.goto = id => {
+    net.goto(id);
+    /* gone from where I was at once, bodies and voices, before the relay answers */
+    sync();
+    /* if the relay has not moved me by now, it cannot: say where I am myself */
+    clearTimeout(tellTimer);
+    tellTimer = setTimeout(() => { tell(); sync(); }, 900);
+  };
   co.share = (k, v) => net.state(k, v);
   co.act = (a, v) => net.act(a, v);
   co.rename = n => { setMyName(n); net.rename(n); };

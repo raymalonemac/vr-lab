@@ -99,6 +99,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
     id: null,
     name: name || myName() || '',
     space,
+    room: null,              /* the room the relay says you are in */
     peers: new Map(),        /* id -> { id, name, space } */
     lead: null,
     status: 'connecting',
@@ -151,6 +152,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
         case 'here':
           net.peers.clear();
           net.lead = m.lead;
+          net.room = m.space || null;
           for (const p of m.peers || []) net.peers.set(p.id, p);
           fire('here', m);
           pump();

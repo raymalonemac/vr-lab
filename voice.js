@@ -37,7 +37,9 @@ const ICE = {
 /* A voice is clear close up and gone by the far wall. */
 const PAN = { refDistance: 1.1, maxDistance: 26, rolloffFactor: 1.05, distanceModel: 'inverse' };
 
-export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
+export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => true } = {}) {
+  /* only the people standing in the same space as you */
+  const near = () => [...net.peers.keys()].filter(id => allow(id));
   let ctx = null, mine = null, gate = null, want = false;
   const pears = new Map();       /* peer id -> { pc, el, src, pan, meter, data } */
   const level = new Float32Array(128);
@@ -128,7 +130,7 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
       if (pc.connectionState === 'failed') {
         /* a NAT the handshake could not get through: try once more fresh */
         drop(id);
-        if (want && net.peers.has(id)) setTimeout(() => greet(id), 800);
+        if (want && net.peers.has(id) && allow(id)) setTimeout(() => greet(id), 800);
       }
     };
 
@@ -136,7 +138,7 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
   }
 
   async function greet(id, fresh) {
-    if (!want || id === net.id) return;
+    if (!want || id === net.id || !allow(id)) return;
     /* only one side offers, so the two never collide */
     if (!(net.id < id)) return;
     if (fresh) drop(id);
@@ -151,7 +153,7 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
   }
 
   async function heard(from, d) {
-    if (!want || !d) return;
+    if (!want || !d || !allow(from)) return;
     /* "my microphone is open now" — the cue for whichever of us is meant to
        offer to go ahead and do it, from a clean connection. */
     if (d.hello) { greet(from, true); return; }
@@ -191,7 +193,7 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
     audio();
     const wake = () => { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); for (const p of pears.values()) if (p.el) p.el.play().catch(() => {}); };
     ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
-    for (const id of net.peers.keys()) { net.sig(id, { hello: 1 }); greet(id); }
+    for (const id of near()) { net.sig(id, { hello: 1 }); greet(id); }
   };
 
   v.start = async () => {
@@ -203,10 +205,10 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
     if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
     want = true;
     v.on = true;
-    say(net.peers.size ? 'talking' : 'alone');
+    say(near().length ? 'talking' : 'alone');
     /* the lines that were listening only have no track of ours on them:
        start each one fresh, whichever side is meant to offer */
-    for (const id of net.peers.keys()) {
+    for (const id of near()) {
       drop(id);
       net.sig(id, { hello: 1 });     /* tell them to offer again, if it is theirs to */
       greet(id);                     /* and offer, if it is ours */
@@ -230,7 +232,13 @@ export function makeVoice({ net, avatars, onStatus = () => {} } = {}) {
   };
 
   /* somebody new walked in */
-  v.met = id => { if (want) greet(id); };
+  v.met = id => { if (want && allow(id) && !pears.has(id)) { net.sig(id, { hello: 1 }); greet(id); } };
+  /* After a move: hang up on everybody who is not in this space any more,
+     and ring the ones who are. */
+  v.sync = () => {
+    for (const id of [...pears.keys()]) if (!net.peers.has(id) || !allow(id)) drop(id);
+    for (const id of near()) v.met(id);
+  };
   v.lost = id => drop(id);
   v.signal = m => heard(m.from, m.d);
 

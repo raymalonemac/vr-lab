@@ -40,7 +40,10 @@ const MAX_RATE      = 120;     // messages a second, averaged over a second
 const PING_MS       = 15000;
 const POSE_HZ       = 20;
 const NAME_MAX      = 18;
-const SPACES        = new Set(['lab', 'synapse', 'roll']);
+/* Any space the page has: lower-case letters, digits and dashes. A fixed
+   list here once missed Pluuume, and the relay quietly kept everybody who
+   walked into it standing in the lab, voice and all. */
+const SPACES        = { has: s => typeof s === 'string' && /^[a-z][a-z0-9-]{0,23}$/.test(s) };
 
 // ---- state ----------------------------------------------------------------
 let nextId = 1;
