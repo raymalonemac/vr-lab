@@ -146,8 +146,11 @@ const KEY_FILE = join(HERE, 'stats-key.txt');
 const STATS_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com']);
 const statsKey = () => { try { return readFileSync(KEY_FILE, 'utf8').trim(); } catch { return ''; } };
 let keyMiss = { at: 0, n: 0 };
+/* Spaces, dashes and capitals do not count, so a key read off a screen and
+   typed on a phone still fits. */
+const norm = k => String(k || '').toLowerCase().replace(/[\s-]/g, '');
 function keyOk(req) {
-  const want = statsKey(), got = String(req.headers['x-stats-key'] || '');
+  const want = norm(statsKey()), got = norm(req.headers['x-stats-key']);
   if (!want || want.length < 16) return false;
   if (Date.now() - keyMiss.at > 60000) keyMiss = { at: Date.now(), n: 0 };
   if (keyMiss.n >= 20) return 'rest';                    /* too many wrong keys: a minute's rest */
@@ -600,7 +603,9 @@ function cli() {
       /* the key for raymalone.com/vrstats.html; 'new' makes a fresh one */
       let k = statsKey();
       if (!k || arg === 'new') {
-        k = randomBytes(18).toString('base64url');
+        /* lower case, no look-alikes (no 0 o 1 l i), in groups of four */
+        const A = '23456789abcdefghjkmnpqrstuvwxyz', b = randomBytes(20);
+        k = [...b].map(x => A[x % A.length]).join('').match(/.{4}/g).join('-');
         writeFileSync(KEY_FILE, k + '\n', { mode: 0o600 });
         console.log('\n  A new stats key (any old one stops working):');
       } else console.log('\n  The stats key:');
