@@ -2048,20 +2048,9 @@ if (aboutWall) {
   interactive.push(faceMesh); radio.meshes.push(faceMesh);
   radioPaint();
 }
-/* A browser lets sound start only after a first touch, click or key on the
-   page. So the radio tries at once, and if it is held back it starts on
-   that first gesture, whatever it was. A stop pressed before then wins. */
+/* The radio starts off: nothing plays until somebody presses play. At
+   20% when they do. */
 let radioUserStopped = false;
-function radioAuto() {
-  if (radio.playing || radioUserStopped) return;
-  radioStart();
-  if (radio.el) radio.el.play().catch(() => {});
-}
-setTimeout(radioAuto, 300);
-['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, function first() {
-  if (!radio.playing && !radioUserStopped) radioAuto();
-  if (radio.playing) ['pointerdown', 'keydown', 'touchend'].forEach(e2 => removeEventListener(e2, first, true));
-}, true));
 function animateRadio(dt) {
   const k = 1 - Math.pow(0.0015, dt);
   radio.meshes.forEach(m => {
@@ -2229,6 +2218,8 @@ function updateHover() {
 
 /* One place decides what a press does, so VR and the desktop cannot drift. */
 function select(obj) {
+  /* a space may hold a press back (a friend watching a game cannot answer it) */
+  if (obj && inSpace && space && space.willSelect && space.willSelect(obj) === false) return;
   if (obj && typeof obj.userData.onSelect === 'function') obj.userData.onSelect();
 }
 
@@ -2531,7 +2522,15 @@ const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
                                saveFile, pickFile, filesNow: () => !presenting() }),
-  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url) })
+  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url),
+                               /* the others in the space: who plays, who watches */
+                               net: {
+                                 live: () => company.live && company.peers > 0,
+                                 me: () => (company.net && company.net.id) || null,
+                                 sees: id => !!(company.sees && company.sees(id)),
+                                 act: (a, v) => company.act(a, v),
+                                 share: () => shareState(),
+                               } })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -2661,8 +2660,8 @@ const company = makeCompany({
     applying = false;
   },
 
-  onAct(what, v) {
-    if (inSpace && space && space.follow) { applying = true; try { space.follow(what, v); } finally { applying = false; } }
+  onAct(what, v, from) {
+    if (inSpace && space && space.follow) { applying = true; try { space.follow(what, v, from); } finally { applying = false; } }
   },
 
   onChange(co) { hudText(); gateWho(co); },

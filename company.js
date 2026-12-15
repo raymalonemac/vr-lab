@@ -246,6 +246,7 @@ export function makeCompany({
 
   /* ---- what the room asks for ------------------------------------------ */
 
+  co.sees = id => net.peers.has(id) && visible(id);
   co.goto = id => {
     net.goto(id);
     /* gone from where I was at once, bodies and voices, before the relay answers */

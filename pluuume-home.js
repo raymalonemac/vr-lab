@@ -515,7 +515,7 @@ export function makeHome(THREE, o) {
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 
   /* the light panel */
-  /* on a lectern just behind Santa, facing the corner she starts in, so she
+  /* on a lectern in the start corner, facing the corner she starts in, so she
      works the switches looking out over the room and sees it change */
   const LP = panel(.72, .54, 720, 540);
   const lectern = new THREE.Group(); lectern.position.set(5.95, 0, 5.95); lectern.rotation.y = Math.PI / 4; group.add(lectern);

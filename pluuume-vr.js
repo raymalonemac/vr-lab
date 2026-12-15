@@ -75,9 +75,16 @@ const CONF = { b: ['d', 'p'], d: ['b', 'q'], p: ['q', 'b'], q: ['p', 'd'], m: ['
 const FEM = new Set(['étoiles', 'cloches', 'chaussettes']);
 const de = pl => (/^[aeiouéèêh]/i.test(pl) ? 'd’' : 'de ') + pl;
 const tous = pl => (FEM.has(pl) ? 'toutes' : 'tous') + ' les ' + pl;
-const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* The dice. During a question they are seeded, so a friend watching from
+   another headset rolls exactly what the player rolled and sees the same
+   question; the rest of the time they are just Math.random. */
+let RNG = Math.random;
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rand = (a, b) => Math.floor(RNG() * (b - a + 1)) + a;
+const pick = a => a[Math.floor(RNG() * a.length)];
+/* for what happens on its own clock (Pluuume wandering, a tickle): never the seeded dice */
+const pickRaw = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(RNG() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function near(n, k, lo, hi) {
   const s = new Set([n]);
   let g = 0;
@@ -88,7 +95,7 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-export function mount({ THREE, scene, camera, leave, low = false }) {
+export function mount({ THREE, scene, camera, leave, low = false, net = null }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -113,7 +120,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   const useName = () => { const u = sinceName >= 4 || (sinceName >= 2 && Math.random() < .35); sinceName = u ? 0 : sinceName + 1; return u; };
   function fmt(s) {
     if (!s.includes('{n}')) return s;
-    const spoken = NAME.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').trim();
+    const spoken = (watching ? leadName : NAME).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').trim();
     if (useName() && spoken) return s.replace(/\{n\}/g, spoken);
     return s.replace(/\b(pour|de|avec) \{n\}/g, '$1 toi').replace(/\s*,\s*\{n\}/g, '').replace(/\s*\{n\}\s*,/g, ',')
             .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
@@ -230,7 +237,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .68, 12), woodStd); col.position.y = .35; stand.add(col);
     const ft = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, .03, 24), woodStd); ft.position.y = .015; stand.add(ft); }
   HOME.bouquet.position.set(5.1, .72, 1.2); HOME.bouquet.rotation.y = -2.2; group.add(HOME.bouquet);
-  [[-2.25, -2.55, 1.0], [-4.6, .6, .45], [4.6, -4.6, .5], [5.3, 5.3, .55], [-5.0, 4.8, .4], [5.1, 1.2, .3], [-1.6, 3.6, .2], [1.6, 3.6, .2]].forEach(a => HOME.ob(...a));
+  [[-2.25, -2.55, 1.0], [-4.6, .6, .45], [4.6, -4.6, .5], [-3.0, 5.2, .55], [-5.0, 4.8, .4], [5.1, 1.2, .3], [-1.6, 3.6, .2], [1.6, 3.6, .2]].forEach(a => HOME.ob(...a));
   for (let z = -3; z <= 3.4; z += .5) HOME.ob(5.8, z, .14);
   HOME.ob(5.95, 5.95, .32);   /* the light lectern */
   const EARN_COLS = [0xff6fae, 0xffd36e, 0xc58bff, 0x66e0d0, 0xff9a7a, 0xfff0f6];
@@ -268,8 +275,9 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   }
   BOX.pick.forEach(m => { m.userData.onSelect = openBox; });
 
-  /* the blow-mold Santa and his candle, behind her to the right */
-  const SANTA = PR.santa(); SANTA.group.scale.setScalar(1.15); SANTA.group.position.set(5.3, 0, 5.3); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
+  /* the blow-mold Santa and his candle, over by the front wall on the left,
+     out of the start corner, looking into the room */
+  const SANTA = PR.santa(); SANTA.group.scale.setScalar(1.15); SANTA.group.position.set(-3.0, 0, 5.2); SANTA.group.lookAt(0, 0, 0); group.add(SANTA.group);
   /* the sideboard things */
   /* the little things, spread round the room: the lantern on the side
      table, the ceramic tree by the railing, and the locomotive running
@@ -386,7 +394,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
     const away = Math.random() < .4;
     const her = new THREE.Vector3(); camera.getWorldPosition(her); her.y = 0;
     const far = PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5 && (!away || p.distanceTo(her) > pluFly.to.distanceTo(her) + .4));
-    const to = spot || pick(far.length ? far : PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
+    const to = spot || pickRaw(far.length ? far : PLU_SPOTS.filter(p => p.distanceTo(pluFly.to) > .5));
     pluFly.from.copy(plu.position); pluFly.to.copy(to); pluFly.t = 0; pluFly.next = 9 + Math.random() * 7;
     pluWalk.go(to);
   }
@@ -406,16 +414,16 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   };
   const pluWalk = HOME.walker(plu, .75, () => obstacles('plu'));
   HOME.startCat([[-1.4, -1.0], [-4.0, 1.7], [3.6, -1.8], [-4.2, 4.0], [.5, 5.2], [4.0, -5.4], [-5.4, -1.0], [2.6, 3.8], [-.5, -5.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), () => obstacles('cat'));
-  PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pick(TICKLE)); }; });
+  PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pickRaw(TICKLE)); }; });
   group.add(plu);
   const abby = new THREE.Mesh(new THREE.PlaneGeometry(.82, .9), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
   abby.position.set(-.9, -1, -1.6);
-  abby.userData.onSelect = () => { sfx.bark(); burst(abby.position.clone().add(new THREE.Vector3(0, .4, 0)), 30); speak(pick(ABBY_LINES)); };
+  abby.userData.onSelect = () => { sfx.bark(); burst(abby.position.clone().add(new THREE.Vector3(0, .4, 0)), 30); speak(pickRaw(ABBY_LINES)); };
   group.add(abby);
   loadTex('pluuume/abby.png', t => { abby.material.map = t; abby.material.needsUpdate = true; });
   let abbyUp = 0, abbyUntil = 0, abbyX = -.9;
   const abbyPop = (secs = 4.5, x) => {
-    if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pick([-1.0, -.55, .6, 1.0]); sfx.bark(); };
+    if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pickRaw([-1.0, -.55, .6, 1.0]); sfx.bark(); };
 
   /* ================= fairy dust ================= */
   const NB = 220, dustPos = new Float32Array(NB * 3), dustCol = new Float32Array(NB * 3), dustVel = [], dustLife = new Float32Array(NB);
@@ -431,7 +439,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
       const i = dustAt++ % NB;
       dustPos.set([p.x, p.y, p.z], i * 3);
       dustVel[i].set((Math.random() - .5) * 1.6, Math.random() * 1.4 + .2, (Math.random() - .5) * 1.6);
-      dustCol.set(pick(SPARK), i * 3);
+      dustCol.set(pickRaw(SPARK), i * 3);
       dustLife[i] = 1;
     }
   }
@@ -651,6 +659,14 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
 
   /* ================= the game ================= */
   let state = 'who', game = null, R = null, lastLine = '', now = 0;
+  /* ---- together: one player, the others watch ----
+     Whoever opens a game is the player. Everybody else in Pluuume follows
+     the same game, question by question, and sees every touch and every
+     stroke, but cannot answer: they help by voice. The next person to open
+     a game becomes the player. */
+  let lead = null, leadName = '', watching = false;
+  const PLAYING = new Set(['play', 'count', 'compte-find']);
+  const together = () => !!(net && net.live());
   const say = s => { lastLine = s; speak(s); };
   const NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt'];
   /* the colouring book: just for fun, no stars */
@@ -707,7 +723,8 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   function startGame(id) {
     clearStage();
     game = id;
-    R = { i: 0, n: ROUND_N[id] || 5, first: 0, tries: 0, used: [], lv: Math.min(GAME_MAX[id], levelOf(id)) };
+    watching = false; lead = net ? net.me() : null;
+    R = { i: 0, n: ROUND_N[id] || 5, first: 0, tries: 0, used: [], lv: Math.min(GAME_MAX[id], levelOf(id)), seed: (Math.random() * 4294967296) >>> 0 };
     if (id === 'lettres') { GLOBE.group.visible = true; GLOBE.group.scale.setScalar(.01); globeGrow = 0; }
     nextQ();
   }
@@ -717,8 +734,58 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
     R.tries = 0; R.locked = false;
     state = 'play';
     pluGo();
-    ASK[game](R.lv);
+    ask();
   }
+  /* the question itself, from the round's seed, so every headset rolls it the same */
+  function ask() {
+    if (!watching) tell();
+    R.pk = 0;
+    seededRun(R.seed + R.i * 7919, () => ASK[game](R.lv));
+    R.asked = R.i;
+  }
+  /* Run a step of the game on dice everybody shares: the question, every
+     step it schedules for later, and every touch. Each gets its own seed,
+     so what happens in between (a tickle, Pluuume wandering) cannot put the
+     headsets out of step. */
+  function seededRun(key, fn) {
+    const realR = Math.random, realT = window.setTimeout, was = RNG;
+    let n = 0;
+    RNG = seeded(key >>> 0); Math.random = RNG;
+    window.setTimeout = (cb, ms, ...a) => {
+      const k = (key * 31 + (++n) * 7) >>> 0;
+      return realT(() => seededRun(k, () => cb(...a)), ms);
+    };
+    try { return fn(); } finally { Math.random = realR; window.setTimeout = realT; RNG = was; }
+  }
+  const pressSeeded = m => seededRun(R.seed + R.i * 7919 + 1000003 * (++R.pk), () => m.userData.onSelect && m.userData.onSelect());
+  const where = () => (!watching && R && game && PLAYING.has(state))
+    ? { g: game, s: R.seed, lv: R.lv, n: R.n, i: R.i, first: R.first, used: R.used.slice(), name: NAME }
+    : null;
+  /* the player tells the others which question is up; late arrivals get it too */
+  function tell() {
+    if (!together()) return;
+    const q = where();
+    if (q) net.act('plu:q', q);
+    net.share();
+  }
+  /* follow the player into their question */
+  function watch(q, from) {
+    if (!q || !q.g || !ASK[q.g]) return;
+    lead = from; leadName = q.name || ''; watching = true;
+    if (game === q.g && R && R.seed === q.s && R.asked >= q.i && PLAYING.has(state)) return;   /* already there */
+    const fresh = !(game === q.g && R && R.seed === q.s);
+    clearStage();
+    game = q.g;
+    R = { i: q.i, n: q.n, first: q.first || 0, tries: 0, used: (q.used || []).slice(), lv: q.lv, seed: q.s };
+    if (fresh && q.g === 'lettres') { GLOBE.group.visible = true; GLOBE.group.scale.setScalar(.01); globeGrow = 0; }
+    else if (q.g === 'lettres') GLOBE.group.visible = true;
+    R.tries = 0; R.locked = false;
+    state = 'play';
+    pluGo();
+    ask();
+  }
+  /* the player's pointer, for the games you play by pointing */
+  const farRay = new THREE.Raycaster(); let farHeld = false, farAt = 0, rayAt = 0;
   function miss(m, line) {
     R.tries++; sfx.bad();
     if (m) m.userData.wob = 1;
@@ -1495,7 +1562,11 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
     const pct = R.first / R.n;
     const stars = pct === 1 ? 3 : pct >= .6 ? 2 : 1;
     let up = false, slot = 0;
-    if (P) {
+    const wasWatching = watching;
+    if (watching) { watching = false; guestOrn++; slot = Math.min(23, guestOrn - 1); }
+    else if (together()) net.share();      /* nobody is playing now */
+    if (wasWatching) { /* their stars are theirs: nothing saved here */ }
+    else if (P) {
       P.games = P.games || {};
       const g = P.games[game] = P.games[game] || { level: 1, rounds: 0, correct: 0, total: 0 };
       g.rounds = (g.rounds || 0) + 1; g.correct = (g.correct || 0) + R.first; g.total = (g.total || 0) + R.n;
@@ -1539,7 +1610,18 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
   const _lc = new THREE.Color(), HEMI0 = hemi.color.clone(), HEMIG0 = hemi.groundColor.clone(), AMB0 = amb.color.clone(), CEIL0 = ceilLight.color.clone();
   let lightMix = 0;
   function update(t, dt, hovered, ray, held) {
-    if (active) active(t, dt, ray, held);
+    if (watching) { if (active && t - farAt < 1.5) active(t, dt, farRay, farHeld); }
+    else if (active) {
+      active(t, dt, ray, held);
+      /* the others see the strokes as they are drawn */
+      if (together() && PLAYING.has(state) && t - rayAt > 1 / 15) {
+        rayAt = t;
+        const o = ray.ray.origin, d = ray.ray.direction, r3 = v => Math.round(v * 1000) / 1000;
+        net.act('plu:ray', [r3(o.x), r3(o.y), r3(o.z), r3(d.x), r3(d.y), r3(d.z), held ? 1 : 0]);
+      }
+    }
+    /* the player walked off or hung up: the game is nobody's now */
+    if (watching && lead && net && !net.sees(lead)) { watching = false; lead = null; menu(false); }
     COLOR.update(t, dt, hovered, ray, held);
     FIRE.update(t, dt, _c);
     HOME.update(t, dt, talking, ray);
@@ -1726,11 +1808,13 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
 
   /* ================= the room's handles ================= */
   const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
-  /* she starts in the corner behind Santa and his candle, facing the tree
-     in the far corner */
+  /* what answers a question: the player's alone while a game is on */
+  const GAMEPICKS = new Set([...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices]);
+  /* she starts in the corner by the light lectern, facing the tree in the
+     far corner */
   const START = { x: 6.55, z: 6.55 };
   START.yaw = Math.atan2(START.x - TREE.group.position.x, START.z - TREE.group.position.z);
-  return {
+  const api = {
     group,
     start: START,
     floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
@@ -1742,7 +1826,7 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
       quietReferrer(true);
       BOX.paintLabel(dodos());
       startWho();
-      HOME.radioAuto();
+      /* the radio waits for its play button, like the lab's */
     },
     allOff: () => {
       GA.pause(); gQueue = []; talking = false;
@@ -1751,11 +1835,38 @@ export function mount({ THREE, scene, camera, leave, low = false }) {
       HOME.radioOff(); COLOR.close();
     },
     /* what a test can see */
+    /* the room asks before a press does anything: a friend watching cannot answer */
+    willSelect(m) {
+      if (!GAMEPICKS.has(m) || !PLAYING.has(state)) return true;
+      if (watching) { tone(220, .08, 'sine', .06); return false; }
+      if (together()) { const i = pickables.indexOf(m); if (i >= 0) net.act('plu:pick', i); }
+      pressSeeded(m);            /* done here, on the shared dice */
+      return false;
+    },
+    snapshot: () => ({ q: where(), by: net ? net.me() : null }),
+    apply(st) { if (st && st.q && st.by) watch(st.q, st.by); },
+    follow(what, v, from) {
+      if (what === 'plu:q') watch(v, from);
+      else if (what === 'plu:pick') {
+        if (!watching || from !== lead) return;
+        const m = pickables[v];
+        if (m && m.visible && typeof m.userData.onSelect === 'function') pressSeeded(m);
+      } else if (what === 'plu:ray') {
+        if (!watching || from !== lead || !Array.isArray(v)) return;
+        farRay.ray.origin.set(v[0], v[1], v[2]); farRay.ray.direction.set(v[3], v[4], v[5]).normalize();
+        farHeld = !!v[6]; farAt = now;
+      }
+    },
+    get watching() { return watching; }, get lead() { return lead; },
     get state() { return state; }, get game() { return game; }, get round() { return R; },
     get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
     /* for a test: finish the question in front of her as if she got it */
     get showing() { return shown ? { scale: +shown.m.scale.x.toFixed(2), halo: +halo.material.opacity.toFixed(2), at: halo.position.toArray().map(v => +v.toFixed(2)) } : null; },
     _color: COLOR, _home: HOME,
+    /* for a test: open a game, and press something the way the room does */
+    _start: id => startGame(id),
+    _press: m => { if (api.willSelect(m) === false) return watching ? false : true; if (m.userData.onSelect) m.userData.onSelect(); return true; },
     _win: () => { if (R && !R.locked) { active = null; answered(null, 300); } }
   };
+  return api;
 }
