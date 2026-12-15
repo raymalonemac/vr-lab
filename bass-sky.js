@@ -110,6 +110,48 @@ float seams(float v, float n, float width){
 /* polar about straight ahead: angle around, and how far off-axis (0..pi) */
 vec2 aroundAhead(vec3 d){ return vec2(atan(d.y, d.x), acos(clamp(-d.z, -1.0, 1.0))); }
 
+/* ---- the face -------------------------------------------------------
+   One acid smiley, in coordinates where the face is 0.40 across: the
+   yellow disc (alpha in x) and its ink — rim, eyes, grin (alpha in y). */
+vec2 smiley(vec2 s){
+  float rad  = length(s);
+  float face = 1.0 - edge(rad, 0.40);
+  float ring = 1.0 - edge(abs(rad - 0.40), 0.024);
+  float eyeL = 1.0 - edge(length((s - vec2(-0.135, 0.115)) * vec2(1.0, 0.60)), 0.045);
+  float eyeR = 1.0 - edge(length((s - vec2( 0.135, 0.115)) * vec2(1.0, 0.60)), 0.045);
+  float marc = abs(length(s - vec2(0.0, 0.075)) - 0.238);
+  float grin = (1.0 - edge(marc, 0.034)) * (1.0 - edge(s.y, 0.020));
+  return vec2(face, clamp(ring + eyeL + eyeR + grin, 0.0, 1.0));
+}
+
+/* Small faces all over the sky, in every sky: four bands of them from the
+   horizon up, drifting round you, alternate bands the other way. Each
+   wobbles, takes its own colour off the neon wheel and swells a little on
+   the kick. About one cell in four is left empty so it never reads as
+   wallpaper. */
+vec3 smileys(vec3 col, vec3 d){
+  float lat = asin(clamp(d.y, -1.0, 1.0));
+  const float BH = 0.36;
+  float bi = floor((lat - 0.05) / BH);
+  if (bi < 0.0 || bi > 3.0) return col;
+  float latC = (bi + 0.5) * BH + 0.05;
+  float k = max(3.0, floor(6.2831853 * cos(latC) / BH));
+  float cw = 6.2831853 / k;
+  float dirn = mod(bi, 2.0) * 2.0 - 1.0;
+  float lo = mod(atan(d.z, d.x) + uT * 0.04 * dirn + bi * 0.7, 6.2831853);
+  float ci = floor(lo / cw);
+  float h = hash(vec2(ci, bi * 7.0 + 1.0));
+  if (h < 0.25) return col;
+  vec2 p = vec2((lo - (ci + 0.5) * cw) * cos(lat), lat - latC);
+  p -= (vec2(hash(vec2(bi, ci + 3.0)), hash(vec2(ci + 7.0, bi))) - 0.5) * vec2(cw * cos(latC), BH) * 0.18;
+  float R = 0.09 * (0.85 + 0.3 * h) * (1.0 + 0.18 * uFlash + 0.1 * uBass);
+  float wob = sin(uT * 1.2 + h * 40.0) * 0.35;
+  p = mat2(cos(wob), -sin(wob), sin(wob), cos(wob)) * p;
+  vec2 m = smiley(p / R * 0.40);
+  col = mix(col, neon(h * 3.0 + uHue), m.x);
+  return mix(col, INK, m.y);
+}
+
 /* ---- the three skies ------------------------------------------------ */
 
 /* PRINT, now LIQUID — the oil-wheel light show turned up to full: a
@@ -148,7 +190,7 @@ vec3 skySmiley(vec3 d, vec2 uv, float mark){
 
   vec3 A = ahead(d, 0.78);
   if (A.z > 0.5 && mark > 0.5) {
-    float sc = 0.75 / (1.0 + uFlash * 0.16 + uBass * 0.12);
+    float sc = 3.0 / (1.0 + uFlash * 0.16 + uBass * 0.12);   /* a quarter of the size it was */
     vec2 s = A.xy * sc;
     float wob = sin(uT * 0.9) * 0.18;
     s = mat2(cos(wob), -sin(wob), sin(wob), cos(wob)) * s;
@@ -159,36 +201,36 @@ vec3 skySmiley(vec3 d, vec2 uv, float mark){
     col = mix(col, neon(ang / 6.2831853 + uT * 0.4 + uHue), rays * 0.85);
     float halo = 1.0 - edge(abs(rad - 0.44 - 0.02 * sin(uT * 5.0)), 0.022);
     col = mix(col, neon(ang / 6.2831853 - uT * 0.6), halo);
-    float face  = 1.0 - edge(rad, 0.40);
-    float ring  = 1.0 - edge(abs(rad - 0.40), 0.018);
-    float eyeL  = 1.0 - edge(length((s - vec2(-0.135, 0.115)) * vec2(1.0, 0.60)), 0.041);
-    float eyeR  = 1.0 - edge(length((s - vec2( 0.135, 0.115)) * vec2(1.0, 0.60)), 0.041);
-    float marc  = abs(length(s - vec2(0.0, 0.075)) - 0.238);
-    float grin  = (1.0 - edge(marc, 0.030)) * (1.0 - edge(s.y, 0.020));
-    col = mix(col, uMark, face);
-    col = mix(col, INK,   clamp(ring + eyeL + eyeR + grin, 0.0, 1.0));
+    vec2 sm = smiley(s);
+    col = mix(col, uMark, sm.x);
+    col = mix(col, INK,   sm.y);
   }
   return col;
 }
 
-/* SQUELCH — a twisting checkered tunnel pulling you toward the point
-   the road runs to. The filter sets how fast you fall in and how hard
-   it twists, so the sky is still part of the instrument. */
+/* SQUELCH — a tunnel of light pulling you toward the point the road runs
+   to: thin neon streaks twisting down its length and rings of light
+   rushing past, no checkerboard. The filter sets how hard it twists and
+   the synth drives you down it, so the sky is still part of the
+   instrument. */
 vec3 skySquelch(vec3 d, vec2 uv){
   vec2 pr = aroundAhead(d);
   float z = 0.55 / (pr.y + 0.04);                 /* depth down the tunnel */
-  float v = z + uT * 0.8 + uSynT * 6.0;           /* the synth drives you down it */
-  float u = pr.x / 6.2831853 * 12.0 + z * (0.25 + 0.6 * uCut) + uT * 0.15;
-  float chk = sin(u * 3.1415927) * sin(v * 3.1415927);
-  float w = fwidth(chk) + 1e-4;
-  float cells = smoothstep(-w, w, chk);
-  vec3 col = neon(bands(v * 0.06 + pr.x / 6.2831853 + uHue, 8.0));
-  col = mix(col, col * 0.18, cells * 0.8);
-  /* past the point a pixel can show it, the pattern gives way to glow
-     instead of shimmering */
+  float v = z + uT * 0.8 + uSynT * 6.0;
+  float a = pr.x / 6.2831853;
+  float tw = a * 14.0 + z * (0.25 + 0.6 * uCut) + uT * 0.12;
+  /* thin lines, faded to their own average where a pixel cannot hold them */
+  float ls = abs(fract(tw) - 0.5) * 2.0;
+  float streak = smoothstep(1.0 - (0.12 + fwidth(tw) * 2.0), 1.0, ls);
+  float rs = abs(fract(v * 0.5) - 0.5) * 2.0;
+  float ring = smoothstep(0.82 - fwidth(v) * 2.0, 1.0, rs);
   float far = smoothstep(0.35, 1.2, fwidth(v));
-  col = mix(col, neon(uHue + 0.5), far);
-  col *= 0.75 + 0.6 * uBass;
+  streak = mix(streak, 0.18, smoothstep(0.3, 1.0, fwidth(tw)));
+  ring = mix(ring, 0.15, far);
+  vec3 col = INK * 0.5 + neon(v * 0.05 + a + uHue) * 0.10;
+  col += neon(tw * 0.07 + uHue) * streak * (0.75 + 0.6 * uBass);
+  col += neon(v * 0.04 + uHue + 0.5) * ring * (0.55 + 0.5 * uFlash);
+  col = mix(col, neon(uHue + 0.5) * 0.8, far * 0.6);
   col += vec3(1.0, 0.95, 1.0) * exp(-pr.y * (7.0 - 3.0 * uBright)) * (0.45 + 0.5 * uFlash + 0.4 * uBass);
   return col;
 }
@@ -199,51 +241,42 @@ vec3 skyOf(float which, vec3 d, vec2 uv, float mark){
   return skySquelch(d, uv);
 }
 
-/* ---- the floor: a dance floor ---------------------------------------
-   Still a real plane with true perspective, still scrolling with the
-   road. Now it is two-metre light-up tiles that reshuffle on every kick,
-   neon rings rippling out from where you stand, glowing rainbow grid
-   lines, and the sky laid into it as coloured light. Far away, where a
-   tile would be smaller than a pixel and start to sparkle, it settles
-   into the average glow instead. */
+/* ---- the floor: liquid light --------------------------------------
+   A real plane with true perspective, scrolling with the road. No tiles
+   and no grid any more: a black glass floor with the sky lying in it,
+   and threads of neon light running over it like light through water,
+   folding harder as the 303 gets loud. Far off, where a thread would be
+   thinner than a pixel and sparkle, it settles into its own glow. */
 vec3 floorAt(vec3 d, vec2 uv, vec3 ref){
   float t = uEye / -d.y;
   vec2 here = vec2(d.x, d.z) * t;
   vec2 w = here; w.y += uRoad;
   float fade = 1.0 / (1.0 + t * t * 0.0022);
-
-  vec2 tw = w * 0.5;
-  vec2 cell = floor(tw), f = fract(tw);
-  float h = hash(cell + floor(uBeat) * vec2(7.13, 3.71));
-  float lit = step(0.52, h);
-  vec3 tile = neon(h * 2.0 + uHue) * lit * (0.45 + 0.55 * uFlash + 0.5 * uBass);
-  float rim = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-  float inner = edge(rim, 0.06);
-  float lod = clamp(fwidth(tw.x) + fwidth(tw.y), 0.0, 1.0);
-  tile = mix(tile * inner, neon(uHue) * 0.22, smoothstep(0.25, 0.7, lod));
+  float dist = length(here);
 
 #ifdef LOW
-  /* a Quest 2: a dark floor and its grid, nothing lit, nothing reflected */
-  vec2 gl = abs(fract(tw) - 0.5) / fwidth(tw);
-  float gr = 1.0 - min(min(gl.x, gl.y), 1.0);
-  return mix(INK, neon(uHue) * 0.5, gr * 0.6 * fade);
+  /* a Quest 2: a plain dark floor, nothing lit, nothing reflected */
+  return mix(INK, INK * 1.6, fade * 0.5);
 #endif
-  vec3 col = INK + tile;
+  vec2 qv = w * 0.32;
+  float n1 = fbm(qv * 0.8 + vec2(uT * 0.07, -uT * 0.05));
+  float f1 = sin((qv.x + n1 * (3.0 + 2.0 * uBass)) * 2.7 + uT * 0.8);
+  float f2 = sin((qv.y * 1.2 - n1 * 2.6) * 2.4 - uT * 0.6 + uSynT * 4.0);
+  float c = abs(f1 + f2 * 0.9);
+  float cw = fwidth(c);
+  float thread = 1.0 - smoothstep(0.0, 0.10 + cw * 1.5 + 0.06 * uBass, c);
+  thread = mix(thread, 0.10, smoothstep(0.25, 1.0, cw));
+  vec3 col = INK * 0.55;
+  col += neon(n1 * 1.4 + dist * 0.02 + uHue) * thread * (0.40 + 0.55 * uBass + 0.45 * uFlash) * fade;
 
-  /* the sky, as light on a wet floor */
+  /* the sky, as light on black glass */
   float wet = clamp(1.0 + d.y * 1.9, 0.0, 1.0);
-  col += ref * wet * 0.4;
+  col += ref * wet * 0.42;
 
-  /* rings rolling out from your feet, one per beat */
-  float dist = length(here);
+  /* one soft ring rolling out from your feet on each beat */
   float rp = fract(dist * 0.18 - uT * 0.55);
-  float ripple = (1.0 - edge(abs(rp - 0.5), 0.03 + 0.05 * uBass)) * fade;
-  col = mix(col, neon(dist * 0.04 - uT * 0.2 + uHue + 0.5), ripple * 0.8);
-
-  /* the grid, glowing, its colour running away from you */
-  vec2 g = abs(fract(tw) - 0.5) / fwidth(tw);
-  float grid = 1.0 - min(min(g.x, g.y), 1.0);
-  col = mix(col, neon(dist * 0.03 - uT * 0.35 + uHue), grid * 0.85 * fade);
+  float ripple = (1.0 - edge(abs(rp - 0.5), 0.02 + 0.04 * uBass)) * fade;
+  col = mix(col, neon(dist * 0.04 - uT * 0.2 + uHue + 0.5), ripple * 0.45);
   return col;
 }
 
@@ -265,6 +298,7 @@ void main(){
   } else {
     col = skyOf(uA, d, uv, 1.0);
     if (uMix < 0.999) col = mix(skyOf(uB, d, uv, 1.0), col, uMix);
+    col = smileys(col, d);
   }
 
   /* the horizon, a rainbow running round you */

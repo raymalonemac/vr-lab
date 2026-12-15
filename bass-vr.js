@@ -21,6 +21,7 @@ import { makeSky } from './bass-sky.js';
 import { makeRave } from './bass-lights.js';
 import { movable } from './panel-move.js';
 import * as Slots from './bass-slots.js';
+import { makeLasers } from './bass-lasers.js';
 import * as Midi from './bass-midi.js';
 import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
@@ -106,13 +107,16 @@ export function mount({
   /* the light rig: beams that ride the music and light up the panels */
   const rave = low ? { group: new THREE.Group(), wire() {}, update() {} } : makeRave({ THREE });
   group.add(rave.group);
+  /* the lasers: forty-eight beams riding the music (none on a Quest 2) */
+  const lasers = low ? { group: new THREE.Group(), update() {} } : makeLasers({ THREE });
+  group.add(lasers.group);
 
   /* The face is worked out per pixel on the sphere, so there is nothing
      there for a ray to hit. This disc is where it is: a 28-degree cone
      lifted 0.60 ahead of you, exactly the numbers the shader uses, on a
      plane thirty metres out. It is invisible, it is a child of the sky
      so it walks with you, and two taps on it turn the face's colour. */
-  const MARK_Z = 30, MARK_LIFT = 0.60, MARK_R = 0.40 / 0.75;
+  const MARK_Z = 30, MARK_LIFT = 0.60, MARK_R = 0.40 / 3.0;   /* a quarter of the size it was */
   const markPick = new THREE.Mesh(
     new THREE.CircleGeometry(MARK_R * MARK_Z, 40),
     new THREE.MeshBasicMaterial({ visible: false })
@@ -154,6 +158,7 @@ export function mount({
 
   let seed = makeSeed(), root = 36 + 9, scaleIdx = 0;   /* A, minor pentatonic */
   let pattern = [];
+  let chainOn = false;                 /* the chain is what is playing */
   const history = []; let hpos = -1;
 
   const Q = () => ({
@@ -165,6 +170,7 @@ export function mount({
   const style = () => (styleOn && STYLE) ? STYLE : null;
 
   function reshape() {                 /* same dice, new fader values */
+    if (chainOn) return;               /* the chain is playing: leave it be */
     pattern = resolve(seed, root, sci(), Q(), style());
     transport.retweak(pattern);
     rollDirty = true;
@@ -173,6 +179,7 @@ export function mount({
   }
 
   function generate(quiet) {
+    chainOn = false;
     seed = makeSeed();                 /* rolled dice, not a file any more */
     if (styleOn && STYLE) { seed.sty = STYLE; scaleIdx = styleScale(STYLE); }
     pattern = resolve(seed, root, sci(), Q(), style());
@@ -191,6 +198,7 @@ export function mount({
   function goHistory(i) {
     if (i < 0 || i >= history.length) return;
     hpos = i;
+    chainOn = false;
     const h = history[i];
     seed = h.seed; root = h.root; scaleIdx = h.scale;
     for (const k in h.gen) P[k] = h.gen[k];
@@ -375,9 +383,11 @@ export function mount({
      whole time with your chin on your chest. Two by two on the right, at
      the height of the page, is a glance. It wears a white bar like
      everything else, so if that is still wrong for you, move it. */
-  const RACKW = 820, RACKH = 700;
-  const rack = surface('rack', 0.76, 0.649, RACKW, RACKH,
-                       { x: 1.30, y: 1.32, z: -1.22, aimX: 0, aimY: 1.60, aimZ: 0.1 });
+  /* Eight now, two rows of four, with the chain under them. Wider than
+     the old two-by-two, so it stands a little further out to the right. */
+  const RACKW = 1304, RACKH = 800;
+  const rack = surface('rack', 1.209, 0.742, RACKW, RACKH,
+                       { x: 1.62, y: 1.30, z: -1.02, aimX: 0, aimY: 1.60, aimZ: 0.1 });
 
   /* regions: a flat list per surface, hit by uv */
   const BHOT = bar.hot, RHOT = rack.hot;
@@ -611,6 +621,7 @@ export function mount({
       delete seed.__steps;
     }
     if (typeof st.sky === 'number' && st.sky !== sky.mode) sky.set(st.sky);
+    chainOn = false;
     pattern = resolve(seed, root, sci(), Q(), style());
     transport.setPattern(pattern, true);
     rollDirty = true;
@@ -1082,6 +1093,46 @@ export function mount({
     return true;
   }
 
+  /* ---- the chain ----------------------------------------------------
+     Up to four lines, dragged in from a slot or straight off the roll,
+     played one after another as a single loop. PLAY CHAIN puts it on the
+     transport at the top of the next bar; Generate, a slot or the history
+     takes you back to one line. */
+  let chain = Slots.loadChain();
+  let litLink = -1;
+  const chainPattern = () => {
+    const out = [];
+    for (const c of chain) if (c) { try { out.push(...patternOf(c)); } catch (_) {} }
+    return out;
+  };
+  function playChain(on = !chainOn) {
+    const pat = on ? chainPattern() : [];
+    chainOn = !!(on && pat.length);
+    pattern = chainOn ? pat : resolve(seed, root, sci(), Q(), style());
+    transport.setPattern(pattern, true);
+    if (chainOn && !transport.playing) { Bass.init(); transport.play(); }
+    rollDirty = true;
+    paint();
+    return chainOn;
+  }
+  function chainPut(c, take) {
+    if (c < 0 || c >= Slots.CHAIN_N) return false;
+    take = Slots.clean(take);
+    if (!take) return false;
+    chain[c] = take; drawnFor(take);
+    Slots.saveChain(chain);
+    if (chainOn) playChain(true);
+    paintRack();
+    return true;
+  }
+  function chainClear(c) {
+    if (c === undefined) chain = new Array(Slots.CHAIN_N).fill(null);
+    else chain[c] = null;
+    Slots.saveChain(chain);
+    if (chainOn) playChain(chain.some(Boolean));
+    paintRack();
+  }
+
   /* The notes a slot holds, built back out of what it kept. */
   function patternOf(sl) {
     if (!sl) return [];
@@ -1167,14 +1218,19 @@ export function mount({
 
   /* ---- the rack, drawn ------------------------------------------------ */
 
-  const SLOT_W = 376, SLOT_H = 296, SLOT_GX = 24, SLOT_GY = 24, SLOT_X0 = 22, SLOT_Y0 = 62;
+  const SLOT_W = 300, SLOT_H = 236, SLOT_GX = 20, SLOT_GY = 20, SLOT_X0 = 22, SLOT_Y0 = 62;
   const slotBox = i => ({
-    x: SLOT_X0 + (i % 2) * (SLOT_W + SLOT_GX),
-    y: SLOT_Y0 + ((i / 2) | 0) * (SLOT_H + SLOT_GY),
+    x: SLOT_X0 + (i % 4) * (SLOT_W + SLOT_GX),
+    y: SLOT_Y0 + ((i / 4) | 0) * (SLOT_H + SLOT_GY),
     w: SLOT_W, h: SLOT_H,
   });
+  /* the chain, under the slots: four links in a row */
+  const CHAIN_Y = SLOT_Y0 + 2 * SLOT_H + SLOT_GY + 66, CHAIN_H = 150;
+  const chainBox = c => ({ x: SLOT_X0 + c * (SLOT_W + SLOT_GX), y: CHAIN_Y, w: SLOT_W, h: CHAIN_H });
 
   let overSlot = -1;              /* the slot a dragged take is hovering */
+  let overChain = -1;             /* or the link of the chain */
+  let fromSlot = -1;              /* where the card in your hand came from */
 
   /* The rack's hit list is either the four slots or the shelf list. */
   function setRackMode() {
@@ -1182,6 +1238,10 @@ export function mount({
     if (picking < 0) for (let i = 0; i < Slots.N; i++) {
       const b = slotBox(i);
       box(RHOT, 'slot:' + i, b.x, b.y, b.w, b.h, () => recall(i));
+    }
+    if (picking < 0) for (let c = 0; c < Slots.CHAIN_N; c++) {
+      const b = chainBox(c);
+      box(RHOT, 'link:' + c, b.x, b.y, b.w, b.h, () => {});
     }
   }
 
@@ -1224,7 +1284,7 @@ export function mount({
     if (picking >= 0) { paintShelf(g); rack.tex.needsUpdate = true; return; }
 
     UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
-    UI.word(g, 'DRAG A LINE OFF THE ROLL', RACKW - SLOT_X0, 32,
+    UI.word(g, 'DRAG A LINE OFF THE ROLL, OR A SLOT INTO THE CHAIN', RACKW - SLOT_X0, 32,
             { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
 
     for (let i = 0; i < Slots.N; i++) {
@@ -1257,13 +1317,13 @@ export function mount({
         UI.word(g, live ? 'DROP IT' : 'EMPTY', b.x + b.w / 2, b.y + b.h / 2,
                 { size: 26, track: 0.3, colour: live ? UI.INK : UI.LINE });
         /* an empty slot can still be filled from a file */
-        key(g, 'open:' + i, b.x + b.w / 2 - 78, b.y + b.h - 70, 156, 52, 'OPEN', () => openInto(i));
+        key(g, 'open:' + i, b.x + b.w / 2 - 70, b.y + b.h - 64, 140, 50, 'OPEN', () => openInto(i));
         continue;
       }
 
       /* the line itself, in miniature */
       const sk = drawnFor(sl);
-      const gx = b.x + 18, gy = b.y + 48, gw = b.w - 36, gh = 110;
+      const gx = b.x + 16, gy = b.y + 46, gw = b.w - 32, gh = 72;
       g.fillStyle = INKA(0.05); UI.rr(g, gx, gy, gw, gh, 10); g.fill();
       const step = gw / Math.max(1, sk.length);
       for (let k = 0; k < sk.length; k++) {
@@ -1279,13 +1339,13 @@ export function mount({
       const line = (sl.steps ? (sl.name || 'FILE').toUpperCase()
                              : noteName(sl.root) + ' ' + (SCALE_SHORT[sl.scale] || '')) +
                    '  ' + sl.bars + 'BAR  ' + Math.round(sl.bpm);
-      UI.word(g, line, b.x + b.w / 2, gy + gh + 26,
+      UI.word(g, line, b.x + b.w / 2, gy + gh + 24,
               { size: 21, track: 0.1, colour: UI.MUT, halo: false, max: b.w - 36 });
 
-      const kw = 96, kh = 52, ky = b.y + b.h - 68;
-      key(g, 'save:' + i, b.x + 18, ky, kw, kh, 'SAVE', () => saveSlot(i));
-      key(g, 'open:' + i, b.x + 18 + kw + 10, ky, kw, kh, 'OPEN', () => openInto(i));
-      key(g, 'clear:' + i, b.x + b.w - 18 - 56, ky, 56, kh, '×', () => clearSlot(i));
+      const kw = 84, kh = 50, ky = b.y + b.h - 64;
+      key(g, 'save:' + i, b.x + 16, ky, kw, kh, 'SAVE', () => saveSlot(i));
+      key(g, 'open:' + i, b.x + 16 + kw + 8, ky, kw, kh, 'OPEN', () => openInto(i));
+      key(g, 'clear:' + i, b.x + b.w - 16 - 54, ky, 54, kh, '×', () => clearSlot(i));
 
       /* What just happened, in the corner — not across the picture, which
          is the one thing in the slot worth looking at. */
@@ -1301,8 +1361,61 @@ export function mount({
       if (hot) { UI.rr(g, b.x, b.y, b.w, b.h, 22); g.strokeStyle = UI.INK; g.lineWidth = 7; g.stroke(); }
     }
 
+    paintChain(g);
     sinkPressed(rack);
     rack.tex.needsUpdate = true;
+  }
+
+  function paintChain(g) {
+    const hy = CHAIN_Y - 34;
+    UI.word(g, 'CHAIN', SLOT_X0, hy, { size: 26, track: 0.34, align: 'left', colour: chainOn ? UI.INK : UI.MUT });
+    const filled = chain.filter(Boolean).length;
+    key(g, 'chainplay', RACKW - SLOT_X0 - 220 - 12 - 150, hy - 28, 220, 54,
+        chainOn ? '■ STOP CHAIN' : '▶ PLAY CHAIN', () => playChain());
+    key(g, 'chainclear', RACKW - SLOT_X0 - 150, hy - 28, 150, 54, 'CLEAR', () => chainClear());
+    UI.word(g, filled ? filled + ' OF 4' : 'EMPTY', SLOT_X0 + 150, hy, { size: 21, track: 0.16, align: 'left', colour: UI.MUT });
+    /* which link is sounding: the playhead's place in the whole loop */
+    let nowLink = -1;
+    if (chainOn && transport.playing && pattern.length) {
+      let at = Math.round(transport.view.pos) % pattern.length, acc = 0;
+      for (let c = 0; c < chain.length; c++) {
+        if (!chain[c]) continue;
+        const n = (chain[c].__len = chain[c].__len || patternOf(chain[c]).length);
+        if (at < acc + n) { nowLink = c; break; }
+        acc += n;
+      }
+    }
+    for (let c = 0; c < Slots.CHAIN_N; c++) {
+      const b = chainBox(c), sl = chain[c], live = overChain === c;
+      UI.rr(g, b.x, b.y, b.w, b.h, 20);
+      if (sl) {
+        g.fillStyle = UI.INK;
+        g.save(); g.translate(0, 6); UI.rr(g, b.x, b.y, b.w, b.h, 20); g.fill(); g.restore();
+        UI.rr(g, b.x, b.y, b.w, b.h, 20);
+        g.fillStyle = nowLink === c ? UI.LIME : UI.WHITE; g.fill();
+        g.strokeStyle = UI.INK; g.lineWidth = live ? 7 : 3; g.stroke();
+        const sk = drawnFor(sl);
+        const gx = b.x + 14, gy = b.y + 44, gw = b.w - 28 - 60, gh = 64;
+        const step = gw / Math.max(1, sk.length);
+        for (let k = 0; k < sk.length; k++) {
+          const st = sk[k]; if (!st) continue;
+          const y = gy + gh - 8 - st.y * (gh - 16);
+          UI.rr(g, gx + k * step + 1, y - 4, Math.max(3, step - 2), 8, 3);
+          g.fillStyle = st.x ? UI.wheelAt(k / BAR / 4) : UI.MUT; g.fill();
+        }
+        UI.word(g, sl.bars + ' BAR', b.x + 14 + gw / 2, b.y + b.h - 22, { size: 19, track: 0.12, colour: UI.MUT, halo: false });
+        key(g, 'linkx:' + c, b.x + b.w - 14 - 54, b.y + b.h / 2 - 25, 54, 50, '×', () => chainClear(c));
+      } else {
+        g.setLineDash([12, 10]);
+        g.strokeStyle = live ? UI.INK : UI.LINE; g.lineWidth = live ? 7 : 4; g.stroke();
+        g.setLineDash([]);
+        UI.word(g, live ? 'DROP IT' : 'DRAG HERE', b.x + b.w / 2, b.y + b.h / 2 + 10,
+                { size: 22, track: 0.26, colour: live ? UI.INK : UI.LINE });
+      }
+      UI.word(g, String(c + 1), b.x + 16, b.y + 24, { size: 24, track: 0.2, align: 'left', colour: sl ? UI.INK : UI.LINE, halo: !sl });
+      /* an arrow to the next link */
+      if (c < Slots.CHAIN_N - 1) UI.word(g, '›', b.x + b.w + SLOT_GX / 2, b.y + b.h / 2, { size: 30, colour: UI.MUT, halo: false });
+    }
   }
 
   /* a small printed key on the rack, registered as it is drawn */
@@ -1375,7 +1488,8 @@ export function mount({
     g.fillStyle = UI.WHITE; g.fill();
     g.strokeStyle = UI.INK; g.lineWidth = 4; g.stroke();
 
-    const sk = Slots.sketch(inHand, pattern);
+    let sk = [];
+    try { sk = Slots.sketch(inHand && inHand.steps ? inHand : null, patternOf(inHand)); } catch (_) { sk = Slots.sketch(inHand, pattern); }
     const gx = 34, gy = 46, gw = CARDW - 68, gh = 104;
     const step = gw / Math.max(1, sk.length);
     for (let k = 0; k < sk.length; k++) {
@@ -1392,11 +1506,12 @@ export function mount({
     card.tex.needsUpdate = true;
   }
 
-  function liftTake(ray) {
-    if (!pattern.length) return false;
-    inHand = takeNow();
+  function liftTake(ray, from = -1) {
+    if (from < 0 && !pattern.length) return false;
+    inHand = from >= 0 ? Slots.clean(slots[from]) : takeNow();
+    fromSlot = from;
     if (!inHand) return false;
-    const hit = ray && ray.intersectObject(roll.pick, false)[0];
+    const hit = ray && ray.intersectObject(from >= 0 ? rack.pick : roll.pick, false)[0];
     cardDist = hit ? Math.max(0.4, hit.distance) : 0.9;
     cardFade = 0;
     card.mesh.visible = true;
@@ -1414,19 +1529,23 @@ export function mount({
 
     /* which slot it is over, if any */
     const h = hitFor(rack, ray);
-    let over = -1;
-    if (h) for (let i = 0; i < Slots.N; i++) {
-      const b = slotBox(i);
-      if (h.u >= b.x && h.u <= b.x + b.w && h.v >= b.y && h.v <= b.y + b.h) { over = i; break; }
+    let over = -1, link = -1;
+    const inside = (b, h) => h.u >= b.x && h.u <= b.x + b.w && h.v >= b.y && h.v <= b.y + b.h;
+    if (h && picking < 0) {
+      for (let i = 0; i < Slots.N; i++) if (inside(slotBox(i), h)) { over = i; break; }
+      for (let c = 0; c < Slots.CHAIN_N; c++) if (inside(chainBox(c), h)) { link = c; break; }
     }
-    if (over !== overSlot) { overSlot = over; paintRack(); }
+    if (over !== overSlot || link !== overChain) { overSlot = over; overChain = link; paintRack(); }
   }
 
   function dropTake() {
     if (!inHand) return false;
-    const took = overSlot >= 0 && dropInto(overSlot, inHand);
+    let took = false;
+    if (overChain >= 0) took = chainPut(overChain, inHand);
+    else if (overSlot >= 0 && overSlot === fromSlot) took = recall(fromSlot);   /* picked up and put back: a tap */
+    else if (overSlot >= 0) took = dropInto(overSlot, inHand);
     inHand = null;
-    overSlot = -1;
+    overSlot = -1; overChain = -1; fromSlot = -1;
     card.mesh.visible = false;
     paintRack();
     return took;
@@ -1437,6 +1556,12 @@ export function mount({
     for (const mv of MOVERS()) { if (mv.size(obj, rayRef)) { held = mv; return true; }
                                  if (mv.grab(obj, rayRef)) { held = mv; return true; } }
     if (obj === roll.pick) return liftTake(rayRef);
+    /* a full slot comes away in your hand too, for the chain or another slot */
+    if (obj === rack.pick && picking < 0) {
+      const h = hitFor(rack, rayRef);
+      const m = h && h.r && /^slot:(\d+)$/.exec(h.r.id);
+      if (m && slots[+m[1]]) return liftTake(rayRef, +m[1]);
+    }
     const face = FACE_OF.get(obj);
     if (!face || face === roll) return false;
     const h = hitFor(face, rayRef);
@@ -1488,6 +1613,13 @@ export function mount({
     /* a pressed key comes back up a moment later */
     if (downId && performance.now() - downAt > SINK_MS) { downId = null; downFace = null; paint(); }
 
+    /* the link of the chain that is sounding lights up as the loop runs on */
+    if (chainOn && transport.playing && pattern.length) {
+      const at = Math.round(transport.view.pos) % pattern.length;
+      let acc = 0, ln = -1;
+      for (let c = 0; c < chain.length; c++) { if (!chain[c]) continue; const n = (chain[c].__len = chain[c].__len || patternOf(chain[c]).length); if (at < acc + n) { ln = c; break; } acc += n; }
+      if (ln !== litLink) { litLink = ln; paintRack(); }
+    } else if (litLink !== -1) { litLink = -1; paintRack(); }
     /* the word a slot says after you do something to it, fading out */
     for (let i = 0; i < Slots.N; i++) {
       if (!msgT[i]) continue;
@@ -1534,6 +1666,7 @@ export function mount({
     sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road,
                      bass: lv.bass, bright: lv.bright });
     rave.update(dt, lv, sky.uniforms.uHue.value, v.playing);
+    lasers.update(dt, lv, sky.uniforms.uHue.value, v.playing);
 
     /* The sphere rides on the eye. If its centre is anywhere else the
        interpolated vDir stops being the view direction and the floor
@@ -1570,7 +1703,7 @@ export function mount({
               ...FACES().map(f => f.mv.grip),
               markPick],
     touch: [],
-    transport, P, Bass, sky, rave,
+    transport, P, Bass, sky, rave, lasers,
     get pattern() { return pattern; },
     get page() { return page; },
     get pages() { return [...open]; },
@@ -1583,6 +1716,9 @@ export function mount({
     /* the four slots, and every door into them */
     get slots() { return slots; },
     dropInto, recall, clearSlot, saveSlot, openInto, openFileInto,
+    get chain() { return chain; }, get chainOn() { return chainOn; }, chainPut, chainClear, playChain,
+    /* for a test: carry a slot (or the roll, -1) to a link of the chain */
+    _carry(from, link) { if (!liftTake(null, from)) return false; overChain = link; overSlot = -1; return dropTake(); },
     /* your layout, and the shelf the headset opens from */
     saveLayout, loadLayout,
     get backing() { return backing; },

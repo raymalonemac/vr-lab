@@ -1,4 +1,4 @@
-/* BASSLINER303 — the four slots.
+/* BASSLINER303 — the slots (eight, two rows of four) and the chain.
 
    A line you liked, dragged off the roll and kept. Four of them, because
    four is enough to hold a set's worth of ideas and few enough that you
@@ -20,7 +20,7 @@
    to be specific: `b303slots`, alongside the app's own `b303lib`. */
 
 const KEY = 'b303slots';
-export const N = 4;
+export const N = 8;           /* two rows of four */
 
 const blank = () => new Array(N).fill(null);
 
@@ -31,6 +31,22 @@ export function load() {
   const out = blank();
   for (let i = 0; i < N; i++) out[i] = clean(d[i]);
   return out;
+}
+
+/* The chain: up to four lines played one after another, as one loop.
+   Kept the same way the slots are, in its own key. */
+const CHAIN_KEY = 'b303chain';
+export const CHAIN_N = 4;
+export function loadChain() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(CHAIN_KEY) || 'null'); } catch (_) { d = null; }
+  const out = new Array(CHAIN_N).fill(null);
+  if (Array.isArray(d)) for (let i = 0; i < CHAIN_N; i++) out[i] = clean(d[i]);
+  return out;
+}
+export function saveChain(chain) {
+  try { localStorage.setItem(CHAIN_KEY, JSON.stringify(chain.slice(0, CHAIN_N).map(c => c && { ...c, __sk: undefined }))); return true; }
+  catch (_) { return false; }
 }
 
 export function save(slots) {
