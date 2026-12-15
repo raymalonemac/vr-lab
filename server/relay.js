@@ -150,10 +150,15 @@ function keyOk(req) {
   const want = statsKey(), got = String(req.headers['x-stats-key'] || '');
   if (!want || want.length < 16) return false;
   if (Date.now() - keyMiss.at > 60000) keyMiss = { at: Date.now(), n: 0 };
-  if (keyMiss.n >= 20) return false;                     /* too many wrong keys: a minute's rest */
+  if (keyMiss.n >= 20) return 'rest';                    /* too many wrong keys: a minute's rest */
   const a = Buffer.from(want), b = Buffer.from(got);
   const ok = a.length === b.length && timingSafeEqual(a, b);
-  if (!ok) { keyMiss.n++; if (got) log('stats page: wrong key from', req.headers['cf-connecting-ip'] || 'somewhere'); }
+  if (!ok) {
+    keyMiss.n++;
+    /* enough to tell a typo from a stale key, without writing the key down */
+    log('stats page: wrong key from', req.headers['cf-connecting-ip'] || 'somewhere',
+        got ? `(${got.length} characters, starts ${got.slice(0, 2)}…; the key is ${want.length}, starts ${want.slice(0, 2)}…)` : '(none sent)');
+  }
   return ok;
 }
 const cors = (req, res) => {
@@ -322,7 +327,9 @@ function serve() {
     if (req.url.startsWith('/admin/') && !atHome(req) && STATS_ORIGINS.has(req.headers.origin)) {
       cors(req, res);
       if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-      if (keyOk(req)) {
+      const k = keyOk(req);
+      if (k === 'rest') { res.writeHead(429, { 'content-type': 'text/plain' }); return res.end('wait a minute\n'); }
+      if (k) {
         const path = req.url.split('?')[0];
         if (path === '/admin/stats.json') return json(res, await statsNow());
         if (path === '/admin/log.json') return json(res, logOf(new URL(req.url, 'http://x').searchParams.get('file') || 'live'));

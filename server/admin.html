@@ -85,7 +85,7 @@
   <h2 style="margin-bottom:4px">VR Lab stats</h2>
   <p>Type the stats key. On the Mac mini, in Terminal:</p>
   <p><code>cd ~/vr-lab/server && node relay.js statskey</code></p>
-  <input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="stats key">
+  <input id="keyIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="stats key">
   <div id="keyMsg"></div>
   <button id="keyGo">Open</button>
   <p class="small" style="margin-top:14px">It is kept on this device only.</p>
@@ -155,10 +155,13 @@ const $ = id => document.getElementById(id);
 const HOME = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const BASE = HOME ? '' : 'https://vrlab.raymalone.com';
 let KEY = ''; try { KEY = localStorage.getItem('vrstats.key') || ''; } catch (_) {}
-const ask = (why = '') => { $('keyBox').style.display = 'flex'; $('keyMsg').textContent = why; $('keyIn').value = ''; setTimeout(() => $('keyIn').focus(), 50); };
+/* the key stays in the box when it is refused, so a typo can be seen */
+const ask = (why = '', keep = '') => { $('keyBox').style.display = 'flex'; $('keyMsg').textContent = why; $('keyIn').value = keep; setTimeout(() => $('keyIn').focus(), 50); };
+let worked = false, misses = 0;
 const get = async path => {
   const r = await fetch(BASE + path, { cache: 'no-store', headers: HOME ? {} : { 'x-stats-key': KEY } });
   if (r.status === 401) { const e = new Error('key'); e.key = true; throw e; }
+  if (r.status === 429) { const e = new Error('rest'); e.rest = true; throw e; }
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 };
@@ -317,9 +320,18 @@ async function pull() {
   try {
     if (!HOME && !KEY) return;
     draw(await get('/admin/stats.json'));
+    worked = true; misses = 0;
     $('err').style.display = 'none';
   } catch (e) {
-    if (e.key) { KEY = ''; try { localStorage.removeItem('vrstats.key'); } catch (_) {} $('forget').style.display = 'none'; return ask('That key did not work.'); }
+    if (e.rest) return ask('Too many wrong tries. Wait a minute, then try again.', KEY);
+    if (e.key) {
+      /* a key that worked a moment ago gets two more chances before it is put aside */
+      if (worked && ++misses < 3) return;
+      const was = KEY; KEY = ''; worked = false; misses = 0;
+      try { localStorage.removeItem('vrstats.key'); } catch (_) {}
+      $('forget').style.display = 'none';
+      return ask(was ? 'That key did not work. On the Mini: node relay.js statskey shows the one in use.' : '', was);
+    }
     pill('pRelay', 'bad', 'relay not answering');
     $('err').style.display = 'block';
     $('err').textContent = HOME
