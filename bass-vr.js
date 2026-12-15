@@ -494,10 +494,12 @@ export function mount({
     } catch (_) { layoutSays('NO ROOM'); }
   }
 
-  function loadLayout() {
+  /* auto: on the way in, quietly — the pages you saved open, SETUP only
+     if it was one of them */
+  function loadLayout(auto = false) {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (_) { d = null; }
-    if (!d || !d.faces) { layoutSays('NOTHING SAVED'); return; }
+    if (!d || !d.faces) { if (!auto) layoutSays('NOTHING SAVED'); return false; }
     const ok = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
     for (const [k, f] of Object.entries(LAYOUT_FACES())) {
       const L = d.faces[k];
@@ -523,10 +525,11 @@ export function mount({
       paintRoll();
     }
     const want = new Set((Array.isArray(d.open) ? d.open : []).filter(n => panes[n]));
-    want.add('SETUP');
+    if (!auto) want.add('SETUP');
     for (const n of PAGES) if (!want.has(n) && open.has(n)) closePage(n);
     for (const n of PAGES) if (want.has(n) && !open.has(n)) openPage(n);
-    layoutSays('LOADED');
+    if (!auto) layoutSays('LOADED');
+    return true;
   }
   /* ---- standing in the same line as somebody else -------------------
      The generator is pure, so the whole of what this app is doing fits in
@@ -1544,6 +1547,8 @@ export function mount({
     Bass.silence();
   }
 
+  /* a saved layout is where the panels stand from the start: no LOAD needed */
+  if (hasLayout()) { try { loadLayout(true); } catch (e) { console.warn('saved layout', e); } }
   paint();
 
   return {
