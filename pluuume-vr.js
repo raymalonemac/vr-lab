@@ -27,6 +27,7 @@
    and 25 %. Same save: the app and this room share the GitHub Pages origin,
    so her name, stars and baubles are the ones she has in the app. */
 
+import { lineBag } from './pluuume-lines.js';
 import { makeProps } from './pluuume-props.js';
 import { makeDeco } from './pluuume-deco.js';
 import { makeHome } from './pluuume-home.js';
@@ -51,15 +52,16 @@ const GAMES = [
   ['miroir',   'Miroir',     '🦋', '#fbcfe8']
 ];
 const ITEMS = [['mug', 'tasses'], ['🎁', 'cadeaux'], ['🎄', 'sapins'], ['⭐', 'étoiles'], ['🍪', 'biscuits'], ['🦌', 'rennes'], ['🔔', 'cloches'], ['🍬', 'bonbons'], ['❄️', 'flocons'], ['🧦', 'chaussettes'], ['⛄', 'bonshommes de neige']];
-const PRAISE = ['Bravo {n} !', 'Super, {n} !', 'Tu es magique, {n} !', 'Wouah {n}, quelle championne !', 'Génial, {n} !',
-  'Tu brilles comme une étoile, {n} !', 'Excellent, {n} !', 'Les lutins applaudissent, {n} !', 'Hourra pour {n} !', 'Parfait, {n} !',
-  'Quelle bonne réponse, {n} !', 'Le père Noël est fier de toi, {n} !'];
-const ENCOURAGE = ['Presque, {n} ! Essaie encore.', 'Pas grave, {n}, on réessaie !', 'Tu peux le faire, {n} !',
-  'Regarde bien, {n}, je crois en toi !', 'Oups ! Encore un petit essai, {n} ?'];
-const HINT = ['Regarde, {n}, la bonne réponse brille !', 'Je t’aide un peu, {n} : regarde ce qui brille !'];
-const TICKLE = ['Hi hi ! Tu me chatouilles, {n} !', 'Je t’aime bien, {n} !', 'Tu sais quoi, {n} ? Tu apprends super vite !',
-  'Abby veut jouer avec toi, {n} !', 'Pouf ! De la poudre de fée pour {n} !', 'Je suis lent, mais toi, tu es rapide, {n} !', 'Ho ho ho ! Joyeux Noël, {n} !'];
-const ABBY_LINES = ['Wouf ! Abby dit bravo, {n} !', 'Wouf wouf ! Abby est venue te voir, {n} !', 'Abby remue la queue pour toi, {n} !', 'Wouf ! Tu es la meilleure, {n} !'];
+/* What Pluuume and Abby say: 1500 lines in pluuume-lines.js, each kind a
+   shuffled bag that never repeats a line until it has used them all. The
+   kind of praise follows the moment (see praiseKind, set in mount). */
+const BAG = lineBag();
+let praiseKind = () => 'praise';
+const PRAISE = () => BAG.next(praiseKind());
+const ENCOURAGE = () => BAG.next('encourage');
+const HINT = () => BAG.next('hint');
+const TICKLE = () => BAG.next('tickle');
+const ABBY_LINES = () => BAG.next('abby');
 const MNEMO = { b: ['🍬', 'bonbon', 'b'], d: ['🦃', 'dinde', 'd'], p: ['🎅', 'père Noël', 'p'], q: ['4️⃣', 'quatre', 'q'], m: ['🧤', 'mitaine', 'm'], n: ['❄️', 'neige', 'n'] };
 const SYL1 = [['sapin', 'sa|pin', '🎄'], ['lutin', 'lu|tin', '🧝'], ['cadeau', 'ca|deau', '🎁'], ['bougie', 'bou|gie', '🕯️'], ['renne', 'ren|ne', '🦌'],
   ['neige', 'nei|ge', '❄️'], ['cloche', 'clo|che', '🔔'], ['bonbon', 'bon|bon', '🍬'], ['gâteau', 'gâ|teau', '🎂'], ['chapeau', 'cha|peau', '🎩'],
@@ -81,9 +83,9 @@ const tous = pl => (FEM.has(pl) ? 'toutes' : 'tous') + ' les ' + pl;
 let RNG = Math.random;
 const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const rand = (a, b) => Math.floor(RNG() * (b - a + 1)) + a;
-const pick = a => a[Math.floor(RNG() * a.length)];
+const pick = a => typeof a === 'function' ? a() : a[Math.floor(RNG() * a.length)];
 /* for what happens on its own clock (Pluuume wandering, a tickle): never the seeded dice */
-const pickRaw = a => a[Math.floor(Math.random() * a.length)];
+const pickRaw = a => typeof a === 'function' ? a() : a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(RNG() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function near(n, k, lo, hi) {
   const s = new Set([n]);
@@ -665,6 +667,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
      stroke, but cannot answer: they help by voice. The next person to open
      a game becomes the player. */
   let lead = null, leadName = '', watching = false;
+  /* right after misses: praise the trying; three or more in a row: the streak */
+  praiseKind = () => !R ? 'praise' : R.tries > 0 ? 'after_try' : (R.streak || 0) >= 2 && RNG() < .6 ? 'streak' : 'praise';
   const PLAYING = new Set(['play', 'count', 'compte-find']);
   const together = () => !!(net && net.live());
   const say = s => { lastLine = s; speak(s); };
@@ -719,7 +723,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
                  { big: '🎨', small: 'colorier', col: '#ff9ec4', go: startColoring },
                  { big: '🎲', small: 'au hasard', go: () => startGame(pick(GAMES)[0]) }]);
     HOME.setJars(DB.players);
-    if (hello) say(NAME ? 'Coucou {n} ! Moi, c’est Pluuume. Ouvre un cadeau pour jouer !' : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
+    if (hello) say(NAME ? BAG.next('greet') : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
   }
 
   const levelOf = id => (P ? (P.games && P.games[id] && P.games[id].level) : (guestLv[id] && guestLv[id].level)) || 1;
@@ -797,6 +801,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   function answered(m, wait = 1900) {
     R.locked = true;
     if (R.tries === 0) R.first++;
+    R.streak = R.tries === 0 ? (R.streak || 0) + 1 : 0;
     sfx.good(); burst(m ? m.getWorldPosition(new THREE.Vector3()) : boardMesh.position, 50);
     if (Math.random() < .3) abbyPop();
     R.i++;
@@ -1564,7 +1569,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     clearStage();
     const pct = R.first / R.n;
     const stars = pct === 1 ? 3 : pct >= .6 ? 2 : 1;
-    let up = false, slot = 0;
+    let up = false, down = false, slot = 0;
     const wasWatching = watching;
     if (watching) { watching = false; guestOrn++; slot = Math.min(23, guestOrn - 1); }
     else if (together()) net.share();      /* nobody is playing now */
@@ -1574,7 +1579,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       const g = P.games[game] = P.games[game] || { level: 1, rounds: 0, correct: 0, total: 0 };
       g.rounds = (g.rounds || 0) + 1; g.correct = (g.correct || 0) + R.first; g.total = (g.total || 0) + R.n;
       if (pct >= .8 && g.level < GAME_MAX[game]) { g.level++; up = true; }
-      else if (pct <= .25 && g.level > 1) g.level--;
+      else if (pct <= .25 && g.level > 1) { g.level--; down = true; }
       P.stars = (P.stars || 0) + stars;
       HOME.addCoins(NAME, stars);
       P.ornaments = (P.ornaments || 0) + 1;
@@ -1605,7 +1610,9 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         { big: '🏠', small: 'menu', col: '#b98bff', go: () => menu(false) }
       ]);
     }, 2400);
-    say(`${pick(PRAISE)} Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} ! Regarde ta nouvelle boule sur le sapin !`);
+    const roundLine = BAG.next(stars === 3 ? 'round3' : stars === 2 ? 'round2' : 'round1');
+    const levelLine = up ? ' ' + BAG.next('levelup') : down ? ' ' + BAG.next('leveldown') : '';
+    say(`${roundLine}${levelLine} Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} !${levelLine ? '' : ' Regarde ta nouvelle boule sur le sapin !'}`);
   }
 
   /* ================= each frame ================= */
@@ -1897,7 +1904,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       }
     },
     get watching() { return watching; }, get lead() { return lead; },
-    get state() { return state; }, get game() { return game; }, get round() { return R; },
+    get state() { return state; }, get lastLine() { return lastLine; }, get game() { return game; }, get round() { return R; },
     get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
     /* for a test: finish the question in front of her as if she got it */
     get showing() { return shown ? { scale: +shown.m.scale.x.toFixed(2), halo: +halo.material.opacity.toFixed(2), at: halo.position.toArray().map(v => +v.toFixed(2)) } : null; },
