@@ -240,30 +240,23 @@ for a minute.
 
 ### A text when somebody comes in
 
+A real SMS through **Twilio** (a Canadian number bought there, under a cent a
+text), and/or a push through the free **ntfy** app:
+
 ```
-node relay.js notify imessage +15145551234   # or the Apple ID e-mail of your phone
-node relay.js notify test                    # sends one now
-node relay.js notify                         # where texts go
-node relay.js notify off
+node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell>
+node relay.js notify ntfy <a topic name nobody would guess>
+node relay.js notify test          # sends one now on everything that is set
+node relay.js notify               # where texts go
+node relay.js notify off sms       # or: off ntfy, or plain off for all
 ```
 
 The text names who came in, on what (a Quest 3, an iPhone…), and who else is
-already there. Somebody dropping and reconnecting within ten minutes sends
-nothing new. It goes out through the **Messages app on the Mini**, so:
-
-- Messages on the Mini must be signed in. If it uses the same Apple ID as
-  your phone, the text lands in your conversation with yourself and may not
-  buzz; a separate Apple ID for the Mini rings properly.
-- The first time, macOS asks whether `node` may control Messages. Click OK
-  (System Settings → Privacy & Security → Automation, if it was missed).
-
-Or, with no Apple ID involved: install the free **ntfy** app on the phone,
-subscribe to a topic name nobody would guess, then
-`node relay.js notify ntfy that-topic-name`. Both can be on at once. The
-settings live in `server/notify.json` (never committed).
-
-```
-```
+already there: one per visit. A first visit waits for the typed name (up to
+20 s, or until they leave). The same person back within ten minutes sends
+nothing new. If Twilio refuses a message the reason is in relay.log
+(`could not send the SMS`). Settings live in `server/notify.json`, never
+committed.
 
 ### The tunnel
 

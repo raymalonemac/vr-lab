@@ -17,7 +17,6 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
-import { execFile } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
 
@@ -177,40 +176,22 @@ const cors = (req, res) => {
 };
 /* ---- a text when somebody comes in -----------------------------------------
    Set on the Mini, kept in server/notify.json (never committed):
-     node relay.js notify imessage +15145551234   (or an Apple ID e-mail)
-     node relay.js notify ntfy my-secret-topic     (the free ntfy app)
-     node relay.js notify test | off
-   iMessage goes out through the Messages app on the Mini, so Messages must
-   be signed in there. The same person reconnecting within ten minutes does
-   not send another. */
+     node relay.js notify sms <SID> <token> <from> <to>   (a real text, Twilio)
+     node relay.js notify ntfy my-secret-topic           (the free ntfy app)
+     node relay.js notify test | off [sms|ntfy]
+   One text per visit; the same person back within ten minutes sends none. */
 const NOTIFY_FILE = join(HERE, 'notify.json');
 const notifyCfg = () => { try { return JSON.parse(readFileSync(NOTIFY_FILE, 'utf8')); } catch { return {}; } };
 const lastTold = new Map();
-const IMSG = `on run argv
-  tell application "Messages"
-    set s to 1st account whose service type = iMessage
-    send (item 2 of argv) to participant (item 1 of argv) of s
-  end tell
-end run`;
 function notify(text, { force = false, who = '' } = {}) {
   const cfg = notifyCfg();
-  if (!cfg.imessage && !cfg.ntfy && !cfg.twilio) return Promise.resolve('nothing set');
+  if (!cfg.ntfy && !cfg.twilio) return Promise.resolve('nothing set');
   if (!force && who) {
     const quiet = (cfg.quietMinutes ?? 10) * 60000, t = lastTold.get(who) || 0;
     if (Date.now() - t < quiet) return Promise.resolve('quiet');
     lastTold.set(who, Date.now());
   }
   const jobs = [];
-  if (cfg.imessage && process.platform === 'darwin') jobs.push(new Promise(res =>
-    execFile('/usr/bin/osascript', ['-e', IMSG, String(cfg.imessage), text], { timeout: 15000 }, (err, out, errText) => {
-      /* macOS's own words: -1743 means this program may not control Messages yet */
-      if (err) {
-        const why = String(errText || '').trim() || (err.killed ? 'no answer from Messages in 15 s' : err.message.split('\n')[0]);
-        log('could not send the iMessage:', why.slice(0, 300));
-        if (/-1743|not authori[sz]ed/i.test(why)) log('  → System Settings › Privacy & Security › Automation: let node control Messages');
-      }
-      res(err ? 'imessage failed' : 'imessage sent');
-    })));
   if (cfg.ntfy) jobs.push(fetch('https://ntfy.sh/' + encodeURIComponent(cfg.ntfy), {
       method: 'POST', body: text, headers: { Title: 'VR Lab', Tags: 'eyeglasses' }, signal: AbortSignal.timeout(8000) })
     .then(r => (r.ok ? 'ntfy sent' : 'ntfy HTTP ' + r.status))
@@ -666,7 +647,6 @@ function cli() {
     case 'notify': {
       const cfg = notifyCfg(), [, , , kind, val] = process.argv;
       const saveCfg = o => writeFileSync(NOTIFY_FILE, JSON.stringify(o, null, 2) + '\n', { mode: 0o600 });
-      if (kind === 'imessage' && val) { saveCfg({ ...cfg, imessage: val }); console.log(`\n  A text to ${val} each time somebody comes in. Try it: node relay.js notify test\n`); return; }
       if (kind === 'ntfy' && val) { saveCfg({ ...cfg, ntfy: val }); console.log(`\n  A note on ntfy topic "${val}" each time somebody comes in. In the ntfy app, subscribe to that topic.\n`); return; }
       if (kind === 'sms') {
         /* node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell> */
@@ -682,7 +662,7 @@ function cli() {
         return;
       }
       if (kind === 'off' && val) {
-        /* turn off one: imessage, ntfy or sms */
+        /* turn off one: ntfy or sms */
         const key = val === 'sms' ? 'twilio' : val;
         delete cfg[key]; saveCfg(cfg); console.log(`\n  ${val} is off.\n`); return;
       }
@@ -692,10 +672,10 @@ function cli() {
           .then(r => { console.log('\n  ' + r + '\n'); process.exit(0); });
         return;
       }
-      const to = [cfg.imessage && 'iMessage ' + cfg.imessage, cfg.ntfy && 'ntfy topic ' + cfg.ntfy,
+      const to = [cfg.ntfy && 'ntfy topic ' + cfg.ntfy,
                   cfg.twilio && `SMS ${cfg.twilio.from} → ${cfg.twilio.to}`].filter(Boolean).join(' and ');
       console.log(to ? '\n  texts go to: ' + to : '\n  no texts set');
-      console.log('\n  node relay.js notify sms <SID> <token> <from> <to> | imessage <to> | ntfy <topic> | test | off [sms|imessage|ntfy]\n');
+      console.log('\n  node relay.js notify sms <SID> <token> <from> <to> | ntfy <topic> | test | off [sms|ntfy]\n');
       return;
     }
 
@@ -706,7 +686,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | clear | host [name] | open [on|off] | statskey [new] | notify [imessage <to> | ntfy <topic> | test | off]');
+      console.log('serve | invite <name> | list | revoke <name> | clear | host [name] | open [on|off] | statskey [new] | notify [sms … | ntfy <topic> | test | off]');
       process.exit(1);
   }
 }
