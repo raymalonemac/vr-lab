@@ -1256,7 +1256,7 @@ export const LINES = {
     "Bonjour, {n} ! J’ai une bonne nouvelle : c’est l’heure de jouer ! Choisis un cadeau.",
     "Salut ! Abby et moi, on a parié que tu viendrais. Ouvre un cadeau !",
     "Coucou ! On fait une partie ensemble, {n} ? Touche un cadeau.",
-    "Bonjour ! Prête ta baguette imaginaire, on va jouer ! Choisis un cadeau.",
+    "Bonjour ! Sors ta baguette imaginaire, on va jouer ! Choisis un cadeau.",
     "Bienvenue, {n} ! Aujourd’hui, je sens qu’on va apprendre plein de choses. Ouvre un cadeau !",
     "Coucou ! Il fait froid dehors, mais ici c’est tout chaud. Choisis un cadeau, {n} !",
     "Te voilà ! Mon cœur fait des étincelles. Ouvre un cadeau !",
