@@ -201,8 +201,13 @@ function notify(text, { force = false, who = '' } = {}) {
   }
   const jobs = [];
   if (cfg.imessage && process.platform === 'darwin') jobs.push(new Promise(res =>
-    execFile('/usr/bin/osascript', ['-e', IMSG, String(cfg.imessage), text], { timeout: 15000 }, err => {
-      if (err) log('could not send the iMessage:', String(err.message || err).split('\n').slice(-2).join(' ').trim());
+    execFile('/usr/bin/osascript', ['-e', IMSG, String(cfg.imessage), text], { timeout: 15000 }, (err, out, errText) => {
+      /* macOS's own words: -1743 means this program may not control Messages yet */
+      if (err) {
+        const why = String(errText || '').trim() || (err.killed ? 'no answer from Messages in 15 s' : err.message.split('\n')[0]);
+        log('could not send the iMessage:', why.slice(0, 300));
+        if (/-1743|not authori[sz]ed/i.test(why)) log('  → System Settings › Privacy & Security › Automation: let node control Messages');
+      }
       res(err ? 'imessage failed' : 'imessage sent');
     })));
   if (cfg.ntfy) jobs.push(fetch('https://ntfy.sh/' + encodeURIComponent(cfg.ntfy), {
