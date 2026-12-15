@@ -19,9 +19,10 @@ export function makeColoring(THREE, { group, camera, sfx, burst, say, player, on
 
   /* ---------------- the book and its stand ---------------- */
   const wood = new THREE.MeshStandardMaterial({ color: 0xc9a06a, roughness: .55 });
-  [-0.7, .7].forEach(x => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, 1.35, 10), wood); leg.position.set(x, .62, -.12); leg.rotation.x = .12; root.add(leg); });
+  /* the legs stand behind the book, not through it */
+  [-0.7, .7].forEach(x => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, 1.3, 10), wood); leg.position.set(x, .6, -.24); leg.rotation.x = .1; root.add(leg); });
   const back = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, 1.45, 10), wood); back.position.set(0, .66, -.45); back.rotation.x = -.35; root.add(back);
-  const ledge = new THREE.Mesh(new THREE.BoxGeometry(2.05, .05, .14), wood); ledge.position.set(0, .7, .02); root.add(ledge);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(2.05, .05, .3), wood); ledge.position.set(0, .7, -.06); root.add(ledge);
   const book = new THREE.Group(); book.position.set(0, 1.33, -.05); book.rotation.x = -.18; root.add(book);
   const coverMat = new THREE.MeshStandardMaterial({ color: 0xc2185b, roughness: .45 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.28, .03), coverMat); board.position.z = -.02; book.add(board);

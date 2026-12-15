@@ -522,8 +522,11 @@ export function makeHome(THREE, o) {
   { const brass = std({ color: 0xc9a25a, metalness: .6, roughness: .35 }), wood = std({ color: 0x5a3a26, roughness: .5 });
     const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, 1.0, 14), brass); post.position.y = .5; lectern.add(post);
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(.24, .28, .05, 28), wood); foot.position.y = .025; lectern.add(foot);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(.86, .05, .68), wood); top.position.set(0, 1.04, 0); top.rotation.x = -.62; lectern.add(top);
-    LP.m.position.set(0, 1.075, .02); LP.m.rotation.x = -.62; LP.m.scale.setScalar(1.05); lectern.add(LP.m); }
+    /* a real lectern: the near edge low, the far edge high, and the panel
+       lying flat on the board (it was tilted the other way from the board
+       and half sunk into it) */
+    const top = new THREE.Mesh(new THREE.BoxGeometry(.86, .05, .68), wood); top.position.set(0, 1.08, 0); top.rotation.x = .5; lectern.add(top);
+    LP.m.position.set(0, .027, .01); LP.m.rotation.x = -Math.PI / 2; LP.m.scale.setScalar(1.05); top.add(LP.m); }
   const LCOLS = [[null, 'Noël', 'multi'], ['#ffd9a0', 'Chaud'], ['#ffffff', 'Blanc'], ['#ff5aa8', 'Rose'], ['#ff2a2a', 'Rouge'], ['#2aff6a', 'Vert'], ['#3a8aff', 'Bleu'], ['#a05aff', 'Violet'], ['#ffd23a', 'Or'], ['rainbow', 'Arc-en-ciel']];
   let lightSel = 0;
   try { const s = JSON.parse(localStorage.getItem('pluuume.lights') || 'null'); if (s) { lightSel = s.sel || 0; light.dim = s.dim ?? .7; } } catch (_) {}

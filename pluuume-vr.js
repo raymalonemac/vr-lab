@@ -95,7 +95,7 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-export function mount({ THREE, scene, camera, leave, low = false, net = null }) {
+export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -671,7 +671,10 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null }) 
   const NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt'];
   /* the colouring book: just for fun, no stars */
   const COLOR = makeColoring(THREE, { group, camera, sfx, burst, say: s => say(s), player: () => NAME, onExit: () => menu(false) });
-  function startColoring() { clearStage(); state = 'color'; game = null; pluGo(new THREE.Vector3(-2.0, 0, -.5));
+  function startColoring() { clearStage(); state = 'color'; game = null;
+    /* in front of the book, where she stays until she closes it */
+    if (standAt) standAt({ x: 0, z: 0, yaw: 0 });
+    pluGo(new THREE.Vector3(-2.0, 0, -.5));
     paintBoard(c => { title(c, 'Mon livre à colorier', 160, 80); c.font = '200px serif'; c.fillText('🎨', 640, 430); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Pas de points, juste pour le plaisir !', 640, 650); });
     COLOR.open(); }
   function clearStage() {
@@ -1620,6 +1623,14 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null }) 
         net.act('plu:ray', [r3(o.x), r3(o.y), r3(o.z), r3(d.x), r3(d.y), r3(d.z), held ? 1 : 0]);
       }
     }
+    /* the red ball: out while a game is on, turned to face her */
+    const qOn = !!game && (PLAYING.has(state) || state === 'result');
+    if (qOn !== quit.visible) { quit.visible = qOn; show(quitBall, qOn); }
+    if (qOn) {
+      quitHover += ((hovered === quitBall ? 1 : 0) - quitHover) * Math.min(1, dt * 10);
+      quit.scale.setScalar(1 + .18 * quitHover + .04 * Math.sin(t * 3));
+      quit.lookAt(camera.getWorldPosition(_v));
+    }
     /* the player walked off or hung up: the game is nobody's now */
     if (watching && lead && net && !net.sees(lead)) { watching = false; lead = null; menu(false); }
     COLOR.update(t, dt, hovered, ray, held);
@@ -1806,10 +1817,35 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null }) 
     });
   }
 
+  /* ---- the way out of a game: a red ball with a white X ----------------
+     Floats up to the left of where the games are played, only while one is
+     on. Press it and the game stops and the menu comes back (for everyone
+     watching too). A friend watching cannot press it: the game is the
+     player's. */
+  const quit = new THREE.Group(); quit.position.set(-1.25, 2.0, -1.45); quit.visible = false; group.add(quit);
+  const quitBall = new THREE.Mesh(new THREE.SphereGeometry(.085, 24, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe0202a, emissive: 0x7a0008, emissiveIntensity: .6, roughness: .3, metalness: .1 }));
+  quit.add(quitBall);
+  const quitX = new THREE.Group(); quitX.position.z = .082; quit.add(quitX);
+  [1, -1].forEach(k => { const bar = new THREE.Mesh(new THREE.BoxGeometry(.11, .022, .012), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); bar.rotation.z = k * Math.PI / 4; quitX.add(bar); });
+  show(quitBall, false);
+  let quitHover = 0;
+  function quitGame() {
+    if (!game) return;
+    sfx.tap(); burst(quit.position, 25);
+    try { speechSynthesis.cancel(); } catch (_) {}
+    GA.pause(); gQueue = []; talking = false;
+    const was = !watching;
+    watching = false; lead = null;
+    menu(false);
+    if (was && together()) { net.act('plu:end', 1); net.share(); }
+  }
+  quitBall.userData.onSelect = quitGame;
+
   /* ================= the room's handles ================= */
-  const pickables = [...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
+  const pickables = [quitBall, ...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
   /* what answers a question: the player's alone while a game is on */
-  const GAMEPICKS = new Set([...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices]);
+  const GAMEPICKS = new Set([quitBall, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices]);
   /* she starts in the corner by the light lectern, facing the tree in the
      far corner */
   const START = { x: 6.55, z: 6.55 };
@@ -1818,6 +1854,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null }) 
     group,
     start: START,
     floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
+    /* colouring: she stays at the book, no teleport and no stick hops */
+    get stay() { return state === 'color'; },
     console: pickables,
     update,
     arm: async () => {
@@ -1847,6 +1885,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null }) 
     apply(st) { if (st && st.q && st.by) watch(st.q, st.by); },
     follow(what, v, from) {
       if (what === 'plu:q') watch(v, from);
+      else if (what === 'plu:end') { if (watching && from === lead) { watching = false; lead = null; menu(false); } }
       else if (what === 'plu:pick') {
         if (!watching || from !== lead) return;
         const m = pickables[v];

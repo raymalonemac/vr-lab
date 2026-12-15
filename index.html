@@ -2531,6 +2531,7 @@ const SPACES = {
                                  act: (a, v) => company.act(a, v),
                                } }),
   pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url),
+                               standAt: st => fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }),
                                /* the others in the space: who plays, who watches */
                                net: {
                                  live: () => company.live && company.peers > 0,
@@ -2923,7 +2924,10 @@ function turn(angle) {
   rig.rotation.y += angle;
 }
 
+/* a space can hold you where you are for a while (the colouring book) */
+const staying = () => !!(inSpace && space && space.stay);
 function walk(x, y, dt) {
+  if (staying()) return;
   if (Math.hypot(x, y) < 0.15) return;                 // deadzone
   camera.getWorldQuaternion(_q);
   const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
@@ -2942,6 +2946,7 @@ function jumpStick(x, y) {
   const m = Math.hypot(x, y);
   if (m < 0.25) { jumpArmed = true; return; }
   if (!jumpArmed || m < 0.6) return;
+  if (staying()) return;
   jumpArmed = false;
   camera.getWorldQuaternion(_q);
   const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
@@ -2967,7 +2972,7 @@ function clampToRoom() {
 /* Parabolic aim: walk the curve forward until it crosses the floor. */
 function aimArc(controller) {
   /* inside an app's room, only where that room says it has a floor to land on */
-  const floor = inSpace ? (space && space.floor) : ROOM;
+  const floor = inSpace ? (space && !space.stay && space.floor) : ROOM;
   if (!floor) { arc.visible = false; marker.visible = false; return null; }
   controller.getWorldPosition(_o);
   controller.getWorldQuaternion(_q);
