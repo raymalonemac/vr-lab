@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Lab relay</title>
+<style>
+  /* The relay's own page, served only to a browser on the Mini:
+     http://localhost:8787/admin. Light, purple and teal, no pop-ups. */
+  :root {
+    --bg: #eef0f6; --card: #f6f7fb; --ink: #2b2540; --mut: #77718c; --line: #dcdcea;
+    --pur: #7b4fd6; --pur2: #efe7ff; --teal: #11a3a0; --teal2: #dff7f5; --red: #d63a5a; --red2: #ffe6ec; --amb: #c98a10; --amb2: #fff3d6;
+    --sh: 7px 7px 16px #d3d6e2, -7px -7px 16px #ffffff;
+    --in: inset 4px 4px 9px #d3d6e2, inset -4px -4px 9px #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  header { display: flex; align-items: center; gap: 18px; padding: 22px 28px 8px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .02em; }
+  h1 small { color: var(--mut); font-weight: 500; font-size: 14px; margin-left: 8px; }
+  h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); margin: 0 0 12px; font-weight: 700; }
+  .grow { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--sh); font-weight: 600; font-size: 13px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mut); }
+  .ok .dot { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  .bad .dot { background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .warn .dot { background: var(--amb); }
+  button { font: inherit; font-weight: 600; color: var(--ink); background: var(--card); border: 0; border-radius: 12px; padding: 8px 14px; box-shadow: var(--sh); cursor: pointer; }
+  button:active, button.on { box-shadow: var(--in); color: var(--pur); }
+  main { padding: 12px 28px 40px; display: grid; gap: 22px; grid-template-columns: repeat(12, 1fr); }
+  .card { background: var(--card); border-radius: 22px; box-shadow: var(--sh); padding: 18px 20px; min-width: 0; }
+  .c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; }
+  @media (max-width: 1100px) { .c8, .c6, .c4 { grid-column: span 12; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .tile { border-radius: 18px; padding: 14px 16px; box-shadow: var(--in); }
+  .tile b { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.01em; }
+  .tile span { color: var(--mut); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .tile em { display: block; font-style: normal; color: var(--mut); font-size: 12px; margin-top: 2px; }
+  .tile.p b { color: var(--pur); } .tile.t b { color: var(--teal); } .tile.r b { color: var(--red); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--pur2); color: var(--pur); margin: 1px 3px 1px 0; }
+  .tag.t { background: var(--teal2); color: var(--teal); } .tag.r { background: var(--red2); color: var(--red); } .tag.a { background: var(--amb2); color: var(--amb); }
+  .mut { color: var(--mut); } .small { font-size: 12px; }
+  .empty { color: var(--mut); padding: 10px 2px; }
+  .bars { display: grid; gap: 7px; }
+  .bar { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--pur), var(--teal)); min-width: 3px; }
+  .bar .track { box-shadow: var(--in); border-radius: 6px; padding: 3px; }
+  .logbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type=search] { font: inherit; border: 0; border-radius: 12px; padding: 9px 14px; background: var(--bg); box-shadow: var(--in); color: var(--ink); min-width: 220px; outline: none; }
+  pre { margin: 0; max-height: 460px; overflow: auto; background: #1f1a33; color: #e9e4ff; border-radius: 16px; padding: 14px 16px; font: 12.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+  pre .in { color: #6ff0dc; } pre .out { color: #b9a6ff; } pre .err { color: #ff8fa6; } pre .tm { color: #8d84ad; }
+  .note { color: var(--mut); font-size: 12px; margin-top: 8px; }
+  #err { display: none; margin: 0 28px; padding: 12px 16px; border-radius: 14px; background: var(--red2); color: var(--red); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VR Lab relay <small id="machine"></small></h1>
+  <span class="pill" id="pRelay"><span class="dot"></span><span>relay</span></span>
+  <span class="pill" id="pTunnel"><span class="dot"></span><span>tunnel</span></span>
+  <span class="pill" id="pDoor"><span class="dot"></span><span>door</span></span>
+  <span class="grow"></span>
+  <span class="mut small" id="when"></span>
+  <button id="pause">Pause</button>
+</header>
+<div id="err"></div>
+
+<main>
+  <section class="card c12">
+    <div class="tiles">
+      <div class="tile p"><span>In now</span><b id="tNow">–</b><em id="tNowE"></em></div>
+      <div class="tile t"><span>Visits</span><b id="tJoins">–</b><em>since the relay started</em></div>
+      <div class="tile"><span>Most at once</span><b id="tPeak">–</b><em id="tPeakE"></em></div>
+      <div class="tile r"><span>Turned away</span><b id="tRef">–</b><em id="tRefE"></em></div>
+      <div class="tile"><span>Traffic</span><b id="tBytes">–</b><em id="tBytesE"></em></div>
+      <div class="tile"><span>Up for</span><b id="tUp">–</b><em id="tUpE"></em></div>
+    </div>
+  </section>
+
+  <section class="card c8">
+    <h2>Who is in</h2>
+    <div id="people"></div>
+  </section>
+
+  <section class="card c4">
+    <h2>Rooms</h2>
+    <div id="rooms"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Recent visits</h2>
+    <div id="sessions"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Invites</h2>
+    <div id="invites"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Where people went</h2>
+    <div class="bars" id="spaces"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Messages</h2>
+    <div class="bars" id="msgs"></div>
+  </section>
+
+  <section class="card c12">
+    <h2>Logs</h2>
+    <div class="logbar">
+      <button data-log="live" class="on">Live</button>
+      <button data-log="file">relay.log</button>
+      <button data-log="tunnel">Tunnel</button>
+      <input type="search" id="filter" placeholder="Filter, e.g. a name or “turned away”">
+      <span class="grow"></span>
+      <span class="mut small" id="logInfo"></span>
+    </div>
+    <pre id="log"></pre>
+    <div class="note">This page is served only to a browser on this Mac (localhost). Through the tunnel the same address answers “nothing here”.</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = t => {
+  if (!t) return '—';
+  const s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000);
+  if (s < 60) return Math.round(s) + ' s ago';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' d ago';
+};
+const dur = ms => {
+  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${s % 60} s`;
+};
+const bytes = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const clock = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const device = ua => {
+  ua = ua || '';
+  if (/Quest 3/i.test(ua)) return 'Quest 3';
+  if (/Quest 2/i.test(ua)) return 'Quest 2';
+  if (/Quest|OculusBrowser/i.test(ua)) return 'Quest';
+  if (/iPhone/i.test(ua)) return 'iPhone';
+  if (/iPad/i.test(ua)) return 'iPad';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/Macintosh/i.test(ua)) return 'Mac';
+  if (/Windows/i.test(ua)) return 'Windows';
+  return ua ? 'browser' : '—';
+};
+const pill = (id, cls, text) => { const p = $(id); p.className = 'pill ' + cls; p.lastElementChild.textContent = text; };
+const bars = (el, obj, fmt = v => v) => {
+  const rows = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nothing yet.</div>'; return; }
+  const max = rows[0][1] || 1;
+  el.innerHTML = rows.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><span class="track"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span><span class="mut">${fmt(v)}</span></div>`).join('');
+};
+
+let paused = false, logWhich = 'live', lastLog = null;
+$('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused); $('pause').textContent = paused ? 'Paused' : 'Pause'; };
+document.querySelectorAll('[data-log]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-log]').forEach(x => x.classList.toggle('on', x === b));
+  logWhich = b.dataset.log; lastLog = null; pullLog(true);
+});
+$('filter').oninput = () => drawLog();
+
+function draw(s) {
+  $('machine').textContent = `on ${s.machine.name} · port ${s.port} · node ${s.machine.node}${s.dev ? ' · dev' : ''}`;
+  pill('pRelay', 'ok', 'relay up');
+  const t = s.tunnel || {};
+  pill('pTunnel', t.ok ? 'ok' : 'bad', t.ok ? `tunnel ok · ${t.host} · ${t.ms} ms` : `tunnel: ${t.why || ('HTTP ' + t.status)}${t.host ? ' · ' + t.host : ''}`);
+  pill('pDoor', s.open ? 'warn' : 'ok', s.open ? 'door OPEN to anyone' : 'invites only');
+  $('when').textContent = 'updated ' + new Date(s.now).toLocaleTimeString();
+
+  const c = s.counts, ref = c.refused || {}, refN = Object.values(ref).reduce((a, b) => a + b, 0);
+  $('tNow').textContent = c.now;
+  $('tNowE').textContent = `of ${s.limits.clients} · ${c.sockets - c.now} saying hello`;
+  $('tJoins').textContent = c.joins;
+  $('tPeak').textContent = c.peak;
+  $('tPeakE').textContent = c.peakAt ? clock(c.peakAt) : 'nobody yet';
+  $('tRef').textContent = refN;
+  $('tRefE').textContent = [['code', 'bad invite'], ['origin', 'wrong page'], ['full', 'relay full'], ['roomFull', 'room full'], ['rate', 'too fast']]
+    .filter(([k]) => ref[k]).map(([k, w]) => `${ref[k]} ${w}`).join(' · ') || 'nobody';
+  $('tBytes').textContent = bytes(c.bytesIn + c.bytesOut);
+  $('tBytesE').textContent = `↑ ${bytes(c.bytesIn)} in · ↓ ${bytes(c.bytesOut)} out`;
+  $('tUp').textContent = dur(s.uptime);
+  $('tUpE').textContent = `since ${clock(s.started)} · ${bytes(s.machine.rss)} memory`;
+
+  const ppl = s.people.filter(p => p.ok);
+  $('people').innerHTML = ppl.length ? `<table><tr><th>Name</th><th>Where</th><th>Device</th><th>From</th><th>In for</th><th>Traffic</th></tr>${
+    ppl.map(p => `<tr>
+      <td><b>${esc(p.name)}</b>${p.invite && p.invite !== p.name ? `<div class="small mut">on ${esc(p.invite)}'s invite</div>` : ''}${p.invite ? '' : '<div class="small"><span class="tag a">open door</span></div>'}</td>
+      <td><span class="tag t">${esc(p.space || '—')}</span>${p.lead ? '<span class="tag">lead</span>' : ''}<div class="small mut">${esc((p.trail || []).join(' → '))}</div></td>
+      <td>${esc(device(p.ua))}</td>
+      <td class="small">${esc(p.ip)}${p.country ? ' · ' + esc(p.country) : ''}</td>
+      <td>${dur(s.now - p.since)}</td>
+      <td class="small mut">${p.msgs} msgs<br>↑ ${bytes(p.up)} ↓ ${bytes(p.down)}</td></tr>`).join('')}</table>`
+    : '<div class="empty">Nobody is in the lab right now.</div>';
+
+  $('rooms').innerHTML = s.rooms.length ? s.rooms.map(r => `<div style="margin-bottom:12px">
+      <span class="tag t">${esc(r.space)}</span> <span class="mut small">${r.members.length} in${r.lead ? ' · lead ' + esc(r.lead) : ''}</span>
+      <div style="margin-top:4px">${r.members.map(m => `<span class="tag">${esc(m)}</span>`).join('')}</div>
+      <div class="small mut">${r.state ? `shared state ${bytes(r.stateBytes)}, ${ago(r.stateAt)}` : 'no shared state'}</div></div>`).join('')
+    : '<div class="empty">All rooms empty.</div>';
+
+  $('sessions').innerHTML = s.sessions.length ? `<table><tr><th>Who</th><th>When</th><th>Stayed</th><th>Went to</th><th>Left</th></tr>${
+    s.sessions.slice(0, 25).map(v => `<tr><td><b>${esc(v.name)}</b><div class="small mut">${esc(device(v.ua))}</div></td>
+      <td class="small">${clock(v.in)}</td><td>${dur(v.out - v.in)}</td>
+      <td class="small">${esc((v.trail || []).join(' → '))}</td>
+      <td>${/error|fast|quiet|json|object/.test(v.why) ? `<span class="tag r">${esc(v.why)}</span>` : `<span class="small mut">${esc(v.why)}</span>`}</td></tr>`).join('')}</table>`
+    : '<div class="empty">No visits since the relay started.</div>';
+
+  $('invites').innerHTML = s.invites.length ? `<table><tr><th>Name</th><th>Visits</th><th>Last in</th><th></th></tr>${
+    s.invites.slice().sort((a, b) => (b.last ? Date.parse(b.last) : 0) - (a.last ? Date.parse(a.last) : 0))
+      .map(i => `<tr><td><b>${esc(i.name)}</b></td><td>${i.used}</td><td class="small">${i.last ? ago(i.last) : '<span class="mut">never</span>'}</td>
+        <td>${i.revoked ? '<span class="tag r">revoked</span>' : '<span class="tag t">live</span>'}</td></tr>`).join('')}</table>
+      <div class="note">Add or revoke from Terminal: <code>node relay.js invite "Name"</code> · <code>node relay.js revoke "Name"</code></div>`
+    : '<div class="empty">No invites yet.</div>';
+
+  bars($('spaces'), c.spaces, v => v + '×');
+  bars($('msgs'), c.msgs, v => v.toLocaleString());
+}
+
+function drawLog() {
+  if (!lastLog) return;
+  const f = $('filter').value.trim().toLowerCase();
+  const lines = lastLog.lines.filter(l => !f || l.toLowerCase().includes(f));
+  $('logInfo').textContent = lastLog.error ? `${lastLog.file}: ${lastLog.error}` :
+    `${lines.length} lines · ${lastLog.file}${lastLog.size ? ' · ' + bytes(lastLog.size) : ''}`;
+  const pre = $('log'), atEnd = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+  pre.innerHTML = lines.map(l => {
+    let h = esc(l).replace(/^(\d\d:\d\d:\d\d|\d{4}-\d\d-\d\dT[\d:.]+Z)/, '<span class="tm">$1</span>');
+    if (/ is in,/.test(l)) h = `<span class="in">${h}</span>`;
+    else if (/ left \(/.test(l)) h = `<span class="out">${h}</span>`;
+    else if (/turned away|refused|ERR|error|fail/i.test(l)) h = `<span class="err">${h}</span>`;
+    return h;
+  }).join('\n') || '<span class="tm">nothing</span>';
+  if (atEnd) pre.scrollTop = pre.scrollHeight;
+}
+
+async function pull() {
+  if (paused) return;
+  try {
+    const r = await fetch('/admin/stats.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    draw(await r.json());
+    $('err').style.display = 'none';
+  } catch (e) {
+    pill('pRelay', 'bad', 'relay not answering');
+    $('err').style.display = 'block';
+    $('err').textContent = 'The relay is not answering (' + e.message + '). Is it running? In Terminal: launchctl kickstart -k gui/$(id -u)/com.raymalone.vrlab-relay';
+  }
+}
+async function pullLog(force) {
+  if (paused && !force) return;
+  try {
+    const r = await fetch('/admin/log.json?file=' + logWhich, { cache: 'no-store' });
+    lastLog = await r.json(); drawLog();
+  } catch (_) {}
+}
+pull(); pullLog(true);
+setInterval(pull, 3000);
+setInterval(pullLog, 4000);
+</script>
+</body>
+</html>

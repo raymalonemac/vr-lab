@@ -12,6 +12,10 @@
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
 import { createServer } from 'node:http';
+import { readFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import os from 'node:os';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
 
@@ -45,6 +49,19 @@ const NAME_MAX      = 18;
    walked into it standing in the lab, voice and all. */
 const SPACES        = { has: s => typeof s === 'string' && /^[a-z][a-z0-9-]{0,23}$/.test(s) };
 
+// ---- the numbers, for the page on the Mini ----------------------------------
+// Kept in memory since the relay started; nothing here is written to disk.
+const STATS = {
+  started: Date.now(),
+  joins: 0, peak: 0, peakAt: 0,
+  refused: { code: 0, origin: 0, full: 0, rate: 0, roomFull: 0 },
+  msgs: {}, bytesIn: 0, bytesOut: 0,
+  spaces: {},                  // space -> times somebody walked in
+  sessions: [],                // the last 60 visits, newest first
+};
+const LOGS = [];               // the last 600 lines of the log, for the page
+const HERE = dirname(fileURLToPath(import.meta.url));
+
 // ---- state ----------------------------------------------------------------
 let nextId = 1;
 const clients = new Map();     // id -> client
@@ -57,7 +74,7 @@ const room = s => {
 
 const send = (c, obj) => {
   if (c.ws.readyState !== 1) return;
-  try { c.ws.send(JSON.stringify(obj)); } catch {}
+  try { const out = JSON.stringify(obj); c.ws.send(out); STATS.bytesOut += out.length; c.bytesOut = (c.bytesOut || 0) + out.length; } catch {}
 };
 
 const toRoom = (space, obj, except) => {
@@ -80,6 +97,8 @@ function enter(c, space) {
     if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; }
   }
   c.space = space;
+  STATS.spaces[space] = (STATS.spaces[space] || 0) + 1;
+  if (c.trail && c.trail[c.trail.length - 1] !== space) c.trail.push(space);
   const r = room(space);
   if (!r.lead) r.lead = c.id;
   r.members.add(c.id);
@@ -107,8 +126,87 @@ function drop(c, why) {
     if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; }
   }
   clearTimeout(c.helloTimer);
+  if (c.ok) {
+    STATS.sessions.unshift({ name: c.name, invite: c.invite, ip: c.ip, ua: c.ua, in: c.since, out: Date.now(),
+                             why: why || 'closed', trail: (c.trail || []).slice(0, 20), up: c.bytesIn || 0, down: c.bytesOut || 0 });
+    STATS.sessions.length = Math.min(STATS.sessions.length, 60);
+  }
   try { c.ws.close(1000, why || 'bye'); } catch {}
   log(c.name ? `${c.name} left (${why || 'closed'})` : `socket ${c.id} closed (${why || ''})`);
+}
+
+// ---- the page on the Mini ---------------------------------------------------
+const atHome = req => !req.headers['cf-connecting-ip'] && !req.headers['cf-ray'] &&
+  /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''));
+const json = (res, o) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+
+/* the end of a log file, without reading all of it */
+function tail(file, bytes = 96 * 1024) {
+  let fd;
+  try {
+    fd = openSync(file, 'r');
+    const size = fstatSync(fd).size, n = Math.min(size, bytes), buf = Buffer.alloc(n);
+    readSync(fd, buf, 0, n, size - n);
+    const lines = buf.toString('utf8').split('\n');
+    if (size > n) lines.shift();                       /* half a line */
+    return { file, size, lines: lines.filter(l => l.length).slice(-800) };
+  } catch (e) { return { file, error: e.code === 'ENOENT' ? 'no such file' : e.code === 'EACCES' ? 'not allowed to read it' : e.message, lines: [] }; }
+  finally { if (fd !== undefined) try { closeSync(fd); } catch {} }
+}
+const TUNNEL_LOGS = ['/Library/Logs/com.cloudflare.cloudflared.err.log', '/Library/Logs/com.cloudflare.cloudflared.out.log'];
+function logOf(which) {
+  if (which === 'file') return tail(join(HERE, 'relay.log'));
+  if (which === 'tunnel') {
+    for (const f of TUNNEL_LOGS) { const t = tail(f); if (!t.error || f === TUNNEL_LOGS[TUNNEL_LOGS.length - 1]) return t; }
+  }
+  return { file: '(since the relay started)', lines: LOGS.map(l => new Date(l.at).toTimeString().slice(0, 8) + ' ' + l.line) };   /* the Mini's own clock */
+}
+
+/* is the room reachable from outside, the way a guest's headset reaches it? */
+let tunnelCache = { at: 0, v: null };
+async function tunnelCheck() {
+  if (Date.now() - tunnelCache.at < 20000 && tunnelCache.v) return tunnelCache.v;
+  const host = Inv.load().host;
+  let v;
+  if (!host) v = { ok: false, why: 'no host set (node relay.js host …)' };
+  else {
+    const t0 = Date.now();
+    try {
+      const r = await fetch('https://' + host + '/health', { signal: AbortSignal.timeout(4000) });
+      const body = (await r.text()).trim();
+      v = { ok: r.ok && body.startsWith('ok'), host, status: r.status, body: body.slice(0, 60), ms: Date.now() - t0 };
+    } catch (e) { v = { ok: false, host, why: e.name === 'TimeoutError' ? 'no answer in 4 s' : (e.cause && e.cause.code) || e.message }; }
+  }
+  tunnelCache = { at: Date.now(), v };
+  return v;
+}
+
+async function statsNow() {
+  const now = Date.now(), store = Inv.load();
+  const people = [...clients.values()].map(c => ({
+    id: c.id, name: c.name || '(saying hello)', ok: c.ok, invite: c.invite || null, space: c.space,
+    lead: !!(c.space && rooms.has(c.space) && rooms.get(c.space).lead === c.id),
+    ip: c.ip, country: c.country, ua: c.ua, since: c.since, msgs: c.total,
+    up: c.bytesIn, down: c.bytesOut, trail: c.trail, alive: c.alive,
+  }));
+  const roomList = [...rooms].filter(([, r]) => r.members.size).map(([space, r]) => ({
+    space, members: [...r.members].map(id => (clients.get(id) || {}).name || id),
+    lead: (clients.get(r.lead) || {}).name || null, state: r.state != null,
+    stateBytes: r.state != null ? JSON.stringify(r.state).length : 0, stateAt: r.at,
+  }));
+  const mem = process.memoryUsage();
+  return {
+    now, started: STATS.started, uptime: now - STATS.started,
+    host: store.host || null, open: !!store.open, port: PORT, dev: DEV,
+    machine: { name: os.hostname(), node: process.version, load: os.loadavg(), free: os.freemem(), total: os.totalmem(),
+               rss: mem.rss, heap: mem.heapUsed, sysUp: os.uptime() * 1000 },
+    limits: { clients: MAX_CLIENTS, room: MAX_ROOM, rate: MAX_RATE },
+    counts: { now: people.filter(p => p.ok).length, sockets: clients.size, joins: STATS.joins, peak: STATS.peak, peakAt: STATS.peakAt,
+              refused: STATS.refused, msgs: STATS.msgs, bytesIn: STATS.bytesIn, bytesOut: STATS.bytesOut, spaces: STATS.spaces },
+    people, rooms: roomList, sessions: STATS.sessions,
+    invites: store.invites.map(i => ({ name: i.name, used: i.used || 0, last: i.last || null, made: i.made || null, revoked: !!i.revoked })),
+    tunnel: await tunnelCheck(),
+  };
 }
 
 const clean = s => String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, NAME_MAX) || 'someone';
@@ -117,6 +215,8 @@ const vec = (a, n) => (Array.isArray(a) && a.length === n ? a.map(num) : null);
 
 function log(...a) {
   console.log(new Date().toISOString().slice(11, 19), ...a);
+  LOGS.push({ at: Date.now(), line: a.map(String).join(' ') });
+  if (LOGS.length > 600) LOGS.splice(0, LOGS.length - 600);
 }
 
 // ---- the server -----------------------------------------------------------
@@ -128,10 +228,25 @@ function serve() {
     console.log('    node relay.js invite "Dave"\n');
   }
 
-  const http = createServer((req, res) => {
+  const http = createServer(async (req, res) => {
     if (req.url === '/health') {
       res.writeHead(200, { 'content-type': 'text/plain' });
       return res.end('ok ' + clients.size + '\n');
+    }
+    /* The page on the Mini. Only for a browser on the Mini itself: whatever
+       comes in through the tunnel carries Cloudflare's headers and the public
+       host name, and gets the same 'nothing here' as any other path. */
+    if (req.url.startsWith('/admin') && atHome(req)) {
+      const path = req.url.split('?')[0];
+      if (path === '/admin' || path === '/admin/') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+        try { return res.end(readFileSync(join(HERE, 'admin.html'))); } catch { return res.end('admin.html is missing'); }
+      }
+      if (path === '/admin/stats.json') return json(res, await statsNow());
+      if (path === '/admin/log.json') {
+        const which = new URL(req.url, 'http://x').searchParams.get('file') || 'live';
+        return json(res, logOf(which));
+      }
     }
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('nothing here\n');
@@ -143,11 +258,14 @@ function serve() {
     const url = new URL(req.url, 'http://x');
     if (url.pathname !== '/ws') return socket.destroy();
     if (!okOrigin(req.headers.origin)) {
+      STATS.refused.origin++;
       log('refused an upgrade from origin', req.headers.origin || '(none)');
       socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
       return socket.destroy();
     }
     if (clients.size >= MAX_CLIENTS) {
+      STATS.refused.full++;
+      log('turned away a socket: the relay is full');
       socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n');
       return socket.destroy();
     }
@@ -165,7 +283,12 @@ function serve() {
       alive: true,
       msgs: 0,
       window: Date.now(),
-      ip: (req.socket.remoteAddress || '').replace(/^::ffff:/, ''),
+      /* through the tunnel the socket comes from cloudflared on this machine;
+         the visitor's own address is in Cloudflare's header */
+      ip: String(req.headers['cf-connecting-ip'] || (req.socket.remoteAddress || '').replace(/^::ffff:/, '')),
+      country: String(req.headers['cf-ipcountry'] || ''),
+      ua: String(req.headers['user-agent'] || '').slice(0, 160),
+      since: Date.now(), trail: [], bytesIn: 0, bytesOut: 0, total: 0,
     };
     clients.set(c.id, c);
 
@@ -177,11 +300,13 @@ function serve() {
       // Rate limit before anything is parsed.
       const now = Date.now();
       if (now - c.window > 1000) { c.window = now; c.msgs = 0; }
-      if (++c.msgs > MAX_RATE) return drop(c, 'too fast');
+      if (++c.msgs > MAX_RATE) { STATS.refused.rate++; return drop(c, 'too fast'); }
+      c.bytesIn += raw.length || 0; STATS.bytesIn += raw.length || 0; c.total++;
 
       let m;
       try { m = JSON.parse(raw); } catch { return drop(c, 'not json'); }
       if (!m || typeof m !== 'object') return drop(c, 'not an object');
+      STATS.msgs[m.t] = (STATS.msgs[m.t] || 0) + 1;
 
       if (!c.ok) {
         if (m.t !== 'hello') return drop(c, 'hello first');
@@ -191,6 +316,7 @@ function serve() {
         const inv = Inv.check(m.code);
         if (!inv && !open) {
           send(c, { t: 'denied', why: 'That invite is not on the list. Ask Ray for a fresh link.' });
+          STATS.refused.code++;
           log('turned away a socket from', c.ip, '— bad code');
           return setTimeout(() => drop(c, 'denied'), 50);
         }
@@ -200,6 +326,9 @@ function serve() {
         clearTimeout(c.helloTimer);
         if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
         send(c, { t: 'welcome', id: c.id, name: c.name });
+        STATS.joins++;
+        const n = [...clients.values()].filter(x => x.ok).length;
+        if (n > STATS.peak) { STATS.peak = n; STATS.peakAt = Date.now(); }
         log(inv
           ? `${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`
           : `${c.name} is in, through the open door, from ${c.ip}`);
@@ -215,7 +344,7 @@ function serve() {
         }
         case 'space': {
           if (!SPACES.has(m.space) || m.space === c.space) break;
-          if (room(m.space).members.size >= MAX_ROOM) { send(c, { t: 'full', space: m.space }); break; }
+          if (room(m.space).members.size >= MAX_ROOM) { STATS.refused.roomFull++; send(c, { t: 'full', space: m.space }); break; }
           enter(c, m.space);
           break;
         }

@@ -220,6 +220,14 @@ launchctl load -w ~/Library/LaunchAgents/com.raymalone.vrlab-relay.plist
 tail -f ~/vr-lab/server/relay.log
 ```
 
+Or open **http://localhost:8787/admin** in a browser on the Mini: who is in and where,
+recent visits, invites, traffic, the tunnel's health, and the relay and tunnel
+logs, refreshed every few seconds. It answers only a browser on the Mini; through
+the tunnel the same path says "nothing here".
+
+```
+```
+
 ### The tunnel
 
 ```sh
