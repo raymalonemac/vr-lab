@@ -24,6 +24,94 @@ const FACE = '"Avenir Next", "Avenir", "Segoe UI", Roboto, "Helvetica Neue", Ari
 const EASE_POS = 16;
 const EASE_ROT = 14;
 
+/* Hands like the Quest's own: the smooth, pale, slightly see-through hand
+   model from the WebXR input profiles (generic-hand, MIT, vendored in
+   hands/), skinned, its fingers bent bone by bone. It curls with the
+   controller's buttons: the grip closes the last three fingers and the
+   thumb, the trigger bends the index. So a point, a fist, a wave or a
+   thumbs-up read across the room.
+   hand.curl(grip, trigger) takes 0..1 each. The model loads once and is
+   cloned per hand; until it arrives the group is simply empty. */
+let handGLB = null;
+function loadHands() {
+  if (!handGLB) handGLB = Promise.all([
+    import('./lib/addons/loaders/GLTFLoader.js'),
+    import('./lib/addons/utils/SkeletonUtils.js')
+  ]).then(([{ GLTFLoader }, SU]) => {
+    const L = new GLTFLoader();
+    const get = f => new Promise((ok, no) => L.load(new URL('hands/' + f, import.meta.url).href, ok, undefined, no));
+    return Promise.all([get('left.glb'), get('right.glb')]).then(([l, r]) => ({ l: l.scene, r: r.scene, clone: SU.clone }));
+  });
+  return handGLB;
+}
+const FINGERS = ['index', 'middle', 'ring', 'pinky'];
+export const HANDTUNE = { f: -1, t: 1 };
+export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = {}) {
+  const c = new THREE.Color(color); if (tint) c.lerp(new THREE.Color(tint), 0.35);
+  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.0, envMapIntensity: 0.9, transparent: true, opacity: 0.92 });
+  const h = new THREE.Group();
+  /* the controller's ray points along -Z; the hand sits behind it, rolled
+     the way a hand holds a controller (back of the hand outward) */
+  /* the model hangs with its fingers along -Y and the thumb toward -Z;
+     turned so the fingers point down the ray and the thumb sits on top,
+     fingertips just behind the ray's start */
+  const holder = new THREE.Group(); holder.rotation.x = Math.PI / 2; holder.position.set(side === 'l' ? 0.03 : -0.03, 0.0, 0.085); h.add(holder);
+  const bones = {}, restP = {}, restQ = {};
+  h.userData.skin = [mat];
+  h.userData.g = 0.15; h.userData.t = 0.1;
+  /* The model's bones are not chained (each is placed on its own, the
+     way a tracked hand drives them), so bending is done here: down each
+     finger, every joint turns the ones after it about the knuckle line. */
+  const CHAINS = [...FINGERS.map(f => ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'].map(j => `${f}-finger-${j}`)),
+    ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip']];
+  const axis = {};
+  loadHands().then(H => {
+    const m = H.clone(side === 'l' ? H.l : H.r);
+    m.traverse(o => {
+      if (o.isMesh || o.isSkinnedMesh) { o.material = mat; o.frustumCulled = false; o.castShadow = false; }
+      if (o.isBone) { bones[o.name] = o; restP[o.name] = o.position.clone(); restQ[o.name] = o.quaternion.clone(); }
+    });
+    for (const ch of CHAINS) {
+      const a = restP[ch[1]], b = restP[ch[ch.length - 1]]; if (!a || !b) continue;
+      const along = b.clone().sub(a).normalize();
+      axis[ch[0]] = new THREE.Vector3().crossVectors(along, PALM_N).normalize();
+    }
+    holder.add(m);
+    pose();
+  }).catch(() => {});
+  const PALM_N = new THREE.Vector3(side === 'l' ? -1 : 1, 0, 0);
+  const _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _p = new THREE.Vector3();
+  function bendChain(ch, angles) {
+    const ax = axis[ch[0]]; if (!ax) return;
+    const pos = ch.map(n => restP[n] && restP[n].clone());
+    _r.identity();
+    for (let j = 1; j < ch.length; j++) {
+      if (!pos[j]) return;
+      if (j < ch.length - 1 || true) {
+        const ang = angles[j - 1] || 0;
+        if (ang && j < ch.length - 1) {
+          _q.setFromAxisAngle(ax, ang);
+          for (let i = j + 1; i < ch.length; i++) pos[i].sub(pos[j]).applyQuaternion(_q).add(pos[j]);
+          _r.premultiply(_q);
+        }
+      }
+      const b = bones[ch[j]]; if (b) { b.position.copy(pos[j]); b.quaternion.copy(_r).multiply(restQ[ch[j]]); }
+    }
+  }
+  function pose() {
+    const g = h.userData.g, t = h.userData.t, S = HANDTUNE.f;
+    CHAINS.forEach((ch, i) => {
+      if (i < 4) { const k = i === 0 ? t : g; bendChain(ch, [S * k * 1.3, S * k * 1.6, S * k * 1.1]); }
+      else bendChain(ch, [S * HANDTUNE.t * g * 0.5, S * HANDTUNE.t * g * 0.7]);
+    });
+  }
+  h.curl = (grip, trig) => {
+    h.userData.g += (grip - h.userData.g) * 0.35; h.userData.t += (trig - h.userData.t) * 0.35;
+    if (Object.keys(axis).length) pose();
+  };
+  return h;
+}
+
 export function makeAvatars({ THREE, parent, theme = {} }) {
   const INK = theme.ink ?? 0x262a31;
   const SKIN = theme.base2 ?? 0xdadee4;
@@ -118,21 +206,10 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     tag.center.set(0.5, 0);
     g.add(tag);
 
-    const hands = ['l', 'r'].map(() => {
-      const h = new THREE.Group();
-      const b = new THREE.Mesh(handGeo, new THREE.MeshStandardMaterial({
-        color: tint, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.9,
-        transparent: true, opacity: 1,
-      }));
-      b.rotation.x = Math.PI / 2.35;
-      b.position.z = 0.02;
-      h.add(b);
-      const t = new THREE.Mesh(tipGeo, new THREE.MeshBasicMaterial({ color: tint, transparent: true }));
-      t.position.set(0, 0.006, -0.031);
-      h.add(t);
+    const hands = ['l', 'r'].map(side => {
+      const h = makeHand(THREE, { side, tint });
       h.visible = false;
       h.userData.fade = 0;
-      h.userData.skin = [b.material, t.material];
       g.add(h);
       return h;
     });
@@ -211,6 +288,9 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
         if (p.h) put(b.hp, b.hq, p.h);
         b.hasL = !!p.l; if (p.l) put(b.lp, b.lq, p.l);
         b.hasR = !!p.r; if (p.r) put(b.rp, b.rq, p.r);
+        /* how their fingers are bent rides along as one number: lg lt rg rt, a digit each */
+        const k = Math.round(p.t || 0);
+        b.curl = [Math.floor(k / 1000) % 10 / 9, Math.floor(k / 100) % 10 / 9, Math.floor(k / 10) % 10 / 9, k % 10 / 9];
         b.fresh = true;
       }
     },
@@ -258,6 +338,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
             if (!h.visible) { h.visible = true; h.position.copy(tp); h.quaternion.copy(tq); }
             h.position.lerp(tp, kp);
             h.quaternion.slerp(tq, kr);
+            if (b.curl) h.curl(b.curl[i * 2], b.curl[i * 2 + 1]);
           }
           /* a hand that stopped reporting fades instead of freezing */
           const want = on ? 1 : 0;

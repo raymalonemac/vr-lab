@@ -864,11 +864,11 @@ export function mount({
         ['delsend', 'del'], ['revsend', 'rev'], ['distlevel', 'dist']
       ];
       const sx = i => 72 + i * 158;
-      /* S on top of each fader, M (or ON) under it, CLEAR in the corner */
+      /* M on top of each fader, S under it, CLEAR in the corner */
       strips.forEach(([id, ch], i) => {
-        box(SHOT, 's:' + ch, sx(i) + 35, 122, 56, 56, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
+        box(SHOT, 's:' + ch, sx(i) + 35, 634, 56, 58, () => { Bass.SOLO[ch] = !Bass.SOLO[ch]; Bass.apply(); paint(); });
         vfader(SHOT, id, sx(i), 200, 126, 400);
-        box(SHOT, 'm:' + ch, sx(i) + 35, 634, 56, 58, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
+        box(SHOT, 'm:' + ch, sx(i) + 35, 122, 56, 56, () => { Bass.MUTE[ch] = !Bass.MUTE[ch]; Bass.apply(); paint(); });
       });
       box(SHOT, 'soloclear', 1450, 752, 270, 80, clearSolos);
       hfaderR(SHOT, 'deltime',   1120, 150, 600, 84);
@@ -879,12 +879,12 @@ export function mount({
         const g = sheet.g;
         strips.forEach(([id, ch], i) => {
           const x = sx(i), quiet = !Bass.aud(ch);
-          soloKey(g, ch, x + 35, 122, 56, 56);
+          muteKey(g, ch, x + 35, 122, 56, 56);
           if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 63, 196, { size: 15, track: 0.18, colour: UI.MUT });
           g.save(); g.globalAlpha = quiet ? 0.42 : 1;
           drawV(g, id, x, 200, 126, 400, { ...MIXK, labelY: 98 });
           g.restore();
-          muteKey(g, ch, x + 35, 634, 56, 58);
+          soloKey(g, ch, x + 35, 634, 56, 58);
         });
         clearKey(g, 'soloclear', 1450, 752, 270, 80);
         drawH(g, 'deltime',   1120, 150, 600, 84, MIXK);

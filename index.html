@@ -261,7 +261,7 @@ import { mount as mountSynapse } from './synapse-vr.js';
 import { mount as mountBass }    from './bass-vr.js';
 import { mount as mountPluuume } from './pluuume-vr.js';
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
-import { makeCompany } from './company.js';  /* the other people, when there are any */
+import { makeCompany, makeHand } from './company.js';  /* the other people, when there are any */
 import { myName, setMyName } from './net.js';   /* what to call you in there */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
@@ -283,6 +283,7 @@ const STR = {
     noteVR: 'Headset detected. Put it on, then press Enter VR.',
     noteAuto: 'Press the trigger anywhere to go in.',
     noteMic: 'Allow the microphone so your friends can hear you, then press again to go in.',
+    noteName: 'Touch the box above to type your name, then press anywhere else to go in.',
     noteNoVR: 'This page looked for a VR headset and found none, so Enter VR is off. Open the same address in a headset browser to step inside — or walk the room here with a keyboard and mouse.',
     hud: 'to walk · mouse to look · Shift to hurry · Esc releases the cursor',
     deskTouch: 'Step inside on this phone',
@@ -349,6 +350,7 @@ const STR = {
     noteVR: 'Casque détecté. Mets-le, puis appuie sur Entrer en VR.',
     noteAuto: 'Appuie sur la gâchette n’importe où pour entrer.',
     noteMic: 'Autorise le micro pour que tes amis t’entendent, puis appuie encore pour entrer.',
+    noteName: 'Touche la case au-dessus pour écrire ton nom, puis appuie ailleurs pour entrer.',
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
     hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
@@ -2104,13 +2106,12 @@ for (let i = 0; i < 2; i++) {
   const c = renderer.xr.getController(i);
   rig.add(c);
 
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.021, 0.075, 4, 14),
-    new THREE.MeshStandardMaterial({ color: THEME.base2, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.9 })
-  );
-  body.rotation.x = Math.PI / 2.35;
-  body.position.z = 0.02;
-  c.add(body);
+  /* your own hands, the Quest kind, fingers following grip and trigger;
+     the side is known once the controller connects */
+  const hands = { l: makeHand(THREE, { side: 'l' }), r: makeHand(THREE, { side: 'r' }) };
+  hands.l.visible = hands.r.visible = false;
+  c.add(hands.l, hands.r);
+  c.userData.hands = hands;
 
   const tip = new THREE.Mesh(
     new THREE.SphereGeometry(0.0085, 14, 10),
@@ -2126,8 +2127,12 @@ for (let i = 0; i < 2; i++) {
   c.add(ray);
   c.userData.ray = ray;
 
-  c.addEventListener('connected', e => { c.userData.handedness = e.data.handedness; });
-  c.addEventListener('disconnected', () => { c.userData.handedness = undefined; });
+  c.addEventListener('connected', e => {
+    c.userData.handedness = e.data.handedness; c.userData.src = e.data;
+    c.userData.hands.l.visible = e.data.handedness === 'left';
+    c.userData.hands.r.visible = e.data.handedness !== 'left';
+  });
+  c.addEventListener('disconnected', () => { c.userData.handedness = undefined; c.userData.src = null; c.userData.hands.l.visible = c.userData.hands.r.visible = false; });
   controllers.push(c);
 }
 
@@ -3637,7 +3642,8 @@ btnHome.addEventListener('click', () => {
   if (inHeadset) {
     navigator.xr.addEventListener('sessiongranted', () => { if (!renderer.xr.isPresenting) enterVR(); });
     gate.classList.add('auto');
-    document.getElementById('t-note').textContent = T('noteAuto');
+    document.getElementById('t-note').textContent = nameEl.value ? T('noteAuto') : T('noteName');
+    nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { nameEl.blur(); document.getElementById('t-note').textContent = T('noteAuto'); } });
     /* With friends on the line, the first press also opens the
        microphone, so talking just works once you are in. A browser asks
        about it the first time: then that press is spent on the question and
@@ -3645,6 +3651,9 @@ btnHome.addEventListener('click', () => {
     let micAsked = false;
     const go = async e => {
       if (renderer.xr.isPresenting || document.getElementById('modal').classList.contains('on')) return;
+      /* the name box is for typing: a press there brings up the keyboard,
+         it does not send you into the room */
+      if (e.target.closest && e.target.closest('.namer')) return;
       e.preventDefault(); e.stopPropagation();
       if (company.live && !company.voiceOn && !micAsked) {
         micAsked = true;
@@ -3724,6 +3733,12 @@ renderer.setAnimationLoop(now => {
   animateHalo(t);
   animateButtons(dt);
   company.update(dt);
+  for (const c of controllers) {
+    const src = c.userData.src, gp = src && src.gamepad;
+    if (!gp) continue;
+    const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
+    h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0);
+  }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 
   renderer.render(scene, camera);

@@ -25,6 +25,7 @@
 
 import { connect, readInvite, myName, setMyName } from './net.js';
 import { makeAvatars } from './avatars.js';
+export { makeHand } from './avatars.js';
 import { makeVoice } from './voice.js';
 
 const DEAD = {
@@ -162,9 +163,15 @@ export function makeCompany({
 
     if (net.peers.size) {
       const hands = { l: null, r: null };
+      let code = 0;
       for (const c of controllers) {
         if (!c.userData.handedness || !c.visible) continue;
-        hands[c.userData.handedness === 'left' ? 'l' : 'r'] = read(c);
+        const L = c.userData.handedness === 'left';
+        hands[L ? 'l' : 'r'] = read(c);
+        const gp = c.userData.src && c.userData.src.gamepad, b = gp ? gp.buttons : [];
+        const q = v => Math.max(0, Math.min(9, Math.round((v || 0) * 9)));
+        const gr = q(b[1] && b[1].value), tr = q(b[0] && b[0].value);
+        code += L ? gr * 1000 + tr * 100 : gr * 10 + tr;
       }
       /* No controllers (a phone, a computer): give them hands anyway, at
          their sides and swinging a little, the right one reaching out to
@@ -178,7 +185,8 @@ export function makeCompany({
         fakeReach += (reach - fakeReach) * Math.min(1, dt * 10);
         hands.r = fake(0.24 - fakeReach * 0.12, -0.46 - sw + fakeReach * 0.26, -0.12 - fakeReach * 0.38, fakeReach);
       }
-      net.pose(read(camera), hands.l, hands.r, 0);
+      if (fakeReach !== undefined && !controllers.some(c => c.userData.handedness && c.visible)) code = Math.round(fakeReach * 9) * 10;
+      net.pose(read(camera), hands.l, hands.r, code);
     }
 
     avatars.update(dt, camera);
