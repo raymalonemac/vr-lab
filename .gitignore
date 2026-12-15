@@ -5,3 +5,5 @@ server/*.log
 .DS_Store
 # The key that opens raymalone.com/vrstats.html. Never commit it.
 server/stats-key.txt
+# Where the join texts go (a phone number). Never commit it.
+server/notify.json

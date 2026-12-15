@@ -238,6 +238,30 @@ The key lives in `server/stats-key.txt` (never committed). Only pages on
 raymalone.com may use it, and twenty wrong keys in a minute shut the door
 for a minute.
 
+### A text when somebody comes in
+
+```
+node relay.js notify imessage +15145551234   # or the Apple ID e-mail of your phone
+node relay.js notify test                    # sends one now
+node relay.js notify                         # where texts go
+node relay.js notify off
+```
+
+The text names who came in, on what (a Quest 3, an iPhone…), and who else is
+already there. Somebody dropping and reconnecting within ten minutes sends
+nothing new. It goes out through the **Messages app on the Mini**, so:
+
+- Messages on the Mini must be signed in. If it uses the same Apple ID as
+  your phone, the text lands in your conversation with yourself and may not
+  buzz; a separate Apple ID for the Mini rings properly.
+- The first time, macOS asks whether `node` may control Messages. Click OK
+  (System Settings → Privacy & Security → Automation, if it was missed).
+
+Or, with no Apple ID involved: install the free **ntfy** app on the phone,
+subscribe to a topic name nobody would guess, then
+`node relay.js notify ntfy that-topic-name`. Both can be on at once. The
+settings live in `server/notify.json` (never committed).
+
 ```
 ```
 

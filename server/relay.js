@@ -17,6 +17,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
+import { execFile } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
 
@@ -164,6 +165,46 @@ const cors = (req, res) => {
     res.setHeader('access-control-max-age', '600');
   }
 };
+/* ---- a text when somebody comes in -----------------------------------------
+   Set on the Mini, kept in server/notify.json (never committed):
+     node relay.js notify imessage +15145551234   (or an Apple ID e-mail)
+     node relay.js notify ntfy my-secret-topic     (the free ntfy app)
+     node relay.js notify test | off
+   iMessage goes out through the Messages app on the Mini, so Messages must
+   be signed in there. The same person reconnecting within ten minutes does
+   not send another. */
+const NOTIFY_FILE = join(HERE, 'notify.json');
+const notifyCfg = () => { try { return JSON.parse(readFileSync(NOTIFY_FILE, 'utf8')); } catch { return {}; } };
+const lastTold = new Map();
+const IMSG = `on run argv
+  tell application "Messages"
+    set s to 1st account whose service type = iMessage
+    send (item 2 of argv) to participant (item 1 of argv) of s
+  end tell
+end run`;
+function notify(text, { force = false, who = '' } = {}) {
+  const cfg = notifyCfg();
+  if (!cfg.imessage && !cfg.ntfy) return Promise.resolve('nothing set');
+  if (!force && who) {
+    const quiet = (cfg.quietMinutes ?? 10) * 60000, t = lastTold.get(who) || 0;
+    if (Date.now() - t < quiet) return Promise.resolve('quiet');
+    lastTold.set(who, Date.now());
+  }
+  const jobs = [];
+  if (cfg.imessage && process.platform === 'darwin') jobs.push(new Promise(res =>
+    execFile('/usr/bin/osascript', ['-e', IMSG, String(cfg.imessage), text], { timeout: 15000 }, err => {
+      if (err) log('could not send the iMessage:', String(err.message || err).split('\n').slice(-2).join(' ').trim());
+      res(err ? 'imessage failed' : 'imessage sent');
+    })));
+  if (cfg.ntfy) jobs.push(fetch('https://ntfy.sh/' + encodeURIComponent(cfg.ntfy), {
+      method: 'POST', body: text, headers: { Title: 'VR Lab', Tags: 'eyeglasses' }, signal: AbortSignal.timeout(8000) })
+    .then(r => (r.ok ? 'ntfy sent' : 'ntfy HTTP ' + r.status))
+    .catch(e => { log('could not send the ntfy note:', e.message); return 'ntfy failed'; }));
+  return Promise.all(jobs).then(r => r.join(', '));
+}
+const deviceOf = ua => /Quest 3/i.test(ua) ? 'a Quest 3' : /Quest 2/i.test(ua) ? 'a Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'a Quest'
+  : /iPhone/i.test(ua) ? 'an iPhone' : /iPad/i.test(ua) ? 'an iPad' : /Android/i.test(ua) ? 'Android' : /Macintosh/i.test(ua) ? 'a Mac' : /Windows/i.test(ua) ? 'Windows' : '';
+
 const atHome = req => !req.headers['cf-connecting-ip'] && !req.headers['cf-ray'] &&
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''));
 const json = (res, o) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -373,6 +414,12 @@ function serve() {
           ? `${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`
           : `${c.name} is in, through the open door, from ${c.ip}`);
         enter(c, SPACES.has(m.space) ? m.space : 'lab');
+        if (!DEV || process.env.NOTIFY_IN_DEV) {
+          const others = [...clients.values()].filter(x => x.ok && x !== c).map(x => x.name);
+          const dev = deviceOf(c.ua);
+          notify(`🥽 ${c.name} just came into the VR Lab${dev ? ' on ' + dev : ''}${inv ? '' : ' (open door)'}.` +
+                 (others.length ? ` Also in: ${others.join(', ')}.` : ''), { who: c.name });
+        }
         return;
       }
 
@@ -541,6 +588,23 @@ function cli() {
       return;
     }
 
+    case 'notify': {
+      const cfg = notifyCfg(), [, , , kind, val] = process.argv;
+      const saveCfg = o => writeFileSync(NOTIFY_FILE, JSON.stringify(o, null, 2) + '\n', { mode: 0o600 });
+      if (kind === 'imessage' && val) { saveCfg({ ...cfg, imessage: val }); console.log(`\n  A text to ${val} each time somebody comes in. Try it: node relay.js notify test\n`); return; }
+      if (kind === 'ntfy' && val) { saveCfg({ ...cfg, ntfy: val }); console.log(`\n  A note on ntfy topic "${val}" each time somebody comes in. In the ntfy app, subscribe to that topic.\n`); return; }
+      if (kind === 'off') { saveCfg({}); console.log('\n  No more texts.\n'); return; }
+      if (kind === 'test') {
+        notify('🥽 Test from the VR Lab relay on ' + os.hostname() + '.', { force: true })
+          .then(r => { console.log('\n  ' + r + '\n'); process.exit(0); });
+        return;
+      }
+      const to = [cfg.imessage && 'iMessage ' + cfg.imessage, cfg.ntfy && 'ntfy topic ' + cfg.ntfy].filter(Boolean).join(' and ');
+      console.log(to ? '\n  texts go to: ' + to : '\n  no texts set');
+      console.log('\n  node relay.js notify imessage +15145551234 | ntfy <topic> | test | off\n');
+      return;
+    }
+
     case 'host': {
       if (!arg) { console.log('host is: ' + (Inv.load().host || '(not set)')); return; }
       console.log('links will point at ' + Inv.setHost(arg));
@@ -548,7 +612,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off] | statskey [new]');
+      console.log('serve | invite <name> | list | revoke <name> | host [name] | open [on|off] | statskey [new] | notify [imessage <to> | ntfy <topic> | test | off]');
       process.exit(1);
   }
 }
