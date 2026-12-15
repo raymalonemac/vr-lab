@@ -2522,7 +2522,14 @@ const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
                                saveFile, pickFile, filesNow: () => !presenting(),
-                               standAt: st => faceTheSpace(st) }),
+                               standAt: st => faceTheSpace(st),
+                               net: {
+                                 live: () => company.live && company.peers > 0,
+                                 me: () => (company.net && company.net.id) || null,
+                                 sees: id => !!(company.sees && company.sees(id)),
+                                 name: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; },
+                                 act: (a, v) => company.act(a, v),
+                               } }),
   pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url),
                                /* the others in the space: who plays, who watches */
                                net: {

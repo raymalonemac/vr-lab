@@ -96,6 +96,8 @@ export function mount({
   low = false,
   /* put you somewhere in the room, facing some way: {x, z, yaw} */
   standAt = null,
+  /* the others in the space: who plays, who watches */
+  net = null,
 } = {}) {
   const group = new THREE.Group();
   group.visible = false;
@@ -158,7 +160,41 @@ export function mount({
 
   let seed = makeSeed(), root = 36 + 9, scaleIdx = 0;   /* A, minor pentatonic */
   let pattern = [];
-  let chainOn = false;                 /* the chain is what is playing */
+  let chainOn = false;
+
+  /* ---- one player at a time -----------------------------------------
+     The first to press GENERATE (or play) is the player. Everybody else
+     in the 303 watches and hears the same line but cannot change it,
+     until the player presses stop: then it is open to anyone again.
+     Watchers can still open and move their own panels, keep lines in
+     their own slots and build their own chain; they just cannot play. */
+  let owner = null, claimedAt = 0;
+  const me = () => (net && net.me()) || null;
+  const together = () => !!(net && net.live());
+  const locked = () => !!(owner && together() && owner !== me() && net.sees(owner));
+  const FREE = /^(close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
+  function claim() {
+    if (locked()) return false;
+    if (owner === me() && owner) return true;
+    owner = me(); claimedAt = performance.now();
+    if (together()) net.act('b303:own', 1);
+    return true;
+  }
+  function release() {
+    if (!owner || owner !== me()) { if (!together()) owner = null; return; }
+    owner = null;
+    if (together()) net.act('b303:free', 1);
+  }
+  function follow(what, v, from) {
+    if (what === 'b303:own') {
+      /* two pressed at once: the lower id keeps it, on both headsets */
+      if (owner && owner === me() && performance.now() - claimedAt < 1500 && String(me()) < String(from)) return;
+      owner = from;
+    } else if (what === 'b303:free') {
+      if (owner === from) owner = null;
+    } else return;
+    paint();
+  }                 /* the chain is what is playing */
   const history = []; let hpos = -1;
 
   const Q = () => ({
@@ -528,7 +564,7 @@ export function mount({
       f.mv.setTilt(new THREE.Euler().setFromQuaternion(f.grp.quaternion, 'YXZ').x);
     }
     /* the drum sound comes back with the placement */
-    if (d.drums && typeof d.drums === 'object') {
+    if (d.drums && typeof d.drums === 'object' && !locked()) {
       for (const k of DRUM_IDS) {
         const v = d.drums[k], f = FADERS[k];
         if (typeof v === 'number' && isFinite(v)) { P[k] = clamp(v, f.min, f.max); Bass.P[k] = P[k]; }
@@ -570,6 +606,7 @@ export function mount({
 
   function snapshot() {
     return {
+      own: owner,                   /* who is playing, so a late arrival watches */
       key: seed.key,
       root, scale: scaleIdx,
       p: { ...P },
@@ -590,6 +627,7 @@ export function mount({
 
   function apply(st) {
     if (!st || typeof st !== 'object') return;
+    if ('own' in st) owner = st.own || null;
 
     if (st.sty !== undefined) { STYLE = st.sty || STYLE; styleOn = !!st.sty; }
     if (typeof st.root === 'number') root = st.root;
@@ -650,17 +688,26 @@ export function mount({
   const sigOf = () => [
     [...open].join('+'), pattern.length, transport.playing ? 1 : 0, hpos, history.length,
     root, scaleIdx, Bass.waveType, Bass.QUIRKS ? 1 : 0, styleOn ? 1 : 0,
-    Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join('')
+    Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join(''),
+    locked() ? owner : '', watchT > 0 ? 1 : 0
   ].join('|');
+  /* a press a watcher cannot make: the GENERATE key says who is playing */
+  let watchT = 0;
+  const watchNudge = () => { watchT = 1.6; paint(); };
 
   (function layBar() {
     const H = BARH - 44, Y = 22;
     const wide = 296, kw = 132, pw = 164, gap = 18;
     let x = 30;
-    box(BHOT, 'generate', x, Y, wide, H, () => generate()); x += wide + gap;
+    box(BHOT, 'generate', x, Y, wide, H, () => { if (claim()) generate(); }); x += wide + gap;
     box(BHOT, 'prev', x, Y, kw, H, () => goHistory(hpos - 1)); x += kw + gap;
     box(BHOT, 'next', x, Y, kw, H, () => goHistory(hpos + 1)); x += kw + gap;
-    box(BHOT, 'play', x, Y, kw, H, () => { Bass.init(); transport.toggle(); });
+    box(BHOT, 'play', x, Y, kw, H, () => {
+      Bass.init();
+      if (!transport.playing && !claim()) return;
+      transport.toggle();
+      if (!transport.playing) release();          /* the player stopped: open to anyone */
+    });
     /* the four pages sit against the right edge, so the transport and the
        pages read as two groups rather than one long row */
     x = BARW - 30 - PAGES.length * pw - (PAGES.length - 1) * gap;
@@ -706,14 +753,20 @@ export function mount({
       const hot = hotId === r.id;
       const id = r.id;
       let on = false, col = UI.LIME, dis = false;
-      if (id === 'play') { on = transport.playing; }
-      else if (id === 'generate') { on = true; }
+      const lk = locked();
+      if (id === 'play') { on = transport.playing; dis = lk; }
+      else if (id === 'generate') { on = !lk; dis = lk && watchT <= 0; }
       else if (id === 'prev') dis = hpos <= 0;
       else if (id === 'next') dis = hpos >= history.length - 1;
       else if (id.startsWith('page:')) { on = page === id.slice(5); col = UI.LIME; }
       UI.key(g, r.x, r.y, r.w, r.h, { on, hot, col, disabled: dis });
       const cy = r.y + r.h / 2 + (hot && !dis ? -1 : 0);
-      if (id === 'generate') {
+      if (id === 'generate' && lk) {
+        /* somebody else has it: say who, until they stop */
+        const who = String((net.name && net.name(owner)) || 'SOMEONE').toUpperCase().slice(0, 14);
+        UI.word(g, 'WATCHING', r.x + r.w / 2, cy - 18, { size: 22, track: 0.2, colour: watchT > 0 ? UI.HOT : UI.MUT });
+        UI.word(g, who + ' PLAYS', r.x + r.w / 2, cy + 18, { size: 20, track: 0.12, colour: UI.INK, max: r.w - 20 });
+      } else if (id === 'generate') {
         icon(g, 'generate', r.x + 56, cy, 42, { colour: UI.INK, width: 2.2 });
         UI.word(g, 'GENERATE', r.x + r.w / 2 + 32, cy, { size: 27, track: 0.18 });
       } else if (id.startsWith('page:')) {
@@ -1106,6 +1159,7 @@ export function mount({
     return out;
   };
   function playChain(on = !chainOn) {
+    if (on && !claim()) return chainOn;
     const pat = on ? chainPattern() : [];
     chainOn = !!(on && pat.length);
     pattern = chainOn ? pat : resolve(seed, root, sci(), Q(), style());
@@ -1440,6 +1494,7 @@ export function mount({
   function press(face, ray) {
     const h = hitFor(face, ray);
     if (!h || !h.r) return false;
+    if (locked() && !FREE.test(h.r.id)) { watchNudge(); return true; }   /* somebody else is playing */
     hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
     else { downId = h.r.id; downFace = face; downAt = performance.now(); h.r.act(h.u, h.v); }
@@ -1542,7 +1597,7 @@ export function mount({
     if (!inHand) return false;
     let took = false;
     if (overChain >= 0) took = chainPut(overChain, inHand);
-    else if (overSlot >= 0 && overSlot === fromSlot) took = recall(fromSlot);   /* picked up and put back: a tap */
+    else if (overSlot >= 0 && overSlot === fromSlot) took = locked() ? (watchNudge(), false) : recall(fromSlot);   /* picked up and put back: a tap */
     else if (overSlot >= 0) took = dropInto(overSlot, inHand);
     inHand = null;
     overSlot = -1; overChain = -1; fromSlot = -1;
@@ -1565,6 +1620,7 @@ export function mount({
     const face = FACE_OF.get(obj);
     if (!face || face === roll) return false;
     const h = hitFor(face, rayRef);
+    if (h && h.r && h.r.drag && locked() && !FREE.test(h.r.id)) { watchNudge(); return true; }
     if (h && h.r && h.r.drag) { grabbed = h.r; grabbed.face = face; h.r.drag(h.u, h.v, true); paint(); return true; }
     return false;
   }
@@ -1628,6 +1684,9 @@ export function mount({
       else if (msgT[i] < 1) paintRack();
     }
 
+    if (watchT > 0) watchT = Math.max(0, watchT - dt);
+    /* the player walked off or hung up: open to anyone */
+    if (owner && owner !== me() && net && !net.sees(owner)) owner = null;
     const sig = sigOf();
     if (sig !== pageSig) { pageSig = sig; paint(); }
 
@@ -1735,6 +1794,9 @@ export function mount({
     get style() { return STYLE ? { on: styleOn, n: STYLE.n } : null; },
     scrub(d) { const L = pattern.length || 1; idlePos = ((idlePos + d) % L + L) % L; },
     hot: () => hotId,
-    snapshot, apply
+    snapshot, apply, follow,
+    get owner() { return owner; }, get locked() { return locked(); },
+    /* for a test: press a key on the bar by its id, the way a hand does */
+    _pressBar(id) { const r = BHOT.find(q => q.id === id); if (!r) return false; if (locked() && !FREE.test(id)) { watchNudge(); return false; } r.act(r.x + 1, r.y + 1); return true; },
   };
 }
