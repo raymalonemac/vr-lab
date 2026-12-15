@@ -2521,7 +2521,8 @@ function flushFiles() {
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
-                               saveFile, pickFile, filesNow: () => !presenting() }),
+                               saveFile, pickFile, filesNow: () => !presenting(),
+                               standAt: st => faceTheSpace(st) }),
   pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url),
                                /* the others in the space: who plays, who watches */
                                net: {
@@ -2717,7 +2718,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleMic
    On a desk the camera sits at the rig with no yaw of its own, so both
    corrections come out as zero and nothing changes. */
 const _fv = new THREE.Vector3();
-function faceTheSpace() {
+function faceTheSpace(at) {
   rig.position.set(0, 0, 0);
   setYaw(0); pitch = 0;
   rig.rotation.y = 0;
@@ -2733,7 +2734,7 @@ function faceTheSpace() {
   rig.position.set(-_fv.x, 0, -_fv.z);
 
   /* a space may ask to start you somewhere else, turned some way */
-  const st = space && space.start;
+  const st = at || (space && space.start);
   if (st) {
     setYaw(-headYaw + st.yaw);
     rig.rotation.y = -headYaw + st.yaw;

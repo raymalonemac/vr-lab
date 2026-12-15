@@ -93,6 +93,8 @@ export function mount({
   saveFile = null, pickFile = null, filesNow = () => true,
   /* a Quest 2: no reflections in the floor, no lighting effects */
   low = false,
+  /* put you somewhere in the room, facing some way: {x, z, yaw} */
+  standAt = null,
 } = {}) {
   const group = new THREE.Group();
   group.visible = false;
@@ -480,6 +482,7 @@ export function mount({
     layoutTimer = setTimeout(() => { layoutMsg = ''; paint(); }, 2600);
   };
   const LAYOUT_FACES = () => ({ bar, roll, rack, ...Object.fromEntries(PAGES.map(n => ['pane:' + n, panes[n]])) });
+  const savedMe = d => (d && d.me && [d.me.x, d.me.z, d.me.yaw].every(v => typeof v === 'number' && isFinite(v))) ? { x: d.me.x, z: d.me.z, yaw: d.me.yaw } : null;
   const hasLayout = () => { try { return !!localStorage.getItem(LAYOUT_KEY); } catch (_) { return false; } };
 
   function saveLayout() {
@@ -489,7 +492,10 @@ export function mount({
       faces[k] = { p: g.position.toArray(), q: g.quaternion.toArray(), s: g.scale.x };
     }
     try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, drums: Object.fromEntries(DRUM_IDS.map(k => [k, P[k]])), when: Date.now() }));
+      /* and where you stood, facing which way, so LOAD puts you back there too */
+      const cp = camera.getWorldPosition(new THREE.Vector3()), cd = camera.getWorldDirection(new THREE.Vector3());
+      const me = { x: +cp.x.toFixed(3), z: +cp.z.toFixed(3), yaw: +Math.atan2(-cd.x, -cd.z).toFixed(4) };
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, me, drums: Object.fromEntries(DRUM_IDS.map(k => [k, P[k]])), when: Date.now() }));
       layoutSays('SAVED');
     } catch (_) { layoutSays('NO ROOM'); }
   }
@@ -525,6 +531,8 @@ export function mount({
       paintRoll();
     }
     const want = new Set((Array.isArray(d.open) ? d.open : []).filter(n => panes[n]));
+    /* back where you stood when you saved (on the way in, the room does it) */
+    if (!auto && standAt && savedMe(d)) standAt(savedMe(d));
     if (!auto) want.add('SETUP');
     for (const n of PAGES) if (!want.has(n) && open.has(n)) closePage(n);
     for (const n of PAGES) if (want.has(n) && !open.has(n)) openPage(n);
@@ -1552,7 +1560,9 @@ export function mount({
   paint();
 
   return {
-    group, update, arm, allOff, aim, grabConsole, releaseConsole, push, tiltBy,
+    group, update, arm, allOff,
+    /* where you start: where you stood when you saved your layout, if you did */
+    get start() { try { return savedMe(JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null')) || undefined; } catch (_) { return undefined; } }, aim, grabConsole, releaseConsole, push, tiltBy,
     surfaces: { bar, roll, rack, panes, get sheet() { return sheet; } },
     get carrying() { return !!held; },
     console: [...FACES().map(f => f.pick),
