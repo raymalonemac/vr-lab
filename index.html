@@ -3570,9 +3570,8 @@ document.getElementById('t-eyebrow').textContent = T('eyebrow');
 document.getElementById('t-title').innerHTML = T('titleA') + '<span class="thin">' + T('titleB') + '</span>';
 document.getElementById('t-tagline').textContent = T('tagline');
 
-/* Your name, for the other people in the room. It lives in this browser, so
-   it is remembered next time. An invite link still wins: a code carries the
-   name Ray gave it, and the relay prefers that to whatever is typed here. */
+/* Your name, for the other people in the room. Typed fresh on every visit:
+   the box starts empty, so the arrival text names who is here now. */
 const nameEl = document.getElementById('t-name');
 nameEl.placeholder = T('yourName');
 nameEl.value = myName();

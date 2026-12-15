@@ -77,12 +77,14 @@ export function readInvite() {
 
 export const forgetInvite = () => { try { localStorage.removeItem(KEY); } catch {} };
 
-export const myName = () => {
-  try { return localStorage.getItem(NAME) || ''; } catch { return ''; }
-};
-export const setMyName = n => {
-  try { localStorage.setItem(NAME, String(n).slice(0, 18)); } catch {}
-};
+/* Your name lasts for this visit only. Each time the lab page opens the box
+   is empty and you type it again, so the arrival text always names whoever
+   is actually there now, not whoever used this browser last. A name an
+   older version saved in the browser is thrown away. */
+let visitName = '';
+try { localStorage.removeItem(NAME); } catch {}
+export const myName = () => visitName;
+export const setMyName = n => { visitName = String(n || '').slice(0, 18); };
 
 /* ---- the connection ---------------------------------------------------- */
 
