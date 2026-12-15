@@ -61,6 +61,7 @@ const STATS = {
   spaces: {},                  // space -> times somebody walked in
   sessions: [],                // the last 60 visits, newest first
 };
+const BOOT = Date.now();       // when the relay started (clearing the stats does not change it)
 const LOGS = [];               // the last 600 lines of the log, for the page
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -161,7 +162,7 @@ const cors = (req, res) => {
     res.setHeader('access-control-allow-origin', o);
     res.setHeader('vary', 'origin');
     res.setHeader('access-control-allow-headers', 'x-stats-key');
-    res.setHeader('access-control-allow-methods', 'GET');
+    res.setHeader('access-control-allow-methods', 'GET, POST');
     res.setHeader('access-control-max-age', '600');
   }
 };
@@ -250,6 +251,18 @@ async function tunnelCheck() {
   return v;
 }
 
+/* Clear stats: the counters and recent visits start again from now. The
+   people in the lab, the logs and the guest list are left alone. */
+function clearStats() {
+  Object.assign(STATS, {
+    started: Date.now(), joins: 0, peak: [...clients.values()].filter(x => x.ok).length, peakAt: Date.now(),
+    refused: { code: 0, origin: 0, full: 0, rate: 0, roomFull: 0 },
+    msgs: {}, bytesIn: 0, bytesOut: 0, spaces: {}, sessions: [],
+  });
+  for (const c of clients.values()) { c.bytesIn = 0; c.bytesOut = 0; c.total = 0; }
+  log('stats cleared');
+}
+
 async function statsNow() {
   const now = Date.now(), store = Inv.load();
   const people = [...clients.values()].map(c => ({
@@ -265,7 +278,7 @@ async function statsNow() {
   }));
   const mem = process.memoryUsage();
   return {
-    now, started: STATS.started, uptime: now - STATS.started,
+    now, started: BOOT, uptime: now - BOOT, counting: STATS.started,
     host: store.host || null, open: !!store.open, port: PORT, dev: DEV,
     machine: { name: os.hostname(), node: process.version, load: os.loadavg(), free: os.freemem(), total: os.totalmem(),
                rss: mem.rss, heap: mem.heapUsed, sysUp: os.uptime() * 1000 },
@@ -313,6 +326,7 @@ function serve() {
         const path = req.url.split('?')[0];
         if (path === '/admin/stats.json') return json(res, await statsNow());
         if (path === '/admin/log.json') return json(res, logOf(new URL(req.url, 'http://x').searchParams.get('file') || 'live'));
+        if (path === '/admin/clear' && req.method === 'POST') { clearStats(); return json(res, { ok: true }); }
       }
       res.writeHead(401, { 'content-type': 'text/plain' });
       return res.end('no\n');
@@ -324,6 +338,7 @@ function serve() {
         try { return res.end(readFileSync(join(HERE, 'admin.html'))); } catch { return res.end('admin.html is missing'); }
       }
       if (path === '/admin/stats.json') return json(res, await statsNow());
+      if (path === '/admin/clear' && req.method === 'POST') { clearStats(); return json(res, { ok: true }); }
       if (path === '/admin/log.json') {
         const which = new URL(req.url, 'http://x').searchParams.get('file') || 'live';
         return json(res, logOf(which));

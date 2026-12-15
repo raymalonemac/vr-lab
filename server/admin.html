@@ -31,6 +31,7 @@
   .warn .dot { background: var(--amb); }
   button { font: inherit; font-weight: 600; color: var(--ink); background: var(--card); border: 0; border-radius: 12px; padding: 8px 14px; box-shadow: var(--sh); cursor: pointer; }
   button:active, button.on { box-shadow: var(--in); color: var(--pur); }
+  button.sure { color: #fff; background: var(--red); box-shadow: 0 4px 14px rgba(214, 58, 90, .35); }
   main { padding: 12px 28px 40px; display: grid; gap: 22px; grid-template-columns: repeat(12, 1fr); }
   .card { background: var(--card); border-radius: 22px; box-shadow: var(--sh); padding: 18px 20px; min-width: 0; }
   .c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; }
@@ -75,6 +76,7 @@
   <span class="pill" id="pDoor"><span class="dot"></span><span>door</span></span>
   <span class="grow"></span>
   <span class="mut small" id="when"></span>
+  <button id="clear" title="Start the counters and recent visits again from now">Clear stats</button>
   <button id="pause">Pause</button>
   <button id="forget" style="display:none">Forget key</button>
 </header>
@@ -93,7 +95,7 @@
   <section class="card c12">
     <div class="tiles">
       <div class="tile p"><span>In now</span><b id="tNow">–</b><em id="tNowE"></em></div>
-      <div class="tile t"><span>Visits</span><b id="tJoins">–</b><em>since the relay started</em></div>
+      <div class="tile t"><span>Visits</span><b id="tJoins">–</b><em id="tJoinsE">since the relay started</em></div>
       <div class="tile"><span>Most at once</span><b id="tPeak">–</b><em id="tPeakE"></em></div>
       <div class="tile r"><span>Turned away</span><b id="tRef">–</b><em id="tRefE"></em></div>
       <div class="tile"><span>Traffic</span><b id="tBytes">–</b><em id="tBytesE"></em></div>
@@ -170,6 +172,25 @@ $('keyGo').onclick = () => {
   : 'Read from the Mac mini through the tunnel with your stats key. Change the key on the Mini with: node relay.js statskey new';
 pull(); pullLog(true);
 };
+/* Clear stats: press once, and the key asks "Sure?" for four seconds; a
+   second press clears. No browser pop-up. */
+let sureT = 0;
+$('clear').onclick = async () => {
+  const b = $('clear');
+  if (!b.classList.contains('sure')) {
+    b.classList.add('sure'); b.textContent = 'Sure? Press again';
+    clearTimeout(sureT); sureT = setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Clear stats'; }, 4000);
+    return;
+  }
+  clearTimeout(sureT); b.classList.remove('sure'); b.textContent = 'Clearing…';
+  try {
+    const r = await fetch(BASE + '/admin/clear', { method: 'POST', cache: 'no-store', headers: HOME ? {} : { 'x-stats-key': KEY } });
+    if (r.status === 401) { b.textContent = 'Clear stats'; return ask('That key did not work.'); }
+    b.textContent = r.ok ? 'Cleared' : 'Could not clear';
+  } catch (_) { b.textContent = 'Could not clear'; }
+  setTimeout(() => { b.textContent = 'Clear stats'; }, 2000);
+  pull(); pullLog(true);
+};
 $('keyIn').onkeydown = e => { if (e.key === 'Enter') $('keyGo').onclick(); };
 $('forget').onclick = () => { try { localStorage.removeItem('vrstats.key'); } catch (_) {} KEY = ''; $('forget').style.display = 'none'; ask(); };
 if (!HOME) { if (KEY) $('forget').style.display = ''; else ask(); }
@@ -228,6 +249,7 @@ function draw(s) {
   $('tNow').textContent = c.now;
   $('tNowE').textContent = `of ${s.limits.clients} · ${c.sockets - c.now} saying hello`;
   $('tJoins').textContent = c.joins;
+  $('tJoinsE').textContent = s.counting && s.counting - s.started > 2000 ? 'since cleared ' + clock(s.counting) : 'since the relay started';
   $('tPeak').textContent = c.peak;
   $('tPeakE').textContent = c.peakAt ? clock(c.peakAt) : 'nobody yet';
   $('tRef').textContent = refN;
