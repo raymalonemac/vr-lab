@@ -193,7 +193,7 @@ const IMSG = `on run argv
 end run`;
 function notify(text, { force = false, who = '' } = {}) {
   const cfg = notifyCfg();
-  if (!cfg.imessage && !cfg.ntfy) return Promise.resolve('nothing set');
+  if (!cfg.imessage && !cfg.ntfy && !cfg.twilio) return Promise.resolve('nothing set');
   if (!force && who) {
     const quiet = (cfg.quietMinutes ?? 10) * 60000, t = lastTold.get(who) || 0;
     if (Date.now() - t < quiet) return Promise.resolve('quiet');
@@ -214,6 +214,23 @@ function notify(text, { force = false, who = '' } = {}) {
       method: 'POST', body: text, headers: { Title: 'VR Lab', Tags: 'eyeglasses' }, signal: AbortSignal.timeout(8000) })
     .then(r => (r.ok ? 'ntfy sent' : 'ntfy HTTP ' + r.status))
     .catch(e => { log('could not send the ntfy note:', e.message); return 'ntfy failed'; }));
+  /* A real SMS, through Twilio: from the number bought there to your phone.
+     Twilio answers with the message's id at once; we log any refusal. */
+  if (cfg.twilio && cfg.twilio.sid && cfg.twilio.token && cfg.twilio.from && cfg.twilio.to) {
+    const t = cfg.twilio;
+    jobs.push(fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(t.sid)}/Messages.json`, {
+        method: 'POST',
+        headers: { authorization: 'Basic ' + Buffer.from(t.sid + ':' + t.token).toString('base64'),
+                   'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ From: t.from, To: t.to, Body: text.replace(/🥽\s*/, '') }),
+        signal: AbortSignal.timeout(10000) })
+      .then(async r => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { log('could not send the SMS:', `${r.status} ${d.code || ''} ${d.message || ''}`.trim()); return 'sms failed'; }
+        return 'sms sent (' + (d.status || 'queued') + ')';
+      })
+      .catch(e => { log('could not send the SMS:', e.message); return 'sms failed'; }));
+  }
   return Promise.all(jobs).then(r => r.join(', '));
 }
 const deviceOf = ua => /Quest 3/i.test(ua) ? 'a Quest 3' : /Quest 2/i.test(ua) ? 'a Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'a Quest'
@@ -636,15 +653,34 @@ function cli() {
       const saveCfg = o => writeFileSync(NOTIFY_FILE, JSON.stringify(o, null, 2) + '\n', { mode: 0o600 });
       if (kind === 'imessage' && val) { saveCfg({ ...cfg, imessage: val }); console.log(`\n  A text to ${val} each time somebody comes in. Try it: node relay.js notify test\n`); return; }
       if (kind === 'ntfy' && val) { saveCfg({ ...cfg, ntfy: val }); console.log(`\n  A note on ntfy topic "${val}" each time somebody comes in. In the ntfy app, subscribe to that topic.\n`); return; }
+      if (kind === 'sms') {
+        /* node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell> */
+        const [, , , , sid, token, from, to] = process.argv;
+        const e164 = n => { const d = String(n || '').replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : d; };
+        if (!/^AC[0-9a-f]{32}$/i.test(sid || '') || !token || !from || !to) {
+          console.log('\n  node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell>');
+          console.log('  e.g.  node relay.js notify sms AC0123… 9f8e… 4385551234 5145551234\n');
+          return;
+        }
+        saveCfg({ ...cfg, twilio: { sid, token, from: e164(from), to: e164(to) } });
+        console.log(`\n  A real text from ${e164(from)} to ${e164(to)} each time somebody comes in. Try it: node relay.js notify test\n`);
+        return;
+      }
+      if (kind === 'off' && val) {
+        /* turn off one: imessage, ntfy or sms */
+        const key = val === 'sms' ? 'twilio' : val;
+        delete cfg[key]; saveCfg(cfg); console.log(`\n  ${val} is off.\n`); return;
+      }
       if (kind === 'off') { saveCfg({}); console.log('\n  No more texts.\n'); return; }
       if (kind === 'test') {
         notify('🥽 Test from the VR Lab relay on ' + os.hostname() + '.', { force: true })
           .then(r => { console.log('\n  ' + r + '\n'); process.exit(0); });
         return;
       }
-      const to = [cfg.imessage && 'iMessage ' + cfg.imessage, cfg.ntfy && 'ntfy topic ' + cfg.ntfy].filter(Boolean).join(' and ');
+      const to = [cfg.imessage && 'iMessage ' + cfg.imessage, cfg.ntfy && 'ntfy topic ' + cfg.ntfy,
+                  cfg.twilio && `SMS ${cfg.twilio.from} → ${cfg.twilio.to}`].filter(Boolean).join(' and ');
       console.log(to ? '\n  texts go to: ' + to : '\n  no texts set');
-      console.log('\n  node relay.js notify imessage +15145551234 | ntfy <topic> | test | off\n');
+      console.log('\n  node relay.js notify sms <SID> <token> <from> <to> | imessage <to> | ntfy <topic> | test | off [sms|imessage|ntfy]\n');
       return;
     }
 
