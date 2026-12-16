@@ -101,7 +101,7 @@ export function makeCompany({
   /* bring the bodies and voices in line with who is here */
   const sync = () => {
     for (const [id, p] of net.peers) {
-      if (visible(id)) { avatars.add(id, p.name); if (p.look && worn.get(id) !== p.look) { worn.set(id, p.look); avatars.look(id, p.look); } }
+      if (visible(id)) { avatars.add(id, p.name); if (p.look && avatars.lookRef(id) !== p.look) { worn.set(id, p.look); avatars.look(id, p.look); } }
       else { avatars.remove(id); worn.delete(id); }
     }
     if (voice) voice.sync();

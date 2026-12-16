@@ -179,6 +179,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
   };
 
   const people = new Map();     /* id -> body */
+  const lastLook = new Map();   /* id -> the look they last sent */
   let seats = 0;
 
   function body(id, name) {
@@ -247,17 +248,29 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
 
   /* a realistic person (people/build.js) instead of the cartoon figure, when their look carries one */
   async function dressPerson(b, rec) {
-    const my = b.personJob = (b.personJob || 0) + 1;
-    const drop = P => { if (b.person) { b.g.remove(b.person.vrm.scene); if (P) P.disposePerson(b.person.vrm); b.person = null; b.head.visible = b.torso.visible = true; } };
+    const drop = P => { if (b.person) { b.g.remove(b.person.vrm.scene); if (P) P.disposePerson(b.person.vrm); b.person = null; b.head.visible = b.torso.visible = true; b.ring.visible = true; } };
     if (!rec) return drop(null);
+    b.busy = true;
     try {
-      const P = await import('./people/build.js'), { makePuppet } = await import('./people/puppet.js');
+      b.step = 1; const P = await import('./people/build.js'); b.step = 2; const { makePuppet } = await import('./people/puppet.js'); b.step = 3;
       const vrm = await P.makePerson(rec, { ray: /^ray$/i.test(String(b.name || '').trim()), texSize: low ? 512 : 1024 });
-      if (my !== b.personJob || !people.has(b.id)) { P.disposePerson(vrm); return; }
-      drop(P);
-      b.g.add(vrm.scene);
-      b.person = makePuppet(vrm);
-    } catch (e) { console.warn('person', e); }
+      b.step = 4;
+      if (people.get(b.id) !== b) P.disposePerson(vrm);
+      else {
+        /* the lab is a dark room: people carry a little of their own light, so they are never a black shape */
+        vrm.scene.traverse(o => { for (const m of (o.isMesh ? [].concat(o.material) : [])) if (m && m.emissive) {
+          if (m.map) { m.emissiveMap = m.map; m.emissive.set(0xffffff); m.emissiveIntensity = .5; } else { m.emissive.copy(m.color); m.emissiveIntensity = .35; }
+          m.needsUpdate = true; } });
+        drop(P); b.g.add(vrm.scene); b.person = makePuppet(vrm);
+      }
+    } catch (e) { b.step = 'ERR ' + (e && e.message); console.warn('person: ' + (e && e.message)); }
+    b.busy = false;
+  }
+  /* each frame: does what they wear match what their look says? (one build at a time per body) */
+  function wearCheck(b) {
+    if (b.busy) return;
+    const rec = b.lookRef && b.lookRef.person, key = rec ? JSON.stringify(rec) + '|' + b.name : '';
+    if (key !== (b.personKey || '')) { b.personKey = key; dressPerson(b, rec); }
   }
 
   const put = (vec, quat, a, i = 0) => {
@@ -271,7 +284,9 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
     /* somebody arrived */
     add(id, name) {
       if (people.has(id)) { people.get(id).name = name; return people.get(id); }
-      return body(id, name);
+      const b = body(id, name);
+      if (lastLook.has(id)) this.look(id, lastLook.get(id));   /* a body made again keeps what they wore */
+      return b;
     },
 
     /* somebody went */
@@ -306,8 +321,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
     look(id, look) {
       const b = people.get(id);
       if (!b) return;
-      { const rec = look && look.person, key = rec ? JSON.stringify(rec) + '|' + b.name : '';
-        if (key !== (b.personKey || '')) { b.personKey = key; dressPerson(b, rec); } }
+      b.lookRef = look; lastLook.set(id, look);
       const L = normalizeLook(look, b.look);
       const fig = buildFigure(THREE, L, { low });
       fig.head.position.copy(b.head.position); fig.head.quaternion.copy(b.head.quaternion);
@@ -322,6 +336,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
       const old = b.tag.material.map; b.tag.material.map = plate(b.name, b.hue, L.plate); b.tag.material.needsUpdate = true; if (old) old.dispose();
     },
     lookOf: id => people.get(id)?.look,
+    lookRef: id => people.get(id)?.lookRef,
+    _state: id => { const b = people.get(id); return b && { busy: !!b.busy, key: (b.personKey || '').length, person: !!b.person, step: b.step }; },
 
     /* a packet of bodies */
     poses(list) {
@@ -359,6 +375,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
       const now = performance.now();
 
       for (const b of people.values()) {
+        wearCheck(b);
         /* the first packet places them; after that they ease */
         if (b.fresh && !b.shown) {
           b.head.position.copy(b.hp); b.head.quaternion.copy(b.hq);
