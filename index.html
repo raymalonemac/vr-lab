@@ -2121,7 +2121,8 @@ if (THEME.studio) {
 /* The name Ray needs Ray's code once on each device (kept 30 days); the
    relay checks it too, so nobody else shows up in the room as Ray. */
 const rayName = () => /^ray$/i.test(String(myName() || '').trim());
-const rayPass = () => { try { const p = JSON.parse(localStorage.getItem('rayPass') || 'null'); return p && p.exp > Date.now() ? p.t : ''; } catch { return ''; } };
+const rayPass = () => { const p = globalThis.__rayPass; return p && p.exp > Date.now() ? p.t : ''; };   /* kept in memory only */
+try { localStorage.removeItem('rayPass'); } catch {}                                                   /* the old 30-day copy */
 const voixMine = () => rayName() && !!rayPass();
 let voixMic = null;
 {
@@ -3677,7 +3678,7 @@ nameEl.addEventListener('change', () => {
 /* Your avatar's secret code: typed here, it brings back the avatar you
    saved in the dressing room, on whatever device this is. */
 const codeEl = document.getElementById('t-code'), codeMsg = document.getElementById('t-codemsg');
-codeEl.value = myLookCode();
+codeEl.value = '';   /* never filled in: type the avatar code when you want that look */
 codeEl.addEventListener('focus', () => codeEl.classList.remove('masked'));
 codeEl.addEventListener('blur', () => codeEl.classList.add('masked'));
 async function bringLook() {
@@ -3687,7 +3688,7 @@ async function bringLook() {
   for (let i = 0; i < 6 && company.status !== 'in'; i++) await new Promise(r => setTimeout(r, 1000));
   const r = await company.loadLook(code);
   if (r && r.ok) {
-    saveLook(r.look); setLookCode(r.code); codeEl.value = r.code; company.setLook(r.look);
+    saveLook(r.look); setLookCode(r.code); codeEl.value = ''; company.setLook(r.look);
     codeMsg.textContent = 'Te revoilà ! Ton avatar est prêt.'; codeMsg.dataset.ok = '1';
   } else codeMsg.textContent = (r && r.why) || 'Ce code n’a pas marché.';
 }
@@ -3699,6 +3700,14 @@ const rayShow = () => { rayEl.hidden = !(rayName() && !rayPass()); };
 rayShow();
 nameEl.addEventListener('input', rayShow);
 rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); });
+/* Back on the front page (out of VR or the room): Ray's code is forgotten and
+   both code boxes are empty, so whoever picks up the headset is asked again. */
+new MutationObserver(() => {
+  if (gate.classList.contains('gone')) return;
+  codeEl.value = ''; rayEl.value = '';
+  if (globalThis.__rayPass) { globalThis.__rayPass = null; if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
+  rayShow();
+}).observe(gate, { attributes: true, attributeFilter: ['class'] });
 rayEl.addEventListener('change', async () => {
   const code = rayEl.value.trim();
   if (!code) return;
@@ -3708,7 +3717,7 @@ rayEl.addEventListener('change', async () => {
     const j = await r.json();
     rayEl.value = '';
     if (j.pass) {
-      try { localStorage.setItem('rayPass', JSON.stringify({ t: j.pass, exp: j.exp })); } catch {}
+      globalThis.__rayPass = { t: j.pass, exp: j.exp };
       rayEl.hidden = true;
       if (company.rename) company.rename(nameEl.value.slice(0, 18));
     } else rayEl.placeholder = j.error || 'Mauvais code';
