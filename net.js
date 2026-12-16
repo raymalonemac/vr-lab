@@ -51,7 +51,7 @@ const b64url = {
 /* ---- the invite -------------------------------------------------------- */
 
 /* Ray's pass (the name Ray needs Ray's code; see index.html) */
-const rayPassNow = () => { try { const p = JSON.parse(localStorage.getItem('rayPass') || 'null'); return p && p.exp > Date.now() ? p.t : ''; } catch { return ''; } };
+const rayPassNow = () => { const p = globalThis.__rayPass; return p && p.exp > Date.now() ? p.t : ''; };
 
 export function readInvite() {
   /* A link beats whatever was here before: the newest one Ray sent wins. */

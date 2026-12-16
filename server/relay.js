@@ -648,7 +648,7 @@ function serve() {
         }
         case 'name': {
           c.name = clean(m.name);
-          if (m.ray && !c.ray) c.ray = rayPassOk(m.ray);
+          c.ray = rayPassOk(m.ray);
           if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
           break;
