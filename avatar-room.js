@@ -91,7 +91,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.x = 4;
   /* a square room: four flat walls, so the mirrors sit flat on them */
   const S = 3.8;                              /* half the room's width */
-  const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: .9 });
+  /* dark, like the lab */
+  const wallM = new THREE.MeshStandardMaterial({ color: '#16181e', roughness: .85 });
   wallT.repeat.x = 3;
   [[0, -S, 0], [S, 0, -Math.PI / 2], [0, S, Math.PI], [-S, 0, Math.PI / 2]].forEach(([x, z, ry]) => {
     const w = add(new THREE.PlaneGeometry(2 * S, H), wallM, x, H / 2, z); w.rotation.y = ry;
@@ -102,9 +103,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); const x = (i * 173) % w; g.beginPath(); g.moveTo(x, i * 32); g.lineTo(x, i * 32 + 32); g.stroke(); }
   });
   floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(3, 3);
-  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#ffffff', { map: floorT, roughness: .55 }));
+  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#101217', { roughness: .45, metalness: .2 }));
   floor.rotation.x = -Math.PI / 2;
-  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#efe2d0' }), 0, H, 0);
+  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#0a0b0e' }), 0, H, 0);
   ceil.rotation.x = Math.PI / 2;
   /* where things hang on a wall: wall 0 ahead (-Z), 1 right, 2 behind, 3 left;
      u runs left to right as you face that wall */
@@ -119,40 +120,34 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     [[250, C.rug], [215, C.rug2], [180, C.rug], [120, C.rug2], [60, C.rug]].forEach(([r, col]) => { g.fillStyle = col; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill(); });
     g.fillStyle = '#fff'; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.beginPath(); g.arc(c + Math.cos(a) * 198, c + Math.sin(a) * 198, 7, 0, 7); g.fill(); }
   });
-  const rug = add(new THREE.CircleGeometry(2.1, 64), std('#ffffff', { map: rugT, roughness: 1 }), 0, .004, 0);
-  rug.rotation.x = -Math.PI / 2;
+
 
   /* the turning stage in the middle */
   const stage = new THREE.Group(); group.add(stage);
-  add(new THREE.CylinderGeometry(.62, .66, .08, 48), std('#fff7ee', { roughness: .4 }), 0, .04, 0, stage);
+  add(new THREE.CylinderGeometry(.62, .66, .08, 48), std('#1c2029', { roughness: .4 }), 0, .04, 0, stage);
   add(new THREE.TorusGeometry(.64, .012, 8, 64), std(C.gold, { metalness: .6, roughness: .3 }), 0, .08, 0, stage).rotation.x = Math.PI / 2;
-  if (!low) add(new THREE.RingGeometry(.66, .72, 64), new THREE.MeshBasicMaterial({ color: '#ffd7e4', transparent: true, opacity: .5, depthWrite: false }), 0, .006, 0, stage).rotation.x = -Math.PI / 2;
+  if (!low) add(new THREE.RingGeometry(.66, .72, 64), new THREE.MeshBasicMaterial({ color: '#4fd6ff', transparent: true, opacity: .35, depthWrite: false }), 0, .006, 0, stage).rotation.x = -Math.PI / 2;
 
   /* light: warm and soft, like a shop */
-  group.add(new THREE.HemisphereLight(0xfff6ea, 0x9a7a60, 1.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(1.2, 3, 1.5); group.add(sun);
+  group.add(new THREE.HemisphereLight(0xc8d4ff, 0x20242c, .9));
+  /* a soft key light on you, from the mirror's side, so the mirror shows you well */
+  const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(.6, 2.6, -2.5); group.add(sun);
   if (!low) {
     const spot = new THREE.PointLight(0xffe2c8, 1.2, 6, 2); spot.position.set(0, 2.6, 0); group.add(spot);
   }
-  /* round pendant lamps */
-  for (const [x, z] of [[-1.6, -1.2], [1.6, -1.2], [0, 1.8]]) {
-    add(new THREE.CylinderGeometry(.004, .004, .7, 6), std('#6b5847'), x, H - .35, z);
-    add(new THREE.SphereGeometry(.17, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffe2b0', emissiveIntensity: low ? .4 : .9, roughness: .4 }), x, H - .78, z);
-  }
-
   /* ---------------- four trick mirrors, high on the walls ----------------
      Silver, ringed with bulbs like a star's dressing room. They are not real
      reflections: one little camera stands in front of you and films you, and
      all four show what it sees. At the face counters it films your face up
      close; everywhere else, you from the waist up. */
-  const MW = 1.3, MH = 1.0, MY = 1.62;
+  const MW = 1.5, MH = 1.12, MY = 1.72;
   const mirrorRT = new THREE.WebGLRenderTarget(low ? 384 : 640, Math.round((low ? 384 : 640) * MH / MW), { type: THREE.HalfFloatType, samples: low ? 0 : 4 });
   const mirrorTex = mirrorRT.texture; mirrorTex.wrapS = THREE.RepeatWrapping; mirrorTex.repeat.x = -1; mirrorTex.offset.x = 1;   /* flipped, like a mirror */
   const trickCam = new THREE.PerspectiveCamera(30, MW / MH, .05, 30);
   trickCam.layers.enable(SELF);
   const silver = std('#e4e7ec', { metalness: .35, roughness: .25 });
   const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.3, roughness: .3 });
-  const mirrors = [0, 1, 2, 3].map(w => {
+  const mirrors = [0].map(w => {
     const m = new THREE.Group();
     add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
     const glass = add(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: mirrorTex }), 0, 0, .002, m);
@@ -187,12 +182,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
 
   /* the sign high on the front wall */
   const signT = tex(1024, 200, (g, w, h) => {
-    g.fillStyle = '#fff8ef'; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 60); g.fill();
-    g.lineWidth = 6; g.strokeStyle = C.gold; g.stroke();
-    g.fillStyle = C.ink; g.font = `800 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('La cabine d’essayage', w / 2, h / 2 + 4);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#e8edf3'; g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    try { g.letterSpacing = '6px'; } catch (_) {}
+    g.fillText('LA CABINE D’ESSAYAGE', w / 2, h / 2 + 4);
   });
-  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.72, -S + .04);
+  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 3.0, -S + .04);
 
   const atWall = (deg, d = .55) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * (R - d), z: -Math.cos(a) * (R - d), ry: -a }; };
   const place = (o, deg, d) => { const p = atWall(deg, d); o.position.set(p.x, 0, p.z); o.rotation.y = p.ry; group.add(o); return o; };
@@ -590,13 +585,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
   /* build the boards */
   const arrowTex = dir => tex(128, 128, (g, w, h) => {
-    g.fillStyle = '#fffaf3'; g.fillRect(0, 0, w, h); g.lineWidth = 8; g.strokeStyle = C.gold; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = C.pink; g.beginPath();
+    g.fillStyle = '#1e2430'; g.fillRect(0, 0, w, h); g.lineWidth = 8; g.strokeStyle = '#4fd6ff'; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = '#4fd6ff'; g.beginPath();
     if (dir < 0) { g.moveTo(84, 30); g.lineTo(40, 64); g.lineTo(84, 98); } else { g.moveTo(44, 30); g.lineTo(88, 64); g.lineTo(44, 98); }
     g.closePath(); g.fill();
   });
   const arrowL = arrowTex(-1), arrowR = arrowTex(1);
-  const sideM = new THREE.MeshStandardMaterial({ color: 0xe6cfae, roughness: .6 });
+  const sideM = new THREE.MeshStandardMaterial({ color: 0x2a3240, roughness: .6 });
   const BW = 1.25, ROW = .15;
   for (const sec of SECS) {
     const [w, u, title, face, rows] = sec;
@@ -604,7 +599,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const g = new THREE.Group();
     const cv = document.createElement('canvas'); cv.width = 1000; cv.height = Math.round(1000 * bh / BW);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    add(new THREE.BoxGeometry(BW + .05, bh + .05, .03), std(C.gold, { metalness: .4, roughness: .35 }), 0, 0, -.02, g);
+    add(new THREE.BoxGeometry(BW + .05, bh + .05, .03), std('#2a3240', { metalness: .4, roughness: .35 }), 0, 0, -.02, g);
     add(new THREE.PlaneGeometry(BW, bh), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), 0, 0, 0, g);
     const S2 = { face, rows, cv, t, bh, title };
     rows.forEach(([, row], i) => {
@@ -618,17 +613,17 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     });
     S2.draw = () => {
       const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, s = W / BW;
-      c.fillStyle = '#fffaf3'; c.fillRect(0, 0, W, Hh);
-      c.fillStyle = C.ink; c.font = `800 64px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#151922'; c.fillRect(0, 0, W, Hh);
+      c.fillStyle = '#e8edf3'; c.font = `800 64px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(title, W / 2, .1 * s);
       rows.forEach(([lab, row], i) => {
         const y = (.2 + ROW / 2 + i * ROW) * s;
-        c.textAlign = 'left'; c.fillStyle = '#8a6a4e'; c.font = `700 44px ${FONT}`; c.fillText(lab, .05 * s, y);
+        c.textAlign = 'left'; c.fillStyle = '#8fa0b4'; c.font = `700 44px ${FONT}`; c.fillText(lab, .05 * s, y);
         const v = row.get(look), txt = shown(row, v);
         const x0 = (BW / 2 + .02 + .07) * s, x1 = (BW - .15) * s;
         if (txt == null) { c.fillStyle = v; c.fillRect(x0, y - 30, x1 - x0, 60); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.25)'; c.strokeRect(x0, y - 30, x1 - x0, 60); }
         else {
-          c.textAlign = 'center'; c.fillStyle = C.ink; let f = 46; c.font = `700 ${f}px ${FONT}`;
+          c.textAlign = 'center'; c.fillStyle = '#e8edf3'; let f = 46; c.font = `700 ${f}px ${FONT}`;
           while (c.measureText(txt).width > x1 - x0 && f > 22) { f -= 2; c.font = `700 ${f}px ${FONT}`; }
           c.fillText(txt, (x0 + x1) / 2, y);
         }
@@ -636,11 +631,53 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       t.needsUpdate = true;
     };
     S2.draw();
-    onWall(w, u, 1.35, g, .05);
+    /* every board waits under the mirror, hidden until its icon is pressed */
+    g.position.set(0, .66, -S + .55); g.rotation.x = -.45; g.visible = false; group.add(g);
+    S2.g = g;
     sec.S = S2;
   }
   let lastSec = null;
   const redrawSections = () => SECS.forEach(s2 => s2.S.draw());
+
+  /* the icons, all round the mirror: press one and its board appears below */
+  const ICONS = [...SECS.map(sc => ({ title: sc[2], S: sc.S })), { title: '🔑 Mon code', S: null }];
+  let openSec = null;
+  function openBoard(it) {
+    for (const sc of SECS) sc.S.g.visible = false;
+    panelG.visible = false;
+    openSec = it;
+    if (it.S) { it.S.g.visible = true; lastSec = it.S; }
+    else panelG.visible = true;
+    for (const ic of icons) ic.userData.draw(ic.userData.it === it);
+  }
+  const icons = ICONS.map((it, i) => {
+    /* left column, top row, right column */
+    const n = ICONS.length, L = 5, T = n - 10;
+    let x, y;
+    if (i < L) { x = -MW / 2 - .42; y = MY - MH / 2 - .1 + (L - 1 - i) * (MH + .35) / (L - 1); }
+    else if (i < L + T) { const j = i - L; x = -MW / 2 - .1 + j * (MW + .2) / (T - 1); y = MY + MH / 2 + .38; }
+    else { const j = i - L - T; x = MW / 2 + .42; y = MY + MH / 2 + .25 - j * (MH + .35) / (L - 1); }
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 300;
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.26, .3), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+    m.position.set(x, y, -S + .06); m.renderOrder = 2;
+    const [emoji, ...rest] = it.title.split(' '), name = rest.join(' ');
+    m.userData = { it, hover: 0, down: 0, base: -S + .06, icon: true,
+      draw(on) {
+        const g = cv.getContext('2d'); g.clearRect(0, 0, 256, 300);
+        g.fillStyle = on ? 'rgba(79,214,255,.22)' : 'rgba(255,255,255,.06)'; g.beginPath(); g.arc(128, 116, 104, 0, 7); g.fill();
+        g.lineWidth = on ? 8 : 4; g.strokeStyle = on ? '#4fd6ff' : 'rgba(232,237,243,.35)'; g.stroke();
+        g.font = '110px "Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 128, 122);
+        g.fillStyle = on ? '#4fd6ff' : '#e8edf3'; let f = 40; g.font = `700 ${f}px ${FONT}`;
+        while (g.measureText(name).width > 250 && f > 22) { f -= 2; g.font = `700 ${f}px ${FONT}`; }
+        g.fillText(name, 128, 270); t.needsUpdate = true;
+      },
+      onSelect: () => { m.userData.down = 1; click(); openBoard(it); } };
+    m.userData.draw(false);
+    group.add(m); keys.push(m);
+    return m;
+  });
+  openBoard(ICONS[0]);
   /* ---------------- the way out: a real door, with a green sign ----------- */
   {
     const door = new THREE.Group();
@@ -674,7 +711,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     t0 = t;
     followHead();
     /* the code kiosk stands by the door */
-    if (!panelG.userData.placed) { onWall(3, 1.55, 1.4, panelG, .05); panelG.scale.setScalar(.9); panelG.userData.placed = true; }
+    if (!panelG.userData.placed) { panelG.position.set(0, .7, -S + .55); panelG.rotation.set(-.45, 0, 0); panelG.scale.setScalar(.85); panelG.userData.placed = true; }
     if (hovered && hovered.userData.sec) lastSec = hovered.userData.sec;
     /* film you only while a mirror is in front of your eyes */
     { camera.getWorldDirection(_cd); let see = false;
@@ -692,6 +729,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       const u = m.userData;
       u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
       u.down = Math.max(0, u.down - dt * 6);
+      if (u.icon) { m.scale.setScalar(1 + u.hover * .12 - u.down * .08); continue; }
       if (u.plaque || u.shop) continue;
       if (m.name === 'cabine-door') { m.parent.userData.leaf.material.emissive && m.parent.userData.leaf.material.emissive.setRGB(u.hover * .12, u.hover * .09, u.hover * .05); continue; }
       m.position.z = u.base + u.hover * .008 - u.down * .012;
@@ -706,7 +744,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hud: 'Glisse pour regarder \u00b7 la porte verte pour sortir',
     allOff: () => {},
     /* you stand on the rug in front of the mirror, facing it */
-    start: { x: 0, z: 0, yaw: 0 },
+    start: { x: 0, z: -1.9, yaw: 0 },
     floor: { w: 2 * S, d: 2 * S, margin: .35 },
     /* for a test */
     _sections: () => SECS, _mirror: tall, _vanity: vanity, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,

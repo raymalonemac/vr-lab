@@ -8,12 +8,15 @@ const { chromium } = require('playwright');
   await p.click('#btn-desk'); await p.waitForTimeout(500);
   await p.evaluate(() => { document.exitPointerLock(); document.getElementById('gate').style.display = 'none'; LAB.enterSpace('cabine'); });
   await p.waitForFunction(() => LAB.inSpace && LAB.spaceId === 'cabine', null, { timeout: 30000 });
-  for (const [yaw, name] of [[0, 'front'], [-Math.PI / 2, 'right'], [Math.PI, 'back'], [Math.PI / 2, 'left']]) {
+  for (const [yaw, name] of [[0, 'front'], [Math.PI / 2, 'left']]) {
     await p.evaluate(y => { LAB.setYaw(y); LAB.setPitch(-.05); }, yaw);
     await p.waitForTimeout(1500); await p.screenshot({ path: `/tmp/s-${name}.png` });
   }
   /* the ▶ of the first line on the hair board, through the pointer: is it a real target? */
+  await p.evaluate(() => { const ic = LAB.space._keys.find(k => k.userData.icon && k.userData.it.title.includes('Vêtements')); ic.userData.onSelect(); LAB.setYaw(0); LAB.setPitch(-.12); });
+  await p.waitForTimeout(1500); await p.screenshot({ path: '/tmp/s-clothes.png' });
   const r = await p.evaluate(() => {
+    LAB.space._keys.find(k => k.userData.icon && k.userData.it.title.includes('Coiffure')).userData.onSelect();
     LAB.setYaw(0);
     const k = LAB.space._keys.find(k => k.userData.sec && k.userData.sec.title.includes('Coiffure'));
     const inLab = LAB.interactive ? LAB.interactive.includes(k) : 'n/a';
