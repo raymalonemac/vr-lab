@@ -157,6 +157,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '👓', title: 'Lunettes', kind: 'tiles', slot: 'glasses' },
     { icon: '🧔', title: 'Barbe', kind: 'tiles', slot: 'beard', also: 'moustache' },
     { icon: '〰', title: 'Sourcils', kind: 'tiles', slot: 'eyebrows' },
+    { icon: '🚀', title: 'Astronaute', kind: 'astro' },   /* Ray's alone: one press puts the whole suit on */
   ];
   let sec = 0, page = 0;
 
@@ -189,7 +190,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const left = i < 7, row = left ? i : i - 7;
     const g = new THREE.Group(); g.add(m);
     onWall(0, (left ? -1 : 1) * (MW / 2 + .42), 2.1 - row * .29, g, .06);
-    m.userData = { hover: 0, down: 0, icon: true, onSelect: () => { m.userData.down = 1; click(); sec = i; page = 0; dirty = true; } };
+    m.userData = { hover: 0, down: 0, icon: true, face: faceM, onSelect: () => {
+      m.userData.down = 1; click();
+      if (s.kind === 'astro') { wearAstronaut(); return; }
+      sec = i; page = 0; dirty = true; } };
+    if (s.kind === 'astro') { g.visible = false; m.userData.rayOnly = g; }
     m.name = 'icon-' + i;
     keys.push(m);
     return m;
@@ -331,6 +336,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     slider.set(slider.lo + v * (slider.hi - slider.lo));
     dirty = true; changed();
   }
+  async function wearAstronaut() {
+    if (!isRay()) return;
+    const p = (await loadPresets({ ray: true })).find(x => x.id === 'astronaut');
+    if (p) { pickPreset(p); dirty = true; changed(); }
+  }
   function pickPreset(p) {
     const keepHeight = recipe.height;
     recipe = structuredClone(p.recipe); recipe.height = keepHeight ?? 1;
@@ -404,6 +414,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       const u = m.userData;
       u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
       u.down = Math.max(0, u.down - dt * 6);
+      if (u.rayOnly) u.rayOnly.visible = isRay();
       if (u.icon) {
         const on = iconKeys[sec] === m;
         m.scale.setScalar(1 + u.hover * .12 - u.down * .08 + (on ? .1 : 0));
