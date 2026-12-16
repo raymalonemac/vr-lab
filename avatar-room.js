@@ -16,6 +16,7 @@ const C = {
 };
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 
+import { BOTTOMS, STYLES } from './avatar-look.js';
 import { buildFigure, normalizeLook, defaultLook, SKINS, FANTASY_SKINS, EYE_COLOURS, HAIR_COLOURS, LIPS, CLOTH_COLOURS, TOPS, PATTERNS,
   HATS, PHONES, EARS, BANDS, GLASSES, TINTS, EYEWEAR, NECKS, BACKS, BUDDIES, HANDS, PLATES, EMOJIS, AURAS,
   FACES, EYES, BROWS, NOSES, MOUTHS, EXPRESSIONS, HAIRS, BEARDS, PAINTS, BUILDS, SHOULDERS, TORSOS, EYE_SIZES } from './avatar-look.js';
@@ -49,7 +50,16 @@ const PRESETS = [
   ['Magie', { hat: { s: 9, c: '#5a4fd8' }, back: { s: 2, c: '#5a4fd8' }, top: { s: 13, c: '#9b5ad6', c2: '#f2c33a', p: 5 }, aura: 1, buddy: 2 }],
   ['Royauté', { hat: { s: 8 }, back: { s: 2, c: '#b0204a' }, top: { s: 7, c: '#f4f1ea', c2: '#f2c33a', p: 0 }, neck: { s: 5, c: '#b0204a' } }],
   ['Labo', { top: { s: 8, c: '#7a7f88', c2: '#f4f1ea', p: 0 }, glasses: { s: 1, c: '#33373e', tint: 0 }, hands: { s: 1, c: '#7cc35a' } }],
-  ['Fée', { band: { s: 3, c: '#e05a9a' }, back: { s: 4, c: '#bfe8ff' }, top: { s: 11, c: '#e05a9a', c2: '#f4f1ea', p: 3 }, aura: 1, buddy: 5 }],
+  ['Fée', { band: { s: 0 }, hat: { s: 20 }, back: { s: 4, c: '#bfe8ff' }, top: { s: 15, c: '#e05a9a', c2: '#bfe8ff', p: 0 }, aura: 1, buddy: 5, style: 4 }],
+  ['Princesse', { hat: { s: 17 }, top: { s: 14, c: '#f29bb0', c2: '#f4f1ea', p: 13 }, neck: { s: 2 }, aura: 1, style: 4 }],
+  ['Licorne', { hat: { s: 19 }, hair: { c2: '#e05a9a' }, top: { s: 27, c: '#f4f1ea', c2: '#9b5ad6', p: 0 }, bottom: { s: 4, c: '#e05a9a' }, buddy: 6, aura: 3, style: 4 }],
+  ['Ballerine', { top: { s: 16, c: '#f6c6d4', c2: '#ffffff', p: 0 }, band: { s: 2, c: '#f6c6d4' }, style: 4 }],
+  ['Danse', { top: { s: 20, c: '#16181c', c2: '#2fb3c8', p: 0 }, bottom: { s: 3, c: '#16181c' }, phones: { s: 1, c: '#2fb3c8' }, aura: 4 }],
+  ['Paillettes', { top: { s: 18, c: '#9b5ad6', c2: '#f2c33a', p: 12 }, bottom: { s: 5 }, aura: 1 }],
+  ['Chic', { top: { s: 21, c: '#22252b', c2: '#b0204a', p: 0 }, bottom: { s: 5 }, style: 0 }],
+  ['Grunge', { hair: { s: 7 }, top: { s: 23, c: '#7a1f1f', c2: '#16181c', p: 0 }, bottom: { s: 2 }, neck: { s: 8 }, style: 2 }],
+  ['Synthé', { top: { s: 25, c: '#16181c', c2: '#2fe0c0', p: 0 }, bottom: { s: 1 }, neck: { s: 7 }, phones: { s: 1, c: '#e0453a' }, glasses: { s: 1, c: '#16181c', tint: 0 } }],
+  ['T-shirt et jean', { top: { s: 0, c: '#f4f1ea', c2: '#16181c', p: 0 }, bottom: { s: 1 } }],
   ['Père Noël', { hat: { s: 3 }, beard: { s: 9, c: null }, glasses: { s: 9, c: '#c9a227', tint: 0 }, top: { s: 12, c: '#d42a2a', c2: '#f4f1ea', p: 0 }, hands: { s: 2, c: '#16181c' } }],
   ['DJ', { phones: { s: 3, c: '#16181c' }, glasses: { s: 11, c: '#2fb3c8', tint: 3 }, top: { s: 1, c: '#5a4fd8', c2: '#2fb3c8', p: 0 }, aura: 5, plate: { s: 2, c: '#2fb3c8', emoji: 6 } }],
 ];
@@ -117,94 +127,50 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     add(new THREE.SphereGeometry(.17, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffe2b0', emissiveIntensity: low ? .4 : .9, roughness: .4 }), x, H - .78, z);
   }
 
-  /* ---------------- the mirror wall (front, -Z) ---------------- */
-  const MZ = -R + .25;
-  const mirror = new THREE.Group(); mirror.position.set(0, 0, MZ); group.add(mirror);
+  /* ---------------- the mirrors: they follow you round ----------------
+     You stand in the middle. Wherever you turn, a tall mirror floats in front
+     of you; for the face (eyes, brows, mouth, hair…) it becomes a small
+     close-up mirror ringed with bulbs, like a star's dressing table. */
   const frameM = std(C.gold, { metalness: .55, roughness: .35 });
-  add(new THREE.BoxGeometry(1.5, 2.3, .06), std('#8a6a4e'), 0, 1.35, -.03, mirror);
-  for (const [x, y, w, h] of [[0, 2.52, 1.56, .08], [0, .18, 1.56, .08], [-.76, 1.35, .08, 2.4], [.76, 1.35, .08, 2.4]])
-    add(new THREE.BoxGeometry(w, h, .08), frameM, x, y, .01, mirror);
-  /* an oval crest on top */
-  const crest = add(new THREE.TorusGeometry(.2, .03, 10, 32), frameM, 0, 2.72, .01, mirror); crest.scale.y = .6;
-  /* the glass: a real mirror, on every headset (a lighter one on Quest 2) */
-  const glass = makeMirror(THREE, renderer, 1.42, 2.26, low ? .45 : .75);
-  glass.position.set(0, 1.35, .006); mirror.add(glass);
-  glass.name = 'cabine-glass';
+  const tall = new THREE.Group(); group.add(tall);
+  {
+    const W = .9, H = 1.12;
+    add(new THREE.BoxGeometry(W + .1, H + .1, .04), std('#8a6a4e'), 0, 0, -.025, tall);
+    for (const [x, y, w, h] of [[0, H / 2 + .03, W + .12, .06], [0, -H / 2 - .03, W + .12, .06], [-W / 2 - .03, 0, .06, H + .12], [W / 2 + .03, 0, .06, H + .12]])
+      add(new THREE.BoxGeometry(w, h, .05), frameM, x, y, .005, tall);
+    const glass = makeMirror(THREE, renderer, W, H, low ? .45 : .75);
+    glass.position.z = .004; tall.add(glass); glass.name = 'cabine-glass';
+  }
+  const vanity = new THREE.Group(); vanity.visible = false; group.add(vanity);
+  {
+    const W = .54, H = .4;
+    add(new THREE.BoxGeometry(W + .2, H + .2, .04), std('#f4efe6', { roughness: .4 }), 0, 0, -.025, vanity);
+    const glass = makeMirror(THREE, renderer, W, H, low ? .5 : .8);
+    glass.position.z = .004; vanity.add(glass); glass.name = 'cabine-vanity';
+    /* bulbs all round the frame */
+    const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.2, roughness: .3 });
+    const n = low ? 12 : 18;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, per = 2 * (W + H) + .4;
+      let d = t * per, x, y;
+      const w = W + .1, h = H + .1;
+      if (d < w) { x = -w / 2 + d; y = h / 2; } else if ((d -= w) < h) { x = w / 2; y = h / 2 - d; } else if ((d -= h) < w) { x = w / 2 - d; y = -h / 2; } else { d -= w; x = -w / 2; y = -h / 2 + Math.min(d, h); }
+      add(new THREE.SphereGeometry(.022, 12, 8), bulbM, x, y, .02, vanity);
+    }
+    if (!low) { const glow = new THREE.PointLight(0xffe7c0, .9, 1.4, 2); glow.position.set(0, 0, .25); vanity.add(glow); }
+  }
 
-  /* the sign over the mirror */
+  /* the sign high on the front wall */
   const signT = tex(1024, 200, (g, w, h) => {
     g.fillStyle = '#fff8ef'; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 60); g.fill();
     g.lineWidth = 6; g.strokeStyle = C.gold; g.stroke();
     g.fillStyle = C.ink; g.font = `800 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('La cabine d’essayage', w / 2, h / 2 + 4);
   });
-  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.98, MZ + .02);
+  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.85, -R + .2);
 
-  /* ---------------- shop dressing round the edge ---------------- */
   const atWall = (deg, d = .55) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * (R - d), z: -Math.cos(a) * (R - d), ry: -a }; };
   const place = (o, deg, d) => { const p = atWall(deg, d); o.position.set(p.x, 0, p.z); o.rotation.y = p.ry; group.add(o); return o; };
-  const COLS = ['#e0453a', '#f08a24', '#f2c33a', '#7cc35a', '#2fb3c8', '#3a7be0', '#9b5ad6', '#e05a9a', '#f4f1ea', '#33373e'];
-
-  /* two clothes racks with hanging tops */
-  const rack = shift => {
-    const g = new THREE.Group(), metal = std('#9aa3ad', { metalness: .7, roughness: .3 });
-    for (const x of [-.7, .7]) add(new THREE.CylinderGeometry(.015, .015, 1.55, 10), metal, x, .78, 0, g);
-    add(new THREE.CylinderGeometry(.013, .013, 1.42, 10), metal, 0, 1.55, 0, g).rotation.z = Math.PI / 2;
-    for (const x of [-.7, .7]) add(new THREE.BoxGeometry(.06, .03, .5), metal, x, .015, 0, g);
-    for (let i = 0; i < 9; i++) {
-      const x = -.58 + i * .145, c = COLS[(i + shift) % COLS.length];
-      add(new THREE.TorusGeometry(.03, .004, 6, 12, Math.PI), metal, x, 1.57, 0, g).rotation.y = Math.PI / 2;
-      const top = add(new THREE.BoxGeometry(.035, .48, .36), std(c, { roughness: .85 }), x, 1.28, 0, g);
-      const sh = add(new THREE.BoxGeometry(.035, .08, .48), std(c, { roughness: .85 }), x, 1.5, 0, g);
-    }
-    return g;
-  };
-  place(rack(0), -68);
-  place(rack(4), 55);
-
-  /* a hat stand with hats on its arms */
-  {
-    const g = new THREE.Group(), wood = std('#8a5a3a', { roughness: .6 });
-    add(new THREE.CylinderGeometry(.025, .03, 1.75, 10), wood, 0, .88, 0, g);
-    add(new THREE.CylinderGeometry(.22, .25, .04, 24), wood, 0, .02, 0, g);
-    const hats = [
-      () => { const h = new THREE.Group(); add(new THREE.SphereGeometry(.11, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), std('#e0453a', { roughness: .9 }), 0, 0, 0, h); add(new THREE.TorusGeometry(.105, .025, 8, 20), std('#ffffff', { roughness: 1 }), 0, 0, 0, h).rotation.x = Math.PI / 2; add(new THREE.SphereGeometry(.045, 12, 10), std('#ffffff', { roughness: 1 }), 0, .12, 0, h); return h; },
-      () => { const h = new THREE.Group(); add(new THREE.CylinderGeometry(.09, .1, .14, 18), std('#33373e'), 0, .07, 0, h); add(new THREE.CylinderGeometry(.17, .17, .01, 24), std('#33373e'), 0, 0, 0, h); return h; },
-      () => { const h = new THREE.Group(); add(new THREE.SphereGeometry(.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), std('#3a7be0'), 0, 0, 0, h); const b = add(new THREE.BoxGeometry(.12, .01, .1), std('#3a7be0'), 0, 0, .1, h); return h; },
-      () => { const h = new THREE.Group(); add(new THREE.ConeGeometry(.1, .3, 18), std('#9b5ad6'), 0, .15, 0, h); add(new THREE.CylinderGeometry(.16, .16, .01, 24), std('#9b5ad6'), 0, 0, 0, h); return h; },
-    ];
-    hats.forEach((mk, i) => {
-      const a = i / hats.length * Math.PI * 2;
-      add(new THREE.CylinderGeometry(.01, .01, .18, 6), wood, Math.cos(a) * .08, 1.62, Math.sin(a) * .08, g).rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9);
-      const h = mk(); h.position.set(Math.cos(a) * .17, 1.66, Math.sin(a) * .17); h.rotation.set(Math.sin(a) * .4, 0, -Math.cos(a) * .4); g.add(h);
-    });
-    place(g, -100, .7);
-  }
-
-  /* shelves of folded sweaters */
-  {
-    const g = new THREE.Group(), wood = std('#e8d6bd', { roughness: .7 });
-    add(new THREE.BoxGeometry(1.3, 1.6, .05), wood, 0, .8, -.18, g);
-    for (let s = 0; s < 4; s++) {
-      add(new THREE.BoxGeometry(1.3, .03, .36), wood, 0, .15 + s * .45, 0, g);
-      for (let i = 0; i < 4; i++) for (let k = 0; k < 2 + (i + s) % 2; k++)
-        add(new THREE.BoxGeometry(.26, .07, .26), std(COLS[(i * 3 + s + k) % COLS.length], { roughness: .9 }), -.46 + i * .31, .2 + s * .45 + k * .075, 0, g);
-    }
-    for (const x of [-.65, .65]) add(new THREE.BoxGeometry(.04, 1.6, .36), wood, x, .8, 0, g);
-    place(g, 100, .45);
-  }
-
-  /* a soft bench and a potted plant by the door */
-  {
-    const g = new THREE.Group();
-    const seat = add(new THREE.CapsuleGeometry(.2, .8, 6, 16), std(C.pink, { roughness: .9 }), 0, .4, 0, g); seat.rotation.z = Math.PI / 2; seat.scale.z = .8;
-    for (const x of [-.4, .4]) add(new THREE.CylinderGeometry(.02, .02, .22, 8), std(C.gold, { metalness: .6 }), x, .11, 0, g);
-    place(g, 155, .6);
-    const p = new THREE.Group();
-    add(new THREE.CylinderGeometry(.17, .13, .32, 18), std('#f4f1ea'), 0, .16, 0, p);
-    for (let i = 0; i < 9; i++) { const l = add(new THREE.SphereGeometry(.12, 10, 8), std(i % 2 ? '#5fae6a' : '#4c9a58', { roughness: .8 }), Math.cos(i * 2.4) * .1, .45 + (i % 3) * .1, Math.sin(i * 2.4) * .1, p); l.scale.set(.7, 1.3, .5); l.rotation.z = Math.cos(i * 2.4) * .5; }
-    place(p, -160, .5);
-  }
 
   /* ---------------- you, as the mirror sees you ---------------- */
   let look = loadLook(), fig = null;
@@ -295,9 +261,15 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       opt('Autres', EYEWEAR.map(f => f[1]), L => L.eyewear, (L, v) => { L.eyewear = v; }),
     ]],
     ['Haut', [
-      opt('Vêtement', TOPS.map(f => f[1]), L => L.top.s, (L, v) => { L.top.s = v; }),
+      opt('Garçon ↔ Fille', STYLES, L => L.style, (L, v) => { L.style = v; }),
+      { kind: 'opt', label: 'Vêtement', get: L => L.top.s, set: (L, v) => { L.top.s = v; },
+        dyn: L => TOPS.map((t, i) => [i, t[1], t[2].g || 'n']).filter(([, , g]) => g === 'n' || L.style === 2 || (L.style < 2 ? g === 'b' : g === 'g')) },
+      opt('Le bas', BOTTOMS.map(b => b[1]), L => L.bottom.s, (L, v) => { L.bottom.s = v; }),
+    ]],
+    ['Couleurs', [
       sw('Couleur', CLOTH_COLOURS, L => L.top.c, (L, v) => { L.top.c = v; }),
       sw('2e couleur', CLOTH_COLOURS, L => L.top.c2, (L, v) => { L.top.c2 = v; }),
+      sw('Couleur du bas', CLOTH_COLOURS, L => L.bottom.c, (L, v) => { L.bottom.c = v; }, 'Normale'),
     ]],
     ['Motif', [
       opt('Motif', PATTERNS.map(f => f[1]), L => L.top.p, (L, v) => { L.top.p = v; }),
@@ -329,18 +301,18 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   ];
   let cat = 0;
 
-  const PW = 1.5, PH = 1.46;
+  const PW = 1.2, PH = 1.12;
   const panelG = new THREE.Group();
   /* to the right of the mirror, turned toward where you stand */
-  panelG.position.set(.98, 1.3, -3.2); panelG.rotation.y = -1.0;
+  panelG.rotation.order = 'YXZ';
   group.add(panelG);
-  const bgCv = document.createElement('canvas'); bgCv.width = 1500; bgCv.height = 1460;
+  const bgCv = document.createElement('canvas'); bgCv.width = 1500; bgCv.height = 1400;
   const bgT = new THREE.CanvasTexture(bgCv); bgT.colorSpace = THREE.SRGBColorSpace; bgT.anisotropy = 4;
   const board = add(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: bgT, toneMapped: false }), 0, 0, 0, panelG);
   board.renderOrder = 1;
   add(new THREE.BoxGeometry(PW + .06, PH + .06, .04), std(C.gold, { metalness: .5, roughness: .35 }), 0, 0, -.025, panelG);
   /* legs to the floor */
-  for (const x of [-.6, .6]) add(new THREE.CylinderGeometry(.018, .018, 1.3 - PH / 2, 8), std('#8a6a4e'), x, -PH / 2 - (1.3 - PH / 2) / 2, -.04, panelG);
+  
 
   /* keys: slabs standing proud of the panel, drawn after it; a pool that
      each tab dresses as it needs */
@@ -467,21 +439,60 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     return y - .06;
   }
 
-  /* the panel's face: title, the tab column, the row labels */
-  const X0 = -PW / 2 + .34, X1 = PW / 2 - .05;      /* the options area */
+  /* ---------- the stations: one plaque per kind of thing, all round you ------
+     Point at a plaque and the panel slides round to sit under it. */
+  const ICON = { Corps: '🧍', Visage: '🙂', Yeux: '👀', Sourcils: '〰️', Bouche: '👄', Joues: '😊', Cheveux: '💇', Barbe: '🧔',
+    Chapeaux: '🎩', 'Tête': '🎧', Lunettes: '👓', Haut: '👗', Couleurs: '🖍️', Motif: '🎨', Accessoires: '🎒', Compagnon: '⭐', 'Mains & nom': '✋', 'Modèles': '✨', 'Mon code': '🔑' };
+  const FACEY = new Set(['Visage', 'Yeux', 'Sourcils', 'Bouche', 'Joues', 'Cheveux', 'Barbe', 'Lunettes', 'Tête']);
+  const RING = 1.7, STEP = Math.PI * 2 / CATS.length;
+  const angleOf = i => i * STEP;                            /* 0 = straight ahead (-Z) */
+  const plaques = CATS.map(([name], i) => {
+    const cv = document.createElement('canvas'); cv.width = 400; cv.height = 150;
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const side = new THREE.MeshStandardMaterial({ color: 0xd9c2a3, roughness: .6 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.4, .15, .04), [side, side, side, side, new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), side]);
+    const a = angleOf(i);
+    m.position.set(Math.sin(a) * RING, 2.0, -Math.cos(a) * RING);
+    m.rotation.order = 'YXZ'; m.rotation.y = -a; m.rotation.x = -.25;
+    m.userData = { hover: 0, down: 0, plaque: true, cv, t, side, onSelect: () => { m.userData.down = 1; click(); cat = i; drawPanel(); } };
+    group.add(m); keys.push(m);
+    return m;
+  });
+  function paintPlaques() {
+    plaques.forEach((m, i) => {
+      const g = m.userData.cv.getContext('2d'), on = i === cat;
+      g.fillStyle = on ? C.pink : '#fffaf3'; g.fillRect(0, 0, 400, 150);
+      g.lineWidth = 8; g.strokeStyle = on ? '#b8406a' : 'rgba(150,110,70,.5)'; g.strokeRect(4, 4, 392, 142);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '54px "Apple Color Emoji","Noto Color Emoji",sans-serif'; g.fillText(ICON[CATS[i][0]] || '•', 200, 48);
+      g.fillStyle = on ? '#fff' : C.ink; let f = 44; g.font = `800 ${f}px ${FONT}`;
+      while (g.measureText(CATS[i][0]).width > 370 && f > 24) { f -= 2; g.font = `800 ${f}px ${FONT}`; }
+      g.fillText(CATS[i][0], 200, 112);
+      m.userData.t.needsUpdate = true;
+      m.userData.side.color.set(on ? 0xb8406a : 0xd9c2a3);
+    });
+  }
+  /* the panel: a lectern under the chosen plaque, tipped toward you */
+  let panelA = 0, panelTo = 0;
+  function placeStations() {
+    paintPlaques();
+    panelTo = angleOf(cat);
+  }
+
+  /* the panel's face: title and the row labels */
+  const X0 = -PW / 2 + .05, X1 = PW / 2 - .05;      /* the options area */
   function drawPanel() {
     used = 0;
     const g = bgCv.getContext('2d'), s = bgCv.width / PW;
     const toPx = (x, y) => [(x + PW / 2) * s, (PH / 2 - y) * s];
     g.clearRect(0, 0, bgCv.width, bgCv.height);
     g.fillStyle = '#fffaf3'; g.beginPath(); g.roundRect(0, 0, bgCv.width, bgCv.height, 40); g.fill();
-    g.fillStyle = '#f4e4cf'; g.beginPath(); g.roundRect(14, 14, (X0 - .04 + PW / 2) * s - 14, bgCv.height - 28, 30); g.fill();
-    g.fillStyle = C.ink; g.font = `800 56px ${FONT}`; g.textBaseline = 'middle';
-    g.fillText(CATS[cat][0], toPx(X0, 0)[0], 64);
+    g.fillStyle = C.ink; g.font = `800 50px ${FONT}`; g.textBaseline = 'middle';
+    g.fillText((ICON[CATS[cat][0]] || '') + '  ' + CATS[cat][0], toPx(X0, 0)[0], 50);
     /* tabs down the left */
-    CATS.forEach(([name], i) => key(-PW / 2 + .17, PH / 2 - .065 - i * .0745, .27, .062, { label: name, on: i === cat, tab: true, fs: 50 }, () => { cat = i; drawPanel(); }));
+    placeStations();
     /* the rows */
-    let y = PH / 2 - .2;
+    let y = PH / 2 - .14;
     for (const row of CATS[cat][1]) {
       g.fillStyle = '#8a6a4e'; g.font = `600 34px ${FONT}`; g.fillText(row.label, toPx(X0, 0)[0], toPx(0, y)[1]);
       y -= row.label ? .055 : 0;
@@ -493,11 +504,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       } else if (row.kind === 'code') {
         y = codeRows(g, toPx, y);
       } else if (row.kind === 'opt') {
-        const n = row.items.length, per = n > 12 ? 5 : n > 6 ? 4 : Math.max(2, n), gap = .012;
-        const w = Math.min(.26, (X1 - X0 - gap * (per - 1)) / per), h = .072;
-        row.items.forEach((label, i) => {
+        const list = row.dyn ? row.dyn(look) : row.items.map((l, i) => [i, l]);
+        const n = list.length, per = n > 18 ? 6 : n > 12 ? 5 : n > 6 ? 4 : Math.max(2, n), gap = .01;
+        const w = Math.min(.26, (X1 - X0 - gap * (per - 1)) / per), h = n > 18 ? .058 : .068;
+        list.forEach(([v, label], i) => {
           const cx = X0 + w / 2 + (i % per) * (w + gap), cy = y - h / 2 - Math.floor(i / per) * (h + gap);
-          key(cx, cy, w, h, { label, on: cur === i, fs: 56 }, () => change(L => row.set(L, i)));
+          key(cx, cy, w, h, { label, on: cur === v, fs: 56 }, () => change(L => row.set(L, v)));
         });
         y -= Math.ceil(n / per) * (h + gap) + .03;
       } else {
@@ -519,7 +531,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       }
     }
     /* the bottom row: dice, undo, redo, reset */
-    const by = -PH / 2 + .07, bw = .25;
+    const by = -PH / 2 + .06, bw = (X1 - X0 - .045) / 4;
     key(X0 + bw / 2, by, bw, .085, { label: '🎲 Au hasard', accent: true, fs: 40 }, randomLook);
     key(X0 + bw * 1.5 + .015, by, bw, .085, { label: '↶ Annuler', fs: 40 }, () => { if (!past.length) return; future.push(snap()); setLook(JSON.parse(past.pop())); });
     key(X0 + bw * 2.5 + .03, by, bw, .085, { label: '↷ Refaire', fs: 40 }, () => { if (!future.length) return; past.push(snap()); setLook(JSON.parse(future.pop())); });
@@ -555,11 +567,29 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- each frame ---------------- */
-  let t0 = 0;
+  let t0 = 0, mirA = 0;
   function update(t, dt, hovered) {
     stage.rotation.y += dt * .25;     /* the stage turns slowly, like a shop display */
     t0 = t;
     followHead();
+    /* the panel slides round the shortest way to its station */
+    let da = panelTo - panelA; da = Math.atan2(Math.sin(da), Math.cos(da));
+    panelA += da * Math.min(1, dt * 6);
+    panelG.position.set(Math.sin(panelA) * 1.0, 1.02, -Math.cos(panelA) * 1.0);
+    panelG.rotation.y = -panelA; panelG.rotation.x = -.62;
+    /* the mirror floats where you look: tall for the body, the bulb mirror for the face */
+    const faceMode = FACEY.has(CATS[cat][0]);
+    tall.visible = !faceMode; vanity.visible = faceMode;
+    _fw.set(0, 0, -1).applyQuaternion(_hq); _fw.y = 0;
+    if (_fw.lengthSq() > 1e-4) {
+      const want = Math.atan2(_fw.x, -_fw.z);
+      let dm = want - mirA; dm = Math.atan2(Math.sin(dm), Math.cos(dm));
+      mirA += dm * Math.min(1, dt * 3.5);
+    }
+    const mo = faceMode ? vanity : tall, md = faceMode ? .58 : 1.45;
+    /* the bulb mirror sits just above the panel, tipped down at your face */
+    mo.position.set(_hp.x + Math.sin(mirA) * md, faceMode ? _hp.y + .2 : 1.32, _hp.z - Math.cos(mirA) * md);
+    mo.rotation.set(0, 0, 0); mo.rotation.order = 'YXZ'; mo.rotation.y = -mirA; mo.rotation.x = faceMode ? .3 : 0;
     if (fig && fig.tick) fig.tick(t);
     if (fig && fig.arms) {
       const hs = ownHands();
@@ -572,6 +602,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       const u = m.userData;
       u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
       u.down = Math.max(0, u.down - dt * 6);
+      if (u.plaque) { m.scale.setScalar(1 + u.hover * .08 - u.down * .05); continue; }
       if (m.name === 'cabine-door') { m.parent.userData.leaf.material.emissive && m.parent.userData.leaf.material.emissive.setRGB(u.hover * .12, u.hover * .09, u.hover * .05); continue; }
       m.position.z = u.base + u.hover * .008 - u.down * .012;
     }
@@ -585,10 +616,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hud: 'Glisse pour regarder \u00b7 la porte verte pour sortir',
     allOff: () => {},
     /* you stand on the rug in front of the mirror, facing it */
-    start: { x: 0, z: -2.85, yaw: 0 },
-    floor: { w: R * 1.5, d: R * 1.5, margin: .4 },
+    start: { x: 0, z: 0, yaw: 0 },
+    floor: { w: 1.6, d: 1.6, margin: .2 },
     /* for a test */
-    _mirror: mirror, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
+    _mirror: tall, _vanity: vanity, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
   };
 }
 

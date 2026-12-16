@@ -123,17 +123,40 @@ export const TOPS = [
   ['robe', 'Robe', { sleeves: 'short', collar: 'scoop', skirt: 1 }],
   ['manteau', 'Manteau d’hiver', { sleeves: 'long', collar: 'high', puffy: 1, zip: 1 }],
   ['kimono', 'Kimono', { sleeves: 'long', wrap: 1 }],
+  ['princesse', 'Robe de princesse', { sleeves: 'short', collar: 'scoop', gown: 1, puff: 1, g: 'g' }],
+  ['fee', 'Robe de fée', { sleeves: 'none', collar: 'scoop', fairy: 1, g: 'g' }],
+  ['tutu', 'Tutu de ballerine', { sleeves: 'none', collar: 'scoop', tutu: 1, g: 'g' }],
+  ['danse', 'Haut de danse', { sleeves: 'none', collar: 'scoop', crop: 1, g: 'g' }],
+  ['paillettes', 'Haut à paillettes', { sleeves: 'short', collar: 'scoop', sequins: 1 }],
+  ['survet', 'Veste de survêtement', { sleeves: 'long', collar: 'high', zip: 1, track: 1 }],
+  ['coton-court', 'Coton ouaté court', { sleeves: 'long', hood: 1, crop: 1, g: 'g' }],
+  ['veston', 'Veston et cravate', { sleeves: 'long', collar: 'shirt', blazer: 1, tie: 1, g: 'b' }],
+  ['tailleur', 'Tailleur chic', { sleeves: 'long', collar: 'scoop', blazer: 1, g: 'g' }],
+  ['flanelle', 'Chemise à carreaux (grunge)', { sleeves: 'long', collar: 'shirt', open: 1, plaid: 1, print: 'eclair' }],
+  ['groupe', 'T-shirt de groupe', { sleeves: 'short', collar: 'round', print: 'groupe' }],
+  ['synthe', 'T-shirt synthé', { sleeves: 'short', collar: 'round', print: 'synthe' }],
+  ['cardigan', 'Cardigan de nerd', { sleeves: 'long', collar: 'v', open: 1, buttons: 1, print: 'onde' }],
+  ['licorne', 'T-shirt licorne', { sleeves: 'short', collar: 'round', print: 'licorne', g: 'g' }],
+  ['dino', 'T-shirt dinosaure', { sleeves: 'short', collar: 'round', print: 'dino', g: 'b' }],
 ];
+export const BOTTOMS = [['aucun', 'Comme le haut'], ['jean', 'Jean', { c: '#3b5a8a', jeans: 1 }], ['jean-dechire', 'Jean déchiré', { c: '#5a7aa8', jeans: 1, rips: 1 }],
+  ['survet', 'Pantalon de survêtement', { c: null, track: 1 }], ['jupe', 'Jupe', { c: null, skirt: 1 }], ['chic', 'Pantalon chic', { c: '#22252b', belt: 1 }],
+  ['salopette', 'Short', { c: '#c8a27a', belt: 1 }]];
+/* boy ↔ girl: five steps of a fader. It narrows or broadens the shoulders
+   and chooses which clothes the dressing room offers first; every piece of
+   clothing can still be worn by anyone. */
+export const STYLES = ['Garçon', 'Plutôt garçon', 'Entre les deux', 'Plutôt fille', 'Fille'];
 export const PATTERNS = [
   ['uni', 'Uni'], ['rayures', 'Rayures'], ['carreaux', 'Carreaux'], ['pois', 'Pois'], ['flocons', 'Flocons'],
   ['etoiles', 'Étoiles'], ['camo', 'Camouflage'], ['arcenciel', 'Arc-en-ciel'], ['coeurs', 'Cœurs'],
   ['zigzag', 'Zigzag'], ['noel', 'Noël'], ['galaxie', 'Galaxie'],
+  ['paillettes', 'Paillettes'], ['licornes', 'Licornes'], ['touches', 'Touches de piano'], ['fleurs', 'Fleurs'],
 ];
 export const HATS = [['aucun', 'Aucun'], ['tuque-pompon', 'Tuque à pompon'], ['tuque', 'Tuque'], ['noel', 'Bonnet de Noël'],
   ['casquette', 'Casquette'], ['casquette-envers', 'Casquette à l’envers'], ['cowboy', 'Chapeau de cowboy'], ['beret', 'Béret'],
   ['couronne', 'Couronne'], ['sorcier', 'Chapeau de sorcier'], ['haut-de-forme', 'Haut-de-forme'], ['casque', 'Casque de hockey'],
   ['pirate', 'Chapeau de pirate'], ['paille', 'Chapeau de paille'], ['melon', 'Chapeau melon'], ['bob', 'Bob'],
-  ['chef', 'Toque de chef'], ['diademe', 'Diadème'], ['astronaute', 'Casque d’astronaute']];
+  ['chef', 'Toque de chef'], ['diademe', 'Diadème'], ['astronaute', 'Casque d’astronaute'], ['licorne', 'Corne de licorne'], ['tiare', 'Couronne de fée']];
 export const PHONES = [['aucun', 'Aucun'], ['casque', 'Casque d’écoute'], ['chat', 'Casque à oreilles de chat'], ['gros', 'Gros casque DJ']];
 export const EARS = [['aucunes', 'Aucunes'], ['lapin', 'Lapin'], ['chat', 'Chat'], ['renne', 'Bois de renne'], ['ours', 'Ours'], ['souris', 'Souris']];
 export const BANDS = [['aucun', 'Aucun'], ['bandeau', 'Bandeau'], ['noeud', 'Nœud'], ['fleurs', 'Couronne de fleurs'], ['sport', 'Bandeau sport'], ['etoiles', 'Étoiles']];
@@ -142,7 +165,7 @@ export const GLASSES = [['aucunes', 'Aucunes'], ['rondes', 'Rondes', { k: 'round
   ['grosses', 'Grosses', { k: 'big' }], ['demi-lune', 'Demi-lune', { k: 'half' }], ['fines', 'Fines', { k: 'thin' }], ['sport', 'Sport', { k: 'sport' }], ['soleil', 'Soleil', { k: 'sun' }]];
 export const TINTS = [['claires', 'Claires', null], ['foncees', 'Foncées', '#1c1f26'], ['roses', 'Roses', '#ff8fb3'], ['bleues', 'Bleues', '#6fb7ff'], ['dorees', 'Dorées', '#f2c33a'], ['vertes', 'Vertes', '#6fdc9a']];
 export const EYEWEAR = [['aucun', 'Aucun'], ['vr', 'Lunettes VR'], ['monocle', 'Monocle'], ['pirate', 'Bandeau de pirate'], ['ski', 'Lunettes de ski']];
-export const NECKS = [['aucun', 'Aucun'], ['foulard', 'Foulard'], ['collier', 'Collier de perles'], ['noeud', 'Nœud papillon'], ['cravate', 'Cravate'], ['medaille', 'Médaille d’or'], ['cache-cou', 'Cache-cou']];
+export const NECKS = [['aucun', 'Aucun'], ['foulard', 'Foulard'], ['collier', 'Collier de perles'], ['noeud', 'Nœud papillon'], ['cravate', 'Cravate'], ['medaille', 'Médaille d’or'], ['cache-cou', 'Cache-cou'], ['cables', 'Câbles de synthé'], ['chaine', 'Chaîne (grunge)']];
 export const BACKS = [['aucun', 'Aucun'], ['sac', 'Sac à dos'], ['cape', 'Cape'], ['ange', 'Ailes d’ange'], ['fee', 'Ailes de fée'], ['guitare', 'Guitare'], ['papillon', 'Ailes de papillon']];
 export const BUDDIES = [['aucun', 'Aucun'], ['abby', 'Mini Abby'], ['etoile', 'Petite étoile'], ['flocon', 'Flocon'], ['drone', 'Petit drone'], ['papillon', 'Papillon'], ['coeur', 'Petit cœur']];
 export const HANDS = [['peau', 'Mains nues'], ['gants', 'Gants'], ['mitaines', 'Mitaines'], ['robot', 'Robot'], ['fantome', 'Transparentes']];
@@ -222,6 +245,8 @@ export function normalizeLook(x, fallback = defaultLook()) {
     hands: { s: int(sub('hands').s, HANDS.length, 0), c: col(sub('hands').c, '#3a7be0') },
     plate: { s: int(sub('plate').s, PLATES.length, 0), c: ncol(sub('plate').c), emoji: int(sub('plate').emoji, EMOJIS.length, 0) },
     aura: int(o.aura, AURAS.length, 0),
+    style: int(o.style, STYLES.length, 2),
+    bottom: { s: int(sub('bottom').s, BOTTOMS.length, 0), c: ncol(sub('bottom').c) },
     top: { s: int(t.s, TOPS.length, d.top.s), c: col(t.c, d.top.c), c2: col(t.c2, d.top.c2),
       p: int(t.p, PATTERNS.length, 0), num: int(t.num, 100, 7) },
   };
@@ -539,17 +564,18 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   }
 
   /* --- the body: neck, chest, shoulders, the top ----------------------- */
-  const build = [.88, 1, 1.12, 1.26][L.build], shw = [.9, 1, 1.12][L.shoulders], tall = [.82, .9, 1, 1.08, 1.16][L.height];
+  const st = L.style / 4;                         /* 0 boy … 1 girl */
+  const build = [.88, 1, 1.12, 1.26][L.build], shw = [.9, 1, 1.12][L.shoulders] * (1.06 - st * .12), tall = [.82, .9, 1, 1.08, 1.16][L.height];
   const T = TOPS[L.top.s][2];
-  const topTex = pattern(THREE, PATTERNS[T.pattern === 'noel' && !L.top.p ? 10 : L.top.p][0], L.top.c, L.top.c2, T.number ? L.top.num : null, T.stripes);
-  const topM = mat(topTex ? '#ffffff' : L.top.c, { roughness: .78, map: topTex });
+  const topTex = pattern(THREE, T.plaid && !L.top.p ? 'carreaux' : PATTERNS[T.pattern === 'noel' && !L.top.p ? 10 : L.top.p][0], L.top.c, L.top.c2, T.number ? L.top.num : null, T.stripes, { print: T.open ? null : T.print, crop: T.crop ? L.skin : null });
+  const topM = mat(topTex ? '#ffffff' : L.top.c, { roughness: T.sequins ? .25 : .78, metalness: T.sequins ? .55 : 0, map: topTex });
   const trimM = mat(L.top.c2, { roughness: .7 });
   /* shoulders get the pattern without the jersey number */
   const shTex = T.number ? pattern(THREE, PATTERNS[L.top.p][0], L.top.c, L.top.c2, null, false) : topTex;
   const shM = T.number ? mat(shTex ? '#ffffff' : L.top.c, { roughness: .78, map: shTex }) : topM;
   mesh(new THREE.CylinderGeometry(.034, .04, .09, 16), skinM, [0, .02, 0], body);
   const torso = mesh(new THREE.CapsuleGeometry(.15, .2 * tall, 6, seg), topM, [0, -.2 - .05 * tall, 0], body);
-  torso.scale.set(build, 1, .72 * (.6 + .4 * build));
+  torso.scale.set(build * (1.03 - st * .06), 1, .72 * (.6 + .4 * build));
   for (const s of [-1, 1]) {
     const sh = mesh(new THREE.SphereGeometry(.075, 18, 12), shM, [s * .155 * shw * build, -.075, 0], body);
     sh.scale.set(1, .8, .85);
@@ -587,6 +613,39 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   if (T.skirt) { const k = mesh(new THREE.CylinderGeometry(.15 * build, .26 * build, .16, 24, 1, true), mat(topTex ? '#ffffff' : L.top.c, { map: topTex, side: THREE.DoubleSide, roughness: .8 }), [0, -.48 * tall, 0], body); k.scale.z = .8; }
   if (T.puffy) for (let i = 0; i < 4; i++) { const r = mesh(new THREE.TorusGeometry(.15 * build, .018, 8, 28), topM, [0, -.14 - i * .085 * tall, 0], body); r.rotation.x = Math.PI / 2; r.scale.set(1, .74 * (.6 + .4 * build), 1); }
   if (T.wrap) { const w = mesh(new THREE.BoxGeometry(.035, .34 * tall, .01), trimM, [0, -.2 * tall, -bodyD - .005], body); w.rotation.z = .5; mesh(new THREE.BoxGeometry(.3 * build, .045, .012), trimM, [0, -.33 * tall, -bodyD - .003], body); }
+  const torsoW = .15 * build * (1.03 - st * .06), waistY = -.2 - .05 * tall - (.1 * tall + .15) * .62;
+  if (T.gown || T.fairy || T.tutu) {
+    const sk = T.gown ? mesh(new THREE.CylinderGeometry(torsoW * .95, .36, .3, 32, 1, true), mat(L.top.c, { side: THREE.DoubleSide, roughness: .6, map: topTex }), [0, waistY - .13, 0], body) : null;
+    if (T.gown) { mesh(new THREE.TorusGeometry(torsoW * .98, .014, 8, 30), trimM, [0, waistY + .02, 0], body).rotation.x = Math.PI / 2; }
+    if (T.fairy) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const pt = mesh(new THREE.CircleGeometry(.1, 3), mat(i % 2 ? L.top.c : L.top.c2, { side: THREE.DoubleSide, transparent: true, opacity: .8, roughness: .3, depthWrite: false }), [Math.sin(a) * torsoW * 1.1, waistY - .07, Math.cos(a) * torsoW * .8], body); pt.rotation.set(-.4, a, Math.PI / 2); }
+    if (T.tutu) for (let k = 0; k < 3; k++) { const r = mesh(new THREE.TorusGeometry(torsoW + .05 + k * .025, .03, 6, 26), mat(k % 2 ? L.top.c2 : L.top.c, { roughness: .9, transparent: true, opacity: .85 }), [0, waistY - .02 - k * .02, 0], body); r.rotation.x = Math.PI / 2; r.scale.z = .75; }
+  }
+  if (T.puff) for (const s2 of [-1, 1]) { const p = mesh(new THREE.SphereGeometry(.065, 14, 10), trimM, [s2 * .19 * shw * build, -.1, 0], body); p.scale.set(1, .85, .9); }
+  if (T.track) for (const s2 of [-1, 1]) mesh(new THREE.BoxGeometry(.01, .22, .012), trimM, [s2 * .2 * shw * build, -.18, -.04], body).rotation.z = s2 * .18;
+  if (T.blazer) {
+    for (const s2 of [-1, 1]) { const l = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(s2 * .05, -.02), new THREE.Vector2(s2 * .01, -.16)])), mat(shade(L.top.c, -.18), { side: THREE.DoubleSide }), [s2 * .012, -.06, -bodyD - .006], body); l.rotation.y = Math.PI; }
+    mesh(new THREE.BoxGeometry(.05, .16, .006), mat(T.tie ? '#f7f7f4' : L.top.c2), [0, -.13, -bodyD - .003], body);
+    if (T.tie) { mesh(new THREE.BoxGeometry(.024, .02, .01), mat(L.top.c2), [0, -.07, -bodyD - .009], body); mesh(new THREE.BoxGeometry(.028, .13, .005), mat(L.top.c2), [0, -.145, -bodyD - .008], body); }
+    mesh(new THREE.SphereGeometry(.007, 8, 6), mat('#c9a227', { metalness: .7 }), [0, -.27 * tall, -bodyD - .004], body);
+  }
+  if (T.open) {
+    /* an open shirt or cardigan: the tee underneath shows down the middle */
+    const tee = mesh(new THREE.PlaneGeometry(.09, .3 * tall), mat('#ffffff', { map: pattern(THREE, 'uni', L.top.c2, '#16181c', null, false, { print: T.print, force: 1 }), roughness: .8 }), [0, -.21 * tall, -bodyD - .006], body);
+    tee.rotation.y = Math.PI;
+  }
+  /* the bottom: a waistband (jeans, track pants, a skirt…) where the body ends */
+  const BT = BOTTOMS[L.bottom.s][2];
+  if (BT && !(T.gown || T.tutu)) {
+    const bc = L.bottom.c || BT.c || shade(L.top.c, -.3);
+    const bm = mat(bc, { roughness: .85 });
+    const band = mesh(new THREE.CylinderGeometry(torsoW * 1.02, torsoW * (BT.skirt ? 1.6 : 1.05), BT.skirt ? .16 : .14, 26, 1, BT.skirt), BT.skirt ? mat(bc, { roughness: .8, side: THREE.DoubleSide }) : bm, [0, waistY - (BT.skirt ? .06 : .05), 0], body);
+    band.scale.z = .72 * (.6 + .4 * build) / 1;
+    if (!BT.skirt) { const cap = mesh(new THREE.SphereGeometry(torsoW * 1.04, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), bm, [0, waistY - .12, 0], body); cap.scale.set(1, .8, .72 * (.6 + .4 * build)); }
+    if (BT.jeans || BT.belt) mesh(new THREE.TorusGeometry(torsoW * 1.03, .009, 6, 28), mat(BT.jeans ? '#5a3a22' : '#16181c', { roughness: .5 }), [0, waistY + .015, 0], body).rotation.x = Math.PI / 2;
+    if (BT.jeans || BT.belt) mesh(new THREE.BoxGeometry(.03, .022, .01), mat('#c9a227', { metalness: .7, roughness: .3 }), [0, waistY + .015, -torsoW * .72 * (.6 + .4 * build) - .008], body);
+    if (BT.rips) for (const [x, y] of [[-.06, -.08], [.05, -.1]]) mesh(new THREE.CircleGeometry(.018, 10), mat('#cfd8e6'), [x, waistY + y, -torsoW * .72 * (.6 + .4 * build) - .004], body).rotation.y = Math.PI;
+    if (BT.track) for (const s2 of [-1, 1]) mesh(new THREE.BoxGeometry(.008, .14, .008), mat('#f4f1ea'), [s2 * torsoW * 1.02, waistY - .05, 0], body);
+  }
 
   /* --- on the head ------------------------------------------------------ */
   const top = R * sy;                                  /* the crown of the head */
@@ -623,6 +682,12 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   if (hat === 'bob') { const c = mesh(new THREE.CylinderGeometry(.095, .16, .07, 24, 1, true), hatM(L.hat.c, { side: THREE.DoubleSide }), [0, -.01, 0], hg); mesh(new THREE.CylinderGeometry(.095, .095, .03, 24), hatM(), [0, .035, 0], hg); }
   if (hat === 'chef') { mesh(new THREE.CylinderGeometry(.1, .1, .1, 22), hatM('#ffffff'), [0, .035, 0], hg); const p = mesh(new THREE.SphereGeometry(.12, 18, 12), hatM('#ffffff', { roughness: 1 }), [0, .12, 0], hg); p.scale.y = .7; }
   if (hat === 'diademe') { const d = mesh(new THREE.TorusGeometry(.1, .006, 6, 30, Math.PI), mat('#e8e4dc', { metalness: .8, roughness: .2 }), [0, -.02, .0], hg); d.rotation.set(-1.25, 0, 0); for (let i = 0; i < 5; i++) mesh(new THREE.OctahedronGeometry(.012), mat(['#e05a9a', '#6fb7ff', '#ffffff'][i % 3], { metalness: .4, roughness: .1 }), [(i - 2) * .035, .012 + (i === 2 ? .01 : 0), -.085 + Math.abs(i - 2) * .012], hg); }
+  if (hat === 'licorne') {
+    const horn = mesh(new THREE.ConeGeometry(.022, .13, 14), mat('#f6e7a8', { metalness: .4, roughness: .3, emissive: '#5a4a10' }), [0, .085, -.06], hg); horn.rotation.x = -.35;
+    for (let i = 0; i < 4; i++) mesh(new THREE.TorusGeometry(.02 - i * .004, .003, 4, 14), mat(['#e05a9a', '#6fb7ff', '#9b5ad6', '#7cc35a'][i]), [0, .045 + i * .025, -.045 - i * .008], hg).rotation.x = Math.PI / 2 - .35;
+    for (const s2 of [-1, 1]) { const e = mesh(new THREE.ConeGeometry(.025, .05, 4), mat('#f4f1ea'), [s2 * .07, .02, .01], hg); e.rotation.z = s2 * -.4; }
+  }
+  if (hat === 'tiare') for (let i = 0; i < 7; i++) { const a = Math.PI * (.2 + i * .1); mesh(new THREE.OctahedronGeometry(.016 + (i === 3 ? .01 : 0)), mat(['#f2c33a', '#e05a9a', '#6fb7ff'][i % 3], { metalness: .5, roughness: .15, emissive: '#3a2a40' }), [-Math.cos(a) * .1, .015 + Math.sin(a) * .03, -Math.sin(a) * .06], hg); }
   if (hat === 'astronaute') {
     const glass = mesh(new THREE.SphereGeometry(.17, 26, 18), mat('#bfe3ff', { transparent: true, opacity: .25, roughness: .05, metalness: .2, depthWrite: false }), [0, -.06, 0], hg);
     const ring = mesh(new THREE.TorusGeometry(.13, .025, 10, 30), mat('#e8e8e8', { roughness: .4 }), [0, -.2, 0], hg); ring.rotation.x = Math.PI / 2;
@@ -696,6 +761,8 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   /* --- around the neck and on the back ----------------------------------- */
   const nk = NECKS[L.neck.s][0], nm = mat(L.neck.c, { roughness: .8 });
   if (nk === 'foulard' || nk === 'cache-cou') { const r = mesh(new THREE.TorusGeometry(.058, nk === 'cache-cou' ? .03 : .022, 10, 24), nm, [0, -.02, 0], body); r.rotation.x = Math.PI / 2; if (nk === 'foulard') { const t = mesh(new THREE.BoxGeometry(.05, .16, .015), nm, [.035, -.11, -bodyD - .01], body); t.rotation.z = .12; } }
+  if (nk === 'cables') ['#e0453a', '#f2c33a', '#2fb3c8', '#7cc35a'].forEach((c, i) => { const pts = []; for (let k = 0; k <= 10; k++) { const a = Math.PI + k / 10 * Math.PI; pts.push(new THREE.Vector3(Math.cos(a) * (.075 + i * .012), -.04 - Math.sin(k / 10 * Math.PI) * (.06 + i * .03), -bodyD * .5 - Math.sin(k / 10 * Math.PI) * bodyD * .55)); } mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .005, 6, false), mat(c, { roughness: .4 }), null, body); });
+  if (nk === 'chaine') for (let k = 0; k < 16; k++) { const a = Math.PI + (k / 15) * Math.PI; const l = mesh(new THREE.TorusGeometry(.008, .0025, 4, 8), mat('#b8bcc4', { metalness: .9, roughness: .3 }), [Math.cos(a) * .072, -.05 - Math.sin((k / 15) * Math.PI) * .07, -bodyD * .55 - Math.sin((k / 15) * Math.PI) * bodyD * .45], body); l.rotation.y = k % 2 ? Math.PI / 2 : 0; }
   if (nk === 'collier') for (let i = 0; i < 18; i++) { const a = Math.PI + (i / 17) * Math.PI; mesh(new THREE.SphereGeometry(.007, 8, 6), mat('#f6f2ea', { roughness: .2, metalness: .2 }), [Math.cos(a) * .07, -.05 + Math.sin(a) * .045 * -1 - .02 * Math.sin((i / 17) * Math.PI), -bodyD * .55 + Math.sin(a) * .02], body); }
   if (nk === 'noeud') for (const s of [-1, 1]) { const b = mesh(new THREE.ConeGeometry(.02, .04, 4), nm, [s * .019, -.06, -bodyD - .008], body); b.rotation.z = s * Math.PI / 2; }
   if (nk === 'cravate') { mesh(new THREE.BoxGeometry(.03, .025, .01), nm, [0, -.06, -bodyD - .008], body); const t = mesh(new THREE.BoxGeometry(.035, .18, .006), nm, [0, -.16, -bodyD - .006], body); }
@@ -819,8 +886,8 @@ export function buildFigure(THREE, look, { low = false } = {}) {
 
 /* ---------------------------------------------------------------- patterns
    Painted once on a canvas and wrapped round the chest. */
-function pattern(THREE, kind, c1, c2, num, stripes) {
-  if ((kind === 'uni' || !kind) && num == null && !stripes) return null;
+function pattern(THREE, kind, c1, c2, num, stripes, ex = {}) {
+  if ((kind === 'uni' || !kind) && num == null && !stripes && !ex.print && !ex.crop && !ex.force) return null;
   const W = 512, H = 256, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -845,6 +912,27 @@ function pattern(THREE, kind, c1, c2, num, stripes) {
     for (let x = 30; x < W; x += 80) { g.beginPath(); g.moveTo(x, 120); g.lineTo(x + 22, 170); g.lineTo(x - 22, 170); g.fill(); g.fillRect(x - 4, 170, 8, 10); }
     for (let x = 70; x < W; x += 80) flake(x, 150, 14);
   }
+  if (kind === 'paillettes') for (let i = 0; i < 900; i++) { g.fillStyle = i % 3 ? c2 : '#ffffff'; g.globalAlpha = .5 + (i % 5) / 10; g.beginPath(); g.arc((i * 137) % W, (i * 71) % H, 3 + i % 3, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (kind === 'licornes' || kind === 'fleurs') { g.font = '40px "Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let y = 30; y < H; y += 64) for (let x = (y / 64 % 2) * 40 + 30; x < W; x += 80) g.fillText(kind === 'licornes' ? '🦄' : '🌸', x, y); }
+  if (kind === 'touches') { g.fillStyle = '#f7f7f4'; g.fillRect(0, H * .55, W, H * .35); g.fillStyle = '#16181c'; for (let x = 0; x < W; x += 28) { g.fillRect(x, H * .55, 2, H * .35); if ([0, 1, 3, 4, 5].includes((x / 28) % 7)) g.fillRect(x + 18, H * .55, 16, H * .2); } }
+  /* a print on the chest */
+  if (ex.print) {
+    const cx = ex.force ? W / 2 : W * .75, cy = ex.force ? H * .5 : H * .45;
+    g.save(); g.translate(cx, cy); if (ex.force) g.scale(1.6, 1.6);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (ex.print === 'synthe') {
+      g.strokeStyle = '#2fe0c0'; g.lineWidth = 5; g.beginPath(); for (let x = -50; x <= 50; x += 2) g.lineTo(x, -22 + Math.sin(x / 8) * 12 * (x < 0 ? 1 : Math.sign(Math.sin(x / 8)))); g.stroke();
+      g.fillStyle = '#f7f7f4'; g.fillRect(-50, 0, 100, 30); g.fillStyle = '#16181c'; for (let k = 0; k < 7; k++) { g.fillRect(-50 + k * 14.3, 0, 1.5, 30); if (k % 7 !== 2 && k % 7 !== 6) g.fillRect(-41 + k * 14.3, 0, 9, 17); }
+      g.font = '800 14px Arial'; g.fillStyle = '#2fe0c0'; g.fillText('MOOG-ISH', 0, 44);
+    } else if (ex.print === 'onde') { g.strokeStyle = '#f2c33a'; g.lineWidth = 5; g.beginPath(); for (let x = -50; x <= 50; x += 2) g.lineTo(x, ((x + 50) % 25) - 12); g.stroke(); }
+    else if (ex.print === 'groupe' || ex.print === 'eclair') {
+      g.fillStyle = '#f7f7f4'; g.font = '900 26px Impact, Arial Black, sans-serif'; g.fillText(ex.print === 'groupe' ? 'LES CHATS' : 'GRUNGE', 0, -28); g.fillText(ex.print === 'groupe' ? 'SAUVAGES' : '', 0, 34);
+      g.fillStyle = '#f2c33a'; g.beginPath(); g.moveTo(6, -16); g.lineTo(-14, 6); g.lineTo(0, 6); g.lineTo(-6, 26); g.lineTo(14, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+    } else { g.font = '70px "Apple Color Emoji","Noto Color Emoji",sans-serif'; g.fillText(ex.print === 'licorne' ? '🦄' : '🦖', 0, 0); if (ex.print === 'licorne') { const cs = ['#e0453a', '#f2c33a', '#7cc35a', '#3a7be0', '#9b5ad6']; cs.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 4; g.beginPath(); g.arc(0, 50, 58 - i * 5, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }); } }
+    g.restore();
+  }
+  /* a crop top: skin shows at the bottom */
+  if (ex.crop) { g.fillStyle = ex.crop; g.fillRect(0, H * .72, W, H * .28); }
   if (stripes) { g.fillStyle = c2; g.fillRect(0, H * .66, W, 18); g.fillRect(0, H * .66 + 30, W, 10); }
   if (num != null) {
     g.fillStyle = c2; g.font = '800 92px "Avenir Next", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
