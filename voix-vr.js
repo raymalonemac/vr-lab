@@ -233,11 +233,23 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   const styleKey = makeKey(L.G, 0, -.19, .26, .09, 'Douce', () => { S.style = (S.style + 1) % STYLES.length; changed(); }, { size: .7 });
   row(Rt.G, .25, [[-.2, .1, '◀', () => setLang(-1)], [.2, .1, '▶', () => setLang(1)]]);
   const langKey = makeKey(Rt.G, 0, .25, .26, .09, 'Français', () => setLang(1), { size: .6 });
-  function setLang(d) {
+  /* changing the language puts the phrase into it (on the Mac mini); the
+     original is kept, so going back to its language gives it back exactly */
+  let orig = null;
+  async function setLang(d) {
     const was = LANGS[S.lang];
     S.lang = (S.lang + d + LANGS.length) % LANGS.length; store.set('voix_lang', LANGS[S.lang].id);
-    if (S.mode === 'phrase' && was.presets.includes(S.text)) S.text = LANGS[S.lang].presets[was.presets.indexOf(S.text)];
+    const now = LANGS[S.lang];
     changed();
+    if (S.mode !== 'phrase' || !S.text.trim()) return;
+    if (was.presets.includes(S.text)) { S.text = now.presets[was.presets.indexOf(S.text)]; return changed(); }
+    if (!orig || orig.shown !== S.text) orig = { text: S.text, lang: was.id, shown: S.text };
+    if (now.id === orig.lang) { S.text = orig.shown = orig.text; return changed(); }
+    say('Je traduis…');
+    try {
+      const j = await (await call('/translate', { text: orig.text, from: orig.lang })).json();
+      if (j.text && LANGS[S.lang].id === now.id) { S.text = orig.shown = j.text; S.take = 1; say('Traduit. Appuie sur Écouter.'); }
+    } catch (e) { say(e.message, true); }
   }
   makeKey(L.G, 0, -.33, .5, .09, '🎲 Une autre voix', () => {
     S.seed = 1 + Math.floor(Math.random() * 99999); store.set('voix_seed', S.seed);
@@ -354,7 +366,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     try {
       const j = await (await call('/listen', { wav: wavBase64(rec.bufs, rec.sr), translate: S.mode !== 'name' })).json();
       if (!j.text) return say('Je n’ai rien entendu.', true);
-      if (S.mode === 'name') S.name = j.text.slice(0, 30); else { S.text = j.text.slice(0, 300); S.take = 1; }
+      if (S.mode === 'name') S.name = j.text.slice(0, 30); else { S.text = j.text.slice(0, 300); S.take = 1; orig = null; }
       const FROM = { fr: 'du français', en: 'de l’anglais', es: 'de l’espagnol' };
       say(j.translated ? `Traduit ${FROM[j.from] || 'de « ' + j.from + ' »'} : « ${j.heard.length > 48 ? j.heard.slice(0, 47) + '…' : j.heard} »` : 'Voilà. Appuie sur Écouter.');
     } catch (e) { say(e.message, true); }
