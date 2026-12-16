@@ -194,7 +194,7 @@ function rayDoor(req, res) {
     res.writeHead(200, h); res.end(JSON.stringify(out));
   });
 }
-const STATS_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com']);
+const STATS_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com', 'https://raymalonemac.github.io']);
 const statsKey = () => { try { return readFileSync(KEY_FILE, 'utf8').trim(); } catch { return ''; } };
 let keyMiss = { at: 0, n: 0 };
 /* Spaces, dashes and capitals do not count, so a key read off a screen and
@@ -441,28 +441,46 @@ function proxyVoix(req, res) {
 
 // ---- the Mac mini status page, passed through ---------------------------------
 const MINI_PORT = Number(process.env.MINI_PORT || 8795);
+/* Ray inside VR has no passkey there: a request carrying a valid Ray pass
+   ("ray" in its JSON body) is vouched for with x-ray-ok, a secret shared with
+   status.py through server/mini-ray.txt (made here, never in Git). Headers
+   from outside are never passed on, so nobody can send x-ray-ok themselves. */
+const MINI_RAY_FILE = join(HERE, 'mini-ray.txt');
+function miniRaySecret() {
+  try { const t = readFileSync(MINI_RAY_FILE, 'utf8').trim(); if (t) return t; } catch {}
+  const t = randomBytes(24).toString('hex');
+  try { writeFileSync(MINI_RAY_FILE, t + '\n', { mode: 0o600 }); } catch {}
+  return t;
+}
 function proxyMini(req, res) {
-  const headers = { 'content-type': req.headers['content-type'] || 'application/json' };
-  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length'];
-  if (req.headers.origin) headers.origin = req.headers.origin;
-  for (const h of ['access-control-request-method', 'access-control-request-headers'])
-    if (req.headers[h]) headers[h] = req.headers[h];
-  const up = httpRequest({ host: '127.0.0.1', port: MINI_PORT, method: req.method,
-                           path: req.url.slice('/mini'.length) || '/', headers, timeout: 60000 }, r => {
-    res.writeHead(r.statusCode, r.headers);
-    r.pipe(res);
-  });
-  const down = () => {
-    if (!res.headersSent) {
-      const h = { 'content-type': 'application/json' };
-      if (STATS_ORIGINS.has(req.headers.origin)) { h['access-control-allow-origin'] = req.headers.origin; h.vary = 'Origin'; }
-      res.writeHead(503, h);
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size < 65536) chunks.push(c); });
+  req.on('end', () => {
+    const body = Buffer.concat(chunks);
+    const headers = { 'content-type': req.headers['content-type'] || 'application/json', 'content-length': body.length };
+    if (req.headers.origin) headers.origin = req.headers.origin;
+    for (const h of ['access-control-request-method', 'access-control-request-headers'])
+      if (req.headers[h]) headers[h] = req.headers[h];
+    if (req.method === 'POST' && body.length) {
+      try { const j = JSON.parse(body.toString('utf8')); if (j && rayPassOk(j.ray)) headers['x-ray-ok'] = miniRaySecret(); } catch {}
     }
-    res.end(JSON.stringify({ error: 'La page d’état ne tourne pas sur le Mac mini (mini/status.py).' }));
-  };
-  up.on('error', down);
-  up.on('timeout', () => up.destroy());
-  req.pipe(up);
+    const up = httpRequest({ host: '127.0.0.1', port: MINI_PORT, method: req.method,
+                             path: req.url.slice('/mini'.length) || '/', headers, timeout: 60000 }, r => {
+      res.writeHead(r.statusCode, r.headers);
+      r.pipe(res);
+    });
+    const down = () => {
+      if (!res.headersSent) {
+        const h = { 'content-type': 'application/json' };
+        if (STATS_ORIGINS.has(req.headers.origin)) { h['access-control-allow-origin'] = req.headers.origin; h.vary = 'Origin'; }
+        res.writeHead(503, h);
+      }
+      res.end(JSON.stringify({ error: 'La page d’état ne tourne pas sur le Mac mini (mini/status.py).' }));
+    };
+    up.on('error', down);
+    up.on('timeout', () => up.destroy());
+    up.end(body);
+  });
 }
 
 // ---- the server -----------------------------------------------------------

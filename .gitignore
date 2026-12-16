@@ -11,3 +11,4 @@ server/notify.json
 server/looks.json
 # Ray's code for the lab (hashed). Never commit it.
 server/ray-code.txt
+server/mini-ray.txt

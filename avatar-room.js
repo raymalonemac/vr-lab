@@ -64,7 +64,7 @@ const PRESETS = [
   ['DJ', { phones: { s: 3, c: '#16181c' }, glasses: { s: 11, c: '#2fb3c8', tint: 3 }, top: { s: 1, c: '#5a4fd8', c2: '#2fb3c8', p: 0 }, aura: 5, plate: { s: 2, c: '#2fb3c8', emoji: 6 } }],
 ];
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {}, saveRemote = null, loadRemote = null, ownHands = () => [null, null], leave = () => {} }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {}, saveRemote = null, loadRemote = null, ownHands = () => [null, null], leave = () => {}, showCode = () => true }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -665,7 +665,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const redrawSections = () => SECS.forEach(s2 => s2.S.draw());
 
   /* the icons, all round the mirror: press one and its board appears below */
-  const ICONS = [...SECS.map(sc => ({ title: sc[2], S: sc.S })), { title: '🔑 Mon code', S: null }];
+  const ICONS = [...SECS.map(sc => ({ title: sc[2], S: sc.S })), ...(showCode() ? [{ title: '🔑 Mon code', S: null }] : [])];   /* codes: only for Ray */
   let openSec = null;
   function openBoard(it) {
     for (const sc of SECS) sc.S.g.visible = false;

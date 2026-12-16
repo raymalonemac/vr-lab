@@ -86,6 +86,7 @@
   #t-raycode { -webkit-text-security: disc; text-security: disc; }       /* nor Ray's code */
   .namer #t-code { margin-top: 10px; font-size: 15px; letter-spacing: .04em; }
   .namer #t-codemsg { display: block; min-height: 1.2em; margin-top: 6px; font-size: 13px; color: var(--dim); }
+  .namer [hidden] { display: none !important; }
   .namer input:focus { box-shadow: var(--inset); }
   .note { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule);
           font-size: 13px; line-height: 1.5; color: var(--dim); }
@@ -293,6 +294,7 @@ import { myName, setMyName } from './net.js';   /* what to call you in there */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
 import { dressStudio } from './studio.js';
+import { makeMiniPanel } from './mini-panel.js';   /* the Mac mini's status page, for Ray */
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -2026,6 +2028,7 @@ function radioStop() {
 }
 const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
 
+let miniPanel = null;   /* the Mac mini's status page beside the radio (Ray only) */
 if (aboutWall) {
   const g = new THREE.Group();
   g.position.copy(onWall(aboutWall, 2.35, 0.03));
@@ -2081,6 +2084,9 @@ if (aboutWall) {
   faceMesh.userData.hover = 0;
   interactive.push(faceMesh); radio.meshes.push(faceMesh);
   radioPaint();
+  /* to the right of the radio: the Mac mini's status page, only for Ray with his code */
+  miniPanel = makeMiniPanel({ THREE, parent: g, x: 2.62, y: 1.55, interactive, ray: () => raycaster, click: clickSound,
+    pass: () => rayPass(), face: UI_FACE, mono: UI_MONO, accent: A, anisotropy: MAX_ANISO });
 }
 /* The radio starts off: nothing plays until somebody presses play. At
    20% when they do. */
@@ -2625,7 +2631,7 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, onLook: L => company && company.setLook && company.setLook(L),
+  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, showCode: () => rayName(), onLook: L => company && company.setLook && company.setLook(L),
                                 saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code),
                                 ownHands: myHands,
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
@@ -3122,6 +3128,11 @@ function pollXR(dt) {
     const sx = ax[2] ?? ax[0] ?? 0;
     const sy = ax[3] ?? ax[1] ?? 0;
     const hd = hand[src.handedness];
+    /* pointing at the Mac mini page: the stick scrolls it */
+    if (miniPanel && miniPanel.visible && hd && hd.hit === miniPanel.screen) {
+      if (Math.abs(sy) > 0.15) miniPanel.scroll(sy * 900 * dt);
+      continue;
+    }
 
     if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
@@ -3735,7 +3746,10 @@ codeEl.addEventListener('change', bringLook);
 codeEl.addEventListener('keydown', e => { if (e.key === 'Enter') { codeEl.blur(); bringLook(); } });
 /* The name Ray: a box for Ray's code appears under the name, once per device. */
 const rayEl = document.getElementById('t-raycode');
-const rayShow = () => { rayEl.hidden = !(rayName() && !rayPass()); };
+const rayShow = () => {
+  rayEl.hidden = !(rayName() && !rayPass());
+  codeEl.hidden = !rayName(); codeMsg.hidden = !rayName();   /* no codes for anyone but Ray */
+};
 rayShow();
 nameEl.addEventListener('input', rayShow);
 rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); });
@@ -3929,6 +3943,7 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
+  if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine());
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
   avatarButton();
   animateHalo(t);
@@ -3949,12 +3964,13 @@ renderer.setAnimationLoop(now => {
 /* On a desk there is no left stick, so the wheel pushes a held panel.
    It is the only way to try this without putting the headset on. */
 addEventListener('wheel', e => {
+  if (miniPanel && miniPanel.visible && hovered === miniPanel.screen) { e.preventDefault(); miniPanel.scroll(e.deltaY); return; }
   if (!carrying()) return;
   e.preventDefault();
   push(-Math.sign(e.deltaY) * 0.9, 0.08);
 }, { passive: false });
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
