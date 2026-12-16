@@ -107,6 +107,7 @@ async function until(p, fn, ms = 6000, step = 120, arg = undefined) {
     await until(mo, () => window.LAB && LAB.company && LAB.company.status === 'in', 15000);
     if (await dave.evaluate(() => LAB.inSpace)) { await mo.evaluate(() => LAB.enterSpace('cabine')); await until(mo, () => LAB.inSpace, 20000); }
     const seen = await until(mo, () => { const v = LAB.scene.getObjectByName('visitors'); if (!v || !v.children.length) return null; let hat = 0; v.traverse(o => { if (o.isMesh) hat++; }); const p = LAB.company._peers()[0]; return p && p.look && p.look.hat.s === 1 && hat > 40 ? hat : null; }, 40000);
+    if (!seen) console.log('peers', await mo.evaluate(() => JSON.stringify(LAB.company._peers().map(p => [p.name, p.look && p.look.hat]))), await mo.evaluate(() => LAB.company.status));
     ok(!!seen, 'Mo sees Dave dressed up (' + seen + ' pieces)');
     /* a wrong code is refused, the right one brings the look back on Mo's device */
     const bad = await mo.evaluate(() => LAB.company.loadLook('PAS-UN-CODE'));
