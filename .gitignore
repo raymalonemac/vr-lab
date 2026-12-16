@@ -7,3 +7,5 @@ server/*.log
 server/stats-key.txt
 # Where the join texts go (a phone number). Never commit it.
 server/notify.json
+# Ray's code for the lab (hashed). Never commit it.
+server/ray-code.txt

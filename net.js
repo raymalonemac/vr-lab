@@ -50,6 +50,9 @@ const b64url = {
 
 /* ---- the invite -------------------------------------------------------- */
 
+/* Ray's pass (the name Ray needs Ray's code; see index.html) */
+const rayPassNow = () => { try { const p = JSON.parse(localStorage.getItem('rayPass') || 'null'); return p && p.exp > Date.now() ? p.t : ''; } catch { return ''; } };
+
 export function readInvite() {
   /* A link beats whatever was here before: the newest one Ray sent wins. */
   const m = /[#&]join=([A-Za-z0-9\-_]+)/.exec(location.hash);
@@ -133,7 +136,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
 
     ws.onopen = () => {
       net.tries = 0;
-      out({ t: 'hello', code: inv.code, name: net.name, space: net.space });
+      out({ t: 'hello', code: inv.code, name: net.name, space: net.space, ray: rayPassNow() });
     };
 
     ws.onmessage = e => {
@@ -213,7 +216,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
   net.state = (k, v) => out({ t: 'state', k, v });
   net.act = (a, v) => out({ t: 'act', a, v });
   net.sig = (to, d) => out({ t: 'sig', to, d });
-  net.rename = n => { net.name = String(n).slice(0, 18); setMyName(net.name); out({ t: 'name', name: net.name }); };
+  net.rename = n => { net.name = String(n).slice(0, 18); setMyName(net.name); out({ t: 'name', name: net.name, ray: rayPassNow() }); };
   net.close = () => {
     net.shut = true;
     clearInterval(poseTimer); clearTimeout(retryTimer);
