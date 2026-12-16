@@ -2656,7 +2656,7 @@ let applying = false;            /* a change that came off the wire must not
                                     be sent straight back out again */
 
 const company = makeCompany({
-  THREE, scene, camera, controllers, theme: THEME,
+  THREE, scene, camera, controllers, theme: THEME, low: QUALITY.low,
   space: () => (inSpace ? spaceId : 'lab'),
   pressing: () => mouseHeld || touchHeld,
 

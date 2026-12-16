@@ -1,0 +1,536 @@
+/* =========================================================================
+   AVATAR LOOK — what a visitor looks like, and the figure built from it.
+   =========================================================================
+
+   A look is a small plain object (about 1 KB as JSON) that travels once
+   when somebody joins or changes it, and is saved on the Mac mini behind
+   a secret code. Everything in it is checked by normalizeLook(), because
+   it arrives from other people: unknown keys are dropped, numbers are
+   clamped, colours must be #rrggbb.
+
+   buildFigure() turns a look into two groups:
+     head  rides the headset (origin = the centre of the head, face to -Z)
+     body  hangs under it, upright (origin = the top of the chest)
+   Upper body only, like Meta's own avatars. Hands stay the Quest-style
+   hands from avatars.js.
+
+   Everything is made from simple shapes in code: nothing to download.
+   ========================================================================= */
+
+/* ---------------------------------------------------------------- catalog
+   Each option: [id, French label, params]. The dressing room shows the
+   labels; the builder reads the params. Index 0 is the default.          */
+
+export const SKINS = ['#f6d5c0', '#f1c6a6', '#e9b690', '#dfa57c', '#d3956a', '#c4845a', '#b4744c', '#a06341',
+  '#8c5537', '#78482e', '#653c26', '#53311f', '#442818', '#382013', '#f9dccf', '#e7b4a0'];
+export const FANTASY_SKINS = ['#8fb8ff', '#8fdcae', '#c7a6ff', '#c9d1d9'];
+export const EYE_COLOURS = ['#3b2416', '#6b4226', '#8a6a2e', '#b5762a', '#4f7d3a', '#6f8a6a', '#3f74b8',
+  '#7fb0e0', '#8d97a3', '#7b5aa6', '#151515', '#2f8f8a', '#c0392b', '#d4a72c'];
+export const HAIR_COLOURS = ['#2a1a12', '#3d2618', '#5a3a22', '#7a5030', '#a0703e', '#c89a5a', '#e2c27e', '#f2dfa6',
+  '#b0402a', '#d2693a', '#e8e4dc', '#8a8a8a', '#151515', '#3f7fe0', '#e05a9a', '#8b5cf6', '#2fb3a0', '#f0c419'];
+export const CLOTH_COLOURS = ['#e0453a', '#f08a24', '#f2c33a', '#7cc35a', '#2e9e6a', '#2fb3c8', '#3a7be0', '#5a4fd8',
+  '#9b5ad6', '#e05a9a', '#f4f1ea', '#c9c4ba', '#7a7f88', '#33373e', '#16181c', '#8a5a3a', '#c8a27a', '#1f3a68'];
+
+export const FACES = [
+  ['rond', 'Rond', { sx: 1, sy: 1.02, jaw: 0, top: 0, chin: 0 }],
+  ['ovale', 'Ovale', { sx: .95, sy: 1.08, jaw: .06, top: 0, chin: .04 }],
+  ['long', 'Long', { sx: .92, sy: 1.14, jaw: .05, top: 0, chin: .02 }],
+  ['carre', 'Carré', { sx: 1.04, sy: 1.0, jaw: -.08, top: -.04, chin: 0 }],
+  ['coeur', 'Cœur', { sx: 1.0, sy: 1.04, jaw: .16, top: -.04, chin: .08 }],
+  ['large', 'Large', { sx: 1.09, sy: .98, jaw: .02, top: 0, chin: 0 }],
+  ['diamant', 'Diamant', { sx: 1.0, sy: 1.06, jaw: .12, top: .1, chin: .06 }],
+  ['poire', 'Poire', { sx: 1.0, sy: 1.02, jaw: -.1, top: .1, chin: 0 }],
+];
+export const EYES = [
+  ['rond', 'Ronds', { w: 1, h: 1, lid: 0, tilt: 0 }],
+  ['amande', 'Amande', { w: 1.15, h: .8, lid: .18, tilt: .12 }],
+  ['grands', 'Grands', { w: 1.2, h: 1.25, lid: 0, tilt: 0, glint: 1.4 }],
+  ['petits', 'Petits', { w: .8, h: .8, lid: 0, tilt: 0 }],
+  ['endormis', 'Endormis', { w: 1.05, h: .9, lid: .5, tilt: 0 }],
+  ['joyeux', 'Joyeux', { happy: 1 }],
+  ['coquins', 'Coquins', { w: 1, h: 1, lid: .32, tilt: -.1 }],
+  ['petillants', 'Pétillants', { w: 1.1, h: 1.1, lid: 0, tilt: 0, glint: 2 }],
+  ['tombants', 'Tombants', { w: 1.05, h: .95, lid: .2, tilt: -.25 }],
+  ['chat', 'De chat', { w: 1.15, h: .85, lid: .12, tilt: .32 }],
+];
+export const BROWS = [
+  ['doux', 'Doux', { len: 1, th: 1, arch: .35, tilt: 0 }],
+  ['fins', 'Fins', { len: 1, th: .6, arch: .3, tilt: 0 }],
+  ['epais', 'Épais', { len: 1.05, th: 1.6, arch: .2, tilt: 0 }],
+  ['arques', 'Arqués', { len: 1, th: 1, arch: .8, tilt: .05 }],
+  ['droits', 'Droits', { len: 1.05, th: 1.1, arch: 0, tilt: 0 }],
+  ['fronces', 'Froncés', { len: .95, th: 1.2, arch: .1, tilt: -.35 }],
+  ['surpris', 'Surpris', { len: .95, th: 1, arch: .9, tilt: .1, up: .008 }],
+  ['touffus', 'Touffus', { len: .85, th: 2, arch: .15, tilt: 0 }],
+  ['pointe', 'En pointe', { len: 1, th: 1, arch: 1.2, tilt: .15 }],
+  ['aucun', 'Aucun', { none: 1 }],
+];
+export const NOSES = [
+  ['bouton', 'Bouton', { k: 'ball', s: 1 }],
+  ['petit', 'Petit', { k: 'ball', s: .75 }],
+  ['rond', 'Rond', { k: 'ball', s: 1.35 }],
+  ['long', 'Long', { k: 'long', s: 1 }],
+  ['large', 'Large', { k: 'wide', s: 1 }],
+  ['pointu', 'Pointu', { k: 'cone', s: 1 }],
+  ['retrousse', 'Retroussé', { k: 'snub', s: 1 }],
+  ['fin', 'Fin', { k: 'long', s: .75 }],
+];
+export const MOUTHS = [
+  ['normale', 'Normale', { w: 1, th: 1 }],
+  ['fine', 'Fine', { w: 1, th: .6 }],
+  ['pleine', 'Pleine', { w: 1, th: 1.7 }],
+  ['large', 'Large', { w: 1.3, th: 1 }],
+  ['petite', 'Petite', { w: .7, th: 1 }],
+  ['coeur', 'Cœur', { w: .85, th: 1.5 }],
+  ['douce', 'Douce', { w: .9, th: 1.2 }],
+  ['grande', 'Grande', { w: 1.45, th: 1.2 }],
+];
+export const EXPRESSIONS = [
+  ['sourire', 'Sourire'], ['rire', 'Grand sourire'], ['calme', 'Calme'],
+  ['surpris', 'Surpris'], ['coquin', 'Coquin'], ['endormi', 'Endormi'],
+];
+export const HAIRS = [
+  ['court', 'Court', { cap: .34, back: .7, side: .5, r: 1.075 }],
+  ['ras', 'Rasé', { cap: .3, back: .58, side: .48, r: 1.03 }],
+  ['raie', 'Raie de côté', { cap: .32, back: .7, side: .52, r: 1.08, fringe: 'side' }],
+  ['frange', 'Frange', { cap: .3, back: .64, side: .56, r: 1.08, fringe: 'full' }],
+  ['bouclé', 'Bouclé', { cap: .33, back: .64, side: .55, r: 1.07, curls: 1 }],
+  ['afro', 'Afro', { cap: .33, back: .64, side: .55, r: 1.07, puff: 1 }],
+  ['carre', 'Carré', { cap: .3, back: .78, side: .74, r: 1.1, fringe: 'full' }],
+  ['long', 'Long', { cap: .32, back: .8, side: .74, r: 1.09, long: 1 }],
+  ['queue', 'Queue de cheval', { cap: .32, back: .72, side: .55, r: 1.075, tail: 1 }],
+  ['couettes', 'Couettes', { cap: .32, back: .72, side: .55, r: 1.075, pig: 1 }],
+  ['chignon', 'Chignon', { cap: .32, back: .72, side: .55, r: 1.075, bun: 1 }],
+  ['deux-chignons', 'Deux chignons', { cap: .32, back: .72, side: .55, r: 1.075, buns: 1 }],
+  ['tresses', 'Tresses', { cap: .32, back: .68, side: .58, r: 1.075, braids: 1 }],
+  ['herisse', 'Hérissé', { cap: .34, back: .62, side: .5, r: 1.06, spikes: 1 }],
+  ['iroquois', 'Iroquois', { cap: 0, back: 0, side: 0, r: 1.02, mohawk: 1 }],
+  ['ondule', 'Ondulé', { cap: .31, back: .76, side: .7, r: 1.1, waves: 1 }],
+  ['chauve', 'Chauve', { none: 1 }],
+];
+export const TOPS = [
+  ['tshirt', 'T-shirt', { sleeves: 'short', collar: 'round' }],
+  ['coton-ouate', 'Coton ouaté', { sleeves: 'long', hood: 1, pocket: 1 }],
+  ['chandail', 'Chandail', { sleeves: 'long', collar: 'rib' }],
+  ['noel', 'Chandail de Noël', { sleeves: 'long', collar: 'rib', pattern: 'noel' }],
+  ['veste', 'Veste', { sleeves: 'long', zip: 1, collar: 'high' }],
+  ['chandail-hockey', 'Chandail de hockey', { sleeves: 'long', collar: 'v', number: 1, stripes: 1 }],
+  ['camisole', 'Camisole', { sleeves: 'none', collar: 'scoop' }],
+  ['chemise', 'Chemise', { sleeves: 'long', collar: 'shirt', buttons: 1 }],
+];
+export const PATTERNS = [
+  ['uni', 'Uni'], ['rayures', 'Rayures'], ['carreaux', 'Carreaux'], ['pois', 'Pois'], ['flocons', 'Flocons'],
+  ['etoiles', 'Étoiles'], ['camo', 'Camouflage'], ['arcenciel', 'Arc-en-ciel'], ['coeurs', 'Cœurs'],
+  ['zigzag', 'Zigzag'], ['noel', 'Noël'], ['galaxie', 'Galaxie'],
+];
+export const PAINTS = [['aucune', 'Aucune'], ['etoile', 'Étoile'], ['flocon', 'Flocon'], ['moustaches', 'Moustaches de chat'],
+  ['coeur', 'Cœur'], ['arcenciel', 'Arc-en-ciel']];
+
+/* ---------------------------------------------------------------- the look */
+
+const LOOK_V = 1;
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/* A pleasant look for somebody who never dressed up: their visitor colour
+   on the top, the rest picked from a seed so a room of strangers varies. */
+export function defaultLook(hue = 200, seed = 0) {
+  let s = seed >>> 0;
+  const r = n => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % n; };
+  return {
+    v: LOOK_V,
+    skin: SKINS[r(14)], face: r(4), build: 1, shoulders: 1, height: 2,
+    eyes: { s: r(3), c: EYE_COLOURS[r(9)], lash: 0, size: 1 },
+    brow: { s: r(5), c: null },
+    nose: r(3), mouth: { s: 0, e: 0, c: null },
+    extra: { freckles: 0, blush: 0, dimples: 0, paint: 0, mark: 0 },
+    hair: { s: [0, 2, 4, 6, 7, 8, 10, 15][r(8)], c: HAIR_COLOURS[r(8)], c2: null },
+    beard: { s: 0, c: null },
+    top: { s: [0, 1, 2][r(3)], c: hslHex(hue, .52, .55), c2: '#f4f1ea', p: 0, num: 7 },
+  };
+}
+
+function hslHex(h, s, l) {
+  const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return '#' + [f(0), f(8), f(4)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+}
+
+/* Everything that comes in from the wire or the Mac mini goes through here. */
+export function normalizeLook(x, fallback = defaultLook()) {
+  const d = fallback, o = x && typeof x === 'object' ? x : {};
+  const col = (v, def) => (typeof v === 'string' && HEX.test(v)) ? v.toLowerCase() : def;
+  const ncol = (v, def = null) => v === null ? null : col(v, def);
+  const int = (v, n, def) => Number.isInteger(v) && v >= 0 && v < n ? v : def;
+  const num = (v, lo, hi, def) => typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def;
+  const sub = k => (o[k] && typeof o[k] === 'object') ? o[k] : {};
+  const e = sub('eyes'), b = sub('brow'), m = sub('mouth'), x2 = sub('extra'), h = sub('hair'), bd = sub('beard'), t = sub('top');
+  return {
+    v: LOOK_V,
+    skin: col(o.skin, d.skin), face: int(o.face, FACES.length, d.face),
+    build: int(o.build, 4, d.build), shoulders: int(o.shoulders, 3, d.shoulders), height: int(o.height, 5, d.height),
+    eyes: { s: int(e.s, EYES.length, d.eyes.s), c: col(e.c, d.eyes.c), lash: int(e.lash, 2, 0), size: int(e.size, 4, 1) },
+    brow: { s: int(b.s, BROWS.length, d.brow.s), c: ncol(b.c) },
+    nose: int(o.nose, NOSES.length, d.nose),
+    mouth: { s: int(m.s, MOUTHS.length, d.mouth.s), e: int(m.e, EXPRESSIONS.length, d.mouth.e), c: ncol(m.c) },
+    extra: { freckles: int(x2.freckles, 2, 0), blush: int(x2.blush, 2, 0), dimples: int(x2.dimples, 2, 0),
+      paint: int(x2.paint, PAINTS.length, 0), mark: int(x2.mark, 2, 0) },
+    hair: { s: int(h.s, HAIRS.length, d.hair.s), c: col(h.c, d.hair.c), c2: ncol(h.c2) },
+    beard: { s: int(bd.s, 10, 0), c: ncol(bd.c) },
+    top: { s: int(t.s, TOPS.length, d.top.s), c: col(t.c, d.top.c), c2: col(t.c2, d.top.c2),
+      p: int(t.p, PATTERNS.length, 0), num: int(t.num, 100, 7) },
+  };
+}
+
+/* --------------------------------------------------------------- building */
+
+const R = 0.108;              /* head radius, as before */
+
+const shade = (hex, k) => {   /* lighten (k>0) or darken (k<0) a #rrggbb */
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255];
+  return '#' + c.map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
+};
+
+export function buildFigure(THREE, look, { low = false } = {}) {
+  const L = normalizeLook(look);
+  const seg = low ? 18 : 28;
+  const mats = [], geos = [];
+  const mat = (color, o = {}) => {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: .6, metalness: 0, envMapIntensity: .8, ...o });
+    mats.push(m); return m;
+  };
+  const basic = (color, o = {}) => { const m = new THREE.MeshBasicMaterial({ color, ...o }); mats.push(m); return m; };
+  const G = g => (geos.push(g), g);
+  const mesh = (g, m, p, parent) => { const x = new THREE.Mesh(G(g), m); if (p) x.position.set(p[0], p[1], p[2]); parent.add(x); return x; };
+
+  const head = new THREE.Group(); head.name = 'avatar-head';
+  const body = new THREE.Group(); body.name = 'avatar-body';
+
+  /* --- the head: a sphere pushed into the chosen face shape ------------ */
+  const F = FACES[L.face][2];
+  const skinM = mat(L.skin, { roughness: .52 });
+  const skinDark = shade(L.skin, -.18);
+  const wAt = y => 1 - (y < 0 ? F.jaw * (-y / R) * 1.4 : F.top * (y / R)) - (y < -.5 * R ? F.chin * ((-y / R) - .5) * 2 : 0);
+  const sx = F.sx, sy = F.sy * 1.0, sz = 1.04;
+  const headGeo = new THREE.SphereGeometry(R, seg + 4, seg);
+  {
+    const p = headGeo.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const w = wAt(v.y);
+      /* square faces keep their cheeks: push sideways where it is flat */
+      const sq = F.jaw < 0 ? 1 + (-F.jaw) * Math.max(0, 1 - Math.abs(v.y / R) * 1.6) : 1;
+      p.setXYZ(i, v.x * sx * w * sq, v.y * sy, v.z * sz);
+    }
+    headGeo.computeVertexNormals();
+  }
+  mesh(headGeo, skinM, null, head);
+
+  /* a point on the face's surface, nudged out by `out` */
+  const surf = (x, y, out = 0) => {
+    const w = sx * wAt(y), u = x / (R * w), t = y / (R * sy);
+    const z = -sz * R * Math.sqrt(Math.max(0.02, 1 - u * u - t * t));
+    return new THREE.Vector3(x, y, z - out);
+  };
+  /* turn a feature so it lies flat on the face at that point */
+  const facing = (o, x, y) => {
+    const n = new THREE.Vector3(x / (sx * sx), y / (sy * sy), surf(x, y).z / (sz * sz)).normalize();
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), n);
+  };
+
+  /* ears */
+  for (const s of [-1, 1]) {
+    const ear = mesh(new THREE.SphereGeometry(.028, 14, 10), skinM, [s * R * sx * wAt(0) * .98, -.006, .006], head);
+    ear.scale.set(.45, 1, .75);
+  }
+
+  /* eyes */
+  const E = EYES[L.eyes.s][2], esz = [.85, 1, 1.15, 1.3][L.eyes.size];
+  const eyeY = .008, eyeX = .037;
+  for (const s of [-1, 1]) {
+    const eg = new THREE.Group();
+    eg.position.copy(surf(s * eyeX, eyeY, -.004)); facing(eg, s * eyeX, eyeY);
+    head.add(eg);
+    if (E.happy) {        /* closed, smiling eyes: little arches */
+      const c = new THREE.EllipseCurve(0, -.004, .014 * esz, .011 * esz, .15, Math.PI - .15, false);
+      const pts = c.getPoints(14).map(p => new THREE.Vector3(p.x, p.y, 0));
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .0028, 6, false), mat('#24170f', { roughness: .4 }), [0, 0, -.004], eg);
+      continue;
+    }
+    const w = .0165 * E.w * esz, h = .0175 * E.h * esz;
+    const white = mesh(new THREE.SphereGeometry(1, 20, 14), mat('#fbfbf8', { roughness: .25 }), [0, 0, 0], eg);
+    white.scale.set(w, h, .008);
+    const iris = mesh(new THREE.CircleGeometry(1, 24), mat(L.eyes.c, { roughness: .3 }), [0, -.001, -.0082], eg);
+    iris.scale.set(.0105 * esz, .0105 * esz * Math.min(1, E.h + .1), 1); iris.rotation.y = Math.PI;
+    const pupil = mesh(new THREE.CircleGeometry(.0052 * esz, 18), basic('#0d0d0f'), [0, -.001, -.0084], eg); pupil.rotation.y = Math.PI;
+    const glint = mesh(new THREE.CircleGeometry(.0024 * esz * (E.glint || 1), 10), basic('#ffffff'), [s * -.0035, .0035, -.0086], eg); glint.rotation.y = Math.PI;
+    if (E.glint > 1.5) { const g2 = mesh(new THREE.CircleGeometry(.0013 * esz, 8), basic('#ffffff'), [s * .003, -.004, -.0086], eg); g2.rotation.y = Math.PI; }
+    eg.rotation.z += s * (E.tilt || 0) * -1;
+    /* an upper lid of skin makes almond, sleepy and cheeky eyes */
+    const lid = E.lid + (L.mouth.e === 5 ? .35 : 0);
+    if (lid > 0) {
+      const lg = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      const l = mesh(lg, skinM, [0, h * (1 - lid * 1.6), -.0006], eg);
+      l.scale.set(w * 1.12, h * 1.1, .0094); l.rotation.x = -Math.PI / 2 + .25;
+      /* the lid line */
+      const lc = new THREE.EllipseCurve(0, 0, w * 1.05, w * .3, .05, Math.PI - .05, false);
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lc.getPoints(12).map(p => new THREE.Vector3(p.x, p.y + h * (1 - lid * 1.6) - h * .05, -.0095))), 14, .0011, 5, false), mat(skinDark), null, eg);
+    }
+    if (L.eyes.lash) {
+      for (let i = 0; i < 3; i++) {
+        const a = .5 + i * .35;
+        const lash = mesh(new THREE.CylinderGeometry(.0007, .0005, .006, 4), basic('#1a1310'), [s * (w * Math.cos(a) * (s > 0 ? 1 : -1)) * .9, h * Math.sin(a) * .95 + .002, -.008], eg);
+        lash.rotation.z = (a - Math.PI / 2) * -1 * s; lash.position.x = Math.cos(a) * w * .95 * (s > 0 ? 1 : -1);
+      }
+    }
+  }
+
+  /* brows */
+  const B = BROWS[L.brow.s][2];
+  if (!B.none) {
+    const bc = L.brow.c || shade(L.hair.c, -.1);
+    for (const s of [-1, 1]) {
+      const by = .044 + (B.up || 0) + (L.mouth.e === 3 ? .006 : 0), bx = .036;
+      const len = .03 * B.len, pts = [];
+      for (let i = 0; i <= 8; i++) {
+        const u = i / 8 - .5;
+        const x = bx * s + u * len * s, y = by + (1 - 4 * u * u) * .006 * B.arch + u * B.tilt * .02;
+        pts.push(surf(x, y, .0035));
+      }
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, .0026 * B.th, 6, false), mat(bc, { roughness: .9 }), null, head);
+    }
+  }
+
+  /* nose */
+  const N = NOSES[L.nose][2], noseM = mat(shade(L.skin, -.04), { roughness: .5 });
+  {
+    const p = surf(0, -.014, -.004), n = N.s;
+    if (N.k === 'ball' || N.k === 'snub') {
+      const b = mesh(new THREE.SphereGeometry(.0105 * n, 16, 12), noseM, [p.x, p.y + (N.k === 'snub' ? .003 : 0), p.z - .004], head);
+      b.scale.set(1.1, .9, 1);
+    } else if (N.k === 'wide') {
+      const b = mesh(new THREE.SphereGeometry(.0105, 16, 12), noseM, [p.x, p.y, p.z - .004], head); b.scale.set(1.6, .85, 1);
+    } else if (N.k === 'long') {
+      const b = mesh(new THREE.CapsuleGeometry(.0065 * n, .018, 6, 12), noseM, [p.x, p.y + .006, p.z - .006], head); b.rotation.x = -.45;
+    } else {
+      const b = mesh(new THREE.ConeGeometry(.0095, .024, 14), noseM, [p.x, p.y + .002, p.z - .009], head); b.rotation.x = -Math.PI / 2 + .35;
+    }
+  }
+
+  /* mouth: a curve set by the expression, a thickness set by the shape */
+  {
+    const M = MOUTHS[L.mouth.s][2], ex = EXPRESSIONS[L.mouth.e][0];
+    const lip = L.mouth.c || shade(L.skin, -.38);
+    const my = -.05, w = .02 * M.w;
+    const curve = (bend, half = 1, skew = 0) => {
+      const pts = [];
+      for (let i = 0; i <= 12; i++) {
+        const u = (i / 12 - .5) * 2;
+        const x = u * w * half, y = my + bend * (1 - u * u) * -1 + bend + skew * u * .006;
+        pts.push(surf(x, y - bend, .0025));
+      }
+      return new THREE.CatmullRomCurve3(pts);
+    };
+    const lipM = mat(lip, { roughness: .45 });
+    if (ex === 'rire') {       /* open grin: a dark half-moon with teeth */
+      const sh = new THREE.Shape();
+      sh.moveTo(-w * 1.05, 0); sh.quadraticCurveTo(0, -.03 * M.w, w * 1.05, 0); sh.quadraticCurveTo(0, -.003, -w * 1.05, 0);
+      const g = new THREE.Group(); g.position.copy(surf(0, my + .004, .0016)); facing(g, 0, my); head.add(g);
+      const m = mesh(new THREE.ShapeGeometry(sh, 16), basic('#4a1c1c', { side: THREE.DoubleSide }), null, g); m.rotation.y = Math.PI;
+      const teeth = mesh(new THREE.PlaneGeometry(w * 1.5, .0045), basic('#fdfcf7', { side: THREE.DoubleSide }), [0, -.0035, -.0004], g); teeth.rotation.y = Math.PI;
+      const tongue = mesh(new THREE.CircleGeometry(.0065, 14), basic('#d9606a', { side: THREE.DoubleSide }), [0, -.0135 * M.w, -.0003], g); tongue.rotation.y = Math.PI; tongue.scale.y = .6;
+    } else if (ex === 'surpris') {
+      const g = new THREE.Group(); g.position.copy(surf(0, my - .002, .0018)); facing(g, 0, my); head.add(g);
+      const o = mesh(new THREE.CircleGeometry(.0075, 18), basic('#4a1c1c', { side: THREE.DoubleSide }), null, g); o.scale.y = 1.25; o.rotation.y = Math.PI;
+      const ring = mesh(new THREE.TorusGeometry(.0078, .0022 * M.th, 6, 20), lipM, null, g); ring.scale.y = 1.25;
+    } else {
+      const bend = { sourire: .006, calme: .0012, coquin: .004, endormi: .002 }[ex] ?? .005;
+      const half = ex === 'calme' || ex === 'endormi' ? .75 : 1;
+      mesh(new THREE.TubeGeometry(curve(bend, half, ex === 'coquin' ? 1 : 0), 16, .0022 * M.th, 6, false), lipM, null, head);
+      if (M.th > 1.3) mesh(new THREE.TubeGeometry(curve(bend * .6, half * .8), 14, .0016 * M.th, 6, false), mat(shade(lip, .12), { roughness: .4 }), [0, -.003, 0], head);
+    }
+    if (L.extra.dimples) for (const s of [-1, 1]) {
+      const d = mesh(new THREE.CircleGeometry(.0022, 10), basic(shade(L.skin, -.22)), null, head);
+      d.position.copy(surf(s * w * 1.25, my + .003, .0012)); facing(d, s * w * 1.25, my); d.rotateY(Math.PI);
+    }
+  }
+
+  /* cheeks: blush, freckles, a beauty mark, face paint */
+  const onFace = (g, x, y, out = .0012) => { g.position.copy(surf(x, y, out)); facing(g, x, y); g.rotateY(Math.PI); head.add(g); return g; };
+  if (L.extra.blush) for (const s of [-1, 1]) {
+    const m = new THREE.Mesh(G(new THREE.CircleGeometry(.012, 20)), basic('#ff7a8a', { transparent: true, opacity: .32, depthWrite: false }));
+    onFace(m, s * .05, -.024).scale.y = .7;
+  }
+  if (L.extra.freckles) {
+    const fm = basic(shade(L.skin, -.3));
+    for (const [x, y] of [[.03, -.02], [.042, -.014], [.05, -.026], [.036, -.03], [.058, -.018], [.014, -.008]])
+      for (const s of [-1, 1]) onFace(new THREE.Mesh(G(new THREE.CircleGeometry(.0017, 8)), fm), s * x, y);
+  }
+  if (L.extra.mark) onFace(new THREE.Mesh(G(new THREE.CircleGeometry(.0021, 10)), basic('#3a2418')), .03, -.046);
+  if (L.extra.paint) paint(PAINTS[L.extra.paint][0]);
+  function paint(k) {
+    const g = new THREE.Group();
+    if (k === 'etoile' || k === 'coeur') {
+      const sh = new THREE.Shape();
+      if (k === 'etoile') for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .0055 : .012; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      else { sh.moveTo(0, -.009); sh.bezierCurveTo(-.016, .002, -.006, .012, 0, .004); sh.bezierCurveTo(.006, .012, .016, .002, 0, -.009); }
+      mesh(new THREE.ShapeGeometry(sh), basic(k === 'etoile' ? '#f5c518' : '#e8456b', { side: THREE.DoubleSide }), null, g);
+      onFace(g, .05, -.02);
+    } else if (k === 'flocon') {
+      const m = basic('#7fc8ff');
+      for (let i = 0; i < 3; i++) { const b = mesh(new THREE.PlaneGeometry(.022, .0028), m, null, g); b.rotation.z = i * Math.PI / 3; }
+      onFace(g, .05, -.02);
+    } else if (k === 'moustaches') {
+      const m = basic('#2a2a2a');
+      for (const s of [-1, 1]) {
+        const w = new THREE.Group();
+        for (let i = 0; i < 3; i++) { const b = mesh(new THREE.PlaneGeometry(.026, .0016), m, [s * .008, (i - 1) * .006, 0], w); b.rotation.z = s * (i - 1) * .22; }
+        onFace(w, s * .046, -.03);
+      }
+      const tip = new THREE.Mesh(G(new THREE.CircleGeometry(.006, 12)), basic('#2a2a2a')); onFace(tip, 0, -.018, .009);
+    } else if (k === 'arcenciel') {
+      const cols = ['#e0453a', '#f2c33a', '#2fb3a0', '#3a7be0'];
+      cols.forEach((c, i) => { const a = mesh(new THREE.RingGeometry(.006 + i * .0026, .0084 + i * .0026, 18, 1, 0, Math.PI), basic(c, { side: THREE.DoubleSide }), null, g); });
+      onFace(g, .05, -.025);
+    }
+  }
+
+  /* hair */
+  const H = HAIRS[L.hair.s][2];
+  if (!H.none) hair(H, mat(L.hair.c, { roughness: .82, side: THREE.DoubleSide }), L.hair.c2 ? mat(L.hair.c2, { roughness: .82 }) : null);
+  function hair(H, hm, hm2) {
+    const r = R * H.r;
+    /* a shell over the skull whose edge dips from the hairline at the front
+       to the nape at the back, so the face stays clear */
+    if (H.cap || H.back) {
+      const U = 40, V = 16, pos = [], idx = [];
+      for (let i = 0; i <= U; i++) {
+        const phi = i / U * Math.PI * 2;           /* 0 = +X, π/2 = back (+Z), 3π/2 = front (-Z) */
+        const sz2 = Math.sin(phi), back = (sz2 + 1) / 2, side = 1 - Math.abs(sz2);
+        let tmax = (H.cap + (H.back - H.cap) * back) * Math.PI;
+        tmax = Math.max(tmax, H.side * Math.PI * side * (sz2 < 0 ? .9 : 1));
+        for (let j = 0; j <= V; j++) {
+          const th = j / V * tmax;
+          const y = Math.cos(th) * r, rr = Math.sin(th) * r;
+          const w = sx * wAt(y) * 1.0;
+          pos.push(Math.cos(phi) * rr * w, y * sy, Math.sin(phi) * rr * sz);
+        }
+      }
+      for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) {
+        const a = i * (V + 1) + j, b = a + V + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      mesh(g, hm, null, head);
+    }
+    const ball = (rad, p, m = hm, sc) => { const b = mesh(new THREE.SphereGeometry(rad, 16, 12), m, p, head); if (sc) b.scale.set(...sc); return b; };
+    if (H.fringe === 'full') ball(.07, [0, .066, -.06], hm, [1.35, .45, .55]);
+    if (H.fringe === 'side') { const f = ball(.06, [-.03, .07, -.062], hm, [1.25, .4, .5]); f.rotation.z = .35; }
+    if (H.curls) for (let i = 0; i < 46; i++) {
+      const a = i * 2.399, t = Math.acos(1 - (i / 46) * 1.15);
+      if (Math.sin(a) < -.4 && t > .95) continue;
+      const v = new THREE.Vector3(Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)).multiplyScalar(r * 1.02);
+      ball(.022, [v.x * sx, v.y * sy, v.z * sz], i % 5 === 0 && hm2 ? hm2 : hm);
+    }
+    if (H.puff) ball(.15, [0, .05, .025], hm, [1.12, 1, 1.05]);
+    if (H.long || H.waves) {
+      const back = mesh(new THREE.CapsuleGeometry(.085, .12, 6, 18), hm, [0, -.07, .045], head); back.scale.set(1.15, 1, .55);
+      if (H.waves) for (const s of [-1, 1]) { const w = mesh(new THREE.CapsuleGeometry(.03, .1, 6, 12), hm, [s * .095, -.06, -.005], head); w.rotation.z = s * .12; }
+      else for (const s of [-1, 1]) { const w = mesh(new THREE.CapsuleGeometry(.024, .11, 6, 12), hm, [s * .1, -.05, .0], head); w.scale.z = .8; }
+    }
+    if (H.tail) { const t = mesh(new THREE.CapsuleGeometry(.03, .14, 6, 14), hm2 || hm, [0, -.06, .14], head); t.rotation.x = -.3; ball(.022, [0, .03, .118], mat('#e0453a', { roughness: .5 })); }
+    if (H.pig) for (const s of [-1, 1]) { const t = mesh(new THREE.CapsuleGeometry(.026, .1, 6, 14), hm2 || hm, [s * .125, -.03, .05], head); t.rotation.z = s * .5; }
+    if (H.bun) ball(.048, [0, .1, .07], hm2 || hm);
+    if (H.buns) for (const s of [-1, 1]) ball(.04, [s * .075, .095, .02], hm2 || hm);
+    if (H.braids) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) ball(.017 - i * .0008, [s * (.092 - i * .006), -.02 - i * .026, .045 + i * .008], (i % 2 && hm2) ? hm2 : hm);
+    if (H.spikes) for (let i = 0; i < 16; i++) {
+      const a = i * 2.399, t = .25 + (i / 16) * .75;
+      if (Math.sin(a) < -.5 && t > .6) continue;
+      const n = new THREE.Vector3(Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a));
+      const c = mesh(new THREE.ConeGeometry(.018, .06, 8), i % 3 === 0 && hm2 ? hm2 : hm, [n.x * r * sx, n.y * r * sy, n.z * r * sz], head);
+      c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+    }
+    if (H.mohawk) for (let i = 0; i < 8; i++) {
+      const t = -.35 + i * .3, n = new THREE.Vector3(0, Math.cos(t), Math.sin(t));
+      const c = mesh(new THREE.ConeGeometry(.018, .07, 8), i % 2 && hm2 ? hm2 : hm, [0, n.y * r * sy, n.z * r * sz], head);
+      c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); c.scale.z = .45;
+    }
+  }
+
+  /* --- the body: neck, chest, shoulders, the top ----------------------- */
+  const build = [.88, 1, 1.12, 1.26][L.build], shw = [.9, 1, 1.12][L.shoulders], tall = [.82, .9, 1, 1.08, 1.16][L.height];
+  const T = TOPS[L.top.s][2];
+  const topTex = pattern(THREE, PATTERNS[T.pattern === 'noel' && !L.top.p ? 10 : L.top.p][0], L.top.c, L.top.c2, T.number ? L.top.num : null, T.stripes);
+  const topM = mat(topTex ? '#ffffff' : L.top.c, { roughness: .78, map: topTex });
+  const trimM = mat(L.top.c2, { roughness: .7 });
+  /* shoulders get the pattern without the jersey number */
+  const shTex = T.number ? pattern(THREE, PATTERNS[L.top.p][0], L.top.c, L.top.c2, null, false) : topTex;
+  const shM = T.number ? mat(shTex ? '#ffffff' : L.top.c, { roughness: .78, map: shTex }) : topM;
+  mesh(new THREE.CylinderGeometry(.034, .04, .09, 16), skinM, [0, .02, 0], body);
+  const torso = mesh(new THREE.CapsuleGeometry(.15, .2 * tall, 6, seg), topM, [0, -.2 - .05 * tall, 0], body);
+  torso.scale.set(build, 1, .72 * (.6 + .4 * build));
+  for (const s of [-1, 1]) {
+    const sh = mesh(new THREE.SphereGeometry(.075, 18, 12), shM, [s * .155 * shw * build, -.075, 0], body);
+    sh.scale.set(1, .8, .85);
+    /* no arms: like Meta's avatars, the hands float where the controllers are.
+       A sleeve shows as a short cap on the shoulder; a tank top shows skin. */
+    if (T.sleeves === 'none') { sh.material = skinM; sh.scale.set(.8, .7, .75); }
+    else { const cap = mesh(new THREE.SphereGeometry(.06, 16, 10, 0, Math.PI * 2, Math.PI * .45, Math.PI * .55), shM, [s * .165 * shw * build, -.1, 0], body); cap.scale.set(1, .9, .9); }
+  }
+  /* collars and trims */
+  if (T.collar === 'rib' || T.collar === 'round') { const c = mesh(new THREE.TorusGeometry(.046, .011, 8, 22), T.collar === 'rib' ? trimM : topM, [0, -.03, 0], body); c.rotation.x = Math.PI / 2; }
+  if (T.collar === 'high') { mesh(new THREE.CylinderGeometry(.052, .058, .05, 20, 1, true), topM, [0, -.01, 0], body); }
+  if (T.collar === 'v' || T.collar === 'scoop' || T.collar === 'shirt') {
+    const g = new THREE.Group(); g.position.set(0, -.07, -.1 * .72 * (.6 + .4 * build) - .006); body.add(g);
+    if (T.collar === 'shirt') for (const s of [-1, 1]) { const f = mesh(new THREE.PlaneGeometry(.045, .03), mat(L.top.c2, { side: THREE.DoubleSide }), [s * .022, .03, 0], g); f.rotation.z = s * .55; f.rotation.y = Math.PI; }
+    else { const v = mesh(new THREE.CircleGeometry(.03, 3), mat(L.skin, { side: THREE.DoubleSide }), [0, .028, 0], g); v.rotation.z = -Math.PI / 2; v.rotation.y = Math.PI; v.scale.set(.9, T.collar === 'scoop' ? 1.4 : 1, 1); }
+  }
+  const front = -.15 * .72 * (.6 + .4 * build);
+  if (T.hood) { const h = mesh(new THREE.TorusGeometry(.075, .028, 10, 24, Math.PI * 1.25), topM, [0, -.035, .055], body); h.rotation.set(Math.PI / 2 + .25, 0, -Math.PI * .125 + Math.PI); }
+  if (T.hood) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.003, .003, .09, 6), trimM, [s * .025, -.1, front + .012], body);
+  if (T.pocket) { const p = mesh(new THREE.BoxGeometry(.14 * build, .06, .01), topM, [0, -.3 * tall, front + .02], body); }
+  if (T.zip) mesh(new THREE.BoxGeometry(.006, .3 * tall, .006), mat('#c9c4ba', { metalness: .6, roughness: .3 }), [0, -.2 * tall, front + .004], body);
+  if (T.buttons) for (let i = 0; i < 4; i++) mesh(new THREE.SphereGeometry(.0065, 8, 6), trimM, [0, -.11 - i * .07 * tall, front + .006], body);
+
+  return {
+    head, body, look: L,
+    dispose() { for (const g of geos) g.dispose(); for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); } },
+  };
+}
+
+/* ---------------------------------------------------------------- patterns
+   Painted once on a canvas and wrapped round the chest. */
+function pattern(THREE, kind, c1, c2, num, stripes) {
+  if ((kind === 'uni' || !kind) && num == null && !stripes) return null;
+  const W = 512, H = 256, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = c1; g.fillRect(0, 0, W, H);
+  g.fillStyle = c2; g.strokeStyle = c2;
+  const star = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
+  const flake = (x, y, r) => { g.lineWidth = 3; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke(); } };
+  const heart = (x, y, r) => { g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .6, y - r * 1.3, x, y - r * .4); g.bezierCurveTo(x + r * .6, y - r * 1.3, x + r * 1.6, y - r * .2, x, y + r); g.fill(); };
+  if (kind === 'rayures') for (let y = 0; y < H; y += 40) g.fillRect(0, y, W, 18);
+  if (kind === 'carreaux') { g.globalAlpha = .45; for (let i = 0; i < W; i += 48) { g.fillRect(i, 0, 20, H); } for (let j = 0; j < H; j += 48) g.fillRect(0, j, W, 20); g.globalAlpha = 1; }
+  if (kind === 'pois') for (let y = 16; y < H; y += 36) for (let x = (y / 36 % 2) * 18 + 16; x < W; x += 36) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+  if (kind === 'flocons') for (let y = 24; y < H; y += 56) for (let x = (y / 56 % 2) * 32 + 24; x < W; x += 64) flake(x, y, 14);
+  if (kind === 'etoiles') for (let y = 24; y < H; y += 52) for (let x = (y / 52 % 2) * 30 + 24; x < W; x += 60) star(x, y, 13);
+  if (kind === 'coeurs') for (let y = 26; y < H; y += 52) for (let x = (y / 52 % 2) * 30 + 24; x < W; x += 60) heart(x, y, 11);
+  if (kind === 'zigzag') { g.lineWidth = 12; for (let y = 20; y < H; y += 50) { g.beginPath(); for (let x = 0; x <= W; x += 24) g.lineTo(x, y + (x / 24 % 2) * 20); g.stroke(); } }
+  if (kind === 'camo') { const cs = [c2, shade(c1, -.3), shade(c1, .25)]; for (let i = 0; i < 70; i++) { g.fillStyle = cs[i % 3]; g.beginPath(); g.ellipse((i * 97) % W, (i * 53) % H, 22 + i % 17, 12 + i % 9, i, 0, 7); g.fill(); } }
+  if (kind === 'arcenciel') { const cs = ['#e0453a', '#f08a24', '#f2c33a', '#7cc35a', '#2fb3c8', '#3a7be0', '#9b5ad6']; cs.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * H / 7, W, H / 7 + 1); }); }
+  if (kind === 'galaxie') { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1b1446'); gr.addColorStop(.5, '#4a1f7a'); gr.addColorStop(1, '#0e2a5a'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; for (let i = 0; i < 160; i++) { g.globalAlpha = .4 + (i % 5) / 8; g.fillRect((i * 131) % W, (i * 71) % H, 2, 2); } g.globalAlpha = 1; star(130, 90, 10); star(380, 170, 8); }
+  if (kind === 'noel') {
+    g.fillRect(0, 34, W, 14); g.fillRect(0, H - 48, W, 14);
+    for (let x = 16; x < W; x += 40) { g.beginPath(); g.moveTo(x, 70); g.lineTo(x + 12, 90); g.lineTo(x, 110); g.lineTo(x - 12, 90); g.fill(); }
+    for (let x = 30; x < W; x += 80) { g.beginPath(); g.moveTo(x, 120); g.lineTo(x + 22, 170); g.lineTo(x - 22, 170); g.fill(); g.fillRect(x - 4, 170, 8, 10); }
+    for (let x = 70; x < W; x += 80) flake(x, 150, 14);
+  }
+  if (stripes) { g.fillStyle = c2; g.fillRect(0, H * .66, W, 18); g.fillRect(0, H * .66 + 30, W, 10); }
+  if (num != null) {
+    g.fillStyle = c2; g.font = '800 92px "Avenir Next", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(num), W * .75, H * .42);   /* the front of the capsule faces -Z, which lands on the right three-quarters */
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}

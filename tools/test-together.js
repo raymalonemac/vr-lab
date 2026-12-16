@@ -161,6 +161,17 @@ async function until(p, fn, ms = 6000, step = 120, arg = undefined) {
       return !!(s && s.material && s.material.map);
     });
     ok(tag, 'with her name written over it');
+    const face = await dave.evaluate(() => {
+      const g = LAB.scene.getObjectByName('visitors').children[0];
+      let n = 0; g.traverse(o => { if (o.isMesh) n++; });
+      return n;
+    });
+    ok(face > 20, 'and a face, hair and clothes on her — ' + face + ' pieces');
+    if (process.env.SHOT) {
+      await dave.evaluate(() => { document.getElementById('gate').style.display = 'none'; LAB.look(1.4, 1.62, -1.2, 1.4, 1.5, -2.2); });
+      await wait(1500);
+      await dave.screenshot({ path: process.env.SHOT });
+    }
 
     console.log('\nthe same line');
     await dave.evaluate(() => LAB.enterSpace('roll'));

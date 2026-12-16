@@ -2,9 +2,10 @@
    AVATARS — the other people in the room.
    =========================================================================
 
-   A head, two hands and a name. No face: a face that is nearly right is
-   worse than none, and the thing that actually tells you where somebody is
-   looking is the tilt of their head, which comes free from the headset.
+   A face, a top, two hands and a name. The figure comes from the visitor's
+   look (avatar-look.js): what they chose in the dressing room, or until
+   then a default in their own colour. The tilt of the head still comes
+   free from the headset.
 
    Poses land twenty times a second and the headset draws at seventy-two or
    ninety, so nothing is placed where the packet says. Each piece eases
@@ -45,6 +46,7 @@ function loadHands() {
   return handGLB;
 }
 const FINGERS = ['index', 'middle', 'ring', 'pinky'];
+import { buildFigure, defaultLook, normalizeLook } from './avatar-look.js';
 export const HANDTUNE = { f: -1, t: 1 };
 export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = {}) {
   const c = new THREE.Color(color); if (tint) c.lerp(new THREE.Color(tint), 0.35);
@@ -112,9 +114,9 @@ export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = 
   return h;
 }
 
-export function makeAvatars({ THREE, parent, theme = {} }) {
+export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
+  const hashId = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const INK = theme.ink ?? 0x262a31;
-  const SKIN = theme.base2 ?? 0xdadee4;
   const HI = theme.hi ?? 0xffffff;
 
   /* Each visitor gets a colour of their own, picked off a wheel so two
@@ -127,13 +129,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
   parent.add(group);
 
   /* One geometry and one name-plate shape for everybody. */
-  const headGeo = new THREE.SphereGeometry(0.108, 28, 20);
-  headGeo.scale(1, 0.94, 1.06);
-  const visorGeo = new THREE.SphereGeometry(0.1092, 28, 16, Math.PI * 0.62, Math.PI * 0.76, Math.PI * 0.28, Math.PI * 0.42);
   const handGeo = new THREE.CapsuleGeometry(0.03, 0.07, 4, 14);
-  /* a body under the head, so a person reads as a person across the room */
-  const torsoGeo = new THREE.CapsuleGeometry(0.15, 0.32, 6, 18);
-  torsoGeo.scale(1, 1, 0.72);
   const tipGeo = new THREE.SphereGeometry(0.0085, 14, 10);
   const ringGeo = new THREE.RingGeometry(0.17, 0.215, 40);
   ringGeo.rotateX(-Math.PI / 2);
@@ -178,18 +174,12 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     const g = new THREE.Group();
     g.name = 'visitor:' + id;
 
-    const head = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({
-      color: SKIN, roughness: 0.46, metalness: 0.04, envMapIntensity: 0.9,
-    }));
-    const visor = new THREE.Mesh(visorGeo, new THREE.MeshStandardMaterial({
-      color: tint, roughness: 0.28, metalness: 0.1, envMapIntensity: 1.1,
-    }));
-    head.add(visor);
-    g.add(head);
-    const torso = new THREE.Mesh(torsoGeo, new THREE.MeshStandardMaterial({
-      color: tint, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.8,
-    }));
-    g.add(torso);
+    /* the figure: a face, hair and clothes from their look (avatar-look.js).
+       The head group rides the headset; the body hangs under it, upright. */
+    const look = defaultLook(hue, hashId(id));
+    const fig = buildFigure(THREE, look, { low });
+    const head = fig.head, torso = fig.body;
+    g.add(head, torso);
 
     /* a thin band that lifts when they talk */
     const halo = new THREE.Mesh(
@@ -221,7 +211,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
     g.add(ring);
 
     const b = {
-      id, name, hue, tint, g, head, visor, halo, tag, hands, ring, torso,
+      id, name, hue, tint, g, head, halo, tag, hands, ring, torso, fig, look: fig.look,
       /* targets, from the wire */
       hp: new THREE.Vector3(0, 1.6, 0), hq: new THREE.Quaternion(),
       lp: new THREE.Vector3(), lq: new THREE.Quaternion(),
@@ -259,6 +249,7 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
       const b = people.get(id);
       if (!b) return;
       group.remove(b.g);
+      b.fig.dispose();
       b.g.traverse(o => {
         if (o.material) {
           if (o.material.map && o.material.map !== null && o.isSprite) o.material.map.dispose();
@@ -279,6 +270,21 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
       b.tag.material.needsUpdate = true;
       if (old) old.dispose();
     },
+
+    /* somebody dressed up: rebuild their figure from the new look */
+    look(id, look) {
+      const b = people.get(id);
+      if (!b) return;
+      const L = normalizeLook(look, b.look);
+      const fig = buildFigure(THREE, L, { low });
+      fig.head.position.copy(b.head.position); fig.head.quaternion.copy(b.head.quaternion);
+      fig.body.position.copy(b.torso.position); fig.body.rotation.copy(b.torso.rotation);
+      b.halo.parent && b.halo.parent.remove(b.halo); fig.head.add(b.halo);
+      b.g.remove(b.head, b.torso); b.fig.dispose();
+      b.g.add(fig.head, fig.body);
+      b.fig = fig; b.head = fig.head; b.torso = fig.body; b.look = fig.look;
+    },
+    lookOf: id => people.get(id)?.look,
 
     /* a packet of bodies */
     poses(list) {
@@ -326,8 +332,8 @@ export function makeAvatars({ THREE, parent, theme = {} }) {
         /* the body hangs under the head and turns with it, upright */
         _v.set(0, 0, -1).applyQuaternion(b.head.quaternion); _v.y = 0;
         if (_v.lengthSq() > 1e-4) b.torso.rotation.y = Math.atan2(-_v.x, -_v.z);
-        b.torso.position.set(b.head.position.x - _v.x * 0.06, Math.max(0.4, b.head.position.y - 0.46), b.head.position.z - _v.z * 0.06);
-        b.tag.position.set(b.head.position.x, b.head.position.y + 0.15, b.head.position.z);
+        b.torso.position.set(b.head.position.x - _v.x * 0.04, Math.max(0.6, b.head.position.y - 0.14), b.head.position.z - _v.z * 0.04);
+        b.tag.position.set(b.head.position.x, b.head.position.y + 0.21, b.head.position.z);
 
         for (let i = 0; i < 2; i++) {
           const h = b.hands[i];

@@ -35,7 +35,7 @@ const DEAD = {
 };
 
 export function makeCompany({
-  THREE, scene, camera, controllers = [], theme = {},
+  THREE, scene, camera, controllers = [], theme = {}, low = false,
   onState = () => {}, onAct = () => {}, onChange = () => {},
   space = () => 'lab',
   /* for a guest on a phone or a computer: is the finger or button down, and where is it pointing */
@@ -44,7 +44,7 @@ export function makeCompany({
   const invite = readInvite();
   if (!invite) return DEAD;
 
-  const avatars = makeAvatars({ THREE, parent: scene, theme });
+  const avatars = makeAvatars({ THREE, parent: scene, theme, low });
 
   const co = {
     live: true,

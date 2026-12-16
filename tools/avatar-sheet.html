@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#dfe3e8">
+<script type=module>
+import * as THREE from '../lib/three.module.js';
+import { buildFigure, defaultLook, normalizeLook, HAIRS, TOPS, EYES, FACES } from '../avatar-look.js';
+const W = 1600, H = 900, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); document.body.appendChild(r.domElement); r.outputColorSpace = THREE.SRGBColorSpace;
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#dfe3e8');
+sc.add(new THREE.HemisphereLight('#ffffff', '#8a8f98', 1.6)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(1, 2, -3); sc.add(d);
+const q = new URLSearchParams(location.search), mode = q.get('m') || 'mix', look = q.get('look');
+const cam = new THREE.PerspectiveCamera(30, W / H, .1, 50);
+const close = q.get('close'), n = look ? 1 : close ? 4 : 8, cols = look ? 1 : 4;
+for (let i = 0; i < n; i++) {
+  let L = defaultLook(i * 45, i * 7919 + 3);
+  if (mode === 'hair') L.hair.s = (i + (+q.get('o') || 0)) % HAIRS.length;
+  if (mode === 'top') { L.top.s = i % TOPS.length; L.top.p = [0, 1, 4, 5, 0, 2, 0, 3][i]; }
+  if (mode === 'eyes') { L.eyes.s = (i + (+q.get('o') || 0)) % EYES.length; L.mouth.e = i % 6; L.extra.paint = i % 6; L.extra.blush = i % 2; L.extra.freckles = i % 3 === 0 ? 1 : 0; L.eyes.lash = i % 2; }
+  if (look) L = normalizeLook(JSON.parse(look));
+  const f = buildFigure(THREE, L);
+  const g = new THREE.Group(); g.add(f.head, f.body);
+  f.head.position.y = 1.6; f.body.position.y = 1.6 - .14;
+  g.position.set(((i % cols) - (cols - 1) / 2) * (close ? .3 : .55), -Math.floor(i / cols) * .78, 0);
+  g.rotation.y = +(q.get('ry') || 0);
+  sc.add(g);
+}
+if (look || close) { cam.position.set(0, 1.6, -(close ? 1.35 : 1.3)); cam.lookAt(0, close ? 1.6 : 1.45, 0); }
+else { cam.position.set(0, 1.25, -3.6); cam.lookAt(0, 1.2, 0); }
+r.render(sc, cam); window.DONE = true;
+</script>
