@@ -743,7 +743,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const COLOR = makeColoring(THREE, { group, camera, sfx, burst, say: s => say(s), player: () => NAME, onExit: () => menu(false) });
   function startColoring() { clearStage(); state = 'color'; game = null;
     /* in front of the book, where she stays until she closes it */
-    if (standAt) standAt({ x: 0, z: 0, yaw: 0 });
+    if (standAt) standAt({ x: 0, z: GAME_Z, yaw: 0 });
     pluGo(new THREE.Vector3(-2.0, 0, -.5));
     paintBoard(c => { title(c, 'Mon livre à colorier', 160, 80); c.font = '200px serif'; c.fillText('🎨', 640, 430); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Pas de points, juste pour le plaisir !', 640, 650); });
     COLOR.open(); }
@@ -798,11 +798,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
      middle of the room, facing the fireplace and its board. This is the only
      time the room ever moves anybody; after that, only they move themselves. */
   const _me = new THREE.Vector3();
+  const GAME_Z = .6;                 /* one step back from the games' centre, so they are all in view */
   function placeForGame() {
     if (!standAt) return;
     camera.getWorldPosition(_me); group.worldToLocal(_me);
-    if (Math.hypot(_me.x, _me.z) < .6) return;          /* already there: no fade */
-    standAt({ x: 0, z: 0, yaw: 0 });
+    if (Math.hypot(_me.x, _me.z - GAME_Z) < .45) return;          /* already there: no fade */
+    standAt({ x: 0, z: GAME_Z, yaw: 0 });
   }
   function startGame(id) {
     placeForGame();
