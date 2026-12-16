@@ -123,6 +123,14 @@ export const PATTERNS = [
   ['etoiles', 'Étoiles'], ['camo', 'Camouflage'], ['arcenciel', 'Arc-en-ciel'], ['coeurs', 'Cœurs'],
   ['zigzag', 'Zigzag'], ['noel', 'Noël'], ['galaxie', 'Galaxie'],
 ];
+export const BEARDS = [['aucune', 'Aucune'], ['trois-jours', 'Barbe de 3 jours'], ['bouc', 'Bouc'], ['courte', 'Barbe courte'],
+  ['grande', 'Grande barbe'], ['moustache', 'Moustache'], ['guidon', 'Moustache en guidon'], ['favoris', 'Favoris'],
+  ['collier', 'Collier'], ['noel', 'Barbe de Noël']];
+export const LIPS = ['#c8686e', '#e0453a', '#b0204a', '#e86a92', '#f29bb0', '#9b5ad6', '#8a4a3a', '#f08a24'];
+export const BUILDS = ['Mince', 'Moyenne', 'Costaude', 'Large'];
+export const SHOULDERS = ['Étroites', 'Normales', 'Larges'];
+export const TORSOS = ['Très court', 'Court', 'Moyen', 'Long', 'Très long'];
+export const EYE_SIZES = ['Petits', 'Moyens', 'Grands', 'Très grands'];
 export const PAINTS = [['aucune', 'Aucune'], ['etoile', 'Étoile'], ['flocon', 'Flocon'], ['moustaches', 'Moustaches de chat'],
   ['coeur', 'Cœur'], ['arcenciel', 'Arc-en-ciel']];
 
@@ -174,7 +182,7 @@ export function normalizeLook(x, fallback = defaultLook()) {
     extra: { freckles: int(x2.freckles, 2, 0), blush: int(x2.blush, 2, 0), dimples: int(x2.dimples, 2, 0),
       paint: int(x2.paint, PAINTS.length, 0), mark: int(x2.mark, 2, 0) },
     hair: { s: int(h.s, HAIRS.length, d.hair.s), c: col(h.c, d.hair.c), c2: ncol(h.c2) },
-    beard: { s: int(bd.s, 10, 0), c: ncol(bd.c) },
+    beard: { s: int(bd.s, BEARDS.length, 0), c: ncol(bd.c) },
     top: { s: int(t.s, TOPS.length, d.top.s), c: col(t.c, d.top.c), c2: col(t.c2, d.top.c2),
       p: int(t.p, PATTERNS.length, 0), num: int(t.num, 100, 7) },
   };
@@ -454,6 +462,40 @@ export function buildFigure(THREE, look, { low = false } = {}) {
       const c = mesh(new THREE.ConeGeometry(.018, .07, 8), i % 2 && hm2 ? hm2 : hm, [0, n.y * r * sy, n.z * r * sz], head);
       c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); c.scale.z = .45;
     }
+  }
+
+  /* facial hair */
+  if (L.beard.s) beard(BEARDS[L.beard.s][0], L.beard.c || (BEARDS[L.beard.s][0] === 'noel' ? '#f4f2ee' : L.hair.c));
+  function beard(k, col) {
+    const bm = mat(col, { roughness: .9, side: THREE.DoubleSide });
+    /* a shell over the lower face, from cheek to cheek under the mouth */
+    const shell = (y0, y1, wide, out, op = 1) => {
+      const U = 24, V = 8, pos = [], idx = [];
+      for (let i = 0; i <= U; i++) {
+        const a = (-wide / 2 + i / U * wide) * Math.PI;
+        for (let j = 0; j <= V; j++) {
+          const y = y0 + (y1 - y0) * j / V, x = Math.sin(a) * R * sx * wAt(y) * 1.0, p = surf(x, y, out);
+          pos.push(p.x, p.y, p.z);
+        }
+      }
+      for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = i * (V + 1) + j, b = a + V + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = op < 1 ? mat(col, { roughness: 1, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }) : bm;
+      return mesh(g, m, null, head);
+    };
+    const tube = (pts, r) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, r, 8, false), bm, null, head);
+    const stache = (curl = 0) => tube([[-.026, -.04 + curl], [-.012, -.034], [0, -.035], [.012, -.034], [.026, -.04 + curl]].map(([x, y]) => surf(x, y, .004)), .0045);
+    if (k === 'trois-jours') shell(-.105, -.02, .62, .0015, .35);
+    if (k === 'bouc') { const g = mesh(new THREE.SphereGeometry(.022, 14, 10), bm, null, head); g.position.copy(surf(0, -.075, .006)); g.scale.set(1, 1.3, .7); stache(); }
+    if (k === 'courte') { shell(-.108, -.045, .58, .004); stache(); }
+    if (k === 'grande' || k === 'noel') {
+      shell(-.11, -.04, .62, .005); stache(k === 'noel' ? -.004 : 0);
+      const b = mesh(new THREE.SphereGeometry(.06, 18, 12), bm, null, head); b.position.copy(surf(0, -.1, .012)); b.scale.set(1.15, k === 'noel' ? 1.5 : 1.15, .7);
+    }
+    if (k === 'moustache') stache();
+    if (k === 'guidon') { stache(); for (const s of [-1, 1]) tube([surf(s * .026, -.04, .004), surf(s * .036, -.034, .004), surf(s * .038, -.024, .004)], .0035); }
+    if (k === 'favoris') for (const s of [-1, 1]) { const f = mesh(new THREE.BoxGeometry(.012, .05, .025), bm, [s * R * sx * wAt(-.01) * .98, -.012, -.035], head); f.rotation.y = s * .5; }
+    if (k === 'collier') shell(-.108, -.07, .62, .004);
   }
 
   /* --- the body: neck, chest, shoulders, the top ----------------------- */

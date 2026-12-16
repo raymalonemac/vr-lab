@@ -2595,7 +2595,7 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  cabine:  () => mountCabine ({ THREE, scene, camera, low: QUALITY.low, click: clickSound })
+  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */

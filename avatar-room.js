@@ -16,7 +16,19 @@ const C = {
 };
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 
-export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
+import { buildFigure, normalizeLook, defaultLook, SKINS, FANTASY_SKINS, EYE_COLOURS, HAIR_COLOURS, LIPS,
+  FACES, EYES, BROWS, NOSES, MOUTHS, EXPRESSIONS, HAIRS, BEARDS, PAINTS, BUILDS, SHOULDERS, TORSOS, EYE_SIZES } from './avatar-look.js';
+
+const SELF = 5;     /* the layer your own figure lives on: the mirror sees it, your eyes do not */
+const LOOK_KEY = 'vrlab.look';
+export const loadLook = () => {
+  try { const j = localStorage.getItem(LOOK_KEY); if (j) return normalizeLook(JSON.parse(j)); } catch (_) {}
+  let seed = 0; try { seed = +localStorage.getItem('vrlab.lookSeed') || 0; if (!seed) { seed = 1 + Math.floor(Math.random() * 1e9); localStorage.setItem('vrlab.lookSeed', String(seed)); } } catch (_) { seed = 7; }
+  return defaultLook(200, seed);
+};
+export const saveLook = L => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(L)); } catch (_) {} };
+
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {} }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -88,13 +100,9 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     add(new THREE.BoxGeometry(w, h, .08), frameM, x, y, .01, mirror);
   /* an oval crest on top */
   const crest = add(new THREE.TorusGeometry(.2, .03, 10, 32), frameM, 0, 2.72, .01, mirror); crest.scale.y = .6;
-  /* the glass: a soft sheen until the real mirror arrives */
-  const glassT = tex(256, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#dfe9f0'); gr.addColorStop(.5, '#c4d3de'); gr.addColorStop(1, '#e8eff4');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(30, 0); g.lineTo(90, 0); g.lineTo(10, 160); g.lineTo(-50, 160); g.fill();
-  });
-  const glass = add(new THREE.PlaneGeometry(1.42, 2.26), new THREE.MeshStandardMaterial({ map: glassT, roughness: .15, metalness: .3 }), 0, 1.35, .005, mirror);
+  /* the glass: a real mirror, on every headset (a lighter one on Quest 2) */
+  const glass = makeMirror(THREE, renderer, 1.42, 2.26, low ? .45 : .75);
+  glass.position.set(0, 1.35, .006); mirror.add(glass);
   glass.name = 'cabine-glass';
 
   /* the sign over the mirror */
@@ -172,29 +180,229 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     place(p, -160, .5);
   }
 
-  /* a "soon" card on a little easel by the mirror, until the panel arrives */
-  {
-    const t = tex(600, 420, (g, w, h) => {
-      g.fillStyle = '#fffaf3'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 36); g.fill();
-      g.lineWidth = 5; g.strokeStyle = C.pink; g.stroke();
-      g.fillStyle = C.ink; g.textAlign = 'center'; g.font = `800 52px ${FONT}`; g.fillText('Bientôt ici :', w / 2, 90);
-      g.font = `600 34px ${FONT}`;
-      ['ton visage et tes yeux', 'tes cheveux', 'tes chapeaux et lunettes', 'tes vêtements', 'ton code secret'].forEach((s, i) => g.fillText('✦ ' + s, w / 2, 160 + i * 52));
-    });
-    const card = add(new THREE.PlaneGeometry(.75, .525), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), 1.35, 1.35, MZ + .35);
-    card.rotation.y = -.35;
-    const legM = std('#8a5a3a');
-    const easel = new THREE.Group(); easel.position.set(1.35, 0, MZ + .35); easel.rotation.y = -.35; group.add(easel);
-    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(.014, .014, 1.36, 8), legM, s * .26, .68, -.02, easel);
-    add(new THREE.CylinderGeometry(.014, .014, 1.3, 8), legM, 0, .62, -.2, easel).rotation.x = -.3;
-    add(new THREE.BoxGeometry(.62, .03, .06), legM, 0, 1.07, .01, easel);
+  /* ---------------- you, as the mirror sees you ---------------- */
+  let look = loadLook(), fig = null;
+  const selfG = new THREE.Group(); group.add(selfG);
+  function dress(L) {
+    if (fig) { selfG.remove(fig.head, fig.body); fig.dispose(); }
+    fig = buildFigure(THREE, L, { low });
+    selfG.add(fig.head, fig.body);
+    selfG.traverse(o => o.layers.set(SELF));
+  }
+  dress(look);
+  const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _fw = new THREE.Vector3(), _gi = new THREE.Matrix4();
+  function followHead() {
+    camera.updateMatrixWorld();
+    camera.getWorldPosition(_hp); camera.getWorldQuaternion(_hq);
+    group.updateMatrixWorld();
+    _gi.copy(group.matrixWorld).invert();
+    _hp.applyMatrix4(_gi);
+    fig.head.position.copy(_hp); fig.head.quaternion.copy(_hq);
+    _fw.set(0, 0, -1).applyQuaternion(_hq); _fw.y = 0;
+    if (_fw.lengthSq() > 1e-4) { _fw.normalize(); fig.body.rotation.y = Math.atan2(-_fw.x, -_fw.z); }
+    fig.body.position.set(_hp.x - _fw.x * .04, Math.max(.6, _hp.y - .14), _hp.z - _fw.z * .04);
   }
 
+  /* ---------------- the dressing panel ---------------- */
+  /* a few colours the lips, brows and streaks can take */
+  const SKIN_ALL = [...SKINS, ...FANTASY_SKINS];
+  const opt = (label, items, get, set) => ({ kind: 'opt', label, items, get, set });
+  const sw = (label, cols, get, set, first) => ({ kind: 'sw', label, cols, get, set, first });
+  const yesno = (label, get, set) => opt(label, ['Non', 'Oui'], get, set);
+  const CATS = [
+    ['Corps', [
+      sw('Peau', SKIN_ALL, L => L.skin, (L, v) => { L.skin = v; }),
+      opt('Carrure', BUILDS, L => L.build, (L, v) => { L.build = v; }),
+      opt('Épaules', SHOULDERS, L => L.shoulders, (L, v) => { L.shoulders = v; }),
+      opt('Buste', TORSOS, L => L.height, (L, v) => { L.height = v; }),
+    ]],
+    ['Visage', [
+      opt('Forme du visage', FACES.map(f => f[1]), L => L.face, (L, v) => { L.face = v; }),
+      opt('Nez', NOSES.map(f => f[1]), L => L.nose, (L, v) => { L.nose = v; }),
+    ]],
+    ['Yeux', [
+      opt('Forme', EYES.map(f => f[1]), L => L.eyes.s, (L, v) => { L.eyes.s = v; }),
+      sw('Couleur', EYE_COLOURS, L => L.eyes.c, (L, v) => { L.eyes.c = v; }),
+      opt('Taille', EYE_SIZES, L => L.eyes.size, (L, v) => { L.eyes.size = v; }),
+      opt('Cils', ['Sans', 'Avec'], L => L.eyes.lash, (L, v) => { L.eyes.lash = v; }),
+    ]],
+    ['Sourcils', [
+      opt('Forme', BROWS.map(f => f[1]), L => L.brow.s, (L, v) => { L.brow.s = v; }),
+      sw('Couleur', HAIR_COLOURS, L => L.brow.c, (L, v) => { L.brow.c = v; }, 'Comme les cheveux'),
+    ]],
+    ['Bouche', [
+      opt('Forme', MOUTHS.map(f => f[1]), L => L.mouth.s, (L, v) => { L.mouth.s = v; }),
+      opt('Expression', EXPRESSIONS.map(f => f[1]), L => L.mouth.e, (L, v) => { L.mouth.e = v; }),
+      sw('Lèvres', LIPS, L => L.mouth.c, (L, v) => { L.mouth.c = v; }, 'Naturelles'),
+    ]],
+    ['Joues', [
+      yesno('Taches de rousseur', L => L.extra.freckles, (L, v) => { L.extra.freckles = v; }),
+      yesno('Joues roses', L => L.extra.blush, (L, v) => { L.extra.blush = v; }),
+      yesno('Fossettes', L => L.extra.dimples, (L, v) => { L.extra.dimples = v; }),
+      yesno('Grain de beauté', L => L.extra.mark, (L, v) => { L.extra.mark = v; }),
+      opt('Maquillage', PAINTS.map(f => f[1]), L => L.extra.paint, (L, v) => { L.extra.paint = v; }),
+    ]],
+    ['Cheveux', [
+      opt('Coiffure', HAIRS.map(f => f[1]), L => L.hair.s, (L, v) => { L.hair.s = v; }),
+      sw('Couleur', HAIR_COLOURS, L => L.hair.c, (L, v) => { L.hair.c = v; }),
+      sw('Mèches', HAIR_COLOURS, L => L.hair.c2, (L, v) => { L.hair.c2 = v; }, 'Aucune'),
+    ]],
+    ['Barbe', [
+      opt('Style', BEARDS.map(f => f[1]), L => L.beard.s, (L, v) => { L.beard.s = v; }),
+      sw('Couleur', HAIR_COLOURS, L => L.beard.c, (L, v) => { L.beard.c = v; }, 'Comme les cheveux'),
+    ]],
+  ];
+  let cat = 0;
+
+  const PW = 1.5, PH = 1.3;
+  const panelG = new THREE.Group();
+  /* to the right of the mirror, turned toward where you stand */
+  panelG.position.set(.98, 1.3, -3.2); panelG.rotation.y = -1.0;
+  group.add(panelG);
+  const bgCv = document.createElement('canvas'); bgCv.width = 1500; bgCv.height = 1300;
+  const bgT = new THREE.CanvasTexture(bgCv); bgT.colorSpace = THREE.SRGBColorSpace; bgT.anisotropy = 4;
+  const board = add(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: bgT, toneMapped: false }), 0, 0, 0, panelG);
+  board.renderOrder = 1;
+  add(new THREE.BoxGeometry(PW + .06, PH + .06, .04), std(C.gold, { metalness: .5, roughness: .35 }), 0, 0, -.025, panelG);
+  /* legs to the floor */
+  for (const x of [-.6, .6]) add(new THREE.CylinderGeometry(.018, .018, 1.3 - PH / 2 + .65, 8), std('#8a6a4e'), x, -(PH / 2) - (.67 - PH / 2 + .65) / 2 + .02, -.04, panelG);
+
+  /* keys: slabs standing proud of the panel, drawn after it; a pool that
+     each tab dresses as it needs */
+  const KZ = .016;
+  function makeKey() {
+    const cv = document.createElement('canvas'); cv.width = 320; cv.height = 128;
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const face = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
+    const side = new THREE.MeshStandardMaterial({ color: 0xd9c2a3, roughness: .6 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .022), [side, side, side, side, face, side]);
+    m.renderOrder = 2; m.visible = false;
+    m.userData = { hover: 0, down: 0, cv, t, side, onSelect: () => { if (!m.visible || !m.userData.press) return; m.userData.down = 1; click(); m.userData.press(); } };
+    panelG.add(m); keys.push(m);
+    return m;
+  }
+  const pool = Array.from({ length: 96 }, makeKey);
+  let used = 0;
+  function key(x, y, w, h, { label = '', col = null, on = false, tab = false, accent = false, fs = 44 } = {}, press) {
+    const m = pool[used++]; if (!m) return null;
+    const u = m.userData, cv = u.cv;
+    const W = Math.round(128 * w / h); if (cv.width !== W) { cv.width = W; u.t.dispose(); u.t = new THREE.CanvasTexture(cv); u.t.colorSpace = THREE.SRGBColorSpace; m.material[4].map = u.t; m.material[4].needsUpdate = true; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, 128);
+    if (col) {
+      g.fillStyle = col; g.fillRect(0, 0, cv.width, 128);
+      g.lineWidth = on ? 16 : 5; g.strokeStyle = on ? '#ffffff' : 'rgba(0,0,0,.25)'; g.strokeRect(on ? 8 : 3, on ? 8 : 3, cv.width - (on ? 16 : 6), 128 - (on ? 16 : 6));
+      if (on) { g.lineWidth = 5; g.strokeStyle = C.ink; g.strokeRect(17, 17, cv.width - 34, 94); }
+    } else {
+      g.fillStyle = on ? C.pink : tab ? '#fff3e4' : accent ? C.mint : '#fffaf3'; g.fillRect(0, 0, cv.width, 128);
+      g.lineWidth = 6; g.strokeStyle = on ? '#b8406a' : 'rgba(150,110,70,.45)'; g.strokeRect(3, 3, cv.width - 6, 122);
+      g.fillStyle = on ? '#ffffff' : C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+      let f = fs; g.font = `700 ${f}px ${FONT}`;
+      while (g.measureText(label).width > cv.width - 20 && f > 18) { f -= 2; g.font = `700 ${f}px ${FONT}`; }
+      g.fillText(label, cv.width / 2, 68);
+    }
+    u.t.needsUpdate = true;
+    u.side.color.set(on ? 0xb8406a : 0xd9c2a3);
+    m.scale.set(w, h, 1); m.position.set(x, y, KZ); u.base = KZ;
+    u.press = press; m.visible = true;
+    return m;
+  }
+
+  /* history, for Annuler / Refaire */
+  const past = [], future = [];
+  const snap = () => JSON.stringify(look);
+  function change(fn) {
+    past.push(snap()); if (past.length > 60) past.shift(); future.length = 0;
+    const L = JSON.parse(snap()); fn(L); setLook(L);
+  }
+  function setLook(L, keep = true) {
+    look = normalizeLook(L, look);
+    dress(look);
+    if (keep) { saveLook(look); onLook(look); }
+    drawPanel();
+  }
+  function randomLook() {
+    const r = n => Math.floor(Math.random() * n), pick = a => a[r(a.length)];
+    change(L => {
+      L.skin = pick(SKINS); L.face = r(FACES.length); L.build = r(4); L.shoulders = r(3); L.height = r(5);
+      L.eyes = { s: r(EYES.length), c: pick(EYE_COLOURS), lash: r(2), size: r(4) };
+      L.brow = { s: r(BROWS.length - 1), c: null }; L.nose = r(NOSES.length);
+      L.mouth = { s: r(MOUTHS.length), e: r(EXPRESSIONS.length), c: Math.random() < .3 ? pick(LIPS) : null };
+      L.extra = { freckles: +(Math.random() < .3), blush: +(Math.random() < .4), dimples: +(Math.random() < .3), paint: Math.random() < .2 ? 1 + r(PAINTS.length - 1) : 0, mark: +(Math.random() < .15) };
+      L.hair = { s: r(HAIRS.length), c: pick(HAIR_COLOURS), c2: Math.random() < .2 ? pick(HAIR_COLOURS) : null };
+      L.beard = { s: Math.random() < .2 ? 1 + r(BEARDS.length - 1) : 0, c: null };
+      L.top = { ...L.top, s: r(8), c: pick(['#e0453a', '#f08a24', '#f2c33a', '#7cc35a', '#2fb3c8', '#3a7be0', '#9b5ad6', '#e05a9a', '#33373e']), p: Math.random() < .4 ? r(12) : 0 };
+    });
+  }
+
+  /* the panel's face: title, the tab column, the row labels */
+  const X0 = -PW / 2 + .34, X1 = PW / 2 - .05;      /* the options area */
+  function drawPanel() {
+    used = 0;
+    const g = bgCv.getContext('2d'), s = bgCv.width / PW;
+    const toPx = (x, y) => [(x + PW / 2) * s, (PH / 2 - y) * s];
+    g.clearRect(0, 0, bgCv.width, bgCv.height);
+    g.fillStyle = '#fffaf3'; g.beginPath(); g.roundRect(0, 0, bgCv.width, bgCv.height, 40); g.fill();
+    g.fillStyle = '#f4e4cf'; g.beginPath(); g.roundRect(14, 14, (X0 - .04 + PW / 2) * s - 14, bgCv.height - 28, 30); g.fill();
+    g.fillStyle = C.ink; g.font = `800 56px ${FONT}`; g.textBaseline = 'middle';
+    g.fillText(CATS[cat][0], toPx(X0, 0)[0], 64);
+    /* tabs down the left */
+    CATS.forEach(([name], i) => key(-PW / 2 + .17, PH / 2 - .16 - i * .118, .27, .095, { label: name, on: i === cat, tab: true, fs: 46 }, () => { cat = i; drawPanel(); }));
+    /* the rows */
+    let y = PH / 2 - .2;
+    for (const row of CATS[cat][1]) {
+      g.fillStyle = '#8a6a4e'; g.font = `600 34px ${FONT}`; g.fillText(row.label, toPx(X0, 0)[0], toPx(0, y)[1]);
+      y -= .055;
+      const cur = row.get(look);
+      if (row.kind === 'opt') {
+        const n = row.items.length, per = n > 12 ? 5 : n > 6 ? 4 : Math.max(2, n), gap = .012;
+        const w = Math.min(.26, (X1 - X0 - gap * (per - 1)) / per), h = .072;
+        row.items.forEach((label, i) => {
+          const cx = X0 + w / 2 + (i % per) * (w + gap), cy = y - h / 2 - Math.floor(i / per) * (h + gap);
+          key(cx, cy, w, h, { label, on: cur === i, fs: 56 }, () => change(L => row.set(L, i)));
+        });
+        y -= Math.ceil(n / per) * (h + gap) + .03;
+      } else {
+        const list = [...(row.first ? [null] : []), ...row.cols], per = 12, gap = .01;
+        const w = (X1 - X0 - gap * (per - 1)) / per, h = .07;
+        let i = 0;
+        for (const c of list) {
+          if (c === null) {
+            /* the "none" or "same as" choice takes the room of three swatches */
+            const ww = w * 3 + gap * 2;
+            key(X0 + ww / 2, y - h / 2, ww, h, { label: row.first, on: cur == null, fs: 34 }, () => change(L => row.set(L, null)));
+            i += 3; continue;
+          }
+          const cx = X0 + w / 2 + (i % per) * (w + gap), cy = y - h / 2 - Math.floor(i / per) * (h + gap);
+          key(cx, cy, w, h, { col: c, on: cur && cur.toLowerCase() === c.toLowerCase() }, () => change(L => row.set(L, c)));
+          i++;
+        }
+        y -= Math.ceil(i / per) * (h + gap) + .03;
+      }
+    }
+    /* the bottom row: dice, undo, redo, reset */
+    const by = -PH / 2 + .07, bw = .25;
+    key(X0 + bw / 2, by, bw, .085, { label: '🎲 Au hasard', accent: true, fs: 40 }, randomLook);
+    key(X0 + bw * 1.5 + .015, by, bw, .085, { label: '↶ Annuler', fs: 40 }, () => { if (!past.length) return; future.push(snap()); setLook(JSON.parse(past.pop())); });
+    key(X0 + bw * 2.5 + .03, by, bw, .085, { label: '↷ Refaire', fs: 40 }, () => { if (!future.length) return; past.push(snap()); setLook(JSON.parse(future.pop())); });
+    key(X0 + bw * 3.5 + .045, by, bw, .085, { label: '⟲ Recommencer', fs: 40 }, () => change(L => Object.assign(L, defaultLook(200, 1 + Math.floor(Math.random() * 1e9)))));
+    for (let i = used; i < pool.length; i++) { pool[i].visible = false; pool[i].userData.press = null; }
+    bgT.needsUpdate = true;
+  }
+  drawPanel();
   /* ---------------- each frame ---------------- */
   let t0 = 0;
-  function update(t, dt) {
+  function update(t, dt, hovered) {
     stage.rotation.y += dt * .25;     /* the stage turns slowly, like a shop display */
     t0 = t;
+    followHead();
+    const k = Math.min(1, dt * 12);
+    for (const m of keys) {
+      if (!m.visible) continue;
+      const u = m.userData;
+      u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
+      u.down = Math.max(0, u.down - dt * 6);
+      m.position.z = u.base + u.hover * .008 - u.down * .012;
+    }
   }
 
   return {
@@ -204,10 +412,90 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     arm: async () => {},
     hud: 'Glisse pour regarder \u00b7 la perle rouge pour sortir',
     allOff: () => {},
-    /* you stand on the stage, facing the mirror */
-    start: { x: 0, z: .1, yaw: 0 },
+    /* you stand on the rug in front of the mirror, facing it */
+    start: { x: 0, z: -2.85, yaw: 0 },
     floor: { w: R * 1.5, d: R * 1.5, margin: .4 },
     /* for a test */
-    _mirror: mirror, _stage: stage,
+    _mirror: mirror, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
   };
+}
+
+/* A wall mirror, after three's Reflector (and the lab's floor mirror in
+   studio.js): a second camera mirrored in the glass renders the room into a
+   texture, once per eye in a headset. It also sees layer SELF, so you meet
+   your own avatar in it while your eyes never see the inside of your head. */
+function makeMirror(THREE, renderer, w, h, scale) {
+  const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+  const textureMatrix = new THREE.Matrix4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tMirror: { value: rt.texture }, textureMatrix: { value: textureMatrix } },
+    vertexShader: `
+      uniform mat4 textureMatrix;
+      varying vec4 vUv;
+      void main() {
+        vUv = textureMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D tMirror;
+      varying vec4 vUv;
+      void main() {
+        vec3 c = texture2DProj(tMirror, vUv).rgb;
+        gl_FragColor = vec4(c * 0.94 + vec3(0.01, 0.015, 0.02), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  const cam = new THREE.PerspectiveCamera();
+  cam.layers.enable(SELF);
+  const P = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), V = new THREE.Vector3(),
+        T = new THREE.Vector3(), L = new THREE.Vector3(), R = new THREE.Matrix4(),
+        plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2();
+  mesh.onBeforeRender = (r, scene, camera) => {
+    if (camera === cam) return;
+    P.setFromMatrixPosition(mesh.matrixWorld);
+    C.setFromMatrixPosition(camera.matrixWorld);
+    R.extractRotation(mesh.matrixWorld);
+    N.set(0, 0, 1).applyMatrix4(R);
+    V.subVectors(P, C);
+    if (V.dot(N) > 0) return;
+    V.reflect(N).negate().add(P);
+    R.extractRotation(camera.matrixWorld);
+    L.set(0, 0, -1).applyMatrix4(R).add(C);
+    T.subVectors(P, L).reflect(N).negate().add(P);
+    cam.position.copy(V);
+    cam.up.set(0, 1, 0).applyMatrix4(R).reflect(N);
+    cam.lookAt(T);
+    cam.far = camera.far;
+    cam.updateMatrixWorld();
+    cam.projectionMatrix.copy(camera.projectionMatrix);
+    textureMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    textureMatrix.multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(mesh.matrixWorld);
+    plane.setFromNormalAndCoplanarPoint(N, P).applyMatrix4(cam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const e = cam.projectionMatrix.elements;
+    q.x = (Math.sign(clip.x) + e[8]) / e[0];
+    q.y = (Math.sign(clip.y) + e[9]) / e[5];
+    q.z = -1.0;
+    q.w = (1.0 + e[10]) / e[14];
+    clip.multiplyScalar(2.0 / clip.dot(q));
+    e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1.0 - 0.003; e[14] = clip.w;
+    if (camera.viewport) size.set(camera.viewport.z, camera.viewport.w);
+    else r.getDrawingBufferSize(size);
+    const W = Math.max(16, Math.round(size.x * scale)), H = Math.max(16, Math.round(size.y * scale));
+    if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+    mesh.visible = false;
+    const prevRT = r.getRenderTarget(), prevXR = r.xr.enabled, prevShadow = r.shadowMap.autoUpdate;
+    r.xr.enabled = false; r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(rt);
+    r.state.buffers.depth.setMask(true);
+    if (r.autoClear === false) r.clear();
+    r.render(scene, cam);
+    r.xr.enabled = prevXR; r.shadowMap.autoUpdate = prevShadow;
+    r.setRenderTarget(prevRT);
+    if (camera.viewport !== undefined) r.state.viewport(camera.viewport);
+    mesh.visible = true;
+  };
+  return mesh;
 }
