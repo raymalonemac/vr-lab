@@ -2071,7 +2071,7 @@ if (aboutWall) {
   mk(plusTex, 1.22, 0.78, 0.2, () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); radioVolume(); });
   /* the avatar key: left of the radio, it opens the dressing room */
   const avatarTex = btnTex(c => { c.beginPath(); c.arc(128, 98, 34, 0, 7); c.fill(); c.beginPath(); c.ellipse(128, 196, 66, 50, 0, Math.PI, 0); c.fill(); });
-  const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); enterSpace('cabine'); });
+  const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); hopTo('cabine'); });
   avatarBtn.name = 'avatar-key';
   const avLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false,
     map: bake(256, 60, c => { c.clearRect(0, 0, 256, 60); c.fillStyle = A; c.font = '600 34px ' + UI_MONO; c.textAlign = 'center'; c.textBaseline = 'middle'; try { c.letterSpacing = '4px'; } catch (_) {} c.fillText('AVATAR', 128, 32); }, {}) }));
@@ -2585,6 +2585,16 @@ function flushFiles() {
   mAction.textContent = label;
 }
 
+/* your own Quest hands, for a mirror to show your arms reaching for them */
+const myHands = () => { const all = [0, 1].map(i => renderer.xr.getController(i).userData.hands).filter(Boolean); const pick = side => { for (const h of all) if (h[side].visible) return h[side]; return null; }; return [pick('l'), pick('r')]; };
+/* go straight from one space to another (Pluuume's door to the dressing
+   room, and back); the dressing room's door returns where you came from */
+let cameFrom = null;
+function hopTo(id) {
+  if (!inSpace) { cameFrom = null; return enterSpace(id); }
+  const from = spaceId;
+  fadeTo(1, () => { finishLeave(space, true); cameFrom = id === 'cabine' && from !== 'cabine' ? from : null; enterSpace(id); });
+}
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
@@ -2597,7 +2607,8 @@ const SPACES = {
                                  name: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; },
                                  act: (a, v) => company.act(a, v),
                                } }),
-  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url),
+  pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url), renderer, ownHands: myHands,
+                               goCabine: () => hopTo('cabine'),
                                standAt: st => fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }),
                                /* the others in the space: who plays, who watches */
                                net: {
@@ -2610,8 +2621,8 @@ const SPACES = {
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, onLook: L => company && company.setLook && company.setLook(L),
                                 saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code),
-                                ownHands: () => { const all = [0, 1].map(i => renderer.xr.getController(i).userData.hands).filter(Boolean); const pick = side => { for (const h of all) if (h[side].visible) return h[side]; return null; }; return [pick('l'), pick('r')]; },
-                                leave: () => leaveSpace() })
+                                ownHands: myHands,
+                                leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -3763,7 +3774,7 @@ if (HAS_GYRO) {
 
 /* the avatar button: shown on a desk or a phone while you walk the lab */
 const btnAvatar = document.getElementById('btn-avatar');
-btnAvatar.addEventListener('click', () => { if (!inSpace) { clickSound(); enterSpace('cabine'); } });
+btnAvatar.addEventListener('click', () => { if (!inSpace) { clickSound(); hopTo('cabine'); } });
 function avatarButton() {
   const want = mode === 'desktop' && !inSpace;
   if (btnAvatar.hidden === want) btnAvatar.hidden = !want;

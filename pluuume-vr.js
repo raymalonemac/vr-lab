@@ -97,7 +97,9 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null }) {
+import { makeMirror, makeSelf } from './avatar-room.js';
+
+export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, ownHands = () => [null, null] }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -484,8 +486,34 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     }
   }
 
+  /* ================= the guitar corner: a door to the dressing room, and a mirror ==== */
+  const DOORX = ROOMP.W / 2 - .02, DOORZ = -5.9;
+  const DOOR_KEYS = [];
+  const self = renderer ? makeSelf(THREE, { parent: group, camera, low, ownHands }) : null;
+  {
+    const door = new THREE.Group(); door.position.set(DOORX, 0, DOORZ); door.rotation.y = -Math.PI / 2; group.add(door);
+    const trimM = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .45 });
+    for (const [x, y, w, h] of [[-.58, 1.13, .1, 2.3], [.58, 1.13, .1, 2.3], [0, 2.32, 1.26, .12]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .1), trimM); b.position.set(x, y, 0); door.add(b); }
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.06, 2.2, .05), new THREE.MeshStandardMaterial({ color: 0xe86a92, roughness: .45 })); leaf.position.set(0, 1.1, -.01); door.add(leaf);
+    const knobD = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .7, roughness: .3 })); knobD.position.set(.4, 1.05, .05); door.add(knobD);
+    const sign = canvasTex(640, 200);
+    (c => { c.fillStyle = '#fff8ef'; c.beginPath(); c.roundRect(6, 6, 628, 188, 40); c.fill(); c.lineWidth = 6; c.strokeStyle = '#d4b06a'; c.stroke();
+      c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 64px ${FONT}`; c.fillText('👗 Cabine d’essayage', 320, 104); })(sign.ctx); sign.tex.needsUpdate = true;
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .34), new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true, toneMapped: false })); sm.position.set(0, 2.62, .06); door.add(sm);
+    /* the whole door is the button */
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(0, 1.13, .06); door.add(hit);
+    hit.userData.onSelect = () => { sfx.tap && sfx.tap(); if (goCabine) goCabine(); };
+    DOOR_KEYS.push(hit);
+    /* a tall mirror between the door and the guitar: walk past and see yourself */
+    if (renderer) {
+      const mg = new THREE.Group(); mg.position.set(ROOMP.W / 2 - .78, 0, -ROOMP.D / 2 + .1); group.add(mg);   /* on the back wall, in the corner by the door */
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.0, .05), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .6, roughness: .3 })); fr.position.set(0, 1.2, -.02); mg.add(fr);
+      const glass = makeMirror(THREE, renderer, .88, 1.88, low ? .4 : .7); glass.position.set(0, 1.2, .01); mg.add(glass);
+    }
+  }
+
   /* ================= the board, on the wall ================= */
-  const BW = 2.6, BH = 1.625, TVX = 1.0, TVZ = -4.4;
+  const BW = 2.6, BH = 1.625, TVX = 1.0, TVZ = -6.8;   /* the fireplace stands against the back wall */
   const board = canvasTex(1280, 800);
   const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: board.tex, transparent: true, toneMapped: false }));
   /* No TV: a roaring fireplace with a stone chimney breast, and the board
@@ -874,7 +902,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     state = 'compte-find';
     boxWant = 1;
     let got = 0;
-    paintBoard(c => { title(c, `Trouve ${tous(pl)} !`, 200, 76); if (e === 'mug') [0, 1, 2, 3].forEach(k => HOME.drawMug(c, k, 400 + k * 160, 450, 150)); else { c.font = '200px serif'; c.fillText(e, 640, 450); } c.font = `500 48px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Regarde partout autour de toi…', 640, 660); });
+    /* no picture of the thing on the board: children try to touch it there */
+    paintBoard(c => { title(c, `Trouve ${tous(pl)} !`, 200, 76); c.font = '190px serif'; c.fillText('🔍', 640, 430); c.font = `600 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Ils sont cachés autour de toi,', 640, 610); c.fillText('pas sur le tableau !', 640, 680); });
     const angles = shuffle([...Array(n).keys()]).map(k => -2.4 + 4.8 * (k + Math.random() * .6) / n);
     hideThings();
     angles.forEach((a, i) => {
@@ -1663,6 +1692,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const _lc = new THREE.Color(), HEMI0 = hemi.color.clone(), HEMIG0 = hemi.groundColor.clone(), AMB0 = amb.color.clone(), CEIL0 = ceilLight.color.clone();
   let lightMix = 0;
   function update(t, dt, hovered, ray, held) {
+    if (self) self.update(t, dt);
     if (watching) { if (active && t - farAt < 1.5) active(t, dt, farRay, farHeld); }
     else if (active) {
       active(t, dt, ray, held);
@@ -1892,7 +1922,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   quitBall.userData.onSelect = quitGame;
 
   /* ================= the room's handles ================= */
-  const pickables = [quitBall, ...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
+  const pickables = [quitBall, ...DOOR_KEYS, ...PLU.picks, gear, abby, boardMesh, ...BOX.pick, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices, ...HOME.picks, ...COLOR.pickables];
   /* what answers a question: the player's alone while a game is on */
   const GAMEPICKS = new Set([quitBall, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices]);
   /* she starts in the corner by the light lectern, facing the tree in the

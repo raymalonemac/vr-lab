@@ -182,13 +182,14 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     selfG.traverse(o => o.layers.set(SELF));
   }
   dress(look);
-  const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _fw = new THREE.Vector3(), _gi = new THREE.Matrix4();
+  const _gq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _fw = new THREE.Vector3(), _gi = new THREE.Matrix4();
   function followHead() {
     camera.updateMatrixWorld();
     camera.getWorldPosition(_hp); camera.getWorldQuaternion(_hq);
     group.updateMatrixWorld();
     _gi.copy(group.matrixWorld).invert();
     _hp.applyMatrix4(_gi);
+    group.getWorldQuaternion(_gq); _hq.premultiply(_gq.invert());
     fig.head.position.copy(_hp); fig.head.quaternion.copy(_hq);
     _fw.set(0, 0, -1).applyQuaternion(_hq); _fw.y = 0;
     if (_fw.lengthSq() > 1e-4) { _fw.normalize(); fig.body.rotation.y = Math.atan2(-_fw.x, -_fw.z); }
@@ -627,7 +628,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
    studio.js): a second camera mirrored in the glass renders the room into a
    texture, once per eye in a headset. It also sees layer SELF, so you meet
    your own avatar in it while your eyes never see the inside of your head. */
-function makeMirror(THREE, renderer, w, h, scale) {
+export function makeMirror(THREE, renderer, w, h, scale) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const textureMatrix = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({
@@ -701,4 +702,39 @@ function makeMirror(THREE, renderer, w, h, scale) {
     mesh.visible = true;
   };
   return mesh;
+}
+
+/* Your own avatar for a mirror anywhere (Pluuume's room, the lab…): it
+   rides your head, its arms reach for your hands, and it lives on layer
+   SELF so only mirrors see it. It picks up a new look from the dressing
+   room on its own. */
+export function makeSelf(THREE, { parent, camera, low = false, ownHands = () => [null, null] }) {
+  const g = new THREE.Group(); parent.add(g);
+  let fig = null, worn = '';
+  const dress = () => {
+    const L = loadLook(), j = JSON.stringify(L);
+    if (j === worn) return; worn = j;
+    if (fig) { g.remove(fig.head, fig.body); fig.dispose(); }
+    fig = buildFigure(THREE, L, { low }); g.add(fig.head, fig.body);
+    g.traverse(o => o.layers.set(SELF));
+  };
+  dress();
+  const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), pq = new THREE.Quaternion(), fw = new THREE.Vector3(), inv = new THREE.Matrix4();
+  let check = 0;
+  return {
+    group: g,
+    update(t, dt = .016) {
+      if ((check += dt) > 2) { check = 0; dress(); }
+      camera.updateMatrixWorld(); camera.getWorldPosition(hp); camera.getWorldQuaternion(hq);
+      parent.updateMatrixWorld(); inv.copy(parent.matrixWorld).invert(); hp.applyMatrix4(inv);
+      parent.getWorldQuaternion(pq); hq.premultiply(pq.invert());     /* into the room's own frame */
+      fig.head.position.copy(hp); fig.head.quaternion.copy(hq);
+      fw.set(0, 0, -1).applyQuaternion(hq); fw.y = 0;
+      if (fw.lengthSq() > 1e-4) { fw.normalize(); fig.body.rotation.y = Math.atan2(-fw.x, -fw.z); }
+      fig.body.position.set(hp.x - fw.x * .04, Math.max(.6, hp.y - .14), hp.z - fw.z * .04);
+      if (fig.tick) fig.tick(t);
+      const w = ownHands().map(h => h && h.visible ? h.localToWorld(new THREE.Vector3(0, 0, .09)) : null);
+      fig.arms(w[0], w[1]);
+    },
+  };
 }
