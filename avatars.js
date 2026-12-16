@@ -245,6 +245,21 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
   const _q = new THREE.Quaternion();
   const _v = new THREE.Vector3();
 
+  /* a realistic person (people/build.js) instead of the cartoon figure, when their look carries one */
+  async function dressPerson(b, rec) {
+    const my = b.personJob = (b.personJob || 0) + 1;
+    const drop = P => { if (b.person) { b.g.remove(b.person.vrm.scene); if (P) P.disposePerson(b.person.vrm); b.person = null; b.head.visible = b.torso.visible = true; } };
+    if (!rec) return drop(null);
+    try {
+      const P = await import('./people/build.js'), { makePuppet } = await import('./people/puppet.js');
+      const vrm = await P.makePerson(rec, { ray: /^ray$/i.test(String(b.name || '').trim()), texSize: low ? 512 : 1024 });
+      if (my !== b.personJob || !people.has(b.id)) { P.disposePerson(vrm); return; }
+      drop(P);
+      b.g.add(vrm.scene);
+      b.person = makePuppet(vrm);
+    } catch (e) { console.warn('person', e); }
+  }
+
   const put = (vec, quat, a, i = 0) => {
     vec.set(a[i], a[i + 1], a[i + 2]);
     quat.set(a[i + 3], a[i + 4], a[i + 5], a[i + 6]);
@@ -291,6 +306,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
     look(id, look) {
       const b = people.get(id);
       if (!b) return;
+      { const rec = look && look.person, key = rec ? JSON.stringify(rec) + '|' + b.name : '';
+        if (key !== (b.personKey || '')) { b.personKey = key; dressPerson(b, rec); } }
       const L = normalizeLook(look, b.look);
       const fig = buildFigure(THREE, L, { low });
       fig.head.position.copy(b.head.position); fig.head.quaternion.copy(b.head.quaternion);
@@ -378,6 +395,14 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
           if (o < 0.01) h.visible = false; else h.visible = true;
         }
 
+        /* a realistic person: the whole body is theirs, hands and all */
+        if (b.person) {
+          b.head.visible = b.torso.visible = false; b.ring.visible = false;
+          const w = b.hands.map((h, i) => h.userData.fade > .3 ? h.localToWorld(_wr[i].set(0, 0, .09)).clone() : null);
+          for (const h of b.hands) h.visible = false;
+          b.person.drive(b.head.position, b.head.quaternion, w[0], w[1], dt);
+          b.tag.position.y = b.person.top + .1;
+        } else
         /* arms reach for the hands */
         if (b.fig.arms) {
           const w = b.hands.map(h => h.visible && h.userData.fade > .3 ? h.localToWorld(_wr[h === b.hands[0] ? 0 : 1].set(0, 0, .09)) : null);

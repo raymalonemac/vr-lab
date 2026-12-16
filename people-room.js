@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 import { makePerson, disposePerson, loadPeople, loadPresets, cleanRecipe, DEFAULT_RECIPE, A as ASSETS } from './people/build.js';
 import { makeMirror, makeMuzak } from './avatar-room.js';
+import { makePuppet } from './people/puppet.js';
 
 const SELF = 5;                 /* your own body: mirrors see it, your eyes do not */
 const KEY = 'vrlab.person';
@@ -30,7 +31,7 @@ const FACE_FR = { noseSize: 'Nez : taille', noseWidth: 'Nez : largeur', noseLeng
   noseNostrils: 'Narines', headWidth: 'Visage : largeur', headLength: 'Visage : longueur', chinWidth: 'Menton : largeur', chinProminent: 'Menton', cheekbones: 'Pommettes',
   lips: 'Lèvres', mouthWidth: 'Bouche : largeur', eyeSize: 'Yeux : taille', earSize: 'Oreilles : taille', earWing: 'Oreilles décollées', earPointed: 'Oreilles pointues' };
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, isRay = () => false, onRecipe = () => {} }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, isRay = () => false, onRecipe = () => {}, ownHands = () => [null, null] }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -352,15 +353,15 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     try {
       const clean = await cleanRecipe(recipe, { ray: isRay() });
       const opts = { ray: isRay(), texSize: low ? 512 : 1024 };
-      const [a, b] = await Promise.all([makePerson(clean, opts), makePerson(clean, opts)]);
-      if (my !== job) { disposePerson(a); disposePerson(b); return; }
+      const [a, b] = await Promise.all([makePerson(clean, opts), low ? null : makePerson(clean, opts)]);   /* no double on Quest 2 */
+      if (my !== job) { disposePerson(a); if (b) disposePerson(b); return; }
       if (me) { selfG.remove(me.scene); disposePerson(me); }
       if (twin) { twinG.remove(twin.scene); disposePerson(twin); }
       me = a; twin = b;
-      relax(me); relax(twin);
+      if (twin) relax(twin);
       me.scene.traverse(o => o.layers.set(SELF));
-      selfG.add(me.scene); twinG.add(twin.scene);
-      for (let i = 0; i < 20; i++) { me.update(1 / 60); twin.update(1 / 60); }
+      if (low) twinPed.visible = false;
+      selfG.add(me.scene); if (twin) twinG.add(twin.scene);
     } catch (e) { console.warn('cabine: could not build', e); }
     if (my === job) { building = false; dirty = true; }
   }
@@ -369,27 +370,17 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     clearTimeout(buildTimer); buildTimer = setTimeout(rebuild, 450);
   }
 
-  /* your body stands where you stand, turns with you, and the head looks where you look */
-  const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _gq = new THREE.Quaternion(), _gi = new THREE.Matrix4(), _fw = new THREE.Vector3(), _e = new THREE.Euler();
-  let bodyYaw = null;
+  /* your body stands where you stand, turns with you, looks where you look, and its arms follow your hands */
+  const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _gq = new THREE.Quaternion(), _gi = new THREE.Matrix4();
+  let puppet = null;
   function follow(dt) {
     if (!me) return;
+    if (!puppet || puppet.vrm !== me) puppet = makePuppet(me);
     camera.updateMatrixWorld(); camera.getWorldPosition(_hp); camera.getWorldQuaternion(_hq);
     group.updateMatrixWorld(); _gi.copy(group.matrixWorld).invert(); _hp.applyMatrix4(_gi);
     group.getWorldQuaternion(_gq); _hq.premultiply(_gq.invert());
-    _fw.set(0, 0, -1).applyQuaternion(_hq);
-    const yaw = Math.atan2(_fw.x, _fw.z);   /* the VRM faces +z */
-    if (bodyYaw === null) bodyYaw = yaw;
-    let d = Math.atan2(Math.sin(yaw - bodyYaw), Math.cos(yaw - bodyYaw));
-    if (Math.abs(d) > .5) bodyYaw += d * Math.min(1, dt * 3);   /* the body follows when you turn far enough */
-    d = Math.atan2(Math.sin(yaw - bodyYaw), Math.cos(yaw - bodyYaw));
-    me.scene.rotation.y = bodyYaw;
-    me.scene.position.set(_hp.x - Math.sin(bodyYaw) * .1, 0, _hp.z - Math.cos(bodyYaw) * .1);
-    _e.setFromQuaternion(_hq, 'YXZ');
-    const head = me.humanoid.getNormalizedBoneNode('head'), neck = me.humanoid.getNormalizedBoneNode('neck');
-    const pitch = Math.max(-.9, Math.min(.9, -_e.x));
-    if (neck) neck.rotation.set(pitch * .35, d * .4, 0);
-    if (head) head.rotation.set(pitch * .65, d * .6, -_e.z * .5);
+    const w = ownHands().map(h => h && h.visible ? h.localToWorld(new THREE.Vector3(0, 0, .09)) : null);
+    puppet.drive(_hp, _hq, w[0], w[1], dt);
   }
 
   /* ---------------- each frame ---------------- */
@@ -401,7 +392,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (slider) { if (!held) slider = null; else { const p = boardPx(ray); if (p) slideTo(p.x); } }
     follow(dt);
     if (twin) twinG.rotation.y += dt * .35;
-    for (const v of [me, twin]) {
+    for (const v of [twin]) {
       if (!v) continue;
       const em = v.expressionManager;
       if (em) { if (tt > blinkAt) { blink = tt; blinkAt = tt + 2 + Math.random() * 4; } em.setValue('blink', blink >= 0 && tt - blink < .15 ? 1 : 0); }

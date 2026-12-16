@@ -39,6 +39,9 @@ const DEAD = {
 /* the thumb is down when it touches the stick, a face button or the thumb rest */
 export const thumbDown = b => !!b && [3, 4, 5, 6].some(i => b[i] && (b[i].touched || b[i].pressed));
 
+/* your realistic person (the dressing room keeps it in 'vrlab.person') rides inside the look */
+const withPerson = L => { let p = null; try { p = JSON.parse(localStorage.getItem('vrlab.person') || 'null'); } catch (_) {} return p ? { ...L, person: p } : L; };
+
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,
   onState = () => {}, onAct = () => {}, onChange = () => {},
@@ -119,7 +122,7 @@ export function makeCompany({
     invite,
     name: myName(),
     space: space(),
-    look: loadLook(),
+    look: withPerson(loadLook()),
     on: {
       status(s) { co.status = s; onChange(co); },
 
@@ -269,7 +272,7 @@ export function makeCompany({
   co.share = (k, v) => net.state(k, v);
   co.act = (a, v) => net.act(a, v);
   co.rename = n => { setMyName(n); net.rename(n); };
-  co.setLook = L => { if (net) net.setLook(L); };
+  co.setLook = L => { if (net) net.setLook(withPerson(L || loadLook())); };
   co._peers = () => net ? [...net.peers.values()] : [];
   co.saveLook = (L, code) => net ? net.saveLook(L, code) : Promise.resolve({ ok: false, why: 'Pas de connexion au Mac mini.' });
   co.loadLook = code => net ? net.loadLook(code) : Promise.resolve({ ok: false, why: 'Pas de connexion au Mac mini.' });

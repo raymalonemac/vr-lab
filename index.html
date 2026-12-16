@@ -2635,7 +2635,8 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
-  cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(),
+  cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands,
+                                onRecipe: () => company && company.setLook && company.setLook(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
 const built = {};
