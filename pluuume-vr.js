@@ -793,7 +793,18 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   }
 
   const levelOf = id => (P ? (P.games && P.games[id] && P.games[id].level) : (guestLv[id] && guestLv[id].level)) || 1;
+  /* Opening a game puts the player where that game is best played: in the
+     middle of the room, facing the fireplace and its board. This is the only
+     time the room ever moves anybody; after that, only they move themselves. */
+  const _me = new THREE.Vector3();
+  function placeForGame() {
+    if (!standAt) return;
+    camera.getWorldPosition(_me); group.worldToLocal(_me);
+    if (Math.hypot(_me.x, _me.z) < .6) return;          /* already there: no fade */
+    standAt({ x: 0, z: 0, yaw: 0 });
+  }
   function startGame(id) {
+    placeForGame();
     clearStage();
     game = id;
     watching = false; lead = net ? net.me() : null;
@@ -1935,6 +1946,9 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
     /* colouring: she stays at the book, no teleport and no stick hops */
     get stay() { return state === 'color'; },
+    /* while a game is on, the trigger is for answering and drawing, never a
+       teleport; the stick still hops you round if you want to move */
+    get noTeleport() { return !watching && (state === 'play' || state === 'count' || state === 'compte-find' || state === 'result' || state === 'color'); },
     /* on a phone, a finger that lands on something you draw on is a pen:
        the lab then neither turns the view nor walks while it moves */
     drawsAt: ray => !!((active && (hitOn(paneMesh, ray) || (MAZE.visible && hitOn(mazeBoard, ray)))) || COLOR.drawsAt(ray)),

@@ -3133,7 +3133,7 @@ function pollXR(dt) {
       }
       if (hd.target || hd.pen) {
         /* pointing at something: not a teleport */
-      } else if (ctl && !grabbed) {
+      } else if (ctl && !grabbed && !(inSpace && space && space.noTeleport)) {
         aiming = true;
         hd.aimed = aimArc(ctl);
       }

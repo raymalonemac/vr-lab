@@ -127,38 +127,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     add(new THREE.SphereGeometry(.17, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffe2b0', emissiveIntensity: low ? .4 : .9, roughness: .4 }), x, H - .78, z);
   }
 
-  /* ---------------- the mirrors: they follow you round ----------------
-     You stand in the middle. Wherever you turn, a tall mirror floats in front
-     of you; for the face (eyes, brows, mouth, hair…) it becomes a small
-     close-up mirror ringed with bulbs, like a star's dressing table. */
+  /* ---------------- four tall mirrors, one on each wall ----------------
+     Stand in the middle and turn: there is always a mirror to see yourself in. */
   const frameM = std(C.gold, { metalness: .55, roughness: .35 });
-  const tall = new THREE.Group(); group.add(tall);
-  {
-    const W = .9, H = 1.12;
-    add(new THREE.BoxGeometry(W + .1, H + .1, .04), std('#8a6a4e'), 0, 0, -.025, tall);
+  const mirrors = [0, 90, 180, 270].map(deg => {
+    const a = deg * Math.PI / 180, m = new THREE.Group();
+    m.position.set(Math.sin(a) * (R - .08), 1.3, -Math.cos(a) * (R - .08)); m.rotation.y = -a;
+    const W = 1.3, H = 2.0;
+    add(new THREE.BoxGeometry(W + .1, H + .1, .04), std('#8a6a4e'), 0, 0, -.025, m);
     for (const [x, y, w, h] of [[0, H / 2 + .03, W + .12, .06], [0, -H / 2 - .03, W + .12, .06], [-W / 2 - .03, 0, .06, H + .12], [W / 2 + .03, 0, .06, H + .12]])
-      add(new THREE.BoxGeometry(w, h, .05), frameM, x, y, .005, tall);
-    const glass = makeMirror(THREE, renderer, W, H, low ? .45 : .75);
-    glass.position.z = .004; tall.add(glass); glass.name = 'cabine-glass';
-  }
-  const vanity = new THREE.Group(); vanity.visible = false; group.add(vanity);
-  {
-    const W = .54, H = .4;
-    add(new THREE.BoxGeometry(W + .2, H + .2, .04), std('#f4efe6', { roughness: .4 }), 0, 0, -.025, vanity);
-    const glass = makeMirror(THREE, renderer, W, H, low ? .5 : .8);
-    glass.position.z = .004; vanity.add(glass); glass.name = 'cabine-vanity';
-    /* bulbs all round the frame */
-    const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.2, roughness: .3 });
-    const n = low ? 12 : 18;
-    for (let i = 0; i < n; i++) {
-      const t = i / n, per = 2 * (W + H) + .4;
-      let d = t * per, x, y;
-      const w = W + .1, h = H + .1;
-      if (d < w) { x = -w / 2 + d; y = h / 2; } else if ((d -= w) < h) { x = w / 2; y = h / 2 - d; } else if ((d -= h) < w) { x = w / 2 - d; y = -h / 2; } else { d -= w; x = -w / 2; y = -h / 2 + Math.min(d, h); }
-      add(new THREE.SphereGeometry(.022, 12, 8), bulbM, x, y, .02, vanity);
-    }
-    if (!low) { const glow = new THREE.PointLight(0xffe7c0, .9, 1.4, 2); glow.position.set(0, 0, .25); vanity.add(glow); }
-  }
+      add(new THREE.BoxGeometry(w, h, .05), frameM, x, y, .005, m);
+    const glass = makeMirror(THREE, renderer, W, H, low ? .4 : .7); glass.position.z = .004; m.add(glass); glass.name = 'cabine-glass';
+    group.add(m); return m;
+  });
+  const tall = mirrors[0], vanity = mirrors[0];
 
   /* the sign high on the front wall */
   const signT = tex(1024, 200, (g, w, h) => {
@@ -167,7 +149,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillStyle = C.ink; g.font = `800 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('La cabine d’essayage', w / 2, h / 2 + 4);
   });
-  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.85, -R + .2);
+  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.85, -R + .25);
 
   const atWall = (deg, d = .55) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * (R - d), z: -Math.cos(a) * (R - d), ry: -a }; };
   const place = (o, deg, d) => { const p = atWall(deg, d); o.position.set(p.x, 0, p.z); o.rotation.y = p.ry; group.add(o); return o; };
@@ -578,19 +560,6 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     panelA += da * Math.min(1, dt * 6);
     panelG.position.set(Math.sin(panelA) * 1.0, 1.02, -Math.cos(panelA) * 1.0);
     panelG.rotation.y = -panelA; panelG.rotation.x = -.62;
-    /* the mirror floats where you look: tall for the body, the bulb mirror for the face */
-    const faceMode = FACEY.has(CATS[cat][0]);
-    tall.visible = !faceMode; vanity.visible = faceMode;
-    _fw.set(0, 0, -1).applyQuaternion(_hq); _fw.y = 0;
-    if (_fw.lengthSq() > 1e-4) {
-      const want = Math.atan2(_fw.x, -_fw.z);
-      let dm = want - mirA; dm = Math.atan2(Math.sin(dm), Math.cos(dm));
-      mirA += dm * Math.min(1, dt * 3.5);
-    }
-    const mo = faceMode ? vanity : tall, md = faceMode ? .58 : 1.45;
-    /* the bulb mirror sits just above the panel, tipped down at your face */
-    mo.position.set(_hp.x + Math.sin(mirA) * md, faceMode ? _hp.y + .2 : 1.32, _hp.z - Math.cos(mirA) * md);
-    mo.rotation.set(0, 0, 0); mo.rotation.order = 'YXZ'; mo.rotation.y = -mirA; mo.rotation.x = faceMode ? .3 : 0;
     if (fig && fig.tick) fig.tick(t);
     if (fig && fig.arms) {
       const hs = ownHands();
