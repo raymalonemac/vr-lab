@@ -17,6 +17,7 @@ import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash } from
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
+import { connect as tcpConnect } from 'node:net';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
 
@@ -555,8 +556,43 @@ function serve() {
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MSG });
 
+  /* ---- remote control of this Mac from the VR Lab (/vnc) ----
+     A plain pipe to the Mac's own Screen Sharing (127.0.0.1:5900), which then
+     asks for the Mac account itself. The pipe only opens for Ray's pass AND
+     while a passkey approval is fresh (raymalone.com/mini writes remote-until).
+     One session at a time, an hour at most. */
+  const REMOTE_FILE = process.env.MINI_REMOTE_FILE || join(os.homedir(), 'voice-engine', 'mini', 'remote-until');
+  const remoteOpen = () => { try { return Number(readFileSync(REMOTE_FILE, 'utf8').trim()) > Date.now(); } catch { return false; } };
+  const vncWss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024, handleProtocols: () => 'binary' });
+  /* Ray's pass rides in the socket's protocol list ("ray.<pass>"), not in the address */
+  const vncPass = req => (String(req.headers['sec-websocket-protocol'] || '').split(',').map(x => x.trim()).find(x => x.startsWith('ray.')) || '').slice(4);
+  let vncLive = null;
+  vncWss.on('connection', (ws, req) => {
+    const ip = req.headers['cf-connecting-ip'] || 'here';
+    if (vncLive) { try { vncLive.close(); } catch {} }
+    vncLive = ws;
+    log('remote control opened from', ip);
+    const tcp = tcpConnect(Number(process.env.VNC_PORT || 5900), '127.0.0.1');
+    const cap = setTimeout(() => ws.close(), 3600000);
+    tcp.on('data', d => { if (ws.readyState === 1) ws.send(d); });
+    tcp.on('close', () => ws.close());
+    tcp.on('error', e => { log('remote control: Screen Sharing did not answer:', e.message); ws.close(); });
+    ws.on('message', d => { if (!tcp.destroyed) tcp.write(d); });
+    ws.on('close', () => { clearTimeout(cap); tcp.destroy(); if (vncLive === ws) vncLive = null; log('remote control closed'); });
+    ws.on('error', () => {});
+  });
+
   http.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/vnc') {
+      const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !remoteOpen() ? 'no passkey approval' : '';
+      if (why) {
+        log('refused remote control from', req.headers['cf-connecting-ip'] || 'here', '—', why);
+        socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+        return socket.destroy();
+      }
+      return vncWss.handleUpgrade(req, socket, head, ws => vncWss.emit('connection', ws, req));
+    }
     if (url.pathname !== '/ws') return socket.destroy();
     if (!okOrigin(req.headers.origin)) {
       STATS.refused.origin++;

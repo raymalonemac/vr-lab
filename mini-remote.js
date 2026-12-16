@@ -1,0 +1,232 @@
+/* The Mac mini's own screen in the lab, for Ray: a floating 16:9 window with a
+   keyboard under it. The picture and the mouse and keys travel through the lab
+   relay to the Mac's Screen Sharing (noVNC, vendored in lib/novnc).
+   Three locks: Ray's code (the pass), a fresh passkey approval given on
+   raymalone.com/mini ("Permettre le contrôle", 10 minutes), and then the Mac
+   asks for its own account, typed on the keyboard here.
+
+     const remote = makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono })
+     remote.update(dt, hovered, allowed, held)     remote.wheel(dy)                                */
+
+const URL_ = 'wss://vrlab.raymalone.com/vnc';
+const W = 1280, H = 720, PW = 2.4, PH = PW * H / W, KH = 440, KPH = PW * KH / W;
+const G = '#38f59a';
+function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+
+const ROWS = [
+  ['esc', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '⌫'],
+  ['tab', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\\'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'", '⏎'],
+  ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', '↑', '@'],
+  ['ctrl', 'opt', 'cmd', 'espace', '←', '↓', '→', 'clic droit'],
+];
+const WIDE = { '⌫': 1.6, tab: 1.4, '⏎': 2.2, '⇧': 1.6, ctrl: 1.4, opt: 1.4, cmd: 1.4, espace: 5, 'clic droit': 2.4 };
+const SHIFT = { '1': '!', '2': '@', '3': '#', '4': '$', '5': '%', '6': '^', '7': '&', '8': '*', '9': '(', '0': ')', '-': '_', '=': '+', '[': '{', ']': '}', '\\': '|', ';': ':', "'": '"', ',': '<', '.': '>', '/': '?' };
+const SYM = { esc: 0xff1b, '⌫': 0xff08, tab: 0xff09, '⏎': 0xff0d, '↑': 0xff52, '↓': 0xff54, '←': 0xff51, '→': 0xff53, espace: 0x20 };
+const MOD = { ctrl: 0xffe3, opt: 0xffe9, cmd: 0xffeb };
+
+export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono }) {
+  const g = new THREE.Group(); g.visible = false; parent.add(g);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  screen.name = 'mini-remote'; screen.userData.onSelect = () => {}; g.add(screen);
+  const kcv = document.createElement('canvas'); kcv.width = W; kcv.height = KH;
+  const ktex = new THREE.CanvasTexture(kcv); ktex.colorSpace = THREE.SRGBColorSpace;
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(PW, KPH), new THREE.MeshBasicMaterial({ map: ktex, transparent: true, toneMapped: false, depthWrite: false }));
+  kb.position.set(0, -PH / 2 - KPH / 2 - .04, .12); kb.rotation.x = -.5; g.add(kb);
+  const round = (draw, r = .075) => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
+    k.beginPath(); k.arc(128, 128, 118, 0, 7); k.fillStyle = 'rgba(2,8,5,.9)'; k.fill(); k.lineWidth = 8; k.strokeStyle = G; k.stroke();
+    k.strokeStyle = k.fillStyle = '#e8fff2'; k.lineWidth = 18; k.lineCap = 'round'; draw(k);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 36), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }));
+    g.add(m); return m;
+  };
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(PW - .2, .08), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false, map: (() => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 60; const k = c.getContext('2d');
+    rr(k, 2, 2, 1020, 56, 6); k.fillStyle = 'rgba(6,18,12,.9)'; k.fill(); k.lineWidth = 3; k.strokeStyle = G; k.stroke();
+    k.fillStyle = G; k.font = '700 28px ' + mono; k.textBaseline = 'middle'; k.fillText('ÉCRAN DU MAC MINI   ·   tiens ici pour le déplacer', 30, 31);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() }));
+  bar.position.set(-.1, PH / 2 + .06, .01); bar.userData.onSelect = () => startDrag('move'); g.add(bar);
+  const closeKey = round(k => { k.beginPath(); k.moveTo(86, 86); k.lineTo(170, 170); k.moveTo(170, 86); k.lineTo(86, 170); k.stroke(); });
+  closeKey.position.set(PW / 2 - .08, PH / 2 + .06, .03); closeKey.userData.onSelect = () => { click(); setOpen(false); };
+  const grip = round(k => { k.beginPath(); k.moveTo(80, 176); k.lineTo(176, 80); k.moveTo(176, 80); k.lineTo(176, 130); k.moveTo(176, 80); k.lineTo(126, 80); k.stroke(); });
+  grip.position.set(PW / 2 + .04, -PH / 2 + .02, .03); grip.userData.onSelect = () => startDrag('size');
+  const meshes = [screen, kb, bar, closeKey, grip];
+  for (const m of meshes) m.userData.hover = 0;
+
+  /* ---- the connection ---- */
+  let rfb = null, state = 'idle', note = '', open = false, host = null;
+  let user = '', pw = '', field = 0, wasLive = false;
+  const say = (s, n = '') => { state = s; note = n; kdirty = true; };
+  async function connect() {
+    drop();
+    say('wait', 'Je demande l’écran au Mac mini…');
+    try {
+      const { default: RFB } = await import('./lib/novnc/core/rfb.js');
+      if (!open) return;
+      host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px;height:720px;overflow:hidden';
+      document.body.appendChild(host);
+      wasLive = false;
+      rfb = new RFB(host, URL_, { wsProtocols: ['binary', 'ray.' + pass()] });
+      rfb.scaleViewport = false; rfb.clipViewport = false; rfb.focusOnClick = false; rfb.showDotCursor = true;
+      rfb._RFB = RFB;
+      rfb.addEventListener('connect', () => { wasLive = true; pw = ''; say('live'); });
+      rfb.addEventListener('credentialsrequired', () => { field = user ? 1 : 0; say('login'); });
+      rfb.addEventListener('securityfailure', e => { pw = ''; say('fail', 'Le Mac a refusé : ' + ((e.detail && e.detail.reason) || 'mauvais nom ou mot de passe') + '.'); });
+      rfb.addEventListener('disconnect', () => {
+        if (state === 'fail') return;
+        say('fail', wasLive ? 'La session est fermée.' : 'Porte fermée. Sur ton téléphone : raymalone.com/mini → Face ID → « Permettre le contrôle du VR Lab », puis réessaie ici (10 minutes).');
+      });
+    } catch (e) { say('fail', 'Impossible d’ouvrir l’écran : ' + e.message); }
+  }
+  function drop() { try { if (rfb) rfb.disconnect(); } catch (_) {} rfb = null; if (host) { host.remove(); host = null; } pw = ''; }
+
+  /* ---- keys ---- */
+  let shift = false, mods = new Set(), kdirty = true, keyRects = [], lastXY = [0, 0], flash = null, flashAt = 0;
+  function drawKeys() {
+    const c = kcv.getContext('2d'); c.clearRect(0, 0, W, KH); keyRects = [];
+    rr(c, 2, 2, W - 4, KH - 4, 10); c.fillStyle = 'rgba(2,6,4,.82)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(56,245,154,.4)'; c.stroke();
+    const rh = (KH - 24) / ROWS.length;
+    ROWS.forEach((row, r) => {
+      const units = row.reduce((s, k) => s + (WIDE[k] || 1), 0), u = (W - 24) / units; let kx = 12;
+      for (const k of row) {
+        const w = (WIDE[k] || 1) * u, on = (k === '⇧' && shift) || mods.has(k) || (flash === k && performance.now() - flashAt < 160);
+        rr(c, kx + 4, 12 + r * rh + 4, w - 8, rh - 8, 8); c.fillStyle = on ? G : 'rgba(10,26,18,.96)'; c.fill(); c.lineWidth = 2; c.strokeStyle = G; c.stroke();
+        const label = k.length === 1 && shift ? (SHIFT[k] || k.toUpperCase()) : k;
+        c.fillStyle = on ? '#021008' : '#e8fff2'; c.font = '700 ' + (k.length > 1 && !'⌫⏎⇧←↓→↑'.includes(k) ? 24 : 34) + 'px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(label, kx + w / 2, 12 + r * rh + rh / 2 + 2);
+        keyRects.push({ k, x: kx, y: 12 + r * rh, w, h: rh });
+        kx += w;
+      }
+    });
+    ktex.needsUpdate = true;
+  }
+  function typeKey(k) {
+    flash = k; flashAt = performance.now(); kdirty = true;
+    if (k === '⇧') { shift = !shift; return; }
+    if (MOD[k]) { mods.has(k) ? mods.delete(k) : mods.add(k); return; }
+    const ch = k.length === 1 ? (shift ? (SHIFT[k] || k.toUpperCase()) : k) : null;
+    if (state === 'login') {                         /* typing the Mac's own name and password, here only */
+      if (k === '⏎') { if (field === 0) field = 1; else if (rfb) { rfb.sendCredentials({ username: user, password: pw }); pw = ''; say('wait', 'Le Mac vérifie…'); } }
+      else if (k === 'tab') field = 1 - field;
+      else if (k === '⌫') { if (field) pw = pw.slice(0, -1); else user = user.slice(0, -1); }
+      else { const t = ch || (k === 'espace' ? ' ' : ''); if (field) pw += t; else user += t; }
+      shift = false; return;
+    }
+    if (state === 'fail' && k === '⏎') { connect(); return; }
+    if (state !== 'live' || !rfb) return;
+    if (k === 'clic droit') { ptr(lastXY[0], lastXY[1], 4); ptr(lastXY[0], lastXY[1], 0); return; }
+    const sym = ch ? ch.charCodeAt(0) : SYM[k]; if (!sym) return;
+    const held = [...mods].map(m => MOD[m]); if (shift && ch) held.push(0xffe1);
+    for (const m of held) rfb.sendKey(m, null, true);
+    rfb.sendKey(sym, null, true); rfb.sendKey(sym, null, false);
+    for (const m of held.reverse()) rfb.sendKey(m, null, false);
+    shift = false; mods.clear();
+  }
+  kb.userData.onSelect = () => {
+    const h = ray().intersectObject(kb, false)[0]; if (!h || !h.uv) return;
+    const px = h.uv.x * W, py = (1 - h.uv.y) * KH;
+    const k = keyRects.find(r => px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h);
+    if (k) { click(); typeKey(k.k); }
+  };
+  /* ---- mouse ---- */
+  function ptr(fx, fy, mask) { try { if (rfb && state === 'live') rfb._RFB.messages.pointerEvent(rfb._sock, Math.round(fx), Math.round(fy), mask); } catch (_) {} }
+  let view = { x: 0, y: 0, w: W, h: H, fw: W, fh: H }, lastSend = 0, lastMask = 0;
+  function mouse(held) {
+    const h = ray().intersectObject(screen, false)[0];
+    if (!h || !h.uv || state !== 'live') { if (lastMask) { ptr(lastXY[0], lastXY[1], 0); lastMask = 0; } return; }
+    const px = h.uv.x * W, py = (1 - h.uv.y) * H;
+    const fx = Math.min(view.fw - 1, Math.max(0, (px - view.x) / view.w * view.fw)), fy = Math.min(view.fh - 1, Math.max(0, (py - view.y) / view.h * view.fh));
+    const mask = held ? 1 : 0, now = performance.now();
+    if (mask !== lastMask || now - lastSend > 45) { ptr(fx, fy, mask); lastSend = now; lastMask = mask; lastXY = [fx, fy]; }
+  }
+  function wheel(dy) { if (state !== 'live') return; const b = dy < 0 ? 8 : 16; ptr(lastXY[0], lastXY[1], b); ptr(lastXY[0], lastXY[1], 0); }
+
+  /* ---- the picture ---- */
+  let lastDraw = 0;
+  function draw() {
+    const c = cv.getContext('2d');
+    c.fillStyle = '#020604'; c.fillRect(0, 0, W, H);
+    const src = rfb && rfb._canvas;
+    if (state === 'live' && src && src.width > 1) {
+      const s = Math.min(W / src.width, H / src.height);
+      view = { w: src.width * s, h: src.height * s, x: (W - src.width * s) / 2, y: (H - src.height * s) / 2, fw: src.width, fh: src.height };
+      c.drawImage(src, view.x, view.y, view.w, view.h);
+    } else {
+      c.fillStyle = G; c.font = '700 40px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('// ÉCRAN DU MAC MINI', W / 2, 150);
+      c.fillStyle = '#bfe9d2'; c.font = '500 28px ' + mono;
+      if (state === 'login') {
+        c.fillText('Le Mac demande son compte. Tape sur le clavier, ⏎ pour valider.', W / 2, 250);
+        [['Nom du compte', user], ['Mot de passe', '•'.repeat(pw.length)]].forEach(([l, v], i) => {
+          rr(c, 340, 310 + i * 120, 600, 76, 8); c.fillStyle = 'rgba(56,245,154,.08)'; c.fill(); c.lineWidth = field === i ? 4 : 2; c.strokeStyle = field === i ? G : 'rgba(56,245,154,.4)'; c.stroke();
+          c.fillStyle = '#6f9483'; c.font = '500 20px ' + mono; c.textAlign = 'left'; c.fillText(l, 344, 296 + i * 120);
+          c.fillStyle = '#e8fff2'; c.font = '600 32px ' + mono; c.fillText(v + (field === i ? '▏' : ''), 360, 350 + i * 120);
+        });
+      } else {
+        const words = note.split(' '); let line = '', yy = 300;
+        for (const w of words) { if (c.measureText(line + ' ' + w).width > W - 200) { c.fillText(line, W / 2, yy); yy += 44; line = w; } else line = line ? line + ' ' + w : w; }
+        c.fillText(line, W / 2, yy);
+        if (state === 'fail') { c.fillStyle = G; c.fillText('⏎ sur le clavier pour réessayer', W / 2, yy + 80); }
+      }
+    }
+    c.strokeStyle = G; c.lineWidth = 5; const L = 46, o = 8;
+    for (const [cx, cy, sx, sy] of [[o, o, 1, 1], [W - o, o, -1, 1], [o, H - o, 1, -1], [W - o, H - o, -1, -1]]) { c.beginPath(); c.moveTo(cx, cy + sy * L); c.lineTo(cx, cy); c.lineTo(cx + sx * L, cy); c.stroke(); }
+    tex.needsUpdate = true;
+  }
+
+  /* ---- moving, sizing, opening ---- */
+  let drag = null;
+  const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Vector3();
+  function faceCamera() { camera.getWorldPosition(_c); g.getWorldPosition(_p); g.lookAt(_n.set(_c.x, _p.y, _c.z)); }
+  function startDrag(kind) {
+    const r = ray().ray; g.getWorldPosition(_p);
+    if (kind === 'move') { const d = _p.distanceTo(r.origin); r.at(d, _q); drag = { kind, d, off: _p.clone().sub(_q) }; }
+    else { const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())), _p);
+      if (!r.intersectPlane(pl, _q)) return; drag = { kind, plane: pl, d0: Math.max(.05, _q.distanceTo(_p)), s0: g.scale.x }; }
+    click();
+  }
+  function setOpen(on) {
+    open = on;
+    if (on) {
+      camera.getWorldPosition(_c); camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
+      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = _c.y + .1; g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
+      connect();
+    } else { drop(); say('idle'); }
+  }
+  /* the key on the wall */
+  const w = .56, h = .16, r = h / 2, sh = new THREE.Shape();
+  sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2); sh.lineTo(-w / 2 + r, h / 2); sh.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5);
+  const slabM = new THREE.MeshStandardMaterial({ color: 0x0c1610, roughness: .45, metalness: .2, emissive: new THREE.Color(G), emissiveIntensity: .08 });
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 12 }), slabM);
+  const kc = document.createElement('canvas'); kc.width = 512; kc.height = 146; { const k = kc.getContext('2d'); rr(k, 3, 3, 506, 140, 70); k.fillStyle = 'rgba(10,26,18,.96)'; k.fill(); k.lineWidth = 5; k.strokeStyle = G; k.stroke();
+    k.fillStyle = '#e8fff2'; k.font = '700 50px ' + mono; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('ÉCRAN', 256, 76); }
+  const kt = new THREE.CanvasTexture(kc); kt.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: kt, transparent: true, toneMapped: false, depthWrite: false })); face.position.z = .0345;
+  const kg = new THREE.Group(); kg.add(slab, face); kg.position.set(x, y, .02); kg.visible = false; wall.add(kg);
+  slab.name = 'mini-remote-key'; slab.userData = { hover: 0, press: 0, onSelect: () => { slab.userData.press = 1; click(); setOpen(!open); } };
+
+  let allowedNow = false, shown = false;
+  const inList = (m, on) => { const i = interactive.indexOf(m); if (on && i === -1) interactive.push(m); if (!on && i !== -1) interactive.splice(i, 1); };
+  function update(dt, hovered, allowed, held) {
+    if (!!allowed !== allowedNow) { allowedNow = !!allowed; kg.visible = allowedNow; inList(slab, allowedNow); if (!allowedNow && open) setOpen(false); }
+    if (allowedNow) { const u = slab.userData, k = 1 - Math.pow(.0015, dt); u.hover += ((hovered === slab ? 1 : 0) - u.hover) * k; u.press = Math.max(0, u.press - dt * 5);
+      kg.position.z = .02 + u.hover * .015 - u.press * .018; slabM.emissiveIntensity = (open ? .3 : .08) + u.hover * .3; }
+    const want = allowedNow && open;
+    if (want !== shown) { shown = want; g.visible = want; for (const m of meshes) inList(m, want); }
+    if (!shown) return;
+    if (drag) {
+      if (!held) drag = null;
+      else { const rr_ = ray().ray;
+        if (drag.kind === 'move') { rr_.at(drag.d, _q).add(drag.off); g.parent.worldToLocal(_q); g.position.copy(_q); faceCamera(); }
+        else { g.getWorldPosition(_c); if (rr_.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(2.5, Math.max(.45, drag.s0 * _q.distanceTo(_c) / drag.d0))); } }
+    } else if (hovered === screen || lastMask) mouse(held && hovered === screen);
+    const now = performance.now();
+    if (now - lastDraw > (state === 'live' ? 90 : 250)) { lastDraw = now; draw(); }
+    if (kdirty || (flash && now - flashAt > 160)) { if (now - flashAt > 160) flash = null; kdirty = false; drawKeys(); }
+  }
+  return { group: g, screen, wallKey: slab, update, wheel, setOpen, get visible() { return shown; }, get state() { return state; }, _type: typeKey };
+}

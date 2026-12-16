@@ -295,7 +295,8 @@ import { myName, setMyName } from './net.js';   /* what to call you in there */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
 import { dressStudio } from './studio.js';
-import { makeMiniPanel } from './mini-panel.js';   /* the Mac mini's status page, for Ray */
+import { makeMiniPanel } from './mini-panel.js';
+import { makeMiniRemote } from './mini-remote.js';   /* the Mac mini's screen, for Ray, behind a passkey */   /* the Mac mini's status page, for Ray */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
 /* =========================================================================
@@ -2030,7 +2031,7 @@ function radioStop() {
 }
 const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
 
-let miniPanel = null;   /* the Mac mini's status page beside the radio (Ray only) */
+let miniPanel = null, miniRemote = null;   /* the Mac mini's status page beside the radio (Ray only) */
 if (aboutWall) {
   const g = new THREE.Group();
   g.position.copy(onWall(aboutWall, 2.35, 0.03));
@@ -2090,6 +2091,7 @@ if (aboutWall) {
      the Mac mini's status page as a floating window you can move and resize */
   miniPanel = makeMiniPanel({ THREE, parent: room, wall: g, x: 1.78, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound,
     pass: () => rayPass(), face: UI_FACE, mono: UI_MONO, accent: A, anisotropy: MAX_ANISO });
+  miniRemote = makeMiniRemote({ THREE, parent: room, wall: g, x: 2.42, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO });
 }
 /* The radio starts off: nothing plays until somebody presses play. At
    20% when they do. */
@@ -3132,6 +3134,10 @@ function pollXR(dt) {
     const sy = ax[3] ?? ax[1] ?? 0;
     const hd = hand[src.handedness];
     /* pointing at the Mac mini page: the stick scrolls it */
+    if (miniRemote && miniRemote.visible && hd && hd.hit === miniRemote.screen) {
+      if (Math.abs(sy) > 0.5 && !latch['w' + src.handedness]) { miniRemote.wheel(sy); latch['w' + src.handedness] = true; setTimeout(() => { latch['w' + src.handedness] = false; }, 120); }
+      continue;
+    }
     if (miniPanel && miniPanel.visible && hd && hd.hit === miniPanel.screen) {
       if (Math.abs(sy) > 0.15) miniPanel.scroll(sy * 900 * dt);
       continue;
@@ -3958,6 +3964,7 @@ renderer.setAnimationLoop(now => {
   animateIcons(dt);
   animateRadio(dt);
   if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
+  if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
   avatarButton();
   animateHalo(t);
@@ -3978,13 +3985,14 @@ renderer.setAnimationLoop(now => {
 /* On a desk there is no left stick, so the wheel pushes a held panel.
    It is the only way to try this without putting the headset on. */
 addEventListener('wheel', e => {
+  if (miniRemote && miniRemote.visible && hovered === miniRemote.screen) { e.preventDefault(); miniRemote.wheel(e.deltaY); return; }
   if (miniPanel && miniPanel.visible && hovered === miniPanel.screen) { e.preventDefault(); miniPanel.scroll(e.deltaY); return; }
   if (!carrying()) return;
   e.preventDefault();
   push(-Math.sign(e.deltaY) * 0.9, 0.08);
 }, { passive: false });
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
