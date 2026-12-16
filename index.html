@@ -280,6 +280,7 @@
   </div>
 </div>
 
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
@@ -295,6 +296,7 @@ import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
 import { dressStudio } from './studio.js';
 import { makeMiniPanel } from './mini-panel.js';   /* the Mac mini's status page, for Ray */
+import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
 /* =========================================================================
    1. STRINGS — English now, French ready. No UI text sits in the markup.
@@ -2632,9 +2634,8 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, showCode: () => rayName(), onLook: L => company && company.setLook && company.setLook(L),
-                                saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code),
-                                ownHands: myHands,
+  /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
+  cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
 const built = {};

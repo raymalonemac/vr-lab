@@ -1,0 +1,453 @@
+/* ---------------------------------------------------------------------------
+   LA CABINE — the dressing room, with real people (people/build.js).
+
+   A square teal room like the lab. On the front wall, a tall silver mirror
+   ringed with bulbs, and a real reflection in it: you, as a realistic person,
+   standing where you stand and looking where you look. Around the mirror,
+   icons; press one and its board opens to the mirror's right: ready-made
+   people, the body sliders, skin and eyes, the face, hair, clothes, shoes,
+   hats, glasses, beards. In the corner your double turns on a pedestal.
+
+   The look (a recipe) is kept on this device ('vrlab.person'). Some things
+   (the astronaut) are Ray's alone: they only show when he has his code.
+   --------------------------------------------------------------------------- */
+import { makePerson, disposePerson, loadPeople, loadPresets, cleanRecipe, DEFAULT_RECIPE, A as ASSETS } from './people/build.js';
+import { makeMirror, makeMuzak } from './avatar-room.js';
+
+const SELF = 5;                 /* your own body: mirrors see it, your eyes do not */
+const KEY = 'vrlab.person';
+const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
+const ACC = '#4fd6ff';
+
+export const loadRecipe = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; } };
+export const saveRecipe = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (_) {} };
+
+const HAIR_COLOURS = [['Noir', '#1d1a18'], ['Brun foncé', '#3a281d'], ['Brun', '#5e4029'], ['Auburn', '#6f3420'], ['Roux', '#9a4524'], ['Blond foncé', '#8c6c45'],
+  ['Blond', '#c4a36d'], ['Blond clair', '#ddc797'], ['Gris', '#8e8a86'], ['Blanc', '#e6e3de'], ['Bleu', '#2f5fd0'], ['Turquoise', '#1f9a94'], ['Vert', '#3f9a3a'], ['Mauve', '#7a3fb8'], ['Rose', '#e05a9a'], ['Argent', '#c8ccd4']];
+const FANTASY = [['Naturelle', null], ['Vert', '#5fa85a'], ['Turquoise', '#3fa3a0'], ['Bleu', '#5a7fd0'], ['Mauve', '#9a6ad0'], ['Gris', '#9a9aa2'], ['Or', '#d0a640'], ['Rouge', '#c8584a']];
+const EYES = [['brown', '#5a3a22'], ['brownlight', '#8a5a2e'], ['green', '#4c7a3a'], ['bluegreen', '#3f8080'], ['blue', '#3d6fb0'], ['lightblue', '#7fb0e0'], ['deepblue', '#20407a'], ['grey', '#8a9096'], ['ice', '#cfe4f0']];
+const FACE_FR = { noseSize: 'Nez : taille', noseWidth: 'Nez : largeur', noseLength: 'Nez : longueur', noseDepth: 'Nez : avancée', noseHump: 'Nez : bosse', noseTip: 'Nez : pointe',
+  noseNostrils: 'Narines', headWidth: 'Visage : largeur', headLength: 'Visage : longueur', chinWidth: 'Menton : largeur', chinProminent: 'Menton', cheekbones: 'Pommettes',
+  lips: 'Lèvres', mouthWidth: 'Bouche : largeur', eyeSize: 'Yeux : taille', earSize: 'Oreilles : taille', earWing: 'Oreilles décollées', earPointed: 'Oreilles pointues' };
+
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, isRay = () => false, onRecipe = () => {} }) {
+  const group = new THREE.Group();
+  group.visible = false;
+  scene.add(group);
+  const keys = [];
+
+  const tex = (w, h, draw) => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  };
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
+  const add = (geo, mat, x = 0, y = 0, z = 0, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+
+  /* ---------------- the room ---------------- */
+  const S = 3.8, H = 3.2;
+  const wallM = new THREE.MeshStandardMaterial({ color: '#1d6b72', roughness: .8 });
+  [[0, -S, 0], [S, 0, -Math.PI / 2], [0, S, Math.PI], [-S, 0, Math.PI / 2]].forEach(([x, z, ry]) => {
+    const w = add(new THREE.PlaneGeometry(2 * S, H), wallM, x, H / 2, z); w.rotation.y = ry;
+  });
+  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#0c3236', { roughness: .3, metalness: .3 }));
+  floor.rotation.x = -Math.PI / 2;
+  if (!low) { const fm = makeMirror(THREE, renderer, 2 * S, 2 * S, .5, .28); fm.rotation.x = -Math.PI / 2; fm.position.y = .003; group.add(fm); }
+  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#0a2427' }), 0, H, 0);
+  ceil.rotation.x = Math.PI / 2;
+  const onWall = (w, u, y, o, out = .03) => {
+    const ry = [0, -Math.PI / 2, Math.PI, Math.PI / 2][w];
+    const [x, z] = [[u, -S + out], [S - out, u], [-u, S - out], [-S + out, -u]][w];
+    o.position.set(x, y, z); o.rotation.y = ry; group.add(o); return o;
+  };
+  group.add(new THREE.HemisphereLight(0xc8fff4, 0x0d2a2e, 1.5));
+  {
+    const pool = tex(256, 256, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+    const beamT = tex(8, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const glow = (map, color, o) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const beamGeo = new THREE.CylinderGeometry(.06, 1, 1, 32, 1, true); beamGeo.translate(0, -.5, 0);
+    for (const [x, z, tx, tz, c] of [[-2.6, -2.6, -.9, -1.6, '#4fd6ff'], [2.6, -2.6, .9, -1.6, '#5fffe0'], [-2.6, 2.4, -1, .4, '#5fffe0'], [2.6, 2.4, 1, .4, '#4fd6ff']]) {
+      const g = new THREE.Group(); g.position.set(x, H - .18, z); group.add(g);
+      const target = new THREE.Vector3(tx, 0, tz), dir = target.clone().sub(g.position).normalize();
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+      add(new THREE.CylinderGeometry(.09, .11, .26, 20), std('#0b0d10', { roughness: .4, metalness: .6 }), 0, 0, 0, g);
+      const lens = add(new THREE.CircleGeometry(.085, 20), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), 0, -.131, 0, g); lens.rotation.x = Math.PI / 2;
+      if (!low) {
+        const len = target.distanceTo(g.position);
+        const b = new THREE.Mesh(beamGeo, glow(beamT, c, .07)); b.material.side = THREE.DoubleSide; b.position.y = -.13; b.scale.set(.5 * len / 3, len, .5 * len / 3); g.add(b);
+        const p = add(new THREE.PlaneGeometry(2, 2), glow(pool, c, .14), tx, .008, tz); p.rotation.x = -Math.PI / 2;
+      }
+    }
+    const ledM = new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false });
+    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(new THREE.BoxGeometry(2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
+  }
+  /* light on you from the mirror's side, so the mirror shows you well */
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(.6, 2.8, -2.2); group.add(sun);
+  const fill = new THREE.DirectionalLight(0xbfe8ff, .6); fill.position.set(-2, 1.6, 1); group.add(fill);
+  {
+    const signT = tex(1024, 200, (g, w, h) => {
+      g.fillStyle = '#e8edf3'; g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      try { g.letterSpacing = '6px'; } catch (_) {}
+      g.fillText('LA CABINE D’ESSAYAGE', w / 2, h / 2 + 4);
+    });
+    add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.95, -S + .04);
+  }
+
+  /* ---------------- the mirror: tall, silver, bulbs all round, a real reflection ---------------- */
+  const MW = 1.5, MH = 2.15, MY = 1.2;
+  {
+    const m = new THREE.Group();
+    const silver = std('#e4e7ec', { metalness: .45, roughness: .22 });
+    const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.3, roughness: .3 });
+    add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
+    const glass = makeMirror(THREE, renderer, MW, MH, low ? .4 : .75, 1);
+    glass.position.z = .002; m.add(glass);
+    const nx = low ? 5 : 8, ny = low ? 7 : 11;
+    for (let i = 0; i <= nx; i++) for (const y of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, -MW / 2 - .06 + i * (MW + .12) / nx, y * (MH / 2 + .08), .03, m);
+    for (let j = 1; j < ny; j++) for (const x of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, x * (MW / 2 + .08), -MH / 2 - .06 + j * (MH + .12) / ny, .03, m);
+    onWall(0, 0, MY, m, .06);
+  }
+
+  /* ---------------- the door out ---------------- */
+  {
+    const door = new THREE.Group();
+    const wood = std('#2a3a3e', { roughness: .45, metalness: .3 }), frame = std('#d9e2e6', { roughness: .5 });
+    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(new THREE.BoxGeometry(w, h, .1), frame, x, y, 0, door);
+    const leaf = add(new THREE.BoxGeometry(1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
+    add(new THREE.SphereGeometry(.04, 14, 10), std('#d8b46a', { metalness: .7, roughness: .25 }), .4, 1.05, .05, door);
+    const signT = tex(512, 160, (g, w, h) => {
+      g.fillStyle = '#17a35a'; rr(g, 4, 4, w - 8, h - 8, 26); g.fill();
+      g.fillStyle = '#fff'; g.font = `800 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('SORTIE  →', w / 2, h / 2 + 4);
+    });
+    add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
+    const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
+    hit.name = 'cabine-door';
+    hit.userData = { hover: 0, down: 0, door: leaf, onSelect: () => { click(); leave(); } };
+    keys.push(hit);
+    onWall(3, 2.95, 0, door, .08);
+  }
+
+  /* ---------------- the catalogue ---------------- */
+  let base = null, presets = [];
+  let recipe = loadRecipe() || structuredClone(DEFAULT_RECIPE);
+  const thumbs = new Map();   /* url -> Image (drawn when it arrives) */
+  const thumb = url => {
+    if (!thumbs.has(url)) { const im = new Image(); im.onload = () => { dirty = true; }; im.src = url; thumbs.set(url, im); }
+    const im = thumbs.get(url); return im.complete && im.naturalWidth ? im : null;
+  };
+  const items = slot => (base ? base.index.categories[slot].items : []).filter(i => isRay() || !i.rayOnly);
+  const itemThumb = it => it.thumb ? ASSETS + 'thumbs/' + it.id + '.webp' : null;
+
+  /* the sections: [icon, title, kind] */
+  const SECS = [
+    { icon: '★', title: 'Prêts à porter', kind: 'presets' },
+    { icon: '🧍', title: 'Corps', kind: 'body' },
+    { icon: '🎨', title: 'Peau et yeux', kind: 'skin' },
+    { icon: '🙂', title: 'Visage', kind: 'face' },
+    { icon: '💇', title: 'Cheveux', kind: 'tiles', slot: 'hair', colours: true },
+    { icon: '👗', title: 'Tenues', kind: 'tiles', slot: 'outfit' },
+    { icon: '👕', title: 'Hauts', kind: 'tiles', slot: 'top' },
+    { icon: '👖', title: 'Bas', kind: 'tiles', slot: 'bottom' },
+    { icon: '👟', title: 'Chaussures', kind: 'tiles', slot: 'shoes' },
+    { icon: '🎩', title: 'Chapeaux', kind: 'tiles', slot: 'hat' },
+    { icon: '👓', title: 'Lunettes', kind: 'tiles', slot: 'glasses' },
+    { icon: '🧔', title: 'Barbe', kind: 'tiles', slot: 'beard', also: 'moustache' },
+    { icon: '〰', title: 'Sourcils', kind: 'tiles', slot: 'eyebrows' },
+  ];
+  let sec = 0, page = 0;
+
+  /* the board, to the right of the mirror */
+  const BW = 1.55, BH = 1.3, CW = 1240, CH = Math.round(CW * BH / BW);
+  const boardCv = document.createElement('canvas'); boardCv.width = CW; boardCv.height = CH;
+  const boardT = new THREE.CanvasTexture(boardCv); boardT.colorSpace = THREE.SRGBColorSpace; boardT.anisotropy = 4;
+  const boardG = new THREE.Group();
+  const board = add(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: boardT, transparent: true, toneMapped: false }), 0, 0, 0, boardG);
+  board.name = 'cabine-board';
+  board.userData = { hover: 0, down: 0, flat: true, onSelect: () => press() };
+  keys.push(board);
+  onWall(0, 2.5, 1.45, boardG, .05);
+  boardG.rotation.y = -.35;   /* turned a little toward the middle of the room */
+  boardG.position.z += .25;
+
+  /* the icons, in two columns either side of the mirror */
+  const iconKeys = SECS.map((s, i) => {
+    const t = tex(256, 256, (g, w) => {
+      g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, 7); g.fillStyle = 'rgba(6,24,28,.9)'; g.fill();
+      g.lineWidth = 8; g.strokeStyle = ACC; g.stroke();
+      g.font = `110px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s.icon, w / 2, w / 2 + 8);
+    });
+    /* a round key standing proud of the wall, its picture on its face */
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .035, 40), std('#0d2a30', { roughness: .4, metalness: .3 }));
+    m.rotation.x = Math.PI / 2;
+    const faceM = new THREE.Mesh(new THREE.CircleGeometry(.105, 40), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+    faceM.rotation.x = -Math.PI / 2; faceM.position.y = .0185; m.add(faceM);
+    m.userData.face = faceM;
+    const left = i < 7, row = left ? i : i - 7;
+    const g = new THREE.Group(); g.add(m);
+    onWall(0, (left ? -1 : 1) * (MW / 2 + .42), 2.1 - row * .29, g, .06);
+    m.userData = { hover: 0, down: 0, icon: true, onSelect: () => { m.userData.down = 1; click(); sec = i; page = 0; dirty = true; } };
+    m.name = 'icon-' + i;
+    keys.push(m);
+    return m;
+  });
+  /* the label under each icon is drawn on the board's title; the active one glows */
+
+  /* ---------------- drawing the board ---------------- */
+  let dirty = true, hits = [], building = false, slider = null;
+  function draw() {
+    const g = boardCv.getContext('2d');
+    hits = [];
+    g.clearRect(0, 0, CW, CH);
+    rr(g, 6, 6, CW - 12, CH - 12, 36); g.fillStyle = 'rgba(5,20,24,.92)'; g.fill();
+    g.lineWidth = 5; g.strokeStyle = 'rgba(79,214,255,.55)'; g.stroke();
+    const s = SECS[sec];
+    g.fillStyle = '#e8fbff'; g.font = `700 54px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText(s.icon + '  ' + s.title, 44, 86);
+    if (building) { g.fillStyle = ACC; g.font = `600 34px ${FONT}`; g.textAlign = 'right'; g.fillText('Je t’habille…', CW - 44, 84); }
+    if (!base) { g.fillStyle = '#9fc4cc'; g.font = `500 40px ${FONT}`; g.textAlign = 'left'; g.fillText('Je prépare la cabine…', 44, 200); boardT.needsUpdate = true; return; }
+    if (s.kind === 'presets') tiles(g, presets.map(p => ({ id: p.id, label: p.label, img: ASSETS + 'presets/' + p.id + '.webp', on: false, pick: () => pickPreset(p) })), 130);
+    else if (s.kind === 'body') sliders(g, [
+      ['Homme  ↔  Femme', 0, 1, () => 1 - recipe.body.gender, v => { recipe.body.gender = 1 - v; }],
+      ['Âge', 0.1875, 1, () => recipe.body.age, v => { recipe.body.age = v; }],   /* 11 years and up */
+      ['Poids', 0, 1, () => recipe.body.weight, v => { recipe.body.weight = v; }],
+      ['Muscles', 0, 1, () => recipe.body.muscle, v => { recipe.body.muscle = v; }],
+      ['Taille', .85, 1.15, () => recipe.height ?? 1, v => { recipe.height = v; }],
+    ], 150);
+    else if (s.kind === 'skin') {
+      let y = sliders(g, [['Teint  clair  ↔  foncé', 0, 1, () => recipe.skin.tone, v => { recipe.skin.tone = v; }]], 150);
+      y = swatches(g, 'Peau de fantaisie', FANTASY.map(([n, c]) => ({ c, label: n, on: (recipe.skin.color || null) === c, pick: () => { recipe.skin.color = c; } })), y + 10);
+      swatches(g, 'Yeux', EYES.map(([n, c]) => ({ c, on: recipe.eyes === n, pick: () => { recipe.eyes = n; } })), y + 10);
+    }
+    else if (s.kind === 'face') {
+      const mods = base.modifiers || [];
+      const per = 6, pages = Math.ceil(mods.length / per); page = Math.min(page, pages - 1);
+      sliders(g, mods.slice(page * per, page * per + per).map(m => [FACE_FR[m.id] || m.label, -1, 1, () => (recipe.face || {})[m.id] ?? 0, v => { recipe.face = { ...(recipe.face || {}), [m.id]: Math.abs(v) < .04 ? 0 : v }; }]), 150);
+      pager(g, pages);
+    }
+    else if (s.kind === 'tiles') {
+      const list = [];
+      const cat = base.index.categories[s.slot];
+      if (cat.none !== null && cat.none !== undefined && s.slot !== 'outfit') list.push({ id: null, label: cat.none || 'Aucun', img: null, on: !current(s.slot), pick: () => setSlot(s.slot, null) });
+      for (const it of items(s.slot)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.slot) === it.id, pick: () => setSlot(s.slot, it.id) });
+      if (s.also) for (const it of items(s.also)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.also) === it.id, pick: () => setSlot(s.also, current(s.also) === it.id ? null : it.id) });
+      let y = 130;
+      if (s.colours) y = swatches(g, null, HAIR_COLOURS.map(([n, c]) => ({ c, on: recipe.hair.color === c, pick: () => { recipe.hair.color = c; } })), y - 10, 46);
+      tiles(g, list, y);
+    }
+    boardT.needsUpdate = true;
+  }
+  function current(slot) { return slot === 'hair' ? recipe.hair.style : recipe[slot]; }
+  function setSlot(slot, id) {
+    if (slot === 'hair') recipe.hair.style = id;
+    else recipe[slot] = id;
+    if (slot === 'outfit' && id) { recipe.top = null; recipe.bottom = null; }
+    if ((slot === 'top' || slot === 'bottom') && id) {
+      recipe.outfit = null;
+      recipe.top ??= base.index.categories.top.items[0].id;
+      recipe.bottom ??= base.index.categories.bottom.items[0].id;
+    }
+  }
+  function tiles(g, list, y0) {
+    const cols = 4, rows = y0 > 200 ? 2 : 3, per = cols * rows, pages = Math.max(1, Math.ceil(list.length / per));
+    page = Math.min(page, pages - 1);
+    const tw = (CW - 88 - (cols - 1) * 20) / cols, th = Math.min(250, (CH - y0 - 130 - (rows - 1) * 18) / rows);
+    list.slice(page * per, page * per + per).forEach((it, i) => {
+      const x = 44 + (i % cols) * (tw + 20), y = y0 + Math.floor(i / cols) * (th + 18);
+      rr(g, x, y, tw, th, 22); g.fillStyle = it.on ? 'rgba(79,214,255,.22)' : 'rgba(255,255,255,.06)'; g.fill();
+      g.lineWidth = it.on ? 7 : 2; g.strokeStyle = it.on ? ACC : 'rgba(160,230,255,.25)'; g.stroke();
+      const im = it.img ? thumb(it.img) : null;
+      if (im) {
+        const s = Math.min((tw - 20) / im.naturalWidth, (th - 58) / im.naturalHeight);
+        g.drawImage(im, x + (tw - im.naturalWidth * s) / 2, y + 10, im.naturalWidth * s, im.naturalHeight * s);
+      } else if (!it.img) { g.fillStyle = '#6f9aa3'; g.font = `600 64px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.id === null ? '∅' : '✦', x + tw / 2, y + (th - 46) / 2); }
+      g.fillStyle = '#e8fbff'; g.font = `600 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillText(fit(g, it.label, tw - 16), x + tw / 2, y + th - 16);
+      hits.push({ x, y, w: tw, h: th, pick: it.pick });
+    });
+    pager(g, pages);
+  }
+  function pager(g, pages) {
+    if (pages <= 1) return;
+    const y = CH - 96, w = 150, h = 68;
+    for (const [x, d, label] of [[44, -1, '◀'], [CW - 44 - w, 1, '▶']]) {
+      rr(g, x, y, w, h, 34); g.fillStyle = 'rgba(79,214,255,.16)'; g.fill(); g.lineWidth = 3; g.strokeStyle = ACC; g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + w / 2, y + h / 2 + 2);
+      hits.push({ x, y, w, h, pick: () => { page = (page + d + pages) % pages; }, nav: true });
+    }
+    g.fillStyle = '#9fc4cc'; g.font = `600 32px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((page + 1) + ' / ' + pages, CW / 2, y + h / 2);
+  }
+  function sliders(g, rows, y0) {
+    let y = y0;
+    for (const [label, lo, hi, get, set] of rows) {
+      g.fillStyle = '#e8fbff'; g.font = `600 34px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(label, 44, y + 30);
+      const tx = 44, tw = CW - 88, ty = y + 62, v = (get() - lo) / (hi - lo);
+      rr(g, tx, ty, tw, 16, 8); g.fillStyle = 'rgba(160,230,255,.18)'; g.fill();
+      rr(g, tx, ty, tw * Math.min(1, Math.max(0, v)), 16, 8); g.fillStyle = ACC; g.fill();
+      g.beginPath(); g.arc(tx + tw * v, ty + 8, 24, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = ACC; g.stroke();
+      hits.push({ x: tx - 20, y: ty - 30, w: tw + 40, h: 76, slide: { tx, tw, lo, hi, set } });
+      y += 120;
+    }
+    return y;
+  }
+  function swatches(g, title, list, y0, r = 40) {
+    let y = y0;
+    if (title) { g.fillStyle = '#e8fbff'; g.font = `600 34px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(title, 44, y + 34); y += 50; }
+    const step = r * 2 + 18, perRow = Math.floor((CW - 88) / step);
+    list.forEach((s, i) => {
+      const x = 44 + r + (i % perRow) * step, cy = y + r + Math.floor(i / perRow) * step;
+      g.beginPath(); g.arc(x, cy, r, 0, 7);
+      if (s.c) { g.fillStyle = s.c; g.fill(); } else { g.fillStyle = '#d9b49a'; g.fill(); g.fillStyle = '#5a3a2a'; g.font = `700 ${r}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', x, cy + 2); }
+      g.lineWidth = s.on ? 8 : 3; g.strokeStyle = s.on ? '#fff' : 'rgba(255,255,255,.3)'; g.stroke();
+      hits.push({ x: x - r, y: cy - r, w: 2 * r, h: 2 * r, pick: s.pick });
+    });
+    return y + Math.ceil(list.length / perRow) * step;
+  }
+  const fit = (g, s, w) => { s = String(s ?? ''); if (g.measureText(s).width <= w) return s; while (s.length > 1 && g.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
+
+  /* where on the board the pointer is, in canvas pixels */
+  let lastRay = null;
+  function boardPx(ray) {
+    if (!ray) return null;
+    const h = ray.intersectObject(board, false)[0];
+    if (!h || !h.uv) return null;
+    return { x: h.uv.x * CW, y: (1 - h.uv.y) * CH };
+  }
+  function press() {
+    const p = boardPx(lastRay); if (!p) return;
+    const h = hits.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    if (!h) return;
+    click();
+    if (h.slide) { slider = h.slide; slideTo(p.x); return; }
+    h.pick();
+    dirty = true;
+    if (!h.nav) changed();
+  }
+  function slideTo(x) {
+    const v = Math.min(1, Math.max(0, (x - slider.tx) / slider.tw));
+    slider.set(slider.lo + v * (slider.hi - slider.lo));
+    dirty = true; changed();
+  }
+  function pickPreset(p) {
+    const keepHeight = recipe.height;
+    recipe = structuredClone(p.recipe); recipe.height = keepHeight ?? 1;
+  }
+
+  /* ---------------- you (in the mirror) and your double ---------------- */
+  const selfG = new THREE.Group(); group.add(selfG);
+  const twinPed = new THREE.Group(); twinPed.position.set(S - 1.0, 0, -S + 1.0); group.add(twinPed);
+  add(new THREE.CylinderGeometry(.42, .48, .32, 40), std('#0e2f33', { roughness: .25, metalness: .4 }), 0, .16, 0, twinPed);
+  add(new THREE.TorusGeometry(.44, .012, 8, 60), new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false }), 0, .32, 0, twinPed).rotation.x = Math.PI / 2;
+  const twinG = new THREE.Group(); twinG.position.y = .32; twinPed.add(twinG);
+  let me = null, twin = null, job = 0, buildTimer = 0;
+  const relax = vrm => {
+    for (const [b, r] of Object.entries({ leftUpperArm: [0, 0, -1.2], rightUpperArm: [0, 0, 1.2], leftLowerArm: [0, -.15, 0], rightLowerArm: [0, .15, 0] }))
+      vrm.humanoid.getNormalizedBoneNode(b)?.rotation.set(...r);
+  };
+  async function rebuild() {
+    const my = ++job;
+    building = true; dirty = true;
+    try {
+      const clean = await cleanRecipe(recipe, { ray: isRay() });
+      const opts = { ray: isRay(), texSize: low ? 512 : 1024 };
+      const [a, b] = await Promise.all([makePerson(clean, opts), makePerson(clean, opts)]);
+      if (my !== job) { disposePerson(a); disposePerson(b); return; }
+      if (me) { selfG.remove(me.scene); disposePerson(me); }
+      if (twin) { twinG.remove(twin.scene); disposePerson(twin); }
+      me = a; twin = b;
+      relax(me); relax(twin);
+      me.scene.traverse(o => o.layers.set(SELF));
+      selfG.add(me.scene); twinG.add(twin.scene);
+      for (let i = 0; i < 20; i++) { me.update(1 / 60); twin.update(1 / 60); }
+    } catch (e) { console.warn('cabine: could not build', e); }
+    if (my === job) { building = false; dirty = true; }
+  }
+  function changed() {
+    saveRecipe(recipe); onRecipe(recipe);
+    clearTimeout(buildTimer); buildTimer = setTimeout(rebuild, 450);
+  }
+
+  /* your body stands where you stand, turns with you, and the head looks where you look */
+  const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion(), _gq = new THREE.Quaternion(), _gi = new THREE.Matrix4(), _fw = new THREE.Vector3(), _e = new THREE.Euler();
+  let bodyYaw = null;
+  function follow(dt) {
+    if (!me) return;
+    camera.updateMatrixWorld(); camera.getWorldPosition(_hp); camera.getWorldQuaternion(_hq);
+    group.updateMatrixWorld(); _gi.copy(group.matrixWorld).invert(); _hp.applyMatrix4(_gi);
+    group.getWorldQuaternion(_gq); _hq.premultiply(_gq.invert());
+    _fw.set(0, 0, -1).applyQuaternion(_hq);
+    const yaw = Math.atan2(_fw.x, _fw.z);   /* the VRM faces +z */
+    if (bodyYaw === null) bodyYaw = yaw;
+    let d = Math.atan2(Math.sin(yaw - bodyYaw), Math.cos(yaw - bodyYaw));
+    if (Math.abs(d) > .5) bodyYaw += d * Math.min(1, dt * 3);   /* the body follows when you turn far enough */
+    d = Math.atan2(Math.sin(yaw - bodyYaw), Math.cos(yaw - bodyYaw));
+    me.scene.rotation.y = bodyYaw;
+    me.scene.position.set(_hp.x - Math.sin(bodyYaw) * .1, 0, _hp.z - Math.cos(bodyYaw) * .1);
+    _e.setFromQuaternion(_hq, 'YXZ');
+    const head = me.humanoid.getNormalizedBoneNode('head'), neck = me.humanoid.getNormalizedBoneNode('neck');
+    const pitch = Math.max(-.9, Math.min(.9, -_e.x));
+    if (neck) neck.rotation.set(pitch * .35, d * .4, 0);
+    if (head) head.rotation.set(pitch * .65, d * .6, -_e.z * .5);
+  }
+
+  /* ---------------- each frame ---------------- */
+  const muzak = makeMuzak();
+  let blinkAt = 2, blink = -1, tt = 0;
+  function update(t, dt, hovered, ray, held) {
+    lastRay = ray || lastRay;
+    tt += dt;
+    if (slider) { if (!held) slider = null; else { const p = boardPx(ray); if (p) slideTo(p.x); } }
+    follow(dt);
+    if (twin) twinG.rotation.y += dt * .35;
+    for (const v of [me, twin]) {
+      if (!v) continue;
+      const em = v.expressionManager;
+      if (em) { if (tt > blinkAt) { blink = tt; blinkAt = tt + 2 + Math.random() * 4; } em.setValue('blink', blink >= 0 && tt - blink < .15 ? 1 : 0); }
+      v.update(dt);
+    }
+    if (dirty) { dirty = false; draw(); }
+    const k = Math.min(1, dt * 12);
+    for (const m of keys) {
+      const u = m.userData;
+      u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
+      u.down = Math.max(0, u.down - dt * 6);
+      if (u.icon) {
+        const on = iconKeys[sec] === m;
+        m.scale.setScalar(1 + u.hover * .12 - u.down * .08 + (on ? .1 : 0));
+        m.position.z = .02 + u.hover * .02 + (on ? .02 : 0);
+        m.material.emissive.set(on ? 0x0c4a55 : 0x000000);
+      } else if (u.door) u.door.material.emissive.setRGB(u.hover * .12, u.hover * .09, u.hover * .05);
+    }
+  }
+
+  /* the catalogue arrives in the background */
+  (async () => {
+    base = await loadPeople();
+    presets = await loadPresets({ ray: isRay() });
+    recipe = await cleanRecipe(recipe, { ray: isRay() });
+    dirty = true;
+    rebuild();
+  })().catch(e => console.warn('cabine: catalogue', e));
+
+  return {
+    group,
+    console: keys,
+    update,
+    arm: async () => {
+      muzak.start();
+      bodyYaw = null;
+      if (base) { presets = await loadPresets({ ray: isRay() }); const c = await cleanRecipe(recipe, { ray: isRay() }); if (JSON.stringify(c) !== JSON.stringify(recipe)) { recipe = c; rebuild(); } dirty = true; }
+    },
+    allOff: () => { muzak.stop(); slider = null; },
+    hud: 'Choisis une icône près du miroir · la porte verte pour sortir',
+    start: { x: 0, z: -1.0, yaw: 0 },
+    floor: { w: 2 * S, d: 2 * S, margin: .35 },
+    /* the board takes the trigger: sliders drag, nothing teleports */
+    drawsAt: r => !!boardPx(r),
+    /* for tests */
+    get _recipe() { return recipe; }, _sec: i => { sec = i; page = 0; dirty = true; }, get _me() { return me; }, get _twin() { return twin; }, _board: board, _hits: () => hits,
+    _pick: (i) => { const h = hits[i]; if (h && h.pick) { h.pick(); dirty = true; changed(); } }, get _building() { return building; },
+  };
+}
