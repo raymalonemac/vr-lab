@@ -2107,8 +2107,9 @@ if (THEME.studio) {
   document.body.style.setProperty('--accent-2', THEME.studio.accent2);
 }
 /* --- a small microphone on the floor in a corner: the hidden way into the
-       voice studio. Nothing marks it; three quick presses open it, and the
-       studio itself asks for its code. --- */
+       voice studio. Nothing marks it, three quick presses open it, and it is
+       only there at all when the name given at the door is Ray. --- */
+const voixMine = () => /^ray$/i.test(String(myName() || '').trim());
 let voixMic = null;
 {
   const g = new THREE.Group();
@@ -2129,7 +2130,7 @@ let voixMic = null;
   const press = () => {
     const now = performance.now();
     presses = presses.filter(t => now - t < 1600).concat(now);
-    if (presses.length >= 3) { presses = []; clickSound(); enterSpace('voix'); }
+    if (presses.length >= 3 && voixMine()) { presses = []; clickSound(); enterSpace('voix'); }
   };
   for (const m of [body, head, hit]) { m.userData.onSelect = press; interactive.unshift(m); }   /* at the front: the list's tail is the open card's keys */
   voixMic = g;
@@ -3818,6 +3819,7 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
+  if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
   avatarButton();
   animateHalo(t);
   animateButtons(dt);

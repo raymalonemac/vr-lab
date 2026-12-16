@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    VOIX — the voice studio, as a room. Not on any plinth: it opens from the
-   little microphone in a corner of the lab (three quick presses), and does
-   nothing at all without the studio's code.
+   little microphone in a corner of the lab (three quick presses), and that
+   microphone is only there when the name given at the door is Ray.
 
    Everything is made on the Mac mini by studio.py (~/voice-engine), reached
    through the relay's tunnel at vrlab.raymalone.com/voix. Type a phrase on
@@ -14,18 +14,17 @@ const store = {
   get: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} },
 };
-/* a link from studio.py can carry the code: #voixcode=123456 (and #voixsrv=) */
+/* a link can point the room at another studio: #voixsrv=https://… */
 (() => {
   try {
     const h = new URLSearchParams(location.hash.slice(1));
     let changed = false;
-    for (const [k, s] of [['voixcode', 'voix_code'], ['voixsrv', 'voix_srv']]) {
+    for (const [k, s] of [['voixsrv', 'voix_srv']]) {
       if (h.has(k)) { store.set(s, h.get(k)); h.delete(k); changed = true; }
     }
     if (changed) history.replaceState(null, '', location.pathname + location.search + (h.toString() ? '#' + h : ''));
   } catch (_) {}
 })();
-export const voixReady = () => !!store.get('voix_code');
 
 /* she can speak three languages; the presets and the accent row follow */
 const LANGS = [
@@ -120,9 +119,8 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   /* ---------------- state ---------------- */
   const S = {
     srv: store.get('voix_srv') || DEFAULT_SRV,
-    code: store.get('voix_code'),
-    mode: store.get('voix_code') ? 'phrase' : 'code',   /* what the keyboard types into */
-    text: (LANGS.find(l => l.id === store.get('voix_lang')) || LANGS[0]).presets[0], name: '', codeIn: '',
+    mode: 'phrase',   /* what the keyboard types into: the phrase, or a name */
+    text: (LANGS.find(l => l.id === store.get('voix_lang')) || LANGS[0]).presets[0], name: '',
     voices: [{ id: 'a13', name: 'Sa voix (A13)' }], vi: 0,
     lang: Math.max(0, LANGS.findIndex(l => l.id === store.get('voix_lang'))),
     age: 17, style: 0, seed: +store.get('voix_seed') || 1, speed: 1, pitch: 0, take: 1,
@@ -147,11 +145,11 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   function drawScreen() {
     const P = screen, { g, W, H } = P;
     framePanel(P, 'Studio de voix');
-    const label = S.mode === 'code' ? 'Code du studio' : S.mode === 'name' ? 'Nom de la nouvelle voix' : 'Phrase';
+    const label = S.mode === 'name' ? 'Nom de la nouvelle voix' : 'Phrase';
     g.fillStyle = C.dim; g.font = `500 28px ${FONT}`; g.fillText(label, 34, 104);
     g.fillStyle = '#000'; rr(g, 30, 122, W - 60, 300, 20); g.fill();
     g.strokeStyle = S.mode === 'phrase' ? C.line : C.red; g.lineWidth = 3; rr(g, 30, 122, W - 60, 300, 20); g.stroke();
-    const shown = S.mode === 'code' ? '•'.repeat(S.codeIn.length) : S.mode === 'name' ? S.name : S.text;
+    const shown = S.mode === 'name' ? S.name : S.text;
     g.fillStyle = C.ink; g.font = `500 50px ${FONT}`;
     const lines = wrap(g, shown + '▏', W - 110).slice(-4);
     lines.forEach((l, i) => g.fillText(l, 56, 190 + i * 64));
@@ -182,8 +180,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   let shift = false;
   const type = ch => {
     if (shift && ch !== ' ') { ch = ch.toUpperCase(); shift = false; }
-    if (S.mode === 'code') { if (/\d/.test(ch) && S.codeIn.length < 8) S.codeIn += ch; }
-    else if (S.mode === 'name') { if (S.name.length < 30) S.name += ch; }
+    if (S.mode === 'name') { if (S.name.length < 30) S.name += ch; }
     else if (S.text.length < 300) S.text += ch;
     S.take = 1; drawScreen();
   };
@@ -200,16 +197,14 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   makeKey(deskG, -.29, yLast, .38, KH, 'espace', () => type(' '), { size: .7 });
   const micKey = makeKey(deskG, .03, yLast, .22, KH, '🎤 Dicter', () => rec.on ? micStop() : micStart(), { size: .62 });
   makeKey(deskG, .3, yLast, .28, KH, '⌫', () => {
-    if (S.mode === 'code') S.codeIn = S.codeIn.slice(0, -1);
-    else if (S.mode === 'name') S.name = S.name.slice(0, -1);
+    if (S.mode === 'name') S.name = S.name.slice(0, -1);
     else S.text = S.text.slice(0, -1);
     drawScreen();
   });
   makeKey(deskG, .6, yLast, .26, KH, 'Effacer', () => {
-    if (S.mode === 'code') S.codeIn = ''; else if (S.mode === 'name') S.name = ''; else S.text = '';
+    if (S.mode === 'name') S.name = ''; else S.text = '';
     drawScreen();
   }, { size: .7 });
-  makeKey(deskG, -.64, yLast, .26, KH, '🔑 Code', () => { S.mode = 'code'; S.codeIn = ''; S.status = 'Tape le code du studio, puis ✓.'; drawScreen(); }, { size: .7 });
 
   /* ---------------- side consoles: the voice, and listen / save ---------------- */
   function side(x, ry) {
@@ -262,7 +257,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     const st = STYLES[S.style][1]; if (styleKey.userData.label !== st) drawKey(styleKey, st);
     const sp = '×' + S.speed.toFixed(2); if (speedKey.userData.label !== sp) drawKey(speedKey, sp);
     const pt = (S.pitch > 0 ? '+' : '') + S.pitch; if (pitchKey.userData.label !== pt) drawKey(pitchKey, pt);
-    const sv = S.mode === 'name' ? '✓ Garder sous ce nom' : S.mode === 'code' ? '✓ Valider le code' : '💾 Sauver la voix';
+    const sv = S.mode === 'name' ? '✓ Garder sous ce nom' : '💾 Sauver la voix';
     if (saveKey.userData.label !== sv) drawKey(saveKey, sv);
     const L0 = LANGS[S.lang];
     if (langKey.userData.label !== L0.name) {
@@ -278,20 +273,18 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   let lastUrl = null;
   function body(extra) {
     const v = curVoice();
-    return JSON.stringify(Object.assign({ code: S.code, voice: v.id, age: S.age, style: STYLES[S.style][0], seed: S.seed,
+    return JSON.stringify(Object.assign({ voice: v.id, age: S.age, style: STYLES[S.style][0], seed: S.seed,
       speed: S.speed, pitch: S.pitch, take: S.take, lang: LANGS[S.lang].id }, extra));
   }
   async function call(path, extra) {
     let r;
     try { r = await fetch(S.srv.replace(/\/+$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body(extra) }); }
     catch (_) { throw new Error('Le Mac mini ne répond pas. studio.py tourne-t-il ?'); }
-    if (r.status === 403) { S.mode = 'code'; S.codeIn = ''; throw new Error('Mauvais code. Tape le code du studio.'); }
     if (!r.ok) { let m = 'Erreur ' + r.status; try { m = (await r.json()).error || m; } catch (_) {} throw new Error(m); }
     return r;
   }
   const say = (t, err) => { S.status = (err ? '!' : '') + t; drawScreen(); };
   async function loadVoices() {
-    if (!S.code) return;
     try {
       const j = await (await call('/voices')).json();
       const keep = curVoice().id;
@@ -301,7 +294,6 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     } catch (e) { say(e.message, true); }
   }
   async function listen() {
-    if (S.mode === 'code') return saveFlow();
     if (S.busy) return;
     if (!S.text.trim()) return say('Écris une phrase.', true);
     S.busy = true; say(curVoice().id === 'new' ? 'Je crée la voix, puis je lis…' : 'Je lis…');
@@ -317,11 +309,6 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     S.busy = false;
   }
   async function saveFlow() {
-    if (S.mode === 'code') {
-      if (S.codeIn.length < 4) return say('Tape le code du studio.', true);
-      S.code = S.codeIn; store.set('voix_code', S.code); S.mode = 'phrase';
-      say('Code gardé. Je me connecte…'); return loadVoices();
-    }
     if (S.mode !== 'name') { S.mode = 'name'; S.name = ''; return say('Tape un nom pour cette voix, puis ✓.'); }
     if (!S.name.trim()) return say('Donne un nom à la voix.', true);
     try {
@@ -347,7 +334,6 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     return btoa(s);
   }
   async function micStart() {
-    if (S.mode === 'code') return say('Le code se tape au clavier.', true);
     try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (_) { return say('Le micro est refusé. Autorise-le dans le navigateur du casque.', true); }
     rec.ctx = new (window.AudioContext || window.webkitAudioContext)(); rec.sr = rec.ctx.sampleRate; rec.bufs = [];
@@ -366,14 +352,15 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     try { rec.node.disconnect(); rec.stream.getTracks().forEach(t => t.stop()); rec.ctx.close(); } catch (_) {}
     say('J’écris ce que tu as dit…');
     try {
-      const j = await (await call('/listen', { wav: wavBase64(rec.bufs, rec.sr) })).json();
+      const j = await (await call('/listen', { wav: wavBase64(rec.bufs, rec.sr), translate: S.mode !== 'name' })).json();
       if (!j.text) return say('Je n’ai rien entendu.', true);
       if (S.mode === 'name') S.name = j.text.slice(0, 30); else { S.text = j.text.slice(0, 300); S.take = 1; }
-      say('Voilà. Appuie sur Écouter.');
+      const FROM = { fr: 'du français', en: 'de l’anglais', es: 'de l’espagnol' };
+      say(j.translated ? `Traduit ${FROM[j.from] || 'de « ' + j.from + ' »'} : « ${j.heard.length > 48 ? j.heard.slice(0, 47) + '…' : j.heard} »` : 'Voilà. Appuie sur Écouter.');
     } catch (e) { say(e.message, true); }
   }
 
-  if (!S.code) S.status = 'Tape le code du studio sur le clavier, puis ✓ Valider.';
+  S.status = 'Je me connecte au Mac mini…';
   drawScreen();
 
   /* ---------------- the frame loop ---------------- */
