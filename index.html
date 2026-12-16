@@ -2637,7 +2637,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
-  cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands,
+  cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands, peers: () => (company && company._peers ? company._peers() : []),
                                 onRecipe: () => company && company.setLook && company.setLook(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
@@ -3963,6 +3963,8 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
+  /* in the dressing room nobody else is drawn: each has a room of their own (voices still carry) */
+  if (company && company.avatars) company.avatars.group.visible = !(inSpace && spaceId === 'cabine');
   if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */

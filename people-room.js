@@ -31,7 +31,7 @@ const FACE_FR = { noseSize: 'Nez : taille', noseWidth: 'Nez : largeur', noseLeng
   noseNostrils: 'Narines', headWidth: 'Visage : largeur', headLength: 'Visage : longueur', chinWidth: 'Menton : largeur', chinProminent: 'Menton', cheekbones: 'Pommettes',
   lips: 'Lèvres', mouthWidth: 'Bouche : largeur', eyeSize: 'Yeux : taille', earSize: 'Oreilles : taille', earWing: 'Oreilles décollées', earPointed: 'Oreilles pointues' };
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, isRay = () => false, onRecipe = () => {}, ownHands = () => [null, null] }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, isRay = () => false, onRecipe = () => {}, ownHands = () => [null, null], peers = () => [] }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -393,6 +393,55 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     puppet.drive(_hp, _hq, w[0], w[1], dt);
   }
 
+  /* ---------------- the others, each in a dressing room of their own ----------------
+     Nobody else ever stands in your room. Framed on the left wall hangs a picture
+     of each friend who is in their own dressing room right now, wearing what they
+     have on at this moment (you still hear and talk to each other). */
+  const pScene = new THREE.Scene(); pScene.background = new THREE.Color('#1d6b72');
+  pScene.add(new THREE.HemisphereLight(0xffffff, 0x35555a, 1.7));
+  { const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(1, 3, 2.5); pScene.add(l); }
+  const pCam = new THREE.PerspectiveCamera(30, .6, .05, 20); pCam.position.set(0, 1.0, 3.9); pCam.lookAt(0, .92, 0);
+  const frames = [0, 1, 2, 3].map(i => {
+    const g = new THREE.Group();
+    const rt = new THREE.WebGLRenderTarget(low ? 192 : 384, low ? 320 : 640);
+    add(new THREE.BoxGeometry(.98, 1.78, .04), std('#e4e7ec', { metalness: .45, roughness: .25 }), 0, 0, -.02, g);
+    add(new THREE.PlaneGeometry(.9, 1.5), new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false }), 0, .1, .003, g);
+    const cv = document.createElement('canvas'); cv.width = 450; cv.height = 90;
+    const lt = new THREE.CanvasTexture(cv); lt.colorSpace = THREE.SRGBColorSpace;
+    add(new THREE.PlaneGeometry(.9, .18), new THREE.MeshBasicMaterial({ map: lt, toneMapped: false }), 0, -.76, .003, g);
+    g.visible = false;
+    onWall(3, -2.5 + i * 1.15, 1.5, g, .05);
+    return { g, rt, cv, lt, key: '', job: 0, ready: null };
+  });
+  let peerClock = 0;
+  function syncPeers() {
+    const list = peers().slice(0, frames.length);
+    frames.forEach((f, i) => {
+      const p = list[i];
+      f.g.visible = !!p;
+      if (!p) { f.key = ''; return; }
+      const rec = p.look && p.look.person, key = p.id + '|' + p.name + '|' + (rec ? JSON.stringify(rec) : '');
+      if (key === f.key) return;
+      f.key = key;
+      const c = f.cv.getContext('2d'); c.fillStyle = '#0a2427'; c.fillRect(0, 0, 450, 90);
+      c.fillStyle = '#e8fbff'; c.font = `700 44px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(fit(c, p.name || '…', 420), 225, 48); f.lt.needsUpdate = true;
+      const my = ++f.job;
+      makePerson(rec || DEFAULT_RECIPE, { ray: /^ray$/i.test(String(p.name || '').trim()), texSize: 512 })
+        .then(v => { if (my === f.job) f.ready = v; else disposePerson(v); }).catch(() => {});
+    });
+  }
+  function paintPortraits() {
+    for (const f of frames) {
+      if (!f.ready) continue;
+      const v = f.ready; f.ready = null;
+      relax(v); v.update(0); pScene.add(v.scene);
+      const prevRT = renderer.getRenderTarget(), prevXR = renderer.xr.enabled;
+      renderer.xr.enabled = false; renderer.setRenderTarget(f.rt); renderer.clear(); renderer.render(pScene, pCam);
+      renderer.xr.enabled = prevXR; renderer.setRenderTarget(prevRT);
+      pScene.remove(v.scene); disposePerson(v);
+    }
+  }
+
   /* ---------------- each frame ---------------- */
   const muzak = makeMuzak();
   let blinkAt = 2, blink = -1, tt = 0;
@@ -401,6 +450,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     tt += dt;
     if (slider) { if (!held) slider = null; else { const p = boardPx(ray); if (p) slideTo(p.x); } }
     follow(dt);
+    if ((peerClock += dt) > 1) { peerClock = 0; syncPeers(); }
+    paintPortraits();
     if (twin) twinG.rotation.y += dt * .35;
     for (const v of [twin]) {
       if (!v) continue;
