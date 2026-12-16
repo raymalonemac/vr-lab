@@ -128,101 +128,97 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
             .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
   }
 
-  /* ---------------- voice: as the app does it ----------------
-     Google's free French voice played as audio first (the only good French
-     voice an iPhone can play), the device's own voice if that fails. The
-     page stops sending its address to Google while you are here, which is
-     what the app does to keep that voice answering. */
-  const pron = () => (DB.settings && DB.settings.pron) || 'plume';
-  const GA = new Audio();
-  let talking = false, gQueue = [], gFail = 0, synthVoice = null;
-  GA.onplaying = () => { talking = true; };
-  GA.onended = () => { if (pvOn) return pvNext(); if (gQueue.length) gNext(); else talking = false; };
-  GA.onerror = () => { if (pvOn) return pvFail(); gFail++; talking = false; const rest = gQueue.join(' '); gQueue = []; if (rest) synth(rest); };
-  function chunks(t) {
-    const out = []; let cur = '';
-    t.split(/(?<=[.!?,;:])\s+/).forEach(w => { if ((cur + ' ' + w).length > 180) { if (cur) out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
-    if (cur) out.push(cur);
-    return out;
-  }
-  function gNext() {
-    const c = gQueue.shift(); if (!c) { talking = false; return; }
-    GA.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=' + encodeURIComponent(c);
-    GA.playbackRate = on(SET().slow) ? .82 : 1;
-    const p = GA.play(); if (p && p.catch) p.catch(() => { gFail++; const rest = [c, ...gQueue].join(' '); gQueue = []; synth(rest); });
-  }
-  function synth(t) {
-    if (!('speechSynthesis' in window)) { talking = false; return; }
-    try { speechSynthesis.cancel(); } catch (_) {}
-    if (!synthVoice) {
-      const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
-      synthVoice = vs.find(v => /fr-CA/i.test(v.lang)) || vs[0] || null;
-    }
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = synthVoice ? synthVoice.lang : 'fr-CA'; if (synthVoice) u.voice = synthVoice;
-    u.rate = on(SET().slow) ? .74 : .9; u.pitch = 1.05;
-    u.onstart = () => { talking = true; }; u.onend = u.onerror = () => { talking = false; };
-    speechSynthesis.speak(u);
-  }
-  /* the app's own settings, shared through the same save */
-  const SET = () => Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
-  const on = v => !!+v;
+  /* ---------------- voice: hers only ----------------
+     Every sentence is a recording made on the Mac mini by the local voice
+     engine (~/voice-engine), served from the Pluuume app's site. No Google
+     voice and no device voice. A sentence is looked up whole, then in pieces,
+     then word by word. Names are never said: they are not in the recordings. */
   const PV_BASE = 'https://raymalonemac.github.io/pluuume/voice/';
-  /* ---- Voix de Pluuume préenregistrée (moteur vocal local de papa) ----
-     Les 1500 phrases sont enregistrées d’avance dans pluuume/voice/. Une phrase
-     qu’on y trouve est jouée telle quelle ; sinon l’ancienne voix prend le
-     relais. Pour revenir à l’ancienne voix sur un appareil : ajouter ?voix=google
-     à l’adresse. Le prénom n’est jamais dans les enregistrements. */
-  const pvKey = s => s.normalize('NFC').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
-    .replace(/[«»“”"]/g, '').replace(/[’‘`]/g, "'").replace(/…/g, '...').toLowerCase()
-    .replace(/\s+([!?.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
-  let PV = null, pvOn = false, pvQ = [], pvText = '', pvWho = '', pvSkip = false;
-  if (!/[?&]voix=google\b/.test(location.search)) {
-    fetch(PV_BASE + 'lines.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
-      .then(j => { PV = j && j.lines ? j.lines : null; }).catch(() => {});
+  const PV_NU = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'];
+  const PV_NT = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
+  function pvU99(n) {
+    if (n < 17) return PV_NU[n];
+    if (n < 20) return 'dix-' + PV_NU[n - 10];
+    const t = Math.floor(n / 10), u = n % 10;
+    if (t === 7) return u === 1 ? 'soixante et onze' : 'soixante-' + pvU99(10 + u);
+    if (t === 8) return u === 0 ? 'quatre-vingts' : 'quatre-vingt-' + PV_NU[u];
+    if (t === 9) return 'quatre-vingt-' + pvU99(10 + u);
+    return PV_NT[t] + (u === 0 ? '' : u === 1 ? ' et un' : '-' + PV_NU[u]);
   }
-  /* la phrase entière, ou une suite de phrases toutes enregistrées ; sinon null */
-  function pvClips(text) {
-    if (!PV || pvSkip || !text) return null;
-    const s = pvKey(text).split(/(?<=[.!?])\s+/).filter(Boolean), out = [];
+  function pvNombre(n) {
+    const h = Math.floor(n / 100), r = n % 100;
+    if (!h) return pvU99(r);
+    const c = h === 1 ? 'cent' : PV_NU[h] + ' cent' + (r === 0 ? 's' : '');
+    return r ? c + ' ' + pvU99(r) : c;
+  }
+  /* the same sentence always gives the same key: no emoji, no quotes, numbers in words */
+  const pvNorm = s => String(s).normalize('NFC')
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+    .replace(/[«»“”"]/g, '').replace(/[’‘`]/g, "'").replace(/…/g, '...')
+    .replace(/\d+/g, d => +d < 1000 ? pvNombre(+d) : d)
+    .replace(/\s+([!?.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  const pvKey = s => pvNorm(s).toLowerCase();
+  const pvSents = k => k.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const pvWords = s => s.replace(/[!?.,;:()]/g, ' ').split(/\s+/).filter(Boolean);
+  let PV = null, PVB = null, pvPending = null;
+  fetch(PV_BASE + 'lines.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.lines) return;
+    PV = j.lines; PVB = {};
+    for (const k in PV) { const b = k.replace(/[.!?]+$/, ''); if (!(b in PVB)) PVB[b] = PV[k]; }
+    if (pvPending) { const t = pvPending; pvPending = null; speak(t); }
+  }).catch(() => {});
+  const pvLook = k => PV[k] || PVB[k] || PVB[k.replace(/[.!?]+$/, '')] || null;
+  /* the clips for a sentence: whole sentences first, then pieces (at : and ;, then at commas), and last word by word */
+  function pvPlan(text) {
+    const out = [], s = pvSents(pvKey(text));
     for (let i = 0; i < s.length;) {
-      let j = s.length, hit = null;
-      for (; j > i; j--) { const k = s.slice(i, j).join(' '); if (PV[k]) { hit = PV[k]; break; } }
-      if (!hit) return null;
-      out.push(PV_BASE + hit); i = j;
+      let j = s.length, f = null;
+      for (; j > i; j--) if ((f = pvLook(s.slice(i, j).join(' ')))) break;
+      if (f) { out.push({ f, gap: 220 }); i = j; continue; }
+      for (const part of s[i].split(/(?<=[:;])\s+/)) {
+        const g = pvLook(part);
+        if (g) { out.push({ f: g, gap: 120 }); continue; }
+        for (const bit of part.split(/(?<=,)\s+/)) {
+          const h = pvLook(bit);
+          if (h) { out.push({ f: h, gap: 120 }); continue; }
+          pvWords(bit).forEach((w, n) => { const x = PV['w:' + w]; if (x) out.push({ f: x, gap: n ? 40 : 120, w: 1 }); });
+        }
+      }
+      i++;
     }
-    return out.length ? out : null;
+    return out;
   }
   const noName = s => s.replace(/\b(pour|de|avec) \{n\}/g, '$1 toi').replace(/\s*,\s*\{n\}/g, '').replace(/\s*\{n\}\s*,/g, ',')
     .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
+  /* the app's own settings, shared through the same save */
+  const SET = () => Object.assign({ voice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
+  const on = v => !!+v;
+  const GA = new Audio();
+  let talking = false, pvQ = [], pvT = null;
+  GA.onplaying = () => { talking = true; };
   function pvNext() {
-    const u = pvQ.shift();
-    if (!u) { pvOn = false; talking = false; return; }
-    GA.src = u; GA.playbackRate = 1; talking = true;
-    const p = GA.play(); if (p && p.catch) p.catch(pvFail);
+    const it = pvQ.shift();
+    if (!it) { talking = false; return; }
+    GA.src = PV_BASE + it.f;
+    GA.defaultPlaybackRate = GA.playbackRate = on(SET().slow) ? .85 : 1;
+    try { GA.preservesPitch = true; GA.webkitPreservesPitch = true; } catch (_) {}
+    talking = true;
+    const p = GA.play(); if (p && p.catch) p.catch(pvAfter);
   }
-  function pvFail() { if (!pvOn) return; pvOn = false; pvQ = []; talking = false; pvSkip = true; try { speak(pvText); } finally { pvSkip = false; } }
+  function pvAfter() {
+    clearTimeout(pvT);
+    if (!pvQ.length) { talking = false; return; }
+    pvT = setTimeout(pvNext, pvQ[0].gap);
+  }
+  GA.onended = pvAfter; GA.onerror = pvAfter;
+  function pvStop() { pvQ = []; clearTimeout(pvT); GA.pause(); talking = false; }
   function speak(text) {
-    if (!on(SET().voice)) return;
-    pvOn = false; pvQ = [];
-    const clips = pvClips(text) || pvClips(noName(text));
-    if (clips) {
-      GA.pause(); gQueue = [];
-      try { speechSynthesis.cancel(); } catch (_) {}
-      pvOn = true; pvQ = clips; pvText = text; pvNext(); return;
-    }
-    const t = fmt(text).replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, '').replace(/pl+u+m+e?/gi, pron()).trim();
-    if (!t) return;
-    GA.pause(); gQueue = [];
-    try { speechSynthesis.cancel(); } catch (_) {}
-    if (on(SET().gvoice) && gFail < 3 && navigator.onLine !== false) { gQueue = chunks(t); talking = true; gNext(); }
-    else synth(t);
+    pvStop();
+    if (!on(SET().voice) || !text) return;
+    if (!PV) { pvPending = text; return; }
+    pvQ = pvPlan(noName(String(text))); pvNext();
   }
-  let refMeta = null;
-  const quietReferrer = on => {
-    if (on && !refMeta) { refMeta = document.createElement('meta'); refMeta.name = 'referrer'; refMeta.content = 'no-referrer'; document.head.appendChild(refMeta); }
-    if (!on && refMeta) { refMeta.remove(); refMeta = null; }
-  };
+  const quietReferrer = () => {};
 
   /* ---------------- little sounds ---------------- */
   let ac = null;
@@ -1512,19 +1508,18 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   function openSettings(page) {
     clearStage();
     state = 'settings';
-    const S = DB.settings = Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
-    const flip = k => () => { S[k] = on(S[k]) ? 0 : 1; save(); sfx.tap(); openSettings('main'); if (k === 'voice' || k === 'gvoice' || k === 'slow') speak('Coucou {n} ! Voilà ma voix.'); };
+    const S = DB.settings = Object.assign({ voice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
+    const flip = k => () => { S[k] = on(S[k]) ? 0 : 1; save(); sfx.tap(); openSettings('main'); if (k === 'voice' || k === 'slow') speak('Coucou {n} ! Voilà ma voix.'); };
     if (page === 'main') {
       paintBoard(c => {
         title(c, 'Réglages ⚙️', 110, 80);
         c.textAlign = 'left'; c.font = `500 50px ${FONT}`; c.fillStyle = INK;
-        [['🔊 Voix de Pluuume', yes(S.voice)], ['🗣️ Voix Google (plus douce)', yes(S.gvoice)], ['🐢 Voix lente', yes(S.slow)], ['🎵 Petits sons', yes(S.sfx)], ['🐶 Abby vient jouer', yes(S.abby)]]
+        [['🔊 Voix de Pluuume', yes(S.voice)], ['🐢 Voix lente', yes(S.slow)], ['🎵 Petits sons', yes(S.sfx)], ['🐶 Abby vient jouer', yes(S.abby)]]
           .forEach(([k, v], i) => { c.fillStyle = INK; c.fillText(k, 170, 240 + i * 92); c.fillStyle = v === 'oui' ? '#2a9d8f' : '#c0398a'; c.fillText(v, 960, 240 + i * 92); });
         c.textAlign = 'center';
       });
       setBaubles([
         { label: '🔊', sub: 'voix ' + yes(S.voice), col: on(S.voice) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('voice') },
-        { label: '🗣️', sub: 'Google ' + yes(S.gvoice), col: on(S.gvoice) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('gvoice') },
         { label: '🐢', sub: 'lente ' + yes(S.slow), col: on(S.slow) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('slow') },
         { label: '🎵', sub: 'sons ' + yes(S.sfx), col: on(S.sfx) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('sfx') },
         { label: '🐶', sub: 'Abby ' + yes(S.abby), col: on(S.abby) ? '#7be0a8' : '#d8dde8', size: 90, on: flip('abby') },
@@ -1882,8 +1877,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   function quitGame() {
     if (!game) return;
     sfx.tap(); burst(quit.position, 25);
-    try { speechSynthesis.cancel(); } catch (_) {}
-    GA.pause(); gQueue = []; talking = false;
+    pvStop();
     const was = !watching;
     watching = false; lead = null;
     menu(false);
@@ -1916,8 +1910,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       /* the radio waits for its play button, like the lab's */
     },
     allOff: () => {
-      GA.pause(); gQueue = []; talking = false;
-      try { speechSynthesis.cancel(); } catch (_) {}
+      pvStop();
       quietReferrer(false);
       HOME.radioOff(); COLOR.close();
     },
