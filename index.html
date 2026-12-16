@@ -3081,6 +3081,27 @@ function aimArc(controller) {
   return ok ? hit : null;
 }
 
+/* Push either stick forward: an arc and a little round circle on the floor
+   follow where that controller points; let the stick go and you are there.
+   Everywhere in the lab and in every room that has a floor to land on. */
+const stickAimOf = { left: { on: false, at: null }, right: { on: false, at: null } };
+let stickAiming = false;
+function stickAim(hd, x, y, side) {
+  const st = stickAimOf[side];
+  const ctl = (hd && hd.ctl) || controllers.find(c => c.userData.handedness === side);
+  if (!st.on && y < -0.65 && Math.abs(x) < 0.6 && ctl && !grabbed) { st.on = true; jumpArmed = false; }
+  if (!st.on) return false;
+  if (Math.hypot(x, y) < 0.3) {                /* let go: jump to the circle */
+    st.on = false;
+    if (st.at) { const p = st.at.clone(); fadeTo(.85, () => { teleportTo(p); fadeTo(0); }); }
+    st.at = null;
+    return true;
+  }
+  st.at = aimArc(ctl);
+  stickAiming = true;
+  return true;
+}
+
 /* Latches: one flick must not turn twice, one squeeze must not teleport on
    every frame it is held. The trigger's own latch is per hand, in `hand`. */
 const latch = { snap: false, mic: false };
@@ -3089,6 +3110,7 @@ function pollXR(dt) {
   const session = renderer.xr.getSession();
   if (!session) return;
   let aiming = false;
+  stickAiming = false;
 
   for (const src of session.inputSources) {
     if (!src.gamepad || !src.handedness) continue;
@@ -3105,11 +3127,13 @@ function pollXR(dt) {
          busy holding the thing. Walking and shoving at the same time is
          how you lose a panel behind you, so it is one or the other. */
       if (carrying()) { push(-sy, dt); tiltBy(sx, dt); }
-      else jumpStick(sx, sy);
+      else if (!stickAim(hd, sx, sy, src.handedness)) jumpStick(sx, sy);
       /* X opens the mic the first time and mutes it after that */
       const x = bt[4] && bt[4].pressed;
       if (x && !latch.mic) { latch.mic = true; toggleMic(); }
       else if (!x) latch.mic = false;
+    } else if (stickAim(hd, sx, sy, src.handedness)) {
+      /* the right stick pushed forward: aiming a jump, not turning */
     } else {
       if (Math.abs(sx) > 0.72) {
         if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; }
@@ -3151,7 +3175,7 @@ function pollXR(dt) {
       hd.aimed = null;
     }
   }
-  if (!aiming) { arc.visible = false; marker.visible = false; }
+  if (!aiming && !stickAiming) { arc.visible = false; marker.visible = false; }
 }
 
 /* =========================================================================
