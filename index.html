@@ -112,6 +112,16 @@
     line-height: 1.45;
   }
 
+  /* the avatar button: on a desk or a phone, opens the dressing room */
+  #btn-avatar {
+    position: fixed; z-index: 6;
+    right: calc(18px + env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px));
+    width: 52px; height: 52px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; color: var(--accent); opacity: .93;
+  }
+  #btn-avatar[hidden] { display: none; }
+  body.touch #btn-avatar { top: calc(64px + env(safe-area-inset-top, 0px)); }
+
   /* ---------- phone controls ---------- */
   #pad { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
   #pad.on { display: block; }
@@ -223,6 +233,12 @@
   <span id="t-hud"></span>
 </div>
 
+<button id="btn-avatar" hidden title="La cabine d’essayage" aria-label="Avatar">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+    <circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2c.6-4.1 3.6-6.6 7.4-6.6s6.8 2.5 7.4 6.6z"/>
+  </svg>
+</button>
+
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -260,7 +276,8 @@ import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
 import { mount as mountBass }    from './bass-vr.js';
 import { mount as mountPluuume } from './pluuume-vr.js';
-import { mount as mountVoix } from './voix-vr.js';   /* the hidden voice studio */
+import { mount as mountVoix } from './voix-vr.js';
+import { mount as mountCabine } from './avatar-room.js';   /* the avatar dressing room */   /* the hidden voice studio */
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 import { makeCompany, makeHand } from './company.js';  /* the other people, when there are any */
 import { myName, setMyName } from './net.js';   /* what to call you in there */
@@ -2044,6 +2061,13 @@ if (aboutWall) {
   radioPaint = () => { _paint(); playBtn.material.map = radio.playing ? stopTex : playTex; };
   mk(minusTex, 0.98, 0.78, 0.2, () => { radio.vol = Math.max(0, Math.round(radio.vol * 10 - 1) / 10); radioVolume(); });
   mk(plusTex, 1.22, 0.78, 0.2, () => { radio.vol = Math.min(1, Math.round(radio.vol * 10 + 1) / 10); radioVolume(); });
+  /* the avatar key: left of the radio, it opens the dressing room */
+  const avatarTex = btnTex(c => { c.beginPath(); c.arc(128, 98, 34, 0, 7); c.fill(); c.beginPath(); c.ellipse(128, 196, 66, 50, 0, Math.PI, 0); c.fill(); });
+  const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); enterSpace('cabine'); });
+  avatarBtn.name = 'avatar-key';
+  const avLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false,
+    map: bake(256, 60, c => { c.clearRect(0, 0, 256, 60); c.fillStyle = A; c.font = '600 34px ' + UI_MONO; c.textAlign = 'center'; c.textBaseline = 'middle'; try { c.letterSpacing = '4px'; } catch (_) {} c.fillText('AVATAR', 128, 32); }, {}) }));
+  avLabel.position.set(-1.16, 0.52, 0.045); g.add(avLabel);
   faceMesh.userData.onSelect = () => playBtn.userData.onSelect();
   faceMesh.userData.hover = 0;
   interactive.push(faceMesh); radio.meshes.push(faceMesh);
@@ -2570,7 +2594,8 @@ const SPACES = {
                                  act: (a, v) => company.act(a, v),
                                  share: () => shareState(),
                                } }),
-  voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound })
+  voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
+  cabine:  () => mountCabine ({ THREE, scene, camera, low: QUALITY.low, click: clickSound })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -3656,7 +3681,7 @@ function hudText() {
   const el = document.getElementById('t-hud');
   if (!el) return;
   if (inSpace) {
-    el.textContent = T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace') + companyLine();
+    el.textContent = ((space && space.hud) || T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace')) + companyLine();
     return;
   }
   const base = gyro.on ? T('gyroHint') : T('hudTouch');
@@ -3674,6 +3699,13 @@ if (HAS_GYRO) {
   btnGyro.addEventListener('click', toggleGyro);
 }
 
+/* the avatar button: shown on a desk or a phone while you walk the lab */
+const btnAvatar = document.getElementById('btn-avatar');
+btnAvatar.addEventListener('click', () => { if (!inSpace) { clickSound(); enterSpace('cabine'); } });
+function avatarButton() {
+  const want = mode === 'desktop' && !inSpace;
+  if (btnAvatar.hidden === want) btnAvatar.hidden = !want;
+}
 const btnHome = document.getElementById('btn-home');
 btnHome.title = btnHome.ariaLabel = T('recentre');
 btnHome.setAttribute('aria-label', T('recentre'));
@@ -3786,6 +3818,7 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
+  avatarButton();
   animateHalo(t);
   animateButtons(dt);
   company.update(dt);
