@@ -137,8 +137,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const GA = new Audio();
   let talking = false, gQueue = [], gFail = 0, synthVoice = null;
   GA.onplaying = () => { talking = true; };
-  GA.onended = () => { if (gQueue.length) gNext(); else talking = false; };
-  GA.onerror = () => { gFail++; talking = false; const rest = gQueue.join(' '); gQueue = []; if (rest) synth(rest); };
+  GA.onended = () => { if (pvOn) return pvNext(); if (gQueue.length) gNext(); else talking = false; };
+  GA.onerror = () => { if (pvOn) return pvFail(); gFail++; talking = false; const rest = gQueue.join(' '); gQueue = []; if (rest) synth(rest); };
   function chunks(t) {
     const out = []; let cur = '';
     t.split(/(?<=[.!?,;:])\s+/).forEach(w => { if ((cur + ' ' + w).length > 180) { if (cur) out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
@@ -167,8 +167,50 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   /* the app's own settings, shared through the same save */
   const SET = () => Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, abby: 1 }, DB.settings || {});
   const on = v => !!+v;
+  const PV_BASE = 'https://raymalonemac.github.io/pluuume/voice/';
+  /* ---- Voix de Pluuume préenregistrée (moteur vocal local de papa) ----
+     Les 1500 phrases sont enregistrées d’avance dans pluuume/voice/. Une phrase
+     qu’on y trouve est jouée telle quelle ; sinon l’ancienne voix prend le
+     relais. Pour revenir à l’ancienne voix sur un appareil : ajouter ?voix=google
+     à l’adresse. Le prénom n’est jamais dans les enregistrements. */
+  const pvKey = s => s.normalize('NFC').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+    .replace(/[«»“”"]/g, '').replace(/[’‘`]/g, "'").replace(/…/g, '...').toLowerCase()
+    .replace(/\s+([!?.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  let PV = null, pvOn = false, pvQ = [], pvText = '', pvWho = '', pvSkip = false;
+  if (!/[?&]voix=google\b/.test(location.search)) {
+    fetch(PV_BASE + 'lines.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+      .then(j => { PV = j && j.lines ? j.lines : null; }).catch(() => {});
+  }
+  /* la phrase entière, ou une suite de phrases toutes enregistrées ; sinon null */
+  function pvClips(text) {
+    if (!PV || pvSkip || !text) return null;
+    const s = pvKey(text).split(/(?<=[.!?])\s+/).filter(Boolean), out = [];
+    for (let i = 0; i < s.length;) {
+      let j = s.length, hit = null;
+      for (; j > i; j--) { const k = s.slice(i, j).join(' '); if (PV[k]) { hit = PV[k]; break; } }
+      if (!hit) return null;
+      out.push(PV_BASE + hit); i = j;
+    }
+    return out.length ? out : null;
+  }
+  const noName = s => s.replace(/\b(pour|de|avec) \{n\}/g, '$1 toi').replace(/\s*,\s*\{n\}/g, '').replace(/\s*\{n\}\s*,/g, ',')
+    .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
+  function pvNext() {
+    const u = pvQ.shift();
+    if (!u) { pvOn = false; talking = false; return; }
+    GA.src = u; GA.playbackRate = 1; talking = true;
+    const p = GA.play(); if (p && p.catch) p.catch(pvFail);
+  }
+  function pvFail() { if (!pvOn) return; pvOn = false; pvQ = []; talking = false; pvSkip = true; try { speak(pvText); } finally { pvSkip = false; } }
   function speak(text) {
     if (!on(SET().voice)) return;
+    pvOn = false; pvQ = [];
+    const clips = pvClips(text) || pvClips(noName(text));
+    if (clips) {
+      GA.pause(); gQueue = [];
+      try { speechSynthesis.cancel(); } catch (_) {}
+      pvOn = true; pvQ = clips; pvText = text; pvNext(); return;
+    }
     const t = fmt(text).replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, '').replace(/pl+u+m+e?/gi, pron()).trim();
     if (!t) return;
     GA.pause(); gQueue = [];
