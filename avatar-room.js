@@ -729,6 +729,21 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (!low) { const glow = add(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ color: '#5fe39a', transparent: true, opacity: .18, depthWrite: false }), 0, .005, .6, door); glow.rotation.x = -Math.PI / 2; }
   }
 
+  /* your double, slowly turning on a pedestal in the right corner */
+  const ped = new THREE.Group(); ped.position.set(S - 1.0, 0, -S + 1.0); group.add(ped);
+  add(new THREE.CylinderGeometry(.42, .48, .32, 40), std('#0e2f33', { roughness: .25, metalness: .4 }), 0, .16, 0, ped);
+  add(new THREE.TorusGeometry(.44, .012, 8, 60), new THREE.MeshBasicMaterial({ color: '#4fd6ff', toneMapped: false }), 0, .32, 0, ped).rotation.x = Math.PI / 2;
+  const twin = new THREE.Group(); twin.position.y = .32; ped.add(twin);
+  let twinFig = null, twinWorn = '';
+  function dressTwin() {
+    const j = JSON.stringify(look); if (j === twinWorn) return; twinWorn = j;
+    if (twinFig) { twin.remove(twinFig.head, twinFig.body); twinFig.dispose(); }
+    twinFig = buildFigure(THREE, look, { low });
+    twinFig.head.position.set(0, 1.5, 0); twinFig.body.position.set(0, 1.36, 0);
+    twinFig.arms(null, null);
+    twin.add(twinFig.head, twinFig.body);
+  }
+  dressTwin();
   const muzak = makeMuzak();
 
   /* ---------------- each frame ---------------- */
@@ -744,6 +759,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { camera.getWorldDirection(_cd); let see = false;
       for (const m of mirrors) { m.getWorldPosition(_mp); _mp.sub(camera.getWorldPosition(_cc)).normalize(); if (_mp.dot(_cd) > .7) { see = true; break; } }
       if (see) filmYou(!!(lastSec && lastSec.face)); }
+    twin.rotation.y += dt * .35; dressTwin(); if (twinFig && twinFig.tick) twinFig.tick(t);
     if (fig && fig.tick) fig.tick(t);
     if (fig && fig.arms) {
       const hs = ownHands();
@@ -771,7 +787,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hud: 'Glisse pour regarder \u00b7 la porte verte pour sortir',
     allOff: () => { muzak.stop(); },
     /* you stand on the rug in front of the mirror, facing it */
-    start: { x: 0, z: -1.9, yaw: 0 },
+    start: { x: 0, z: -1.2, yaw: 0 },
     floor: { w: 2 * S, d: 2 * S, margin: .35 },
     /* for a test */
     _sections: () => SECS, _mirror: tall, _vanity: vanity, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
