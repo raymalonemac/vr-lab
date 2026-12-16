@@ -46,7 +46,7 @@ function loadHands() {
   return handGLB;
 }
 const FINGERS = ['index', 'middle', 'ring', 'pinky'];
-import { buildFigure, defaultLook, normalizeLook } from './avatar-look.js';
+import { buildFigure, defaultLook, normalizeLook, EMOJIS } from './avatar-look.js';
 export const HANDTUNE = { f: -1, t: 1 };
 export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = {}) {
   const c = new THREE.Color(color); if (tint) c.lerp(new THREE.Color(tint), 0.35);
@@ -134,29 +134,37 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
   const ringGeo = new THREE.RingGeometry(0.17, 0.215, 40);
   ringGeo.rotateX(-Math.PI / 2);
 
-  const plate = (name, hue) => {
+  const plate = (name, hue, pl = null) => {
     const W = 512, H = 128;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     g.clearRect(0, 0, W, H);
 
-    /* a soft slab in the room's own light grey, so it belongs here */
-    const r = 30;
-    g.fillStyle = 'rgba(255,255,255,.93)';
+    /* the name plate, in the style chosen in the dressing room */
+    const st = pl ? pl.s : 0, accent = (pl && pl.c) || `hsl(${hue} 62% 46%)`, emoji = pl && pl.emoji ? EMOJIS[pl.emoji] : '';
+    const r = st === 1 || st === 5 ? 56 : st === 4 ? 8 : 30;
+    const bg = { 0: 'rgba(255,255,255,.93)', 1: accent, 2: 'rgba(16,18,24,.92)', 3: accent, 4: '#fff7e0', 5: 'rgba(255,255,255,.96)' }[st];
+    g.fillStyle = bg;
     g.beginPath();
     g.moveTo(r, 6); g.arcTo(W - 6, 6, W - 6, H - 6, r); g.arcTo(W - 6, H - 6, 6, H - 6, r);
     g.arcTo(6, H - 6, 6, 6, r); g.arcTo(6, 6, W - 6, 6, r); g.closePath(); g.fill();
+    if (st === 2) { g.lineWidth = 6; g.strokeStyle = accent; g.shadowColor = accent; g.shadowBlur = 18; g.stroke(); g.shadowBlur = 0; }
+    if (st === 3) { g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(6, H - 26, W - 12, 8); }
+    if (st === 4) { g.lineWidth = 5; g.strokeStyle = '#c9a27a'; g.setLineDash([12, 8]); g.stroke(); g.setLineDash([]); }
+    if (st === 5) for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(40 + i * 86, 12, 22, 0, 7); g.fill(); g.beginPath(); g.arc(70 + i * 86, H - 10, 18, 0, 7); g.fill(); }
 
-    g.fillStyle = `hsl(${hue} 62% 46%)`;
-    g.beginPath(); g.arc(50, H / 2, 13, 0, Math.PI * 2); g.fill();
+    let x0 = 80;
+    if (emoji) { g.font = '56px "Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle'; g.fillText(emoji, 22, H / 2 + 4); x0 = 92; }
+    else if (st === 0 || st === 4 || st === 5) { g.fillStyle = accent; g.beginPath(); g.arc(50, H / 2, 13, 0, Math.PI * 2); g.fill(); }
+    else x0 = 40;
 
-    g.fillStyle = '#262a31';
+    g.fillStyle = st === 2 ? '#ffffff' : st === 1 || st === 3 ? '#ffffff' : '#262a31';
     g.font = '600 52px ' + FACE;
     g.textBaseline = 'middle';
     let size = 52, text = name;
-    while (g.measureText(text).width > W - 110 && size > 22) { size -= 2; g.font = '600 ' + size + 'px ' + FACE; }
-    g.fillText(text, 80, H / 2 + 2);
+    while (g.measureText(text).width > W - x0 - 30 && size > 22) { size -= 2; g.font = '600 ' + size + 'px ' + FACE; }
+    g.fillText(text, x0, H / 2 + 2);
 
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -266,7 +274,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
       if (!b) return;
       b.name = name;
       const old = b.tag.material.map;
-      b.tag.material.map = plate(name, b.hue);
+      b.tag.material.map = plate(name, b.hue, b.look && b.look.plate);
       b.tag.material.needsUpdate = true;
       if (old) old.dispose();
     },
@@ -283,6 +291,10 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
       b.g.remove(b.head, b.torso); b.fig.dispose();
       b.g.add(fig.head, fig.body);
       b.fig = fig; b.head = fig.head; b.torso = fig.body; b.look = fig.look;
+      /* hands in their colour, the plate in its style */
+      const hc = new THREE.Color(fig.handLook.color);
+      for (const h of b.hands) for (const m of h.userData.skin || []) { m.color.copy(hc); m.opacity = fig.handLook.ghost ? .35 : .95; m.metalness = fig.handLook.s === 3 ? .6 : 0; }
+      const old = b.tag.material.map; b.tag.material.map = plate(b.name, b.hue, L.plate); b.tag.material.needsUpdate = true; if (old) old.dispose();
     },
     lookOf: id => people.get(id)?.look,
 
@@ -333,7 +345,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
         _v.set(0, 0, -1).applyQuaternion(b.head.quaternion); _v.y = 0;
         if (_v.lengthSq() > 1e-4) b.torso.rotation.y = Math.atan2(-_v.x, -_v.z);
         b.torso.position.set(b.head.position.x - _v.x * 0.04, Math.max(0.6, b.head.position.y - 0.14), b.head.position.z - _v.z * 0.04);
-        b.tag.position.set(b.head.position.x, b.head.position.y + 0.21, b.head.position.z);
+        b.tag.position.set(b.head.position.x, b.head.position.y + (b.look && (b.look.hat.s || b.look.ears) ? 0.33 : 0.21), b.head.position.z);
+        if (b.fig.tick) b.fig.tick(now / 1000);
 
         for (let i = 0; i < 2; i++) {
           const h = b.hands[i];

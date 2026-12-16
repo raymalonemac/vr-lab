@@ -24,6 +24,7 @@
    ========================================================================= */
 
 import { connect, readInvite, myName, setMyName } from './net.js';
+import { loadLook } from './avatar-room.js';
 import { makeAvatars } from './avatars.js';
 export { makeHand } from './avatars.js';
 import { makeVoice } from './voice.js';
@@ -32,6 +33,7 @@ const DEAD = {
   live: false, status: 'solo', peers: 0, names: () => [], voiceOn: false, muted: true,
   update() {}, goto() {}, share() {}, act() {}, mic() { return true; },
   startVoice: async () => false, stopVoice() {}, leave() {}, who: () => '', invite: null,
+  setLook() {}, saveLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }), loadLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }),
 };
 
 export function makeCompany({
@@ -83,6 +85,7 @@ export function makeCompany({
      whenever the relay could not move it (an older relay that does not know
      the space), so nobody is ever left standing in two places at once. */
   const where = new Map();          /* peer id -> the space they said they are in */
+  const worn = new Map();           /* peer id -> the look their body was last dressed in */
   let told = null;                  /* the space I last announced, if I had to */
   let tellTimer = 0;
   const placeOf = id => where.get(id) || (net && net.room) || 'lab';
@@ -92,8 +95,8 @@ export function makeCompany({
   /* bring the bodies and voices in line with who is here */
   const sync = () => {
     for (const [id, p] of net.peers) {
-      if (visible(id)) avatars.add(id, p.name);
-      else avatars.remove(id);
+      if (visible(id)) { avatars.add(id, p.name); if (p.look && worn.get(id) !== p.look) { worn.set(id, p.look); avatars.look(id, p.look); } }
+      else { avatars.remove(id); worn.delete(id); }
     }
     if (voice) voice.sync();
     onChange(co);
@@ -113,6 +116,7 @@ export function makeCompany({
     invite,
     name: myName(),
     space: space(),
+    look: loadLook(),
     on: {
       status(s) { co.status = s; onChange(co); },
 
@@ -124,7 +128,7 @@ export function makeCompany({
       here(m) {
         /* a fresh room from the relay: whatever anybody said before is over */
         where.clear(); told = null;
-        avatars.clear();
+        avatars.clear(); worn.clear();
         sync();
         tell();
         if (m.state != null && net.room === net.space) onState(m.state, m.by, m.space);
@@ -139,12 +143,14 @@ export function makeCompany({
 
       left(id) {
         where.delete(id);
-        avatars.remove(id);
+        avatars.remove(id); worn.delete(id);
         if (voice) voice.lost(id);
         onChange(co);
       },
 
       renamed(m) { avatars.rename(m.id, m.name); onChange(co); },
+
+      look(m) { sync(); },
 
       poses(list) { avatars.poses(list); },
 
@@ -258,6 +264,10 @@ export function makeCompany({
   co.share = (k, v) => net.state(k, v);
   co.act = (a, v) => net.act(a, v);
   co.rename = n => { setMyName(n); net.rename(n); };
+  co.setLook = L => { if (net) net.setLook(L); };
+  co._peers = () => net ? [...net.peers.values()] : [];
+  co.saveLook = (L, code) => net ? net.saveLook(L, code) : Promise.resolve({ ok: false, why: 'Pas de connexion au Mac mini.' });
+  co.loadLook = code => net ? net.loadLook(code) : Promise.resolve({ ok: false, why: 'Pas de connexion au Mac mini.' });
 
   co.startVoice = async () => {
     const ok = await voice.start();

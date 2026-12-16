@@ -14,8 +14,21 @@ for (let i = 0; i < n; i++) {
   if (mode === 'hair') L.hair.s = (i + (+q.get('o') || 0)) % HAIRS.length;
   if (mode === 'top') { L.top.s = i % TOPS.length; L.top.p = [0, 1, 4, 5, 0, 2, 0, 3][i]; }
   if (mode === 'eyes') { L.eyes.s = (i + (+q.get('o') || 0)) % EYES.length; L.mouth.e = i % 6; L.extra.paint = i % 6; L.extra.blush = i % 2; L.extra.freckles = i % 3 === 0 ? 1 : 0; L.eyes.lash = i % 2; }
+  if (mode === 'acc') {
+    const A = [
+      { hat: { s: 1, c: '#2e9e6a' }, ears: 0, neck: { s: 1, c: '#e0453a' }, buddy: 2, glasses: { s: 1 } },
+      { hat: { s: 18 }, top: { s: 4, c: '#f4f1ea' }, back: { s: 1, c: '#c9c4ba' }, buddy: 4 },
+      { hair: { s: 13 }, glasses: { s: 12, c: '#16181c', tint: 1 }, top: { s: 4, c: '#16181c' }, back: { s: 5, c: '#e0453a' } },
+      { hat: { s: 11, c: '#1f3a68' }, top: { s: 5, c: '#e0453a', c2: '#f4f1ea', num: 9 } },
+      { hat: { s: 12 }, eyewear: 3, top: { s: 7, c: '#f4f1ea' }, neck: { s: 1, c: '#e0453a' } },
+      { hat: { s: 9, c: '#5a4fd8' }, back: { s: 2, c: '#5a4fd8' }, top: { s: 13, c: '#9b5ad6', p: 5 } },
+      { hat: { s: 3 }, beard: { s: 9 }, glasses: { s: 9, c: '#c9a227' }, top: { s: 12, c: '#d42a2a' } },
+      { phones: { s: 3, c: '#16181c' }, ears: 1, band: { s: 3 }, back: { s: 4 }, top: { s: 11, c: '#e05a9a', p: 3 }, buddy: 1 },
+    ][i];
+    L = normalizeLook({ ...L, ...A, top: { ...L.top, ...(A.top || {}) }, hair: { ...L.hair, ...(A.hair || {}) } });
+  }
   if (look) L = normalizeLook(JSON.parse(look));
-  const f = buildFigure(THREE, L);
+  const f = buildFigure(THREE, L); if (f.tick) f.tick(1.3);
   const g = new THREE.Group(); g.add(f.head, f.body);
   f.head.position.y = 1.6; f.body.position.y = 1.6 - .14;
   g.position.set(((i % cols) - (cols - 1) / 2) * (close ? .3 : .55), -Math.floor(i / cols) * .78, 0);

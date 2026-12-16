@@ -16,7 +16,8 @@ const C = {
 };
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 
-import { buildFigure, normalizeLook, defaultLook, SKINS, FANTASY_SKINS, EYE_COLOURS, HAIR_COLOURS, LIPS,
+import { buildFigure, normalizeLook, defaultLook, SKINS, FANTASY_SKINS, EYE_COLOURS, HAIR_COLOURS, LIPS, CLOTH_COLOURS, TOPS, PATTERNS,
+  HATS, PHONES, EARS, BANDS, GLASSES, TINTS, EYEWEAR, NECKS, BACKS, BUDDIES, HANDS, PLATES, EMOJIS, AURAS,
   FACES, EYES, BROWS, NOSES, MOUTHS, EXPRESSIONS, HAIRS, BEARDS, PAINTS, BUILDS, SHOULDERS, TORSOS, EYE_SIZES } from './avatar-look.js';
 
 const SELF = 5;     /* the layer your own figure lives on: the mirror sees it, your eyes do not */
@@ -24,11 +25,36 @@ const LOOK_KEY = 'vrlab.look';
 export const loadLook = () => {
   try { const j = localStorage.getItem(LOOK_KEY); if (j) return normalizeLook(JSON.parse(j)); } catch (_) {}
   let seed = 0; try { seed = +localStorage.getItem('vrlab.lookSeed') || 0; if (!seed) { seed = 1 + Math.floor(Math.random() * 1e9); localStorage.setItem('vrlab.lookSeed', String(seed)); } } catch (_) { seed = 7; }
-  return defaultLook(200, seed);
+  return normalizeLook(defaultLook(200, seed));
 };
 export const saveLook = L => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(L)); } catch (_) {} };
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {} }) {
+/* the words a secret code is made of: the same list as the relay's */
+export const CODE_WORDS = ['SAPIN', 'LUNE', 'ETOILE', 'NEIGE', 'SOLEIL', 'NUAGE', 'POMME', 'CERISE', 'BIJOU', 'FUSEE', 'PLUME', 'TIGRE',
+  'LAPIN', 'RENARD', 'HIBOU', 'CASTOR', 'ORANGE', 'CITRON', 'GATEAU', 'BONBON', 'PIRATE', 'DRAGON', 'FLEUR', 'OCEAN',
+  'VOLCAN', 'COMETE', 'GUITARE', 'TAMBOUR', 'PINGOUIN', 'BALEINE', 'MOUFLE', 'TUQUE', 'CHOCOLAT', 'BISCUIT', 'CRAYON', 'ROBOT',
+  'LICORNE', 'CASTEL', 'ARBRE', 'RIVIERE', 'MONTAGNE', 'PAPILLON', 'COCCINELLE', 'TORTUE', 'PANDA', 'KOALA', 'ZEBRE', 'GIRAFE'];
+const CODE_KEY = 'vrlab.lookCode';
+export const myLookCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (_) { return ''; } };
+export const setLookCode = c => { try { localStorage.setItem(CODE_KEY, c); } catch (_) {} };
+
+/* ready-made looks: they change the clothes and the fun, never your face */
+const PRESETS = [
+  ['Lutin', { hat: { s: 1, c: '#2e9e6a' }, ears: 2, top: { s: 2, c: '#2e9e6a', c2: '#e0453a', p: 0 }, neck: { s: 1, c: '#e0453a' }, buddy: 2, aura: 1 }],
+  ['Astronaute', { hat: { s: 18 }, top: { s: 4, c: '#f4f1ea', c2: '#3a7be0', p: 0 }, back: { s: 1, c: '#c9c4ba' }, buddy: 4 }],
+  ['Rock star', { hair: { s: 13 }, glasses: { s: 12, c: '#16181c', tint: 1 }, top: { s: 4, c: '#16181c', c2: '#e0453a', p: 0 }, back: { s: 5, c: '#e0453a' }, aura: 4 }],
+  ['Ski', { hat: { s: 1, c: '#3a7be0' }, eyewear: 4, glasses: { s: 0, c: '#f08a24' }, top: { s: 12, c: '#e0453a', c2: '#f4f1ea', p: 0 }, neck: { s: 6, c: '#16181c' } }],
+  ['Hockey', { hat: { s: 11, c: '#1f3a68' }, top: { s: 5, c: '#e0453a', c2: '#f4f1ea', p: 0, num: 9 }, hands: { s: 1, c: '#16181c' } }],
+  ['Pirate', { hat: { s: 12 }, eyewear: 3, top: { s: 7, c: '#f4f1ea', c2: '#8a5a3a', p: 1 }, neck: { s: 1, c: '#e0453a' }, buddy: 0 }],
+  ['Magie', { hat: { s: 9, c: '#5a4fd8' }, back: { s: 2, c: '#5a4fd8' }, top: { s: 13, c: '#9b5ad6', c2: '#f2c33a', p: 5 }, aura: 1, buddy: 2 }],
+  ['Royauté', { hat: { s: 8 }, back: { s: 2, c: '#b0204a' }, top: { s: 7, c: '#f4f1ea', c2: '#f2c33a', p: 0 }, neck: { s: 5, c: '#b0204a' } }],
+  ['Labo', { top: { s: 8, c: '#7a7f88', c2: '#f4f1ea', p: 0 }, glasses: { s: 1, c: '#33373e', tint: 0 }, hands: { s: 1, c: '#7cc35a' } }],
+  ['Fée', { band: { s: 3, c: '#e05a9a' }, back: { s: 4, c: '#bfe8ff' }, top: { s: 11, c: '#e05a9a', c2: '#f4f1ea', p: 3 }, aura: 1, buddy: 5 }],
+  ['Père Noël', { hat: { s: 3 }, beard: { s: 9, c: null }, glasses: { s: 9, c: '#c9a227', tint: 0 }, top: { s: 12, c: '#d42a2a', c2: '#f4f1ea', p: 0 }, hands: { s: 2, c: '#16181c' } }],
+  ['DJ', { phones: { s: 3, c: '#16181c' }, glasses: { s: 11, c: '#2fb3c8', tint: 3 }, top: { s: 1, c: '#5a4fd8', c2: '#2fb3c8', p: 0 }, aura: 5, plate: { s: 2, c: '#2fb3c8', emoji: 6 } }],
+];
+
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {}, saveRemote = null, loadRemote = null }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -251,21 +277,70 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       opt('Style', BEARDS.map(f => f[1]), L => L.beard.s, (L, v) => { L.beard.s = v; }),
       sw('Couleur', HAIR_COLOURS, L => L.beard.c, (L, v) => { L.beard.c = v; }, 'Comme les cheveux'),
     ]],
+    ['Chapeaux', [
+      opt('Chapeau', HATS.map(f => f[1]), L => L.hat.s, (L, v) => { L.hat.s = v; }),
+      sw('Couleur du chapeau', CLOTH_COLOURS, L => L.hat.c, (L, v) => { L.hat.c = v; }),
+      opt('Oreilles', EARS.map(f => f[1]), L => L.ears, (L, v) => { L.ears = v; }),
+    ]],
+    ['Tête', [
+      opt('Casque d’écoute', PHONES.map(f => f[1]), L => L.phones.s, (L, v) => { L.phones.s = v; }),
+      sw('Couleur du casque', CLOTH_COLOURS, L => L.phones.c, (L, v) => { L.phones.c = v; }),
+      opt('Bandeau', BANDS.map(f => f[1]), L => L.band.s, (L, v) => { L.band.s = v; }),
+      sw('Couleur du bandeau', CLOTH_COLOURS, L => L.band.c, (L, v) => { L.band.c = v; }),
+    ]],
+    ['Lunettes', [
+      opt('Lunettes', GLASSES.map(f => f[1]), L => L.glasses.s, (L, v) => { L.glasses.s = v; }),
+      sw('Monture', CLOTH_COLOURS, L => L.glasses.c, (L, v) => { L.glasses.c = v; }),
+      opt('Verres', TINTS.map(f => f[1]), L => L.glasses.tint, (L, v) => { L.glasses.tint = v; }),
+      opt('Autres', EYEWEAR.map(f => f[1]), L => L.eyewear, (L, v) => { L.eyewear = v; }),
+    ]],
+    ['Haut', [
+      opt('Vêtement', TOPS.map(f => f[1]), L => L.top.s, (L, v) => { L.top.s = v; }),
+      sw('Couleur', CLOTH_COLOURS, L => L.top.c, (L, v) => { L.top.c = v; }),
+      sw('2e couleur', CLOTH_COLOURS, L => L.top.c2, (L, v) => { L.top.c2 = v; }),
+    ]],
+    ['Motif', [
+      opt('Motif', PATTERNS.map(f => f[1]), L => L.top.p, (L, v) => { L.top.p = v; }),
+      opt('Numéro (hockey)', ['1', '4', '7', '8', '9', '10', '11', '13', '19', '23', '29', '44', '66', '87', '91', '99'], L => ['1', '4', '7', '8', '9', '10', '11', '13', '19', '23', '29', '44', '66', '87', '91', '99'].indexOf(String(L.top.num)), (L, v) => { L.top.num = +['1', '4', '7', '8', '9', '10', '11', '13', '19', '23', '29', '44', '66', '87', '91', '99'][v]; }),
+    ]],
+    ['Accessoires', [
+      opt('Au cou', NECKS.map(f => f[1]), L => L.neck.s, (L, v) => { L.neck.s = v; }),
+      sw('Couleur', CLOTH_COLOURS, L => L.neck.c, (L, v) => { L.neck.c = v; }),
+      opt('Sur le dos', BACKS.map(f => f[1]), L => L.back.s, (L, v) => { L.back.s = v; }),
+      sw('Couleur', CLOTH_COLOURS, L => L.back.c, (L, v) => { L.back.c = v; }),
+    ]],
+    ['Compagnon', [
+      opt('Ton petit compagnon', BUDDIES.map(f => f[1]), L => L.buddy, (L, v) => { L.buddy = v; }),
+      opt('Aura', AURAS.map(f => f[1]), L => L.aura, (L, v) => { L.aura = v; }),
+    ]],
+    ['Mains & nom', [
+      opt('Mains', HANDS.map(f => f[1]), L => L.hands.s, (L, v) => { L.hands.s = v; }),
+      sw('Couleur des gants', CLOTH_COLOURS, L => L.hands.c, (L, v) => { L.hands.c = v; }),
+      opt('Étiquette du nom', PLATES.map(f => f[1]), L => L.plate.s, (L, v) => { L.plate.s = v; }),
+      opt('Émoji', EMOJIS.map(e => e || 'Aucun'), L => L.plate.emoji, (L, v) => { L.plate.emoji = v; }),
+    ]],
+    ['Modèles', [
+      { kind: 'btns', label: 'Essaie un modèle (ton visage reste le tien)', get: () => null,
+        items: () => PRESETS.map(([name, P]) => ({ label: name, press: () => change(L => { for (const k in P) L[k] = typeof P[k] === 'object' && P[k] && !Array.isArray(P[k]) ? { ...(L[k] || {}), ...P[k] } : P[k]; }) })) },
+    ]],
+    ['Mon code', [
+      { kind: 'code', label: '' },
+    ]],
   ];
   let cat = 0;
 
-  const PW = 1.5, PH = 1.3;
+  const PW = 1.5, PH = 1.46;
   const panelG = new THREE.Group();
   /* to the right of the mirror, turned toward where you stand */
   panelG.position.set(.98, 1.3, -3.2); panelG.rotation.y = -1.0;
   group.add(panelG);
-  const bgCv = document.createElement('canvas'); bgCv.width = 1500; bgCv.height = 1300;
+  const bgCv = document.createElement('canvas'); bgCv.width = 1500; bgCv.height = 1460;
   const bgT = new THREE.CanvasTexture(bgCv); bgT.colorSpace = THREE.SRGBColorSpace; bgT.anisotropy = 4;
   const board = add(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: bgT, toneMapped: false }), 0, 0, 0, panelG);
   board.renderOrder = 1;
   add(new THREE.BoxGeometry(PW + .06, PH + .06, .04), std(C.gold, { metalness: .5, roughness: .35 }), 0, 0, -.025, panelG);
   /* legs to the floor */
-  for (const x of [-.6, .6]) add(new THREE.CylinderGeometry(.018, .018, 1.3 - PH / 2 + .65, 8), std('#8a6a4e'), x, -(PH / 2) - (.67 - PH / 2 + .65) / 2 + .02, -.04, panelG);
+  for (const x of [-.6, .6]) add(new THREE.CylinderGeometry(.018, .018, 1.3 - PH / 2, 8), std('#8a6a4e'), x, -PH / 2 - (1.3 - PH / 2) / 2, -.04, panelG);
 
   /* keys: slabs standing proud of the panel, drawn after it; a pool that
      each tab dresses as it needs */
@@ -334,6 +409,64 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     });
   }
 
+  /* ---------- Mon code: save on the Mac mini, or bring a look back ----------
+     Saving gives a code made of two words and a number. Bringing one back is
+     done with keys: the first word, the second, then the number. */
+  let codeMsg = '', entry = null;     /* entry: { w1, w2, n } while typing a code */
+  const busy = { on: false };
+  async function saveCode() {
+    if (busy.on || !saveRemote) return;
+    busy.on = true; codeMsg = 'J’envoie ton avatar au Mac mini…'; drawPanel();
+    const r = await saveRemote(look, myLookCode() || undefined);
+    busy.on = false;
+    if (r && r.ok) { setLookCode(r.code); codeMsg = 'Sauvegardé ! Garde bien ton code.'; }
+    else codeMsg = (r && r.why) || 'Ça n’a pas marché.';
+    drawPanel();
+  }
+  async function loadCode(code) {
+    if (busy.on || !loadRemote) return;
+    busy.on = true; codeMsg = 'Je cherche ce code…'; drawPanel();
+    const r = await loadRemote(code);
+    busy.on = false;
+    if (r && r.ok) { setLookCode(r.code); entry = null; codeMsg = 'Te revoilà !'; change(L => Object.assign(L, normalizeLook(r.look))); return; }
+    codeMsg = (r && r.why) || 'Ça n’a pas marché.';
+    drawPanel();
+  }
+  function codeRows(g, toPx, y) {
+    const txt = (t, size, col, yy) => { g.fillStyle = col; g.font = `700 ${size}px ${FONT}`; g.fillText(t, toPx(X0, 0)[0], toPx(0, yy)[1]); };
+    const mine = myLookCode();
+    if (!entry) {
+      txt('Ton code secret', 36, '#8a6a4e', y); y -= .07;
+      txt(mine ? mine.replace(/-/g, ' · ') : '(pas encore de code)', mine ? 64 : 40, mine ? C.pink : '#a08a70', y); y -= .09;
+      txt('Avec ce code, tu retrouves ton avatar sur n’importe quel appareil.', 30, C.ink, y); y -= .08;
+      const w = (X1 - X0 - .02) / 2, h = .1;
+      key(X0 + w / 2, y - h / 2, w, h, { label: mine ? '💾 Mettre à jour' : '💾 Sauvegarder', accent: true, fs: 52 }, saveCode);
+      key(X0 + w * 1.5 + .02, y - h / 2, w, h, { label: '🔑 J’ai déjà un code', fs: 52 }, () => { entry = { w1: null, w2: null, n: '' }; codeMsg = ''; drawPanel(); });
+      y -= h + .06;
+    } else {
+      const shown = [entry.w1 || '…', entry.w2 || (entry.w1 ? '…' : ''), entry.w2 ? (entry.n || '…') : ''].filter(Boolean).join(' · ');
+      txt(!entry.w1 ? 'Choisis le 1er mot' : !entry.w2 ? 'Choisis le 2e mot' : 'Tape le nombre', 36, '#8a6a4e', y); y -= .07;
+      txt(shown, 56, C.pink, y); y -= .07;
+      if (!entry.w2) {
+        const per = 6, gap = .01, w = (X1 - X0 - gap * (per - 1)) / per, h = .066;
+        CODE_WORDS.forEach((wd, i) => key(X0 + w / 2 + (i % per) * (w + gap), y - h / 2 - Math.floor(i / per) * (h + gap), w, h, { label: wd, fs: 46 },
+          () => { if (!entry.w1) entry.w1 = wd; else entry.w2 = wd; drawPanel(); }));
+        y -= Math.ceil(CODE_WORDS.length / per) * (h + gap) + .02;
+      } else {
+        const per = 6, gap = .012, w = .12, h = .09;
+        [...'1234567890'].forEach((d, i) => key(X0 + w / 2 + (i % per) * (w + gap), y - h / 2 - Math.floor(i / per) * (h + gap), w, h, { label: d, fs: 64 },
+          () => { if (entry.n.length < 2) entry.n += d; drawPanel(); }));
+        key(X0 + w * 4.5 + gap * 4 + w / 2 + .03, y - h * 1.5 - gap, w * 2 + gap, h, { label: '⌫', fs: 60 }, () => { entry.n = entry.n.slice(0, -1); drawPanel(); });
+        y -= 2 * (h + gap) + .03;
+        if (entry.n.length === 2) { key(X0 + .2, y - .05, .4, .1, { label: '✔ Retrouver', accent: true, fs: 56 }, () => loadCode(`${entry.w1}-${entry.w2}-${entry.n}`)); y -= .13; }
+      }
+      key(X1 - .1, y - .04, .2, .08, { label: '✕ Annuler', fs: 48 }, () => { entry = null; codeMsg = ''; drawPanel(); });
+      y -= .1;
+    }
+    if (codeMsg) txt(codeMsg, 34, C.ink, y);
+    return y - .06;
+  }
+
   /* the panel's face: title, the tab column, the row labels */
   const X0 = -PW / 2 + .34, X1 = PW / 2 - .05;      /* the options area */
   function drawPanel() {
@@ -346,14 +479,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillStyle = C.ink; g.font = `800 56px ${FONT}`; g.textBaseline = 'middle';
     g.fillText(CATS[cat][0], toPx(X0, 0)[0], 64);
     /* tabs down the left */
-    CATS.forEach(([name], i) => key(-PW / 2 + .17, PH / 2 - .16 - i * .118, .27, .095, { label: name, on: i === cat, tab: true, fs: 46 }, () => { cat = i; drawPanel(); }));
+    CATS.forEach(([name], i) => key(-PW / 2 + .17, PH / 2 - .065 - i * .0745, .27, .062, { label: name, on: i === cat, tab: true, fs: 50 }, () => { cat = i; drawPanel(); }));
     /* the rows */
     let y = PH / 2 - .2;
     for (const row of CATS[cat][1]) {
       g.fillStyle = '#8a6a4e'; g.font = `600 34px ${FONT}`; g.fillText(row.label, toPx(X0, 0)[0], toPx(0, y)[1]);
-      y -= .055;
-      const cur = row.get(look);
-      if (row.kind === 'opt') {
+      y -= row.label ? .055 : 0;
+      const cur = row.get ? row.get(look) : null;
+      if (row.kind === 'btns') {
+        const items = row.items(), per = 4, gap = .012, w = (X1 - X0 - gap * (per - 1)) / per, h = .085;
+        items.forEach((it, i) => key(X0 + w / 2 + (i % per) * (w + gap), y - h / 2 - Math.floor(i / per) * (h + gap), w, h, { label: it.label, on: !!it.on, accent: !!it.accent, fs: 50 }, it.press));
+        y -= Math.ceil(items.length / per) * (h + gap) + .03;
+      } else if (row.kind === 'code') {
+        y = codeRows(g, toPx, y);
+      } else if (row.kind === 'opt') {
         const n = row.items.length, per = n > 12 ? 5 : n > 6 ? 4 : Math.max(2, n), gap = .012;
         const w = Math.min(.26, (X1 - X0 - gap * (per - 1)) / per), h = .072;
         row.items.forEach((label, i) => {
@@ -384,7 +523,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     key(X0 + bw / 2, by, bw, .085, { label: '🎲 Au hasard', accent: true, fs: 40 }, randomLook);
     key(X0 + bw * 1.5 + .015, by, bw, .085, { label: '↶ Annuler', fs: 40 }, () => { if (!past.length) return; future.push(snap()); setLook(JSON.parse(past.pop())); });
     key(X0 + bw * 2.5 + .03, by, bw, .085, { label: '↷ Refaire', fs: 40 }, () => { if (!future.length) return; past.push(snap()); setLook(JSON.parse(future.pop())); });
-    key(X0 + bw * 3.5 + .045, by, bw, .085, { label: '⟲ Recommencer', fs: 40 }, () => change(L => Object.assign(L, defaultLook(200, 1 + Math.floor(Math.random() * 1e9)))));
+    key(X0 + bw * 3.5 + .045, by, bw, .085, { label: '⟲ Recommencer', fs: 40 }, () => change(L => Object.assign(L, normalizeLook(defaultLook(200, 1 + Math.floor(Math.random() * 1e9))))));
     for (let i = used; i < pool.length; i++) { pool[i].visible = false; pool[i].userData.press = null; }
     bgT.needsUpdate = true;
   }
@@ -395,6 +534,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     stage.rotation.y += dt * .25;     /* the stage turns slowly, like a shop display */
     t0 = t;
     followHead();
+    if (fig && fig.tick) fig.tick(t);
     const k = Math.min(1, dt * 12);
     for (const m of keys) {
       if (!m.visible) continue;

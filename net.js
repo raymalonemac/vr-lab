@@ -91,7 +91,7 @@ export const setMyName = n => { visitName = String(n || '').slice(0, 18); };
 const POSE_MS = 50;          /* twenty a second, the same as the relay fans out */
 const RETRY = [1000, 2000, 4000, 8000, 15000, 30000];
 
-export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
+export function connect({ invite, name = '', space = 'lab', look = null, on = {} } = {}) {
   const inv = invite || readInvite();
   if (!inv) return null;
 
@@ -108,6 +108,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
     host: inv.host,
     tries: 0,
     shut: false,
+    look,
   };
 
   let ws = null, poseTimer = 0, retryTimer = 0;
@@ -133,7 +134,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
 
     ws.onopen = () => {
       net.tries = 0;
-      out({ t: 'hello', code: inv.code, name: net.name, space: net.space });
+      out({ t: 'hello', code: inv.code, name: net.name, space: net.space, look: net.look || undefined });
     };
 
     ws.onmessage = e => {
@@ -161,7 +162,7 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
           break;
 
         case 'join':
-          net.peers.set(m.id, { id: m.id, name: m.name, space: m.space });
+          net.peers.set(m.id, { id: m.id, name: m.name, space: m.space, look: m.look || null });
           fire('join', m);
           pump();
           break;
@@ -179,6 +180,17 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
           break;
         }
 
+        case 'look': {
+          const p = net.peers.get(m.id);
+          if (p) p.look = m.look;
+          fire('look', m);
+          break;
+        }
+        case 'lookSaved': case 'lookLoaded': {
+          const w = waiting.get(m.t); waiting.delete(m.t);
+          if (w) w(m);
+          break;
+        }
         case 'poses': fire('poses', m.p); break;
         case 'state': fire('state', m); break;
         case 'act':   fire('act', m); break;
@@ -208,6 +220,18 @@ export function connect({ invite, name = '', space = 'lab', on = {} } = {}) {
     poseTimer = setInterval(() => { if (lastPose) out(lastPose); }, POSE_MS);
   }
 
+  /* my avatar: sent now, and again with every hello */
+  /* the secret code: save my avatar on the Mac mini, or bring one back */
+  const waiting = new Map();
+  const ask = (t, o, back) => new Promise(res => {
+    if (!ws || ws.readyState !== 1) return res({ ok: false, why: 'Pas de connexion au Mac mini.' });
+    const prev = waiting.get(back); if (prev) prev({ ok: false, why: 'annulé' });
+    waiting.set(back, res); out({ t, ...o });
+    setTimeout(() => { if (waiting.get(back) === res) { waiting.delete(back); res({ ok: false, why: 'Le Mac mini ne répond pas.' }); } }, 8000);
+  });
+  net.saveLook = (look, code) => ask('lookSave', { look, code }, 'lookSaved');
+  net.loadLook = code => ask('lookLoad', { code }, 'lookLoaded');
+  net.setLook = L => { net.look = L; out({ t: 'look', look: L }); };
   net.pose = (h, l, r, tk) => { lastPose = { t: 'pose', h, l, r, tk }; };
   net.goto = s => { if (s !== net.space) { net.space = s; out({ t: 'space', space: s }); } };
   net.state = (k, v) => out({ t: 'state', k, v });

@@ -7,3 +7,5 @@ server/*.log
 server/stats-key.txt
 # Where the join texts go (a phone number). Never commit it.
 server/notify.json
+# Saved avatars (hashes of their secret codes). Never commit it.
+server/looks.json

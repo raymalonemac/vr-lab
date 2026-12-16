@@ -13,7 +13,7 @@
 
 import { createServer, request as httpRequest } from 'node:http';
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
@@ -87,7 +87,10 @@ const toRoom = (space, obj, except) => {
   }
 };
 
-const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space).lead === c.id });
+const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space).lead === c.id, look: c.look || null });
+/* A look is the avatar a visitor chose in the dressing room: a small plain
+   object the pages check themselves. The relay only keeps it, under 3 KB. */
+const lookOf = v => { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; try { return JSON.stringify(v).length <= 3000 ? v : null; } catch { return null; } };
 
 function enter(c, space) {
   const was = c.space;
@@ -234,6 +237,40 @@ const deviceOf = ua => /Quest 3/i.test(ua) ? 'a Quest 3' : /Quest 2/i.test(ua) ?
 
 const atHome = req => !req.headers['cf-connecting-ip'] && !req.headers['cf-ray'] &&
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''));
+/* ---------- saved avatars, behind a secret code ----------
+   A code is two French words and a number (SAPIN-LUNE-47): easy to say,
+   easy to type on a headset. Only a hash of it is kept, in looks.json
+   (never committed). 20 wrong guesses from one address in an hour and
+   that address waits. */
+const LOOKS_FILE = join(HERE, 'looks.json');
+const WORDS = ['SAPIN', 'LUNE', 'ETOILE', 'NEIGE', 'SOLEIL', 'NUAGE', 'POMME', 'CERISE', 'BIJOU', 'FUSEE', 'PLUME', 'TIGRE',
+  'LAPIN', 'RENARD', 'HIBOU', 'CASTOR', 'ORANGE', 'CITRON', 'GATEAU', 'BONBON', 'PIRATE', 'DRAGON', 'FLEUR', 'OCEAN',
+  'VOLCAN', 'COMETE', 'GUITARE', 'TAMBOUR', 'PINGOUIN', 'BALEINE', 'MOUFLE', 'TUQUE', 'CHOCOLAT', 'BISCUIT', 'CRAYON', 'ROBOT',
+  'LICORNE', 'CASTEL', 'ARBRE', 'RIVIERE', 'MONTAGNE', 'PAPILLON', 'COCCINELLE', 'TORTUE', 'PANDA', 'KOALA', 'ZEBRE', 'GIRAFE'];
+let LOOKS = {};
+try { LOOKS = JSON.parse(readFileSync(LOOKS_FILE, 'utf8')); } catch { LOOKS = {}; }
+const saveLooks = () => { try { writeFileSync(LOOKS_FILE, JSON.stringify(LOOKS)); } catch (e) { log('could not save looks.json:', e.message); } };
+const normCode = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+const hashCode = v => createHash('sha256').update('vrlab-look:' + normCode(v)).digest('hex');
+const newCode = () => {
+  for (;;) {
+    const b = randomBytes(3);
+    const code = WORDS[b[0] % WORDS.length] + '-' + WORDS[b[1] % WORDS.length] + '-' + (10 + b[2] % 90);
+    if (!LOOKS[hashCode(code)]) return code;
+  }
+};
+const lookMiss = new Map();   /* ip -> { n, since } */
+function lookTooMany(ip) {
+  const m = lookMiss.get(ip);
+  if (!m || Date.now() - m.since > 3600e3) return false;
+  return m.n >= 20;
+}
+function lookMissed(ip) {
+  const m = lookMiss.get(ip);
+  if (!m || Date.now() - m.since > 3600e3) lookMiss.set(ip, { n: 1, since: Date.now() });
+  else m.n++;
+}
+
 const json = (res, o) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
 
 /* the end of a log file, without reading all of it */
@@ -478,6 +515,7 @@ function serve() {
         c.ok = true;
         c.invite = inv ? inv.name : null;
         c.name = inv && clean(m.name) === 'someone' ? inv.name : clean(m.name);
+        c.look = lookOf(m.look);
         clearTimeout(c.helloTimer);
         if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
         send(c, { t: 'welcome', id: c.id, name: c.name });
@@ -532,6 +570,33 @@ function serve() {
           c.name = clean(m.name);
           toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
+          break;
+        }
+        case 'lookSave': {
+          const L = lookOf(m.look);
+          if (!L) { send(c, { t: 'lookSaved', ok: false, why: 'trop gros' }); break; }
+          /* saving again with your own code keeps the same code */
+          let code = m.code && LOOKS[hashCode(m.code)] ? normCode(m.code) : newCode();
+          LOOKS[hashCode(code)] = { look: L, at: Date.now(), by: c.name || '' };
+          saveLooks();
+          STATS.looks = Object.keys(LOOKS).length;
+          log(`${c.name} saved an avatar (${STATS.looks} kept)`);
+          send(c, { t: 'lookSaved', ok: true, code });
+          break;
+        }
+        case 'lookLoad': {
+          if (lookTooMany(c.ip)) { send(c, { t: 'lookLoaded', ok: false, why: 'Trop d’essais. Réessaie dans une heure.' }); break; }
+          const hit = LOOKS[hashCode(m.code)];
+          if (!hit) { lookMissed(c.ip); send(c, { t: 'lookLoaded', ok: false, why: 'Ce code n’existe pas.' }); break; }
+          send(c, { t: 'lookLoaded', ok: true, code: normCode(m.code), look: hit.look });
+          break;
+        }
+        case 'look': {
+          const L = lookOf(m.look);
+          if (!L) break;
+          c.look = L;
+          STATS.lookChanges = (STATS.lookChanges || 0) + 1;
+          toRoom(c.space, { t: 'look', id: c.id, look: L }, c.id);
           break;
         }
         case 'ping': send(c, { t: 'pong', s: m.s }); break;

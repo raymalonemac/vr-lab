@@ -82,6 +82,8 @@
     transition: box-shadow .18s ease;
   }
   .namer input::placeholder { color: var(--dim); }
+  .namer #t-code { margin-top: 10px; font-size: 15px; letter-spacing: .04em; }
+  .namer #t-codemsg { display: block; min-height: 1.2em; margin-top: 6px; font-size: 13px; color: var(--dim); }
   .namer input:focus { box-shadow: var(--inset); }
   .note { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule);
           font-size: 13px; line-height: 1.5; color: var(--dim); }
@@ -218,6 +220,9 @@
     <p class="namer">
       <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
              spellcheck="false" enterkeyhint="done">
+      <input id="t-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
+      <span id="t-codemsg"></span>
     </p>
     <div class="row">
       <button class="primary" id="btn-vr"></button>
@@ -277,7 +282,7 @@ import { mount as mountSynapse } from './synapse-vr.js';
 import { mount as mountBass }    from './bass-vr.js';
 import { mount as mountPluuume } from './pluuume-vr.js';
 import { mount as mountVoix } from './voix-vr.js';
-import { mount as mountCabine } from './avatar-room.js';   /* the avatar dressing room */   /* the hidden voice studio */
+import { mount as mountCabine, saveLook, setLookCode, myLookCode } from './avatar-room.js';   /* the avatar dressing room */   /* the hidden voice studio */
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
 import { makeCompany, makeHand } from './company.js';  /* the other people, when there are any */
 import { myName, setMyName } from './net.js';   /* what to call you in there */
@@ -2596,7 +2601,8 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound })
+  cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, onLook: L => company && company.setLook && company.setLook(L),
+                                saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code) })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -3653,6 +3659,24 @@ nameEl.addEventListener('change', () => {
   setMyName(nameEl.value);
   if (company.rename) company.rename(nameEl.value.slice(0, 18));
 });
+
+/* Your avatar's secret code: typed here, it brings back the avatar you
+   saved in the dressing room, on whatever device this is. */
+const codeEl = document.getElementById('t-code'), codeMsg = document.getElementById('t-codemsg');
+codeEl.value = myLookCode();
+async function bringLook() {
+  const code = codeEl.value.trim();
+  if (!code || code === myLookCode() && codeMsg.dataset.ok) return;
+  codeMsg.textContent = 'Je cherche ton avatar…';
+  for (let i = 0; i < 6 && company.status !== 'in'; i++) await new Promise(r => setTimeout(r, 1000));
+  const r = await company.loadLook(code);
+  if (r && r.ok) {
+    saveLook(r.look); setLookCode(r.code); codeEl.value = r.code; company.setLook(r.look);
+    codeMsg.textContent = 'Te revoilà ! Ton avatar est prêt.'; codeMsg.dataset.ok = '1';
+  } else codeMsg.textContent = (r && r.why) || 'Ce code n’a pas marché.';
+}
+codeEl.addEventListener('change', bringLook);
+codeEl.addEventListener('keydown', e => { if (e.key === 'Enter') { codeEl.blur(); bringLook(); } });
 mClose.textContent = T('close');
 btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
 btnDesk.addEventListener('click', enterDesktop);
