@@ -104,17 +104,23 @@ export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = 
     const g = h.userData.g, t = h.userData.t, S = HANDTUNE.f;
     CHAINS.forEach((ch, i) => {
       if (i < 4) { const k = i === 0 ? t : g; bendChain(ch, [S * k * 1.3, S * k * 1.6, S * k * 1.1]); }
-      else bendChain(ch, [S * HANDTUNE.t * g * 0.5, S * HANDTUNE.t * g * 0.7]);
+      else { const th = h.userData.th; bendChain(ch, [S * HANDTUNE.t * (th * 1.1 + g * .15), S * HANDTUNE.t * (th * 1.3 + g * .2)]); }
     });
   }
-  h.curl = (grip, trig) => {
+  /* thumb: 1 = folded (resting on the stick, the buttons or the thumb
+     rest), 0 = up. Lift it off while gripping and you get a thumbs-up. */
+  h.userData.th = 0;
+  h.curl = (grip, trig, thumb = null) => {
     h.userData.g += (grip - h.userData.g) * 0.35; h.userData.t += (trig - h.userData.t) * 0.35;
+    const th = thumb == null ? grip : thumb;
+    h.userData.th += (th - h.userData.th) * 0.35;
     if (Object.keys(axis).length) pose();
   };
   return h;
 }
 
 export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
+  const _wr = [new THREE.Vector3(), new THREE.Vector3()];
   const hashId = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const INK = theme.ink ?? 0x262a31;
   const HI = theme.hi ?? 0xffffff;
@@ -309,6 +315,9 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
         /* how their fingers are bent rides along as one number: lg lt rg rt, a digit each */
         const k = Math.round(p.t || 0);
         b.curl = [Math.floor(k / 1000) % 10 / 9, Math.floor(k / 100) % 10 / 9, Math.floor(k / 10) % 10 / 9, k % 10 / 9];
+        /* the thumbs ride above: 10000s digit = 1 + left folded ×2 + right folded; 0 = an older page */
+        const tb = Math.floor(k / 10000) % 10;
+        b.thumbs = tb ? [(tb - 1) >> 1 & 1, (tb - 1) & 1] : null;
         b.fresh = true;
       }
     },
@@ -357,7 +366,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
             if (!h.visible) { h.visible = true; h.position.copy(tp); h.quaternion.copy(tq); }
             h.position.lerp(tp, kp);
             h.quaternion.slerp(tq, kr);
-            if (b.curl) h.curl(b.curl[i * 2], b.curl[i * 2 + 1]);
+            if (b.curl) h.curl(b.curl[i * 2], b.curl[i * 2 + 1], b.thumbs ? b.thumbs[i] : null);
           }
           /* a hand that stopped reporting fades instead of freezing */
           const want = on ? 1 : 0;
@@ -365,6 +374,12 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
           const o = h.userData.fade;
           for (const m of h.userData.skin) { m.opacity = o; m.transparent = o < 0.995; }
           if (o < 0.01) h.visible = false; else h.visible = true;
+        }
+
+        /* arms reach for the hands */
+        if (b.fig.arms) {
+          const w = b.hands.map(h => h.visible && h.userData.fade > .3 ? h.localToWorld(_wr[h === b.hands[0] ? 0 : 1].set(0, 0, .09)) : null);
+          b.fig.arms(w[0], w[1]);
         }
 
         /* the halo breathes while they are speaking and settles when they stop */

@@ -54,7 +54,7 @@ const PRESETS = [
   ['DJ', { phones: { s: 3, c: '#16181c' }, glasses: { s: 11, c: '#2fb3c8', tint: 3 }, top: { s: 1, c: '#5a4fd8', c2: '#2fb3c8', p: 0 }, aura: 5, plate: { s: 2, c: '#2fb3c8', emoji: 6 } }],
 ];
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {}, saveRemote = null, loadRemote = null }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, onLook = () => {}, saveRemote = null, loadRemote = null, ownHands = () => [null, null], leave = () => {} }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -159,7 +159,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     }
     return g;
   };
-  place(rack(0), -55);
+  place(rack(0), -68);
   place(rack(4), 55);
 
   /* a hat stand with hats on its arms */
@@ -528,6 +528,32 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     bgT.needsUpdate = true;
   }
   drawPanel();
+  /* ---------------- the way out: a real door, with a green sign ----------- */
+  {
+    const door = new THREE.Group();
+    const wood = std('#9a6a42', { roughness: .55 }), frame = std('#e9d3b8', { roughness: .6 });
+    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(new THREE.BoxGeometry(w, h, .1), frame, x, y, 0, door);
+    const leaf = add(new THREE.BoxGeometry(1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
+    for (const [y, h] of [[1.6, .7], [.6, .8]]) add(new THREE.BoxGeometry(.8, h, .012), std('#8a5a36', { roughness: .5 }), 0, y, .02, door);
+    add(new THREE.SphereGeometry(.04, 14, 10), std(C.gold, { metalness: .7, roughness: .25 }), .4, 1.05, .05, door);
+    /* the lit sign over it */
+    const signT = tex(512, 160, (g, w, h) => {
+      g.fillStyle = '#17a35a'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill();
+      g.fillStyle = '#fff'; g.font = `800 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('SORTIE  →', w / 2, h / 2 + 4);
+    });
+    add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
+    /* the whole door is the button: point at it and press */
+    const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
+    hit.name = 'cabine-door';
+    hit.userData = { hover: 0, down: 0, base: .05, onSelect: () => { click(); leave(); } };
+    keys.push(hit);
+    door.userData.leaf = leaf;
+    place(door, -38, .08);
+    /* a soft green glow on the floor in front of it (not on Quest 2) */
+    if (!low) { const glow = add(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ color: '#5fe39a', transparent: true, opacity: .18, depthWrite: false }), 0, .005, .6, door); glow.rotation.x = -Math.PI / 2; }
+  }
+
   /* ---------------- each frame ---------------- */
   let t0 = 0;
   function update(t, dt, hovered) {
@@ -535,12 +561,18 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     t0 = t;
     followHead();
     if (fig && fig.tick) fig.tick(t);
+    if (fig && fig.arms) {
+      const hs = ownHands();
+      const w = hs.map(h => h && h.visible ? h.localToWorld(new THREE.Vector3(0, 0, .09)) : null);
+      fig.arms(w[0], w[1]);
+    }
     const k = Math.min(1, dt * 12);
     for (const m of keys) {
       if (!m.visible) continue;
       const u = m.userData;
       u.hover += ((hovered === m ? 1 : 0) - u.hover) * k;
       u.down = Math.max(0, u.down - dt * 6);
+      if (m.name === 'cabine-door') { m.parent.userData.leaf.material.emissive && m.parent.userData.leaf.material.emissive.setRGB(u.hover * .12, u.hover * .09, u.hover * .05); continue; }
       m.position.z = u.base + u.hover * .008 - u.down * .012;
     }
   }
@@ -550,7 +582,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     console: keys,
     update,
     arm: async () => {},
-    hud: 'Glisse pour regarder \u00b7 la perle rouge pour sortir',
+    hud: 'Glisse pour regarder \u00b7 la porte verte pour sortir',
     allOff: () => {},
     /* you stand on the rug in front of the mirror, facing it */
     start: { x: 0, z: -2.85, yaw: 0 },

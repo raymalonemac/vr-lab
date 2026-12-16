@@ -36,6 +36,9 @@ const DEAD = {
   setLook() {}, saveLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }), loadLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }),
 };
 
+/* the thumb is down when it touches the stick, a face button or the thumb rest */
+export const thumbDown = b => !!b && [3, 4, 5, 6].some(i => b[i] && (b[i].touched || b[i].pressed));
+
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,
   onState = () => {}, onAct = () => {}, onChange = () => {},
@@ -213,7 +216,7 @@ export function makeCompany({
 
     if (near()) {
       const hands = { l: null, r: null };
-      let code = 0;
+      let code = 0, thumbs = 0;
       for (const c of controllers) {
         if (!c.userData.handedness || !c.visible) continue;
         const L = c.userData.handedness === 'left';
@@ -222,7 +225,9 @@ export function makeCompany({
         const q = v => Math.max(0, Math.min(9, Math.round((v || 0) * 9)));
         const gr = q(b[1] && b[1].value), tr = q(b[0] && b[0].value);
         code += L ? gr * 1000 + tr * 100 : gr * 10 + tr;
+        thumbs |= thumbDown(b) ? (L ? 2 : 1) : 0;
       }
+      code += (thumbs + 1) * 10000;   /* thumbs: 10000s digit, 1 + (left folded ×2 + right folded) */
       /* No controllers (a phone, a computer): give them hands anyway, at
          their sides and swinging a little, the right one reaching out to
          whatever they press, so the others see somebody alive. */

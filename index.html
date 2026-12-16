@@ -286,7 +286,7 @@ import { mount as mountPluuume } from './pluuume-vr.js';
 import { mount as mountVoix } from './voix-vr.js';
 import { mount as mountCabine, saveLook, setLookCode, myLookCode } from './avatar-room.js';   /* the avatar dressing room */   /* the hidden voice studio */
 import * as UI from './synapse-ui.js';   /* the app's own drawing, for the way out */
-import { makeCompany, makeHand } from './company.js';  /* the other people, when there are any */
+import { makeCompany, makeHand, thumbDown } from './company.js';  /* the other people, when there are any */
 import { myName, setMyName } from './net.js';   /* what to call you in there */
 import { chosenStyle } from './styles.js';
 import { makeStyledTheme } from './styled-theme.js';
@@ -2608,7 +2608,9 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   cabine:  () => mountCabine ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, onLook: L => company && company.setLook && company.setLook(L),
-                                saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code) })
+                                saveRemote: (L, code) => company.saveLook(L, code), loadRemote: code => company.loadLook(code),
+                                ownHands: () => { const all = [0, 1].map(i => renderer.xr.getController(i).userData.hands).filter(Boolean); const pick = side => { for (const h of all) if (h[side].visible) return h[side]; return null; }; return [pick('l'), pick('r')]; },
+                                leave: () => leaveSpace() })
 };
 const built = {};
 let space = null, spaceId = null;   /* the one you are in, and its key */
@@ -3111,8 +3113,11 @@ function pollXR(dt) {
         hd.trig = true;
         hd.target = hd.hit;
         if (hd.hit && grabStart(hd.hit, hd.ray)) hd.target = null;
+        /* a press on something the space draws on (Abby's maze, a tracing
+           page, the colouring book) is the pen going down: never a teleport */
+        hd.pen = !hd.target && inSpace && space && space.drawsAt && hd.ray ? !!space.drawsAt(hd.ray) : false;
       }
-      if (hd.target) {
+      if (hd.target || hd.pen) {
         /* pointing at something: not a teleport */
       } else if (ctl && !grabbed) {
         aiming = true;
@@ -3122,6 +3127,7 @@ function pollXR(dt) {
       hd.trig = false;
       const wasGrab = grabRay === hd.ray && grabEnd();
       if (wasGrab) { hd.target = null; hd.aimed = null; continue; }
+      if (hd.pen) { hd.pen = false; hd.target = null; hd.aimed = null; continue; }
       if (hd.target) {
         if (hd.target === hd.hit) select(hd.target);         /* released on it */
       } else if (hd.aimed) {
@@ -3880,7 +3886,7 @@ renderer.setAnimationLoop(now => {
     const src = c.userData.src, gp = src && src.gamepad;
     if (!gp) continue;
     const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
-    h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0);
+    h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0, thumbDown(gp.buttons) ? 1 : 0);
   }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 

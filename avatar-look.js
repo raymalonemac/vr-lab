@@ -768,11 +768,51 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     }
   }
 
+  /* --- arms: shoulder to elbow to wrist, bent toward wherever the hand is --
+     Each frame the caller gives the wrists (world positions, or null for a
+     hand that is not there, which then hangs). Elbows bend down, back and out. */
+  const armG = new THREE.Group(); body.add(armG);
+  const longSleeve = T.sleeves === 'long', bare = T.sleeves === 'none';
+  const upperM = bare ? skinM : shM, foreM = longSleeve ? shM : skinM;
+  const UA = .27, FA = .25;
+  const arm = [-1, 1].map(side => {
+    const up = mesh(new THREE.CapsuleGeometry(.036 * (.85 + .15 * build), 1, 4, 12), upperM, null, armG);
+    const fo = mesh(new THREE.CapsuleGeometry(.03 * (.85 + .15 * build), 1, 4, 12), foreM, null, armG);
+    const el = mesh(new THREE.SphereGeometry(.034 * (.85 + .15 * build), 12, 8), longSleeve ? shM : bare ? skinM : skinM, null, armG);
+    return { side, up, fo, el, S: new THREE.Vector3(side * .19 * shw * build, -.085, 0), W: new THREE.Vector3(), E: new THREE.Vector3() };
+  });
+  const _d = new THREE.Vector3(), _p = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0), _m = new THREE.Vector3();
+  const limb = (m, a, b) => {
+    _d.subVectors(b, a); const len = _d.length();
+    m.position.copy(a).add(b).multiplyScalar(.5);
+    m.scale.set(1, Math.max(.01, len - .05), 1);
+    m.quaternion.setFromUnitVectors(_y, _d.normalize());
+  };
+  function arms(lw, rw) {
+    body.updateMatrixWorld();
+    for (const a of arm) {
+      const w = a.side < 0 ? lw : rw;
+      if (w) { a.W.copy(w); body.worldToLocal(a.W); }
+      else a.W.set(a.side * .22 * shw * build, -.58, .04);          /* a hand that is not there: hanging */
+      _d.subVectors(a.W, a.S);
+      let d = _d.length(); const max = UA + FA - .002;
+      if (d > max) { _d.setLength(max); a.W.copy(a.S).add(_d); d = max; }
+      d = Math.max(d, .06);
+      const dir = _d.normalize();
+      const x = (UA * UA - FA * FA + d * d) / (2 * d), h = Math.sqrt(Math.max(0, UA * UA - x * x));
+      _p.set(a.side * .45, -1, .55);                                     /* elbows: down, back, out */
+      _p.addScaledVector(dir, -_p.dot(dir)).normalize();
+      a.E.copy(a.S).addScaledVector(dir, x).addScaledVector(_p, h);
+      limb(a.up, a.S, a.E); limb(a.fo, a.E, a.W); a.el.position.copy(a.E);
+    }
+  }
+  arms(null, null);
+
   /* the hands' colour, for the Quest-style hands avatars.js draws */
   const handLook = { s: L.hands.s, color: L.hands.s === 0 ? L.skin : L.hands.s === 3 ? '#aab4c0' : L.hands.c, ghost: L.hands.s === 4 };
 
   return {
-    head, body, look: L, tick, handLook,
+    head, body, look: L, tick, handLook, arms,
     dispose() { for (const g of geos) g.dispose(); for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); } },
   };
 }
