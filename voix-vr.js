@@ -235,8 +235,9 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   const langKey = makeKey(Rt.G, 0, .25, .26, .09, 'Français', () => setLang(1), { size: .6 });
   /* changing the language puts the phrase into it (on the Mac mini); the
      original is kept, so going back to its language gives it back exactly */
-  let orig = null;
-  async function setLang(d) {
+  let orig = null, pendingTr = null;
+  function setLang(d) { pendingTr = retell(d).finally(() => { pendingTr = null; }); }
+  async function retell(d) {
     const was = LANGS[S.lang];
     S.lang = (S.lang + d + LANGS.length) % LANGS.length; store.set('voix_lang', LANGS[S.lang].id);
     const now = LANGS[S.lang];
@@ -245,7 +246,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     if (was.presets.includes(S.text)) { S.text = now.presets[was.presets.indexOf(S.text)]; return changed(); }
     if (!orig || orig.shown !== S.text) orig = { text: S.text, lang: was.id, shown: S.text };
     if (now.id === orig.lang) { S.text = orig.shown = orig.text; return changed(); }
-    say('Je traduis…');
+    say('Je traduis… (la première fois, jusqu’à une minute)');
     try {
       const j = await (await call('/translate', { text: orig.text, from: orig.lang })).json();
       if (j.text && LANGS[S.lang].id === now.id) { S.text = orig.shown = j.text; S.take = 1; say('Traduit. Appuie sur Écouter.'); }
@@ -281,8 +282,45 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   }
 
   /* ---------------- talking to the mini ---------------- */
-  const audio = new Audio();
-  let lastUrl = null;
+  /* her voice as it is made: raw 16-bit PCM read as it arrives and played
+     back to back at her speed, so she starts within a moment */
+  const STREAM = { ac: null, sources: [] };
+  function streamCtx() {
+    if (!STREAM.ac) STREAM.ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (STREAM.ac.state !== 'running') STREAM.ac.resume().catch(() => {});
+    return STREAM.ac;
+  }
+  function streamStop() { for (const s of STREAM.sources) { try { s.stop(); } catch (_) {} } STREAM.sources = []; }
+  async function playStream(resp, onFirst) {
+    const rate = +resp.headers.get('X-Rate') || 1, sr = +resp.headers.get('X-Sample-Rate') || 24000;
+    const ctx = streamCtx(), reader = resp.body.getReader(), all = [];
+    let left = null, pend = [], pendLen = 0, t = 0, first = true;
+    const flush = force => {
+      if (!pendLen || (!force && pendLen < sr * 0.2)) return;
+      const f = new Float32Array(pendLen); let o = 0;
+      for (const p of pend) { f.set(p, o); o += p.length; }
+      pend = []; pendLen = 0;
+      const buf = ctx.createBuffer(1, f.length, sr); buf.copyToChannel(f, 0);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; src.connect(ctx.destination);
+      t = Math.max(t, ctx.currentTime + 0.05); src.start(t); t += f.length / sr / rate;
+      STREAM.sources.push(src);
+      if (first) { first = false; if (onFirst) onFirst(); }
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      let b = value;
+      if (left) { const m = new Uint8Array(left.length + b.length); m.set(left); m.set(b, left.length); b = m; left = null; }
+      const n = b.length >> 1;
+      if (b.length & 1) left = b.slice(b.length - 1);
+      const i16 = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + n * 2)), f = new Float32Array(n);
+      for (let i = 0; i < n; i++) f[i] = i16[i] / 32768;
+      pend.push(f); pendLen += n; all.push(f); flush(false);
+    }
+    flush(true);
+    return { all, sr, rate };
+  }
+
   function body(extra) {
     const v = curVoice();
     return JSON.stringify(Object.assign({ voice: v.id, age: S.age, style: STYLES[S.style][0], seed: S.seed,
@@ -307,15 +345,16 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   }
   async function listen() {
     if (S.busy) return;
+    if (pendingTr) { say('J’attends la traduction…'); await pendingTr; }
     if (!S.text.trim()) return say('Écris une phrase.', true);
-    S.busy = true; say(curVoice().id === 'new' ? 'Je crée la voix, puis je lis…' : 'Je lis…');
+    streamCtx(); streamStop();
+    S.busy = true; say(curVoice().id === 'new' ? 'Je crée la voix, puis elle parle…' : 'Elle commence…');
     const t0 = performance.now();
+    let firstAt = 0;
     try {
-      const r = await call('/say', { text: S.text });
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl = URL.createObjectURL(await r.blob());
-      audio.src = lastUrl; audio.play().catch(() => {});
-      say(`Prête en ${((performance.now() - t0) / 1000).toFixed(1)} s. Encore pour une autre prise.`);
+      const r = await call('/say', { text: S.text, stream: true });
+      await playStream(r, () => { firstAt = performance.now(); say(`Elle parle (premier son en ${((firstAt - t0) / 1000).toFixed(1)} s).`); });
+      say(firstAt ? `Premier son en ${((firstAt - t0) / 1000).toFixed(1)} s. Encore pour une autre prise.` : 'Je n’ai rien reçu.', !firstAt);
       S.take++;
     } catch (e) { say(e.message, true); }
     S.busy = false;
@@ -392,7 +431,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     console: keys,
     update,
     arm: async () => { loadVoices(); },
-    allOff: () => { audio.pause(); if (rec.on) { rec.on = false; clearTimeout(rec.timer); try { rec.node.disconnect(); rec.stream.getTracks().forEach(t => t.stop()); rec.ctx.close(); } catch (_) {} micKey.userData.accent = false; drawKey(micKey, '🎤 Dicter'); } },
+    allOff: () => { streamStop(); if (rec.on) { rec.on = false; clearTimeout(rec.timer); try { rec.node.disconnect(); rec.stream.getTracks().forEach(t => t.stop()); rec.ctx.close(); } catch (_) {} micKey.userData.accent = false; drawKey(micKey, '🎤 Dicter'); } },
     start: { x: 0, z: 0, yaw: 0 },
     floor: { w: 4.4, d: 4.4, margin: .4 },
     /* for a test */
