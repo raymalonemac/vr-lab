@@ -3748,7 +3748,7 @@ codeEl.addEventListener('keydown', e => { if (e.key === 'Enter') { codeEl.blur()
 const rayEl = document.getElementById('t-raycode');
 const rayShow = () => {
   rayEl.hidden = !(rayName() && !rayPass());
-  codeEl.hidden = !rayName(); codeMsg.hidden = !rayName();   /* no codes for anyone but Ray */
+  codeEl.hidden = true; codeMsg.hidden = true;   /* no avatar code on the front page, for anyone */
 };
 rayShow();
 nameEl.addEventListener('input', rayShow);
