@@ -236,6 +236,19 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   const changed = () => { S.take = 1; drawScreen(); };
   row(L.G, .19, [[-.2, .1, '◀', () => { S.vi = (S.vi - 1 + voiceList().length) % voiceList().length; changed(); }], [.2, .1, '▶', () => { S.vi = (S.vi + 1) % voiceList().length; changed(); }]]);
   const voiceKey = makeKey(L.G, 0, .19, .26, .09, 'Voix', () => { S.vi = (S.vi + 1) % voiceList().length; changed(); }, { size: .55 });
+  /* a little ✕ beside the voice: press twice to delete a saved one */
+  let delArmed = 0;
+  const delKey = makeKey(L.G, .22, .3, .12, .06, '✕', async () => {
+    const v = curVoice();
+    if (v.id === 'a13' || v.id === 'new') return say('Seules les voix sauvées se suppriment.', true);
+    if (performance.now() - delArmed > 3500) { delArmed = performance.now(); return say(`Supprimer « ${v.name} » ? Appuie encore sur ✕.`); }
+    delArmed = 0;
+    try {
+      const j = await (await call('/delete', { id: v.id })).json();
+      S.voices = j.voices.map(x => ({ id: x.id, name: x.id === 'a13' ? 'Sa voix (A13)' : x.name }));
+      S.vi = 0; changed(); say(`Voix « ${v.name} » supprimée.`);
+    } catch (e) { say(e.message, true); }
+  }, { size: .7 });
   row(L.G, .0, [[-.2, .1, '−', () => { S.age = Math.max(6, S.age - 1); changed(); }], [.2, .1, '+', () => { S.age = Math.min(70, S.age + 1); changed(); }]]);
   const ageKey = makeKey(L.G, 0, .0, .26, .09, '17 ans', () => {}, { size: .7 });
   row(L.G, -.19, [[-.2, .1, '◀', () => { S.style = (S.style + STYLES.length - 1) % STYLES.length; changed(); }], [.2, .1, '▶', () => { S.style = (S.style + 1) % STYLES.length; changed(); }]]);
@@ -279,6 +292,10 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   function refreshLabels() {
     const v = curVoice();
     if (voiceKey.userData.label !== v.name) drawKey(voiceKey, v.name);
+    const dl = v.id === 'a13' || v.id === 'new' ? '' : (delArmed ? 'Sûr ?' : '✕');
+    if (delKey.userData.label !== dl) { delKey.userData.accent = !!delArmed; drawKey(delKey, dl); }
+    delKey.visible = !!dl;
+    if (delArmed && performance.now() - delArmed > 3500) delArmed = 0;
     const a = `${S.age} ans`; if (ageKey.userData.label !== a) drawKey(ageKey, a);
     const st = STYLES[S.style][1]; if (styleKey.userData.label !== st) drawKey(styleKey, st);
     const sp = '×' + S.speed.toFixed(2); if (speedKey.userData.label !== sp) drawKey(speedKey, sp);
@@ -382,12 +399,14 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   async function saveFlow() {
     if (S.mode !== 'name') { S.mode = 'name'; S.name = ''; return say('Tape un nom pour cette voix, puis ✓.'); }
     if (!S.name.trim()) return say('Donne un nom à la voix.', true);
+    const baking = Math.abs(S.pitch) >= 0.25;
+    say(baking ? 'Je refais une voix propre à cette hauteur… (quelques secondes)' : 'Je sauve…');
     try {
       const j = await (await call('/save', { name: S.name.trim() })).json();
       S.voices = j.voices.map(v => ({ id: v.id, name: v.id === 'a13' ? 'Sa voix (A13)' : v.name }));
       S.vi = Math.max(0, voiceList().findIndex(v => v.id === j.id));
       S.speed = 1; S.pitch = 0; S.mode = 'phrase';
-      say(`Voix « ${S.name.trim()} » gardée sur le Mac mini.`);
+      say(`Voix « ${S.name.trim()} » gardée${baking ? ', refaite à sa hauteur, sans artefacts' : ''}.`);
     } catch (e) { say(e.message, true); }
   }
   /* ---------------- dictation: recorded here, written out on the mini ---------------- */
