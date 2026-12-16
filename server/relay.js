@@ -11,7 +11,7 @@
 //   node relay.js revoke "Dave"    shut that one code off
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -327,6 +327,33 @@ function log(...a) {
   if (LOGS.length > 600) LOGS.splice(0, LOGS.length - 600);
 }
 
+// ---- the voice studio, passed through -----------------------------------------
+const VOIX_PORT = Number(process.env.VOIX_PORT || 8793);
+const VOIX_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com', 'https://raymalonemac.github.io']);
+function proxyVoix(req, res) {
+  const headers = { 'content-type': req.headers['content-type'] || 'application/json' };
+  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length'];
+  if (req.headers.origin) headers.origin = req.headers.origin;
+  for (const h of ['access-control-request-method', 'access-control-request-headers'])
+    if (req.headers[h]) headers[h] = req.headers[h];
+  const up = httpRequest({ host: '127.0.0.1', port: VOIX_PORT, method: req.method,
+                           path: req.url.slice('/voix'.length) || '/', headers, timeout: 180000 }, r => {
+    res.writeHead(r.statusCode, r.headers);
+    r.pipe(res);
+  });
+  const down = () => {
+    if (!res.headersSent) {
+      const h = { 'content-type': 'application/json' };
+      if (VOIX_ORIGINS.has(req.headers.origin)) { h['access-control-allow-origin'] = req.headers.origin; h.vary = 'Origin'; }
+      res.writeHead(503, h);
+    }
+    res.end(JSON.stringify({ error: 'Le studio ne tourne pas sur le Mac mini (studio.py).' }));
+  };
+  up.on('error', down);
+  up.on('timeout', () => up.destroy());
+  req.pipe(up);
+}
+
 // ---- the server -----------------------------------------------------------
 function serve() {
   const store = Inv.load();
@@ -372,6 +399,10 @@ function serve() {
         return json(res, logOf(which));
       }
     }
+    /* the voice studio (studio.py on this Mini, ~/voice-engine), for
+       raymalone.com/voix and the hidden room in the lab: passed straight
+       through. The studio checks its own code and origins. */
+    if (req.url === '/voix' || req.url.startsWith('/voix/')) return proxyVoix(req, res);
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('nothing here\n');
   });
