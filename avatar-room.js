@@ -16,7 +16,7 @@ const C = {
 };
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 
-import { BOTTOMS, STYLES, BUILDS as _B } from './avatar-look.js';
+import { BOTTOMS, STYLES, AGES, BUILDS as _B } from './avatar-look.js';
 import { buildFigure, normalizeLook, defaultLook, SKINS, FANTASY_SKINS, EYE_COLOURS, HAIR_COLOURS, LIPS, CLOTH_COLOURS, TOPS, PATTERNS,
   HATS, PHONES, EARS, BANDS, GLASSES, TINTS, EYEWEAR, NECKS, BACKS, BUDDIES, HANDS, PLATES, EMOJIS, AURAS,
   FACES, EYES, BROWS, NOSES, MOUTHS, EXPRESSIONS, HAIRS, BEARDS, PAINTS, BUILDS, SHOULDERS, TORSOS, EYE_SIZES } from './avatar-look.js';
@@ -567,6 +567,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const presetRow = { kind: 'preset', label: 'Modèle', get: () => presetAt },
     PRESET_N = PRESETS.length;
   let presetAt = -1;
+  const ageRow = { kind: 'opt', label: 'Âge', items: AGES, get: L => L.age, set: (L, v) => { L.age = v; } };
   /* [wall, position along it, title, face?, rows (with a short label each)] */
   const SECS = [
     [0, -1.55, '💇 Coiffure', true, [['Coiffure', R_('Cheveux', 'Coiffure')], ['Couleur', R_('Cheveux', 'Couleur')], ['Mèches', R_('Cheveux', 'Mèches')]]],
@@ -581,7 +582,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     [2, 1.55, '👖 Le bas', false, [['Le bas', R_('Haut', 'Le bas')], ['Couleur', R_('Couleurs', 'Couleur du bas')], ['Numéro', R_('Motif', 'Numéro (hockey)')]]],
     [2, -3.0, '🎩 Chapeaux', true, [['Chapeau', R_('Chapeaux', 'Chapeau')], ['Couleur', R_('Chapeaux', 'Couleur du chapeau')], ['Oreilles', R_('Chapeaux', 'Oreilles')], ['Casque', R_('Tête', 'Casque d’écoute')], ['Bandeau', R_('Tête', 'Bandeau')]]],
     [2, 3.0, '🎒 Accessoires', false, [['Au cou', R_('Accessoires', 'Au cou')], ['Sur le dos', R_('Accessoires', 'Sur le dos')], ['Couleur', R_('Accessoires', 'Couleur')], ['Compagnon', R_('Compagnon', 'Ton petit compagnon')], ['Aura', R_('Compagnon', 'Aura')]]],
-    [3, -1.55, '🧍 Corps', false, [['Carrure', R_('Corps', 'Carrure')], ['Épaules', R_('Corps', 'Épaules')], ['Buste', R_('Corps', 'Buste')], ['Mains', R_('Mains & nom', 'Mains')], ['Gants', R_('Mains & nom', 'Couleur des gants')]]],
+    [3, -1.55, '🧍 Corps', false, [['Âge', ageRow], ['Carrure', R_('Corps', 'Carrure')], ['Épaules', R_('Corps', 'Épaules')], ['Buste', R_('Corps', 'Buste')], ['Mains', R_('Mains & nom', 'Mains')], ['Gants', R_('Mains & nom', 'Couleur des gants')]]],
     [3, -3.0, '✨ Modèles', false, [['Modèle', presetRow], ['Étiquette', R_('Mains & nom', 'Étiquette du nom')], ['Émoji', R_('Mains & nom', 'Émoji')]]],
   ];
   /* the values a line steps through */

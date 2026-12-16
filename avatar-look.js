@@ -145,6 +145,7 @@ export const BOTTOMS = [['aucun', 'Comme le haut'], ['jean', 'Jean', { c: '#3b5a
 /* boy ↔ girl: five steps of a fader. It narrows or broadens the shoulders
    and chooses which clothes the dressing room offers first; every piece of
    clothing can still be worn by anyone. */
+export const AGES = ['Enfant', 'Adulte'];   /* adults stand bigger; later, they will be the rooms' moderators */
 export const STYLES = ['Garçon', 'Plutôt garçon', 'Entre les deux', 'Plutôt fille', 'Fille'];
 export const PATTERNS = [
   ['uni', 'Uni'], ['rayures', 'Rayures'], ['carreaux', 'Carreaux'], ['pois', 'Pois'], ['flocons', 'Flocons'],
@@ -246,6 +247,7 @@ export function normalizeLook(x, fallback = defaultLook()) {
     plate: { s: int(sub('plate').s, PLATES.length, 0), c: ncol(sub('plate').c), emoji: int(sub('plate').emoji, EMOJIS.length, 0) },
     aura: int(o.aura, AURAS.length, 0),
     style: int(o.style, STYLES.length, 2),
+    age: int(o.age, AGES.length, 1),
     bottom: { s: int(sub('bottom').s, BOTTOMS.length, 0), c: ncol(sub('bottom').c) },
     top: { s: int(t.s, TOPS.length, d.top.s), c: col(t.c, d.top.c), c2: col(t.c2, d.top.c2),
       p: int(t.p, PATTERNS.length, 0), num: int(t.num, 100, 7) },
@@ -908,6 +910,8 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
     for (const o of drop) o.parent.remove(o);
     if (!parts.has('skull')) head.children.slice(0, marks[0] ? marks[0][1] : 0).forEach(o => head.remove(o));
   }
+  /* a child is a smaller figure, an adult a larger one (head stays at the headset) */
+  { const k = L.age ? 1.12 : .84; head.scale.multiplyScalar(k); body.scale.multiplyScalar(k); }
   return {
     head, body, look: L, tick, handLook, arms,
     dispose() { for (const g of geos) g.dispose(); for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); } },
