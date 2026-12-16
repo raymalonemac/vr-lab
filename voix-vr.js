@@ -298,7 +298,12 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   /* her voice as it is made: raw 16-bit PCM read as it arrives and played
      back to back at her speed, so she starts within a moment */
   const STREAM = { ac: null, sources: [] };
+  /* iPhone: play even with the silent switch on (Safari 17+), and start a fresh
+     sound context when iOS has suspended or interrupted the old one */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
   function streamCtx() {
+    const a = STREAM.ac;
+    if (a && (a.state === 'closed' || a.state === 'interrupted')) { try { a.close(); } catch (_) {} STREAM.ac = null; }
     if (!STREAM.ac) STREAM.ac = new (window.AudioContext || window.webkitAudioContext)();
     if (STREAM.ac.state !== 'running') STREAM.ac.resume().catch(() => {});
     return STREAM.ac;
