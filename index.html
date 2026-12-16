@@ -2595,7 +2595,11 @@ let cameFrom = null;
 function hopTo(id) {
   if (!inSpace) { cameFrom = null; return enterSpace(id); }
   const from = spaceId;
-  fadeTo(1, () => { finishLeave(space, true); cameFrom = id === 'cabine' && from !== 'cabine' ? from : null; enterSpace(id); });
+  fadeTo(1, () => {
+    finishLeave(space, true); cameFrom = id === 'cabine' && from !== 'cabine' ? from : null;
+    if (from === 'cabine' && built[id] && built[id].comingBack) built[id].comingBack();
+    enterSpace(id);
+  });
 }
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),

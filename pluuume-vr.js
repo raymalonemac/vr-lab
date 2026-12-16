@@ -789,6 +789,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
                  { big: '🎨', small: 'colorier', col: '#ff9ec4', go: startColoring },
                  { big: '🎲', small: 'au hasard', go: () => startGame(pick(GAMES)[0]) }]);
     HOME.setJars(DB.players);
+    seenMenu = true;
     if (hello) say(NAME ? BAG.next('greet') : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
   }
 
@@ -1938,11 +1939,14 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const GAMEPICKS = new Set([quitBall, ...PRES.flatMap(p => [p.box, p.lidBox, p.tag]), ...baubles, ...things, ...slices]);
   /* she starts in the corner by the light lectern, facing the tree in the
      far corner */
+  let back = false, backSpot = false, seenMenu = false;
   const START = { x: 6.55, z: 6.55 };
   START.yaw = Math.atan2(START.x - TREE.group.position.x, START.z - TREE.group.position.z);
   const api = {
     group,
-    start: START,
+    /* back from the dressing room: the middle of the room, facing the presents */
+    get start() { return backSpot ? { x: 0, z: 0, yaw: Math.atan2(-TREE.group.position.x, -TREE.group.position.z) } : START; },
+    comingBack() { back = true; backSpot = true; setTimeout(() => { backSpot = false; }, 4000); },
     floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
     /* colouring: she stays at the book, no teleport and no stick hops */
     get stay() { return state === 'color'; },
@@ -1959,7 +1963,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       try { GA.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; GA.play().catch(() => {}); } catch (_) {}
       quietReferrer(true);
       BOX.paintLabel(dodos());
-      startWho();
+      if (back) {
+        /* popping back in from the dressing room: no welcome speech, just "te revoilà" */
+        back = false;
+        if (seenMenu) { menu(false); say(NAME ? 'Te revoilà, {n} !' : 'Te revoilà !'); }
+        else startWho();
+      } else startWho();
       /* the radio waits for its play button, like the lab's */
     },
     allOff: () => {

@@ -261,7 +261,7 @@ const shade = (hex, k) => {   /* lighten (k>0) or darken (k<0) a #rrggbb */
   return '#' + c.map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
 };
 
-export function buildFigure(THREE, look, { low = false } = {}) {
+export function buildFigure(THREE, look, { low = false, parts = null, mannequin = false } = {}) {
   const L = normalizeLook(look);
   const seg = low ? 18 : 28;
   const mats = [], geos = [];
@@ -277,9 +277,11 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   const head = new THREE.Group(); head.name = 'avatar-head';
   const body = new THREE.Group(); body.name = 'avatar-body';
 
+  /* each part notes where its pieces start, so a shop display can keep only one */
+  const marks = [], mark = k => marks.push([k, 0, 0]);
   /* --- the head: a sphere pushed into the chosen face shape ------------ */
   const F = FACES[L.face][2];
-  const skinM = mat(L.skin, { roughness: .52 });
+  const skinM = mat(mannequin ? '#e8e2d8' : L.skin, { roughness: mannequin ? .35 : .52 });
   const skinDark = shade(L.skin, -.18);
   const wAt = y => 1 - (y < 0 ? F.jaw * (-y / R) * 1.4 : F.top * (y / R)) - (y < -.5 * R ? F.chin * ((-y / R) - .5) * 2 : 0);
   const sx = F.sx, sy = F.sy * 1.0, sz = 1.04;
@@ -295,6 +297,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     }
     headGeo.computeVertexNormals();
   }
+  marks.push(['skull', head.children.length, body.children.length]);
   mesh(headGeo, skinM, null, head);
 
   /* a point on the face's surface, nudged out by `out` */
@@ -309,6 +312,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), n);
   };
 
+  marks.push(['face', head.children.length, body.children.length]);
   /* ears */
   for (const s of [-1, 1]) {
     const ear = mesh(new THREE.SphereGeometry(.028, 14, 10), skinM, [s * R * sx * wAt(0) * .98, -.006, .006], head);
@@ -466,6 +470,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     }
   }
 
+  marks.push(['hair', head.children.length, body.children.length]);
   /* hair */
   const H = HAIRS[L.hair.s][2];
   if (!H.none) hair(H, mat(L.hair.c, { roughness: .82, side: THREE.DoubleSide }), L.hair.c2 ? mat(L.hair.c2, { roughness: .82 }) : null);
@@ -529,6 +534,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     }
   }
 
+  marks.push(['beard', head.children.length, body.children.length]);
   /* facial hair */
   if (L.beard.s) beard(BEARDS[L.beard.s][0], L.beard.c || (BEARDS[L.beard.s][0] === 'noel' ? '#f4f2ee' : L.hair.c));
   function beard(k, col) {
@@ -563,6 +569,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     if (k === 'collier') shell(-.108, -.07, .62, .004);
   }
 
+  marks.push(['body', head.children.length, body.children.length]);
   /* --- the body: neck, chest, shoulders, the top ----------------------- */
   const st = L.style / 4;                         /* 0 boy … 1 girl */
   const build = [.88, 1, 1.12, 1.26][L.build], shw = [.9, 1, 1.12][L.shoulders] * (1.06 - st * .12), tall = [.82, .9, 1, 1.08, 1.16][L.height];
@@ -634,6 +641,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     tee.rotation.y = Math.PI;
   }
   /* the bottom: a waistband (jeans, track pants, a skirt…) where the body ends */
+  marks.push(['bottom', head.children.length, body.children.length]);
   const BT = BOTTOMS[L.bottom.s][2];
   if (BT && !(T.gown || T.tutu)) {
     const bc = L.bottom.c || BT.c || shade(L.top.c, -.3);
@@ -647,6 +655,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     if (BT.track) for (const s2 of [-1, 1]) mesh(new THREE.BoxGeometry(.008, .14, .008), mat('#f4f1ea'), [s2 * torsoW * 1.02, waistY - .05, 0], body);
   }
 
+  marks.push(['hat', head.children.length, body.children.length]);
   /* --- on the head ------------------------------------------------------ */
   const top = R * sy;                                  /* the crown of the head */
   const hatM = (c = L.hat.c, o) => mat(c, { roughness: .75, ...o });
@@ -693,6 +702,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     const ring = mesh(new THREE.TorusGeometry(.13, .025, 10, 30), mat('#e8e8e8', { roughness: .4 }), [0, -.2, 0], hg); ring.rotation.x = Math.PI / 2;
   }
 
+  marks.push(['phones', head.children.length, body.children.length]);
   /* headphones, animal ears, headbands */
   const ph = PHONES[L.phones.s][0];
   if (ph !== 'aucun') {
@@ -704,6 +714,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
       if (ph === 'chat') { const e = mesh(new THREE.ConeGeometry(.03, .05, 4), pm, [s * .075, top * .95, 0], head); e.rotation.z = s * -.35; }
     }
   }
+  marks.push(['ears', head.children.length, body.children.length]);
   const ear = EARS[L.ears][0];
   if (ear !== 'aucunes') {
     for (const s of [-1, 1]) {
@@ -713,6 +724,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
       if (ear === 'renne') { const am = mat('#8a5a3a'); const a = mesh(new THREE.CylinderGeometry(.007, .009, .12, 6), am, [s * .055, top + .05, .01], head); a.rotation.z = s * -.35; for (const [dy, dz] of [[.03, .3], [.06, .5]]) { const b = mesh(new THREE.CylinderGeometry(.005, .006, .05, 6), am, [s * (.07 + dy * .25), top + .04 + dy, .01], head); b.rotation.z = s * (dz + .4); } }
     }
   }
+  marks.push(['band', head.children.length, body.children.length]);
   const band = BANDS[L.band.s][0];
   if (band !== 'aucun') {
     const bm = mat(L.band.c, { roughness: .6 });
@@ -722,6 +734,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     if (band === 'etoiles') for (const s of [-1, 0, 1]) { const st = mesh(new THREE.OctahedronGeometry(.02), mat('#f2c33a', { metalness: .5, roughness: .3, emissive: '#6a4a00' }), [s * .05, top + .045 - Math.abs(s) * .02, -.01], head); mesh(new THREE.CylinderGeometry(.002, .002, .05, 4), mat('#333'), [s * .05, top + .015 - Math.abs(s) * .02, -.01], head); }
   }
 
+  marks.push(['glasses', head.children.length, body.children.length]);
   /* glasses and eyewear */
   const GL = GLASSES[L.glasses.s][2];
   if (GL) {
@@ -758,6 +771,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   if (ew === 'pirate') { const g = new THREE.Group(); g.position.copy(surf(eyeX, eyeY, .006)); facing(g, eyeX, eyeY); head.add(g); const p = mesh(new THREE.CircleGeometry(.026, 18), basic('#111', { side: THREE.DoubleSide }), null, g); p.scale.y = .85; const st = mesh(new THREE.TorusGeometry(R * 1.03, .003, 4, 30), mat('#111'), [0, eyeY + .02, 0], head); st.rotation.set(Math.PI / 2, -.3, 0); }
   if (ew === 'ski') { const v = mesh(new THREE.CapsuleGeometry(.032, .08, 6, 16), mat(L.glasses.c === '#33373e' ? '#f08a24' : L.glasses.c, { roughness: .1, metalness: .6 }), [0, eyeY + .006, -R * sz - .004], head); v.rotation.z = Math.PI / 2; v.scale.z = .5; mesh(new THREE.TorusGeometry(R * 1.05, .01, 6, 30), mat('#2a2a2a'), [0, eyeY + .006, 0], head).rotation.x = Math.PI / 2; }
 
+  marks.push(['neck', head.children.length, body.children.length]);
   /* --- around the neck and on the back ----------------------------------- */
   const nk = NECKS[L.neck.s][0], nm = mat(L.neck.c, { roughness: .8 });
   if (nk === 'foulard' || nk === 'cache-cou') { const r = mesh(new THREE.TorusGeometry(.058, nk === 'cache-cou' ? .03 : .022, 10, 24), nm, [0, -.02, 0], body); r.rotation.x = Math.PI / 2; if (nk === 'foulard') { const t = mesh(new THREE.BoxGeometry(.05, .16, .015), nm, [.035, -.11, -bodyD - .01], body); t.rotation.z = .12; } }
@@ -767,6 +781,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   if (nk === 'noeud') for (const s of [-1, 1]) { const b = mesh(new THREE.ConeGeometry(.02, .04, 4), nm, [s * .019, -.06, -bodyD - .008], body); b.rotation.z = s * Math.PI / 2; }
   if (nk === 'cravate') { mesh(new THREE.BoxGeometry(.03, .025, .01), nm, [0, -.06, -bodyD - .008], body); const t = mesh(new THREE.BoxGeometry(.035, .18, .006), nm, [0, -.16, -bodyD - .006], body); }
   if (nk === 'medaille') { const r = mesh(new THREE.TorusGeometry(.07, .004, 6, 24, Math.PI), nm, [0, -.04, -bodyD * .6], body); r.rotation.set(Math.PI / 2 + .9, 0, Math.PI); const m = mesh(new THREE.CylinderGeometry(.025, .025, .006, 20), mat('#f2c33a', { metalness: .8, roughness: .25 }), [0, -.13, -bodyD - .01], body); m.rotation.x = Math.PI / 2; }
+  marks.push(['back', head.children.length, body.children.length]);
   const bk = BACKS[L.back.s][0], km = mat(L.back.c, { roughness: .7 });
   const backZ = bodyD + .01;
   if (bk === 'sac') { const b = mesh(new THREE.BoxGeometry(.22 * build, .26, .09), km, [0, -.24, backZ + .045], body); mesh(new THREE.BoxGeometry(.18, .1, .02), mat(shade(L.back.c, -.15)), [0, -.3, backZ + .1], body); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.025, .28, .012), mat('#33373e'), [s * .07, -.2, -bodyD - .002], body); }
@@ -782,6 +797,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   }
   if (bk === 'guitare') { const g = new THREE.Group(); g.position.set(0, -.25, backZ + .05); g.rotation.z = .7; body.add(g); mesh(new THREE.SphereGeometry(.11, 18, 12), km, [0, -.06, 0], g).scale.z = .35; mesh(new THREE.SphereGeometry(.085, 18, 12), km, [0, .07, 0], g).scale.z = .35; mesh(new THREE.BoxGeometry(.03, .3, .02), mat('#5a3a22'), [0, .27, 0], g); mesh(new THREE.CircleGeometry(.03, 16), basic('#1a1a1a'), [0, 0, .04], g); }
 
+  marks.push(['buddy', head.children.length, body.children.length]);
   /* --- a little friend floating by your shoulder ------------------------ */
   const bud = BUDDIES[L.buddy][0];
   let buddy = null;
@@ -804,6 +820,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     if (bud === 'papillon') { const wm = mat('#9b5ad6', { side: THREE.DoubleSide, roughness: .4 }); for (const s of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(.03, 16), wm, [s * .025, 0, 0], buddy); w.rotation.y = s * .6; fig_flaps.push(w); w.userData.flap = s; w.userData.small = 1; } mesh(new THREE.CapsuleGeometry(.004, .03, 4, 6), mat('#2a2a2a'), null, buddy); }
   }
 
+  marks.push(['aura', head.children.length, body.children.length]);
   /* --- an aura: a few drifting sparkles around you (never on Quest 2) --- */
   let aura = null;
   const au = AURAS[L.aura][0];
@@ -835,6 +852,7 @@ export function buildFigure(THREE, look, { low = false } = {}) {
     }
   }
 
+  marks.push(['arms', head.children.length, body.children.length]);
   /* --- arms: shoulder to elbow to wrist, bent toward wherever the hand is --
      Each frame the caller gives the wrists (world positions, or null for a
      hand that is not there, which then hangs). Elbows bend down, back and out. */
@@ -878,6 +896,18 @@ export function buildFigure(THREE, look, { low = false } = {}) {
   /* the hands' colour, for the Quest-style hands avatars.js draws */
   const handLook = { s: L.hands.s, color: L.hands.s === 0 ? L.skin : L.hands.s === 3 ? '#aab4c0' : L.hands.c, ghost: L.hands.s === 4 };
 
+  /* a shop display keeps only the parts it shows */
+  if (parts) {
+    marks.push(['end', head.children.length, body.children.length]);
+    const drop = [];
+    for (let i = 0; i < marks.length - 1; i++) {
+      const [k, h0, b0] = marks[i], [, h1, b1] = marks[i + 1];
+      if (parts.has(k)) continue;
+      drop.push(...head.children.slice(h0, h1), ...body.children.slice(b0, b1));
+    }
+    for (const o of drop) o.parent.remove(o);
+    if (!parts.has('skull')) head.children.slice(0, marks[0] ? marks[0][1] : 0).forEach(o => head.remove(o));
+  }
   return {
     head, body, look: L, tick, handLook, arms,
     dispose() { for (const g of geos) g.dispose(); for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); } },
