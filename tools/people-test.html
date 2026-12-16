@@ -18,12 +18,13 @@ const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 50);
 const q = new URLSearchParams(location.search);
 const ids = (q.get("p") || "casual_woman,office_man,casual_man").split(",");
 window.go = async () => {
-  const presets = await loadPresets();
+  const RAY = q.has("ray");
+  const presets = await loadPresets({ ray: true });
   const t0 = performance.now();
   const people = [];
   for (const [i, id] of ids.entries()) {
     const p = presets.find((x) => x.id === id);
-    const vrm = await makePerson(p.recipe);
+    const vrm = await makePerson(p.recipe, { ray: RAY });
     for (const [b, r] of Object.entries({ leftUpperArm: [0, 0, -1.2], rightUpperArm: [0, 0, 1.2], leftLowerArm: [0, -.15, 0], rightLowerArm: [0, .15, 0] }))
       vrm.humanoid.getNormalizedBoneNode(b)?.rotation.set(...r);
     vrm.update(0);

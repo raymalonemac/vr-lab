@@ -45,10 +45,18 @@ let baseP = null;
 export const loadPeople = () => baseP ??= loadBase(A).then((base) => { base.loadMore().catch(() => {}); return base; });
 
 let presetsP = null;
-export const loadPresets = () => presetsP ??= fetchRetry(A + "presets/presets.json").then((r) => r.json()).then((p) => p.presets);
+const loadAllPresets = () => presetsP ??= fetchRetry(A + "presets/presets.json").then((r) => r.json()).then((p) => p.presets);
+/** Ready-made people. Some (the astronaut) are Ray's alone: pass { ray: true } to include them. */
+export const loadPresets = ({ ray = false } = {}) => loadAllPresets().then((list) => list.filter((p) => ray || !p.rayOnly));
+/** Is this catalog item reserved for Ray (the astronaut suit, boots and helmet)? */
+export async function rayOnlyItem(slot, id) {
+  const base = await loadPeople();
+  return !!base.index.categories[slot]?.items.find((i) => i.id === id)?.rayOnly;
+}
 
 /** Fills in a recipe from anywhere (a friend, the relay, an old save) with this catalog's rules. */
-export async function cleanRecipe(found) {
+/** `ray`: the person is Ray with his code. Anyone else loses Ray-only items (they fall back to the defaults). */
+export async function cleanRecipe(found, { ray = false } = {}) {
   const base = await loadPeople(), index = base.index;
   const next = found && typeof found === "object" && !Array.isArray(found) ? structuredClone(found) : {};
   const merged = structuredClone(DEFAULT_RECIPE);
@@ -57,6 +65,10 @@ export async function cleanRecipe(found) {
   for (const k of ["gender", "age", "muscle", "weight"]) merged.body[k] = clamp01(+merged.body[k], DEFAULT_RECIPE.body[k]);
   merged.height = Math.min(1.15, Math.max(0.85, +merged.height || 1));
   for (const slot of ITEM_SLOTS) {
+    if (!ray) {
+      const id = slot === "hair" ? merged.hair?.style : merged[slot];
+      if (id && index.categories[slot]?.items.find((i) => i.id === id)?.rayOnly) merged[slot] = slot === "hat" ? null : DEFAULT_RECIPE[slot];
+    }
     const id = slot === "hair" ? merged.hair?.style : merged[slot];
     if (id && !index.categories[slot]?.items.some((i) => i.id === id)) {
       if (slot === "hair") merged.hair.style = DEFAULT_RECIPE.hair.style; else merged[slot] = DEFAULT_RECIPE[slot];
@@ -116,9 +128,9 @@ function beardShadeCanvas() {
 
 // ---- One build ---------------------------------------------------------------------------------
 /** The recipe as a VRM file (ArrayBuffer). `texSize`: the most pixels a side for skin and clothes. */
-export async function buildVRM(recipeIn, { texSize = 1024 } = {}) {
+export async function buildVRM(recipeIn, { texSize = 1024, ray = false } = {}) {
   const base = await loadPeople(), index = base.index;
-  const recipe = await cleanRecipe(recipeIn);
+  const recipe = await cleanRecipe(recipeIn, { ray });
   const paintOf = (slot, id) => id ? index.categories[slot]?.items.find((i) => i.id === id)?.paint ?? null : null;
   const isSkirt = (slot, id) => !!index.categories[slot]?.items.find((i) => i.id === id)?.skirt;
   const entryOf = (slot, id) => id ? index.categories[slot]?.items.find((i) => i.id === id) ?? null : null;
@@ -425,7 +437,9 @@ export async function loadVRM(buffer) {
 
 const built = new Map();  // recipe json -> Promise<ArrayBuffer>
 /** A new avatar for the recipe (the build is cached: a second person with the same look is quick). */
-export async function makePerson(recipe, opts = {}) {
+/** opts.ray: true only for Ray with his code (Ray-only items, like the astronaut suit, stay on). */
+export async function makePerson(recipeIn, opts = {}) {
+  const recipe = await cleanRecipe(recipeIn, { ray: !!opts.ray });
   const key = JSON.stringify(recipe) + "|" + (opts.texSize ?? 1024);
   if (!built.has(key)) {
     const job = buildVRM(recipe, opts);
