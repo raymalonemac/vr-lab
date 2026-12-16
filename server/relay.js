@@ -92,6 +92,19 @@ const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space)
    object the pages check themselves. The relay only keeps it, under 3 KB. */
 const lookOf = v => { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; try { return JSON.stringify(v).length <= 3000 ? v : null; } catch { return null; } };
 
+/* The name Ray without Ray's code does not get in: that socket waits alone in
+   a room of its own (nobody sees, hears or reaches it) until the code comes. */
+function holdRay(c, asked) {
+  const hold = isRay(asked) && !c.ray;
+  if (hold && !c.held) {
+    c.held = true; c.wantSpace = c.space && !c.space.startsWith('hold:') ? c.space : 'lab';
+    enter(c, 'hold:' + c.id);
+    log('kept out: the name Ray without Ray’s code, from', c.ip);
+  } else if (!hold && c.held) {
+    c.held = false;
+    enter(c, c.wantSpace || 'lab');
+  }
+}
 function enter(c, space) {
   const was = c.space;
   if (was && rooms.has(was)) {
@@ -99,10 +112,10 @@ function enter(c, space) {
     r.members.delete(c.id);
     if (r.lead === c.id) r.lead = r.members.values().next().value || null;
     toRoom(was, { t: 'left', id: c.id });
-    if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; }
+    if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; if (was.startsWith('hold:')) rooms.delete(was); }
   }
   c.space = space;
-  STATS.spaces[space] = (STATS.spaces[space] || 0) + 1;
+  if (!space.startsWith('hold:')) STATS.spaces[space] = (STATS.spaces[space] || 0) + 1;
   if (c.trail && c.trail[c.trail.length - 1] !== space) c.trail.push(space);
   const r = room(space);
   if (!r.lead) r.lead = c.id;
@@ -129,7 +142,7 @@ function drop(c, why) {
     r.members.delete(c.id);
     if (r.lead === c.id) r.lead = r.members.values().next().value || null;
     toRoom(c.space, { t: 'left', id: c.id });
-    if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; }
+    if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; if (c.space.startsWith('hold:')) rooms.delete(c.space); }
   }
   clearTimeout(c.helloTimer);
   if (c.ok) {
@@ -624,6 +637,7 @@ function serve() {
           ? `${c.name} is in, on ${inv.name}'s invite, from ${c.ip}`
           : `${c.name} is in, through the open door, from ${c.ip}`);
         enter(c, SPACES.has(m.space) ? m.space : 'lab');
+        holdRay(c, m.name);
         /* With a name already: tell at once. A first visit arrives as
            "someone" before the name is typed: wait for it (up to 20 s, or
            until they leave), so the text says who it is. */
@@ -640,6 +654,7 @@ function serve() {
         }
         case 'space': {
           if (!SPACES.has(m.space) || m.space === c.space) break;
+          if (c.held) { c.wantSpace = m.space; break; }
           if (room(m.space).members.size >= MAX_ROOM) { STATS.refused.roomFull++; send(c, { t: 'full', space: m.space }); break; }
           enter(c, m.space);
           break;
@@ -668,6 +683,7 @@ function serve() {
           c.name = clean(m.name);
           c.ray = rayPassOk(m.ray);
           if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
+          holdRay(c, m.name);
           if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
           break;
         }

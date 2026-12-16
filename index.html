@@ -2084,8 +2084,9 @@ if (aboutWall) {
   faceMesh.userData.hover = 0;
   interactive.push(faceMesh); radio.meshes.push(faceMesh);
   radioPaint();
-  /* to the right of the radio: the Mac mini's status page, only for Ray with his code */
-  miniPanel = makeMiniPanel({ THREE, parent: g, x: 2.62, y: 1.55, interactive, ray: () => raycaster, click: clickSound,
+  /* to the right of the radio: a MAC MINI key (only for Ray with his code) that opens
+     the Mac mini's status page as a floating window you can move and resize */
+  miniPanel = makeMiniPanel({ THREE, parent: room, wall: g, x: 1.78, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound,
     pass: () => rayPass(), face: UI_FACE, mono: UI_MONO, accent: A, anisotropy: MAX_ANISO });
 }
 /* The radio starts off: nothing plays until somebody presses play. At
@@ -3560,7 +3561,17 @@ function stand() {              /* inside the ring, where the plaques face you *
   yaw = 0; pitch = 0;
 }
 
+/* The name Ray does not get in without Ray's code (the relay keeps such a visitor out too). */
+function rayBlocked() {
+  if (!(rayName() && !rayPass())) return false;
+  const note = document.getElementById('t-note');
+  note.textContent = 'Le nom Ray demande le code de Ray.';
+  const box = document.getElementById('t-raycode');
+  box.hidden = false; try { box.focus(); } catch (_) {}
+  return true;
+}
 function enterDesktop() {
+  if (rayBlocked()) return;
   /* with friends on the line, talking is on from the start (the browser asks once) */
   if (company.live && !company.voiceOn) company.startVoice();
   mode = 'desktop';
@@ -3581,6 +3592,7 @@ const btnVR = document.getElementById('btn-vr');
 const btnDesk = document.getElementById('btn-desk');
 
 async function enterVR() {
+  if (rayBlocked()) return;
   try {
     const session = await navigator.xr.requestSession('immersive-vr', {
       optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers']
@@ -3943,7 +3955,7 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
-  if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine());
+  if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
   avatarButton();
   animateHalo(t);
