@@ -83,6 +83,7 @@
   }
   .namer input::placeholder { color: var(--dim); }
   #t-code.masked { -webkit-text-security: disc; text-security: disc; }   /* the avatar code is not shown on screen */
+  #t-raycode { -webkit-text-security: disc; text-security: disc; }       /* nor Ray's code */
   .namer #t-code { margin-top: 10px; font-size: 15px; letter-spacing: .04em; }
   .namer #t-codemsg { display: block; min-height: 1.2em; margin-top: 6px; font-size: 13px; color: var(--dim); }
   .namer input:focus { box-shadow: var(--inset); }
@@ -224,7 +225,7 @@
       <input id="t-code" class="masked" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
              spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
       <span id="t-codemsg"></span>
-      <input id="t-raycode" type="password" maxlength="32" autocomplete="off" enterkeyhint="done"
+      <input id="t-raycode" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
              placeholder="Code de Ray" hidden style="margin-top:10px">
     </p>
     <div class="row">
