@@ -354,6 +354,32 @@ function proxyVoix(req, res) {
   req.pipe(up);
 }
 
+// ---- the Mac mini status page, passed through ---------------------------------
+const MINI_PORT = Number(process.env.MINI_PORT || 8795);
+function proxyMini(req, res) {
+  const headers = { 'content-type': req.headers['content-type'] || 'application/json' };
+  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length'];
+  if (req.headers.origin) headers.origin = req.headers.origin;
+  for (const h of ['access-control-request-method', 'access-control-request-headers'])
+    if (req.headers[h]) headers[h] = req.headers[h];
+  const up = httpRequest({ host: '127.0.0.1', port: MINI_PORT, method: req.method,
+                           path: req.url.slice('/mini'.length) || '/', headers, timeout: 60000 }, r => {
+    res.writeHead(r.statusCode, r.headers);
+    r.pipe(res);
+  });
+  const down = () => {
+    if (!res.headersSent) {
+      const h = { 'content-type': 'application/json' };
+      if (STATS_ORIGINS.has(req.headers.origin)) { h['access-control-allow-origin'] = req.headers.origin; h.vary = 'Origin'; }
+      res.writeHead(503, h);
+    }
+    res.end(JSON.stringify({ error: 'La page d’état ne tourne pas sur le Mac mini (mini/status.py).' }));
+  };
+  up.on('error', down);
+  up.on('timeout', () => up.destroy());
+  req.pipe(up);
+}
+
 // ---- the server -----------------------------------------------------------
 function serve() {
   const store = Inv.load();
@@ -403,6 +429,8 @@ function serve() {
        raymalone.com/voix and the hidden room in the lab: passed straight
        through. The studio checks its own code and origins. */
     if (req.url === '/voix' || req.url.startsWith('/voix/')) return proxyVoix(req, res);
+    /* the Mac mini status page (raymalone.com/mini): it checks its own passkeys */
+    if (req.url === '/mini' || req.url.startsWith('/mini/')) return proxyMini(req, res);
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('nothing here\n');
   });
