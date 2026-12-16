@@ -13,6 +13,7 @@ import { fetchRetry, loadBase, morphBody, loadItem, fitItem, visibleBodyIndices,
 import { fitRig, tPose, skinPositions, smoothNormals, encodeImage, writeVRM } from "./lib/vrm-export.js";
 import { addHairSprings, springBoneExtension } from "./lib/springs.js";
 import { skirtSkin } from "./lib/cloth.js";
+import { addEva } from "./eva.js";
 
 export const A = new URL("./assets/", import.meta.url).href;
 export { ageYears };
@@ -120,11 +121,14 @@ export async function buildVRM(recipeIn, { texSize = 1024 } = {}) {
   const recipe = await cleanRecipe(recipeIn);
   const paintOf = (slot, id) => id ? index.categories[slot]?.items.find((i) => i.id === id)?.paint ?? null : null;
   const isSkirt = (slot, id) => !!index.categories[slot]?.items.find((i) => i.id === id)?.skirt;
+  const entryOf = (slot, id) => id ? index.categories[slot]?.items.find((i) => i.id === id) ?? null : null;
+  const hat = entryOf("hat", recipe.hat), outfit = entryOf("outfit", recipe.outfit);
   const worn = new Map();
 
   // Items: fitted positions plus a texture canvas (hair-like ones recolored).
   const wanted = [...ALWAYS.map((s) => [s, s === "eyes" ? "low-poly" : s]),
-    ...ITEM_SLOTS.map((s) => [s, s === "hair" ? recipe.hair.style : recipe[s]]).filter(([s, id]) => id && !paintOf(s, id))];
+    ...ITEM_SLOTS.map((s) => [s, s === "hair" ? recipe.hair.style : recipe[s]])
+      .filter(([s, id]) => id && !paintOf(s, id) && !entryOf(s, id)?.proc && !(s === "hair" && hat?.hidesHair))];  // made in three.js (eva.js), or under a helmet
   await Promise.all(wanted.map(async ([slot, id]) => {
     const item = await loadItem(base, id);
     const entry = { item, fitted: new Float32Array(item.info.vertexCount * 3) };
@@ -149,7 +153,8 @@ export async function buildVRM(recipeIn, { texSize = 1024 } = {}) {
   for (const [slot, entry] of worn) {
     fitItem(entry.item, current, entry.fitted);
     if (slot === "eyebrows") raiseAlongSkin(entry, normals, recipe.eyebrowHeight / 10);
-    if (INFLATE[slot]) inflate(entry, INFLATE[slot]);
+    const puff = entry.item.info.inflate ?? INFLATE[slot];  // bulky garments (the spacesuit) stand off the body
+    if (puff) inflate(entry, puff);
   }
   if (worn.has("top") && worn.has("bottom")) tuck(worn.get("bottom"), worn.get("top"));
   let tucked = null;
@@ -163,6 +168,10 @@ export async function buildVRM(recipeIn, { texSize = 1024 } = {}) {
   // Skin texture.
   const skin = canvasOf(texSize, texSize);
   await paintSkin(skin, recipe, index, worn, paintOf);
+  if (outfit?.gloves) {  // the suit's gloves are painted over the hands of the skin
+    const gl = await bitmap(A + "textures/view/eva_gloves.png");
+    skin.getContext("2d").drawImage(gl, 0, 0, skin.width, skin.height);
+  }
 
   // VRM (editor.js exportVRM()).
   const { heads, tails } = fitRig(base.rig, current);
@@ -425,6 +434,9 @@ export async function makePerson(recipe, opts = {}) {
     if (built.size > 12) built.delete(built.keys().next().value);
   }
   const vrm = await loadVRM((await built.get(key)).slice(0));
+  const base = await loadPeople(), entry = (slot, id) => base.index.categories[slot]?.items.find((i) => i.id === id);
+  const helmet = entry("hat", recipe?.hat)?.proc === "eva_helmet", pack = !!entry("outfit", recipe?.outfit)?.eva;
+  if (helmet || pack) addEva(THREE, vrm, { helmet, pack });
   const h = recipe?.height ?? 1;
   if (h !== 1) vrm.scene.scale.setScalar(h);
   return vrm;

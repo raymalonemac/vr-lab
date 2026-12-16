@@ -28,12 +28,14 @@ window.go = async () => {
       vrm.humanoid.getNormalizedBoneNode(b)?.rotation.set(...r);
     vrm.update(0);
     vrm.scene.position.x = (i - (ids.length - 1) / 2) * 0.75;
-    vrm.scene.rotation.y = (i - (ids.length - 1) / 2) * -0.25;
+    vrm.scene.rotation.y = (i - (ids.length - 1) / 2) * -0.25 + (+q.get("yaw") || 0);
     scene.add(vrm.scene); people.push(vrm);
     for (let k = 0; k < 30; k++) vrm.update(1 / 60);
   }
   const close = q.get("face");
-  if (close) { camera.position.set(0, 1.62, 0.75); camera.lookAt(0, 1.58, 0); }
+  if (q.get("cam")) { const c = q.get("cam").split(",").map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); }
+  else if (close) { camera.position.set(0, 1.62, 0.75); camera.lookAt(0, 1.58, 0); }
+  else if (q.get("zoom")) { const z = +q.get("zoom"); camera.position.set(0, 1.0, 4.6 / z); camera.lookAt(0, 0.95, 0); }
   else { camera.position.set(0, 1.15, 4.6); camera.lookAt(0, 0.92, 0); }
   renderer.render(scene, camera);
   if (!q.has("still")) { const t0s = performance.now(); renderer.setAnimationLoop(() => { const t = (performance.now() - t0s) / 1000; people.forEach((v, i) => { v.scene.rotation.y = t * 0.4 + i; v.update(1 / 60); }); renderer.render(scene, camera); }); }

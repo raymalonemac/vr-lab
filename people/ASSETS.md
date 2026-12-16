@@ -200,3 +200,9 @@ MPFB 2. Each item's own files were checked to say CC0; this list is generated fr
 ## Skins and eyes
 
 MakeHuman's CC0 skins (young_caucasian_male, young_caucasian_female, young_asian_male, young_asian_female, young_african_male, young_african_female, middleage_caucasian_male, middleage_caucasian_female, middleage_asian_male, middleage_asian_female, middleage_african_male, middleage_african_female, old_caucasian_male, old_caucasian_female, old_asian_male, old_asian_female, old_african_male, old_african_female) and eye textures.
+
+## Added for the VR Lab
+
+| Item | Author | License |
+|---|---|---|
+| Combinaison spatiale (EVA suit texture, painted by `pipeline/paint_eva.py` onto the MC-SkinSuit_2022 mesh), Bottes spatiales (texture on hero_boots_1), gloves, and the helmet, backpack and chest module made in `eva.js` | VR Lab (our own work, no agency logos or insignia) | CC0 |
