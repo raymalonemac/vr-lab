@@ -223,6 +223,8 @@
       <input id="t-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
              spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
       <span id="t-codemsg"></span>
+      <input id="t-raycode" type="password" maxlength="32" autocomplete="off" enterkeyhint="done"
+             placeholder="Code de Ray" hidden style="margin-top:10px">
     </p>
     <div class="row">
       <button class="primary" id="btn-vr"></button>
@@ -2114,7 +2116,11 @@ if (THEME.studio) {
 /* --- a small microphone on the floor in a corner: the hidden way into the
        voice studio. Nothing marks it, three quick presses open it, and it is
        only there at all when the name given at the door is Ray. --- */
-const voixMine = () => /^ray$/i.test(String(myName() || '').trim());
+/* The name Ray needs Ray's code once on each device (kept 30 days); the
+   relay checks it too, so nobody else shows up in the room as Ray. */
+const rayName = () => /^ray$/i.test(String(myName() || '').trim());
+const rayPass = () => { try { const p = JSON.parse(localStorage.getItem('rayPass') || 'null'); return p && p.exp > Date.now() ? p.t : ''; } catch { return ''; } };
+const voixMine = () => rayName() && !!rayPass();
 let voixMic = null;
 {
   const g = new THREE.Group();
@@ -3677,6 +3683,28 @@ async function bringLook() {
 }
 codeEl.addEventListener('change', bringLook);
 codeEl.addEventListener('keydown', e => { if (e.key === 'Enter') { codeEl.blur(); bringLook(); } });
+/* The name Ray: a box for Ray's code appears under the name, once per device. */
+const rayEl = document.getElementById('t-raycode');
+const rayShow = () => { rayEl.hidden = !(rayName() && !rayPass()); };
+rayShow();
+nameEl.addEventListener('input', rayShow);
+rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); });
+rayEl.addEventListener('change', async () => {
+  const code = rayEl.value.trim();
+  if (!code) return;
+  rayEl.disabled = true;
+  try {
+    const r = await fetch('https://vrlab.raymalone.com/ray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+    const j = await r.json();
+    rayEl.value = '';
+    if (j.pass) {
+      try { localStorage.setItem('rayPass', JSON.stringify({ t: j.pass, exp: j.exp })); } catch {}
+      rayEl.hidden = true;
+      if (company.rename) company.rename(nameEl.value.slice(0, 18));
+    } else rayEl.placeholder = j.error || 'Mauvais code';
+  } catch { rayEl.placeholder = 'Le relais ne répond pas'; }
+  rayEl.disabled = false;
+});
 mClose.textContent = T('close');
 btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
 btnDesk.addEventListener('click', enterDesktop);

@@ -13,7 +13,7 @@
 
 import { createServer, request as httpRequest } from 'node:http';
 import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
-import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
@@ -146,6 +146,54 @@ function drop(c, why) {
    which lives in server/stats-key.txt next to the invites and never goes
    into Git. Made with: node relay.js statskey */
 const KEY_FILE = join(HERE, 'stats-key.txt');
+/* Ray's code (node relay.js raycode <code>): the name Ray needs it. Kept
+   hashed in server/ray-code.txt, never in Git. A right code earns a pass for
+   30 days on that device; a new code ends every pass. */
+const RAY_FILE = join(HERE, 'ray-code.txt');
+const rayHash = () => { try { return readFileSync(RAY_FILE, 'utf8').trim(); } catch { return ''; } };
+const isRay = n => /^ray$/i.test(String(n || '').trim());
+let rayMiss = { at: 0, n: 0 };
+function rayCodeOk(code) {
+  const [salt, want] = rayHash().split(':');
+  if (!salt || !want) return false;
+  const got = scryptSync(String(code || ''), salt, 32).toString('hex');
+  return got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+function rayPassOk(p) {
+  const [exp, sig] = String(p || '').split('.');
+  if (!exp || !sig || Number(exp) < Date.now() || !rayHash()) return false;
+  const want = createHmac('sha256', rayHash()).update(exp).digest('hex');
+  return sig.length === want.length && timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+}
+function rayDoor(req, res) {
+  const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+  if (o && (VOIX_ORIGINS.has(o) || /^http:\/\/localhost(:\d+)?$/.test(o))) {
+    h['access-control-allow-origin'] = o; h.vary = 'Origin';
+    h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'POST';
+  }
+  if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); }
+  let body = '';
+  req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
+  req.on('end', () => {
+    if (Date.now() - rayMiss.at > 600000) rayMiss = { at: Date.now(), n: 0 };
+    let out;
+    if (!rayHash()) out = { error: 'Pas encore de code : node relay.js raycode <code>' };
+    else if (rayMiss.n >= 8) out = { error: 'Trop d’essais, attends 10 min' };
+    else {
+      let code = ''; try { code = JSON.parse(body).code; } catch {}
+      if (rayCodeOk(code)) {
+        const exp = String(Date.now() + 30 * 86400000);
+        out = { pass: exp + '.' + createHmac('sha256', rayHash()).update(exp).digest('hex'), exp: Number(exp) };
+        log('Ray’s code accepted from', req.headers['cf-connecting-ip'] || 'here');
+      } else {
+        rayMiss.n++;
+        out = { error: 'Mauvais code' };
+        log('wrong Ray code from', req.headers['cf-connecting-ip'] || 'here');
+      }
+    }
+    res.writeHead(200, h); res.end(JSON.stringify(out));
+  });
+}
 const STATS_ORIGINS = new Set(['https://raymalone.com', 'https://www.raymalone.com']);
 const statsKey = () => { try { return readFileSync(KEY_FILE, 'utf8').trim(); } catch { return ''; } };
 let keyMiss = { at: 0, n: 0 };
@@ -391,6 +439,32 @@ function proxyVoix(req, res) {
   req.pipe(up);
 }
 
+// ---- the Mac mini status page, passed through ---------------------------------
+const MINI_PORT = Number(process.env.MINI_PORT || 8795);
+function proxyMini(req, res) {
+  const headers = { 'content-type': req.headers['content-type'] || 'application/json' };
+  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length'];
+  if (req.headers.origin) headers.origin = req.headers.origin;
+  for (const h of ['access-control-request-method', 'access-control-request-headers'])
+    if (req.headers[h]) headers[h] = req.headers[h];
+  const up = httpRequest({ host: '127.0.0.1', port: MINI_PORT, method: req.method,
+                           path: req.url.slice('/mini'.length) || '/', headers, timeout: 60000 }, r => {
+    res.writeHead(r.statusCode, r.headers);
+    r.pipe(res);
+  });
+  const down = () => {
+    if (!res.headersSent) {
+      const h = { 'content-type': 'application/json' };
+      if (STATS_ORIGINS.has(req.headers.origin)) { h['access-control-allow-origin'] = req.headers.origin; h.vary = 'Origin'; }
+      res.writeHead(503, h);
+    }
+    res.end(JSON.stringify({ error: 'La page d’état ne tourne pas sur le Mac mini (mini/status.py).' }));
+  };
+  up.on('error', down);
+  up.on('timeout', () => up.destroy());
+  req.pipe(up);
+}
+
 // ---- the server -----------------------------------------------------------
 function serve() {
   const store = Inv.load();
@@ -440,6 +514,10 @@ function serve() {
        raymalone.com/voix and the hidden room in the lab: passed straight
        through. The studio checks its own code and origins. */
     if (req.url === '/voix' || req.url.startsWith('/voix/')) return proxyVoix(req, res);
+    /* Ray's code, checked here (see rayCodeOk) */
+    if (req.url === '/ray') return rayDoor(req, res);
+    /* the Mac mini status page (raymalone.com/mini): it checks its own passkeys */
+    if (req.url === '/mini' || req.url.startsWith('/mini/')) return proxyMini(req, res);
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('nothing here\n');
   });
@@ -516,6 +594,8 @@ function serve() {
         c.invite = inv ? inv.name : null;
         c.name = inv && clean(m.name) === 'someone' ? inv.name : clean(m.name);
         c.look = lookOf(m.look);
+        c.ray = rayPassOk(m.ray);
+        if (isRay(c.name) && !c.ray) c.name = 'Ray?';       /* the name Ray needs Ray's code */
         clearTimeout(c.helloTimer);
         if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
         send(c, { t: 'welcome', id: c.id, name: c.name });
@@ -568,7 +648,8 @@ function serve() {
         }
         case 'name': {
           c.name = clean(m.name);
-          toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
+          if (m.ray && !c.ray) c.ray = rayPassOk(m.ray);
+          if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
           break;
         }
@@ -721,6 +802,16 @@ function cli() {
       console.log(on
         ? '\n  The door is open. Anybody with the address can walk in, codes or not.\n  Running relays pick this up at once — no restart.\n'
         : '\n  Invites only again. Anybody already inside stays until they leave.\n');
+      return;
+    }
+
+    case 'raycode': {
+      /* Ray's code for the lab: node relay.js raycode <code> */
+      if (!arg || String(arg).length < 4) { console.log('\n  Usage: node relay.js raycode <code, 4 characters or more>\n'); return; }
+      const salt = randomBytes(16).toString('hex');
+      writeFileSync(RAY_FILE, salt + ':' + scryptSync(String(arg), salt, 32).toString('hex') + '\n', { mode: 0o600 });
+      console.log('\n  Ray’s code is set. Every device asks for it once (then 30 days).');
+      console.log('  Running relays use it at once, no restart.\n');
       return;
     }
 
