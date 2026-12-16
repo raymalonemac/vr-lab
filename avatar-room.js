@@ -92,7 +92,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* a square room: four flat walls, so the mirrors sit flat on them */
   const S = 3.8;                              /* half the room's width */
   /* dark, like the lab */
-  const wallM = new THREE.MeshStandardMaterial({ color: '#16181e', roughness: .85 });
+  const wallM = new THREE.MeshStandardMaterial({ color: '#1d6b72', roughness: .8 });
   wallT.repeat.x = 3;
   [[0, -S, 0], [S, 0, -Math.PI / 2], [0, S, Math.PI], [-S, 0, Math.PI / 2]].forEach(([x, z, ry]) => {
     const w = add(new THREE.PlaneGeometry(2 * S, H), wallM, x, H / 2, z); w.rotation.y = ry;
@@ -103,9 +103,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); const x = (i * 173) % w; g.beginPath(); g.moveTo(x, i * 32); g.lineTo(x, i * 32 + 32); g.stroke(); }
   });
   floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(3, 3);
-  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#101217', { roughness: .45, metalness: .2 }));
+  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#0c3236', { roughness: .3, metalness: .3 }));
+  /* polished, like the lab: a real reflection laid over it (not on Quest 2) */
+  if (!low) { const fm = makeMirror(THREE, renderer, 2 * S, 2 * S, .5, .28); fm.rotation.x = -Math.PI / 2; fm.position.y = .003; group.add(fm); }
   floor.rotation.x = -Math.PI / 2;
-  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#0a0b0e' }), 0, H, 0);
+  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#0a2427' }), 0, H, 0);
   ceil.rotation.x = Math.PI / 2;
   /* where things hang on a wall: wall 0 ahead (-Z), 1 right, 2 behind, 3 left;
      u runs left to right as you face that wall */
@@ -129,7 +131,29 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   if (!low) add(new THREE.RingGeometry(.66, .72, 64), new THREE.MeshBasicMaterial({ color: '#4fd6ff', transparent: true, opacity: .35, depthWrite: false }), 0, .006, 0, stage).rotation.x = -Math.PI / 2;
 
   /* light: warm and soft, like a shop */
-  group.add(new THREE.HemisphereLight(0xc8d4ff, 0x20242c, .9));
+  group.add(new THREE.HemisphereLight(0xc8fff4, 0x0d2a2e, 1.5));
+  /* spotlights in the ceiling, beams in the haze and pools on the floor, like the lab (not on Quest 2) */
+  {
+    const pool = tex(256, 256, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+    const beamT = tex(8, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const glow = (map, color, o) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const beamGeo = new THREE.CylinderGeometry(.06, 1, 1, 32, 1, true); beamGeo.translate(0, -.5, 0);
+    for (const [x, z, tx, tz, c] of [[-2.6, -2.6, -.9, -1.6, '#4fd6ff'], [2.6, -2.6, .9, -1.6, '#5fffe0'], [0, -3.3, 0, -1.9, '#ffffff'], [-2.6, 2.4, -1, .4, '#5fffe0'], [2.6, 2.4, 1, .4, '#4fd6ff']]) {
+      const g = new THREE.Group(); g.position.set(x, H - .18, z); group.add(g);
+      const target = new THREE.Vector3(tx, 0, tz), dir = target.clone().sub(g.position).normalize();
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+      add(new THREE.CylinderGeometry(.09, .11, .26, 20), std('#0b0d10', { roughness: .4, metalness: .6 }), 0, 0, 0, g);
+      const lens = add(new THREE.CircleGeometry(.085, 20), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), 0, -.131, 0, g); lens.rotation.x = Math.PI / 2;
+      if (!low) {
+        const len = target.distanceTo(g.position);
+        const b = new THREE.Mesh(beamGeo, glow(beamT, c, .07)); b.material.side = THREE.DoubleSide; b.position.y = -.13; b.scale.set(.5 * len / 3, len, .5 * len / 3); g.add(b);
+        const p = add(new THREE.PlaneGeometry(2, 2), glow(pool, c, .14), tx, .008, tz); p.rotation.x = -Math.PI / 2;
+      }
+    }
+    /* an LED line where the walls meet the floor */
+    const ledM = new THREE.MeshBasicMaterial({ color: '#4fd6ff', toneMapped: false });
+    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(new THREE.BoxGeometry(2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
+  }
   /* a soft key light on you, from the mirror's side, so the mirror shows you well */
   const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(.6, 2.6, -2.5); group.add(sun);
   if (!low) {
@@ -757,11 +781,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
    studio.js): a second camera mirrored in the glass renders the room into a
    texture, once per eye in a headset. It also sees layer SELF, so you meet
    your own avatar in it while your eyes never see the inside of your head. */
-export function makeMirror(THREE, renderer, w, h, scale) {
+export function makeMirror(THREE, renderer, w, h, scale, strength = 1) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const textureMatrix = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({
     uniforms: { tMirror: { value: rt.texture }, textureMatrix: { value: textureMatrix } },
+    transparent: strength < 1, depthWrite: strength >= 1,
     vertexShader: `
       uniform mat4 textureMatrix;
       varying vec4 vUv;
@@ -772,9 +797,10 @@ export function makeMirror(THREE, renderer, w, h, scale) {
     fragmentShader: `
       uniform sampler2D tMirror;
       varying vec4 vUv;
+      const float strength = ${strength.toFixed(3)};
       void main() {
         vec3 c = texture2DProj(tMirror, vUv).rgb;
-        gl_FragColor = vec4(c * 0.94 + vec3(0.01, 0.015, 0.02), 1.0);
+        gl_FragColor = vec4(c * 0.94 + vec3(0.01, 0.015, 0.02), strength);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
