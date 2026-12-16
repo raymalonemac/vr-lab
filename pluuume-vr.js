@@ -1207,7 +1207,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     const [nm, e, ds] = freshOf(MIRROR);
     const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
     const dots = right.flat().filter((_, i) => i % 3 === 0);
-    const hit = new Set(); const drawn = []; let lastU = null, dirty = true;
+    const hit = new Set(); const drawn = []; let lastU = null, dirty = true, idleT = 0;
     /* the ink: pick a colour from the pots beside the pane */
     const INKS = [['🌈', 'rainbow'], ['', '#ff4f9a'], ['', '#b46bff'], ['', '#2f8bff'], ['', '#25c2a0'], ['', '#ffd23a'], ['', '#ff8a3a'], ['', '#e0263c'], ['✨', 'gold']];
     let ink = 'rainbow';
@@ -1216,7 +1216,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       on: m => { ink = col; sfx.tap(); baubles.forEach(b => { b.userData.glow = 0; }); m.userData.glow = 1; burst(m.getWorldPosition(new THREE.Vector3()), 10); } })),
       INKS.map((_, i) => new THREE.Vector3(-.72 - (i % 2) * .24, 1.95 - Math.floor(i / 2) * .26, -1.42)));
     baubles[0].userData.glow = 1;
-    const need = lv === 1 ? .75 : .8, TOL = lv === 1 ? 9 : 7.5;
+    const need = lv === 1 ? .75 : .8, TOL = lv === 1 ? 10 : 8.5;
     openPane([100, 160]);
     paintBoard(c => { title(c, `Dessine l’autre moitié ${nm}`, 140, 60); c.font = '260px serif'; c.fillText(e, 640, 440); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('comme dans un miroir !', 640, 660); });
     const paint = () => {
@@ -1236,9 +1236,15 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         if (lastU && Math.hypot(u.x - lastU.x, u.y - lastU.y) < 14) drawn[drawn.length - 1].push(u); else { const seg = [u]; seg.col = ink; drawn.push(seg); }
         lastU = u;
         dots.forEach((p, i) => { if (!hit.has(i) && Math.hypot(p.x - u.x, p.y - u.y) < TOL) { hit.add(i); if (hit.size % 4 === 0) tone(600 + hit.size * 8, .06, 'triangle', .04); } });
-        dirty = true;
-        if (hit.size / dots.length >= need) { paint(); active = null; traceDone('Magnifique'); return; }
-      } else lastU = null;
+        dirty = true; idleT = 0;
+      } else {
+        /* finishing waits for the finger to lift: nearly complete ends at
+           once, well along ends after a few quiet seconds, so a pause to
+           reposition never cuts the drawing short */
+        if (lastU) { const f = hit.size / dots.length; if (f >= .95) { paint(); active = null; traceDone('Magnifique'); return; } }
+        lastU = null;
+        if (hit.size / dots.length >= need && (idleT += dt) > 4) { paint(); active = null; traceDone('Magnifique'); return; }
+      }
       if (dirty && Math.random() < .5) { paint(); dirty = false; }
     };
     say(lv === 1 ? `Comme dans un miroir, {n} ! Choisis ta couleur, puis appuie et dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Choisis ta couleur et dessine l’autre moitié ${nm}, bien pareille.`);
@@ -1905,6 +1911,9 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     floor: { w: ROOMP.W, d: ROOMP.D, margin: .45 },   /* the trigger's teleport may land anywhere on it */
     /* colouring: she stays at the book, no teleport and no stick hops */
     get stay() { return state === 'color'; },
+    /* on a phone, a finger that lands on something you draw on is a pen:
+       the lab then neither turns the view nor walks while it moves */
+    drawsAt: ray => !!((active && (hitOn(paneMesh, ray) || (MAZE.visible && hitOn(mazeBoard, ray)))) || COLOR.drawsAt(ray)),
     console: pickables,
     update,
     arm: async () => {
@@ -1950,7 +1959,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     get player() { return NAME; }, baubles, things, presents: PRES, box: BOX, dodos,
     /* for a test: finish the question in front of her as if she got it */
     get showing() { return shown ? { scale: +shown.m.scale.x.toFixed(2), halo: +halo.material.opacity.toFixed(2), at: halo.position.toArray().map(v => +v.toFixed(2)) } : null; },
-    _color: COLOR, _home: HOME,
+    _color: COLOR, _home: HOME, _maze: MAZE, _pane: paneMesh, get _active() { return !!active; },
     /* for a test: open a game, and press something the way the room does */
     _start: id => startGame(id),
     _press: m => { if (api.willSelect(m) === false) return watching ? false : true; if (m.userData.onSelect) m.userData.onSelect(); return true; },

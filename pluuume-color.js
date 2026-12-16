@@ -222,7 +222,8 @@ export function makeColoring(THREE, { group, camera, sfx, burst, say, player, on
     wasHeld = !!held && !!h;
     if (dirty) { compose(); dirty = false; }
   }
-  return { open, close, update, get isOpen() { return isOpen; }, pickables: [...buttons], root };
+  const drawsAt = ray => !!(isOpen && coverOpen > .9 && ray && ray.intersectObject(rightPage, false)[0]);
+  return { open, close, update, drawsAt, get isOpen() { return isOpen; }, pickables: [...buttons], root };
 }
 
 /* ---------------- the pictures: Christmas line drawings ---------------- */
