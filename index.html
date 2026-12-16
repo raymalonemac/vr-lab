@@ -82,6 +82,7 @@
     transition: box-shadow .18s ease;
   }
   .namer input::placeholder { color: var(--dim); }
+  #t-code.masked { -webkit-text-security: disc; text-security: disc; }   /* the avatar code is not shown on screen */
   .namer #t-code { margin-top: 10px; font-size: 15px; letter-spacing: .04em; }
   .namer #t-codemsg { display: block; min-height: 1.2em; margin-top: 6px; font-size: 13px; color: var(--dim); }
   .namer input:focus { box-shadow: var(--inset); }
@@ -220,7 +221,7 @@
     <p class="namer">
       <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
              spellcheck="false" enterkeyhint="done">
-      <input id="t-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
+      <input id="t-code" class="masked" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
              spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
       <span id="t-codemsg"></span>
       <input id="t-raycode" type="password" maxlength="32" autocomplete="off" enterkeyhint="done"
@@ -3676,6 +3677,8 @@ nameEl.addEventListener('change', () => {
    saved in the dressing room, on whatever device this is. */
 const codeEl = document.getElementById('t-code'), codeMsg = document.getElementById('t-codemsg');
 codeEl.value = myLookCode();
+codeEl.addEventListener('focus', () => codeEl.classList.remove('masked'));
+codeEl.addEventListener('blur', () => codeEl.classList.add('masked'));
 async function bringLook() {
   const code = codeEl.value.trim();
   if (!code || code === myLookCode() && codeMsg.dataset.ok) return;
