@@ -89,17 +89,30 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (let x = 16; x < w; x += 64) { g.strokeStyle = 'rgba(150,110,70,.25)'; g.lineWidth = 3; g.strokeRect(x, h * .76, 40, h * .17); }
   });
   wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.x = 4;
-  const walls = add(new THREE.CylinderGeometry(R, R, H, 72, 1, true), new THREE.MeshStandardMaterial({ map: wallT, side: THREE.BackSide, roughness: .9 }), 0, H / 2, 0);
+  /* a square room: four flat walls, so the mirrors sit flat on them */
+  const S = 3.8;                              /* half the room's width */
+  const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: .9 });
+  wallT.repeat.x = 3;
+  [[0, -S, 0], [S, 0, -Math.PI / 2], [0, S, Math.PI], [-S, 0, Math.PI / 2]].forEach(([x, z, ry]) => {
+    const w = add(new THREE.PlaneGeometry(2 * S, H), wallM, x, H / 2, z); w.rotation.y = ry;
+  });
   const floorT = tex(512, 512, (g, w, h) => {
     for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? C.floor : C.floor2; g.fillRect(0, i * 32, w, 32); }
     g.strokeStyle = 'rgba(70,40,20,.35)'; g.lineWidth = 2;
     for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); const x = (i * 173) % w; g.beginPath(); g.moveTo(x, i * 32); g.lineTo(x, i * 32 + 32); g.stroke(); }
   });
   floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(3, 3);
-  const floor = add(new THREE.CircleGeometry(R, 72), std('#ffffff', { map: floorT, roughness: .55 }));
+  const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#ffffff', { map: floorT, roughness: .55 }));
   floor.rotation.x = -Math.PI / 2;
-  const ceil = add(new THREE.CircleGeometry(R, 72), new THREE.MeshBasicMaterial({ color: '#efe2d0' }), 0, H, 0);
+  const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#efe2d0' }), 0, H, 0);
   ceil.rotation.x = Math.PI / 2;
+  /* where things hang on a wall: wall 0 ahead (-Z), 1 right, 2 behind, 3 left;
+     u runs left to right as you face that wall */
+  const onWall = (w, u, y, o, out = .03) => {
+    const ry = [0, -Math.PI / 2, Math.PI, Math.PI / 2][w];
+    const [x, z] = [[u, -S + out], [S - out, u], [-u, S - out], [-S + out, -u]][w];
+    o.position.set(x, y, z); o.rotation.y = ry; group.add(o); return o;
+  };
   /* a round rug with scalloped rings */
   const rugT = tex(512, 512, (g, w) => {
     const c = w / 2;
@@ -132,16 +145,15 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
      reflections: one little camera stands in front of you and films you, and
      all four show what it sees. At the face counters it films your face up
      close; everywhere else, you from the waist up. */
-  const MW = 1.5, MH = 1.05, MY = 2.32;
+  const MW = 1.3, MH = 1.0, MY = 1.62;
   const mirrorRT = new THREE.WebGLRenderTarget(low ? 384 : 640, Math.round((low ? 384 : 640) * MH / MW), { type: THREE.HalfFloatType, samples: low ? 0 : 4 });
   const mirrorTex = mirrorRT.texture; mirrorTex.wrapS = THREE.RepeatWrapping; mirrorTex.repeat.x = -1; mirrorTex.offset.x = 1;   /* flipped, like a mirror */
   const trickCam = new THREE.PerspectiveCamera(30, MW / MH, .05, 30);
   trickCam.layers.enable(SELF);
   const silver = std('#e4e7ec', { metalness: .35, roughness: .25 });
   const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.3, roughness: .3 });
-  const mirrors = [0, 90, 180, 270].map(deg => {
-    const a = deg * Math.PI / 180, m = new THREE.Group();
-    m.position.set(Math.sin(a) * (R - .14), MY, -Math.cos(a) * (R - .14)); m.rotation.order = 'YXZ'; m.rotation.y = -a; m.rotation.x = -.12;
+  const mirrors = [0, 1, 2, 3].map(w => {
+    const m = new THREE.Group();
     add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
     const glass = add(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: mirrorTex }), 0, 0, .002, m);
     glass.name = 'cabine-glass';
@@ -149,7 +161,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const nx = low ? 6 : 9, ny = low ? 4 : 6;
     for (let i = 0; i <= nx; i++) for (const y of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, -MW / 2 - .06 + i * (MW + .12) / nx, y * (MH / 2 + .08), .03, m);
     for (let j = 1; j < ny; j++) for (const x of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, x * (MW / 2 + .08), -MH / 2 - .06 + j * (MH + .12) / ny, .03, m);
-    group.add(m); return m;
+    return onWall(w, 0, MY, m, .06);
   });
   const tall = mirrors[0], vanity = mirrors[0];
   /* film you: from in front of where you are looking */
@@ -180,7 +192,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillStyle = C.ink; g.font = `800 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('La cabine d’essayage', w / 2, h / 2 + 4);
   });
-  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.85, -R + .25);
+  const sign = add(new THREE.PlaneGeometry(2.1, .41), new THREE.MeshBasicMaterial({ map: signT, transparent: true, toneMapped: false }), 0, 2.72, -S + .04);
 
   const atWall = (deg, d = .55) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * (R - d), z: -Math.cos(a) * (R - d), ry: -a }; };
   const place = (o, deg, d) => { const p = atWall(deg, d); o.position.set(p.x, 0, p.z); o.rotation.y = p.ry; group.add(o); return o; };
@@ -380,6 +392,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     dress(look);
     if (keep) { saveLook(look); onLook(look); }
     drawPanel();
+    try { redrawSections(); } catch (_) {}
 
 
   }
@@ -528,262 +541,106 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
   drawPanel();
   /* =====================================================================
-     THE SHOP: no buttons. All round you, counters and shelves hold the real
-     things — hair on mannequin heads, hats, glasses, tops on little
-     mannequins, paint pots for the colours. Point at one and press: you are
-     wearing it, and the mirrors show you. A counter is built only while you
-     face it, so the room stays light.
+     SECTIONS ON THE WALLS: a sign for each kind of thing, and for each line
+     a ◀ and a ▶. Press and it changes on you at once; the mirrors show it.
      ===================================================================== */
-  const shop = (() => {
-    const base = () => normalizeLook({ ...normalizeLook(defaultLook(200, 3)), hat: { s: 0 }, glasses: { s: 0 }, eyewear: 0, phones: { s: 0 }, ears: 0, band: { s: 0 }, beard: { s: 0 }, extra: { freckles: 0, blush: 0, dimples: 0, paint: 0, mark: 0 } });
-    const HEAD = ['skull', 'face'];
-    /* what each counter sells: rows of things (heads, tops, …) and rows of pots */
-    const heads = (label, n, set, cur, parts, extra = () => ({})) => ({ kind: 'fig', label, n, set, cur, parts, extra, scale: .62 });
-    const torsos = (label, n, set, cur, parts = ['body'], extra = () => ({}), list = null) => ({ kind: 'fig', label, n, set, cur, parts, extra, scale: .42, list });
-    const pots = (label, cols, set, cur, none = null) => ({ kind: 'pot', label, cols, set, cur, none });
-    const SECTIONS = [
-      { name: 'Le coiffeur', face: true, rows: [
-        heads('Coiffures', HAIRS.length, (L, v) => { L.hair.s = v; }, L => L.hair.s, [...HEAD, 'hair'], L => ({ hair: { ...L.hair } })),
-        pots('Couleur', HAIR_COLOURS, (L, v) => { L.hair.c = v; }, L => L.hair.c),
-        pots('Mèches', HAIR_COLOURS, (L, v) => { L.hair.c2 = v; }, L => L.hair.c2, 'sans'),
-      ] },
-      { name: 'Les yeux', face: true, rows: [
-        heads('Yeux', EYES.length, (L, v) => { L.eyes.s = v; }, L => L.eyes.s, HEAD, L => ({ eyes: { ...L.eyes } }), 'eyes'),
-        heads('Sourcils', BROWS.length, (L, v) => { L.brow.s = v; }, L => L.brow.s, HEAD),
-        heads('Taille · cils', 6, (L, v) => { if (v < 4) L.eyes.size = v; else L.eyes.lash = v - 4; }, L => null, HEAD),
-        pots('Couleur des yeux', EYE_COLOURS, (L, v) => { L.eyes.c = v; }, L => L.eyes.c),
-        pots('Sourcils', HAIR_COLOURS, (L, v) => { L.brow.c = v; }, L => L.brow.c, 'cheveux'),
-      ] },
-      { name: 'Nez et bouche', face: true, rows: [
-        heads('Nez', NOSES.length, (L, v) => { L.nose = v; }, L => L.nose, HEAD),
-        heads('Bouches', MOUTHS.length, (L, v) => { L.mouth.s = v; }, L => L.mouth.s, HEAD),
-        heads('Expressions', EXPRESSIONS.length, (L, v) => { L.mouth.e = v; }, L => L.mouth.e, HEAD),
-        pots('Lèvres', LIPS, (L, v) => { L.mouth.c = v; }, L => L.mouth.c, 'naturel'),
-      ] },
-      { name: 'Le visage', face: true, rows: [
-        heads('Formes', FACES.length, (L, v) => { L.face = v; }, L => L.face, HEAD),
-        heads('Barbes', BEARDS.length, (L, v) => { L.beard.s = v; }, L => L.beard.s, [...HEAD, 'beard']),
-        heads('Joues', 4 + PAINTS.length - 1, (L, v) => { const k = ['freckles', 'blush', 'dimples', 'mark']; if (v < 4) L.extra[k[v]] = L.extra[k[v]] ? 0 : 1; else L.extra.paint = L.extra.paint === v - 3 ? 0 : v - 3; }, L => null, HEAD),
-        pots('Barbe', HAIR_COLOURS, (L, v) => { L.beard.c = v; }, L => L.beard.c, 'cheveux'),
-      ] },
-      { name: 'Les chapeaux', face: true, rows: [
-        heads('Chapeaux', HATS.length, (L, v) => { L.hat.s = v; }, L => L.hat.s, ['skull', 'hat']),
-        heads('Oreilles', EARS.length, (L, v) => { L.ears = v; }, L => L.ears, ['skull', 'ears']),
-        pots('Couleur', CLOTH_COLOURS, (L, v) => { L.hat.c = v; }, L => L.hat.c),
-      ] },
-      { name: 'Lunettes et casques', face: true, rows: [
-        heads('Lunettes', GLASSES.length, (L, v) => { L.glasses.s = v; }, L => L.glasses.s, ['skull', 'glasses']),
-        heads('Autres', EYEWEAR.length, (L, v) => { L.eyewear = v; }, L => L.eyewear, ['skull', 'glasses']),
-        heads('Casques · bandeaux', PHONES.length + BANDS.length - 1, (L, v) => { if (v < PHONES.length) L.phones.s = v; else L.band.s = v - PHONES.length + 1; }, L => null, ['skull', 'phones', 'band']),
-        pots('Monture', CLOTH_COLOURS, (L, v) => { L.glasses.c = v; L.phones.c = v; L.band.c = v; }, L => L.glasses.c),
-        pots('Verres', TINTS.map(t => t[2] || '#eaf4ff'), (L, v) => { L.glasses.tint = TINTS.findIndex(t => (t[2] || '#eaf4ff') === v); }, L => TINTS[L.glasses.tint][2] || '#eaf4ff'),
-      ] },
-      { name: 'Les vêtements', face: false, wide: 1.6, rows: [
-        torsos('Garçon ↔ Fille', STYLES.length, (L, v) => { L.style = v; }, L => L.style, ['body'], () => ({})),
-        torsos('Vêtements', TOPS.length, (L, v) => { L.top.s = v; }, L => L.top.s, ['body'], L => ({ top: { ...L.top }, style: L.style }), (L) => TOPS.map((t, i) => [i, t[2].g || 'n']).filter(([, g]) => g === 'n' || L.style === 2 || (L.style < 2 ? g === 'b' : g === 'g')).map(([i]) => i)),
-        pots('Couleur', CLOTH_COLOURS, (L, v) => { L.top.c = v; }, L => L.top.c),
-        pots('2e couleur', CLOTH_COLOURS, (L, v) => { L.top.c2 = v; }, L => L.top.c2),
-      ] },
-      { name: 'Motifs et le bas', face: false, rows: [
-        torsos('Motifs', PATTERNS.length, (L, v) => { L.top.p = v; }, L => L.top.p, ['body'], L => ({ top: { ...L.top } })),
-        torsos('Le bas', BOTTOMS.length, (L, v) => { L.bottom.s = v; }, L => L.bottom.s, ['body', 'bottom'], L => ({ top: { ...L.top }, bottom: { ...L.bottom } })),
-        pots('Couleur du bas', CLOTH_COLOURS, (L, v) => { L.bottom.c = v; }, L => L.bottom.c, 'normal'),
-      ] },
-      { name: 'Accessoires', face: false, rows: [
-        torsos('Au cou', NECKS.length, (L, v) => { L.neck.s = v; }, L => L.neck.s, ['body', 'neck'], L => ({ top: { ...L.top }, neck: { ...L.neck } })),
-        torsos('Sur le dos', BACKS.length, (L, v) => { L.back.s = v; }, L => L.back.s, ['body', 'back'], L => ({ top: { ...L.top }, back: { ...L.back } })),
-        torsos('Compagnons', BUDDIES.length, (L, v) => { L.buddy = v; }, L => L.buddy, ['buddy']),
-        pots('Couleur', CLOTH_COLOURS, (L, v) => { L.neck.c = v; L.back.c = v; }, L => L.neck.c),
-      ] },
-      { name: 'Le corps', face: false, rows: [
-        pots('Peau', SKIN_ALL, (L, v) => { L.skin = v; }, L => L.skin),
-        torsos('Carrure', BUILDS.length, (L, v) => { L.build = v; }, L => L.build, ['body'], L => ({ top: { ...L.top } })),
-        torsos('Épaules · buste', SHOULDERS.length + TORSOS.length, (L, v) => { if (v < SHOULDERS.length) L.shoulders = v; else L.height = v - SHOULDERS.length; }, L => null, ['body'], L => ({ top: { ...L.top } })),
-        pots('Mains', ['#d9b38c', ...CLOTH_COLOURS.slice(0, 8), '#aab4c0'], (L, v) => { if (v === '#d9b38c') L.hands.s = 0; else if (v === '#aab4c0') L.hands.s = 3; else { L.hands.s = 1; L.hands.c = v; } }, L => L.hands.s === 0 ? '#d9b38c' : L.hands.s === 3 ? '#aab4c0' : L.hands.c),
-      ] },
-      { name: 'Les modèles', face: false, wide: 1.5, rows: [
-        torsos('Essaie un modèle', PRESETS.length, (L, v) => { const P = PRESETS[v][1]; for (const k in P) L[k] = typeof P[k] === 'object' && P[k] && !Array.isArray(P[k]) ? { ...(L[k] || {}), ...P[k] } : P[k]; }, L => null, null, L => ({})),
-      ] },
-    ];
-    /* the item a figure row shows, for value v, on a mannequin */
-    function itemLook(sec, row, v) {
-      const L = base();
-      const ex = row.extra(look);
-      for (const k in ex) L[k] = ex[k];
-      if (row.label === 'Taille · cils') { if (v < 4) L.eyes.size = v; else L.eyes.lash = v - 4; }
-      else if (row.label === 'Joues') { const k = ['freckles', 'blush', 'dimples', 'mark']; if (v < 4) L.extra[k[v]] = 1; else L.extra.paint = v - 3; L.extra.blush = L.extra.blush || 0; }
-      else if (row.label === 'Essaie un modèle') { const P = PRESETS[v][1]; Object.assign(L, JSON.parse(JSON.stringify(look))); for (const k in P) L[k] = typeof P[k] === 'object' && P[k] && !Array.isArray(P[k]) ? { ...(L[k] || {}), ...P[k] } : P[k]; }
-      else row.set(L, v);
-      return normalizeLook(L);
-    }
-    const labelOf = (row, v) => {
-      const T = { Coiffures: HAIRS, Yeux: EYES, Sourcils: BROWS, Nez: NOSES, Bouches: MOUTHS, Expressions: EXPRESSIONS, Formes: FACES, Barbes: BEARDS,
-        Chapeaux: HATS, Oreilles: EARS, Lunettes: GLASSES, Autres: EYEWEAR, Vêtements: TOPS, Motifs: PATTERNS, 'Le bas': BOTTOMS, 'Au cou': NECKS, 'Sur le dos': BACKS, Compagnons: BUDDIES };
-      if (T[row.label]) return T[row.label][v][1];
-      if (row.label === 'Garçon ↔ Fille') return STYLES[v];
-      if (row.label === 'Carrure') return BUILDS[v];
-      if (row.label === 'Essaie un modèle') return PRESETS[v][0];
-      if (row.label === 'Taille · cils') return v < 4 ? EYE_SIZES[v] : ['Sans cils', 'Avec cils'][v - 4];
-      if (row.label === 'Joues') return v < 4 ? ['Taches de rousseur', 'Joues roses', 'Fossettes', 'Grain de beauté'][v] : PAINTS[v - 3][1];
-      if (row.label === 'Épaules · buste') return v < SHOULDERS.length ? 'Épaules ' + SHOULDERS[v].toLowerCase() : 'Buste ' + TORSOS[v - SHOULDERS.length].toLowerCase();
-      if (row.label === 'Casques · bandeaux') return v < PHONES.length ? PHONES[v][1] : BANDS[v - PHONES.length + 1][1];
-      return '';
-    };
-
-    /* the counters round the room */
-    const R0 = 3.42;                  /* the counters stand against the wall */
-    const spans = SECTIONS.map(sc => sc.wide || 1);
-    const tot = spans.reduce((a, b) => a + b, 0);
-    let acc = 0;
-    /* the door sits at -38° with the code kiosk beside it: the counters fill the rest of the wall */
-    const A0 = -12 * Math.PI / 180, SPAN = 322 * Math.PI / 180;
-    SECTIONS.forEach((sc, i) => { sc.a0 = A0 + acc / tot * SPAN; acc += spans[i]; sc.a1 = A0 + acc / tot * SPAN; sc.mid = (sc.a0 + sc.a1) / 2; });
-    const wood = std('#f3e9dc', { roughness: .55 }), woodEdge = std(C.gold, { metalness: .5, roughness: .35 });
-    for (const sc of SECTIONS) {
-      const g = new THREE.Group(); group.add(g); sc.g = g;
-      /* the counter: a curved stand, three tiers and a low shelf of pots */
-      const arc = sc.a1 - sc.a0 - .05, steps = 3;
-      for (let k = 0; k < steps; k++) {
-        const r = R0 + .12 + k * .2, y = .72 + k * .32;
-        const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + .1, r + .1, .04, 32, 1, true, Math.PI - sc.a1 + .025, arc), new THREE.MeshStandardMaterial({ color: '#f3e9dc', roughness: .55, side: THREE.DoubleSide }));
-        const top = new THREE.Mesh(new THREE.RingGeometry(r - .1, r + .1, 32, 1, -Math.PI / 2 + sc.a0 + .025, arc), wood); top.rotation.x = -Math.PI / 2; top.position.y = y; g.add(top);
-        tier.position.y = y - .02; g.add(tier);
-        const front = new THREE.Mesh(new THREE.CylinderGeometry(r - .1, r - .1, y, 32, 1, true, Math.PI - sc.a1 + .025, arc), new THREE.MeshStandardMaterial({ color: k % 2 ? '#efe0cc' : '#f6ecde', roughness: .7, side: THREE.DoubleSide }));
-        front.position.y = y / 2; g.add(front);
+  const R_ = (cat, label) => { const c = CATS.find(c => c[0] === cat); const r = c && c[1].find(r => r.label === label); if (!r) throw new Error('no row ' + cat + '/' + label); return r; };
+  const presetRow = { kind: 'preset', label: 'Modèle', get: () => presetAt },
+    PRESET_N = PRESETS.length;
+  let presetAt = -1;
+  /* [wall, position along it, title, face?, rows (with a short label each)] */
+  const SECS = [
+    [0, -1.55, '💇 Coiffure', true, [['Coiffure', R_('Cheveux', 'Coiffure')], ['Couleur', R_('Cheveux', 'Couleur')], ['Mèches', R_('Cheveux', 'Mèches')]]],
+    [0, 1.55, '👀 Les yeux', true, [['Yeux', R_('Yeux', 'Forme')], ['Couleur', R_('Yeux', 'Couleur')], ['Taille', R_('Yeux', 'Taille')], ['Cils', R_('Yeux', 'Cils')]]],
+    [0, -3.0, '〰️ Sourcils', true, [['Sourcils', R_('Sourcils', 'Forme')], ['Couleur', R_('Sourcils', 'Couleur')]]],
+    [0, 3.0, '🙂 Visage', true, [['Forme', R_('Visage', 'Forme du visage')], ['Nez', R_('Visage', 'Nez')], ['Peau', R_('Corps', 'Peau')]]],
+    [1, -1.55, '👄 Bouche', true, [['Bouche', R_('Bouche', 'Forme')], ['Expression', R_('Bouche', 'Expression')], ['Lèvres', R_('Bouche', 'Lèvres')]]],
+    [1, 1.55, '😊 Joues', true, [['Rousseur', R_('Joues', 'Taches de rousseur')], ['Joues roses', R_('Joues', 'Joues roses')], ['Fossettes', R_('Joues', 'Fossettes')], ['Grain', R_('Joues', 'Grain de beauté')], ['Maquillage', R_('Joues', 'Maquillage')]]],
+    [1, -3.0, '🧔 Barbe', true, [['Barbe', R_('Barbe', 'Style')], ['Couleur', R_('Barbe', 'Couleur')]]],
+    [1, 3.0, '👓 Lunettes', true, [['Lunettes', R_('Lunettes', 'Lunettes')], ['Monture', R_('Lunettes', 'Monture')], ['Verres', R_('Lunettes', 'Verres')], ['Autres', R_('Lunettes', 'Autres')]]],
+    [2, -1.55, '👗 Vêtements', false, [['Style', R_('Haut', 'Garçon ↔ Fille')], ['Haut', R_('Haut', 'Vêtement')], ['Couleur', R_('Couleurs', 'Couleur')], ['2e couleur', R_('Couleurs', '2e couleur')], ['Motif', R_('Motif', 'Motif')]]],
+    [2, 1.55, '👖 Le bas', false, [['Le bas', R_('Haut', 'Le bas')], ['Couleur', R_('Couleurs', 'Couleur du bas')], ['Numéro', R_('Motif', 'Numéro (hockey)')]]],
+    [2, -3.0, '🎩 Chapeaux', true, [['Chapeau', R_('Chapeaux', 'Chapeau')], ['Couleur', R_('Chapeaux', 'Couleur du chapeau')], ['Oreilles', R_('Chapeaux', 'Oreilles')], ['Casque', R_('Tête', 'Casque d’écoute')], ['Bandeau', R_('Tête', 'Bandeau')]]],
+    [2, 3.0, '🎒 Accessoires', false, [['Au cou', R_('Accessoires', 'Au cou')], ['Sur le dos', R_('Accessoires', 'Sur le dos')], ['Couleur', R_('Accessoires', 'Couleur')], ['Compagnon', R_('Compagnon', 'Ton petit compagnon')], ['Aura', R_('Compagnon', 'Aura')]]],
+    [3, -1.55, '🧍 Corps', false, [['Carrure', R_('Corps', 'Carrure')], ['Épaules', R_('Corps', 'Épaules')], ['Buste', R_('Corps', 'Buste')], ['Mains', R_('Mains & nom', 'Mains')], ['Gants', R_('Mains & nom', 'Couleur des gants')]]],
+    [3, -3.0, '✨ Modèles', false, [['Modèle', presetRow], ['Étiquette', R_('Mains & nom', 'Étiquette du nom')], ['Émoji', R_('Mains & nom', 'Émoji')]]],
+  ];
+  /* the values a line steps through */
+  const valuesOf = row => {
+    if (row.kind === 'preset') return [...Array(PRESET_N).keys()];
+    if (row.kind === 'sw') return [...(row.first ? [null] : []), ...row.cols];
+    if (row.dyn) return row.dyn(look).map(v => v[0]);
+    return row.items.map((_, i) => i);
+  };
+  const shown = (row, v) => {
+    if (row.kind === 'preset') return v < 0 ? '—' : PRESETS[v][0];
+    if (row.kind === 'sw') return v == null ? row.first : null;            /* a colour is drawn as a swatch */
+    if (row.dyn) { const d = row.dyn(look).find(x => x[0] === v); return d ? d[1] : TOPS[v] ? TOPS[v][1] : String(v); }
+    return row.items[v] ?? String(v);
+  };
+  function stepRow(row, dir) {
+    const vals = valuesOf(row);
+    let cur = row.get(look), i = vals.findIndex(v => v === cur || (typeof v === 'string' && typeof cur === 'string' && v.toLowerCase() === cur.toLowerCase()));
+    i = ((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + vals.length) % vals.length;
+    const v = vals[i];
+    if (row.kind === 'preset') {
+      presetAt = v; const P = PRESETS[v][1];
+      change(L => { for (const k in P) L[k] = typeof P[k] === 'object' && P[k] && !Array.isArray(P[k]) ? { ...(L[k] || {}), ...P[k] } : P[k]; });
+    } else change(L => row.set(L, v));
+  }
+  /* build the boards */
+  const arrowTex = dir => tex(128, 128, (g, w, h) => {
+    g.fillStyle = '#fffaf3'; g.fillRect(0, 0, w, h); g.lineWidth = 8; g.strokeStyle = C.gold; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = C.pink; g.beginPath();
+    if (dir < 0) { g.moveTo(84, 30); g.lineTo(40, 64); g.lineTo(84, 98); } else { g.moveTo(44, 30); g.lineTo(88, 64); g.lineTo(44, 98); }
+    g.closePath(); g.fill();
+  });
+  const arrowL = arrowTex(-1), arrowR = arrowTex(1);
+  const sideM = new THREE.MeshStandardMaterial({ color: 0xe6cfae, roughness: .6 });
+  const BW = 1.25, ROW = .15;
+  for (const sec of SECS) {
+    const [w, u, title, face, rows] = sec;
+    const bh = .2 + rows.length * ROW + .04;
+    const g = new THREE.Group();
+    const cv = document.createElement('canvas'); cv.width = 1000; cv.height = Math.round(1000 * bh / BW);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    add(new THREE.BoxGeometry(BW + .05, bh + .05, .03), std(C.gold, { metalness: .4, roughness: .35 }), 0, 0, -.02, g);
+    add(new THREE.PlaneGeometry(BW, bh), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), 0, 0, 0, g);
+    const S2 = { face, rows, cv, t, bh, title };
+    rows.forEach(([, row], i) => {
+      const y = bh / 2 - .2 - ROW / 2 - i * ROW;
+      for (const [dir, tx, x] of [[-1, arrowL, .02], [1, arrowR, BW / 2 - .08]]) {
+        const k = new THREE.Mesh(new THREE.BoxGeometry(.11, .11, .03), [sideM, sideM, sideM, sideM, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }), sideM]);
+        k.position.set(x, y, .02); k.renderOrder = 2;
+        k.userData = { hover: 0, down: 0, base: .02, sec: S2, onSelect: () => { k.userData.down = 1; click(); lastSec = S2; stepRow(row, dir); } };
+        g.add(k); keys.push(k);
       }
-      const potTop = new THREE.Mesh(new THREE.RingGeometry(R0 - .34, R0 - .1, 32, 1, -Math.PI / 2 + sc.a0 + .025, arc), wood); potTop.rotation.x = -Math.PI / 2; potTop.position.y = .5; g.add(potTop);
-      const potFront = new THREE.Mesh(new THREE.CylinderGeometry(R0 - .34, R0 - .34, .5, 32, 1, true, Math.PI - sc.a1 + .025, arc), new THREE.MeshStandardMaterial({ color: '#e9d3b8', roughness: .7, side: THREE.DoubleSide }));
-      potFront.position.y = .25; g.add(potFront);
-      /* its name, painted on a board above */
-      const t = tex(640, 130, (c, w, h) => { c.fillStyle = '#fffaf3'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 34); c.fill(); c.lineWidth = 5; c.strokeStyle = C.gold; c.stroke(); c.fillStyle = C.ink; c.font = `800 62px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sc.name, w / 2, h / 2 + 3); });
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(.8, .16), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
-      sign.position.set(Math.sin(sc.mid) * (R0 - .36), .3, -Math.cos(sc.mid) * (R0 - .36)); sign.rotation.y = -sc.mid; g.add(sign);
-      sc.items = new THREE.Group(); g.add(sc.items);
-      sc.built = false;
-    }
-
-    /* place n things evenly along a tier of a counter */
-    const along = (sc, k, i, n) => {
-      const r = k < 0 ? R0 - .22 : R0 + .12 + k * .2, y = k < 0 ? .5 : .72 + k * .32;
-      const pad = .07, a = sc.a0 + pad + (sc.a1 - sc.a0 - 2 * pad) * (n === 1 ? .5 : i / (n - 1));
-      return { x: Math.sin(a) * r, y, z: -Math.cos(a) * r, a };
-    };
-    const hits = [], hitGeo = new THREE.BoxGeometry(1, 1, 1), hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-    const selM = new THREE.MeshBasicMaterial({ color: '#ff7fb0', transparent: true, opacity: .85 });
-    function hitBox(sc, p, w, h, d, value, row, labelText) {
-      const m = new THREE.Mesh(hitGeo, hitMat);
-      m.scale.set(w, h, d); m.position.set(p.x, p.y + h / 2, p.z); m.rotation.y = -p.a;
-      m.userData = { shop: true, hover: 0, down: 0, onSelect: () => { m.userData.down = 1; click(); change(L => row.set(L, value)); say(labelText); } };
-      sc.items.add(m); keys.push(m); hits.push(m);
-      return m;
-    }
-    /* a little floating name over what you point at */
-    const tagCv = document.createElement('canvas'); tagCv.width = 512; tagCv.height = 96;
-    const tagT = new THREE.CanvasTexture(tagCv); tagT.colorSpace = THREE.SRGBColorSpace;
-    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagT, transparent: true, depthTest: false, toneMapped: false }));
-    tag.scale.set(.42, .08, 1); tag.visible = false; tag.renderOrder = 9; group.add(tag);
-    let tagText = '';
-    function showTag(text, at) {
-      if (text !== tagText) {
-        tagText = text; const g2 = tagCv.getContext('2d'); g2.clearRect(0, 0, 512, 96);
-        g2.fillStyle = 'rgba(255,250,243,.95)'; g2.beginPath(); g2.roundRect(4, 4, 504, 88, 40); g2.fill();
-        g2.fillStyle = C.ink; g2.font = `700 44px ${FONT}`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(text, 256, 50); tagT.needsUpdate = true;
-      }
-      tag.position.copy(at); tag.visible = true;
-    }
-    function say(t) { /* the tag shows what you just put on */ lastSaid = t; lastSaidT = 1.4; }
-    let lastSaid = '', lastSaidT = 0;
-
-    const figs = [];
-    function build(sc) {
-      clear(sc);
-      const L = look;
-      let tier = 0;
-      for (const row of sc.rows) {
-        if (row.kind === 'pot') continue;
-        const list = row.list ? row.list(L) : [...Array(row.n).keys()];
-        const cur = row.cur(L);
-        const per = Math.max(1, Math.ceil(list.length / (tier === 2 ? 1 : 1)));
-        /* a row may need two tiers if it is long */
-        const capacity = Math.floor((sc.a1 - sc.a0) * (R0 + .2) / (row.scale > .5 ? .13 : .17));
-        const chunks = []; for (let i = 0; i < list.length; i += capacity) chunks.push(list.slice(i, i + capacity));
-        for (const ch of chunks) {
-          if (tier > 2) break;
-          ch.forEach((v, i) => {
-            const p = along(sc, tier, i, ch.length);
-            const f = buildFigure(THREE, itemLook(sc, row, v), { low: true, parts: row.parts ? new Set(row.parts) : null, mannequin: row.label !== 'Essaie un modèle' });
-            const holder = new THREE.Group(); holder.add(f.head, f.body);
-            if (row.scale > .5) { f.head.position.set(0, .14, 0); f.body.position.set(0, .0, 0); }
-            else if (row.parts) { f.head.position.set(0, .2, 0); f.body.position.set(0, .2, 0); }
-            else { f.head.position.set(0, .62, 0); f.body.position.set(0, .48, 0); }
-            f.arms && f.arms(null, null);
-            holder.scale.setScalar(row.label === 'Essaie un modèle' ? .3 : row.scale);
-            holder.position.set(p.x, p.y, p.z); holder.rotation.y = Math.PI - p.a;
-            sc.items.add(holder); figs.push(f);
-            const h = hitBox(sc, p, .12, row.scale > .5 ? .26 : .3, .14, v, row, labelOf(row, v));
-            h.userData.holder = holder; h.userData.label = labelOf(row, v);
-            if (cur === v) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.055, .007, 6, 24), selM); ring.rotation.x = Math.PI / 2; ring.position.set(p.x, p.y + .006, p.z); sc.items.add(ring); }
-          });
-          tier++;
+    });
+    S2.draw = () => {
+      const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, s = W / BW;
+      c.fillStyle = '#fffaf3'; c.fillRect(0, 0, W, Hh);
+      c.fillStyle = C.ink; c.font = `800 64px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(title, W / 2, .1 * s);
+      rows.forEach(([lab, row], i) => {
+        const y = (.2 + ROW / 2 + i * ROW) * s;
+        c.textAlign = 'left'; c.fillStyle = '#8a6a4e'; c.font = `700 44px ${FONT}`; c.fillText(lab, .05 * s, y);
+        const v = row.get(look), txt = shown(row, v);
+        const x0 = (BW / 2 + .02 + .07) * s, x1 = (BW - .15) * s;
+        if (txt == null) { c.fillStyle = v; c.fillRect(x0, y - 30, x1 - x0, 60); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.25)'; c.strokeRect(x0, y - 30, x1 - x0, 60); }
+        else {
+          c.textAlign = 'center'; c.fillStyle = C.ink; let f = 46; c.font = `700 ${f}px ${FONT}`;
+          while (c.measureText(txt).width > x1 - x0 && f > 22) { f -= 2; c.font = `700 ${f}px ${FONT}`; }
+          c.fillText(txt, (x0 + x1) / 2, y);
         }
-      }
-      /* the pots along the low shelf: all the colour rows, one after another */
-      const potRows = sc.rows.filter(r => r.kind === 'pot');
-      const allPots = [];
-      for (const row of potRows) { if (row.none) allPots.push([row, null]); for (const c of row.cols) allPots.push([row, c]); allPots.push(null); }
-      const n = allPots.length;
-      allPots.forEach((it, i) => {
-        if (!it) return;
-        const [row, c] = it, p = along(sc, -1, i, n);
-        const cur = row.cur(look);
-        const pot = new THREE.Group(); pot.position.set(p.x, p.y, p.z); sc.items.add(pot);
-        add(new THREE.CylinderGeometry(.026, .022, .05, 14), std('#f4f1ea', { roughness: .4 }), 0, .025, 0, pot);
-        if (c) add(new THREE.CylinderGeometry(.023, .023, .006, 14), std(c, { roughness: .35 }), 0, .051, 0, pot);
-        else add(new THREE.TorusGeometry(.016, .004, 6, 14), std('#c94a6a'), 0, .053, 0, pot).rotation.x = Math.PI / 2;
-        if (cur != null && c && cur.toLowerCase() === c.toLowerCase() || (c == null && cur == null)) add(new THREE.TorusGeometry(.034, .005, 6, 20), selM, 0, .003, 0, pot).rotation.x = Math.PI / 2;
-        const h = hitBox(sc, p, .05, .08, .06, c, row, row.label + (c ? '' : ' : ' + row.none));
-        h.userData.holder = pot; h.userData.label = row.label + (c ? '' : ' : ' + row.none);
       });
-      sc.built = true; sc.ver = JSON.stringify(look);
-    }
-    function clear(sc) {
-      for (const h of hits.filter(h => h.parent === sc.items)) { keys.splice(keys.indexOf(h), 1); hits.splice(hits.indexOf(h), 1); }
-      sc.items.traverse(o => { if (o.isMesh && o.geometry !== hitGeo) { o.geometry.dispose(); } });
-      while (sc.items.children.length) sc.items.remove(sc.items.children[0]);
-      sc.built = false;
-    }
-    /* which counter you face */
-    const facing = () => {
-      let a = Math.atan2(_fw.x, -_fw.z);
-      const norm = x => { while (x < A0) x += Math.PI * 2; while (x >= A0 + Math.PI * 2) x -= Math.PI * 2; return x; };
-      a = norm(a);
-      return SECTIONS.find(sc => a >= sc.a0 && a < sc.a1) || (a - (A0 + SPAN) < (A0 + Math.PI * 2 - a) ? SECTIONS[SECTIONS.length - 1] : SECTIONS[0]);
+      t.needsUpdate = true;
     };
-    let current = null, rebuildT = 0;
-    return {
-      SECTIONS,
-      face: () => current && current.face,
-      update(t, dt, hovered) {
-        const sc = facing();
-        if (sc !== current) { current = sc; rebuildT = .25; }
-        /* build the counter you look at (and the two beside it), drop the rest */
-        if ((rebuildT -= dt) <= 0) {
-          const i = SECTIONS.indexOf(current), want = new Set([i, (i + 1) % SECTIONS.length, (i + SECTIONS.length - 1) % SECTIONS.length]);
-          SECTIONS.forEach((s2, k) => { if (want.has(k)) { if (!s2.built || s2.ver !== JSON.stringify(look)) { if (k === i || !s2.built) { build(s2); rebuildT = .15; return; } } } else if (s2.built) clear(s2); });
-          rebuildT = Math.max(rebuildT, .1);
-        }
-        let shown = false;
-        for (const h of hits) {
-          const u = h.userData, on = hovered === h ? 1 : 0;
-          u.hover += (on - u.hover) * Math.min(1, dt * 12);
-          u.down = Math.max(0, u.down - dt * 5);
-          if (u.holder) { u.holder.scale.setScalar((u.holder.userData.s0 ||= u.holder.scale.x) * (1 + u.hover * .18 - u.down * .1)); }
-          if (on && u.label) { showTag(u.label, new THREE.Vector3(h.position.x, h.position.y + h.scale.y / 2 + .08, h.position.z)); shown = true; }
-        }
-        if (!shown) tag.visible = false;
-      },
-    };
-  })();
+    S2.draw();
+    onWall(w, u, 1.35, g, .05);
+    sec.S = S2;
+  }
+  let lastSec = null;
+  const redrawSections = () => SECS.forEach(s2 => s2.S.draw());
   /* ---------------- the way out: a real door, with a green sign ----------- */
   {
     const door = new THREE.Group();
@@ -805,7 +662,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hit.userData = { hover: 0, down: 0, base: .05, onSelect: () => { click(); leave(); } };
     keys.push(hit);
     door.userData.leaf = leaf;
-    place(door, -38, .08);
+    onWall(3, 2.95, 0, door, .08);
     /* a soft green glow on the floor in front of it (not on Quest 2) */
     if (!low) { const glow = add(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ color: '#5fe39a', transparent: true, opacity: .18, depthWrite: false }), 0, .005, .6, door); glow.rotation.x = -Math.PI / 2; }
   }
@@ -817,12 +674,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     t0 = t;
     followHead();
     /* the code kiosk stands by the door */
-    { const ka = -21 * Math.PI / 180; panelG.position.set(Math.sin(ka) * 4.05, 1.4, -Math.cos(ka) * 4.05); panelG.rotation.y = -ka; panelG.rotation.x = 0; }
-    shop.update(t, dt, hovered);
+    if (!panelG.userData.placed) { onWall(3, 1.55, 1.4, panelG, .05); panelG.scale.setScalar(.9); panelG.userData.placed = true; }
+    if (hovered && hovered.userData.sec) lastSec = hovered.userData.sec;
     /* film you only while a mirror is in front of your eyes */
     { camera.getWorldDirection(_cd); let see = false;
       for (const m of mirrors) { m.getWorldPosition(_mp); _mp.sub(camera.getWorldPosition(_cc)).normalize(); if (_mp.dot(_cd) > .7) { see = true; break; } }
-      if (see) filmYou(shop.face()); }
+      if (see) filmYou(!!(lastSec && lastSec.face)); }
     if (fig && fig.tick) fig.tick(t);
     if (fig && fig.arms) {
       const hs = ownHands();
@@ -850,9 +707,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     allOff: () => {},
     /* you stand on the rug in front of the mirror, facing it */
     start: { x: 0, z: 0, yaw: 0 },
-    floor: { w: 5.6, d: 5.6, margin: .3 },
+    floor: { w: 2 * S, d: 2 * S, margin: .35 },
     /* for a test */
-    _shop: () => shop, _mirror: tall, _vanity: vanity, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
+    _sections: () => SECS, _mirror: tall, _vanity: vanity, _stage: stage, _keys: keys, get _look() { return look; }, _cat: i => { cat = i; drawPanel(); }, _set: (ci, ri, v) => { const row = CATS[ci][1][ri]; change(L => row.set(L, v)); }, _undo: () => { if (past.length) { future.push(snap()); setLook(JSON.parse(past.pop())); } }, _random: () => randomLook(), _self: () => fig,
   };
 }
 
