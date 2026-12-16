@@ -704,6 +704,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (!low) { const glow = add(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ color: '#5fe39a', transparent: true, opacity: .18, depthWrite: false }), 0, .005, .6, door); glow.rotation.x = -Math.PI / 2; }
   }
 
+  const muzak = makeMuzak();
+
   /* ---------------- each frame ---------------- */
   let t0 = 0, mirA = 0;
   function update(t, dt, hovered) {
@@ -740,9 +742,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     group,
     console: keys,
     update,
-    arm: async () => {},
+    arm: async () => { muzak.start(); },
     hud: 'Glisse pour regarder \u00b7 la porte verte pour sortir',
-    allOff: () => {},
+    allOff: () => { muzak.stop(); },
     /* you stand on the rug in front of the mirror, facing it */
     start: { x: 0, z: -1.9, yaw: 0 },
     floor: { w: 2 * S, d: 2 * S, margin: .35 },
@@ -862,6 +864,70 @@ export function makeSelf(THREE, { parent, camera, low = false, ownHands = () => 
       if (fig.tick) fig.tick(t);
       const w = ownHands().map(h => h && h.visible ? h.localToWorld(new THREE.Vector3(0, 0, .09)) : null);
       fig.arms(w[0], w[1]);
+    },
+  };
+}
+
+/* Shop music: soft, made up as it plays (no stream to fetch). An electric
+   piano on a slow bossa, a round bass, a brush shaker and now and then a
+   little tune on top, at 10% volume. */
+export function makeMuzak() {
+  let ac = null, out = null, timer = null, beat = 0, next = 0, on = false;
+  const BPM = 92, SPB = 60 / BPM;
+  /* Fmaj7 · Dm7 · Gm7 · C7, then Am7 · D7 · Gm7 · C7 */
+  const PROG = [[53, 57, 60, 64], [50, 53, 57, 60], [55, 58, 62, 65], [48, 52, 55, 58],
+                [57, 60, 64, 67], [50, 54, 57, 60], [55, 58, 62, 65], [48, 52, 55, 58]];
+  const SCALE = [65, 67, 69, 72, 74, 77, 79];
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function epiano(n, t, len, v) {
+    const o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain();
+    o.type = 'sine'; m.type = 'sine';
+    o.frequency.value = hz(n); m.frequency.value = hz(n) * 2; mg.gain.value = hz(n) * .9;
+    mg.gain.setTargetAtTime(hz(n) * .1, t, .25);
+    m.connect(mg).connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.setTargetAtTime(0, t + .05, len * .45);
+    o.connect(g).connect(out); o.start(t); m.start(t); o.stop(t + len * 2 + .5); m.stop(t + len * 2 + .5);
+  }
+  function bass(n, t, len) {
+    const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = hz(n - 12); f.type = 'lowpass'; f.frequency.value = 500;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .02); g.gain.setTargetAtTime(0, t + len * .6, .12);
+    o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + len + .5);
+  }
+  let noiseBuf = null;
+  function shaker(t, v) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = v;
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .12);
+  }
+  function tick() {
+    while (next < ac.currentTime + .3) {
+      const bar = Math.floor(beat / 4) % PROG.length, b = beat % 4, ch = PROG[bar];
+      if (b === 0) ch.forEach((n, i) => epiano(n, next + i * .012, SPB * 3, .09));
+      if (b === 2 && Math.random() < .6) ch.slice(1).forEach(n => epiano(n, next + SPB * .5, SPB, .05));
+      bass(b === 0 ? ch[0] : b === 2 ? ch[0] + 7 : ch[0], next, SPB);
+      shaker(next, .05); shaker(next + SPB / 2, .03);
+      if (Math.random() < .35) epiano(SCALE[Math.floor(Math.random() * SCALE.length)] + 12, next + (Math.random() < .5 ? 0 : SPB / 2), SPB, .06);
+      next += SPB; beat++;
+    }
+  }
+  return {
+    start() {
+      if (on) return; on = true;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state !== 'running') ac.resume();
+        out = ac.createGain(); out.gain.value = .1;                  /* 10% */
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800;
+        out.connect(lp).connect(ac.destination);
+        next = ac.currentTime + .1; beat = 0;
+        timer = setInterval(tick, 100);
+      } catch (_) { on = false; }
+    },
+    stop() {
+      on = false; clearInterval(timer); timer = null;
+      if (out) { try { out.gain.setTargetAtTime(0, ac.currentTime, .2); const o = out; setTimeout(() => o.disconnect(), 800); } catch (_) {} out = null; }
     },
   };
 }
