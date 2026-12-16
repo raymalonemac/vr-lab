@@ -208,6 +208,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
     }));
     tag.scale.set(0.36, 0.09, 1);
     tag.center.set(0.5, 0);
+    tag.visible = !/^ray$/i.test(String(name || '').trim());   /* Ray goes about without a name over his head */
     g.add(tag);
 
     const hands = ['l', 'r'].map(side => {
@@ -279,6 +280,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
       const b = people.get(id);
       if (!b) return;
       b.name = name;
+      b.tag.visible = !/^ray$/i.test(String(name || '').trim());
       const old = b.tag.material.map;
       b.tag.material.map = plate(name, b.hue, b.look && b.look.plate);
       b.tag.material.needsUpdate = true;
