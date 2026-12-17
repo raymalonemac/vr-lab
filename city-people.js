@@ -10,7 +10,12 @@
    Everybody is the same few shapes drawn as instances (limbs are tapered
    tubes that swing from their top end, heads and hands are balls), so a
    crowd costs three draw calls.
+
+   Come close and they speak: a bubble over the head, a hello, a kind word,
+   where to find a place, what a button does (city-talk.js).
    --------------------------------------------------------------------------- */
+import { streetTalk } from './city-talk.js';
+
 export function people(K) {
   const { THREE, group, low, rnd, pick, ticks, camera, shops, spots, C } = K;
   const { RW, HALF, LEN, RY, CX, CH } = C;
@@ -38,6 +43,9 @@ export function people(K) {
   { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = 0; i < 4; i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
   for (const id of ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
   if (spots.subway) stand(spots.subway.x - .6, spots.subway.z + .2, Math.PI / 2);
+
+  /* ---- what they say when you come near ---- */
+  let talk = null; try { talk = streetTalk(K, folk); } catch (e) { console.warn('city: talk did not build', e); }
 
   /* ---- the shapes ---- */
   const N = folk.length, dogs = folk.filter(p => p.dog);
@@ -115,6 +123,7 @@ export function people(K) {
     }
     dogs.forEach(dogPose);
     tubes.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true; shades.instanceMatrix.needsUpdate = true;
+    if (talk) talk.update(Math.min(dt, .25), cam);
   });
-  return { folk };
+  return { folk, talk };
 }

@@ -1,0 +1,343 @@
+/* ---------------------------------------------------------------------------
+   DOWNTOWN — what the people of the street say.
+
+   Come within a few steps of somebody and a speech bubble opens over their
+   head: a hello, a kind word, where to find a place (the ones with games
+   first, La Magie de Pluuume above all), what a button does. Everything is
+   in French, friendly, and fit for a child of seven.
+
+   About two thousand different lines, made by combining hand-written parts
+   that always go together. The lines that say where a place is are worked
+   out from the street as it is built (who is next door, who is across), so
+   they stay true when a door moves. Nothing here names the pub's word.
+
+   Bubbles are yours alone: each visitor sees their own. A few planes with a
+   drawn canvas, redrawn only when the words change; nothing catches the
+   pointer.
+   --------------------------------------------------------------------------- */
+
+/* ---- joining parts ---- */
+const cap = s => (s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s);
+const join = (a, b) => (!a ? cap(b) : /[?!.…]\s$/.test(a) ? a + cap(b) : a + b);
+const cross = (as, bs, f = join) => { const out = []; for (const a of as) for (const b of bs) out.push(f(a, b)); return out; };
+
+/* ---- the places, by where their door leads: the name on its own, after « de », after « à »; what awaits inside ---- */
+const PLACES = {
+  pluuume: { le: 'La Magie de Pluuume', de: 'de La Magie de Pluuume', au: 'à La Magie de Pluuume', acts: [
+    'c’est le jeu le plus complet de la ville.',
+    'Pluuume le paresseux t’y attend avec sa baguette magique.',
+    'on y joue avec les mots et les nombres.',
+    'il y a onze jeux pour apprendre en s’amusant.',
+    'tu peux y colorier tout un livre.',
+    'un petit train y fait le tour du sapin.',
+    'Abby et Salem le chat noir t’y attendent.',
+    'on y compte, on y calcule, on y lit, et on rit beaucoup.',
+    'il y a même un labyrinthe et un jeu de miroir.' ] },
+  flash: { le: 'le club FlashMath', de: 'du club FlashMath', au: 'au club FlashMath', acts: [
+    'tu y défies le chrono avec les multiplications et les divisions.',
+    'Fredja l’ourson t’y encourage à chaque carte.',
+    'douze cartes, un chrono, et des étoiles à gagner.',
+    'les Fractions jumelles t’y attendent sur le mur de droite.',
+    'tu peux y battre ton meilleur temps.' ] },
+  arcade: { le: 'l’arcade Pixel Palace', de: 'de l’arcade Pixel Palace', au: 'à l’arcade Pixel Palace', acts: [
+    'les bornes y brillent de toutes les couleurs.',
+    'on y trouve des bornes et des flippers qui clignotent.',
+    'c’est un vrai palais de pixels.',
+    'les écrans y jouent tout seuls, c’est rigolo à regarder.' ] },
+  museum: { le: 'le musée', de: 'du musée', au: 'au musée', acts: [
+    'il y a un dinosaure immense.',
+    'tu y verras les planètes de tout près.',
+    'les vitrines sont pleines de merveilles.',
+    'il y a des bancs pour admirer le dinosaure.',
+    'on y apprend plein de choses sans s’en rendre compte.' ] },
+  toys: { le: 'le magasin de jouets', de: 'du magasin de jouets', au: 'au magasin de jouets', acts: [
+    'un petit train y fait le tour du magasin.',
+    'il y a un ours en peluche géant.',
+    'les étagères débordent de jouets.',
+    'il y a une grande tour de cubes.' ] },
+  cinema: { le: 'le cinéma', de: 'du cinéma', au: 'au cinéma', acts: [
+    'on s’assoit dans un fauteuil de velours et le film commence.',
+    'il y a toujours un film sur le grand écran.',
+    'les fauteuils de velours sont très confortables.',
+    'le projecteur envoie sa lumière au-dessus de ta tête.',
+    'il y a même un comptoir à friandises.' ] },
+  roll: { le: 'l’école de danse', de: 'de l’école de danse', au: 'à l’école de danse', acts: [
+    'derrière la porte, il y a Bassliner 303, une machine à musique.',
+    'tu y fabriques une ligne de basse qui fait danser.',
+    'c’est la fête, avec des lumières partout.',
+    'on y invente de la musique tous ensemble.' ] },
+  lab: { le: 'le studio', de: 'du studio', au: 'au studio', acts: [
+    'c’est le lab, là où tous les projets sont accrochés aux murs.',
+    'chaque fenêtre au mur y ouvre un projet.',
+    'il y a une radio qui joue de la bonne musique.',
+    'c’est la pièce où tout a commencé.' ] },
+  cabine: { le: 'la boutique La Cabine', de: 'de la boutique La Cabine', au: 'à la boutique La Cabine', acts: [
+    'tu peux y changer de tenue autant que tu veux.',
+    'il y a des robes, des costumes et des coiffures.',
+    'ton avatar y trouvera un nouveau style.',
+    'il y a un grand miroir pour t’admirer.',
+    'on y choisit ses vêtements dans toutes les couleurs.' ] },
+  cafe: { le: 'le café', de: 'du café', au: 'au café', acts: [
+    'on s’y assoit sur un canapé bien moelleux.',
+    'la vitrine est pleine de pâtisseries.',
+    'c’est parfait pour discuter entre amis.',
+    'les menus sont écrits à la craie.' ] },
+  gallery: { le: 'la galerie d’art', de: 'de la galerie d’art', au: 'à la galerie d’art', acts: [
+    'chaque tableau est unique.',
+    'il y a des sculptures étonnantes.',
+    'on s’assoit sur le banc pour admirer les tableaux.',
+    'les couleurs des tableaux sont magnifiques.' ] },
+  gym: { le: 'le gym', de: 'du gym', au: 'au gym', acts: [
+    'les tapis de course tournent tout seuls.',
+    'il y a un sac de frappe qui se balance.',
+    'l’horloge du mur donne la vraie heure.',
+    'on y trouve des vélos et des haltères.' ] },
+  diner: { le: 'le diner', de: 'du diner', au: 'au diner', acts: [
+    'on s’assoit sur une banquette comme dans les films.',
+    'il y a des tabourets tout le long du comptoir.',
+    'il est ouvert jour et nuit.' ] },
+  pizza: { le: 'la pizzeria', de: 'de la pizzeria', au: 'à la pizzeria', acts: [
+    'le grand four est tout au fond.',
+    'on s’installe à une table entre amis.',
+    'on y vend la pizza à la pointe.' ] },
+  books: { le: 'la librairie', de: 'de la librairie', au: 'à la librairie', acts: [
+    'il y a des fauteuils au fond pour lire tranquillement.',
+    'Salem le chat dort sur le comptoir.',
+    'il y a des livres neufs et des livres d’occasion.' ] },
+  records: { le: 'le disquaire', de: 'du disquaire', au: 'chez le disquaire', acts: [
+    'la platine tourne au fond du magasin.',
+    'il y a des vinyles plein les bacs.',
+    'c’est le paradis des amoureux de musique.' ] },
+  flowers: { le: 'le fleuriste', de: 'du fleuriste', au: 'chez le fleuriste', acts: [
+    'il y a des fleurs partout.',
+    'c’est un vrai jardin à l’intérieur.',
+    'les bouquets sont magnifiques.' ] },
+  barber: { le: 'le barbier', de: 'du barbier', au: 'chez le barbier', acts: [
+    'tu peux t’asseoir dans un grand fauteuil de barbier.',
+    'on en ressort toujours de bonne humeur.',
+    'on y entre sans rendez-vous.' ] },
+  hotel: { le: 'l’hôtel', de: 'de l’hôtel', au: 'à l’hôtel', acts: [
+    'le hall est immense.',
+    'les canapés du hall sont très confortables.',
+    'l’ascenseur fait semblant de monter, c’est rigolo.' ] },
+  sweets: { le: 'le glacier', de: 'du glacier', au: 'chez le glacier', acts: [
+    'il y a des glaces et des bonbons.',
+    'on s’assoit sur un tabouret au comptoir.',
+    'c’est tout rose et ça donne faim.' ] },
+  /* a landmark only: nobody is sent there */
+  pub: { le: 'le pub', de: 'du pub', au: 'au pub' },
+};
+/* lots that lead nowhere yet, good for saying « next to… »; by the lot's own id */
+const LANDMARKS = {
+  rent1: { le: 'le local à louer', de: 'du local à louer' },
+  soon: { le: 'le chantier', de: 'du chantier' },
+  later: { le: 'le rideau de fer', de: 'du rideau de fer' },
+};
+
+/* ---- hellos ---- */
+const GREET_DAY = ['Bonjour !', 'Salut !', 'Coucou !', 'Bonjour bonjour !', 'Hé, bonjour !', 'Salut toi !', 'Oh, bonjour !', 'Allô !'];
+const GREET_NIGHT = ['Bonsoir !', 'Salut !', 'Coucou !', 'Bonsoir bonsoir !', 'Hé, bonsoir !', 'Salut toi !', 'Oh, bonsoir !', 'Allô !'];
+const WISH = [
+  'Bienvenue en ville !', 'Ça fait plaisir de te voir !', 'Belle promenade à toi !', 'Amuse-toi bien !', 'Fais comme chez toi !',
+  'Tu vas adorer le quartier !', 'Bonne visite !', 'J’espère que tu vas bien !', 'Quel plaisir de te croiser !', 'La rue est à toi !',
+  'Bienvenue dans notre rue !', 'Tu tombes bien, il fait bon vivre ici !', 'Ici, tout le monde est gentil !', 'Prends ton temps, visite tout !',
+  'Je te souhaite plein de belles découvertes !', 'Tu vas te plaire ici !', 'On est contents que tu sois là !', 'Il y a plein de choses à voir par ici !',
+  'Tu as bien fait de venir !', 'Toute la ville te salue !', 'Comment ça va ?' ];
+const WISH_DAY = ['Quelle belle journée !', 'Bonne journée à toi !', 'Passe une belle journée !', 'Le soleil est de la partie !', 'Quel beau ciel bleu !'];
+const WISH_NIGHT = ['Quelle belle soirée !', 'Bonne soirée à toi !', 'Passe une belle soirée !', 'Regarde toutes ces étoiles !', 'La lune est belle ce soir !'];
+
+/* ---- kind words ---- */
+const KIND_OPEN = ['', 'Tu sais quoi ? ', 'Je te le dis : ', 'Entre nous, ', 'Dis donc, ', 'Je t’assure, ', 'Vraiment, ', 'Écoute bien : '];
+const KIND = [
+  'tu as un sourire qui fait du bien.', 'ton avatar est vraiment réussi.', 'tu as beaucoup de style.', 'tu illumines toute la rue.',
+  'ça fait du bien de croiser quelqu’un comme toi.', 'tu vas passer un super moment ici.', 'tout le monde est content que tu sois là.', 'tu es ici chez toi.',
+  'la ville est plus belle quand tu es là.', 'tu as un talent fou, ça se voit.', 'tu es capable de grandes choses.', 'tu apprends vite, c’est certain.',
+  'tu as l’air d’avoir plein de bonnes idées.', 'tu mérites un très beau moment.', 'tu as un cœur en or, ça se sent.', 'on a de la chance de t’avoir parmi nous.',
+  'tu rends les gens heureux autour de toi.', 'tu as une belle énergie.', 'tu fais plaisir à voir.', 'tu as tout pour réussir.',
+  'tu es quelqu’un de bien.', 'ta bonne humeur est contagieuse.', 'tu as le droit de te tromper, c’est comme ça qu’on apprend.', 'bravo pour ta curiosité.',
+  'chaque question que tu poses te fait grandir.', 'tu as une très belle façon de regarder le monde.', 'ici, tu n’es jamais de trop.', 'tu as le pouvoir de rendre quelqu’un heureux aujourd’hui.',
+  'un mot gentil de toi peut changer la journée de quelqu’un.', 'tes efforts finissent toujours par payer.', 'tu comptes beaucoup.', 'il y aura toujours une place pour toi ici.',
+  'tu as plus de courage que tu ne le crois.', 'ton imagination est un trésor.', 'avec toi, la rue a l’air d’une fête.', 'tu vas faire des merveilles.' ];
+
+/* ---- go and see: « … {au} : what awaits » ---- */
+const INVITE = [
+  au => `Va faire un tour ${au} : `, au => `Passe donc ${au} : `, au => `Tu devrais aller ${au} : `, au => `Si tu as un moment, file ${au} : `,
+  au => `Mon conseil du jour ? Va ${au} : `, au => `Fais un saut ${au} : `, au => `Ne manque pas d’aller ${au} : ` ];
+
+/* ---- where it is, from the street as built ---- */
+const NEXT_TO = [
+  (P, N) => `${cap(P.le)} est juste à côté ${N.de}.`,
+  (P, N) => `Tu cherches ${P.le} ? C’est la porte à côté ${N.de}.`,
+  (P, N) => `Pour trouver ${P.le}, repère ${N.le} : c’est juste à côté.`,
+  (P, N) => `${cap(P.le)} et ${N.le} sont voisins.`,
+  (P, N) => `Juste à côté ${N.de}, il y a ${P.le}.` ];
+const ACROSS = [
+  (P, A) => `${cap(P.le)} est en face ${A.de}.`,
+  (P, A) => `Tu cherches ${P.le} ? Regarde en face ${A.de}.`,
+  (P, A) => `En face ${A.de}, il y a ${P.le}.`,
+  (P, A) => `${cap(P.le)} ? Juste en face ${A.de}.` ];
+const SAME_SIDE = [P => `${cap(P.le)} est sur ce trottoir-ci.`, P => `Pour aller ${P.au}, pas besoin de traverser.`, P => `${cap(P.le)} ? C’est de ce côté-ci de la rue.`];
+const OTHER_SIDE = [P => `${cap(P.le)} est sur le trottoir d’en face.`, P => `Pour aller ${P.au}, il faut traverser la rue.`, P => `${cap(P.le)} ? C’est de l’autre côté de la rue.`];
+
+/* ---- where the games are ---- */
+const GAME_ASK = ['Tu aimes jouer ? ', 'Envie de jouer ? ', 'Tu cherches un jeu ? ', 'Une idée pour t’amuser ? ', 'Tu veux un bon plan ? ', 'Tu ne sais pas où aller ? ', 'Besoin d’une idée ? ', 'Première visite ? '];
+const GAME_REC = [
+  'La Magie de Pluuume est le jeu le plus complet de la ville.', 'Commence par La Magie de Pluuume, tu ne le regretteras pas.', 'À La Magie de Pluuume, il y a onze jeux pour toi.',
+  'Pluuume le paresseux adore les nouveaux joueurs.', 'À La Magie de Pluuume, on compte des cadeaux et on résout des labyrinthes.', 'Le jeu des syllabes de Pluuume est un régal.',
+  'La dictée de Pluuume, c’est bien plus drôle qu’à l’école.', 'Chez Pluuume, il y a même un livre à colorier.',
+  'Au club FlashMath, tu défies le chrono.', 'Au club FlashMath, Fredja l’ourson compte sur toi.', 'Les Fractions jumelles du club FlashMath sont un super jeu de paires.',
+  'Va voir si tu peux battre le chrono au club FlashMath.', 'Le club FlashMath, c’est douze cartes et un chrono.',
+  'À l’école de danse, Bassliner 303 te laisse créer ta musique.', 'Derrière la porte de l’école de danse, c’est la fête de Bassliner 303.',
+  'À La Cabine, tu habilles ton avatar comme tu veux.', 'À La Cabine, il y a des costumes de fée et de licorne.',
+  'L’arcade Pixel Palace brille de mille feux.', 'Au magasin de jouets, un train tourne sans s’arrêter.' ];
+
+/* ---- what the buttons do (checked against the lab's own controls) ---- */
+const TIP_OPEN = ['Astuce : ', 'Le savais-tu ? ', 'Petit truc : ', 'Bon à savoir : ', 'Psst… ', 'Un secret de la ville : ', 'Pour t’aider : '];
+const TIP = [
+  'le bouton X de la manette gauche ouvre la carte de tous les endroits.',
+  'sur la carte, tu vises un endroit, tu appuies, et tu y es tout de suite.',
+  'la touche X du clavier ouvre aussi la carte.',
+  'le bouton X referme la carte quand tu as fini.',
+  'la carte s’ouvre juste devant toi, là où tu regardes.',
+  'la carte te montre aussi où tu es en ce moment.',
+  'sur la carte, le bouton « La rue » te ramène ici.',
+  'dans la rue, le bouton Y de la manette gauche change le jour en nuit, et la nuit en jour.',
+  'la touche Y du clavier fait venir le soleil ou la lune.',
+  'tu choisis toi-même s’il fait jour ou nuit, les autres gardent leur ciel.',
+  'à La Cabine, la touche soleil et lune change aussi le jour et la nuit.',
+  'pour entrer quelque part, tu vises la porte et tu appuies sur la gâchette.',
+  'quand tu vises une porte, une petite plaque te dit où elle mène.',
+  'pour te déplacer, tu pousses un manche vers l’avant, tu vises le sol, et tu relâches.',
+  'le manche droit, poussé à gauche ou à droite, te fait tourner.',
+  'le manche gauche, poussé sur le côté ou vers l’arrière, te fait faire un petit bond.',
+  'ton micro reste ouvert tout le temps, alors parle, les autres t’entendent.',
+  'on s’entend mieux quand on est près les uns des autres.',
+  'dans les boutiques, tu vises un siège et tu appuies pour t’asseoir.',
+  'dans chaque boutique, une porte te ramène toujours à la rue.',
+  'les voitures s’arrêtent quand tu traverses.',
+  'le pub est réservé aux grands, et sa porte demande un mot de passe.',
+  'avec une souris, tu cliques sur une porte pour entrer.',
+  'sur un téléphone, tu touches une porte pour entrer.' ];
+
+/* ---- a warm word to leave on ---- */
+const WARM = [
+  'Prends bien soin de toi.', 'N’oublie pas de sourire à quelqu’un aujourd’hui.', 'Ici, on se dit bonjour entre voisins.', 'Un sourire, ça ne coûte rien et ça fait du bien.',
+  'Merci d’être de passage dans notre rue.', 'Si tu croises quelqu’un, dis-lui un mot gentil.', 'On est tous amis, ici.', 'La gentillesse, c’est contagieux.',
+  'Tu peux compter sur les gens d’ici.', 'Quand on s’entraide, tout devient facile.', 'Partager, c’est doubler le plaisir.', 'Dire merci, ça fait toujours plaisir.',
+  'Ici, personne n’est pressé.', 'Chaque jour est une bonne occasion d’apprendre.', 'Les erreurs, ça aide à grandir.', 'Un pas après l’autre, on va loin.',
+  'Il y a toujours quelque chose de beau à regarder.', 'Les bons moments commencent par un bonjour.', 'On est mieux ensemble.', 'Tu es toujours chez toi dans cette rue.',
+  'Reviens nous voir quand tu veux.', 'Tes amis sont les bienvenus ici, eux aussi.', 'Si tu te perds, la carte te ramène partout.', 'Écoute comme la ville est vivante.',
+  'Rire, c’est le meilleur des jeux.', 'Ce quartier porte bonheur.' ];
+const WARM_TAIL = ['', ' À bientôt !', ' Bonne route !', ' Et amuse-toi bien !', ' On se revoit vite !', ' Allez, file découvrir la ville !'];
+
+/* ---- the street itself ---- */
+const LOOK_OPEN = ['', 'Regarde : ', 'Tu as vu ? ', 'J’adore cette rue : ', 'C’est chouette ici : '];
+const LOOK = [
+  'les taxis jaunes n’arrêtent jamais de passer.', 'les pigeons s’envolent quand on s’approche.', 'le marchand de hot-dogs a un parasol rayé.',
+  'il y a de la vapeur qui sort du sol, comme dans les films.', 'les arbres portent des petites lumières.', 'l’enseigne du cinéma clignote sans arrêt.',
+  'il y a une bouche de métro un peu plus loin.', 'il y a des bancs tout le long du trottoir.', 'un chien doré promène son maître.',
+  'les feux passent au vert chacun leur tour.', 'les gens attendent l’autobus sous l’abri.', 'les vélos ont leur propre voie.',
+  'les vitrines sont toutes différentes.', 'on voit des gratte-ciel tout au bout de l’avenue.', 'il y a des affiches partout.',
+  'il passe des camions, des autobus et des vélos.', 'les bornes d’incendie sont rouge vif.', 'la rue continue aussi loin que tu regardes.',
+  'il y a toujours du monde sur les trottoirs.', 'chaque porte cache un endroit différent.', 'les enseignes brillent de toutes les couleurs.',
+  'il y a une file devant le cinéma.', 'il y a des escaliers de secours sur les façades, comme à New York.', 'il y a des réservoirs d’eau sur les toits.' ];
+
+/* ---- Christmas and snow, in season only ---- */
+const NOEL_OPEN = ['', 'Joyeux Noël ! ', 'Joyeuses fêtes ! ', 'Ho ho ho ! ', 'Vive l’hiver ! '];
+const NOEL = [
+  'La neige rend la rue toute douce.', 'Tu as vu les flocons lumineux sur les lampadaires ?', 'Les guirlandes traversent toute l’avenue.',
+  'Il y a un grand sapin illuminé au coin de la rue.', 'Un bonhomme de neige monte la garde un peu plus loin.', 'Les trottoirs sont bien pelletés, tu peux marcher tranquille.',
+  'Il y a des bancs de neige le long du trottoir.', 'Les toits sont tout blancs.', 'Même les voitures garées ont un chapeau de neige.',
+  'Les couronnes de Noël sont accrochées partout.', 'Il y a des cadeaux au pied du grand sapin.', 'Les lumières de Noël brillent de toutes les couleurs.',
+  'Le père Noël est chez Pluuume, va vite le voir.', 'À La Magie de Pluuume, on écoute la radio de Noël.', 'N’oublie pas ta tuque et tes mitaines.',
+  'Je te souhaite un Noël rempli de joie.', 'Que tes fêtes soient remplies de rires.', 'Les étoiles de Noël brillent sur les lampadaires.',
+  'La bannière au-dessus de la rue nous souhaite de joyeuses fêtes.', 'Il y a de la neige dans les branches des arbres.', 'La gadoue, c’est rigolo, mais ça mouille les bottes.',
+  'C’est le plus beau moment de l’année.', 'As-tu écrit ta lettre au père Noël ?', 'Les lutins ont décoré toute la rue cette nuit.',
+  'À Noël, la rue ressemble à un conte.', 'Ça donne envie d’un bon chocolat chaud.' ];
+
+/* Every line there is, sorted by kind. shops: the street's lots ({ id, x0, x1, side, door, S: { go } }); season: Christmas lines too. */
+export function phraseBook(shops = [], { season = false } = {}) {
+  const book = { helloDay: cross(GREET_DAY, [...WISH, ...WISH_DAY], (a, b) => a + ' ' + b), helloNight: cross(GREET_NIGHT, [...WISH, ...WISH_NIGHT], (a, b) => a + ' ' + b),
+    kind: cross(KIND_OPEN, KIND), invite: [], where: [], side: { '-1': [], '1': [] }, games: cross(GAME_ASK, GAME_REC), tips: cross(TIP_OPEN, TIP),
+    warm: cross(WARM, WARM_TAIL, (a, b) => a + b), street: cross(LOOK_OPEN, LOOK), xmas: season ? cross(NOEL_OPEN, NOEL) : [] };
+  const named = s => (s && ((s.S && PLACES[s.S.go]) || LANDMARKS[s.id])) || null;
+  const rows = { '-1': [], '1': [] }; for (const s of shops) rows[s.side < 0 ? -1 : 1].push(s); for (const k of [-1, 1]) rows[k].sort((a, b) => a.x0 - b.x0);
+  const seen = new Set();
+  for (const k of [-1, 1]) rows[k].forEach((s, i) => { const P = s.S && PLACES[s.S.go]; if (!P || !P.acts || seen.has(P)) return; seen.add(P);
+    for (const f of INVITE) for (const a of P.acts) book.invite.push(f(P.au) + a);
+    /* the doors touching this one, and the lot straight across the avenue */
+    const L = rows[k][i - 1], R = rows[k][i + 1];
+    for (const o of [L && Math.abs(L.x1 - s.x0) < .6 ? L : null, R && Math.abs(R.x0 - s.x1) < .6 ? R : null]) { const N = named(o); if (N && N !== P) for (const f of NEXT_TO) book.where.push(f(P, N)); }
+    const dx = s.door ? s.door.x : (s.x0 + s.x1) / 2, A = named(rows[-k].find(o => dx >= o.x0 && dx < o.x1)); if (A && A !== P) for (const f of ACROSS) book.where.push(f(P, A));
+    for (const f of SAME_SIDE) book.side[k].push(f(P)); for (const f of OTHER_SIDE) book.side[-k].push(f(P)); });
+  const all = new Set(); for (const v of [book.helloDay, book.helloNight, book.kind, book.invite, book.where, book.side['-1'], book.side['1'], book.games, book.tips, book.warm, book.street, book.xmas]) for (const s of v) all.add(s);
+  /* Pluuume's own bag, so the best game comes up more than its share */
+  book.pluuume = [...book.invite, ...book.where, ...book.games].filter(s => s.includes('Pluuume'));
+  book.all = [...all]; book.count = all.size; return book;
+}
+
+/* a bag that gives every line once before any comes back */
+const bag = arr => { const n = arr.length, order = new Uint16Array(n); let i = n;
+  return () => { if (!n) return null; if (i >= n) { for (let k = 0; k < n; k++) order[k] = k; for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)), t = order[k]; order[k] = order[j]; order[j] = t; } i = 0; } return arr[order[i++]]; }; };
+
+/* ---- the bubbles over their heads ---- */
+export function streetTalk(K, folk) {
+  const { THREE, group, camera, low } = K, FONT = K.FONT || '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
+  const q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8)));
+  const book = phraseBook(K.shops || [], { season });
+  const bags = { helloDay: bag(book.helloDay), helloNight: bag(book.helloNight), kind: bag(book.kind), pluuume: bag(book.pluuume), invite: bag(book.invite), where: bag(book.where),
+    'side-1': bag(book.side['-1']), side1: bag(book.side['1']), games: bag(book.games), tips: bag(book.tips), warm: bag(book.warm), street: bag(book.street), xmas: bag(book.xmas) };
+  const isDay = () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } };   /* the street is in daylight unless somebody chose the night */
+  /* what comes up how often; the children of the street keep to hellos and games */
+  const GROWN = [['hello', 20], ['kind', 12], ['pluuume', 13], ['invite', 16], ['where', 10], ['games', 12], ['tips', 10], ['warm', 8], ['street', 6]], SMALL = [['hello', 40], ['pluuume', 30], ['games', 30]];
+  if (season) { GROWN.push(['xmas', 11]); SMALL.push(['xmas', 12]); }
+  const pickKind = list => { let sum = 0; for (let i = 0; i < list.length; i++) sum += list[i][1]; let r = Math.random() * sum; for (let i = 0; i < list.length; i++) { r -= list[i][1]; if (r < 0) return list[i][0]; } return 'hello'; };
+  const lately = [];
+  const line = p => { let kind = !p.met && Math.random() < .6 ? 'hello' : pickKind(p.kid ? SMALL : GROWN); p.met = 1;
+    const side = p.z > 0 ? 1 : -1; let s = null;
+    for (let tries = 0; tries < 5; tries++) {
+      const key = kind === 'hello' ? (isDay() ? 'helloDay' : 'helloNight') : kind === 'where' ? (Math.random() < .5 ? 'where' : side > 0 ? 'side1' : 'side-1') : kind;
+      s = bags[key](); if (s && !lately.includes(s)) break; if (!s) kind = 'hello'; }
+    if (!s) s = 'Bonjour !'; lately.push(s); if (lately.length > 40) lately.shift(); return s; };
+
+  /* the planes: a white rounded balloon with a little tail, its foot on the speaker's head */
+  const CW = 768, CH = 448, PW = 1.2, PH = PW * CH / CW, PAD = 30, TAIL = 44, INK = '#1b1f2a';
+  const wrap = (g, text, maxW) => { const words = text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && g.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; };
+  const draw = (b, text) => { if (b.text === text) return; b.text = text; const g = b.g; g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
+    for (const f of [42, 38, 34, 30, 27]) { fs = f; g.font = `700 ${fs}px ${FONT}`; lines = wrap(g, text, CW - 2 * (PAD + 12)); if (lines.length * fs * 1.24 + 2 * PAD + TAIL + 10 <= CH) break; }
+    const lh = fs * 1.24; let tw = 0; for (const l of lines) tw = Math.max(tw, g.measureText(l).width);
+    const bw = Math.min(CW - 12, Math.max(250, tw + 2 * PAD + 8)), bh = lines.length * lh + 2 * PAD - 8, x0 = (CW - bw) / 2, y1 = CH - TAIL - 6, y0 = y1 - bh, cx = CW / 2;
+    g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = INK; g.fillStyle = '#fffdf6';
+    g.beginPath(); g.roundRect(x0, y0, bw, bh, 38); g.stroke(); g.fill();
+    g.beginPath(); g.moveTo(cx - 26, y1 - 6); g.lineTo(cx - 8, CH - 8); g.lineTo(cx + 30, y1 - 6); g.closePath(); g.fill();          /* the tail, covering the line it grows from */
+    g.beginPath(); g.moveTo(cx - 26, y1 + 2); g.lineTo(cx - 8, CH - 8); g.lineTo(cx + 30, y1 + 2); g.stroke();
+    g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, cx, y0 + PAD - 4 + lh * (i + .5)));
+    b.tex.needsUpdate = true; };
+  const pool = [];
+  for (let i = 0; i < (low ? 2 : 3); i++) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso || 4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false }));
+    m.visible = false; m.renderOrder = 6; m.frustumCulled = false; m.raycast = () => {}; m.name = 'city-bubble'; group.add(m);   /* never in the way of the pointer */
+    pool.push({ m, tex, g: cv.getContext('2d'), text: null, p: null, age: 0, life: 0 }); }
+  for (const p of folk) p.quiet = 1 + Math.random() * 5;   /* nobody speaks the very second you land */
+
+  const NEAR2 = 3.5 * 3.5, fwd = new THREE.Vector3(); let gap = 1.5;
+  const speak = (p, b, text) => { const s = text || line(p); draw(b, s); b.p = p; b.age = 0; b.life = Math.max(4.6, Math.min(6.8, 3.6 + s.length * .028)); p.speaking = true; p.quiet = 20 + Math.random() * 8; b.m.material.opacity = 0; b.m.visible = true; gap = 1.4; };
+  /* dt in seconds; cam: the visitor's head, in the street's own space */
+  const update = (dt, cam) => { gap -= dt;
+    for (let i = 0; i < folk.length; i++) if (folk[i].quiet > 0) folk[i].quiet -= dt;
+    for (let i = 0; i < pool.length; i++) { const b = pool[i], p = b.p; if (!p) continue; b.age += dt;
+      if (b.age >= b.life) { b.m.visible = false; p.speaking = false; b.p = null; continue; }
+      const k = Math.min(1, b.age / .22), sc = .72 + .28 * k * (2 - k), top = p.y + (p.mode === 'sit' ? p.seat + .06 : .9 * p.s) + .86 * p.s + .08;
+      b.m.material.opacity = Math.min(k, (b.life - b.age) / .5); b.m.scale.set(PW * sc, PH * sc, 1); b.m.position.set(p.x, top + PH * sc / 2, p.z); b.m.rotation.y = Math.atan2(cam.x - p.x, cam.z - p.z); }
+    if (gap > 0) return;
+    let free = null; for (let i = 0; i < pool.length; i++) if (!pool[i].p) { free = pool[i]; break; } if (!free) return;
+    camera.getWorldDirection(fwd); let best = null, bd = NEAR2;
+    for (let i = 0; i < folk.length; i++) { const p = folk[i]; if (p.quiet > 0 || p.speaking) continue; const dx = p.x - cam.x, dz = p.z - cam.z, d2 = dx * dx + dz * dz; if (d2 > bd) continue;
+      const dd = Math.sqrt(d2); if (dd > .9 && (dx * fwd.x + dz * fwd.z) / dd < .1) continue;   /* somebody behind your back keeps it for when you turn round */
+      best = p; bd = d2; }
+    if (best) speak(best, free); };
+  return { update, book, count: book.count, season, pool,
+    /* for trying it out: make one of them speak now */
+    say: (i = 0, text) => { const p = folk[i], b = pool.find(o => !o.p) || pool[0]; if (!p) return null; if (b.p) b.p.speaking = false; speak(p, b, text); return b.text; } };
+}
