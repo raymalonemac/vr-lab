@@ -19,6 +19,7 @@ import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
 import { traffic } from './city-traffic.js';
 import { people } from './city-people.js';
+import { xmas } from './city-xmas.js';
 import { cityNoise } from './city-sound.js';
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 88, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-32, 32], CH: 5, DEPTH: 16 };
@@ -118,6 +119,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 16),
     cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 16),
     sph: new THREE.SphereGeometry(.5, low ? 10 : 14, low ? 7 : 10),
+    lump: new THREE.SphereGeometry(.5, 7, 4),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
   };
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -320,7 +322,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* ---------------- the rest of the street, each in its own file ---------------- */
   const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
-  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['people', people], ['noise', cityNoise]]) {
+  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -328,7 +330,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     const t = batchTex[key] || (key === 'gshop' ? gshopT : tileTex[+key.slice(1)]); if (!batchTex[key]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); m.frustumCulled = false; group.add(m); if (key !== 'ads') dayBits.tint.push([m.material, 2.3]);
+    const lit = key === 'xmas';   /* the decorations glow of themselves, with clear glass between their tubes */
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8, transparent: lit, depthWrite: !lit, toneMapped: !lit })); m.frustumCulled = false; if (lit) m.renderOrder = 4; group.add(m); if (key !== 'ads' && !lit) dayBits.tint.push([m.material, 2.3]);
   }
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);

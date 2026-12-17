@@ -41,7 +41,7 @@ export function streetThings(K) {
     quad('ads', a, b, [b[0], y + h / 2, b[2]], [a[0], y + h / 2, a[2]], uv[0], uv[1], uv[2], uv[3]); };
 
   /* ---- trees, strung with small warm lights ---- */
-  const tree = (x, side) => { take(x, side, 1.3); at(x, side * (RW + 1.15), rnd() * 6, () => {
+  const tree = (x, side) => { take(x, side, 1.3); (spots.trees ??= []).push({ x, side }); at(x, side * (RW + 1.15), rnd() * 6, () => {
     put('box', 'metal', 1.3, .03, 1.3, 0, .016, 0, '#1c1d20'); put('cone', 'plain', .36, 3.5, .36, 0, 1.75, 0, '#3a2c22');
     for (const [bx, by, bz, d] of [[0, 4.7, 0, 2.7], [.9, 4.2, .3, 2], [-.8, 4.3, -.4, 2.1], [.2, 5.5, -.3, 2], [-.3, 4.1, .8, 1.8]]) put('sph', 'plain', d, d * .85, d, bx, by, bz, pick(['#2a5233', '#2f5e3a', '#24482c']));
     for (let i = 0; i < (low ? 14 : 30); i++) { const a = rnd() * 6.28, r = .7 + rnd() * 1.1, w = world(Math.cos(a) * r, 3.4 + rnd() * 2.8, Math.sin(a) * r); halo(w.x, w.y, w.z, '#ffdca8', 's', 1); }

@@ -142,7 +142,7 @@ export function traffic(K) {
 
   /* ---------------- driving ---------------- */
   const A = 2.4, Bk = 4.5;
-  const out = { phase, moving, near: { d: 99, v: 0 }, honk: 0 };
+  const out = { phase, moving, parked, near: { d: 99, v: 0 }, honk: 0 };
   ticks.push((t, dt) => { showLights(t); const d = Math.min(dt, .05);
     camera.getWorldPosition(cam); group.worldToLocal(cam); let nd = 99, nv = 0;
     for (const Lr of lanes) { const you = (cam.x - Lr.x0) * Lr.dx + (cam.z - Lr.z0) * Lr.dz, off = Math.abs((cam.x - Lr.x0) * -Lr.dz + (cam.z - Lr.z0) * Lr.dx), inWay = off < 1.5 && cam.y < 2.6;
