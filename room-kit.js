@@ -1,0 +1,99 @@
+/* ---------------------------------------------------------------------------
+   What the rooms behind the street's doors are built with.
+
+   The same economy as the street: four shapes (box, cylinder, cone, ball)
+   drawn as instances in a handful of materials, painted textures, light as
+   painted pools and halos, plus one or two real lights where it matters.
+   A room made with this kit gets a floor, walls and a ceiling, a door back
+   to the street, seats you can press to sit on, and the space API the lab
+   expects (group, console, update, arm, allOff, start, floor, hud).
+   --------------------------------------------------------------------------- */
+export function roomKit({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, sitAt = null, standUp = () => {} }, seed = 7) {
+  const group = new THREE.Group(); group.visible = false; scene.add(group);
+  const keys = [], ticks = [], starts = [], stops = [];
+  const rnd = (() => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const aniso = Math.min(low ? 2 : 8, renderer ? renderer.capabilities.getMaxAnisotropy() : 4);
+  const tex = (w, h, draw, rx = 0, ry = 0) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; };
+  const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };
+  const basic = (map, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }, o));
+  const lit = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: .8 }, o));
+  const ENV = (() => { const t = tex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a3530'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#2a2622'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { const x = rnd() * w, y = h * (.15 + rnd() * .35), r = 4 + rnd() * 9, rg = g.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,236,200,1)'); rg.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = rg; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); } }); t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
+  const MATS = {
+    plain: new THREE.MeshStandardMaterial({ roughness: .8 }),
+    gloss: new THREE.MeshStandardMaterial({ roughness: .28, metalness: .1, envMap: ENV, envMapIntensity: .7 }),
+    metal: new THREE.MeshStandardMaterial({ roughness: .3, metalness: .9, envMap: ENV, envMapIntensity: 1.3 }),
+    glass: new THREE.MeshStandardMaterial({ roughness: .05, metalness: .3, transparent: true, opacity: .35, envMap: ENV, envMapIntensity: 1.6 }),
+    glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
+  };
+  const GEOS = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 18), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 18), sph: new THREE.SphereGeometry(.5, low ? 10 : 16, low ? 7 : 12) };
+  const lists = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+  let frame = new THREE.Matrix4();
+  const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => { _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame); (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) }); };
+  const at = (x, z, ry, fn, y = 0) => { const keep = frame; frame = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1)).premultiply(keep); fn(); frame = keep; };
+  const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame);
+  const pools = [], halos = { s: [], m: [], l: [] };
+  /* pool: light lying on a surface. Flat on the floor by default; give rx/ry to lay it on a wall */
+  const pool = (x, y, z, sx, sz, color, k = 1, rx = 0, ry = 0) => pools.push([x, y, z, sx, sz, new THREE.Color(color).multiplyScalar(k), rx, ry]);
+  const halo = (x, y, z, color, size = 'm', k = 1) => halos[size].push([x, y, z, new THREE.Color(color).multiplyScalar(k)]);
+
+  /* floor, ceiling and four walls, facing in. Each takes a material (see lit/basic) */
+  let W = 10, D = 10, H = 3.5;
+  const shell = (w, d, h, { floor, ceil, wall, walls = {} }) => { W = w; D = d; H = h;
+    plane(w, d, floor, 0, 0, 0, 0, -Math.PI / 2); plane(w, d, ceil, 0, h, 0, 0, Math.PI / 2);
+    const m = k => walls[k] || wall;
+    if (m('n')) plane(w, h, m('n'), 0, h / 2, -d / 2, 0); if (m('s')) plane(w, h, m('s'), 0, h / 2, d / 2, Math.PI);
+    if (m('w')) plane(d, h, m('w'), -w / 2, h / 2, 0, Math.PI / 2); if (m('e')) plane(d, h, m('e'), w / 2, h / 2, 0, -Math.PI / 2); };
+
+  /* the way back out: a door in a wall, an EXIT light over it */
+  const doors = [];
+  const tagTex = text => tex(512, 112, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(8,10,16,.88)'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#7fd4ff'; g.stroke();
+    g.fillStyle = '#eaf6ff'; g.font = '600 50px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3, w - 40); });
+  const exitDoor = (x, z, ry, { color = '#3a2a1e', label = 'La rue', go = leave } = {}) => { const base = new THREE.Group(); base.position.set(x, 0, z); base.rotation.y = ry; group.add(base);
+    const t = tex(128, 256, (g, w, h) => { g.fillStyle = color; g.fillRect(0, 0, w, h); for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * .12})`; g.fillRect(rnd() * w, 0, 1 + rnd() * 2, h); }
+      g.fillStyle = '#0a0d14'; g.fillRect(22, 22, w - 44, h * .42); const sg = g.createLinearGradient(0, 22, 0, h * .5); sg.addColorStop(0, 'rgba(60,80,140,.6)'); sg.addColorStop(1, 'rgba(255,180,110,.5)'); g.fillStyle = sg; g.fillRect(22, 22, w - 44, h * .42);
+      g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#c9a227'; g.fillRect(w - 26, h * .52, 10, 28); });
+    const mat = new THREE.MeshBasicMaterial({ map: t }), piv = new THREE.Group(); piv.position.x = -.5; base.add(piv);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1, 2.2, .05), mat); leaf.position.set(.5, 1.1, .04); piv.add(leaf);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.32, .06), new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .6 })); fr.position.set(0, 1.16, -.01); base.add(fr);
+    const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .22), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 92, (g, w, h) => { g.fillStyle = '#0c2414'; g.fillRect(0, 0, w, h); g.shadowColor = '#3dff8a'; g.shadowBlur = 16; g.fillStyle = '#5dffa0'; g.font = '900 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', w / 2, h / 2 + 4); }) })); ex.position.set(0, 2.52, .04); base.add(ex);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .22), new THREE.MeshBasicMaterial({ map: tagTex(label), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(0, 2.85, .1); tag.renderOrder = 6; base.add(tag);
+    const d = { leaf, piv, mat, tag, hover: 0, open: 0, want: 0, busy: 0 };
+    leaf.name = 'room-door'; leaf.userData = { hover: 0, onSelect: () => { if (d.busy) return; d.busy = 1; click(); d.want = 1; setTimeout(() => { go(); setTimeout(() => { d.want = 0; d.busy = 0; }, 900); }, 400); } };
+    keys.push(leaf); doors.push(d); const p = new THREE.Vector3(0, 2.5, .3).applyMatrix4(base.matrixWorld.compose(base.position, base.quaternion, base.scale)); halo(p.x, p.y, p.z, '#3dff8a', 'm', .35); return d; };
+
+  /* seats: press one and you sit; walk off and you stand */
+  const seats = []; let mySeat = null, seatClock = 0; const seatMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _h = new THREE.Vector3();
+  const seat = (x, z, yaw, drop = .38, y0 = 0, size = .5) => { const w = world(x, y0, z), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame), st = { x: w.x, z: w.z, y: w.y, yaw: Math.atan2(-f.x, -f.z), drop };
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(size, .6, size), seatMat); hit.position.set(st.x, st.y + .6, st.z); hit.name = 'room-seat'; group.add(hit);
+    hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y }); } }; keys.push(hit); seats.push(st); return st; };
+
+  /* turn the lists into meshes: call once, when everything has been put */
+  const build = () => {
+    for (const [key, arr] of Object.entries(lists)) { const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
+      arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im); }
+    const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+    if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
+      pools.forEach(([x, y, z, sx, sz, c, rx, ry], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, 0, 'YXZ')), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); }
+    for (const [size, arr] of Object.entries(halos)) { if (!arr.length) continue; const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .16, m: .6, l: 1.6 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); }
+  };
+  /* sound made on the spot: one context for the room, opened on the press that brings you in */
+  let ac = null, out = null;
+  const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); } catch (_) { return null; } } return { ac, out }; };
+  const update = (t, dt, hovered, ray, held) => {
+    for (const f of ticks) f(t, dt, hovered, ray, held);
+    for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.color.setScalar(1 + d.hover * .7); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }
+    if (mySeat && (seatClock += dt) > .25) { seatClock = 0; camera.getWorldPosition(_h); group.worldToLocal(_h); if (Math.hypot(_h.x - mySeat.x, _h.z - mySeat.z) > .6) { mySeat = null; standUp(); } }
+  };
+  const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
+    group, console: keys, update,
+    arm: async () => { if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
+    allOff: () => { for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
+    hud, start, floor: { w: W, d: D, margin },
+  }, extra);
+  return { THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
+}
