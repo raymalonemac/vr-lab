@@ -152,9 +152,75 @@
     display: grid; place-items: center;
     color: var(--dim); pointer-events: auto; opacity: .93;
   }
-  #btn-home { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-  #btn-gyro { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  /* the corner under the right thumb belongs to the big key (below); these two sit above it */
+  #btn-home { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  #btn-gyro { bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
+  /* ---------- thumbs: one big key for whatever you are facing, and the map and the sun within reach ----------
+     Aiming a finger at a door across a street is hard. So the thing nearest the middle of the screen lights up
+     and this key names it: press the key, not the door. */
+  #btn-act {
+    position: absolute;
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    height: 76px; min-width: 164px; max-width: min(290px, calc(100vw - 196px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    padding: 0 20px; border-radius: 24px;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+    text-align: left; pointer-events: auto; opacity: .97; touch-action: manipulation;
+    color: var(--accent);
+  }
+  #btn-act[hidden], #btn-day[hidden] { display: none; }
+  #btn-act b { font-size: 18px; font-weight: 700; line-height: 1.1; letter-spacing: .01em; }
+  #btn-act span { font-size: 13px; line-height: 1.2; color: var(--ink-2); max-width: 100%;
+                  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #btn-act span:empty { display: none; }
+  #btn-map, #btn-day {
+    position: absolute; top: calc(64px + env(safe-area-inset-top, 0px));
+    width: 56px; height: 56px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; font-size: 26px; line-height: 1;
+    pointer-events: auto; opacity: .95; touch-action: manipulation;
+  }
+  #btn-map { right: calc(80px + env(safe-area-inset-right, 0px)); }
+  #btn-day { right: calc(144px + env(safe-area-inset-right, 0px)); }
+  /* in the drone: two big keys under the right thumb take it up and down */
+  #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
+                       display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
+  #btn-up { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); }
+  #btn-down { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+  #btn-up[hidden], #btn-down[hidden] { display: none; }
+  /* the places, as a sheet of big tiles: a finger wants buttons, not a board hung in the air */
+  #places { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center;
+            background: rgba(4,7,12,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #places[hidden] { display: none; }
+  #places .sheet { width: min(720px, calc(100vw - 20px)); max-height: calc(100vh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+                   overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 14px 16px; border-radius: 26px;
+                   background: var(--base); box-shadow: var(--raised); }
+  #places .sheet { position: relative; }
+  #places h3 { margin: 4px 0 14px; font-size: 20px; font-weight: 600; text-align: center; color: var(--ink); }
+  #places-close { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; padding: 0; border-radius: 50%;
+                  font-size: 24px; line-height: 1; color: var(--dim); touch-action: manipulation; }
+  #places-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+  #places-grid button { height: 92px; padding: 6px 2px; border-radius: 18px; display: flex; flex-direction: column;
+                        align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; touch-action: manipulation; }
+  #places-grid button i { font-style: normal; font-size: 34px; line-height: 1; }
+  #places-grid button.here { color: var(--accent-2); box-shadow: var(--inset-sm); }
+  #places-grid button.wide { grid-column: 1 / -1; height: 64px; flex-direction: row; gap: 10px; font-size: 17px; color: var(--accent); }
+  /* a tablet is held further away and has the room: everything a size up */
+  @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
+    #stick { width: 158px; height: 158px; }
+    #knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
+    #btn-home, #btn-gyro, #btn-map, #btn-day { width: 66px; height: 66px; }
+    #btn-map, #btn-day { font-size: 31px; }
+    #btn-map { right: calc(92px + env(safe-area-inset-right, 0px)); }
+    #btn-day { right: calc(168px + env(safe-area-inset-right, 0px)); }
+    #btn-home { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+    #btn-gyro { bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
+    #btn-act { height: 94px; min-width: 230px; max-width: 380px; padding: 0 26px; border-radius: 28px; }
+    #btn-act b { font-size: 22px; } #btn-act span { font-size: 16px; }
+    #places-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+    #places-grid button { height: 112px; font-size: 15px; } #places-grid button i { font-size: 42px; }
+    #places h3 { font-size: 24px; }
+  }
   /* the ring under the thumb that is holding you forward */
   #go {
     position: absolute; width: 88px; height: 88px; margin: -44px 0 0 -44px;
@@ -186,7 +252,7 @@
   body.studio button.primary:disabled { background: rgba(255,255,255,.05); color: var(--dim); box-shadow: inset 0 0 0 1px var(--edge); }
   body.studio #hud { background: rgba(8,12,18,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   body.studio #hud kbd { background: rgba(255,255,255,.06); }
-  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro {
+  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro, body.studio #btn-act, body.studio #btn-map, body.studio #btn-day {
     background: rgba(8,12,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     opacity: 1;
   }
@@ -194,6 +260,8 @@
   body.studio #stick.live #knob { background: color-mix(in srgb, var(--accent) 35%, transparent); }
   body.studio #btn-home, body.studio #btn-gyro { color: var(--ink-2); }
   body.studio #btn-gyro.on { color: var(--accent); }
+  body.studio #btn-act { background: rgba(8,12,18,.62); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent); }
+  body.studio #places .sheet { background: rgba(10,15,22,.9); }
   @media (prefers-reduced-motion: reduce) { #go.on { animation: none; } }
   /* display:grid above would otherwise beat the hidden attribute */
   #btn-gyro[hidden] { display: none; }
@@ -260,6 +328,11 @@
       <path d="M3.6 12h16.8"/>
     </svg>
   </button>
+  <button id="btn-map" title="La carte" aria-label="La carte">🗺️</button>
+  <button id="btn-day" hidden title="Jour ou nuit" aria-label="Jour ou nuit">☀️</button>
+  <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
+  <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
+  <button id="btn-act" hidden><b id="act-verb"></b><span id="act-name"></span></button>
   <button id="btn-home">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
          stroke-width="1.6" aria-hidden="true">
@@ -267,6 +340,14 @@
       <circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/>
     </svg>
   </button>
+</div>
+
+<div id="places" hidden>
+  <div class="sheet">
+    <h3>Où veux-tu aller ?</h3>
+    <button id="places-close" title="Fermer" aria-label="Fermer">✕</button>
+    <div id="places-grid"></div>
+  </div>
 </div>
 
 <div id="modal" role="dialog" aria-modal="true">
@@ -1730,8 +1811,11 @@ function pinWindow(i) {
 }
 function unpinAll() { plinths.forEach(q => { q.pinned = false; }); }
 
-PROJECTS.forEach((p, i) => {
-  const slot = SLOTS[i % SLOTS.length];
+/* two of them live on the street now, not on these walls: La Magie de Pluuume behind its own door across from where you
+   arrive, the retro arcade inside the arcade. The others keep the places they had. */
+const AWAY = new Set(['pluuume', 'road']);
+PROJECTS.filter(p => !AWAY.has(p.vis)).forEach((p, i) => {
+  const slot = SLOTS[PROJECTS.indexOf(p) % SLOTS.length];
   const root = new THREE.Group();
   root.position.copy(onWall(slot.w, slot.along));
   root.rotation.y = slot.w.ry;                /* the wall's facing: into the room */
@@ -2351,6 +2435,8 @@ function updateHover() {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
     const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
     if (h) hit = h.object;
+  } else if (mode === 'desktop' && act.obj && padShown && shownAll(act.obj)) {
+    hit = act.obj; aimAt(act.obj);   /* thumbs: what the big key would press is lit, as if pointed at */
   }
 
   hovered = hit;
@@ -2723,13 +2809,13 @@ const SPACES = {
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
   flash:   () => mountFlash  (streetRoom()),
-  arcade:  () => mountArcade (streetRoom()),
+  arcade:  () => mountArcade ({ ...streetRoom(), retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
   cafe:    () => mountCafe   (streetRoom()),
   gallery: () => mountGallery(streetRoom()),
   gym:     () => mountGym    (streetRoom()),
   ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
-                               locked: id => id === 'pub' && !voixMine(), unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
+                               setYaw: v => { setYaw(v); rig.rotation.y = v; }, locked: id => id === 'pub' && !voixMine(), unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
@@ -2740,6 +2826,39 @@ const SPACES = {
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
 const built = {};
+/* The way out to the street: a door on the studio wall, where Pluuume's window used to hang. Aim at it and press. */
+const labDoor = (() => {
+  const slot = SLOTS[Math.max(0, PROJECTS.findIndex(p => p.vis === 'pluuume')) % SLOTS.length]; if (!slot) return null;
+  const g = new THREE.Group(); g.position.copy(onWall(slot.w, slot.along)); g.rotation.y = slot.w.ry; room.add(g);
+  const W = 1.06, H = 2.14, frameM = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: .45, metalness: .7 });
+  for (const [w, h, x, y] of [[.1, H + .1, -W / 2 - .05, (H + .1) / 2], [.1, H + .1, W / 2 + .05, (H + .1) / 2], [W + .2, .1, 0, H + .05]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .12), frameM); m.position.set(x, y, .06); g.add(m); }
+  const face = bake(512, 1024, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#20303f'); gr.addColorStop(.5, '#2b4054'); gr.addColorStop(1, '#1c2a38'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 6; for (const [x, y, ww, hh] of [[46, 470, w - 92, 200], [46, 700, w - 92, 250]]) { c.strokeRect(x, y, ww, hh); c.strokeStyle = 'rgba(255,255,255,.08)'; c.strokeRect(x + 5, y + 5, ww - 10, hh - 10); c.strokeStyle = 'rgba(0,0,0,.45)'; }
+    /* a pane of glass: the avenue outside, its sky and its lit fronts */
+    const gx = 86, gy = 70, gw = w - 172, gh = 330; c.save(); c.beginPath(); c.roundRect(gx, gy, gw, gh, 18); c.clip();
+    const sk = c.createLinearGradient(0, gy, 0, gy + gh); sk.addColorStop(0, '#5fa2ea'); sk.addColorStop(.6, '#bcdcf8'); sk.addColorStop(1, '#e8f3ff'); c.fillStyle = sk; c.fillRect(gx, gy, gw, gh);
+    [['#8f4a3c', 0, 150, 96], ['#d8c9a8', 96, 96, 70], ['#3a4654', 166, 190, 90], ['#c99a4a', 256, 120, 84]].forEach(([col, x, hh, ww]) => { c.fillStyle = col; c.fillRect(gx + x, gy + gh - hh - 60, ww, hh); c.fillStyle = 'rgba(20,30,44,.6)'; for (let yy = gy + gh - hh - 46; yy < gy + gh - 74; yy += 26) for (let xx = gx + x + 10; xx < gx + x + ww - 14; xx += 22) c.fillRect(xx, yy, 12, 16); });
+    c.fillStyle = '#3a3b40'; c.fillRect(gx, gy + gh - 60, gw, 60); c.fillStyle = '#c9a227'; c.fillRect(gx, gy + gh - 32, gw, 4); c.fillStyle = '#f2c230'; c.fillRect(gx + 60, gy + gh - 54, 70, 22); c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(gx + gw * .55, gy); c.lineTo(gx + gw * .8, gy); c.lineTo(gx + gw * .4, gy + gh); c.lineTo(gx + gw * .15, gy + gh); c.fill(); c.restore();
+    c.lineWidth = 8; c.strokeStyle = '#0e141b'; c.beginPath(); c.roundRect(gx, gy, gw, gh, 18); c.stroke();
+    c.fillStyle = '#c9ced6'; c.fillRect(60, 430, w - 120, 22); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(60, 452, w - 120, 6);                 /* the push bar */
+    c.fillStyle = '#8f98a3'; c.fillRect(0, h - 70, w, 70); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, h - 74, w, 4);                          /* the kick plate */
+    c.fillStyle = '#eaf6ff'; c.font = '700 44px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LA RUE', w / 2, 590);
+    c.font = '500 26px ' + UI_FACE; c.fillStyle = '#9fb4c8'; c.fillText('vise la porte et appuie', w / 2, 826);
+  });
+  const hinge = new THREE.Group(); hinge.position.set(-W / 2, 0, .07); g.add(hinge);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, H, .05), new THREE.MeshStandardMaterial({ map: face, roughness: .5, metalness: .25, emissive: 0xffffff, emissiveMap: face, emissiveIntensity: .32 })); leaf.position.set(W / 2, H / 2, 0); hinge.add(leaf);
+  const signT = bake(512, 144, (c, w, h) => { c.fillStyle = '#0b2a18'; c.fillRect(0, 0, w, h); c.fillStyle = '#1fd06a'; c.beginPath(); c.roundRect(8, 8, w - 16, h - 16, 16); c.fill(); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = '800 62px ' + UI_FACE; c.fillText('SORTIE', 150, h / 2 + 3);
+    c.beginPath(); c.arc(64, 40, 13, 0, 7); c.fill(); c.lineWidth = 12; c.lineCap = 'round'; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(62, 58); c.lineTo(56, 92); c.moveTo(60, 66); c.lineTo(88, 78); c.moveTo(60, 66); c.lineTo(38, 82); c.moveTo(56, 92); c.lineTo(78, 116); c.moveTo(56, 92); c.lineTo(34, 116); c.stroke();
+    c.beginPath(); c.moveTo(430, h / 2); c.lineTo(486, h / 2); c.moveTo(466, h / 2 - 20); c.lineTo(486, h / 2); c.lineTo(466, h / 2 + 20); c.stroke(); });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(.78, .22), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false })); sign.position.set(0, H + .3, .03); g.add(sign);
+  const st = { v: 0, to: 0, busy: false };
+  leaf.name = 'street-door'; leaf.userData = { hover: 0, label: 'Sortir · la rue', onSelect: () => { if (st.busy || inSpace) return; st.busy = true; st.to = 1; clickSound();
+    const v = built.ville || (built.ville = SPACES.ville()); if (v.comingBack) v.comingBack('lab');   /* you come out of the studio's own door on the avenue */
+    enterSpace('ville'); setTimeout(() => { st.to = 0; st.busy = false; }, 1500); } };
+  interactive.push(leaf);
+  return { leaf, update(dt) { st.v += (st.to - st.v) * (1 - Math.pow(.004, dt)); hinge.rotation.y = -st.v * 1.2; leaf.material.emissiveIntensity = .32 + (hovered === leaf ? .4 : 0); } };
+})();
 let space = null, spaceId = null;   /* the one you are in, and its key */
 let inSpace = false;
 let spaceReturn = null;             /* where you stood when you left */
@@ -3155,6 +3274,18 @@ function jumpStick(x, y) {
   fadeTo(.85, () => { rig.position.add(step); fadeTo(0); });
 }
 
+/* The street's hidden drone flies you. While it does, the sticks, the keys and the thumb pad are its controls and
+   nothing else moves you: s right, f forward, lift up, turn right (each -1..1); on a screen it flies the way you look. */
+const flying = () => !!(inSpace && space && space.flight && space.flight.on);
+const fly = { s: 0, f: 0, lift: 0, turn: 0, touch: 0 };
+const dead = v => (Math.abs(v) < .16 ? 0 : Math.max(-1, Math.min(1, v)));
+function flyStep(inp, dt) {
+  const out = space.flight.drive(inp, dt);
+  if (!out) return;
+  fly.s = fly.f = fly.lift = fly.turn = fly.touch = 0;
+  if (!out.ok) fadeTo(.85, () => { teleportTo(new THREE.Vector3(out.x, 0, out.z)); fadeTo(0); });   /* came down off the sidewalks: set on the nearest one */
+}
+
 /* Land the HEAD on the target, not the rig's origin. */
 function teleportTo(p) {
   const h = head();
@@ -3189,7 +3320,7 @@ function aimArc(controller) {
   }
   pos.needsUpdate = true;
   const lx = floor.w / 2 - floor.margin, lz = floor.d / 2 - floor.margin;
-  const ok = hit && Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz;
+  const ok = hit && ((Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz) || (floor.also || []).some(r => hit.x >= r.x0 && hit.x <= r.x1 && hit.z >= r.z0 && hit.z <= r.z1));   /* also: pockets off the main floor (the alley) */
   arc.visible = true;
   marker.visible = !!ok;
   if (ok) marker.position.set(hit.x, 0.012, hit.z);
@@ -3243,7 +3374,9 @@ function pollXR(dt) {
       continue;
     }
 
-    if (src.handedness === 'left') {
+    if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
+      if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
+    } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
          it: forward and back pushes it away and pulls it closer, the way
          the Quest's own windows work, and left and right tips it. One
@@ -3283,7 +3416,7 @@ function pollXR(dt) {
       }
       if (hd.target || hd.pen) {
         /* pointing at something: not a teleport */
-      } else if (ctl && !grabbed && !(inSpace && space && space.noTeleport)) {
+      } else if (ctl && !grabbed && !(inSpace && space && space.noTeleport) && !flying()) {
         aiming = true;
         hd.aimed = aimArc(ctl);
       }
@@ -3302,6 +3435,7 @@ function pollXR(dt) {
     }
   }
   if (!aiming && !stickAiming) { arc.visible = false; marker.visible = false; }
+  if (flying()) flyStep(fly, dt);
 }
 
 /* =========================================================================
@@ -3354,6 +3488,12 @@ addEventListener('mousemove', e => {
 function deskStep(dt) {
   rig.rotation.y = yaw;
   if (!gyroStep()) camera.rotation.x = pitch;
+  if (flying()) {   /* W A S D or the thumb pad fly it, Space and C (or the two arrows on a phone) take it up and down; it heads where you look */
+    const kf = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0), ks = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    camera.getWorldDirection(_fv);
+    flyStep({ s: dead(ks + pad.x), f: dead(kf - pad.y), lift: dead((keys.has('Space') || keys.has('KeyE') ? 1 : 0) - (keys.has('KeyC') || keys.has('KeyQ') ? 1 : 0) + fly.touch), yaw: Math.atan2(-_fv.x, -_fv.z) }, dt);
+    return;
+  }
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   if (f || s) walk(s, -f, dt * (keys.has('ShiftLeft') ? 1.9 : 1));
@@ -3377,9 +3517,10 @@ const padEl  = document.getElementById('pad');
 const stick  = document.getElementById('stick');
 const knob   = document.getElementById('knob');
 const pad    = { x: 0, y: 0 };      /* what the pad is asking for, -1..1 */
-const TAP_SLOP = 12;                /* px of travel still counted as a press */
+const TAP_SLOP = 22;                /* px of travel still counted as a press: a thumb slides a little as it lands */
 const LOOK = 0.0042;                /* radians per pixel dragged */
 const HOLD_MS = 330;                /* a press held this long means go, not open */
+const SLOW_MS = 700;                /* ...unless it is on or beside something to press: a slow press there is still a press */
 const HOLD_SPEED = 0.78;            /* of full walking pace: a stroll, not a run */
 const hold = { on: false, v: 0 };   /* v eases, so you set off and stop smoothly */
 const goRing = document.getElementById('go');
@@ -3406,6 +3547,151 @@ function pickAt(clientX, clientY) {
   const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
   return h ? h.object : null;
 }
+
+/* A finger is not a pointer: it lands near what it meant. When nothing you can press is exactly under it,
+   look a thumb's width around, nearest first, and take the first thing found. The ray is left through the
+   point that found it, so a panel that reads where it was touched still gets a true point on itself; and a
+   finger already on a panel is never moved off its spot. */
+const pressable = o => !!o && (typeof o.userData.onSelect === 'function' || typeof o.userData.onPress === 'function');
+const AROUND = []; for (const [f, a0] of [[.38, 0], [.7, Math.PI / 8], [1, 0]]) for (let i = 0; i < 8; i++) AROUND.push([Math.cos(a0 + i * Math.PI / 4) * f, Math.sin(a0 + i * Math.PI / 4) * f]);
+const bigScreen = () => Math.min(window.innerWidth, window.innerHeight) >= 700;   /* a tablet */
+const snapAt = { x: 0, y: 0 };      /* where on the screen the last pickNear found what it found */
+function pickNear(clientX, clientY) {
+  snapAt.x = clientX; snapAt.y = clientY;
+  const exact = pickAt(clientX, clientY);
+  if (pressable(exact)) return exact;
+  const R = bigScreen() ? 58 : 48;
+  for (let i = 0; i < AROUND.length; i++) {
+    const x = clientX + AROUND[i][0] * R, y = clientY + AROUND[i][1] * R, o = pickAt(x, y);
+    if (pressable(o)) { snapAt.x = x; snapAt.y = y; return o; }
+  }
+  pickAt(clientX, clientY);         /* nothing near: leave the ray where the finger is */
+  return exact;
+}
+
+/* ---- the big key: whatever you are facing, named, under the right thumb ----
+   Found a few times a second, never per frame: the door, exit, seat or single key nearest the middle of the
+   screen. Boards and pads that need to know WHERE they were touched are left to the finger. */
+const act = { obj: null, kind: '', far: false, verb: '', name: '', t: 0 };
+const actRay = new THREE.Raycaster(); actRay.camera = camera;
+const _ac = new THREE.Vector3(), _af = new THREE.Vector3(), _ap = new THREE.Vector3(), _andc = new THREE.Vector3();
+const ACT = { door: [48, 5.5], exit: [14, 9], seat: [5.5, 9], key: [5, 7.5] };   /* how far, and how far off the middle (degrees) */
+const ACT_BOARD = /^(city-pad|places-map|flash-board|cabine-board|pub-darts)$/;
+const DOOR_FAR = 7;                 /* a street door further than this: the press takes you to its step first */
+function actKind(o) {
+  const ud = o.userData;
+  if (!ud || typeof ud.onSelect !== 'function' || typeof ud.onPress === 'function') return '';
+  const n = o.name || '';
+  if (n.startsWith('city-door-')) return 'door';
+  if (n === 'room-door' || n === 'pub-door' || n === 'cabine-door' || o === exitPlate) return 'exit';
+  if (n === 'room-seat' || n === 'pub-seat') return 'seat';
+  if (ACT_BOARD.test(n) || !o.geometry) return '';
+  if (inSpace && space && space.neuronOf && space.neuronOf(o)) return '';
+  if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+  return o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() <= .3 ? 'key' : '';
+}
+function findAct() {
+  camera.getWorldPosition(_ac); camera.getWorldDirection(_af);
+  let best = null, bestK = '', bestS = 1e9, bestD = 0;
+  for (let i = 0; i < interactive.length; i++) {
+    const o = interactive[i]; if (!o.visible) continue;
+    const k = actKind(o); if (!k) continue;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    _ap.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).sub(_ac);
+    const d = _ap.length(), lim = ACT[k]; if (d > lim[0] || d < .2) continue;
+    const cos = _ap.dot(_af) / d; if (cos < .6) continue;
+    const r = Math.min(g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(), .9);
+    const off = Math.max(0, Math.acos(Math.min(1, cos)) - Math.atan2(r, d));
+    if (off > lim[1] * Math.PI / 180) continue;
+    const sc = off + d * .0015;
+    if (sc < bestS && shownAll(o)) { best = o; bestK = k; bestS = sc; bestD = d; }
+  }
+  /* what the middle of the screen actually rests on wins; a board there keeps the key away */
+  actRay.set(_ac, _af);
+  const hit = actRay.intersectObjects(interactive, false).find(h => shownAll(h.object));
+  if (hit) {
+    const k = actKind(hit.object);
+    if (k && hit.distance <= ACT[k][0]) { best = hit.object; bestK = k; bestD = hit.distance; }
+    else if (pressable(hit.object) && (!best || hit.distance < bestD)) best = null;
+  }
+  act.kind = best ? bestK : '';
+  return best;
+}
+const doorShop = o => { const c = built.ville; return (c && c._shops && c._shops.find(q => 'city-door-' + q.id === o.name)) || null; };
+const doorAt = o => (o.parent && o.parent.parent ? o.parent.parent : o).getWorldPosition(_ap);   /* the middle of the doorway, not of one leaf */
+function farDoor(o) {
+  if (!o || !inSpace || spaceId !== 'ville' || !(o.name || '').startsWith('city-door-')) return false;
+  doorAt(o); camera.getWorldPosition(_ac);
+  return Math.hypot(_ap.x - _ac.x, _ap.z - _ac.z) > DOOR_FAR;
+}
+/* point the one ray through the middle of a thing, so its press finds a true point on it */
+function aimAt(o) {
+  if (!o.geometry) return;
+  if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+  _andc.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld).project(camera);
+  _pick.set(_andc.x, _andc.y); raycaster.setFromCamera(_pick, camera);
+}
+/* a press by thumb, however it was aimed: a far street door first brings you to its step, the next press goes in */
+function tapOn(o) {
+  if (farDoor(o)) {
+    const s = doorShop(o);
+    if (s) { doorAt(o); const st = { x: _ap.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? Math.PI : 0 };
+      clickSound(); act.t = 0; fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
+  }
+  select(o);
+}
+const btnAct = document.getElementById('btn-act'), actVerb = document.getElementById('act-verb'), actName = document.getElementById('act-name');
+const btnDay = document.getElementById('btn-day'), btnMap = document.getElementById('btn-map'), placesEl = document.getElementById('places');
+const dayFace = () => { let d = true; try { d = localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) {} return d ? '☀️' : '🌙'; };
+function actWords(o, k) {
+  const ud = o.userData;
+  if (k === 'door') { const s = doorShop(o), tag = s && s.S && s.S.tag ? String(s.S.tag).split(' · ')[0] : ''; act.far = farDoor(o); return [act.far ? 'Aller' : 'Entrer', tag]; }
+  act.far = false;
+  if (k === 'exit') return ['Sortir', o.name === 'room-door' ? 'vers la rue' : ''];
+  if (k === 'seat') return ['S’asseoir', ''];
+  const own = typeof ud.label === 'string' ? ud.label : typeof ud.title === 'string' ? ud.title : '';
+  return ['Appuyer', own.length <= 30 ? own : ''];
+}
+function touchUi(now) {
+  if (!padShown || now - act.t < 110) return;
+  act.t = now;
+  const sky = mode === 'desktop' && inSpace && !!(space && space.toggleDay);
+  if (btnDay.hidden === sky) { btnDay.hidden = !sky; if (sky) btnDay.textContent = dayFace(); }
+  const free = mode === 'desktop' && placesEl.hidden && !placesMap.open && !modal.classList.contains('on') && veil.to === 0;
+  const o = free ? findAct() : null;
+  if (!o) { if (act.obj) { act.obj = null; btnAct.hidden = true; } return; }
+  const w = actWords(o, act.kind);
+  if (o !== act.obj || w[0] !== act.verb || w[1] !== act.name) {
+    act.obj = o; act.verb = w[0]; act.name = w[1];
+    actVerb.textContent = w[0]; actName.textContent = w[1]; btnAct.hidden = false;
+  }
+}
+btnAct.addEventListener('click', () => {
+  const o = act.obj;
+  if (!o || mode !== 'desktop' || !shownAll(o)) return;
+  aimAt(o); tapOn(o); act.t = 0;
+});
+btnDay.addEventListener('click', () => { if (inSpace && space && space.toggleDay) btnDay.textContent = space.toggleDay() ? '☀️' : '🌙'; });
+/* the drone's two lift keys: held, not tapped */
+const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
+for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
+  b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
+let wasFlying = false;
+function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+/* the places as a sheet of big tiles (the board hung in the air is for the X button) */
+function openPlaces() {
+  const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
+  grid.textContent = '';
+  const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); i.textContent = icon; b.append(i, document.createTextNode(name));
+    if (wide) b.className = 'wide'; if (to === here) b.classList.add('here');
+    b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; placesMap.go(to); }); grid.append(b); };
+  tile('🏙️', 'La rue', 'ville', true); if (voixMine()) tile('🚁', 'Drone', 'drone', false);
+  for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
+  placesEl.hidden = false;
+}
+btnMap.addEventListener('click', () => { if (mode !== 'desktop') return; clickSound(); if (placesMap.open) placesMap.hide(); if (placesEl.hidden) openPlaces(); else placesEl.hidden = true; });
+document.getElementById('places-close').addEventListener('click', () => { clickSound(); placesEl.hidden = true; });
+placesEl.addEventListener('click', e => { if (e.target === placesEl) placesEl.hidden = true; });
 
 /* ---- the pad: walk ---- */
 {
@@ -3453,8 +3739,8 @@ function endHold() {
    that hitches would do the same to a real thumb. The frame that draws the
    step is the right clock to judge it on. */
 function stepHold() {
-  if (hold.on || finger.id === null || finger.pen || finger.travel > TAP_SLOP) return;
-  if (performance.now() - finger.t0 < HOLD_MS) return;
+  if (hold.on || finger.id === null || finger.pen || finger.board || finger.travel > TAP_SLOP) return;
+  if (performance.now() - finger.t0 < (finger.near ? SLOW_MS : HOLD_MS)) return;
   hold.on = true;
   goRing.style.left = finger.x + 'px';
   goRing.style.top = finger.y + 'px';
@@ -3474,6 +3760,7 @@ function stepHold() {
        you pressed, hold and you walk, move and you look. */
     finger.id = t.identifier;
     finger.x = t.clientX; finger.y = t.clientY;
+    finger.x0 = t.clientX; finger.y0 = t.clientY; finger.near = false; finger.board = false;
     /* the event's own stamp, not the clock when this handler got to run:
        the two differ by however long the main thread was busy */
     finger.travel = 0; finger.t0 = e.timeStamp;
@@ -3494,9 +3781,13 @@ function stepHold() {
         if (space.drawsAt(raycaster)) { finger.pen = true; pointerLive = true; return; }
       }
     }
-    /* light up whatever is under the finger, so a press has an answer */
-    pointerNDC.set((t.clientX / window.innerWidth) * 2 - 1,
-                   -(t.clientY / window.innerHeight) * 2 + 1);
+    /* light up whatever is under the finger, or right beside it, so a press has an answer; on or beside
+       something to press, the finger may also take its time (SLOW_MS) before a hold means walk */
+    { const o = pickNear(t.clientX, t.clientY); finger.near = pressable(o);
+      /* a finger on a board you type or choose on (the pub's pad, the map) never means walk, however long it rests there */
+      finger.board = finger.near && ACT_BOARD.test(o.name || ''); }
+    pointerNDC.set((snapAt.x / window.innerWidth) * 2 - 1,
+                   -(snapAt.y / window.innerHeight) * 2 + 1);
     pointerLive = true;
   }, { passive: true });
 
@@ -3547,11 +3838,12 @@ function stepHold() {
        40 real milliseconds to be taken for a hold. The loop still decides
        when to START walking, because nothing is drawn or moved during a
        stall anyway, but what the finger MEANT is settled here. */
-    if (travel > TAP_SLOP || physical >= HOLD_MS) return;
+    if (travel > TAP_SLOP || (!finger.board && physical >= (finger.near ? SLOW_MS : HOLD_MS))) return;
     /* A press, and this handler is the gesture a browser wants before it
-       will open a tab, so the pick happens here and not a frame later. */
-    const obj = pickAt(t.clientX, t.clientY);
-    if (obj) select(obj);
+       will open a tab, so the pick happens here and not a frame later.
+       Where the finger LANDED is what it meant; it may have slid since. */
+    const obj = pickNear(finger.x0, finger.y0);
+    if (obj) tapOn(obj);
   };
   canvas.addEventListener('touchend', lift, { passive: true });
   canvas.addEventListener('touchcancel', lift, { passive: true });
@@ -3937,7 +4229,7 @@ function companyLine() {
 /* ---- the map: X on the left controller, or the X key, shows every place there is; press one and you are there ---- */
 const placesMap = (() => {
   const ROWS = [[['🏋️', 'Gym', 'gym'], ['🔑', 'À louer', null], ['🧸', 'Jouets', 'toys'], ['🎬', 'Cinéma', 'cinema'], ['🍔', 'Diner', 'diner'], ['🦥', 'Pluuume', 'pluuume'], ['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum']],
-                [['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🚧', 'Bientôt', null], ['💈', 'Barbier', 'barber'], ['🎙️', 'Studio', 'lab'], ['🍺', 'Pub', 'pub'], ['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🔒', 'Fermé', null], ['💐', 'Fleurs', 'flowers']]];
+                [['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🚧', 'Bientôt', null], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Pub', 'pub'], ['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🔒', 'Fermé', null], ['💐', 'Fleurs', 'flowers']]];
   const CW = 1500, CH = 760, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 60; m.visible = false; m.name = 'places-map'; m.userData.hover = 0; scene.add(m); interactive.push(m);
@@ -3951,13 +4243,17 @@ const placesMap = (() => {
       c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 84); c.font = '600 21px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 166, tw - 16); c.globalAlpha = 1;
       if (on) hits.push({ x, y, w: tw - 10, h: 206, to }); }));
     const bw = 360, bx = CW / 2 - bw / 2; c.beginPath(); c.roundRect(bx, 342, bw, 76, 22); c.fillStyle = here === 'ville' ? '#1f6f5a' : '#12408a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fd4ff'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 34px ' + UI_FACE; c.fillText('🏙️  La rue', CW / 2, 382); hits.push({ x: bx, y: 342, w: bw, h: 76, to: 'ville' });
+    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 342, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 382); hits.push({ x: dx, y: 342, w: dw, h: 76, to: 'drone' }); }   /* the alley's secret, for Ray alone */
     c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Vise un endroit et appuie · X pour fermer', CW / 2, CH - 46); tx.needsUpdate = true; };
-  const go = to => { if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
+  const goDrone = () => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v.droneSpot; if (!st) return;
+    if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
+    v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
+  const go = to => { if (to === 'drone') return goDrone(); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
     if (!SPACES[to] || (inSpace && spaceId === to)) return; if (inSpace) hopTo(to); else enterSpace(to); };
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); go(k.to); };
-  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; } };
+  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go };
 })();
 addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) placesMap.toggle(); });
 function hudText() {
@@ -3965,8 +4261,11 @@ function hudText() {
   const portrait = window.innerHeight > window.innerWidth;
   const el = document.getElementById('t-hud');
   if (!el) return;
+  if (flying()) { el.textContent = touch ? 'Le pavé fait avancer · ▲ ▼ montent et descendent · pose-toi au sol pour sortir' : 'Drone · W A S D · Espace monte · C descend · pose-toi au sol pour sortir'; return; }
   if (inSpace) {
-    el.textContent = ((space && space.hud) || T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace')) + companyLine();
+    /* on the street a thumb has its own way of doing things: the big key, the map and the sun */
+    el.textContent = (touch && spaceId === 'ville' ? 'Regarde une porte, puis appuie sur la grosse touche · 🗺️ la carte · ☀️ jour ou nuit'
+      : (space && space.hud) || T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace')) + companyLine();
     return;
   }
   const base = gyro.on ? T('gyroHint') : T('hudTouch');
@@ -4089,8 +4388,10 @@ renderer.setAnimationLoop(now => {
   if (mode === 'gate') gateStep(t);
   else if (mode === 'desktop') { deskStep(dt); if (!inSpace) clampToRoom(); }
   else if (mode === 'vr') { pollXR(dt); if (!inSpace) clampToRoom(); }
+  flyWatch();
   stepFade(raw);
 
+  touchUi(now);
   updateHover();
   /* after updateHover, so an orb lights under the pointer on the same
      frame you point at it rather than the next one */
@@ -4103,12 +4404,13 @@ renderer.setAnimationLoop(now => {
   animateExit(dt);
   animateIcons(dt);
   animateRadio(dt);
+  if (labDoor) labDoor.update(dt);
   /* in the dressing room nobody else is drawn: each has a room of their own (voices still carry) */
   if (company && company.avatars) company.avatars.group.visible = !(inSpace && spaceId === 'cabine');
   if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (rayUsers) rayUsers.update(dt, hovered, room.visible && !inSpace && voixMine());
-  if (cityKey) { const on = room.visible && !inSpace;   /* the way back downtown, for everybody now that the street is where you arrive */
+  if (cityKey) { const on = false;   /* (the round city key is retired: the door to the street does its job) */
     if (on !== cityKey.visible) { cityKey.visible = on; const i = interactive.indexOf(cityKey); if (on && i < 0) interactive.push(cityKey); if (!on && i >= 0) interactive.splice(i, 1); }
     cityKey.scale.setScalar(1 + (hovered === cityKey ? .12 : 0)); }
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
@@ -4140,7 +4442,7 @@ addEventListener('wheel', e => {
   push(-Math.sign(e.deltaY) * 0.9, 0.08);
 }, { passive: false });
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, act, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);

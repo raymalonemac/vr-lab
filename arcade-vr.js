@@ -47,7 +47,9 @@ export function mount(ctx) {
   const local = (x, y, z, rx, ry, sx, sy) => R.frameNow().multiply(_M.compose(_P.set(x, y, z), _Q.setFromEuler(_E.set(rx, ry, 0, 'YXZ')), _S.set(sx, sy, 1)));
 
   /* ---- machines (each is built facing its player, who stands on its -z side) ---- */
-  const cab = (x, z, ry, n) => at(x, z, ry, () => { const c = NEON[n % 6], c2 = NEON[(n + 2) % 6], gi = n % 4;
+  const retroBits = [];   /* the seven machines of RETRO//ARCADE: each carries a game's name and opens the real games */
+  const cab = (x, z, ry, n, name) => at(x, z, ry, () => { const c = NEON[n % 6], c2 = NEON[(n + 2) % 6], gi = n % 4;
+    if (name) retroBits.push({ name, c, m: local(0, 1.68, -.396, 0, Math.PI, .62, .17), p: world(0, .95, -.1), ry });
     put('box', 'plain', .72, 1.78, .82, 0, .89, .06, '#0d0a14'); for (const sx of [-.37, .37]) { put('box', 'plain', .02, 1.5, .7, sx, .95, .06, c); put('box', 'plain', .025, .5, .3, sx, 1.2, .0, c2); }
     put('box', 'plain', .7, .5, .3, 0, 1.3, -.42, '#08060c', -.25); put('box', 'plain', .7, .08, .42, 0, .98, -.5, '#1c1626', .22); put('box', 'glow', .64, .2, .04, 0, 1.68, -.37, c); put('box', 'plain', .7, .26, .16, 0, 1.68, -.3, '#0d0a14');
     put('cyl', 'metal', .03, .1, .03, -.16, 1.04, -.54, '#aaa', .22); put('sph', 'plain', .07, .07, .07, -.16, 1.11, -.55, '#d0202a'); for (let i = 0; i < 3; i++) put('cyl', 'glow', .05, .02, .05, .06 + i * .09, 1.0 + (i % 2) * .012, -.52 - (i % 2) * .04, pick(NEON), .22);
@@ -64,7 +66,8 @@ export function mount(ctx) {
     const w = world(0, 0, -1); pool(w.x, .012, w.z, 2, 2, '#fff2c8', .3); halo(w.x, 1.5, world(0, 0, 0).z, '#fff2c8', 'l', .25); });
   /* the island down the middle, back to back; a row along the west wall; pinball along the east */
   for (let i = 0; i < 5; i++) { cab(-.47, -6.4 + i * 1.05, Math.PI / 2, i); cab(.47, -6.4 + i * 1.05, -Math.PI / 2, i + 3); }
-  for (let i = 0; i < 7; i++) cab(-hw + .5, -7.2 + i * 1.08, -Math.PI / 2, i + 1);
+  const RETRO = (ctx.retro && ctx.retro.chips) || ['Tether', 'Volt Rider', 'Deepline', 'Shardfield', 'Hivestorm', 'Steel Horizon', 'Starhold'];
+  for (let i = 0; i < 7; i++) cab(-hw + .5, -7.2 + i * 1.08, -Math.PI / 2, i + 1, RETRO[i % RETRO.length]);
   for (let i = 0; i < 5; i++) pin(hw - .95, -7 + i * 1.25, Math.PI / 2, i);
   claw(hw - .8, .6, Math.PI / 2, 0); claw(hw - .8, 1.8, Math.PI / 2, 3); claw(-hw + .8, 1.3, -Math.PI / 2, 1);
   /* air hockey */
@@ -84,9 +87,14 @@ export function mount(ctx) {
   /* neon on the walls */
   const sign = (text, col, w, x, y, z, ry) => { const t = tex(512, 128, (g, W2, H2) => { g.clearRect(0, 0, W2, H2); g.font = `900 78px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 26; g.fillStyle = col; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); });
     const m = plane(w, w / 4, new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }), x, y, z, ry); m.renderOrder = 4; halo(x, y, z, col, 'l', .4); };
-  sign('PRIZES', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PIXEL PALACE', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('HIGH SCORE', '#39e6ff', 3, -hw + .05, 3.2, -2, Math.PI / 2); sign('INSERT COIN', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('PINBALL', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('TOKENS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
+  sign('PRIZES', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PIXEL PALACE', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('RETRO//ARCADE', '#39e6ff', 4.6, -hw + .05, 3.28, -3.96, Math.PI / 2); sign('7 JEUX ORIGINAUX', '#ffe14a', 2.6, -hw + .05, 2.66, -3.96, Math.PI / 2); sign('INSERT COIN', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('PINBALL', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('TOKENS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
   R.exitDoor(0, hd - .04, Math.PI, { color: '#2a1740' });
   R.build();
+  /* the seven RETRO//ARCADE machines: a name over each screen, and a press on any of them opens the games */
+  { const hitM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), live = ctx.retro && ctx.retro.live;
+    for (const b of retroBits) { const t = tex(256, 72, (g, w, h) => { g.fillStyle = '#07060c'; g.fillRect(0, 0, w, h); g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = b.c; g.shadowBlur = 14; g.fillStyle = b.c; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.matrixAutoUpdate = false; m.matrix.copy(b.m); group.add(m);
+      const k = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.9, 1.1), hitM); k.position.copy(b.p); k.rotation.y = b.ry; k.name = 'retro-' + b.name; k.userData = { hover: 0, label: 'Jouer · ' + b.name, onSelect: () => { R.click(); if (live && ctx.open) ctx.open(live); } }; group.add(k); R.keys.push(k); } }
   /* the screens: one instanced mesh per game */
   for (const G of games) { if (!G.m.length) continue; const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: G.t, toneMapped: false }), G.m.length); G.m.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; group.add(im); }
   let turn = 0, acc = 0; ticks.push((t, dt) => { if ((acc += dt) < .04) return; acc = 0; const i = turn++ % 4; draws[i](games[i].g, t, games[i].s); games[i].t.needsUpdate = true; });
@@ -95,5 +103,5 @@ export function mount(ctx) {
   const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
   ticks.push((t, dt) => { if (!live) return; const a = R.audio(); if (!a || (next -= dt) > 0) return; next = .12 + rnd() * .5; const { ac, out } = a, now = ac.currentTime, n = 1 + Math.floor(rnd() * 4), g = ac.createGain(), o = ac.createOscillator(); o.type = pick(['square', 'triangle', 'square']);
     const base = Math.floor(rnd() * 6); for (let i = 0; i < n; i++) o.frequency.setValueAtTime(SCALE[(base + i * (rnd() < .5 ? 1 : 2)) % 10] * (rnd() < .2 ? 2 : 1), now + i * .07); g.gain.setValueAtTime(.012 + rnd() * .012, now); g.gain.exponentialRampToValueAtTime(.0005, now + n * .07 + .12); o.connect(g).connect(out); o.start(now); o.stop(now + n * .07 + .15); });
-  return R.api({ hud: 'Pixel Palace · les bornes tournent toutes seules pour l’instant · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
+  return R.api({ hud: 'Pixel Palace · les sept bornes RETRO//ARCADE, à gauche, ouvrent les vrais jeux : vise-en une et appuie · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
 }
