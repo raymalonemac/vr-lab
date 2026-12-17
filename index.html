@@ -2033,7 +2033,7 @@ function radioStop() {
 }
 const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
 
-let miniPanel = null, miniRemote = null, rayUsers = null;   /* the Mac mini's status page beside the radio (Ray only) */
+let miniPanel = null, miniRemote = null, rayUsers = null, aboutSpot = null;   /* the Mac mini's status page beside the radio (Ray only) */
 if (aboutWall) {
   const g = new THREE.Group();
   g.position.copy(onWall(aboutWall, 2.35, 0.03));
@@ -2133,6 +2133,8 @@ if (aboutWall) {
   miniPanel = makeMiniPanel({ THREE, parent: room, wall: g, x: 1.78, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound,
     pass: () => rayPass(), face: UI_FACE, mono: UI_MONO, accent: A, anisotropy: MAX_ANISO });
   miniRemote = makeMiniRemote({ THREE, parent: room, wall: g, x: 2.42, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO });
+  { g.updateMatrixWorld(true); const c = g.localToWorld(new THREE.Vector3(.35, 0, 0)), n = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld);
+    aboutSpot = { x: c.x + n.x * 5.6, z: c.z + n.z * 5.6, yaw: Math.atan2(n.x, n.z) }; }
   rayUsers = makeRayUsers({ THREE, parent: room, wall: g, x: 2.1, y: 1.02, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO, face: UI_FACE,
     go: sp => { if (sp === 'lab') { if (inSpace) leaveSpace(); } else if (SPACES[sp]) hopTo(sp); } });
 }
@@ -2679,7 +2681,9 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace() }),
+  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(),
+                               sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
+                               heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
   cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands, peers: () => (company && company._peers ? company._peers() : []),
                                 onRecipe: () => company && company.setLook && company.setLook(),
@@ -3611,9 +3615,12 @@ function stand() {              /* inside the ring, where the plaques face you *
   rig.position.set(0, 0, 3.2);
   rig.rotation.y = 0;
   yaw = 0; pitch = 0;
+  /* arrive facing the wall with the way out, the avatar key and the radio, far enough back to take it all in */
+  if (aboutSpot) { rig.position.set(aboutSpot.x, 0, aboutSpot.z); rig.rotation.y = aboutSpot.yaw; yaw = aboutSpot.yaw; }
 }
 
 /* The name Ray does not get in without Ray's code (the relay keeps such a visitor out too). */
+try { if (sessionStorage.getItem('vrlab.kicked')) { sessionStorage.removeItem('vrlab.kicked'); document.getElementById('t-note').textContent = 'Tu as été sorti du VR Lab.'; } } catch (_) {}
 function rayBlocked() {
   if (!(rayName() && !rayPass())) return false;
   const note = document.getElementById('t-note');

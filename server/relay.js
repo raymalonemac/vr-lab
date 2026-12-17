@@ -548,6 +548,23 @@ function serve() {
     if (req.url === '/voix' || req.url.startsWith('/voix/')) return proxyVoix(req, res);
     /* Ray's code, checked here (see rayCodeOk) */
     if (req.url === '/ray') return rayDoor(req, res);
+    /* Ray shows somebody the door: POST /kick { ray: <pass>, name, ip? } */
+    if (req.url === '/kick') {
+      const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+      if (okOrigin(o) && o) { h['access-control-allow-origin'] = o; h.vary = 'Origin'; h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'POST'; }
+      if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); }
+      let body = ''; req.on('data', d => { body += d; if (body.length > 4000) req.destroy(); });
+      req.on('end', () => { let j = {}; try { j = JSON.parse(body); } catch {}
+        if (!rayPassOk(j.ray)) { res.writeHead(403, h); return res.end(JSON.stringify({ error: 'Ray seulement.' })); }
+        let n = 0;
+        for (const c of [...clients.values()]) {
+          if (c.ray || String(c.name) !== String(j.name) || (j.ip && c.ip !== j.ip)) continue;
+          n++; send(c, { t: 'kicked' }); log('kicked out by Ray:', c.name, 'from', c.ip);
+          setTimeout(() => { try { c.ws.close(4001, 'kicked'); } catch {} drop(c, 'kicked'); }, 300);
+        }
+        res.writeHead(200, h); res.end(JSON.stringify({ ok: n })); });
+      return;
+    }
     /* the Mac mini status page (raymalone.com/mini): it checks its own passkeys */
     if (req.url === '/mini' || req.url.startsWith('/mini/')) return proxyMini(req, res);
     res.writeHead(404, { 'content-type': 'text/plain' });

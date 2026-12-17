@@ -199,6 +199,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
         case 'act':   fire('act', m); break;
         case 'sig':   fire('sig', m); break;
         case 'full':  fire('full', m.space); break;
+        case 'kicked': net.shut = true; try { sessionStorage.setItem('vrlab.kicked', '1'); } catch (_) {} location.href = location.pathname; break;   /* shown the door: back to the front page */
         case 'pong':  break;
       }
     };

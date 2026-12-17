@@ -337,6 +337,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
     },
     lookOf: id => people.get(id)?.look,
     lookRef: id => people.get(id)?.lookRef,
+    heads: () => [...people.values()].filter(b => b.g.visible).map(b => b.head.position),
     _state: id => { const b = people.get(id); return b && { busy: !!b.busy, key: (b.personKey || '').length, person: !!b.person, step: b.step }; },
 
     /* a packet of bodies */

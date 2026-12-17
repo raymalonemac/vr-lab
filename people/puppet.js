@@ -14,7 +14,8 @@ export function makePuppet(vrm) {
   const qp = new THREE.Quaternion(), q = new THREE.Quaternion(), d = new THREE.Vector3(), c = new THREE.Vector3();
   const S = new THREE.Vector3(), T = new THREE.Vector3(), E = new THREE.Vector3(), ax = new THREE.Vector3(), pole = new THREE.Vector3(), fw = new THREE.Vector3();
   const YPI = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), e = new THREE.Euler();
-  let yaw = null, blinkAt = 2, blink = -1, t = 0;
+  const legs = ["left", "right"].map((side) => ({ U: raw(side + "UpperLeg"), L: raw(side + "LowerLeg"), F: raw(side + "Foot") }));
+  let yaw = null, blinkAt = 2, blink = -1, t = 0, seated = false;
 
   // turn `bone` so that its child (at rest `child.position`) points along world direction `w`
   function aim(bone, child, w) {
@@ -58,7 +59,13 @@ export function makePuppet(vrm) {
       let dy = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
       if (Math.abs(dy) > 0.5) yaw += dy * Math.min(1, dt * 3);
       root.rotation.set(0, yaw, 0);
-      root.position.set(headPos.x - Math.sin(yaw) * 0.09, 0, headPos.z - Math.cos(yaw) * 0.09);
+      // a head well below standing height means they sat down: the body lowers and the knees bend
+      const low = eye * scale - headPos.y, sit = low > 0.24 && low < 0.75;
+      root.position.set(headPos.x - Math.sin(yaw) * 0.09, sit ? -low : 0, headPos.z - Math.cos(yaw) * 0.09);
+      if (sit || seated) for (const g of legs) { if (!g.U || !g.L || !g.F) continue;
+        if (sit) { root.updateMatrixWorld(true); aim(g.U, g.L, new THREE.Vector3(Math.sin(yaw), -0.08, Math.cos(yaw))); aim(g.L, g.F, new THREE.Vector3(Math.sin(yaw) * 0.05, -1, Math.cos(yaw) * 0.05)); }
+        else { g.U.quaternion.identity(); g.L.quaternion.identity(); } }
+      seated = sit;
       root.updateMatrixWorld(true);
       if (neck) neck.quaternion.identity();
       if (head) {                                   // the head takes the headset's own turn
@@ -70,7 +77,7 @@ export function makePuppet(vrm) {
         head.quaternion.setFromEuler(e);
       }
       // the avatar stands at its own height: hands keep their place relative to the head
-      const lift = eye * scale - headPos.y;
+      const lift = seated ? 0 : eye * scale - headPos.y;
       const hs = [left, right].map((p) => (p ? p.clone().setY(p.y + lift) : null));
       arm(arms[0], hs[0], scale); arm(arms[1], hs[1], scale);
       const em = vrm.expressionManager;

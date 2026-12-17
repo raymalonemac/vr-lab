@@ -17,7 +17,7 @@
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {} }) {
+export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {} }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -108,16 +108,28 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? .4 : .26));   /* a dark pub: the lamps, the fire and the neon do the work */
   { const d = new THREE.DirectionalLight(0xffd9a8, low ? .3 : .15); d.position.set(4, 8, 6); group.add(d); }
 
+  /* ---------------- seats: press one and you sit; a pint of the house stout stands before whoever is sitting ----------------
+     seatHere(x, z, yaw, drop, [px, py, pz]): in the furniture's own frame. yaw 0 faces the piece's -z. drop: how far
+     the eyes come down from standing. The pint's place is given the same way. Stage furniture (lifted) is no seat. */
+  const seats = [];
+  const seatHere = (x, z, yaw, drop, pint) => {
+    if (frame.elements[13] > .01) return;
+    const p = new THREE.Vector3(x, 0, z).applyMatrix4(frame), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame);
+    seats.push({ x: p.x, z: p.z, yaw: Math.atan2(-f.x, -f.z), drop, pint: new THREE.Vector3(...pint).applyMatrix4(frame) });
+  };
+
   /* ---------------- furniture ---------------- */
   const stool = (x, z, seat = GREEN) => at(x, z, 0, () => {
     put('cyl', 'plain', .37, .07, .37, 0, .77, 0, seat); put('cyl', 'wood', .39, .03, .39, 0, .725, 0, DARK);
     put('cyl', 'metal', .05, .7, .05, 0, .37, 0, BRASS); put('cyl', 'metal', .42, .03, .42, 0, .015, 0, BRASS); put('cyl', 'metal', .3, .02, .3, 0, .28, 0, BRASS); shade(0, 0, .9);
+    seatHere(0, 0, 0, .04, [0, 1.125, -.62]);
   });
   const chair = (x, z, ry) => at(x, z, ry, () => {
     put('box', 'wood', .42, .05, .42, 0, .46, 0, MID);
     for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) put('box', 'wood', .045, .46, .045, a, .23, b, DARK);
     for (const a of [-.18, .18]) put('box', 'wood', .045, .5, .045, a, .72, .19, DARK);
     put('box', 'wood', .4, .1, .03, 0, .9, .19, MID); put('box', 'wood', .4, .06, .03, 0, .7, .19, MID);
+    seatHere(0, 0, 0, .38, [0, .78, -.5]);
   });
   const lamp = (x, z, y = 2.35, shade = GREEN) => {
     put('cyl', 'metal', .015, H - y - .1, .015, x, (H + y) / 2 + .05, z, IRON);
@@ -146,6 +158,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     }
     put('box', 'wood', 1.25, .06, .78, .1, .75, 0, MID); put('box', 'wood', .12, .72, .5, .1, .36, 0, DARK); shade(0, 0, 2.6, 3.4); mat(0, .3, .783, .2); mat(1, -.1, .783, -.2);
     put('cyl', 'glass', .07, .1, .07, .2, .83, 0, '#fff2c0'); put('sph', 'glow', .035, .05, .035, .2, .87, 0, '#ffcf70');
+    for (const sd of [-1, 1]) for (const bx of [-.42, .42]) seatHere(bx, sd * .95, sd > 0 ? 0 : Math.PI, .32, [bx * .8 + .1, .785, sd * .26]);
   });
 
   let speaker = null, speakerLed = null;
@@ -331,7 +344,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (!low) { const pl = new THREE.PointLight(0xff9040, 14, 9, 1.6); pl.position.set(X - 1.2, .9, FZ); group.add(pl); fire.light = pl; }
     const rugT = tex(256, 256, (g, w, h) => { g.fillStyle = '#6b1f1f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(34, 34, w - 68, h - 68); g.fillStyle = '#1f4a3a'; g.beginPath(); g.ellipse(w / 2, h / 2, 60, 80, 0, 0, 7); g.fill(); g.strokeStyle = '#d8b56a'; g.stroke(); });
     plane(2.3, 3.2, new THREE.MeshStandardMaterial({ map: rugT, roughness: .95 }), X - 2.35, .012, FZ, 0, -Math.PI / 2);
-    const armchair = (x, z, ry) => at(x, z, ry, () => { put('box', 'plain', .9, .34, .85, 0, .3, 0, GREEN); put('box', 'plain', .9, .75, .22, 0, .78, .36, GREEN); for (const s of [-1, 1]) put('box', 'plain', .2, .34, .85, s * .45, .6, 0, GREEN); put('box', 'plain', .62, .1, .6, 0, .5, -.06, '#2a7049'); for (const [a, b] of [[-.36, -.34], [.36, -.34], [-.36, .34], [.36, .34]]) put('cyl', 'wood', .07, .13, .07, a, .065, b, DARK); });
+    const armchair = (x, z, ry) => at(x, z, ry, () => { seatHere(0, -.05, 0, .42, [.45, .775, -.1]); put('box', 'plain', .9, .34, .85, 0, .3, 0, GREEN); put('box', 'plain', .9, .75, .22, 0, .78, .36, GREEN); for (const s of [-1, 1]) put('box', 'plain', .2, .34, .85, s * .45, .6, 0, GREEN); put('box', 'plain', .62, .1, .6, 0, .5, -.06, '#2a7049'); for (const [a, b] of [[-.36, -.34], [.36, -.34], [-.36, .34], [.36, .34]]) put('cyl', 'wood', .07, .13, .07, a, .065, b, DARK); });
     armchair(X - 2.2, FZ - 1.25, 2.6); armchair(X - 2.2, FZ + 1.25, .55);
     at(X - 2.7, FZ, 0, () => { put('cyl', 'wood', .6, .05, .6, 0, .5, 0, MID); put('cyl', 'wood', .09, .48, .09, 0, .25, 0, DARK); put('box', 'plain', .26, .04, .18, .05, .545, 0, RED); });
     lamp(X - 2.5, FZ, 2.4, RED);
@@ -590,6 +603,31 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     return { start, stop, toggle: () => { wanted = !on; on ? stop() : start(); }, get on() { return on; } };
   })();
 
+  /* seat keys and their pints */
+  const pintGeo = new THREE.CylinderGeometry(.036, .03, .15, 14), headGeo = new THREE.CylinderGeometry(.037, .036, .022, 14);
+  const stoutM = new THREE.MeshStandardMaterial({ color: '#0d0705', roughness: .15, metalness: .1 }), creamM = new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: .8 });
+  const seatM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  let mySeat = null, seatClock = 0;
+  for (const st of seats) {
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
+    hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop }); } };
+    keys.push(hit);
+    const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM); body.position.y = .075; top.position.y = .158; pint.add(body, top);
+    pint.position.copy(st.pint); pint.visible = false; group.add(pint); st.glass = pint;
+  }
+  const _head = new THREE.Vector3();
+  function seatStep(dt) {
+    if ((seatClock += dt) < .25) return; seatClock = 0;
+    camera.getWorldPosition(_head); group.worldToLocal(_head);
+    if (mySeat && Math.hypot(_head.x - mySeat.x, _head.z - mySeat.z) > .55) { mySeat = null; standUp(); }   /* walked or hopped away: on your feet again */
+    const others = heads();
+    for (const st of seats) {
+      let on = st === mySeat;
+      if (!on) for (const h of others) if (Math.hypot(h.x - st.x, h.z - st.z) < .32 && (st.drop < .1 || h.y < 1.5)) { on = true; break; }
+      st.glass.visible = on;
+    }
+  }
+
   /* ---------------- the music: Irish trad from a radio stream at 10 %; our own jig if no station answers.
      Muting (the speaker behind the bar, or the SEISIÚN notice) is each person's own: nobody else's sound changes. */
   const music = (() => {
@@ -616,7 +654,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* ---------------- each frame ---------------- */
   function update(t, dt, hovered, ray) {
     lastRay = ray || lastRay;
-    street.update(t, dt);
+    street.update(t, dt); seatStep(dt);
     for (const s of fire) { const k = t * 7 + s.userData.ph, f = .75 + Math.sin(k) * .12 + Math.sin(k * 2.3) * .1; s.scale.set(.5 * f, .8 * f + .08 * Math.sin(k * 1.7), 1); s.position.y = .5 + .1 * f; }
     for (const n of neons) if (n.flicker) { const f = (Math.sin(t * 31) > .93 || Math.sin(t * 2.3) > .985) ? .35 : 1; n.m.material.opacity = f; n.halo.material.opacity = .34 * f; if (n.m.userData.light) n.m.userData.light.intensity = 3.5 * f; }
     if (dust) { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + dt * (.02 + (i % 7) * .004); if (y > 2.6) y = .6; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * .4 + i) * dt * .02); } a.needsUpdate = true; }
@@ -628,10 +666,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   return {
     group, console: keys, update,
     arm: async () => { music.enter(); street.start(); },
-    allOff: () => { music.leave(); street.stop(); },
-    hud: 'O’Malone’s · le bar au fond à gauche, la cheminée à droite, la scène au fond à droite · la porte verte derrière toi pour sortir',
+    allOff: () => { music.leave(); street.stop(); if (mySeat) { mySeat = null; standUp(); } },
+    hud: 'O’Malone’s · appuie sur un tabouret ou une chaise pour t’asseoir · la porte verte derrière toi pour sortir',
     start: { x: 0, z: hd - 1.5, yaw: 0 },
     floor: { w: W, d: D, margin: .5 },
-    _jig: jig, _music: music, _street: street, _darts: () => dartN, _board: board,
+    _seats: seats, _jig: jig, _music: music, _street: street, _darts: () => dartN, _board: board,
   };
 }

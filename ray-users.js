@@ -32,9 +32,13 @@ export function makeRayUsers({ THREE, parent, wall, x, y, camera, interactive, r
       const yy = 100 + i * 58;
       c.fillStyle = 'rgba(56,245,154,.06)'; c.fillRect(24, yy, W - 48, 50);
       c.fillStyle = '#e8fff2'; c.font = '700 28px ' + mono; c.fillText(String(v.name || '?').slice(0, 14), 40, yy + 26);
-      c.fillStyle = '#bfe9d2'; c.font = '500 24px ' + mono; c.fillText(ROOMS[v.space] || v.space || '?', 300, yy + 26);
-      rr(c, W - 230, yy + 4, 196, 42, 21); c.fillStyle = G; c.fill(); c.fillStyle = '#021008'; c.font = '700 24px ' + mono; c.textAlign = 'center'; c.fillText('Y ALLER ➜', W - 132, yy + 26); c.textAlign = 'left';
-      hits.push({ x: W - 230, y: yy + 4, w: 196, h: 42, on: () => { open = false; go(v.space || 'lab'); } });
+      c.fillStyle = '#bfe9d2'; c.font = '500 24px ' + mono; c.fillText(String(ROOMS[v.space] || v.space || '?').slice(0, 15), 290, yy + 26);
+      rr(c, W - 360, yy + 4, 170, 42, 21); c.fillStyle = G; c.fill(); c.fillStyle = '#021008'; c.font = '700 22px ' + mono; c.textAlign = 'center'; c.fillText('Y ALLER ➜', W - 275, yy + 26);
+      hits.push({ x: W - 360, y: yy + 4, w: 170, h: 42, on: () => { open = false; go(v.space || 'lab'); } });
+      const key = v.name + '|' + v.ip, sure = kickSure === key && performance.now() - kickAt < 3000;
+      rr(c, W - 180, yy + 4, 146, 42, 21); c.fillStyle = sure ? '#e0565a' : 'rgba(224,86,90,.18)'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#e0565a'; c.stroke();
+      c.fillStyle = '#ffe9e9'; c.fillText(sure ? 'SÛR ?' : 'SORTIR', W - 107, yy + 26); c.textAlign = 'left';
+      hits.push({ x: W - 180, y: yy + 4, w: 146, h: 42, on: () => { if (sure) { kickSure = null; kick(v); } else { kickSure = key; kickAt = performance.now(); } } });
     });
     tex.needsUpdate = true;
   }
@@ -43,6 +47,12 @@ export function makeRayUsers({ THREE, parent, wall, x, y, camera, interactive, r
     const px = h.uv.x * W, py = (1 - h.uv.y) * H, b = hits.find(b => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
     if (b) { click(); b.on(); draw(); }
   };
+  let kickSure = null, kickAt = 0;
+  async function kick(v) {   /* shows them the door: they land back on the front page */
+    try { const r = await fetch(SERVER.replace(/\/mini$/, '/kick'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ray: pass(), name: v.name, ip: v.ip }) });
+      const j = await r.json(); err = r.ok ? (j.ok ? v.name + ' est sorti.' : 'Introuvable.') : (j.error || 'Erreur'); } catch (e) { err = 'Le relais ne répond pas.'; }
+    next = 0; draw();
+  }
   async function refresh() {
     if (busy) return; busy = true;
     try {
