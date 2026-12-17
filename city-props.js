@@ -24,7 +24,7 @@ export function streetThings(K) {
   const SH = low ? 1024 : 2048, U = SH / 2048;
   const WIDE = [['LA MAGIE DE PLUUUME', 'apprends en jouant', '#2a1b5e', '#ffd75a'], ['BASSLINER 303', 'acid · toute la nuit', '#101014', '#c8ff3a'], ['CAFÉ CLAIR DE LUNE', 'ouvert tard, comme toi', '#1d2b2a', '#f1e6d0'],
     ['SHIMMERS', 'des cordes qui résonnent sans fin', '#0b2a3a', '#7fe3ff'], ['RADIO VILLE 99,9', 'le son du centre-ville', '#7a1418', '#fff3d6'], ['RETRO//ARCADE', 'insère une pièce', '#16062a', '#ff4fd8']];
-  const TALL = [['NÉBULE', 'granulaire', '#281a4a', '#e6c8ff'], ['CE SOIR', 'musique chez O’Malone’s', '#0e2a1f', '#e3bd62'], ['GALERIE DU NORD', 'nouvelle expo', '#f4f3ef', '#191919'], ['LA FORGE', 'viens t’entraîner', '#17181b', '#ffd21f'], ['LE MAJESTIC', 'séances du soir', '#2a0d10', '#ffd98a'], ['BUS', 'M8 · M14', '#12408a', '#ffffff']];
+  const TALL = [['NÉBULE', 'granulaire', '#281a4a', '#e6c8ff'], ['CE SOIR', 'musique chez Malone’s', '#0e2a1f', '#e3bd62'], ['GALERIE DU NORD', 'nouvelle expo', '#f4f3ef', '#191919'], ['LA FORGE', 'viens t’entraîner', '#17181b', '#ffd21f'], ['LE MAJESTIC', 'séances du soir', '#2a0d10', '#ffd98a'], ['BUS', 'M8 · M14', '#12408a', '#ffffff']];
   const NAMES = ['AV. DE L’ÉRABLE', '8e RUE', '9e RUE', 'SENS UNIQUE', 'ARRÊT INTERDIT', 'ARRÊT'];
   batchTex.ads = tex(SH, SH, g => { g.scale(U, U);
     WIDE.forEach(([t, sub, bg, fg], i) => { const x = (i % 2) * 1024, y = Math.floor(i / 2) * 512; const gr = g.createLinearGradient(x, y, x + 1024, y + 512); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = bg; g.fillRect(x, y, 1024, 512); g.globalAlpha = .45; g.fillStyle = gr; g.fillRect(x, y, 1024, 512); g.globalAlpha = 1;
@@ -129,7 +129,8 @@ export function streetThings(K) {
   for (const [x, side] of lampAt) { const tx = x + 11; if (Math.abs(tx) < LEN + 24 && free(tx, side, 1.4)) tree(tx, side); }
   const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');
     for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); } }); (spots.bench ??= []).push({ x, z: side * (RW + .95), side }); };
-  const bikeRack = (x, side) => { take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; put('cyl', 'metal', .05, .85, .05, -.3, .42, dz, STEEL); put('cyl', 'metal', .05, .85, .05, .3, .42, dz, STEEL); put('cyl', 'metal', .05, .6, .05, 0, .85, dz, STEEL, 0, 0, Math.PI / 2);
+  const racks = [];   /* where the bike stands are: a bike can be taken from any of them (city-bike.js) */
+  const bikeRack = (x, side) => { racks.push({ x, side, z: side * (RW + .9) }); take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; put('cyl', 'metal', .05, .85, .05, -.3, .42, dz, STEEL); put('cyl', 'metal', .05, .85, .05, .3, .42, dz, STEEL); put('cyl', 'metal', .05, .6, .05, 0, .85, dz, STEEL, 0, 0, Math.PI / 2);
       if (i !== 1 || rnd() < .5) { const c = pick(['#b3201c', '#1f6ab3', '#e9e6dc', '#19a35a', '#f2c230']), bz = dz + .16; for (const dx of [-.52, .52]) { put('cyl', 'plain', .68, .035, .68, dx, .34, bz, '#0e0e10', Math.PI / 2); put('cyl', 'metal', .5, .04, .5, dx, .34, bz, '#3a3d42', Math.PI / 2); }
         put('box', 'metal', .62, .035, .035, .0, .78, bz, c); put('box', 'metal', .66, .035, .035, .1, .56, bz, c, 0, 0, -.75); put('box', 'metal', .5, .035, .035, -.3, .58, bz, c, 0, 0, 1.2); put('box', 'metal', .5, .03, .03, .48, .62, bz, c, 0, 0, 1.25); put('box', 'plain', .24, .05, .1, -.34, .92, bz, '#111'); put('box', 'metal', .04, .04, .46, .42, .98, bz, '#222'); } } }); };
   for (const side of [-1, 1]) {
@@ -189,5 +190,5 @@ export function streetThings(K) {
       body.instanceMatrix.needsUpdate = true; flat.instanceMatrix.needsUpdate = true; });
     if (body.instanceColor) body.instanceColor.needsUpdate = true; if (flat.instanceColor) flat.instanceColor.needsUpdate = true;
   }
-  return {};
+  return { racks };
 }

@@ -93,7 +93,8 @@ export function cityDrone(K) {
       PODS.forEach(([px, pz], i) => { for (const top of [0, 1]) { const a = D.spin * ((i + top) % 2 ? 1 : -1) + i; props.setMatrixAt(i * 2 + top, _m.compose(_p.set(px, top ? .86 : .38, pz), _q.setFromAxisAngle(UP, a), _s)); } }); props.instanceMatrix.needsUpdate = true; };
     D.turn(0);
     if (withDash) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-      const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); sc.position.set(0, 1.115, -.6); sc.rotation.x = -.55; tilt.add(sc); D.screen = sc; D.cv = cv; D.tx = t; }
+      const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); sc.position.set(0, 1.115, -.6); sc.rotation.x = -.55; tilt.add(sc); D.screen = sc; D.cv = cv; D.tx = t;
+      const nt = tex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.beginPath(); g.roundRect(6, 6, w - 12, w - 12, 26); g.fillStyle = '#12060e'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#ff9ad0'; g.stroke(); g.fillStyle = '#ff9ad0'; g.font = '800 84px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', w / 2, w / 2 + 4); }), nb = new THREE.Mesh(new THREE.PlaneGeometry(.11, .11), new THREE.MeshBasicMaterial({ map: nt, transparent: true, toneMapped: false })); nb.position.set(-.33, 1.115, -.6); nb.rotation.x = -.55; tilt.add(nb); D.note = nb; }
     group.add(g); return D;
   }
 
@@ -130,7 +131,7 @@ export function cityDrone(K) {
   { const t = tex(512, 320, (g, w, h) => { g.fillStyle = '#f1ecdc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f7a4e'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#1f7a4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 46px ${SANS}`; g.fillText('Retour en ville ?', w / 2, 70); g.fillStyle = '#1c1c20'; g.font = `600 32px ${SANS}`; g.fillText('Appuie sur X (manette gauche)', w / 2, 140); g.fillText('ou sur 🗺️ au téléphone,', w / 2, 186); g.fillText('puis choisis « La rue ».', w / 2, 232); g.fillStyle = '#7a6a4a'; g.font = `italic 500 24px ${SANS}`; g.fillText('Bonne promenade !', w / 2, 284); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); const st = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.1, .08), MAT.frame); st.position.set(0, .5, -.03); post.add(st); }
   const say = (text, secs = 2.6) => { F.note = text; F.noteT = secs; };
-  const board = here => { if (F.on) return; here = here === true && rest; rest = false; click(); if (K.speak) K.speak('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
+  const board = here => { if (F.on) return; here = here === true && rest; rest = false; unstand(); click(); if (K.speak) K.speak('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
     if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { K.setYaw(OUT); rig.rotation.y = OUT; }
     if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { K.setYaw(F.yaw); rig.rotation.y = F.yaw; } }
@@ -141,12 +142,19 @@ export function cityDrone(K) {
     rig.position.set(sx - (F.hx * cr + F.hz * sr), F.y + SEAT.y - F.headY, sz - (-F.hx * sr + F.hz * cr));
     mine.g.position.set(F.x, F.y, F.z); mine.g.rotation.y = F.yaw; mine.tilt.rotation.set(F.pitch, 0, F.roll); };
   let rest = false;   /* landed and left: it waits there until you have walked well away */
-  const leave = () => { F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
+  const leave = () => { if (K.radio) K.radio.off(); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
     const h = camera.getWorldPosition(_p), T = K.townRect, away = T && (h.x < T.x0 || h.x > T.x1 || h.z < T.z0 || h.z > T.z1), inAlley = h.x > A.x0 + .4 && h.x < A.x1 - .4 && (h.z - A.zf) * sd > 0 && (h.z - A.zf) * sd < A.deep - .6, ok = away || inAlley || (Math.abs(h.x) < C.LEN - .6 && Math.abs(h.z) < C.HALF - .6);
     if (away) { post.position.set(h.x + 1.2, RY + gh(h.x + 1.2, h.z - 1.6), h.z - 1.6); post.rotation.y = Math.atan2(h.x - post.position.x, h.z - post.position.z); post.visible = true; }
     return ok ? { ok: true } : { ok: false, x: Math.max(-C.LEN + 1.5, Math.min(C.LEN - 1.5, h.x)), z: Math.max(-C.HALF + 1.2, Math.min(C.HALF - 1.2, h.z)) }; };
   /* one step of flight. inp: s (right), f (forward), lift (up), turn (to the right), each -1..1; yaw: where you look, when the page steers by looking (mouse, touch) */
+  /* out on a roof: you stand up there, may walk about on it, and stepping off the edge floats you slowly down to the street */
+  let stand = null, roofOut = false; const floorAlso = K.floorAlso || [];
+  const unstand = () => { if (!stand) return; const i = floorAlso.indexOf(stand.rect); if (i >= 0) floorAlso.splice(i, 1); stand = null; };
+  K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); stand.y -= 2.2 * dt; if (stand.y <= 0) { unstand(); return 0; } return stand.y; };
+  const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; if (!b) return leave();
+    unstand(); if (K.radio) K.radio.off(); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
   const drive = (inp, dt) => { if (!F.on) return null; dt = Math.min(dt, .1); F.t += dt; const rig = camera.parent;
+    if (roofOut) { roofOut = false; return leaveRoof(); }
     let s = inp.s || 0, f = inp.f || 0, lift = inp.lift || 0; const up = F.t > 1.5;   /* the rotors need a moment */
     if (typeof inp.yaw === 'number') F.yaw = inp.yaw; else if (inp.turn && up) { const d = -inp.turn * TURN * dt; F.yaw += d; rig.rotation.y += d; }
     const ground = under(F.x, F.z), agl = F.y - Math.max(ground, gh(F.x, F.z));
@@ -167,7 +175,7 @@ export function cityDrone(K) {
       if (m === dx0) { nx = x0; if (F.vx > 0) F.vx *= -.2; } else if (m === dx1) { nx = x1; if (F.vx < 0) F.vx *= -.2; } else if (m === dz0) { nz = z0; if (F.vz > 0) F.vz *= -.2; } else { nz = z1; if (F.vz < 0) F.vz *= -.2; } }   /* a soft bounce off the wall */
     /* people are never bumped: near one, low down, it is eased away */
     if (ny - gh(nx, nz) < 3) { const P = K.parts && K.parts.people, hs = heads ? heads() : []; for (const q of [P && P.folk ? P.folk : [], hs]) for (const o of q) { if (!o) continue; const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); if (d < 2.4 && d > .001) { nx = o.x + dx / d * 2.4; nz = o.z + dz / d * 2.4; F.vx *= .3; F.vz *= .3; } } }
-    const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .6 : water ? B + 1.3 : B + .02; if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); }
+    const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .05 : water ? B + 1.3 : B + .02;   /* it can set down on a roof now */ if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); }
     F.x = nx; F.y = ny; F.z = nz;
     /* it leans into what it is doing, and never sits quite still in the air */
     const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .25);
@@ -185,7 +193,7 @@ export function cityDrone(K) {
     return null; };
   /* the screen in front of you: how high, how fast, which way; press it to be brought down (or to get out, on the ground) */
   let dashT = 0;
-  const dash = force => { if (!mine.cv) return; const g = mine.cv.getContext('2d'), w = 512, h = 256, gnd = under(F.x, F.z), agl = Math.max(0, F.y - top(F.x, F.z)), sp = Math.hypot(F.vx, F.vz) * 3.6, onGround = agl < .3 && gnd === 0;
+  const dash = force => { if (!mine.cv) return; const g = mine.cv.getContext('2d'), w = 512, h = 256, gnd = under(F.x, F.z), agl = Math.max(0, F.y - top(F.x, F.z)), sp = Math.hypot(F.vx, F.vz) * 3.6, onGround = agl < .3;
     g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h);
     /* the horizon */
     g.save(); g.beginPath(); g.arc(92, 104, 74, 0, 7); g.clip(); g.translate(92, 104); g.rotate(-F.roll * 2.2); const off = F.pitch * 220; g.fillStyle = '#2a7ad8'; g.fillRect(-120, -160 + off, 240, 160); g.fillStyle = '#7a5230'; g.fillRect(-120, off, 240, 160); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(-120, off); g.lineTo(120, off); g.stroke(); g.restore();
@@ -198,8 +206,9 @@ export function cityDrone(K) {
     g.beginPath(); g.roundRect(186, 166, 306, 72, 16); g.fillStyle = F.auto ? '#2f8f55' : onGround ? '#12408a' : '#b3421c'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#eaf6ff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText(F.auto ? 'DESCENTE…' : onGround ? 'SORTIR' : '⤓  SE POSER', 339, 204);
     g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche l’écran pour te poser', 92, 214, 176);
     mine.tx.needsUpdate = true; };
-  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Se poser', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } F.auto = !F.auto; say(F.auto ? 'Je te pose en douceur' : 'À toi les commandes', 2); } }; keys.push(mine.screen);
+  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Se poser', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } F.auto = !F.auto; say(F.auto ? 'Je te pose en douceur' : 'À toi les commandes', 2); } }; keys.push(mine.screen);
   hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };
+  const rp = K.radio ? K.radio.panel(mine.tilt, 0, 1.44, -.76, -.3, .42) : null; if (mine.note) { mine.note.name = 'city-drone-radio'; keys.push(mine.note); mine.note.userData = { hover: 0, label: 'Radio', onSelect: () => { if (F.on && rp) { click(); rp.toggle(); } } }; }
   const hit2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
 
   ticks.push((t, dt, hovered) => {
@@ -216,6 +225,6 @@ export function cityDrone(K) {
       d.px = h.x; d.pz = h.z; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
-  const reset = () => { if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
+  const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   return { flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }

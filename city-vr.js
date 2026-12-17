@@ -29,6 +29,8 @@ import { cityPark } from './city-park.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityCar } from './city-car.js';
 import { cityDino } from './city-dino.js';
+import { cityBike } from './city-bike.js';
+import { cityRadio } from './city-radio.js';
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 152.5, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-96.5, -32, 32, 96.5], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
@@ -308,11 +310,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['dino', cityDino], ['car', cityCar], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
-  K.flightOn = () => [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride].some(f => f && f.on);
+  /* ---- a word about dizziness: where you arrive, by the drone, by the car ---- */
+  { const t = tex(640, 500, (g, w, h) => { g.fillStyle = '#ffe14a'; g.fillRect(0, 0, w, h); g.lineWidth = 18; g.strokeStyle = '#1c1c20'; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = '#1c1c20'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 58px "Arial Black", Impact, Arial, sans-serif'; g.fillText('⚠  ATTENTION', w / 2, 70); g.font = '700 34px "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+      ['Certaines choses ici peuvent', 'donner le tournis : le drone,', 'la voiture, les manèges.'].forEach((l, i) => g.fillText(l, w / 2, 150 + i * 44)); g.fillStyle = '#b3201c'; g.font = '800 36px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; ['Si la tête te tourne,', 'arrête tout de suite', 'et parle à un parent.'].forEach((l, i) => g.fillText(l, w / 2, 310 + i * 48)); });
+    const sm = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); dayLift(sm);
+    const warn = (x, z, yaw) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .9), sm); m.position.set(x, RY + 1.5, z); m.rotation.y = yaw; group.add(m); put('box', 'metal', .07, 1.1, .07, x - Math.sin(yaw) * .03, RY + .55, z - Math.cos(yaw) * .03, '#3a3d44'); };
+    warn(HOME_X + 2.1, 6.95, -.25);                                                                         /* where you land in town, a little to the right of the crossing */
+    const ds = parts.drone && parts.drone.pad, cs = parts.car && parts.car.home;
+    if (ds && alley) warn(alley.x1 - .35, ds.z - alley.side * 2.4, alley.side > 0 ? -Math.PI * .75 : -Math.PI * .25);   /* against the alley wall, by the machine */
+    if (cs) warn(cs.x - 2.6, 6.95, .2); }                                                                    /* on the sidewalk by the pink car */
+  K.flightOn = () => [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride, parts.bike && parts.bike.ride].some(f => f && f.on);
   /* ---------------- make the batches and the instances ---------------- */
   const nWall = W.build();
   for (const [key, B] of Object.entries(batches)) {
@@ -371,11 +382,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */
-    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, stopRides() { for (const q of [parts.coaster, parts.car, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
+    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, stopRides() { for (const q of [parts.coaster, parts.car, parts.bike, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
     comingBack(from) { if (pinned) return; const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
     /* whatever is carrying you: the coaster while you ride it, otherwise the drone */
-    get flight() { for (const q of [parts.coaster, parts.car]) if (q && q.ride && q.ride.on) return q.ride; return parts.drone && parts.drone.flight; },
+    get flight() { for (const q of [parts.coaster, parts.car, parts.bike]) if (q && q.ride && q.ride.on) return q.ride; return parts.drone && parts.drone.flight; },
     _shops: shops, _parts: parts, _walls: nWall,
   };
 }

@@ -303,7 +303,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     const mirT = tex(1024, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#5d6b68'); gr.addColorStop(.45, '#a9b6b1'); gr.addColorStop(.55, '#8e9c98'); gr.addColorStop(1, '#55625f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#c9a24a'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60);
-      g.fillStyle = '#c9a24a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${SERIF}`; g.fillText('O’MALONE’S', w / 2, h / 2 - 14);
+      g.fillStyle = '#c9a24a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${SERIF}`; g.fillText('MALONE’S', w / 2, h / 2 - 14);
       g.font = `italic 34px ${SERIF}`; g.fillText('Céad míle fáilte  ·  Cent mille bienvenues', w / 2, h / 2 + 68);
     });
     plane(3.3, 1.12, new THREE.MeshStandardMaterial({ map: mirT, roughness: .42, metalness: .5, envMap: ENV, envMapIntensity: .8 }), BC, 2.1, -hd + .06);
@@ -444,7 +444,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   /* ---- the way out, windows, coat hooks, chalkboard, pictures ---- */
   {
     const doorT = tex(256, 512, (g, w, h) => { g.fillStyle = '#1d5a34'; g.fillRect(0, 0, w, h); g.strokeStyle = '#0e3a20'; g.lineWidth = 8; for (const [x, y, ww, hh] of [[24, 24, 208, 150], [24, 200, 94, 130], [138, 200, 94, 130], [24, 356, 208, 132]]) g.strokeRect(x, y, ww, hh);
-      g.fillStyle = '#e6d9a8'; g.fillRect(40, 40, 176, 118); g.fillStyle = '#1d5a34'; g.font = `700 30px ${SERIF}`; g.textAlign = 'center'; g.fillText('O’MALONE’S', w / 2, 92); g.font = `italic 20px ${SERIF}`; g.fillText('slán abhaile', w / 2, 128); });
+      g.fillStyle = '#e6d9a8'; g.fillRect(40, 40, 176, 118); g.fillStyle = '#1d5a34'; g.font = `700 30px ${SERIF}`; g.textAlign = 'center'; g.fillText('MALONE’S', w / 2, 92); g.font = `italic 20px ${SERIF}`; g.fillText('slán abhaile', w / 2, 128); });
     put('box', 'wood', 1.5, 2.5, .16, 0, 1.25, hd - .06, DARK);
     const d = plane(1.2, 2.3, new THREE.MeshStandardMaterial({ map: doorT, roughness: .5 }), 0, 1.16, hd - .15, Math.PI);
     put('sph', 'metal', .09, .09, .09, -.42, 1.05, hd - .2, BRASS);
@@ -454,7 +454,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     const winT = tex(256, 256, (g, w, h) => { /* stained glass, laid over the street: coloured diamonds you can half see through */
       for (let r = -1; r < 9; r++) for (let c = -1; c < 9; c++) { g.fillStyle = ['rgba(210,150,40,.16)', 'rgba(40,120,70,.15)', 'rgba(150,40,40,.14)', 'rgba(230,200,120,.10)'][(r * 3 + c * 5 + 40) % 4]; g.beginPath(); const cx = c * 32 + (r % 2 ? 16 : 0) + 16, cy = r * 32 + 16; g.moveTo(cx, cy - 32); g.lineTo(cx + 16, cy); g.lineTo(cx, cy + 32); g.lineTo(cx - 16, cy); g.fill(); }
       g.strokeStyle = 'rgba(40,28,14,.75)'; g.lineWidth = 2; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + h, h); g.stroke(); g.beginPath(); g.moveTo(i * 32 + h, 0); g.lineTo(i * 32, h); g.stroke(); }
-      g.fillStyle = 'rgba(240,225,180,.5)'; g.beginPath(); g.ellipse(w / 2, 34, 84, 22, 0, 0, 7); g.fill(); g.fillStyle = '#3a240f'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('O’MALONE’S', w / 2, 35); });
+      g.fillStyle = 'rgba(240,225,180,.5)'; g.beginPath(); g.ellipse(w / 2, 34, 84, 22, 0, 0, 7); g.fill(); g.fillStyle = '#3a240f'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MALONE’S', w / 2, 35); });
     const wm = new THREE.MeshBasicMaterial({ map: winT, toneMapped: false });
     for (const x of [-4.7, 4.9]) { street.window(plane(1.9, 1.5, new THREE.MeshBasicMaterial({ toneMapped: false }), x, 2.25, hd - .04, Math.PI), x, winT.image); put('box', 'wood', 2.1, .1, .12, x, 3.05, hd - .06, DARK); put('box', 'wood', 2.2, .1, .22, x, 1.45, hd - .1, DARK); for (const s of [-1, 0, 1]) put('box', 'wood', .09, 1.6, .1, x + s * 1.0, 2.25, hd - .06, DARK); }
     put('box', 'wood', 2.4, .12, .05, -2.6, 1.75, hd - .04, MID); for (let i = 0; i < 6; i++) { put('cyl', 'metal', .025, .12, .025, -3.6 + i * .4, 1.72, hd - .11, BRASS, Math.PI / 2); put('sph', 'metal', .05, .05, .05, -3.6 + i * .4, 1.72, hd - .18, BRASS); }
@@ -511,7 +511,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .44, h * .42, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
     g.lineWidth = 5; g.lineJoin = 'round'; b.emblem(g, w / 2, h * .36, h / 300); g.stroke();
     g.fillStyle = b.ac; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${b.name.length > 9 ? 40 : 52}px ${SERIF}`; g.fillText(b.name, w / 2, h * .66); g.fillStyle = b.fg; g.font = `italic 24px ${SERIF}`; g.fillText(b.sub.toLowerCase() + ' · brassée ici', w / 2, h * .8); };
-  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -2.6, 2.33, hd - .04, Math.PI]]) {
+  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -3.55, 2.2, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
     plane(w, h, new THREE.MeshStandardMaterial({ map: tex(512, 384, mirrorSign(BRANDS[b])), roughness: .15, metalness: .7, envMap: ENV, envMapIntensity: 1.3 }), x + nx * .03, y, z + nz * .03, ry);
@@ -535,13 +535,21 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     g.font = `600 52px ${FONT}`; tube(b.neon2, () => g.strokeText(b.sub, w * .58, h * .78), 4); tube(b.neon2, () => { b.emblem(g, w * .1, h * .5, h / 150); g.stroke(); }, 6); };
   const SXn = hw - 2.1;
   const Nw = -hd + .02, Sw2 = hd - .02, Ww2 = -hw + .02, Ew2 = hw - .02;
-  neon(2.7, .8, SXn, 2.9, -hd + .08, 0, '#ff5fae', (g, w, h, tube) => { g.font = `italic 700 150px ${SERIF}`; tube('#ff5fae', () => g.strokeText('O’Malone’s', w / 2, h * .46), 7); tube('#ffd86b', () => { g.beginPath(); g.moveTo(w * .12, h * .86); g.quadraticCurveTo(w / 2, h * .98, w * .88, h * .86); g.stroke(); }, 6); });
-  neon(2.0, .58, Ww2, 2.95, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
-  neon(1.8, .56, 2.4, 3.05, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
-  neon(1.8, .5, -2.4, 3.05, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2]));
-  neon(1.1, .5, 1.75, 2.45, Sw2, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
-  neon(1.2, .72, hw - .12, 2.75, -hd + 1.9, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('LIVE MUSIC', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
-  neon(1.2, .5, Ww2, 2.75, 2.75, Math.PI / 2, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
+  neon(2.7, .8, SXn, 2.6, -hd + .08, 0, '#ff5fae', (g, w, h, tube) => { g.font = `italic 700 150px ${SERIF}`; tube('#ff5fae', () => g.strokeText('Malone’s', w / 2, h * .46), 7); tube('#ffd86b', () => { g.beginPath(); g.moveTo(w * .12, h * .86); g.quadraticCurveTo(w / 2, h * .98, w * .88, h * .86); g.stroke(); }, 6); });
+  neon(2.0, .58, Ww2, 2.66, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
+  /* the beams run into this wall at x = ±2.6: every sign hangs clear of them, and below them */
+  neon(1.6, .5, 1.52, 2.74, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
+  neon(1.6, .45, -1.52, 2.74, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2]));
+  neon(1.1, .5, 4.1, 2.35, Sw2, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
+  neon(1.2, .72, hw - .12, 2.58, -hd + 1.9, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('MUSIQUE', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
+  /* a toucan on its branch, our own drawing */
+  neon(1.15, 1.15, Ww2, 2.2, -.95, Math.PI / 2, '#ffb02a', (g, w, h, tube) => {
+    tube('#39ff88', () => { g.beginPath(); g.moveTo(w * .08, h * .8); g.quadraticCurveTo(w * .5, h * .74, w * .92, h * .82); g.moveTo(w * .7, h * .79); g.quadraticCurveTo(w * .8, h * .66, w * .9, h * .68); g.stroke(); }, 7);                       /* the branch, a leaf */
+    tube('#6fc3ff', () => { g.beginPath(); g.ellipse(w * .44, h * .5, w * .17, h * .25, -.25, 0, 7); g.stroke(); g.beginPath(); g.moveTo(w * .34, h * .7); g.quadraticCurveTo(w * .2, h * .86, w * .13, h * .96); g.moveTo(w * .4, h * .73); g.quadraticCurveTo(w * .3, h * .88, w * .26, h * .97); g.stroke(); }, 7);   /* body and tail */
+    tube('#ffffff', () => { g.beginPath(); g.arc(w * .53, h * .27, w * .11, 0, 7); g.stroke(); g.beginPath(); g.arc(w * .56, h * .25, w * .018, 0, 7); g.stroke(); }, 6);                                                                                 /* head and eye */
+    tube('#ffb02a', () => { g.beginPath(); g.moveTo(w * .62, h * .2); g.bezierCurveTo(w * .8, h * .1, w * .97, h * .2, w * .93, h * .42); g.bezierCurveTo(w * .86, h * .34, w * .74, h * .33, w * .63, h * .33); g.stroke(); g.beginPath(); g.moveTo(w * .64, h * .27); g.quadraticCurveTo(w * .8, h * .24, w * .91, h * .33); g.stroke(); }, 7);   /* the great beak */
+    tube('#ff3b30', () => { g.beginPath(); g.moveTo(w * .88, h * .3); g.quadraticCurveTo(w * .95, h * .3, w * .93, h * .42); g.stroke(); g.beginPath(); g.moveTo(w * .42, h * .74); g.lineTo(w * .42, h * .79); g.moveTo(w * .5, h * .73); g.lineTo(w * .5, h * .78); g.stroke(); }, 5); });
+  neon(1.2, .5, Ww2, 2.6, 2.75, Math.PI / 2, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
   /* the harp, Ireland's own emblem, in yellow and white neon over the fire (our own drawing: a plain Celtic harp) */
   neon(.92, 1.14, hw - .93, 2.8, FZ, -Math.PI / 2, '#ffd23f', (g, w, h, tube) => {
     const X = f => w * f, Y = f => h * f;
@@ -611,7 +619,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   let mySeat = null, seatClock = 0;
   for (const st of seats) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
-    hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop }); } };
+    hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - .15 }); } };   /* six inches higher: the seats sat too low */
     keys.push(hit);
     const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM); body.position.y = .075; top.position.y = .158; pint.add(body, top);
     pint.position.copy(st.pint); pint.visible = false; group.add(pint); st.glass = pint;
@@ -669,7 +677,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     group, console: keys, update,
     arm: async () => { music.enter(); street.start(); },
     allOff: () => { music.leave(); street.stop(); if (mySeat) { mySeat = null; standUp(); } },
-    hud: 'O’Malone’s · appuie sur un tabouret ou une chaise pour t’asseoir · la porte verte derrière toi pour sortir',
+    hud: 'Malone’s · appuie sur un tabouret ou une chaise pour t’asseoir · la porte verte derrière toi pour sortir',
     start: { x: 0, z: hd - 1.5, yaw: 0 },
     floor: { w: W, d: D, margin: .5 },
     _seats: seats, _jig: jig, _music: music, _street: street, _darts: () => dartN, _board: board,

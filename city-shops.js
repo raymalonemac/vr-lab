@@ -12,7 +12,7 @@ const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helve
 
 /* id: name, sub, sign background, sign colour, font, piers, light (rgb), window painter, door [style, width cm, colour], where the door leads, what its plate says */
 const SHOPS = {
-  pub: { n: 'O’MALONE’S', sub: 'PUB IRLANDAIS · BIÈRES · MUSIQUE', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
+  pub: { n: 'MALONE’S', sub: 'PUB IRLANDAIS · BIÈRES · MUSIQUE', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'Malone’s', blade: ['PUB', '#ffb44a'] },
   studio: { n: 'GAS STATION', sub: 'STUDIO DE MUSIQUE', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Gas Station Music Studio' },
   arcade: { n: 'PALAIS DES PIXELS', sub: 'ARCADE · FLIPPERS · PRIX', bg: '#12061f', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'arcade', tag: 'L’arcade', neon: 1, blade: ['ARCADE', '#39e6ff'] },
   dance: { n: 'Académie de danse Étoile', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
