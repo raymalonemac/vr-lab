@@ -25,6 +25,8 @@ import { xmas } from './city-xmas.js';
 import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
+import { cityPark } from './city-park.js';
+import { cityCoaster } from './city-coaster.js';
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 88, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-32, 32], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
@@ -47,6 +49,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
   const dayRing = { value: 0 };
+  /* how far you see, which the parts may widen before the first frame (the country round the town needs a long view): [near, far] of the fog by day and by night */
+  const view = { far: 1300, near: .16, fogDay: [160, 1100], fogNight: [90, 620] }, floorAlso = [];
   const dayBits = { night: [], tint: [] };   /* what only shows at night, and what is painted dark and must be brightened by day: [material, how much] */
   const rnd = (() => { let s = 20261217; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -85,7 +89,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       for (let i = 0; i < n; i++) { const el = Math.asin(.05 + rnd() * .95), az = rnd() * Math.PI * 2, b = (size > 2 ? .7 + rnd() * .3 : .2 + Math.pow(rnd(), 2) * .7) * Math.min(1, el / .3), k = rnd();
         p.push(Math.cos(el) * Math.cos(az) * 780, Math.sin(el) * 780, Math.cos(el) * Math.sin(az) * 780); c.push(b * (k < .15 ? 1 : k < .3 ? .75 : .95), b * (k < .15 ? .85 : .9), b * (k < .15 ? .68 : 1)); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); dayBits.night.push(st); }
+      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); dayBits.night.push(st); (dayBits.stars ??= []).push(st); }
     /* the rest of the town, far off: towers against the sky, their windows lit */
     const lineT = tex(low ? 2048 : 4096, 512, (g, w, h) => {   /* once round the horizon, no tower drawn twice */
       g.clearRect(0, 0, w, h); const kx = w / 6144;
@@ -174,7 +178,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const flat = (t, x0, x1, z0, z1, y, per, rough) => { const m = t.clone(); m.needsUpdate = true; m.repeat.set((x1 - x0) / per, (z1 - z0) / per);
     plane(x1 - x0, z1 - z0, G(new THREE.MeshStandardMaterial({ map: m, roughness: rough, metalness: 0, envMap: rough < .7 ? ENV : null, envMapIntensity: .35 }), per), (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
   const ZFAR = 96;
-  flat(asphaltT, -FAR - 220, FAR + 220, -330, 330, RY, 8, .62);   /* well past the last house: seen from the air, the town stands on ground */
+  /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
+  const cityRect = { x0: -FAR - 30, x1: FAR + 30, z0: -270, z1: 270 };
+  flat(asphaltT, cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 8, .62);
   const SLABS = [[-FAR, CX[0] - CH], [CX[0] + CH, CX[1] - CH], [CX[1] + CH, FAR]];
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
     flat(walkT, x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .9);   /* up to the curb stone, not under it */
@@ -287,9 +293,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  if (alley) floorAlso.push({ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) });
+  const K = { THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
-  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['noise', cityNoise]]) {
+  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -323,7 +330,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
      It is day unless you chose the night. */
   const DAY_KEY = 'vrlab.ville.light'; let day = true, dayT = null;
   const readDay = () => { try { return localStorage.getItem(DAY_KEY) !== '0'; } catch (_) { return true; } };
-  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); scene.fog.near = on ? 160 : 90; scene.fog.far = on ? 1100 : 620; };
+  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0]; scene.fog.far = f[1]; };
   const setDay = on => { day = !!on;
     if (on && !dayT) dayT = tex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#1b56c0'); gr.addColorStop(.55, '#4d93e6'); gr.addColorStop(.9, '#a9d2f8'); gr.addColorStop(1, '#dcefff'); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#9aa8b4'; g.fillRect(0, h / 2, w, h / 2);
       const el = 44 * Math.PI / 180, sx = w * .685, sy = h / 2 * (1 - el / (Math.PI / 2)), st = 1 / Math.cos(el), gl = g.createRadialGradient(sx, sy, 0, sx, sy, 90); gl.addColorStop(0, 'rgba(255,250,225,1)'); gl.addColorStop(.12, 'rgba(255,244,200,.9)'); gl.addColorStop(.3, 'rgba(255,240,200,.3)'); gl.addColorStop(1, 'rgba(255,240,200,0)');
@@ -335,7 +342,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   let live = false, keep = null, backAt = null, pinned = false;
   const settle = () => {   /* the night air and a long view, put back when you leave */
     keep = { far: camera.far, cnear: camera.near, near: scene.fog ? scene.fog.near : 0, color: scene.fog ? scene.fog.color.getHex() : 0 };
-    camera.far = 1300; camera.near = .16;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); setDay(readDay()); fogFor(day);
+    camera.far = view.far; camera.near = view.near;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); setDay(readDay()); fogFor(day);
   };
   const unsettle = () => { if (!keep) return; camera.far = keep.far; camera.near = keep.cnear; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.setHex(keep.color); scene.fog.near = keep.near; } keep = null; };
   function update(t, dt, hovered, ray, held) {
@@ -345,7 +352,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   return {
     group, console: keys, update,
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
-    allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); if (parts.drone && parts.drone.reset) parts.drone.reset(); },
+    allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
     toggleDay() { setDay(!day); try { localStorage.setItem(DAY_KEY, day ? '1' : '0'); } catch (_) {} click(); return day; },
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
@@ -353,8 +360,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */
     get droneSpot() { return parts.drone && parts.drone.spot; }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
     comingBack(from) { if (pinned) return; const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
-    floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: alley ? [{ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) }] : [] },   /* also: the alley, a pocket off the sidewalk */
-    get flight() { return parts.drone && parts.drone.flight; },
+    floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
+    /* whatever is carrying you: the coaster while you ride it, otherwise the drone */
+    get flight() { const c = parts.coaster && parts.coaster.ride; return c && c.on ? c : parts.drone && parts.drone.flight; },
     _shops: shops, _parts: parts, _walls: nWall,
   };
 }
