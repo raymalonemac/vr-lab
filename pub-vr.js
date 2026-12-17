@@ -613,17 +613,61 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   })();
 
   /* seat keys and their pints */
-  const pintGeo = new THREE.CylinderGeometry(.036, .03, .15, 14), headGeo = new THREE.CylinderGeometry(.037, .036, .022, 14);
-  const stoutM = new THREE.MeshStandardMaterial({ color: '#0d0705', roughness: .15, metalness: .1 }), creamM = new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: .8 });
+  /* a real pint: the straight-sided glass with the bulge under the rim that pubs on this side of the ocean pour into (568 ml, 15 cm tall) */
+  const PH = .152, pr = y => { const u = y / PH, K = [[0, .0285], [.08, .0292], [.7, .0375], [.8, .0425], [.88, .0405], [1, .0415]]; for (let i = 0; i < K.length - 1; i++) if (u <= K[i + 1][0]) { const t = (u - K[i][0]) / (K[i + 1][0] - K[i][0]), e = t * t * (3 - 2 * t); return K[i][1] + (K[i + 1][1] - K[i][1]) * e; } return .0415; };
+  const lathe = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 20);
+  const glassGeo = (() => { const P = [[0, 0], [.0285, 0]]; for (let i = 1; i <= 16; i++) { const y = i / 16 * PH; P.push([pr(y), y]); } for (let i = 16; i >= 1; i--) { const y = i / 16 * PH; if (y > .008) P.push([pr(y) - .0016, y]); } P.push([.026, .008], [0, .008]); return lathe(P); })();
+  const LIQ = new Map(), topOf = L => .008 + L * (PH - .008 - .012);
+  const liquidGeo = L => { const k = Math.round(L * 40); if (!LIQ.has(k)) { const yT = topOf(k / 40), P = [[0, .0085]]; for (let i = 0; i <= 12; i++) { const y = .0085 + (yT - .0085) * i / 12; P.push([pr(y) - .0022, y]); } P.push([0, yT]); LIQ.set(k, lathe(P)); } return LIQ.get(k); };
+  const LACE = new Map(), laceGeo = L => { const k = Math.round(L * 20); if (!LACE.has(k)) { const y0 = topOf(k / 20), y1 = PH - .012, P = []; for (let i = 0; i <= 8; i++) { const y = y0 + (y1 - y0) * i / 8; P.push([pr(y) - .002, y]); } LACE.set(k, lathe(P)); } return LACE.get(k); };
+  const headGeoFull = new THREE.CylinderGeometry(1, 1, 1, 20), pintGeo = liquidGeo(1), headGeo = headGeoFull;
+  /* the lace the head leaves on the glass as it goes down: rings and ragged patches of foam */
+  const laceT = tex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let band = 0; band < 5; band++) { const y = h * (.12 + band * .19); for (let x = 0; x < w; x += 3) { const a = .25 + rnd() * .6, t = 3 + rnd() * 9 * (rnd() < .2 ? 2.5 : 1); g.fillStyle = `rgba(244,232,205,${a})`; g.fillRect(x, y - t / 2 + Math.sin(x * .09 + band) * 4, 3, t); } } for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(244,232,205,${.15 + rnd() * .5})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 3.5, 0, 7); g.fill(); } });
+  laceT.wrapS = THREE.RepeatWrapping; const laceM = new THREE.MeshStandardMaterial({ map: laceT, transparent: true, roughness: .9, depthWrite: false, side: THREE.DoubleSide });
+  const shellGeo = glassGeo, shellM = new THREE.MeshStandardMaterial({ color: '#dfeff2', roughness: .05, metalness: .2, transparent: true, opacity: .13, envMap: ENV, side: THREE.DoubleSide, depthWrite: false });
+  const stoutM = new THREE.MeshStandardMaterial({ color: '#0d0705', roughness: .15, metalness: .1, side: THREE.DoubleSide }), creamM = new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: .8 });
   const seatM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   let mySeat = null, seatClock = 0;
   for (const st of seats) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
     hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - .15 }); } };   /* six inches higher: the seats sat too low */
     keys.push(hit);
-    const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM); body.position.y = .075; top.position.y = .158; pint.add(body, top);
-    pint.position.copy(st.pint); pint.visible = false; group.add(pint); st.glass = pint;
+    const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM), lace = new THREE.Mesh(laceGeo(1), laceM); lace.visible = false; lace.rotation.y = rnd() * 6; pint.add(body, top, lace); st.lace = lace;
+    const shell = new THREE.Mesh(shellGeo, shellM); shell.renderOrder = 5; pint.add(shell); const gh = new THREE.Mesh(new THREE.BoxGeometry(.14, .24, .14), seatM); gh.position.y = .1; gh.name = 'pub-glass'; pint.add(gh); keys.push(gh);
+    gh.userData = { st, hover: 0, get label() { return st.level > .01 ? 'Boire une gorgée' : 'Le serveur arrive…'; }, onSelect: () => sip(st) };
+    pint.rotation.order = 'YXZ'; pint.position.copy(st.pint); pint.visible = false; group.add(pint); st.glass = pint; st.liq = body; st.head = top; st.level = 1; st.sip = -1; setLevel(st);
   }
+  /* ---- drinking: aim at your glass and press; it comes up to your lips, the level goes down a fifth; empty, and the waiter brings another ---- */
+  /* a full pint wears a thick creamy head; after the first sip only a thin collar is left on the beer, and the rest clings to the glass */
+  function setLevel(st, L = Math.max(0, st.level)) { const yT = topOf(L), full = L > .97, th = full ? .014 : .0035, r = pr(yT) - .0024; st.liq.geometry = liquidGeo(L); st.liq.visible = L > .01; st.head.scale.set(r, th, r); st.head.position.y = yT + th / 2 - (full ? .004 : 0); st.head.visible = L > .01; if (st.lace) { st.lace.visible = L < .97; if (L < .97) st.lace.geometry = laceGeo(L); } }
+  const gulp = () => { try { const ac = globalThis.__vrlabAC; if (!ac || ac.state !== 'running') return; const t = ac.currentTime; for (let i = 0; i < 2; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t + i * .26); o.frequency.exponentialRampToValueAtTime(95, t + i * .26 + .12); g.gain.setValueAtTime(0, t + i * .26); g.gain.linearRampToValueAtTime(.06, t + i * .26 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .26 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .26); o.stop(t + i * .26 + .2); } } catch (_) {} };
+  function sip(st) { if (st !== mySeat || st.sip >= 0 || st.level <= .01) return; click(); st.sip = 0; st.drank = false; }
+  const _mouth = new THREE.Vector3(), _fw = new THREE.Vector3(), _ce = new THREE.Euler();
+  /* the waiter: white shirt, black waistcoat, a tray */
+  const waiter = (() => { const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 }), box = (w, h, d, x, y, z, c, par = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); par.add(m); return m; };
+    const legs = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(sd * .09, .9, 0); box(.14, .9, .16, 0, -.45, 0, '#15151a', p); g.add(p); return p; });
+    box(.42, .58, .24, 0, 1.2, 0, '#f4f1e8'); box(.44, .5, .26, 0, 1.16, 0, '#17171c').scale.set(1, 1, .98); box(.2, .56, .02, 0, 1.2, -.135, '#f4f1e8'); box(.08, .08, .03, 0, 1.44, -.14, '#0e2a1f'); box(.36, .5, .03, 0, .82, -.1, '#0e2a1f');
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.115, 14, 10), M('#e0ac69')); head.position.set(0, 1.64, 0); g.add(head); const hair = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8, 0, 7, 0, 1.5), M('#3a2414')); hair.position.set(0, 1.66, .01); g.add(hair);
+    box(.1, .5, .11, -.27, 1.2, 0, '#f4f1e8'); const arm = new THREE.Group(); arm.position.set(.27, 1.42, 0); box(.1, .3, .11, 0, -.15, 0, '#f4f1e8', arm); box(.1, .1, .3, 0, -.3, -.14, '#f4f1e8', arm); g.add(arm);
+    const tray = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .015, 20), new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: .3, metalness: .8, envMap: ENV })); tray.position.set(.27, 1.14, -.32); g.add(tray);
+    const full = new THREE.Group(), fb = new THREE.Mesh(pintGeo, stoutM), ft = new THREE.Mesh(headGeo, creamM), fs = new THREE.Mesh(glassGeo, shellM); { const yT = topOf(1), r = pr(yT) - .0024; ft.scale.set(r, .014, r); ft.position.y = yT + .003; } full.add(fb, ft, fs); full.position.set(.27, 1.15, -.32); g.add(full);
+    g.visible = false; group.add(g); return { g, legs, full, job: null, x: 0, z: 0 }; })();
+  const HOMEW = { x: BX1 + .9, z: BZ + .5 };
+  const callWaiter = st => { if (waiter.job) return; const dx = st.pint.x - st.x, dz = st.pint.z - st.z, l = Math.hypot(dx, dz) || 1, px = -dz / l, pz = dx / l, a = { x: st.pint.x + px * .62, z: st.pint.z + pz * .62 }, b = { x: st.pint.x - px * .62, z: st.pint.z - pz * .62 }, to = Math.hypot(a.x - HOMEW.x, a.z - HOMEW.z) < Math.hypot(b.x - HOMEW.x, b.z - HOMEW.z) ? a : b;
+    waiter.job = { st, to, ph: 0, t: 0 }; waiter.x = HOMEW.x; waiter.z = HOMEW.z; waiter.g.visible = true; waiter.full.visible = true; };
+  const bub = (() => { const n = 26, P = new Float32Array(n * 3), seedB = []; for (let i = 0; i < n; i++) seedB.push([rnd() * 6.28, .3 + rnd() * .65, rnd(), .5 + rnd()]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#e8d2a0', size: .0035, sizeAttenuation: true, transparent: true, opacity: .8, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; return { m, P, seedB, n }; })();
+  function bubbles(t) { const st = mySeat; if (!st || st.level <= .02) { bub.m.visible = false; return; } if (bub.m.parent !== st.glass) st.glass.add(bub.m); bub.m.visible = true; const yT = topOf(st.level); for (let i = 0; i < bub.n; i++) { const [a, rr, ph, sp] = bub.seedB[i], y = .012 + ((t * .02 * sp + ph) % 1) * (yT - .014), r = (pr(y) - .004) * rr; bub.P[i * 3] = Math.cos(a) * r; bub.P[i * 3 + 1] = y; bub.P[i * 3 + 2] = Math.sin(a) * r; } bub.m.geometry.attributes.position.needsUpdate = true; }
+  function drinkStep(t, dt) { bubbles(t);
+    for (const st of seats) { if (st.sip < 0) continue; st.sip += dt; const u = st.sip, k = u < .45 ? u / .45 : u < 1.05 ? 1 : Math.max(0, 1 - (u - 1.05) / .45), e = k * k * (3 - 2 * k);
+      camera.getWorldPosition(_mouth); camera.getWorldDirection(_fw); _mouth.addScaledVector(_fw, .24); _mouth.y -= .15; group.worldToLocal(_mouth); st.glass.position.lerpVectors(st.pint, _mouth, e); _ce.setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'); st.glass.rotation.set(-e * (.55 + (1 - st.level) * .7), _ce.y, 0);
+      if (u > .6 && !st.drank) { st.drank = true; st.level = Math.max(0, st.level - .2); gulp(); } if (u > .6 && u < 1.05) { const from = st.level + .2, f = (u - .6) / .45; setLevel(st, Math.max(0, from - .2 * f)); }
+      if (u >= 1.5) { st.sip = -1; st.glass.position.copy(st.pint); st.glass.rotation.set(0, 0, 0); setLevel(st); if (st.level <= .01) st.wait = 1.4; } }
+    if (mySeat && mySeat.wait > 0 && (mySeat.wait -= dt) <= 0) callWaiter(mySeat);
+    const J = waiter.job; if (!J) return; const goal = J.ph === 0 ? J.to : HOMEW, dx = goal.x - waiter.x, dz = goal.z - waiter.z, d = Math.hypot(dx, dz);
+    if (J.ph === 1) { if ((J.t += dt) > 1.1) { J.st.level = 1; setLevel(J.st); waiter.full.visible = false; J.ph = 2; } }
+    else if (d > .06) { const s = Math.min(d, 1.25 * dt); waiter.x += dx / d * s; waiter.z += dz / d * s; waiter.g.rotation.y = Math.atan2(-dx, -dz); const w = Math.sin(t * 7) * .45; waiter.legs[0].rotation.x = w; waiter.legs[1].rotation.x = -w; }
+    else { waiter.legs[0].rotation.x = waiter.legs[1].rotation.x = 0; if (J.ph === 0) { J.ph = 1; J.t = 0; waiter.g.rotation.y = Math.atan2(-(J.st.pint.x - waiter.x), -(J.st.pint.z - waiter.z)); } else { waiter.g.visible = false; waiter.job = null; } }
+    waiter.g.position.set(waiter.x, 0, waiter.z); }
   const _head = new THREE.Vector3();
   function seatStep(dt) {
     if ((seatClock += dt) < .25) return; seatClock = 0;
@@ -664,7 +708,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   /* ---------------- each frame ---------------- */
   function update(t, dt, hovered, ray) {
     lastRay = ray || lastRay;
-    street.update(t, dt); seatStep(dt);
+    street.update(t, dt); seatStep(dt); drinkStep(t, dt);
     for (const s of fire) { const k = t * 7 + s.userData.ph, f = .75 + Math.sin(k) * .12 + Math.sin(k * 2.3) * .1; s.scale.set(.5 * f, .8 * f + .08 * Math.sin(k * 1.7), 1); s.position.y = .5 + .1 * f; }
     for (const n of neons) if (n.flicker) { const f = (Math.sin(t * 31) > .93 || Math.sin(t * 2.3) > .985) ? .35 : 1; n.m.material.opacity = f; n.halo.material.opacity = .34 * f; if (n.m.userData.light) n.m.userData.light.intensity = 3.5 * f; }
     if (dust) { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + dt * (.02 + (i % 7) * .004); if (y > 2.6) y = .6; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * .4 + i) * dt * .02); } a.needsUpdate = true; }

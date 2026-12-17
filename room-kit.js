@@ -1,3 +1,4 @@
+import { roomRadio, muteKey } from './room-radio.js';
 /* ---------------------------------------------------------------------------
    What the rooms behind the street's doors are built with.
 
@@ -58,7 +59,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     const mat = new THREE.MeshBasicMaterial({ map: t }), piv = new THREE.Group(); piv.position.x = -.5; base.add(piv);
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(1, 2.2, .05), mat); leaf.position.set(.5, 1.1, .04); piv.add(leaf);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.32, .06), new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .6 })); fr.position.set(0, 1.16, -.01); base.add(fr);
-    const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .22), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 92, (g, w, h) => { g.fillStyle = '#0c2414'; g.fillRect(0, 0, w, h); g.shadowColor = '#3dff8a'; g.shadowBlur = 16; g.fillStyle = '#5dffa0'; g.font = '900 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', w / 2, h / 2 + 4); }) })); ex.position.set(0, 2.52, .04); base.add(ex);
+    const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .22), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 92, (g, w, h) => { g.fillStyle = '#0c2414'; g.fillRect(0, 0, w, h); g.shadowColor = '#3dff8a'; g.shadowBlur = 16; g.fillStyle = '#5dffa0'; g.font = '900 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE', w / 2, h / 2 + 4, w - 20); }) })); ex.position.set(0, 2.52, .04); base.add(ex);
+    { const mk = muteKey(THREE); mk.position.set(.92, 1.4, .05); base.add(mk); keys.push(mk); }   /* by the door: the music, on or off */
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .22), new THREE.MeshBasicMaterial({ map: tagTex(label), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(0, 2.85, .1); tag.renderOrder = 6; base.add(tag);
     const d = { leaf, piv, mat, tag, hover: 0, open: 0, want: 0, busy: 0 };
     leaf.name = 'room-door'; leaf.userData = { hover: 0, onSelect: () => { if (d.busy) return; d.busy = 1; click(); d.want = 1; setTimeout(() => { go(); setTimeout(() => { d.want = 0; d.busy = 0; }, 900); }, 400); } };
@@ -95,5 +97,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     allOff: () => { for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
     hud, start, floor: { w: W, d: D, margin },
   }, extra);
-  return { THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
+  /* a real radio stream for the room, chosen by its name (room-radio.js) */
+  const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
+  return { radio, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }

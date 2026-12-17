@@ -101,6 +101,7 @@ export function mount(ctx) {
   /* bleeps and blips, quietly, all the time */
   let live = false, next = 0; R.starts.push(() => { live = true; R.audio(); }); R.stops.push(() => { live = false; });
   const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+  R.radio('arcade');
   ticks.push((t, dt) => { if (!live) return; const a = R.audio(); if (!a || (next -= dt) > 0) return; next = .12 + rnd() * .5; const { ac, out } = a, now = ac.currentTime, n = 1 + Math.floor(rnd() * 4), g = ac.createGain(), o = ac.createOscillator(); o.type = pick(['square', 'triangle', 'square']);
     const base = Math.floor(rnd() * 6); for (let i = 0; i < n; i++) o.frequency.setValueAtTime(SCALE[(base + i * (rnd() < .5 ? 1 : 2)) % 10] * (rnd() < .2 ? 2 : 1), now + i * .07); g.gain.setValueAtTime(.012 + rnd() * .012, now); g.gain.exponentialRampToValueAtTime(.0005, now + n * .07 + .12); o.connect(g).connect(out); o.start(now); o.stop(now + n * .07 + .15); });
   return R.api({ hud: 'Palais des Pixels · les sept bornes RETRO//ARCADE, à gauche, ouvrent les vrais jeux : vise-en une et appuie · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });

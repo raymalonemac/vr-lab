@@ -1,3 +1,4 @@
+import { muteKey } from './room-radio.js';
 /* ---------------------------------------------------------------------------
    LA CABINE — the dressing room, with real people (people/build.js).
 
@@ -131,6 +132,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.fillText('SORTIE  →', w / 2, h / 2 + 4);
     });
     add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
+    { const mk = muteKey(THREE); mk.position.set(.95, 1.4, .08); door.add(mk); keys.push(mk); }
     const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
     hit.name = 'cabine-door';
     hit.userData = { hover: 0, down: 0, door: leaf, onSelect: () => { click(); leave(); } };

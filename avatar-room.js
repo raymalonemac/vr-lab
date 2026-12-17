@@ -1,3 +1,4 @@
+import { roomRadio, muteKey } from './room-radio.js';
 /* ---------------------------------------------------------------------------
    LA CABINE — the avatar dressing room.
 
@@ -718,6 +719,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.fillText('SORTIE  →', w / 2, h / 2 + 4);
     });
     add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
+    { const mk = muteKey(THREE); mk.position.set(.95, 1.4, .08); door.add(mk); keys.push(mk); }
     /* the whole door is the button: point at it and press */
     const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
     hit.name = 'cabine-door';
@@ -914,7 +916,8 @@ export function makeSelf(THREE, { parent, camera, low = false, ownHands = () => 
 /* Shop music: soft, made up as it plays (no stream to fetch). An electric
    piano on a slow bossa, a round bass, a brush shaker and now and then a
    little tune on top, at 10% volume. */
-export function makeMuzak() {
+export function makeMuzak() { return { start: () => roomRadio.start('cabine'), stop: () => roomRadio.stop() }; }   /* a real station now */
+function makeMuzakOld() {
   let ac = null, out = null, timer = null, beat = 0, next = 0, on = false;
   const BPM = 126, SPB = 60 / BPM;   /* upbeat: a shop on a Saturday */
   /* Fmaj7 · Dm7 · Gm7 · C7, then Am7 · D7 · Gm7 · C7 */

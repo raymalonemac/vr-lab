@@ -53,7 +53,8 @@ export function mount(ctx) {
   R.exitDoor(-2, hd - .04, Math.PI, { color: '#2c2d31' });
   /* a muffled four-on-the-floor from the speakers, and the hum of the belts */
   let live = false, beat = 0, step = 0; R.starts.push(() => { live = true; R.audio(); }); R.stops.push(() => { live = false; });
-  ticks.push((t, dt) => { if (!live || (beat -= dt) > 0) return; beat += .25; if (beat < 0) beat = .25; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, k = step++ % 16;
+  R.radio('gym');
+  ticks.push((t, dt) => { if (!live || R.streamed || (beat -= dt) > 0) return; beat += .25; if (beat < 0) beat = .25; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, k = step++ % 16;
     if (k % 4 === 0) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(42, now + .14); g.gain.setValueAtTime(.09, now); g.gain.exponentialRampToValueAtTime(.001, now + .2); o.connect(g).connect(out); o.start(now); o.stop(now + .22); }
     if (k % 2 === 1 || k === 6) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; o.type = 'sawtooth'; o.frequency.value = [55, 55, 65.4, 49][Math.floor(step / 16) % 4] * (k === 6 ? 2 : 1); g.gain.setValueAtTime(.03, now); g.gain.exponentialRampToValueAtTime(.001, now + .2); o.connect(f).connect(g).connect(out); o.start(now); o.stop(now + .22); } });
   return R.api({ hud: 'Gym La Forge · les bancs sont là pour s’asseoir · la porte derrière toi ramène à la rue', start: { x: -2, z: hd - 1.8, yaw: 0 } });

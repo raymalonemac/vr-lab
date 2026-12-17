@@ -1,0 +1,27 @@
+/* ---------------------------------------------------------------------------
+   The rooms' music: a real radio stream in every room, chosen to suit it,
+   one player for them all (you are only ever in one room). A key by each
+   door silences it, and that choice is kept from room to room.
+   --------------------------------------------------------------------------- */
+const XMAS = (() => { const q = new URLSearchParams(location.search).get('noel'), d = new Date(); return q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8))); })();
+/* which SomaFM channel suits which room */
+export const STREAMS = {
+  diner: 'seventies', pizza: 'illstreet', books: 'folkfwd', records: '7soul', flowers: 'lush', barber: 'sonicuniverse', hotel: 'secretagent', toys: 'poptron', sweets: 'indiepop', museum: 'dronezone',
+  aquarium: 'dronezone', planet: 'deepspaceone', bowling: 'u80s', choco: 'bossa', pets: 'indiepop', fire: 'bootliquor', luthier: 'folkfwd', serre: 'tikitime', lutins: 'christmas', rink: XMAS ? 'xmasrocks' : 'poptron',
+  sucre: 'thistle', minigolf: 'vaporwaves', atelier: 'fluid', bakery: 'lush', magic: 'synphaera', puppets: 'covers', pool: 'reggae', climb: 'beatblender', trains: 'bootliquor', ludo: 'poptron',
+  cinema: 'secretagent', cafe: 'bossa', gallery: 'groovesalad', gym: 'thetrip', arcade: 'u80s', flash: 'fluid', cabine: 'poptron',
+};
+let el = null, cur = null, k = 0, muted = false; try { muted = localStorage.getItem('vrlab.rooms.mute') === '1'; } catch (_) {}
+const subs = new Set(), HOSTS = ['ice2', 'ice4', 'ice6', 'ice1'];
+const play = () => { if (!cur || muted) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } return; }
+  if (!el) { el = new Audio(); el.preload = 'none'; el.addEventListener('error', () => { if (cur && !muted && el.src && ++k < HOSTS.length) play(); }); el.addEventListener('playing', () => { k = 0; }); }
+  el.src = `https://${HOSTS[k % HOSTS.length]}.somafm.com/${cur.id}-128-mp3`; el.volume = cur.vol; const p = el.play(); if (p && p.catch) p.catch(() => {}); };
+export const roomRadio = {
+  start(room, vol = .16) { cur = { id: STREAMS[room] || room, vol }; k = 0; play(); }, stop() { cur = null; play(); },
+  get muted() { return muted; }, toggle() { muted = !muted; try { localStorage.setItem('vrlab.rooms.mute', muted ? '1' : '0'); } catch (_) {} k = 0; play(); for (const f of subs) f(); }, };
+/* the key by the door: a speaker, crossed out when the music is off */
+export function muteKey(THREE) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const draw = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 128, 128); g.beginPath(); g.roundRect(5, 5, 118, 118, 26); g.fillStyle = muted ? '#3a1218' : '#0c2414'; g.fill(); g.lineWidth = 6; g.strokeStyle = muted ? '#ff6a6a' : '#5dffa0'; g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.moveTo(30, 52); g.lineTo(48, 52); g.lineTo(70, 32); g.lineTo(70, 96); g.lineTo(48, 76); g.lineTo(30, 76); g.closePath(); g.fill(); g.lineWidth = 7; g.lineCap = 'round';
+    if (muted) { g.beginPath(); g.moveTo(82, 48); g.lineTo(106, 80); g.moveTo(106, 48); g.lineTo(82, 80); g.stroke(); } else { g.beginPath(); g.arc(70, 64, 18, -.9, .9); g.stroke(); g.beginPath(); g.arc(70, 64, 32, -.9, .9); g.stroke(); } tx.needsUpdate = true; };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.26, .26), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false })); m.name = 'room-mute'; draw(); subs.add(draw);
+  m.userData = { hover: 0, get label() { return muted ? 'Remettre la musique' : 'Couper la musique'; }, onSelect: () => roomRadio.toggle() }; return m; }

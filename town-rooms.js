@@ -51,8 +51,7 @@ export function kit(ctx, seed, W, D, H) {
   const art = (x, y, z, ry, w, h, hu = rnd() * 360) => { at(x, z, ry, () => put('box', 'plain', w + .1, h + .1, .04, 0, y, .02, '#2a1c12')); plane(w, h, basic(tex(128, 128, (g, S) => { g.fillStyle = `hsl(${hu},45%,30%)`; g.fillRect(0, 0, S, S); for (let i = 0; i < 6; i++) { g.fillStyle = `hsla(${hu + rnd() * 120},70%,${40 + rnd() * 40}%,.85)`; g.beginPath(); g.arc(rnd() * S, rnd() * S, 8 + rnd() * 34, 0, 7); g.fill(); } })), x + Math.sin(ry) * .045, y, z + Math.cos(ry) * .045, ry); };
   const sky = (a, b, k) => group.add(new THREE.HemisphereLight(a, b, k));
   /* soft chords now and then, made on the spot */
-  const tune = (chords, type = 'triangle', gap = 3.2, gain = .02) => { let live = false, next = 0, ci = 0; R.starts.push(() => { live = true; R.audio(); }); R.stops.push(() => { live = false; });
-    R.ticks.push((t, dt) => { if (!live || (next -= dt) > 0) return; next = gap; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime; chords[ci++ % chords.length].forEach((fr, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = fr; g.gain.setValueAtTime(0, now + i * .07); g.gain.linearRampToValueAtTime(gain, now + i * .07 + .03); g.gain.exponentialRampToValueAtTime(.0004, now + gap * .95); o.connect(g).connect(out); o.start(now); o.stop(now + gap); }); }); };
+  const tune = () => {};   /* the rooms play a real radio stream now (room-radio.js) */
   return Object.assign({}, R, { R, W, D, H, hw, hd, floor, wall, pend, tube, shelf, spine, hue, chair, stool, sofa, tbl, round, guy, plant, rug, counter, glassCase, neon, board, art, sky, tune });
 }
 
@@ -258,6 +257,7 @@ export const TOWN = Object.keys(ROOMS);
 export function mountTown(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T);
   T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
+  T.R.radio(id);
   try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.R.build();
   return T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } });

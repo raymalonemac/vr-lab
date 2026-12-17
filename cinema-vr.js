@@ -93,7 +93,8 @@ export function mount(ctx) {
   let live = false, nextChord = 0, ci = 0, whirr = null; R.starts.push(() => { live = true; const a = R.audio(); if (a && !whirr) { const { ac, out } = a, n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (.6 + .4 * Math.sin(i / ac.sampleRate * 2 * Math.PI * 24));
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .8; g.gain.value = .012; s.connect(f).connect(g).connect(out); s.start(); whirr = s; } }); R.stops.push(() => { live = false; });
   const CH = [[196, 247, 294, 370], [165, 208, 247, 330], [175, 220, 262, 349], [147, 185, 220, 294]];
-  ticks.push((t, dt) => { if (!live || (nextChord -= dt) > 0) return; nextChord = 5; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.03, now + 1.5); g.gain.linearRampToValueAtTime(0, now + 6); g.connect(out);
+  R.radio('cinema');
+  ticks.push((t, dt) => { if (!live || R.streamed || (nextChord -= dt) > 0) return; nextChord = 5; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.03, now + 1.5); g.gain.linearRampToValueAtTime(0, now + 6); g.connect(out);
     for (const fr of CH[ci++ % 4]) for (const dt2 of [0, 3]) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = fr; o.detune.value = dt2; o.connect(g); o.start(now); o.stop(now + 6.2); } });
   return R.api({ hud: 'Le Majestic · appuie sur un fauteuil pour t’asseoir · la porte du fond ramène à la rue', start: { x: 3, z: hd - 2, yaw: 0 } });
 }

@@ -53,6 +53,7 @@ export function mount(ctx) {
   for (const x of [-4.5, -1.5, 1.5, 4.5]) put('box', 'metal', .05, .05, D - 1, x, H - .28, 0, '#1a1a1a');
   R.exitDoor(0, hd - .04, Math.PI, { color: '#e8e7e2' });
   R.build();
+  R.radio('gallery');
   let live = false, tone = null; R.starts.push(() => { live = true; const a = R.audio(); if (a && !tone) { const { ac, out } = a, n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; } tone = ac.createBufferSource(); const f = ac.createBiquadFilter(), g = ac.createGain(); tone.buffer = b; tone.loop = true; f.type = 'lowpass'; f.frequency.value = 180; g.gain.value = .1; tone.connect(f).connect(g).connect(out); tone.start(); } }); R.stops.push(() => { live = false; });
   return R.api({ hud: 'Galerie du Nord · chaque tableau est peint par la page · le banc est là pour s’asseoir · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.7, yaw: 0 } });
 }

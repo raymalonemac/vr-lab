@@ -135,7 +135,7 @@ export function streetThings(K) {
         put('box', 'metal', .62, .035, .035, .0, .78, bz, c); put('box', 'metal', .66, .035, .035, .1, .56, bz, c, 0, 0, -.75); put('box', 'metal', .5, .035, .035, -.3, .58, bz, c, 0, 0, 1.2); put('box', 'metal', .5, .03, .03, .48, .62, bz, c, 0, 0, 1.25); put('box', 'plain', .24, .05, .1, -.34, .92, bz, '#111'); put('box', 'metal', .04, .04, .46, .42, .98, bz, '#222'); } } }); };
   for (const side of [-1, 1]) {
     for (const x0 of [-76, -30 * side - 14, 12, 57, 78]) { const x = [0, 3, -3, 5, -5].map(d => x0 + d).find(x => free(x, side, 1.3)); if (x != null) bench(x, side); }
-    for (const x of [-64, -8 * side - 12, 21 * -side, 56]) if (free(x, side, 1.8)) bikeRack(x, side);
+    { let last = -999; for (let x = -146 + (side > 0 ? 7 : 0); x < 148; x += 6.5) if (x - last > 34 && free(x, side, 1.8)) { bikeRack(x, side); last = x; } }   /* a stand every block or so, wherever the curb is clear */
     for (let x = -84; x < LEN; x += 6) { const z = side * (RW + .38);
       if (free(x, side, .3) && Math.abs(x) < LEN) at(x, z, 0, () => { put('cyl', 'metal', .05, 1.1, .05, 0, .55, 0, '#4a4f55'); put('box', 'metal', .13, .24, .1, 0, 1.22, 0, '#2b2e33'); put('box', 'glow', .07, .05, .005, 0, 1.26, -side * .052, '#7dff9a'); }); }
     for (let x = -80; x < LEN; x += 36) { const hx = x + 3; if (free(hx, side, .5)) { take(hx, side, .5); at(hx, side * (RW + .55), 0, () => { put('cyl', 'plain', .2, .5, .2, 0, .25, 0, '#b3201c'); put('sph', 'plain', .22, .2, .22, 0, .52, 0, '#b3201c'); put('cyl', 'plain', .1, .36, .1, 0, .34, 0, '#b3201c', 0, 0, Math.PI / 2); put('cyl', 'plain', .26, .04, .26, 0, .02, 0, '#8d1815'); }); } }
