@@ -166,11 +166,11 @@ export function cityPark(K) {
   const pk2 = ['#6a4428', '#2a1c12', '#c9a878'];
 
   /* ---------------- the horizon, the long view ---------------- */
-  if (dayBits.ring) dayBits.ring.visible = false; if (dayBits.sky) dayBits.sky.scale.setScalar(5.6); for (const s of dayBits.stars || []) s.scale.setScalar(5.6);
+  if (dayBits.ring) dayBits.ring.visible = false; if (dayBits.sky) dayBits.sky.scale.setScalar(5.2); for (const s of dayBits.stars || []) s.scale.setScalar(5.2);
   const mtT = cvT(2048, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let L = 0; L < 3; L++) { g.beginPath(); g.moveTo(0, h); let y = h * (.45 + L * .16); for (let x = 0; x <= w; x += 8) { y += (r() - .5) * 16; y = Math.max(h * (.12 + L * .18), Math.min(h * (.7 + L * .08), y)); g.lineTo(x, x > w - 60 ? h * (.45 + L * .16) : y); } g.lineTo(w, h); g.closePath(); const v = 118 + L * 26; g.fillStyle = snow ? `rgb(${v + 70},${v + 78},${v + 90})` : `rgb(${v - 30},${v - 4},${v + 10})`; g.fill(); } });
   mtT.wrapS = THREE.RepeatWrapping; mtT.repeat.set(2, 1); const mtM = new THREE.MeshBasicMaterial({ map: mtT, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }), mt = new THREE.Mesh(new THREE.CylinderGeometry(4200, 4200, 620, 64, 1, true), mtM); mt.position.y = 250; mt.renderOrder = -8; mt.frustumCulled = false; group.add(mt);
   ticks.push(() => { mtM.color.setScalar(K.isDay && K.isDay() ? 1 : .16); });
-  view.far = 5200; view.fogDay = [600, 4600]; view.fogNight = [300, 3000];
+  view.far = 6500;   /* the sky and the mountains must stay inside the view from the far corner of the country */ view.fogDay = [600, 4600]; view.fogNight = [300, 3000];
   floorAlso.push({ x0: X0, x1: X1, z0: Z0, z1: IN.z0 - 2 }, { x0: X0, x1: X1, z0: IN.z1 + 2, z1: Z1 }, { x0: X0, x1: IN.x0 - 2, z0: IN.z0, z1: IN.z1 }, { x0: IN.x1 + 2, x1: X1, z0: IN.z0, z1: IN.z1 });
   /* on foot out here you stand on the land, whatever its height */
   const hp = new THREE.Vector3(); ticks.push(() => { if (K.flightOn && K.flightOn()) return; const rig = camera.parent; camera.getWorldPosition(hp); const y = inTown(hp.x, hp.z) ? 0 : heightAt(hp.x, hp.z); if (Math.abs(rig.position.y - y) > .001 && (y > 0 || rig.position.y > 0)) rig.position.y = y; });
