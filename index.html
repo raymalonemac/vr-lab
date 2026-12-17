@@ -2086,7 +2086,7 @@ if (aboutWall) {
      up a little letter pad; the right word opens the door. It is asked every time (children may share the device). */
   { const PUB_HASH = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c', PUB_KEY = 'vrlab.pub';
     try { localStorage.removeItem(PUB_KEY); } catch (_) {}   /* never kept: children may use the same device */
-    const pubOpen = () => false;
+    const pubOpen = () => voixMine();   /* Ray, with his code, walks straight in */
     const beerTex = bake(256, 256, c => { c.clearRect(0, 0, 256, 256);
       c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.9)'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#e0b25a'; c.stroke();
       c.font = '130px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍺', 128, 136); });

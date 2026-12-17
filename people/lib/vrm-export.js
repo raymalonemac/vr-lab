@@ -119,14 +119,18 @@ export function smoothNormals(positions, source, indices) {
 // re-encoded: some source PNGs carry color-space chunks that the glTF validator flags.
 // `source` is a URL or anything createImageBitmap takes (a canvas with recolored hair, makeup, ...).
 export async function encodeImage(source, { jpeg, maxSize = 2048 }) {
-  const blob = typeof source === "string" ? await (await fetch(source)).blob() : null;
-  const bitmap = await createImageBitmap(blob ?? source);
-  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
-  const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  // VR Lab: encoded at once with toDataURL. convertToBlob/toBlob wait for the page to be idle, and a
+  // page drawing a VR room 72+ times a second is never idle: one avatar took 10 s to a minute.
+  let src = source;
+  if (typeof source === "string") src = await createImageBitmap(await (await fetch(source)).blob());
+  const sw = src.width, sh = src.height, scale = Math.min(1, maxSize / Math.max(sw, sh));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
+  canvas.getContext("2d").drawImage(src, 0, 0, canvas.width, canvas.height);
   const type = jpeg ? "image/jpeg" : "image/png";
-  const out = await canvas.convertToBlob({ type, quality: 0.85 });
-  return { bytes: new Uint8Array(await out.arrayBuffer()), mimeType: type };
+  const b64 = canvas.toDataURL(type, 0.85).split(",")[1], bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { bytes, mimeType: type };
 }
 
 // ---- GLB / VRM writer ------------------------------------------------------------------------
