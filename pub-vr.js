@@ -280,7 +280,8 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
       speaker = new THREE.Mesh(new THREE.BoxGeometry(.26, .36, .2), sm); speaker.position.set(BX1 - .45, 1.24, WZ + .12); group.add(speaker);
       const cone = new THREE.Mesh(new THREE.CircleGeometry(.09, 24), new THREE.MeshStandardMaterial({ color: '#2a2a2e', roughness: .9 })); cone.position.set(0, -.04, .101); speaker.add(cone);
       const tw = new THREE.Mesh(new THREE.CircleGeometry(.03, 16), new THREE.MeshStandardMaterial({ color: '#3a3a40' })); tw.position.set(0, .11, .101); speaker.add(tw);
-      speakerLed = new THREE.Mesh(new THREE.CircleGeometry(.014, 12), new THREE.MeshBasicMaterial({ color: 0x38f59a, toneMapped: false })); speakerLed.position.set(.09, .15, .102); speaker.add(speakerLed);
+      speakerLed = new THREE.Mesh(new THREE.CircleGeometry(.008, 12), new THREE.MeshBasicMaterial({ color: 0x1f7a4e })); speakerLed.position.set(.09, .15, .102); speaker.add(speakerLed);
+      speaker.scale.setScalar(.58); speaker.position.y -= .08;   /* a small dark box among the bottles: there if you look for it */
       speaker.name = 'pub-speaker'; speaker.userData = { hover: 0, onSelect: () => { click(); music.toggle(); } }; keys.push(speaker); }
     put('box', 'wood', BL, 1.0, .55, BC, .5, WZ, DARK); put('box', 'wood', BL + .1, .05, .62, BC, 1.025, WZ + .02, MID);
     for (let x = BX0 + .75; x < BX1; x += 1.5) { put('box', 'wood', 1.2, .7, .02, x, .5, WZ + .285, MID); put('sph', 'metal', .04, .04, .04, x + .45, .55, WZ + .3, BRASS); }
@@ -628,12 +629,13 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     }
   }
 
-  /* ---------------- the music: Irish trad from a radio stream at 10 %; our own jig if no station answers.
+  /* ---------------- the music: a classic rock station from a real radio stream at 10 % (181.FM The Eagle; then ROCK ANTENNE
+     Classic Perlen, Radio Paradise's rock mix, SomaFM's Left Coast 70s if it does not answer); our own jig if no station answers.
      Muting (the speaker behind the bar, or the SEISIÚN notice) is each person's own: nobody else's sound changes. */
   const music = (() => {
-    const URLS = ['https://folkalley.com/stream/irish-stream/', 'https://ice2.somafm.com/thistle-128-mp3', 'https://ice1.somafm.com/thistle-128-mp3', 'https://ice4.somafm.com/thistle-128-mp3'];
+    const URLS = ['https://listen.181fm.com/181-eagle_128k.mp3', 'https://stream.rockantenne.de/classic-perlen/stream/mp3', 'https://stream.radioparadise.com/rock-128', 'https://ice2.somafm.com/seventies-128-mp3', 'https://ice1.somafm.com/seventies-128-mp3'];
     let el = null, at = 0, muted = false, inside = false, wait = 0;
-    const led = () => { if (speakerLed) speakerLed.material.color.set(muted ? 0xe0565a : 0x38f59a); };
+    const led = () => { if (speakerLed) speakerLed.material.color.set(muted ? 0x7a2a2e : 0x1f7a4e); };
     const next = () => { clearTimeout(wait); if (!inside || muted) return; at++; tryOne(); };
     function tryOne() {
       clearTimeout(wait);

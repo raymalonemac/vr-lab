@@ -153,7 +153,7 @@ export function streetThings(K) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const puff = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: puff, size: 2.4, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true })); pts.frustumCulled = false; pts.renderOrder = 4; group.add(pts);
-    ticks.push((t, dt) => { for (let i = 0; i < n; i++) { const s = steam[Math.floor(i / per)]; life[i] += dt * (.16 + (i % 5) * .02); if (life[i] > 1) life[i] -= 1; const l = life[i], k = Math.sin(l * Math.PI) * .2 * s[3] / .5;
+    ticks.push((t, dt) => { for (let i = 0; i < n; i++) { const s = steam[Math.floor(i / per)]; life[i] += dt * (.16 + (i % 5) * .02); if (life[i] > 1) life[i] -= 1; const l = life[i], k = Math.sin(l * Math.PI) * .2 * s[3] / .5 * (K.isDay && K.isDay() ? .28 : 1);   /* a wisp by day, a white plume under the lamps at night */
       pos[i * 3] = s[0] + Math.sin(i * 1.7 + l * 4 + t * .3) * l * .9 + l * .8; pos[i * 3 + 1] = s[1] + l * 4.2; pos[i * 3 + 2] = s[2] + Math.cos(i * 2.3 + l * 3) * l * .6; col[i * 3] = k; col[i * 3 + 1] = k * .9; col[i * 3 + 2] = k * .8; }
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; }); }
 

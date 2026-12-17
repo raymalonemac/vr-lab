@@ -66,7 +66,7 @@ const PLACES = {
     'tu y fabriques une ligne de basse qui fait danser.',
     'c’est la fête, avec des lumières partout.',
     'on y invente de la musique tous ensemble.' ] },
-  lab: { le: 'le studio', de: 'du studio', au: 'au studio', acts: [
+  lab: { le: 'le Gas Station Music Studio', de: 'du Gas Station Music Studio', au: 'au Gas Station Music Studio', acts: [
     'c’est le lab, là où tous les projets sont accrochés aux murs.',
     'chaque fenêtre au mur y ouvre un projet.',
     'il y a une radio qui joue de la bonne musique.',

@@ -13,7 +13,7 @@ const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helve
 /* id: name, sub, sign background, sign colour, font, piers, light (rgb), window painter, door [style, width cm, colour], where the door leads, what its plate says */
 const SHOPS = {
   pub:      { n: 'O’MALONE’S', sub: 'IRISH PUB · ALES · LIVE MUSIC', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
-  studio:   { n: 'MALONE SOUND', sub: 'RECORDING STUDIOS', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Le lab' },
+  studio:   { n: 'GAS STATION', sub: 'MUSIC STUDIO', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Gas Station Music Studio' },
   arcade:   { n: 'PIXEL PALACE', sub: 'ARCADE · PINBALL · PRIZES', bg: '#12061f', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'arcade', tag: 'L’arcade', neon: 1, blade: ['ARCADE', '#39e6ff'] },
   dance:    { n: 'Starlight Dance Academy', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
   gym:      { n: 'IRON WORKS GYM', sub: 'OPEN 24 HOURS', bg: '#17181b', fg: '#ffd21f', f: BLACK, wall: '#232428', lit: '214,232,255', win: 'gym', door: ['glass', 190, '#2c2d31'], go: 'gym', tag: 'Le gym' },
@@ -276,7 +276,7 @@ export function shopFronts(K) {
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
     const Wc = s.w * 100, pw = Math.min(2048, Math.round(Wc * PX)), ph = Math.round(480 * PX); let dx = Wc / 2;
     const t = tex(pw, ph, g => { g.scale(pw / Wc, ph / 480); try { dx = (s.id === 'school' ? paintSchool : s.id === 'cinema' ? paintCinema : paintFront)(g, Wc, s, S); } catch (e) { console.warn('city: shop ' + s.id, e); } });
-    const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); K.dayBits.tint.push([front.material, 1.5]);
+    const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); if (K.dayLift) K.dayLift(front.material); else K.dayBits.tint.push([front.material, 1.5]);
     const wx = c => s.side < 0 ? s.x0 + c / 100 : s.x1 - c / 100;
     addDoor(s, S, wx(dx), S.door[1]); if (s.id === 'cinema') addDoor(s, S, wx(Wc * .71), S.door[1]);
     if (!S.dark) pool(xc, s.zf - s.side * 2.3, s.w * 1.05, 6.4, `rgb(${S.lit})`, .3);
