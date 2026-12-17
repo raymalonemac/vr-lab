@@ -286,6 +286,12 @@
 </style>
 </head>
 <body>
+<script>
+/* before anything is drawn: the house look is the dark studio one, so the page starts dark (no flash of the old light card), and the card stays hidden until its words are in. If the page never gets that far, it shows anyway after a few seconds. */
+(function () { var st = new URLSearchParams(location.search).get('style'); if (!st) { document.body.classList.add('studio'); document.body.style.setProperty('--accent', '#19d3ff'); document.body.style.setProperty('--accent-2', '#0a6cff'); document.documentElement.style.background = '#05060a'; }
+  document.body.classList.add('booting'); setTimeout(function () { document.body.classList.remove('booting'); }, 7000); })();
+</script>
+<style>body.booting #gate { visibility: hidden; }</style>
 
 <canvas id="gl"></canvas>
 
@@ -4172,6 +4178,7 @@ document.getElementById('t-tagline').textContent = T('tagline');
    the box starts empty, so the arrival text names who is here now. */
 const nameEl = document.getElementById('t-name');
 nameEl.placeholder = T('yourName');
+document.body.classList.remove('booting');   /* the words are in: show the card */
 nameEl.value = myName();
 /* Typing only writes it down. Telling the room waits until you are done,
    so a name being typed does not go out a letter at a time. */
