@@ -34,7 +34,9 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   const kcv = document.createElement('canvas'); kcv.width = W; kcv.height = KH;
   const ktex = new THREE.CanvasTexture(kcv); ktex.colorSpace = THREE.SRGBColorSpace;
   const kb = new THREE.Mesh(new THREE.PlaneGeometry(PW, KPH), new THREE.MeshBasicMaterial({ map: ktex, transparent: true, toneMapped: false, depthWrite: false }));
-  kb.position.set(0, -PH / 2 - KPH / 2 - .04, .12); kb.rotation.x = -.5; g.add(kb);
+  /* the keyboard hangs just under the screen, tipped toward you, small enough to stay in view with it */
+  const KS = .7; kb.scale.setScalar(KS); kb.rotation.x = -.6; kb.renderOrder = 30; kb.material.depthTest = false;
+  kb.position.set(0, -PH / 2 - .03 - KPH * KS / 2 * Math.cos(.6), .02 + KPH * KS / 2 * Math.sin(.6)); g.add(kb);
   const round = (draw, r = .075) => {
     const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
     k.beginPath(); k.arc(128, 128, 118, 0, 7); k.fillStyle = 'rgba(2,8,5,.9)'; k.fill(); k.lineWidth = 8; k.strokeStyle = G; k.stroke();
@@ -193,7 +195,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     open = on;
     if (on) {
       camera.getWorldPosition(_c); camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
-      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = _c.y + .1; g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
+      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = _c.y + .32; g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
       connect();
     } else { drop(); say('idle'); }
   }
