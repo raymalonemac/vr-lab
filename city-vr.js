@@ -28,6 +28,7 @@ import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityCar } from './city-car.js';
+import { cityDino } from './city-dino.js';
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 152.5, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-96.5, -32, 32, 96.5], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
@@ -237,9 +238,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const shops = []; let bn = 0;   /* bn: every house its own number, for a look of its own */
   for (const side of [-1, 1]) LOTS[side < 0 ? 'N' : 'S'].forEach((row, bi) => { let x = BLOCKS[bi];
     for (const [id, w, floors] of row) { const zf = side * HALF, h = GF + floors * FL, x0 = x, x1 = x + w; x = x1; if (id === 'alley') { alley = { x0, x1, side, zf, deep: 13, back: GF + 2 * FL }; continue; } const sp = W.SPEC[id] || W.SPEC.later, L = W.lookOf(id), zb = zf + side * DEPTH;
-      if (side < 0) W.face(x1, zb, x0, zb, GF, h, L, { blank: 1 }); else W.face(x0, zb, x1, zb, GF, h, L, { blank: 1 }); roof(x0, x1, zf, zb, h, ++bn);
+      if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1 }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1 }); roof(x0, x1, zf, zb, h, ++bn);
       W.front({ id, x0, x1, w, side, zf, h, floors });
-      W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), GF, h, L, { blank: 1 }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), GF, h, L, { blank: 1 });
+      W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1 }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1 });
       put('box', 'plain', w + .1, .34, .5, (x0 + x1) / 2, h - .2, zf - side * .2, sp.corniceCol || sp.trim || '#3b342e'); put('box', 'plain', w, .22, .3, (x0 + x1) / 2, GF + .1, zf - side * .12, '#2e2925');   /* cornice, and the band over the shop */
       roofBits(x0, x1, zf, side, h);
       shops.push({ id, x0, x1, w, side, zf, h, floors });
@@ -257,15 +258,16 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
   for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = LEN;
     while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 150 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : 150), o = { coarse: far };
-      W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), GF, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), GF, h, L, { blank: 1, coarse: far });
+      W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
       if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
-      { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, GF, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, GF, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
+      { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
       if (x < 150) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
     while (z < ZFAR + 30) { const d = 11 + rnd() * 10, fl = 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
-      W.face(xf + sx * DEPTH * (sx > 0 ? 1 : 0), z0 + .06, xf + sx * DEPTH * (sx > 0 ? 0 : 1), z0 + .06, GF, h, L, { blank: 1, coarse: far }); W.face(xf + sx * DEPTH * (sx > 0 ? 0 : 1), z1 - .06, xf + sx * DEPTH * (sx > 0 ? 1 : 0), z1 - .06, GF, h, L, { blank: 1, coarse: far });
+      W.face(xf + sx * DEPTH * (sx > 0 ? 1 : 0), z0 + .06, xf + sx * DEPTH * (sx > 0 ? 0 : 1), z0 + .06, 0, h, L, { blank: 1, coarse: far }); W.face(xf + sx * DEPTH * (sx > 0 ? 0 : 1), z1 - .06, xf + sx * DEPTH * (sx > 0 ? 1 : 0), z1 - .06, 0, h, L, { blank: 1, coarse: far });
       if (sx > 0) { W.shopRow(xf, z0, xf, z1, bn); W.face(xf, z0, xf, z1, GF, h, L, o); } else { W.shopRow(xf, z1, xf, z0, bn); W.face(xf, z1, xf, z0, GF, h, L, o); }
+      { const xb = xf + sx * DEPTH; if (sx > 0) W.face(xb, z1, xb, z0, 0, h, L, { blank: 1, coarse: far }); else W.face(xb, z0, xb, z1, 0, h, L, { blank: 1, coarse: far }); }   /* and its back: every house has four walls, whichever way a drone comes at it */
       roof(xf, xf + sx * DEPTH, z0, z1, h, bn); z += d; } }
   /* behind the first row, more town, row on row: from above there is no bare ground between the streets */
   { const gaps = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH + 3.5 + DEPTH : -FAR, i < CX.length ? e - CH - 3.5 - DEPTH : FAR]);
@@ -279,6 +281,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const w = 16 + rnd() * 22, d = 16 + rnd() * 22, h = 46 + rnd() * rnd() * 190, L = W.look(++bn, true), o = { coarse: 2 };
     if (z < 0) W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o); else W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o);
     W.face(x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h, L, o); W.face(x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h, L, o);
+    if (z < 0) W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o); else W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o);   /* the fourth side */
     put('box', 'plain', w, 1.2, d, x, h + .62, z, '#15171c'); if (Math.abs(x) < 170 && Math.abs(z) < 100) solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 1.2]);
     if (h > 90) { put('cyl', 'metal', .3, 16, .3, x, h + 8, z, '#3a3d42'); halo(x, h + 16.2, z, '#ff2a1c', 'l', 1); }
   }
@@ -301,7 +304,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   if (alley) floorAlso.push({ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) });
   const K = { THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
-  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['car', cityCar], ['noise', cityNoise]]) {
+  /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
+  floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
+  /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
+  K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
+  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['dino', cityDino], ['car', cityCar], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 

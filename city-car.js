@@ -76,9 +76,15 @@ export function cityCar(K) {
     rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + hAt(D.x, D.z) + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
   const board = () => { if (D.on || (K.flightOn && K.flightOn())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.door = 0; D.away = 0;
     if (xr()) rig.rotation.y += D.yaw - e.y; else if (K.setYaw) { K.setYaw(D.yaw); rig.rotation.y = D.yaw; }
-    D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); };
-  const leave = () => { post.visible = false; if (!inTown(D.x, D.z)) { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), px = D.x - 3.2 * c - 1.6 * s, pz = D.z + 3.2 * s - 1.6 * c; post.position.set(px, RY + hAt(px, pz), pz); post.rotation.y = Math.atan2(D.x - 1.9 * c - px, D.z + 1.9 * s - pz); post.visible = true; }
-    D.on = false; D.v = 0; D.door = 1; D.radio = false; tune(); const rig = camera.parent; rig.position.y = 0; pose(); draw(); const c = Math.cos(D.yaw), s = Math.sin(D.yaw); return { ok: false, x: D.x - 1.9 * c + .2 * s, z: D.z + 1.9 * s + .2 * c }; };
+    D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.speak) K.speak('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
+  /* left in a lane in town, it tucks itself in at the nearest curb so nobody is held up */
+  const curb = () => { const T = K.traffic, CXs = (K.C && K.C.CX) || [], CH = (K.C && K.C.CH) || 5, taken = (x, z, ax) => T && T.parked.some(p => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 5.6);
+    let cx = null; for (const x of CXs) if (Math.abs(D.x - x) < CH + 1) cx = x;
+    if (cx !== null && Math.abs(D.z) > 12) { const sd = D.x >= cx ? 1 : -1; D.x = cx + sd * (CH - .9); D.yaw = sd > 0 ? 0 : Math.PI; }                     /* a cross street: against its kerb, facing the way that side runs */
+    else if (Math.abs(D.z) < 6.6) { const sd = D.z >= 0 ? 1 : -1; let x = D.x; if (cx !== null) x = cx + (D.x >= cx ? 1 : -1) * (CH + 9); for (let k = 0; k < 40 && (taken(x, sd * 5.45) || CXs.some(c => Math.abs(x - c) < CH + 7)); k++) x += (k % 2 ? -1 : 1) * (k + 1) * 1.4; D.x = x; D.z = sd * 5.45; D.yaw = sd > 0 ? -Math.PI / 2 : Math.PI / 2; }
+    D.pitch = D.roll = 0; };
+  const leave = () => { post.visible = false; const town = inTown(D.x, D.z); if (town) curb(); if (!inTown(D.x, D.z)) { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), px = D.x - 3.2 * c - 1.6 * s, pz = D.z + 3.2 * s - 1.6 * c; post.position.set(px, RY + hAt(px, pz), pz); post.rotation.y = Math.atan2(D.x - 1.9 * c - px, D.z + 1.9 * s - pz); post.visible = true; }
+    D.on = false; D.v = 0; D.door = 1; D.radio = false; tune(); const rig = camera.parent; rig.position.y = 0; pose(); draw(); const c = Math.cos(D.yaw), s = Math.sin(D.yaw), k = town ? -2.2 : 1.9; return { ok: false, x: D.x - k * c + .2 * s, z: D.z + k * s + .2 * c }; };   /* in town you step out on the sidewalk side */
   let lastRay = null, wantOut = false;
   hit.userData = { hover: 0, label: 'Monter · la voiture rose', onSelect: () => { if (!D.on) board(); } };
   screen.userData = { hover: 0, label: 'Radio', onSelect: () => { const h = lastRay && lastRay.intersectObject(screen, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, b = BT.find(b => x >= b[1] && x <= b[1] + b[3] && y >= b[2] && y <= b[2] + 86); if (!b) return; click();
@@ -86,13 +92,13 @@ export function cityCar(K) {
   /* ---- nobody gets hurt: the car slows by itself when someone or something is ahead, and what it does touch it only nudges off ---- */
   const OB = [], obstacles = () => { OB.length = 0; const T = K.traffic, P = K.parts && K.parts.people, hs = K.heads ? K.heads() : [];
     if (T) { for (const v of T.moving) { const L = v.lane, x = L.x0 + L.dx * v.s, z = L.z0 + L.dz * v.s; if (Math.abs(x - D.x) < 60 && Math.abs(z - D.z) < 60) { const h = Math.max(0, v.L / 2 - 1.1); OB.push(x - L.dx * h, z - L.dz * h, 2.5, 0, x + L.dx * h, z + L.dz * h, 2.5, 0); } }
-      for (const p of T.parked) if (Math.abs(p.x - D.x) < 40 && Math.abs(p.z - D.z) < 40 && Math.hypot(p.x - HOME.x, p.z - HOME.z) > 1) OB.push(p.x - 1.1, p.z, 2.3, 0, p.x + 1.1, p.z, 2.3, 0); }
+      for (const p of T.parked) if (Math.abs(p.x - D.x) < 40 && Math.abs(p.z - D.z) < 40 && Math.hypot(p.x - HOME.x, p.z - HOME.z) > 1) OB.push(p.x - 1.1, p.z, 1.9, 2, p.x + 1.1, p.z, 1.9, 2); }
     if (P && P.folk) for (const p of P.folk) if (Math.abs(p.x - D.x) < 40 && Math.abs(p.z - D.z) < 40) OB.push(p.x, p.z, 2.5, 1);
     for (const h of hs) if (h && Math.abs(h.x - D.x) < 40 && Math.abs(h.z - D.z) < 40) OB.push(h.x, h.z, 2.6, 1); };
   let obT = 0;
   const soft = (nx, nz, dt) => { if ((obT -= dt) <= 0) { obT = .1; obstacles(); } const fx = -Math.sin(D.yaw) * Math.sign(D.v || 1), fz = -Math.cos(D.yaw) * Math.sign(D.v || 1), sp = Math.abs(D.v);
     for (let i = 0; i < OB.length; i += 4) { const ox = OB[i], oz = OB[i + 1], R = OB[i + 2], soul = OB[i + 3], dx = ox - nx, dz = oz - nz, d = Math.hypot(dx, dz) || .001, ahead = (dx * fx + dz * fz) / d;
-      if (ahead > .3 && Math.abs(dx * fz - dz * fx) < (soul ? 2.1 : 1.5) && d < R + (soul ? 5 : 2) + sp * 1.1) { const lim = Math.max(0, (d - R - (soul ? 1.2 : .3)) * (soul ? .9 : 1.6)); if (sp > lim) D.v = Math.sign(D.v) * Math.max(lim, sp - (soul ? 60 : 40) * dt); }   /* brakes by itself */
+      if (soul < 2 && ahead > .3 && Math.abs(dx * fz - dz * fx) < (soul ? 2.1 : 1.5) && d < R + (soul ? 5 : 2) + sp * 1.1) { const lim = Math.max(0, (d - R - (soul ? 1.2 : .3)) * (soul ? .9 : 1.6)); if (sp > lim) D.v = Math.sign(D.v) * Math.max(lim, sp - (soul === 1 ? 60 : 40) * dt); }   /* brakes by itself */
       if (d < R) { nx = ox - dx / d * R; nz = oz - dz / d * R; D.v = -Math.sign(D.v) * Math.min(.8, sp * .15); } }
     return [nx, nz]; };
   /* ---- driving ---- */

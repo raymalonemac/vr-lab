@@ -27,11 +27,13 @@ export function cityPark(K) {
   const lakeK = (x, z) => { let m = 9; for (const [lx, lz, rx, rz] of LAKES) { const k = Math.hypot((x - lx) / rx, (z - lz) / rz); if (k < m) m = k; } return m; };
   const RIVER = [[-560, -620], [-520, -740], [-470, -830]], FALL = [[-930, -860], [-890, -800], [-840, -720], [-790, -650], [-760, -610]];
   const segD = (x, z, P) => { let m = 1e9; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], bx = P[i + 1][0] - ax, bz = P[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz))); m = Math.min(m, Math.hypot(x - ax - bx * t, z - az - bz * t)); } return m; };
+  const SUM = { x: -950, z: -900, h: 264 };
   const PEAKS = [[-950, -900, 240, 220], [1000, 950, 180, 200], [-1050, 900, 150, 190], [330, -1180, 110, 170]];
   /* the land's height before it is put on the grid */
   const h0 = (x, z) => { const dTown = Math.max(IN.x0 - x, x - IN.x1, IN.z0 - z, z - IN.z1); if (dTown < 30) return 0;
     let h = 9 * Math.sin(x * .011 + 1) * Math.cos(z * .009) + 7 * Math.sin(x * .023 + z * .017) + 12 * Math.sin((x + z) * .0045 + 2) * Math.sin((x - z) * .006) + 14;
     for (const [px, pz, ph, ps] of PEAKS) { const d2 = (x - px) ** 2 + (z - pz) ** 2; h += ph * Math.exp(-d2 / (2 * ps * ps)) * (1 + .12 * Math.sin(x * .05) * Math.sin(z * .043)); }
+    { const dS = Math.hypot(x - SUM.x, z - SUM.z); if (dS < 64) h += (SUM.h - h) * (1 - ss(30, 64, dS)); }   /* the top of the highest mountain is levelled for the lookout */
     h = Math.max(0, h) * ss(30, 260, dTown) * ss(1.02, 1.5, lakeK(x, z)) * ss(CO.r + 15, CO.r + 130, Math.hypot(x - CO.x, z - CO.z)) * ss(14, 70, segD(x, z, RIVER));
     return h; };
   const N = low ? 96 : 144, cx = SX / N, cz = SZ / N, HG = new Float32Array((N + 1) * (N + 1));
@@ -94,11 +96,22 @@ export function cityPark(K) {
   const flowT = cvT(64, 256, (g, w, h) => { g.fillStyle = '#4a9ad0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${.25 + r() * .6})`; g.fillRect(r() * w, r() * h, 2 + r() * 5, 8 + r() * 30); } }, 1);
   const samp = P => { const cv = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], 0, p[1]))), n = Math.ceil(cv.getLength() / 4), o = []; for (let k = 0; k <= n; k++) { const p = cv.getPointAt(k / n); o.push([p.x, p.z]); } return o; };
   const flowM = new THREE.MeshBasicMaterial({ map: flowT, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); strip([samp(FALL)], 16, .3, flowM, 30); strip([samp(RIVER)], 22, .09, flowM, 60);
-  ticks.push((t, dt) => { flowT.offset.y += dt * .5; });
-  /* the bridge where the north road crosses the river: two steel arches beside the road */
-  { let bx = -505, bz = -785, best = 1e9; for (const [x, z] of ROADS[ROADS.length - 8 + 0] || []) { const d = segD(x, z, RIVER); if (d < best) { best = d; bx = x; bz = z; } }
-    for (const R of ROADS) for (const [x, z] of R) { const d = segD(x, z, RIVER); if (d < best) { best = d; bx = x; bz = z; } }
-    at(bx, bz, Math.PI / 2 + .12, () => { for (const s of [-4.4, 4.4]) { for (let i = 0; i <= 12; i++) { const u = i / 12 - .5, y = 5.5 * (1 - 4 * u * u); put('box', 'metal', .3, .3, 3.3, s, y + .5, u * 36, '#b3421c', Math.atan(8 * u * 5.5 / 36)); if (i % 2 === 0 && y > .6) put('box', 'metal', .1, y, .1, s, y / 2 + .3, u * 36, '#8d9399'); } put('box', 'metal', .16, .12, 36, s, 1.1, 0, '#8d9399'); } }, Y(bx, bz)); }
+  ticks.push((t, dt) => { flowT.offset.y -= dt * .5; });   /* downhill */
+  /* the bridge where the north road crosses the river: a long steel cantilever, green, two tall peaks over stone piers and a hung span between them, the way the big one in Montréal is built */
+  { let bx = -505, bz = -785, best = 1e9, bi = 0, bR = null; for (const R of ROADS) R.forEach(([x, z], i) => { const d = segD(x, z, RIVER); if (d < best) { best = d; bx = x; bz = z; bi = i; bR = R; } });
+    const pa = bR[Math.max(0, bi - 3)], pb = bR[Math.min(bR.length - 1, bi + 3)], ry = Math.atan2(pb[0] - pa[0], pb[1] - pa[1]), ST = snow ? '#6f8f80' : '#5f8a74', DK = '#4a6c5a', HL = 62, top = u => { const a = Math.abs(u); return a <= 22 ? 7.5 + 10.5 * (a / 22) ** 2 : 2.4 + 15.6 * ((HL - a) / (HL - 22)) ** 1.6; };
+    at(bx, bz, ry, () => { const bar = (s, y0, z0, y1, z1, t = .28, c = ST) => { const L = Math.hypot(y1 - y0, z1 - z0); put('box', 'metal', t, t, L, s, (y0 + y1) / 2, (z0 + z1) / 2, c, -Math.atan2(y1 - y0, z1 - z0)); };
+      for (const s of [-5.2, 5.2]) { bar(s, 1.3, -HL, 1.3, HL, .36, DK);                                                    /* the bottom chord, along the deck */
+        for (let u = -HL; u < HL; u += 4) { const y0 = top(u), y1 = top(u + 4); bar(s, y0, u, y1, u + 4, .34);                 /* the top chord */
+          put('box', 'metal', .2, y0 - 1.3, .2, s, (y0 + 1.3) / 2, u, ST);                                                    /* a post */
+          if (((u + HL) / 4) % 2 < 1) bar(s, 1.3, u, y1, u + 4, .18); else bar(s, y0, u, 1.3, u + 4, .18); }                   /* and its diagonal */
+        put('box', 'metal', .2, top(HL) - 1.3, .2, s, (top(HL) + 1.3) / 2, HL, ST);
+        for (const u of [-22, 22]) { put('box', 'metal', .5, top(u) - 1, .5, s, (top(u) + 1.3) / 2, u, DK); put('cone', 'metal', .5, 2.6, .5, s, top(u) + 1.5, u, DK); put('sph', 'metal', .3, .3, .3, s, top(u) + 2.9, u, '#c9a227'); } }
+      for (let u = -HL + 4; u < HL; u += 4) { const y = top(u); if (y > 7.2) { put('box', 'metal', 10.4, .22, .22, 0, y, u, ST); put('box', 'metal', 10.4, .16, .16, 0, y - 1, u, ST); } put('box', 'metal', 10.6, .2, .3, 0, 1.0, u, DK); }   /* the bracing overhead, the beams under the road */
+      put('box', 'plain', 9.6, .3, HL * 2, 0, .95, 0, '#4a4c52');                                                               /* the deck */
+      for (const u of [-22, 22]) { put('box', 'plain', 13, 9, 4.6, 0, -3.6, u, snow ? '#c9c6c0' : '#b3ab9c'); put('box', 'plain', 14, .7, 5.4, 0, .6, u, '#9a9488'); }   /* stone piers */
+      for (const u of [-HL, HL]) put('box', 'plain', 12, 5, 3, 0, -1.6, u, '#b3ab9c');
+      if (snow) for (let u = -HL; u <= HL; u += 4) for (const s of [-5.2, 5.2]) put('sph', 'glow', .22, .22, .22, s, top(u) + .25, u, ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058'][((u + HL) / 4) % 4 | 0]); }, Y(bx, bz)); }
 
   /* ---------------- trees ---------------- */
   GEOS.pine6 = new THREE.ConeGeometry(.5, 1, 6); GEOS.ico = new THREE.IcosahedronGeometry(.5, 0); GEOS.trunk5 = new THREE.CylinderGeometry(.5, .5, 1, 5);
@@ -179,6 +192,26 @@ export function cityPark(K) {
   floorAlso.push({ x0: X0, x1: X1, z0: Z0, z1: IN.z0 - 2 }, { x0: X0, x1: X1, z0: IN.z1 + 2, z1: Z1 }, { x0: X0, x1: IN.x0 - 2, z0: IN.z0, z1: IN.z1 }, { x0: IN.x1 + 2, x1: X1, z0: IN.z0, z1: IN.z1 });
   /* on foot out here you stand on the land, whatever its height */
   const hp = new THREE.Vector3(); ticks.push(() => { if (K.flightOn && K.flightOn()) return; const rig = camera.parent; camera.getWorldPosition(hp); const y = inTown(hp.x, hp.z) ? 0 : heightAt(hp.x, hp.z); if (Math.abs(rig.position.y - y) > .001 && (y > 0 || rig.position.y > 0)) rig.position.y = y; });
+  /* ---- the lookout: a painted landing pad on the highest summit, and a little timber house with a great window ---- */
+  { const sx = SUM.x, sz = SUM.z, sy = Y(sx, sz), W1 = '#8a5a34', W2 = '#6a4424', RF = snow ? '#eef2f8' : '#7a2a22';
+    at(sx - 12, sz + 4, 0, () => { put('cyl', 'plain', 13, .14, 13, 0, .08, 0, '#3a3d44'); put('cyl', 'glow', 11.4, .02, 11.4, 0, .16, 0, '#f2c81f'); put('cyl', 'plain', 10.6, .03, 10.6, 0, .17, 0, '#3a3d44'); put('box', 'glow', .9, .03, 5, -1.6, .2, 0, '#fff'); put('box', 'glow', .9, .03, 5, 1.6, .2, 0, '#fff'); put('box', 'glow', 3.2, .03, .9, 0, .2, 0, '#fff');
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; put('cyl', 'glow', .3, .14, .3, Math.cos(a) * 6.3, .2, Math.sin(a) * 6.3, '#4aa8ff'); } }, sy);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; halo(sx - 12 + Math.cos(a) * 6.3, sy + .4, sz + 4 + Math.sin(a) * 6.3, '#3a98ff', 'm', .5); }
+    at(sx + 9, sz - 2, -Math.PI / 2, () => {   /* its open side faces the pad; the great window looks out the other way, over the whole country */
+      put('box', 'plain', 9, .3, 7.4, 0, .15, 0, W2); for (const [x, z, w, d] of [[-4.4, 0, .22, 7.2], [4.4, 0, .22, 7.2]]) put('box', 'plain', w, 3, d, x, 1.8, z, W1);
+      put('box', 'plain', 9, .9, .22, 0, .75, -3.6, W1); put('box', 'plain', 9, .5, .22, 0, 3.05, -3.6, W1); for (const x of [-4.4, -1.5, 1.5, 4.4]) put('box', 'plain', .22, 3, .22, x, 1.8, -3.6, W2); put('box', 'glass', 8.6, 1.7, .05, 0, 2.05, -3.6, '#cfe6f4');
+      for (const x of [-3.2, 3.2]) put('box', 'plain', 2.6, 3, .22, x, 1.8, 3.6, W1); put('box', 'plain', 9, .5, .22, 0, 3.05, 3.6, W1);
+      for (const s of [-1, 1]) put('box', 'plain', 9.8, .2, 4.6, 0, 4.2, s * 1.95, RF, s * .52); put('box', 'plain', 9.8, .24, .3, 0, 5.32, 0, W2);
+      for (const s of [-1, 1]) for (let k = 0; k < 6; k++) put('box', 'plain', .2, .3 + k * .32, .7, s * 4.4, 3.45 + k * .16, -3.2 + k * .58 + .0, W1), put('box', 'plain', .2, .3 + k * .32, .7, s * 4.4, 3.45 + k * .16, 3.2 - k * .58, W1);
+      put('box', 'plain', 3.4, .12, .7, 0, .5, -2.9, W2); put('box', 'plain', 3.4, .5, .12, 0, .3, -2.9, W2);                                       /* the bench under the window */
+      put('cyl', 'metal', .16, 1.1, .16, 3.2, 1.1, -2.4, '#c9a227', 1.2); put('cyl', 'metal', .06, 1.3, .06, 3.2, .65, -2.2, '#3a3d44');           /* a brass telescope */
+      put('cyl', 'metal', .7, .9, .7, -3.3, .75, 2.2, '#1c1c1e'); put('cyl', 'metal', .2, 3.6, .2, -3.3, 3, 2.2, '#1c1c1e'); put('box', 'glow', .34, .26, .04, -3.3, .7, 1.84, '#ff7a2a');   /* the stove */
+      put('box', 'plain', 2.2, .1, 1.2, -1.2, .8, 1.2, W1); for (const [x, z] of [[-2.1, .7], [-.3, .7], [-2.1, 1.7], [-.3, 1.7]]) put('box', 'plain', .1, .5, .1, x, .55, z, W2);
+      put('cyl', 'metal', .08, 6, .08, 5.4, 3, 3.9, '#b9bcc0'); put('box', 'plain', 1.4, .8, .04, 6.15, 5.5, 3.9, '#2a6ad8'); put('box', 'plain', 9.4, .1, 2.4, 0, .2, 4.9, W2); for (const x of [-4.6, 4.6]) put('box', 'plain', .12, 1, 2.4, x, .7, 4.9, W2);
+    }, sy);
+    halo(sx + 9 - 1.8, sy + .9, sz - 2 - 3.3, '#ff8a2a', 'l', .7);
+    const t = cvT(512, 160, (g, w, h) => { g.fillStyle = '#3a2412'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e8c88a'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#ffe9c0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 58px Georgia, serif'; g.fillText('Le Belvédère', w / 2, 60); g.font = '600 30px Georgia, serif'; g.fillText('le plus haut sommet · entre voir la vue', w / 2, 118, w - 40); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1), new THREE.MeshBasicMaterial({ map: t })); m.position.set(sx + 9 - 3.75, sy + 4.1, sz - 2); m.rotation.y = -Math.PI / 2; group.add(m); }
   K.xmasLights();
   return { heightAt, reset() { camera.parent.position.y = 0; } };
 }

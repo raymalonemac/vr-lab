@@ -114,7 +114,7 @@ export function cityDrone(K) {
 
   /* ---------------- flying ---------------- */
   const gh = (x, z) => (K.heightAt ? K.heightAt(x, z) : 0), top = (x, z) => Math.max(under(x, z), gh(x, z)), wet = (x, z) => !!(K.lakeAt && K.lakeAt(x, z));
-  const LIM = { x: 125, z: 58, top: 75 }, RAD = 1.6, VMAX = 11, VLIFT = 4.6, TURN = 1.15, SEAT = { y: 1.5, z: .1 };
+  const LIM = { x: 125, z: 58, top: 75 }, RAD = 1.6, VMAX = 24, VLIFT = 8.5, TURN = 1.15, SEAT = { y: 1.5, z: .1 };
   const F = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, t: 0, armed: false, auto: false, hx: 0, hz: 0, headY: 1.6, pitch: 0, roll: 0, note: '', noteT: 0, edge: 0 };
   /* what is under (x, z): the top of a roof, or the ground */
   const under = (x, z, r = .3) => { let top = 0; for (const b of solids) if (x > b[0] - r && x < b[1] + r && z > b[2] - r && z < b[3] + r && b[4] > top) top = b[4]; return top; };
@@ -130,16 +130,18 @@ export function cityDrone(K) {
   { const t = tex(512, 320, (g, w, h) => { g.fillStyle = '#f1ecdc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f7a4e'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#1f7a4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 46px ${SANS}`; g.fillText('Retour en ville ?', w / 2, 70); g.fillStyle = '#1c1c20'; g.font = `600 32px ${SANS}`; g.fillText('Appuie sur X (manette gauche)', w / 2, 140); g.fillText('ou sur 🗺️ au téléphone,', w / 2, 186); g.fillText('puis choisis « La rue ».', w / 2, 232); g.fillStyle = '#7a6a4a'; g.font = `italic 500 24px ${SANS}`; g.fillText('Bonne promenade !', w / 2, 284); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); const st = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.1, .08), MAT.frame); st.position.set(0, .5, -.03); post.add(st); }
   const say = (text, secs = 2.6) => { F.note = text; F.noteT = secs; };
-  const board = () => { if (F.on) return; click(); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
+  const board = here => { if (F.on) return; here = here === true && rest; rest = false; click(); if (K.speak) K.speak('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
     if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { K.setYaw(OUT); rig.rotation.y = OUT; }
-    Object.assign(F, { on: true, x: PAD.x, y: .02, z: PAD.z, vx: 0, vy: 0, vz: 0, yaw: OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
-    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; parked.g.visible = false; respawn = 1.6; tag.visible = false; say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
+    if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { K.setYaw(F.yaw); rig.rotation.y = F.yaw; } }
+    Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
+    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
   /* the rig rides the machine: your head stays where it was over the seat when you got in, lean as you like */
   const place = rig => { const sx = F.x + Math.sin(F.yaw) * SEAT.z, sz = F.z + Math.cos(F.yaw) * SEAT.z, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
     rig.position.set(sx - (F.hx * cr + F.hz * sr), F.y + SEAT.y - F.headY, sz - (-F.hx * sr + F.hz * cr));
     mine.g.position.set(F.x, F.y, F.z); mine.g.rotation.y = F.yaw; mine.tilt.rotation.set(F.pitch, 0, F.roll); };
-  const leave = () => { F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
+  let rest = false;   /* landed and left: it waits there until you have walked well away */
+  const leave = () => { F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
     const h = camera.getWorldPosition(_p), T = K.townRect, away = T && (h.x < T.x0 || h.x > T.x1 || h.z < T.z0 || h.z > T.z1), inAlley = h.x > A.x0 + .4 && h.x < A.x1 - .4 && (h.z - A.zf) * sd > 0 && (h.z - A.zf) * sd < A.deep - .6, ok = away || inAlley || (Math.abs(h.x) < C.LEN - .6 && Math.abs(h.z) < C.HALF - .6);
     if (away) { post.position.set(h.x + 1.2, RY + gh(h.x + 1.2, h.z - 1.6), h.z - 1.6); post.rotation.y = Math.atan2(h.x - post.position.x, h.z - post.position.z); post.visible = true; }
     return ok ? { ok: true } : { ok: false, x: Math.max(-C.LEN + 1.5, Math.min(C.LEN - 1.5, h.x)), z: Math.max(-C.HALF + 1.2, Math.min(C.HALF - 1.2, h.z)) }; };
@@ -162,7 +164,9 @@ export function cityDrone(K) {
     /* houses are solid: below a roof you slide along its wall, above it you fly over */
     for (const b of solids) { if (ny > b[4] - .25) continue; const x0 = b[0] - RAD, x1 = b[1] + RAD, z0 = b[2] - RAD, z1 = b[3] + RAD; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue;
       const dx0 = nx - x0, dx1 = x1 - nx, dz0 = nz - z0, dz1 = z1 - nz, m = Math.min(dx0, dx1, dz0, dz1);
-      if (m === dx0) { nx = x0; F.vx = Math.min(0, F.vx); } else if (m === dx1) { nx = x1; F.vx = Math.max(0, F.vx); } else if (m === dz0) { nz = z0; F.vz = Math.min(0, F.vz); } else { nz = z1; F.vz = Math.max(0, F.vz); } }
+      if (m === dx0) { nx = x0; if (F.vx > 0) F.vx *= -.2; } else if (m === dx1) { nx = x1; if (F.vx < 0) F.vx *= -.2; } else if (m === dz0) { nz = z0; if (F.vz > 0) F.vz *= -.2; } else { nz = z1; if (F.vz < 0) F.vz *= -.2; } }   /* a soft bounce off the wall */
+    /* people are never bumped: near one, low down, it is eased away */
+    if (ny - gh(nx, nz) < 3) { const P = K.parts && K.parts.people, hs = heads ? heads() : []; for (const q of [P && P.folk ? P.folk : [], hs]) for (const o of q) { if (!o) continue; const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); if (d < 2.4 && d > .001) { nx = o.x + dx / d * 2.4; nz = o.z + dz / d * 2.4; F.vx *= .3; F.vz *= .3; } } }
     const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .6 : water ? B + 1.3 : B + .02; if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); }
     F.x = nx; F.y = ny; F.z = nz;
     /* it leans into what it is doing, and never sits quite still in the air */
@@ -195,7 +199,8 @@ export function cityDrone(K) {
     g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche l’écran pour te poser', 92, 214, 176);
     mine.tx.needsUpdate = true; };
   mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Se poser', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } F.auto = !F.auto; say(F.auto ? 'Je te pose en douceur' : 'À toi les commandes', 2); } }; keys.push(mine.screen);
-  hit.userData = { hover: 0, label: 'Monter à bord', onSelect: board };
+  hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };
+  const hit2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
 
   ticks.push((t, dt, hovered) => {
     /* the parked one: back on its pad a moment after it was taken; a slow blue wink so it is found */
@@ -203,6 +208,7 @@ export function cityDrone(K) {
     if (parked.g.visible && parked.g.scale.x < 1) parked.g.scale.setScalar(Math.min(1, parked.g.scale.x + dt * 2.2));
     const hot = hovered === hit && !F.on ? 1 : 0; tag.material.opacity += (hot - tag.material.opacity) * (1 - Math.pow(.002, dt)); tag.visible = tag.material.opacity > .02;
     MAT.white.color.setScalar(Math.sin(t * 5.2) > .82 ? 1 : .25);
+    if (rest && !F.on) { camera.getWorldPosition(_p); if (Math.hypot(_p.x - F.x, _p.z - F.z) > 45) { rest = false; mine.g.visible = false; shadow.visible = false; } }
     if (F.on) { mine.turn(dt); if ((dashT -= dt) <= 0) { dashT = low ? .22 : .12; dash(); } }
     /* other people in the air: a machine under each of them */
     const hs = heads ? heads() : []; let n = 0;
@@ -210,6 +216,6 @@ export function cityDrone(K) {
       d.px = h.x; d.pz = h.z; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
-  const reset = () => { if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
+  const reset = () => { if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   return { flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }
