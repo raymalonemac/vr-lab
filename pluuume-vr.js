@@ -331,7 +331,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
      loop round the tree. Where it crosses itself, one pass climbs over the
      other on a little bridge. The locomotive and two wagons follow it,
      always facing along the rails. */
-  const TRACK_PTS = [[6.6, -6.6], [2, -6.7], [-2.0, -6.6], [-3.0, -5.2], [-2.2, -3.9], [-1.15, -3.0], [-1.2, -1.9], [-2.2, -1.35], [-3.25, -1.9], [-3.4, -3.0], [-2.7, -3.9], [-2.4, -5.0], [-3.6, -6.0], [-6.6, -5.6], [-6.7, 0], [-6.6, 6.6], [0, 6.7], [6.6, 6.6], [6.7, 0]];
+  const TRACK_PTS = [[6.6, -6.6], [3.9, -6.6], [3.0, -6.0], [1.0, -5.55], [-.9, -5.9], [-1.7, -6.5], [-2.3, -6.3], [-3.0, -5.2],   /* out round the hearth */ [-2.2, -3.9], [-1.15, -3.0], [-1.2, -1.9], [-2.2, -1.35], [-3.25, -1.9], [-3.4, -3.0], [-2.7, -3.9], [-2.4, -5.0], [-3.6, -6.0], [-6.6, -5.6], [-6.7, 0], [-6.6, 6.6], [0, 6.7], [6.6, 6.6], [6.7, 0]];
   const flat = new THREE.CatmullRomCurve3(TRACK_PTS.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'catmullrom', .5);
   const NS_ = 1400, samp = flat.getSpacedPoints(NS_).slice(0, NS_);
   /* find where it crosses itself and lift one pass over the other */

@@ -35,7 +35,7 @@ const LOTS = {
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['later', 10, 5, 1], ['flowers', 13, 6, 5]]],
 };
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, heads = () => [] }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, heads = () => [] }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -317,7 +317,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
   for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }

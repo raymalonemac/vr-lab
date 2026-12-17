@@ -2682,6 +2682,12 @@ function hopTo(id) {
     enterSpace(id);
   });
 }
+/* the pub's word, checked against its hash and never kept (children may use the same headset) */
+const PUB_SHA = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c';
+const pubUnlock = async word => { try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(word || '').toLowerCase())); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === PUB_SHA; } catch (_) { return false; } };
+/* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
+const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
+const landDowntown = () => { if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
 const streetRoom = () => ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => hopTo('ville'),
   sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; } });
@@ -2715,6 +2721,7 @@ const SPACES = {
   gallery: () => mountGallery(streetRoom()),
   gym:     () => mountGym    (streetRoom()),
   ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
+                               locked: id => id === 'pub' && !voixMine(), unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
@@ -3684,7 +3691,7 @@ function enterDesktop() {
   hud.classList.add('on');
   camera.position.set(0, EYE, 0);
   camera.rotation.set(0, 0, 0);
-  stand();
+  stand(); landDowntown();
   /* A phone has no cursor to capture, and asking for one there throws. */
   if (TOUCH) showPad();
   else canvas.requestPointerLock();
@@ -3749,7 +3756,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   if (document.pointerLockElement) document.exitPointerLock();
   camera.position.set(0, 0, 0);        // the headset owns eye height now
   camera.rotation.set(0, 0, 0);
-  stand();
+  stand(); landDowntown();
   scene.fog.near = 22;                 // less haze up close in stereo
 });
 
@@ -4065,7 +4072,7 @@ renderer.setAnimationLoop(now => {
   if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (rayUsers) rayUsers.update(dt, hovered, room.visible && !inSpace && voixMine());
-  if (cityKey) { const on = room.visible && !inSpace && voixMine();   /* the way downtown shows for Ray alone */
+  if (cityKey) { const on = room.visible && !inSpace;   /* the way back downtown, for everybody now that the street is where you arrive */
     if (on !== cityKey.visible) { cityKey.visible = on; const i = interactive.indexOf(cityKey); if (on && i < 0) interactive.push(cityKey); if (!on && i >= 0) interactive.splice(i, 1); }
     cityKey.scale.setScalar(1 + (hovered === cityKey ? .12 : 0)); }
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */

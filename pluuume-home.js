@@ -469,7 +469,7 @@ export function makeHome(THREE, o) {
     c.fillStyle = '#6a2a7a'; c.font = `700 40px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(title, W / 2, H - 34);
   }
   const PIC_AT = [
-    [2.0, 1.75, -7.17, 0], [5.0, 1.75, -7.17, 0], [-5.4, 1.75, -7.17, 0],
+    [3.3, 1.75, -7.17, 0], [5.5, 1.75, -7.17, 0], [-5.4, 1.75, -7.17, 0],
     [-7.17, 1.75, -4.6, Math.PI / 2], [-7.17, 1.75, 2.1, Math.PI / 2], [-7.17, 1.75, 5.2, Math.PI / 2],
     [-3.6, 1.75, 7.17, Math.PI], [2.6, 1.75, 7.17, Math.PI], [7.17, 1.9, .8, -Math.PI / 2]
   ];
@@ -567,17 +567,20 @@ export function makeHome(THREE, o) {
     if (!radio.playing) return;
     if (radio.at >= RADIO_URLS.length) { radio.playing = false; radio.failed = true; radio.status = 'la radio ne répond pas'; paintRadio(); return; }
     radio.status = 'je cherche la station…'; paintRadio();
+    /* each try has its own number: a station gives way to the next one ONCE, however many ways it reports its failure
+       (before, an error and the play it interrupted each skipped a station, and one hiccup ran through the whole list) */
+    const turn = radio.turn = (radio.turn || 0) + 1; radio.next = () => { if (radio.playing && radio.turn === turn) { radio.at++; radioTry(); } };
     radio.el.src = RADIO_URLS[radio.at]; radio.el.volume = radio.vol;
     const p = radio.el.play();
     /* a station that neither plays nor fails within 9 s counts as silent: on to the next one */
-    clearTimeout(radio.wait); const tried = radio.at; radio.wait = setTimeout(() => { if (radio.playing && radio.at === tried && (radio.el.paused || radio.el.readyState < 3)) { radio.at++; radioTry(); } }, 9000);
-    if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'touche ▶ pour écouter'; paintRadio(); return; } radio.at++; radioTry(); });
+    clearTimeout(radio.wait); const tried = radio.at; radio.wait = setTimeout(() => { if (radio.at === tried && (radio.el.paused || radio.el.readyState < 3)) radio.next(); }, 14000);
+    if (p) p.catch(err => { if (radio.turn !== turn || (err && err.name === 'AbortError')) return; if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'touche ▶ pour écouter'; paintRadio(); return; } radio.next(); });
   }
   function radioStart() {
     if (!radio.el) {
       const el = new Audio(); el.preload = 'none';
-      el.addEventListener('error', () => { if (radio.playing && el.src) { radio.at++; radioTry(); } });
-      el.addEventListener('playing', () => { radio.status = ''; radio.failed = false; paintRadio(); });
+      el.addEventListener('error', () => { if (radio.playing && el.src && radio.next) radio.next(); });
+      el.addEventListener('playing', () => { clearTimeout(radio.wait); radio.status = ''; radio.failed = false; paintRadio(); });
       el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'un instant…'; paintRadio(); } });
       radio.el = el;
     }
@@ -688,7 +691,7 @@ export function makeHome(THREE, o) {
     const NS = 40, spos = new Float32Array(NS * 3), sv = [];
     for (let i = 0; i < NS; i++) { sv.push({ life: Math.random() }); spos[i * 3 + 1] = -9; }
     const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
-    const sparks = new THREE.Points(sgeo, new THREE.PointsMaterial({ color: 0xffb050, size: .02, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const sparks = new THREE.Points(sgeo, new THREE.PointsMaterial({ color: 0xffb050, size: .035, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     g.add(sparks);
     let crackleAt = 1;
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, .85, .2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, .42, .3); g.add(hit);

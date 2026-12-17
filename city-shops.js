@@ -12,7 +12,7 @@ const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helve
 
 /* id: name, sub, sign background, sign colour, font, piers, light (rgb), window painter, door [style, width cm, colour], where the door leads, what its plate says */
 const SHOPS = {
-  pub:      { n: 'O’MALONE’S', sub: 'IRISH PUB · ALES · LIVE MUSIC', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
+  pub:      { n: 'O’MALONE’S', sub: 'IRISH PUB · ALES · LIVE MUSIC', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
   studio:   { n: 'MALONE SOUND', sub: 'RECORDING STUDIOS', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Le lab' },
   arcade:   { n: 'PIXEL PALACE', sub: 'ARCADE · PINBALL · PRIZES', bg: '#12061f', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'arcade', tag: 'L’arcade', neon: 1, blade: ['ARCADE', '#39e6ff'] },
   dance:    { n: 'Starlight Dance Academy', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
@@ -235,7 +235,22 @@ export function shopFronts(K) {
     for (const leaf of leaves) { leaf.name = 'city-door-' + s.id; leaf.userData = { hover: 0, onSelect: () => press(d) }; keys.push(leaf); }
     s.door = { x }; doors.push(d); return d;
   };
-  const press = d => { if (d.busy) return; click(); d.want = 1; d.busy = 1;
+  /* a locked door asks for its word on a pad of letters that comes up in front of it; nothing typed is kept */
+  let lastRay = null; const ROWS = ['abcdefg', 'hijklmn', 'opqrstu', 'vwxyz⌫✓'], CW = 720, CH = 620;
+  const pad = (() => { const cvs = document.createElement('canvas'); cvs.width = CW; cvs.height = CH; const t = new THREE.CanvasTexture(cvs); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.86, .74), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false })); m.visible = false; m.renderOrder = 7; m.name = 'city-pad'; group.add(m);
+    const P = { m, typed: '', note: 'Le mot de passe ?', d: null, idle: 0 };
+    P.draw = () => { const c = cvs.getContext('2d'); c.clearRect(0, 0, CW, CH); c.beginPath(); c.roundRect(4, 4, CW - 8, CH - 8, 30); c.fillStyle = 'rgba(5,8,13,0.94)'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#e0b25a'; c.stroke();
+      c.fillStyle = '#e9d08a'; c.font = `600 34px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍺  ' + P.note, CW / 2, 50); c.fillStyle = '#f2f7ff'; c.font = `700 52px ${MONO}`; c.fillText(P.typed ? '•'.repeat(P.typed.length).split('').join(' ') : '· · · · ·', CW / 2, 122);
+      ROWS.forEach((row, r) => [...row].forEach((k, i) => { const x = 22 + i * 97, y = 176 + r * 106; c.beginPath(); c.roundRect(x, y, 88, 94, 16); c.fillStyle = k === '✓' ? '#2f8f55' : 'rgba(224,178,90,0.14)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#e0b25a'; c.stroke(); c.fillStyle = '#f2f7ff'; c.font = `700 50px ${SANS}`; c.fillText(k, x + 44, y + 50); })); t.needsUpdate = true; };
+    m.userData = { hover: 0, onSelect: async () => { const h = lastRay && lastRay.intersectObject(m, false)[0]; if (!h || !h.uv) return; const r = Math.floor(((1 - h.uv.y) * CH - 176) / 106), i = Math.floor((h.uv.x * CW - 22) / 97), k = r >= 0 && r < 4 ? [...ROWS[r]][i] : null; if (!k) return; click(); P.idle = 0;
+      if (k === '⌫') P.typed = P.typed.slice(0, -1); else if (k === '✓') { const word = P.typed, d = P.d; P.typed = ''; const ok = K.unlock ? await K.unlock(d.S.go, word) : false; if (ok) { m.visible = false; enter(d, true); return; } P.note = 'Non. Essaie encore.'; } else if (P.typed.length < 12) P.typed += k; P.draw(); } };
+    keys.push(m); return P; })();
+  ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (pad.m.visible && (pad.idle += dt) > 40) pad.m.visible = false; });
+  const press = d => { if (d.busy) return;
+    if (d.S.lock && K.locked && K.locked(d.S.go)) { click(); if (pad.m.visible && pad.d === d) { pad.m.visible = false; return; } pad.d = d; pad.typed = ''; pad.note = 'Le mot de passe ?'; pad.idle = 0; pad.m.position.set(d.x, 1.45, d.s.zf - d.s.side * .55); pad.m.rotation.y = d.s.side < 0 ? 0 : Math.PI; pad.m.visible = true; pad.draw(); return; }
+    enter(d); };
+  const enter = (d) => { click(); d.want = 1; d.busy = 1;
     const dest = d.S.go, ready = dest && (dest === 'lab' || (K.can && K.can(dest)));
     setTimeout(() => { if (ready) { if (dest === 'lab') K.leave(); else K.go(dest); } else d.note = 2.2; setTimeout(() => { d.want = 0; d.busy = 0; }, ready ? 900 : 1500); }, 420); };
 

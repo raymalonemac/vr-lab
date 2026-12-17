@@ -35,7 +35,7 @@ const DEG = 180 / Math.PI;
 
   await page.addInitScript(() => Object.defineProperty(DeviceOrientationEvent, 'requestPermission',
     { configurable:true, writable:true, value: async () => 'granted' }));
-  await page.goto('http://127.0.0.1:8777/index.html', { waitUntil:'load' });
+  await page.goto('http://127.0.0.1:8777/index.html?lab', { waitUntil:'load' });
   await page.waitForFunction(() => window.LAB && window.LAB.plinths.length === 13, { timeout:30000 });
   await wait(800);
   const b = await page.locator('#btn-desk').boundingBox();
