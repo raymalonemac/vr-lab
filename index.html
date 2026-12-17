@@ -3339,15 +3339,15 @@ function aimArc(controller) {
     const x = _o.x + _d.x * t;
     const y = _o.y + _d.y * t + 0.5 * g * t * t;
     const z = _o.z + _d.z * t;
-    pos.setXYZ(i, x, Math.max(y, 0.004), z);
-    if (!hit && y <= 0) hit = new THREE.Vector3(x, 0, z);
+    pos.setXYZ(i, x, Math.max(y, rig.position.y + 0.004), z);
+    if (!hit && y <= rig.position.y) hit = new THREE.Vector3(x, rig.position.y, z);   /* the floor is where you stand (hills, out of town) */
   }
   pos.needsUpdate = true;
   const lx = floor.w / 2 - floor.margin, lz = floor.d / 2 - floor.margin;
   const ok = hit && ((Math.abs(hit.x) <= lx && Math.abs(hit.z) <= lz) || (floor.also || []).some(r => hit.x >= r.x0 && hit.x <= r.x1 && hit.z >= r.z0 && hit.z <= r.z1));   /* also: pockets off the main floor (the alley) */
   arc.visible = true;
   marker.visible = !!ok;
-  if (ok) marker.position.set(hit.x, 0.012, hit.z);
+  if (ok) marker.position.set(hit.x, rig.position.y + 0.012, hit.z);
   return ok ? hit : null;
 }
 
@@ -3701,7 +3701,7 @@ const btnUp = document.getElementById('btn-up'), btnDown = document.getElementBy
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
 let wasFlying = false;
-function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 /* the places as a sheet of big tiles (the board hung in the air is for the X button) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
@@ -4275,6 +4275,7 @@ const placesMap = (() => {
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
   const go = to => { if (to === 'drone') return goDrone(); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
+    if (to === 'ville' && inSpace && spaceId === 'ville' && !flying()) { fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(space.start); fadeTo(0); }); return; }   /* already out there (in the country, say): back to where you arrive */
     if (!SPACES[to] || (inSpace && spaceId === to)) return; if (inSpace) hopTo(to); else enterSpace(to); };
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
@@ -4287,6 +4288,7 @@ function hudText() {
   const portrait = window.innerHeight > window.innerWidth;
   const el = document.getElementById('t-hud');
   if (!el) return;
+  if (flying() && space.flight.hud) { el.textContent = space.flight.hud; return; }
   if (flying()) { el.textContent = touch ? 'Le pavé fait avancer · ▲ ▼ montent et descendent · pose-toi au sol pour sortir' : 'Drone · W A S D · Espace monte · C descend · pose-toi au sol pour sortir'; return; }
   if (inSpace) {
     /* on the street a thumb has its own way of doing things: the big key, the map and the sun */

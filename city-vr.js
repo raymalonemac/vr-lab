@@ -27,6 +27,7 @@ import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { cityCoaster } from './city-coaster.js';
+import { cityCar } from './city-car.js';
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 88, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-32, 32], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
@@ -179,7 +180,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     plane(x1 - x0, z1 - z0, G(new THREE.MeshStandardMaterial({ map: m, roughness: rough, metalness: 0, envMap: rough < .7 ? ENV : null, envMapIntensity: .35 }), per), (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
   const ZFAR = 96;
   /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
-  const cityRect = { x0: -FAR - 30, x1: FAR + 30, z0: -270, z1: 270 };
+  const cityRect = { x0: -FAR - 25, x1: FAR + 25, z0: -135, z1: 135 };
   flat(asphaltT, cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 8, .62);
   const SLABS = [[-FAR, CX[0] - CH], [CX[0] + CH, CX[1] - CH], [CX[1] + CH, FAR]];
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
@@ -270,7 +271,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
         W.face(x0, z1, x1, z1, 0, h, L, o); W.face(x1, z0, x0, z0, 0, h, L, o); W.face(x0, z0, x0, z1, 0, h, L, o); W.face(x1, z1, x1, z0, 0, h, L, o); roof(x0, x1, z0, z1, h, bn); } } }
   /* towers further back, over the roofs: the three sides that can be seen from the avenue */
   for (let i = 0; i < (low ? 26 : 44); i++) {
-    const x = (rnd() - .5) * 560, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 190); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
+    const x = (rnd() - .5) * 560, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 62); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
     const w = 16 + rnd() * 22, d = 16 + rnd() * 22, h = 46 + rnd() * rnd() * 190, L = W.look(++bn, true), o = { coarse: 2 };
     if (z < 0) W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o); else W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o);
     W.face(x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h, L, o); W.face(x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h, L, o);
@@ -296,10 +297,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   if (alley) floorAlso.push({ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) });
   const K = { THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
-  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['noise', cityNoise]]) {
+  for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['car', cityCar], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
+  K.flightOn = () => [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride].some(f => f && f.on);
   /* ---------------- make the batches and the instances ---------------- */
   const nWall = W.build();
   for (const [key, B] of Object.entries(batches)) {
@@ -362,7 +364,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     comingBack(from) { if (pinned) return; const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
     /* whatever is carrying you: the coaster while you ride it, otherwise the drone */
-    get flight() { const c = parts.coaster && parts.coaster.ride; return c && c.on ? c : parts.drone && parts.drone.flight; },
+    get flight() { for (const q of [parts.coaster, parts.car]) if (q && q.ride && q.ride.on) return q.ride; return parts.drone && parts.drone.flight; },
     _shops: shops, _parts: parts, _walls: nWall,
   };
 }
