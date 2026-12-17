@@ -191,7 +191,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const g = new THREE.Group(); g.add(m);
     onWall(0, (left ? -1 : 1) * (MW / 2 + .42), 2.1 - row * .29, g, .06);
     m.userData = { hover: 0, down: 0, icon: true, face: faceM, onSelect: () => {
-      m.userData.down = 1; click();
+      m.userData.down = 1; click(); picker = null;
       if (s.kind === 'astro') { wearAstronaut(); return; }
       sec = i; page = 0; dirty = true; } };
     if (s.kind === 'astro') { g.visible = false; m.userData.rayOnly = g; }
@@ -214,6 +214,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillText(s.icon + '  ' + s.title, 44, 86);
     if (building) { g.fillStyle = ACC; g.font = `600 34px ${FONT}`; g.textAlign = 'right'; g.fillText('Je t’habille…', CW - 44, 84); }
     if (!base) { g.fillStyle = '#9fc4cc'; g.font = `500 40px ${FONT}`; g.textAlign = 'left'; g.fillText('Je prépare la cabine…', 44, 200); boardT.needsUpdate = true; return; }
+    if (picker) { g.clearRect(30, 30, CW - 60, 80); drawPicker(g); boardT.needsUpdate = true; return; }
     if (s.kind === 'presets') tiles(g, presets.map(p => ({ id: p.id, label: p.label, img: ASSETS + 'presets/' + p.id + '.webp', on: false, pick: () => pickPreset(p) })), 130);
     else if (s.kind === 'body') sliders(g, [
       ['Homme  ↔  Femme', 0, 1, () => 1 - recipe.body.gender, v => { recipe.body.gender = 1 - v; }],
@@ -224,7 +225,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     ], 150);
     else if (s.kind === 'skin') {
       let y = sliders(g, [['Teint  clair  ↔  foncé', 0, 1, () => recipe.skin.tone, v => { recipe.skin.tone = v; }]], 150);
-      y = swatches(g, 'Peau de fantaisie', FANTASY.map(([n, c]) => ({ c, label: n, on: (recipe.skin.color || null) === c, pick: () => { recipe.skin.color = c; } })), y + 10);
+      y = swatches(g, 'Peau de fantaisie', [...FANTASY.map(([n, c]) => ({ c, label: n, on: (recipe.skin.color || null) === c, pick: () => { recipe.skin.color = c; } })), rainbow('Couleur de peau', () => recipe.skin.color, c => { recipe.skin.color = c; })], y + 10);
       swatches(g, 'Yeux', EYES.map(([n, c]) => ({ c, on: recipe.eyes === n, pick: () => { recipe.eyes = n; } })), y + 10);
     }
     else if (s.kind === 'face') {
@@ -240,10 +241,35 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       for (const it of items(s.slot)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.slot) === it.id, pick: () => setSlot(s.slot, it.id) });
       if (s.also) for (const it of items(s.also)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.also) === it.id, pick: () => setSlot(s.also, current(s.also) === it.id ? null : it.id) });
       let y = 130;
-      if (s.colours) y = swatches(g, null, HAIR_COLOURS.map(([n, c]) => ({ c, on: recipe.hair.color === c, pick: () => { recipe.hair.color = c; } })), y - 10, 46);
+      if (s.colours) y = swatches(g, null, [...HAIR_COLOURS.map(([n, c]) => ({ c, on: recipe.hair.color === c, pick: () => { recipe.hair.color = c; } })), rainbow('Couleur des cheveux', () => recipe.hair.color, c => { recipe.hair.color = c; })], y - 10, 40);
       tiles(g, list, y);
     }
     boardT.needsUpdate = true;
+  }
+  /* the gradient colour chooser: any colour at all (hue across, light to dark down) */
+  let picker = null, area = null;
+  const rainbow = (title, get, set) => ({ rainbow: true, on: false, pick: () => { picker = { title, get, set }; } });
+  const hsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  function drawPicker(g) {
+    g.fillStyle = '#e8fbff'; g.font = `700 54px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('🌈  ' + picker.title, 44, 86);
+    const x0 = 44, y0 = 130, w = CW - 88, h = CH - y0 - 140, N = 72;
+    for (let i = 0; i < N; i++) {
+      const lg = g.createLinearGradient(0, y0, 0, y0 + h);
+      lg.addColorStop(0, '#fff'); lg.addColorStop(.5, `hsl(${i / N * 360},90%,50%)`); lg.addColorStop(1, '#000');
+      g.fillStyle = lg; g.fillRect(x0 + i * w / N, y0, w / N + 1, h);
+    }
+    g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.6)'; g.strokeRect(x0, y0, w, h);
+    hits.push({ x: x0, y: y0, w, h, area: { x0, y0, w, h } });
+    const cur = picker.get();
+    g.beginPath(); g.arc(CW / 2 - 200, CH - 70, 44, 0, 7); g.fillStyle = cur || '#888'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+    const bx = CW / 2 - 100, by = CH - 108, bw = 300, bh = 76;
+    rr(g, bx, by, bw, bh, 38); g.fillStyle = ACC; g.fill();
+    g.fillStyle = '#04222a'; g.font = `800 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('C’est bon ✓', bx + bw / 2, by + bh / 2 + 2);
+    hits.push({ x: bx, y: by, w: bw, h: bh, pick: () => { picker = null; }, nav: true });
+  }
+  function pickAt(p) {
+    const fx = Math.min(.999, Math.max(0, (p.x - area.x0) / area.w)), fy = Math.min(1, Math.max(0, (p.y - area.y0) / area.h));
+    picker.set(hsl(fx * 360, .9, 1 - fy)); dirty = true; changed();
   }
   function current(slot) { return slot === 'hair' ? recipe.hair.style : recipe[slot]; }
   function setSlot(slot, id) {
@@ -305,9 +331,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     list.forEach((s, i) => {
       const x = 44 + r + (i % perRow) * step, cy = y + r + Math.floor(i / perRow) * step;
       g.beginPath(); g.arc(x, cy, r, 0, 7);
-      if (s.c) { g.fillStyle = s.c; g.fill(); } else { g.fillStyle = '#d9b49a'; g.fill(); g.fillStyle = '#5a3a2a'; g.font = `700 ${r}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', x, cy + 2); }
+      if (s.rainbow) { const cg = g.createConicGradient(0, x, cy); for (let k = 0; k <= 6; k++) cg.addColorStop(k / 6, `hsl(${k * 60},90%,55%)`); g.fillStyle = cg; g.fill(); }
+      else if (s.c) { g.fillStyle = s.c; g.fill(); } else { g.fillStyle = '#d9b49a'; g.fill(); g.fillStyle = '#5a3a2a'; g.font = `700 ${r}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', x, cy + 2); }
       g.lineWidth = s.on ? 8 : 3; g.strokeStyle = s.on ? '#fff' : 'rgba(255,255,255,.3)'; g.stroke();
-      hits.push({ x: x - r, y: cy - r, w: 2 * r, h: 2 * r, pick: s.pick });
+      hits.push({ x: x - r, y: cy - r, w: 2 * r, h: 2 * r, pick: s.pick, nav: s.rainbow });
     });
     return y + Math.ceil(list.length / perRow) * step;
   }
@@ -329,6 +356,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const h = hits.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
     if (!h) return;
     click();
+    if (h.area) { area = h.area; pickAt(p); return; }
     if (h.slide) { slider = h.slide; slideTo(p.x); return; }
     h.pick();
     dirty = true;
@@ -454,6 +482,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     /* a finger on a phone is a pen here: its touch lands as 'held' with no select, so a press starts on the rising edge */
     if (held && !wasHeld && boardPx(ray)) press();
     wasHeld = held;
+    if (area) { if (!held || !picker) area = null; else { const p = boardPx(ray); if (p) pickAt(p); } }
     if (slider) { if (!held) slider = null; else { const p = boardPx(ray); if (p) slideTo(p.x); } }
     follow(dt);
     if ((peerClock += dt) > 1) { peerClock = 0; syncPeers(); }
