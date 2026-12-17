@@ -2132,7 +2132,7 @@ if (aboutWall) {
      the Mac mini's status page as a floating window you can move and resize */
   miniPanel = makeMiniPanel({ THREE, parent: room, wall: g, x: 1.78, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound,
     pass: () => rayPass(), face: UI_FACE, mono: UI_MONO, accent: A, anisotropy: MAX_ANISO });
-  miniRemote = makeMiniRemote({ THREE, parent: room, wall: g, x: 2.42, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO });
+  miniRemote = makeMiniRemote({ THREE, parent: room, wall: g, x: 2.42, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO, low: QUALITY.low, maxTex: renderer.capabilities.maxTextureSize, aniso: renderer.capabilities.getMaxAnisotropy() });
   { g.updateMatrixWorld(true); const c = g.localToWorld(new THREE.Vector3(.35, 0, 0)), n = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld);
     aboutSpot = { x: c.x + n.x * 5.6, z: c.z + n.z * 5.6, yaw: Math.atan2(n.x, n.z) }; }
   rayUsers = makeRayUsers({ THREE, parent: room, wall: g, x: 2.1, y: 1.02, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO, face: UI_FACE,
@@ -2339,6 +2339,17 @@ function updateHover() {
 
   hovered = hit;
   document.body.style.cursor = (mode === 'desktop' && hit && !locked) ? 'pointer' : '';
+}
+
+/* Some things are taken hold of, not clicked: a window's title bar, its size
+   corner. They carry onPress, which fires the moment the trigger, button or
+   finger goes DOWN, with the ray that pressed, and they keep it while it is held. */
+let pressDrag = false;
+function pressStart(obj, ray) {
+  if (!obj || typeof obj.userData.onPress !== 'function') return false;
+  if (inSpace && space && space.willSelect && space.willSelect(obj) === false) return false;
+  obj.userData.onPress(ray || raycaster);
+  return true;
 }
 
 /* One place decides what a press does, so VR and the desktop cannot drift. */
@@ -3222,10 +3233,12 @@ function pollXR(dt) {
       if (!hd.trig) {
         hd.trig = true;
         hd.target = hd.hit;
-        if (hd.hit && grabStart(hd.hit, hd.ray)) hd.target = null;
+        /* a window's bar or corner is held from the press, like a pen: no click, no teleport */
+        const took = !!hd.hit && pressStart(hd.hit, hd.ray);
+        if (took || (hd.hit && grabStart(hd.hit, hd.ray))) hd.target = null;
         /* a press on something the space draws on (Abby's maze, a tracing
            page, the colouring book) is the pen going down: never a teleport */
-        hd.pen = !hd.target && inSpace && space && space.drawsAt && hd.ray ? !!space.drawsAt(hd.ray) : false;
+        hd.pen = took || (!hd.target && inSpace && space && space.drawsAt && hd.ray ? !!space.drawsAt(hd.ray) : false);
       }
       if (hd.target || hd.pen) {
         /* pointing at something: not a teleport */
@@ -3269,7 +3282,10 @@ addEventListener('mouseup', () => { mouseHeld = false; });
 canvas.addEventListener('touchstart', () => { touchHeld = true; }, { passive: true });
 addEventListener('touchend', e => { if (!e.touches || !e.touches.length) touchHeld = false; }, { passive: true });
 canvas.addEventListener('mousedown', e => {
-  if (mode !== 'desktop' || mouseIsEcho(e) || !inSpace) return;
+  if (mode !== 'desktop' || mouseIsEcho(e)) return;
+  pressDrag = !!hovered && pressStart(hovered, raycaster);
+  if (pressDrag) { e.preventDefault(); return; }
+  if (!inSpace) return;
   justDragged = false;          /* a fresh press is never a drag's echo */
   if (hovered && grabStart(hovered)) e.preventDefault();
 });
@@ -3277,6 +3293,7 @@ addEventListener('mouseup', () => { grabEnd(); });
 
 canvas.addEventListener('click', e => {
   if (mode !== 'desktop' || mouseIsEcho(e)) return;
+  if (pressDrag) { pressDrag = false; return; }     /* that was a drag ending, not a click */
   if (grabbed || (inSpace && hovered && space && space.neuronOf && space.neuronOf(hovered))) return;
   if (inSpace && space && justDragged) { justDragged = false; return; }
   if (hovered) {
@@ -3419,6 +3436,11 @@ function stepHold() {
     /* the event's own stamp, not the clock when this handler got to run:
        the two differ by however long the main thread was busy */
     finger.travel = 0; finger.t0 = e.timeStamp;
+    /* a finger on a window's bar or corner holds it: it moves the window, not the view */
+    { const obj = pickAt(t.clientX, t.clientY);
+      if (obj && pressStart(obj, raycaster)) {
+        pointerNDC.set((t.clientX / window.innerWidth) * 2 - 1, -(t.clientY / window.innerHeight) * 2 + 1);
+        finger.pen = true; pointerLive = true; return; } }
     /* out there, a finger on a neuron is the instrument, not locomotion */
     if (inSpace) {
       const obj = pickAt(t.clientX, t.clientY);

@@ -25,10 +25,13 @@ const SHIFT = { '1': '!', '2': '@', '3': '#', '4': '$', '5': '%', '6': '^', '7':
 const SYM = { esc: 0xff1b, '⌫': 0xff08, tab: 0xff09, '⏎': 0xff0d, '↑': 0xff52, '↓': 0xff54, '←': 0xff51, '→': 0xff53, espace: 0x20 };
 const MOD = { ctrl: 0xffe3, opt: 0xffe9, cmd: 0xffeb };
 
-export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono }) {
+export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono, low = false, maxTex = 4096, aniso = 1 }) {
+  const CAP = Math.min(maxTex || 4096, low ? 1920 : 4096);   /* the widest picture the headset is asked to hold */
   const g = new THREE.Group(); g.visible = false; parent.add(g);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  /* the Mac's own pixels, one for one: mip levels and anisotropy keep small type steady from across the room */
+  if (low) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; } else { tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = Math.max(1, Math.min(8, aniso)); }
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   screen.name = 'mini-remote'; screen.userData.onSelect = () => {}; g.add(screen);
   const kcv = document.createElement('canvas'); kcv.width = W; kcv.height = KH;
@@ -50,37 +53,51 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     rr(k, 2, 2, 1020, 56, 6); k.fillStyle = 'rgba(6,18,12,.9)'; k.fill(); k.lineWidth = 3; k.strokeStyle = G; k.stroke();
     k.fillStyle = G; k.font = '700 28px ' + mono; k.textBaseline = 'middle'; k.fillText('ÉCRAN DU MAC MINI   ·   tiens ici pour le déplacer', 30, 31);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() }));
-  bar.position.set(-.1, PH / 2 + .06, .01); bar.userData.onSelect = () => startDrag('move'); g.add(bar);
+  bar.position.set(-.1, PH / 2 + .06, .01); bar.userData.onPress = rc => startDrag('move', rc); bar.renderOrder = 31; g.add(bar);   /* taken on the press and held, not clicked */
   const closeKey = round(k => { k.beginPath(); k.moveTo(86, 86); k.lineTo(170, 170); k.moveTo(170, 86); k.lineTo(86, 170); k.stroke(); });
   closeKey.position.set(PW / 2 - .08, PH / 2 + .06, .03); closeKey.userData.onSelect = () => { click(); setOpen(false); };
   const grip = round(k => { k.beginPath(); k.moveTo(80, 176); k.lineTo(176, 80); k.moveTo(176, 80); k.lineTo(176, 130); k.moveTo(176, 80); k.lineTo(126, 80); k.stroke(); });
-  grip.position.set(PW / 2 + .04, -PH / 2 + .02, .03); grip.userData.onSelect = () => startDrag('size');
+  grip.position.set(PW / 2 + .04, -PH / 2 + .02, .03); grip.userData.onPress = rc => startDrag('size', rc); grip.renderOrder = 31; closeKey.renderOrder = 31;
   const meshes = [screen, kb, bar, closeKey, grip];
   for (const m of meshes) m.userData.hover = 0;
 
   /* ---- the connection ---- */
   let rfb = null, state = 'idle', note = '', open = false, host = null;
-  let user = '', pw = '', field = 0, wasLive = false;
+  let user = '', pw = '', field = 0, wasLive = false, refused = false, fbDirty = true, closeCode = 0, retryAt = 0, retryUntil = 0;
+  const DOOR = 'Porte fermée. Sur ton téléphone : raymalone.com/mini → Face ID → « Permettre le contrôle du VR Lab ». Je réessaie tout seul : l’écran s’ouvre dès que c’est fait.';
   const say = (s, n = '') => { state = s; note = n; kdirty = true; };
-  async function connect() {
+  async function connect(quiet) {
     drop();
-    say('wait', 'Je demande l’écran au Mac mini…');
+    if (!quiet) say('wait', 'Je demande l’écran au Mac mini…');
     try {
       const { default: RFB } = await import('./lib/novnc/core/rfb.js');
       if (!open) return;
       host = document.createElement('div');
       host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px;height:720px;overflow:hidden';
       document.body.appendChild(host);
-      wasLive = false;
-      rfb = new RFB(host, URL_, { wsProtocols: ['binary', 'ray.' + pass()] });
+      wasLive = false; closeCode = 0; refused = false;
+      rfb = new RFB(host, globalThis.__VNC_URL || URL_, { wsProtocols: ['binary', 'ray.' + pass()] });
       rfb.scaleViewport = false; rfb.clipViewport = false; rfb.focusOnClick = false; rfb.showDotCursor = true;
+      try { rfb.qualityLevel = 9; } catch (_) {}                       /* the sharpest picture the Mac will send */
       rfb._RFB = RFB;
-      rfb.addEventListener('connect', () => { wasLive = true; pw = ''; say('live'); });
+      /* why the relay hung up (4401 pass, 4403 no approval, 4502 Screen Sharing silent), and when the picture changed */
+      try { const sk = rfb._sock, h = sk._eventHandlers.close; sk._eventHandlers.close = e => { closeCode = (e && e.code) || 0; h(e); }; } catch (_) {}
+      try { const d = rfb._display, f = d.flip.bind(d); d.flip = q => { f(q); fbDirty = true; }; } catch (_) {}
+      rfb.addEventListener('connect', () => { wasLive = true; pw = ''; retryUntil = 0; fbDirty = true; say('live'); });
       rfb.addEventListener('credentialsrequired', () => { field = user ? 1 : 0; say('login'); });
-      rfb.addEventListener('securityfailure', e => { pw = ''; say('fail', 'Le Mac a refusé : ' + ((e.detail && e.detail.reason) || 'mauvais nom ou mot de passe') + '.'); });
+      rfb.addEventListener('securityfailure', e => { pw = ''; refused = true; say('fail', 'Le Mac a refusé : ' + ((e.detail && e.detail.reason) || 'mauvais nom ou mot de passe') + '.'); });
+      const mine = rfb;
       rfb.addEventListener('disconnect', () => {
-        if (state === 'fail') return;
-        say('fail', wasLive ? 'La session est fermée.' : 'Porte fermée. Sur ton téléphone : raymalone.com/mini → Face ID → « Permettre le contrôle du VR Lab », puis réessaie ici (10 minutes).');
+        if (rfb !== mine) return;                    /* an older knock, already given up on */
+        rfb = null; if (host) { host.remove(); host = null; }
+        if (refused) return;                         /* the Mac said no to the account: that message stays */
+        if (wasLive) return say('fail', 'La session est fermée.');
+        if (closeCode === 4401) return say('fail', 'Ton passe Ray est expiré : sors du lab et rentre avec ton code.');
+        if (closeCode === 4502) return say('fail', 'Le Mac mini ne répond pas : active « Partage d’écran » dans Réglages Système → Général → Partage.');
+        /* the door: keep knocking quietly, so approving on the phone is all it takes */
+        const now = performance.now(); if (!retryUntil) retryUntil = now + 15 * 60000;
+        retryAt = now < retryUntil ? now + 4000 : 0;
+        say('fail', DOOR);
       });
     } catch (e) { say('fail', 'Impossible d’ouvrir l’écran : ' + e.message); }
   }
@@ -118,7 +135,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
       else { const t = ch || (k === 'espace' ? ' ' : ''); if (field) pw += t; else user += t; }
       shift = false; return;
     }
-    if (state === 'fail' && k === '⏎') { connect(); return; }
+    if (state === 'fail' && k === '⏎') { retryUntil = 0; connect(); return; }
     if (state !== 'live' || !rfb) return;
     if (k === 'clic droit') { ptr(lastXY[0], lastXY[1], 4); ptr(lastXY[0], lastXY[1], 0); return; }
     const sym = ch ? ch.charCodeAt(0) : SYM[k]; if (!sym) return;
@@ -140,7 +157,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   function mouse(held) {
     const h = ray().intersectObject(screen, false)[0];
     if (!h || !h.uv || state !== 'live') { if (lastMask) { ptr(lastXY[0], lastXY[1], 0); lastMask = 0; } return; }
-    const px = h.uv.x * W, py = (1 - h.uv.y) * H;
+    const px = h.uv.x * view.w, py = (1 - h.uv.y) * view.h;
     const fx = Math.min(view.fw - 1, Math.max(0, (px - view.x) / view.w * view.fw)), fy = Math.min(view.fh - 1, Math.max(0, (py - view.y) / view.h * view.fh));
     const mask = held ? 1 : 0, now = performance.now();
     if (mask !== lastMask || now - lastSend > 45) { ptr(fx, fy, mask); lastSend = now; lastMask = mask; lastXY = [fx, fy]; }
@@ -149,15 +166,29 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
 
   /* ---- the picture ---- */
   let lastDraw = 0;
+  let tw = W, th = H;
+  function fit(img, cw, ch) {               /* the texture takes the picture's size; the pane keeps its frame and takes its shape */
+    if (tex.image === img && tw === cw && th === ch) return;
+    if (img === cv && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; }
+    tex.image = img; tw = cw; th = ch; tex.dispose();
+    const a = cw / ch, sx = Math.min(1, a / (W / H)), sy = Math.min(1, (W / H) / a);
+    screen.scale.set(sx, sy, 1);
+  }
   function draw() {
-    const c = cv.getContext('2d');
-    c.fillStyle = '#020604'; c.fillRect(0, 0, W, H);
     const src = rfb && rfb._canvas;
     if (state === 'live' && src && src.width > 1) {
-      const s = Math.min(W / src.width, H / src.height);
-      view = { w: src.width * s, h: src.height * s, x: (W - src.width * s) / 2, y: (H - src.height * s) / 2, fw: src.width, fh: src.height };
-      c.drawImage(src, view.x, view.y, view.w, view.h);
-    } else {
+      if (!fbDirty) return;                 /* nothing moved on the Mac: nothing to send to the headset */
+      fbDirty = false;
+      const k = Math.min(1, CAP / src.width, CAP / src.height), cw = Math.round(src.width * k), ch = Math.round(src.height * k);
+      view = { x: 0, y: 0, w: cw, h: ch, fw: src.width, fh: src.height };
+      if (k === 1) fit(src, cw, ch);        /* the Mac's own pixels, straight to the headset */
+      else { fit(cv, cw, ch); const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(src, 0, 0, cw, ch); }
+      tex.needsUpdate = true; return;
+    }
+    fit(cv, W, H); view = { x: 0, y: 0, w: W, h: H, fw: W, fh: H };
+    const c = cv.getContext('2d');
+    c.fillStyle = '#020604'; c.fillRect(0, 0, W, H);
+    {
       c.fillStyle = G; c.font = '700 40px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText('// ÉCRAN DU MAC MINI', W / 2, 150);
       c.fillStyle = '#bfe9d2'; c.font = '500 28px ' + mono;
@@ -184,12 +215,13 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   let drag = null;
   const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Vector3();
   function faceCamera() { camera.getWorldPosition(_c); g.getWorldPosition(_p); g.lookAt(_n.set(_c.x, _p.y, _c.z)); }
-  function startDrag(kind) {
-    const r = ray().ray; g.getWorldPosition(_p);
-    if (kind === 'move') { const d = _p.distanceTo(r.origin); r.at(d, _q); drag = { kind, d, off: _p.clone().sub(_q) }; }
-    else { const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())), _p);
-      if (!r.intersectPlane(pl, _q)) return; drag = { kind, plane: pl, d0: Math.max(.05, _q.distanceTo(_p)), s0: g.scale.x }; }
-    click();
+  /* taken on the press; measured on the next frame, when the ray is this frame's own */
+  function startDrag(kind, rc) { drag = { kind, rc: rc || ray(), fresh: true }; click(); }
+  function measure() {
+    const r = drag.rc.ray; g.getWorldPosition(_p); drag.fresh = false;
+    if (drag.kind === 'move') { drag.d = _p.distanceTo(r.origin); r.at(drag.d, _q); drag.off = _p.clone().sub(_q); }
+    else { drag.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())), _p);
+      if (!r.intersectPlane(drag.plane, _q)) { drag = null; return; } drag.d0 = Math.max(.05, _q.distanceTo(_p)); drag.s0 = g.scale.x; }
   }
   function setOpen(on) {
     open = on;
@@ -197,7 +229,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
       camera.getWorldPosition(_c); camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
       _p.copy(_c).addScaledVector(_n, 1.7); _p.y = Math.max(_c.y + .32, 1.45);   /* never so low that the keyboard meets the floor, even sitting down */ g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
       connect();
-    } else { drop(); say('idle'); }
+    } else { drop(); retryAt = retryUntil = 0; drag = null; say('idle'); }
   }
   /* the key on the wall */
   const w = .56, h = .16, r = h / 2, sh = new THREE.Shape();
@@ -222,13 +254,15 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     if (!shown) return;
     if (drag) {
       if (!held) drag = null;
-      else { const rr_ = ray().ray;
+      else if (drag.fresh) measure();
+      else { const rr_ = drag.rc.ray;      /* the hand that took it */
         if (drag.kind === 'move') { rr_.at(drag.d, _q).add(drag.off); g.parent.worldToLocal(_q); g.position.copy(_q); faceCamera(); }
-        else { g.getWorldPosition(_c); if (rr_.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(2.5, Math.max(.45, drag.s0 * _q.distanceTo(_c) / drag.d0))); } }
+        else { g.getWorldPosition(_c); if (rr_.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(5, Math.max(.3, drag.s0 * _q.distanceTo(_c) / drag.d0))); } }
     } else if (hovered === screen || lastMask) mouse(held && hovered === screen);
     const now = performance.now();
-    if (now - lastDraw > (state === 'live' ? 90 : 250)) { lastDraw = now; draw(); }
+    if (state === 'fail' && retryAt && now > retryAt) { retryAt = 0; connect(true); }
+    if (now - lastDraw > (state === 'live' ? (low ? 140 : 90) : 250)) { lastDraw = now; draw(); }
     if (kdirty || (flash && now - flashAt > 160)) { if (now - flashAt > 160) flash = null; kdirty = false; drawKeys(); }
   }
-  return { group: g, screen, wallKey: slab, update, wheel, setOpen, get visible() { return shown; }, get state() { return state; }, _type: typeKey };
+  return { group: g, screen, wallKey: slab, update, wheel, setOpen, get visible() { return shown; }, get state() { return state; }, get size() { return [tw, th]; }, get note() { return note; }, bar, grip, _type: typeKey };
 }

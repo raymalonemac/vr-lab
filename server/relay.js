@@ -593,7 +593,7 @@ function serve() {
     const cap = setTimeout(() => ws.close(), 3600000);
     tcp.on('data', d => { if (ws.readyState === 1) ws.send(d); });
     tcp.on('close', () => ws.close());
-    tcp.on('error', e => { log('remote control: Screen Sharing did not answer:', e.message); ws.close(); });
+    tcp.on('error', e => { log('remote control: Screen Sharing did not answer:', e.message); ws.close(4502, 'screen sharing'); });
     ws.on('message', d => { if (!tcp.destroyed) tcp.write(d); });
     ws.on('close', () => { clearTimeout(cap); tcp.destroy(); if (vncLive === ws) vncLive = null; log('remote control closed'); });
     ws.on('error', () => {});
@@ -605,6 +605,8 @@ function serve() {
       const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !remoteOpen() ? 'no passkey approval' : '';
       if (why) {
         log('refused remote control from', req.headers['cf-connecting-ip'] || 'here', '—', why);
+        /* the lab is told why, so the window can say it: 4401 the pass, 4403 no fresh approval */
+        if (why !== 'origin') return vncWss.handleUpgrade(req, socket, head, ws => { ws.on('error', () => {}); ws.close(why === 'no Ray pass' ? 4401 : 4403, why); });
         socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
         return socket.destroy();
       }

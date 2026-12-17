@@ -76,7 +76,7 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(PW - 0.2, BAR * 0.6),
     new THREE.MeshBasicMaterial({ map: barTex, transparent: true, toneMapped: false, depthWrite: false }));
   bar.position.set(-0.1, PH / 2 + BAR * 0.45, 0.01); bar.renderOrder = 3; bar.name = 'mini-bar';
-  bar.userData.onSelect = () => startDrag('move');
+  bar.userData.onPress = rc => startDrag('move', rc);   /* taken on the press and held, not clicked */
   g.add(bar);
   const roundTex = draw => {
     const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d');
@@ -92,27 +92,26 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
   const grip = new THREE.Mesh(new THREE.CircleGeometry(0.075, 36), new THREE.MeshBasicMaterial({ map: roundTex(k => { k.beginPath(); k.moveTo(80, 176); k.lineTo(176, 80); k.moveTo(176, 80); k.lineTo(176, 130); k.moveTo(176, 80); k.lineTo(126, 80); k.moveTo(80, 176); k.lineTo(80, 126); k.moveTo(80, 176); k.lineTo(130, 176); k.stroke(); }), transparent: true, toneMapped: false, depthWrite: false }));
   grip.position.set(PW / 2 + 0.02, -PH / 2 - 0.02, 0.03); grip.renderOrder = 3; grip.name = 'mini-grip';
   grip.userData.hover = 0; grip.userData.press = 0;
-  grip.userData.onSelect = () => startDrag('size');
+  grip.userData.onPress = rc => startDrag('size', rc);
   g.add(grip); keys.push(grip);
   const meshes = [screen, bar, ...keys];
 
   /* dragging: while the trigger / button / finger stays held */
   let drag = null;
   const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Vector3();
-  function startDrag(kind) {
-    const r = ray().ray;
-    if (kind === 'move') {
+  /* taken on the press; measured on the next frame, when the ray is this frame's own */
+  function startDrag(kind, rc) { drag = { kind, rc: rc || ray(), fresh: true }; click(); }
+  function measure() {
+    const r = drag.rc.ray; drag.fresh = false;
+    if (drag.kind === 'move') {
       g.getWorldPosition(_p);
-      const d = _p.distanceTo(r.origin);
-      r.at(d, _q);
-      drag = { kind, d, off: _p.clone().sub(_q) };
+      drag.d = _p.distanceTo(r.origin); r.at(drag.d, _q); drag.off = _p.clone().sub(_q);
     } else {
       g.getWorldPosition(_c);
-      const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())), _c);
-      if (!r.intersectPlane(pl, _q)) return;
-      drag = { kind, plane: pl, d0: Math.max(0.05, _q.distanceTo(_c)), s0: g.scale.x };
+      drag.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())), _c);
+      if (!r.intersectPlane(drag.plane, _q)) { drag = null; return; }
+      drag.d0 = Math.max(0.05, _q.distanceTo(_c)); drag.s0 = g.scale.x;
     }
-    click();
   }
   function faceCamera() {
     if (!camera) return;
@@ -124,7 +123,8 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
   function stepDrag(held) {
     if (!drag) return;
     if (!held) { drag = null; return; }
-    const r = ray().ray;
+    if (drag.fresh) { measure(); return; }
+    const r = drag.rc.ray;                 /* the hand that took it, whatever the other one points at */
     if (drag.kind === 'move') {
       r.at(drag.d, _q).add(drag.off);
       if (g.parent) g.parent.worldToLocal(_q);
@@ -132,7 +132,7 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
       faceCamera();
     } else {
       g.getWorldPosition(_c);
-      if (r.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(2.2, Math.max(0.45, drag.s0 * _q.distanceTo(_c) / drag.d0)));
+      if (r.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(4, Math.max(0.3, drag.s0 * _q.distanceTo(_c) / drag.d0)));
     }
   }
   /* open: about an arm's length in front of you, at eye height, facing you */
