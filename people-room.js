@@ -321,8 +321,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (!h || !h.uv) return null;
     return { x: h.uv.x * CW, y: (1 - h.uv.y) * CH };
   }
+  let pressedAt = 0;
   function press() {
+    const now = performance.now(); if (now - pressedAt < 250) return;   /* one press, however it reached us */
     const p = boardPx(lastRay); if (!p) return;
+    pressedAt = now;
     const h = hits.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
     if (!h) return;
     click();
@@ -444,10 +447,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
 
   /* ---------------- each frame ---------------- */
   const muzak = makeMuzak();
-  let blinkAt = 2, blink = -1, tt = 0;
+  let blinkAt = 2, blink = -1, tt = 0, wasHeld = false;
   function update(t, dt, hovered, ray, held) {
     lastRay = ray || lastRay;
     tt += dt;
+    /* a finger on a phone is a pen here: its touch lands as 'held' with no select, so a press starts on the rising edge */
+    if (held && !wasHeld && boardPx(ray)) press();
+    wasHeld = held;
     if (slider) { if (!held) slider = null; else { const p = boardPx(ray); if (p) slideTo(p.x); } }
     follow(dt);
     if ((peerClock += dt) > 1) { peerClock = 0; syncPeers(); }
