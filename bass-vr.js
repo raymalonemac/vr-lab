@@ -35,38 +35,38 @@ const pct = v => Math.round(v * 100) + '%';
 export const FADERS = {
   notes:     { label: 'NOTES',     min: 0,  max: 1,    def: .75, fmt: pct },
   accents:   { label: 'ACCENTS',   min: 0,  max: 1,    def: .45, fmt: pct },
-  slides:    { label: 'SLIDES',    min: 0,  max: 1,    def: .31, fmt: pct },
+  slides:    { label: 'GLISSÉS',    min: 0,  max: 1,    def: .31, fmt: pct },
   octave:    { label: 'OCTAVE',    min: 0,  max: 1,    def: .05, fmt: pct },
-  bars:      { label: 'BARS',      vals: [1, 4, 8, 16], def: 4, fmt: v => String(Math.round(v)) },
+  bars:      { label: 'MESURES',      vals: [1, 4, 8, 16], def: 4, fmt: v => String(Math.round(v)) },
   variation: { label: 'VARIATION', min: .01, max: .4,  def: .05, fmt: pct },
   cutoff:    { label: 'CUTOFF',    min: 40, max: 8000, def: 1396, exp: true, fmt: v => Math.round(v) + 'Hz' },
   reso:      { label: 'RESO',      min: 0,  max: 1,    def: .92, fmt: pct },
   envmod:    { label: 'ENV MOD',   min: 0,  max: 1,    def: .64, fmt: pct },
-  decay:     { label: 'DECAY',     min: .05, max: 1.5, def: 1.32, fmt: v => v.toFixed(2) + 's' },
-  volume:    { label: 'BASS',      min: 0,  max: 1,    def: 1,   fmt: pct },
+  decay:     { label: 'DÉCLIN',     min: .05, max: 1.5, def: 1.32, fmt: v => v.toFixed(2) + 's' },
+  volume:    { label: 'BASSE',      min: 0,  max: 1,    def: 1,   fmt: pct },
   kickvol:   { label: 'KICK',      min: 0,  max: 1,    def: .71, fmt: pct },
   hatvol:    { label: 'HATS',      min: 0,  max: 1,    def: 1,   fmt: pct },
-  delsend:   { label: 'DELAY',     min: 0,  max: 1,    def: .25, fmt: pct },
-  revsend:   { label: 'REVERB',    min: 0,  max: 1,    def: .25, fmt: pct },
-  deltime:   { label: 'DLY TIME',  min: 0,  max: 5, step: 1, def: 2, fmt: v => Bass.DLY[Math.round(v)][0] },
-  revamt:    { label: 'REV AMT',   min: 0,  max: 1,    def: .5,  fmt: pct },
+  delsend:   { label: 'DÉLAI',     min: 0,  max: 1,    def: .25, fmt: pct },
+  revsend:   { label: 'RÉVERB',    min: 0,  max: 1,    def: .25, fmt: pct },
+  deltime:   { label: 'TEMPS DÉL.',  min: 0,  max: 5, step: 1, def: 2, fmt: v => Bass.DLY[Math.round(v)][0] },
+  revamt:    { label: 'DOSE RÉV.',   min: 0,  max: 1,    def: .5,  fmt: pct },
   distlevel: { label: 'DIST',      min: 0,  max: 1,    def: .25, fmt: pct },
   distdrive: { label: 'D.SEND',    min: 0,  max: 1,    def: .5,  fmt: pct },
-  distcolor: { label: 'COLOR',     min: 0,  max: 1,    def: .5,  fmt: v => v < .34 ? 'dark' : v < .67 ? 'warm' : 'bright' },
+  distcolor: { label: 'COULEUR',     min: 0,  max: 1,    def: .5,  fmt: v => v < .34 ? 'dark' : v < .67 ? 'warm' : 'bright' },
   tempo:     { label: 'BPM',       min: 60, max: 200,  def: 130, step: 1, fmt: v => String(Math.round(v)) },
   /* the DRUMS page */
-  kpitch:    { label: 'START PITCH', min: 60,  max: 600,  def: 180, exp: true, fmt: v => Math.round(v) + 'Hz' },
-  kend:      { label: 'END PITCH',   min: 25,  max: 150,  def: 48,  exp: true, fmt: v => Math.round(v) + 'Hz' },
-  ksweep:    { label: 'SWEEP',       min: .005, max: .4,  def: .07, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
-  kdecay:    { label: 'DECAY',       min: .05, max: 1.5,  def: .30, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kpitch:    { label: 'NOTE DÉBUT', min: 60,  max: 600,  def: 180, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  kend:      { label: 'NOTE FIN',   min: 25,  max: 150,  def: 48,  exp: true, fmt: v => Math.round(v) + 'Hz' },
+  ksweep:    { label: 'BALAYAGE',       min: .005, max: .4,  def: .07, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  kdecay:    { label: 'DÉCLIN',       min: .05, max: 1.5,  def: .30, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
   kclick:    { label: 'CLICK',       min: 0,   max: 1,    def: .25, fmt: pct },
   kdrive:    { label: 'DRIVE',       min: 0,   max: 1,    def: 0,   fmt: pct },
-  ktone:     { label: 'TONE',        min: 150, max: 12000, def: 12000, exp: true, fmt: v => v >= 11900 ? 'OPEN' : Math.round(v) + 'Hz' },
-  hpitch:    { label: 'PITCH',       min: .4,  max: 2.5,  def: 1,   exp: true, fmt: v => v.toFixed(2) + 'x' },
-  hdecay:    { label: 'DECAY',       min: .01, max: .8,   def: .06, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
-  htone:     { label: 'TONE',        min: 1500, max: 15000, def: 7000, exp: true, fmt: v => Math.round(v) + 'Hz' },
+  ktone:     { label: 'TIMBRE',        min: 150, max: 12000, def: 12000, exp: true, fmt: v => v >= 11900 ? 'OUVRIR' : Math.round(v) + 'Hz' },
+  hpitch:    { label: 'HAUTEUR',       min: .4,  max: 2.5,  def: 1,   exp: true, fmt: v => v.toFixed(2) + 'x' },
+  hdecay:    { label: 'DÉCLIN',       min: .01, max: .8,   def: .06, exp: true, fmt: v => Math.round(v * 1000) + 'ms' },
+  htone:     { label: 'TIMBRE',        min: 1500, max: 15000, def: 7000, exp: true, fmt: v => Math.round(v) + 'Hz' },
   hreso:     { label: 'RESO',        min: .3,  max: 14,   def: .8,  exp: true, fmt: v => v.toFixed(1) },
-  hnoise:    { label: 'NOISE',       min: 0,   max: 1,    def: .25, fmt: pct },
+  hnoise:    { label: 'BRUIT',       min: 0,   max: 1,    def: .25, fmt: pct },
   hmetal:    { label: 'METAL',       min: 0,   max: 2,    def: 1,   fmt: pct }
 };
 const KICK_IDS = ['kpitch', 'kend', 'ksweep', 'kdecay', 'kclick', 'kdrive', 'ktone'];
@@ -289,7 +289,7 @@ export function mount({
     backPlate(g, ROLLW, ROLLH);
     const L = pattern.length;
     if (!L) {
-      UI.word(g, 'PRESS GENERATE', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
+      UI.word(g, 'APPUIE SUR GÉNÉRER', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
       roll.tex.needsUpdate = true;
       return;
     }
@@ -315,7 +315,7 @@ export function mount({
         const barNo = (((k % L) + L) % L) / BAR + 1;
         g.fillStyle = INKA(barNo === 1 ? 0.85 : 0.34);
         g.fillRect(x, 0, barNo === 1 ? 5 : 2, ROLLH);
-        UI.word(g, 'BAR ' + barNo, x + 14, 26, { size: 22, track: 0.2, align: 'left',
+        UI.word(g, 'MES. ' + barNo, x + 14, 26, { size: 22, track: 0.2, align: 'left',
                                                  colour: barNo === 1 ? UI.INK : UI.MUT });
       } else if (k % 4 === 0) { g.fillStyle = INKA(0.16); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
       else                    { g.fillStyle = INKA(0.07); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
@@ -449,6 +449,7 @@ export function mount({
 
   /* ---- the bar: transport, then the four pages --------------------- */
   const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'DRUMS', 'SETUP'];
+  const PAGE_FR = { GENERATOR: 'GÉNÉRATEUR', SYNTH: 'SYNTHÉ', MIXER: 'MIXEUR', DRUMS: 'BATTERIE', SETUP: 'RÉGLAGES' };   /* what the visitor reads; the keys stay as they are saved */
   const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', DRUMS: 'kick', SETUP: 'gear' };
 
   /* ---- four panes, not one sheet ------------------------------------
@@ -542,8 +543,8 @@ export function mount({
       const cp = camera.getWorldPosition(new THREE.Vector3()), cd = camera.getWorldDirection(new THREE.Vector3());
       const me = { x: +cp.x.toFixed(3), z: +cp.z.toFixed(3), yaw: +Math.atan2(-cd.x, -cd.z).toFixed(4) };
       localStorage.setItem(LAYOUT_KEY, JSON.stringify({ v: 1, faces, open: [...open], backing, me, drums: Object.fromEntries(DRUM_IDS.map(k => [k, P[k]])), when: Date.now() }));
-      layoutSays('SAVED');
-    } catch (_) { layoutSays('NO ROOM'); }
+      layoutSays('SAUVÉ');
+    } catch (_) { layoutSays('PLUS DE PLACE'); }
   }
 
   /* auto: on the way in, quietly — the pages you saved open, SETUP only
@@ -551,7 +552,7 @@ export function mount({
   function loadLayout(auto = false) {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (_) { d = null; }
-    if (!d || !d.faces) { if (!auto) layoutSays('NOTHING SAVED'); return false; }
+    if (!d || !d.faces) { if (!auto) layoutSays('RIEN DE SAUVÉ'); return false; }
     const ok = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
     for (const [k, f] of Object.entries(LAYOUT_FACES())) {
       const L = d.faces[k];
@@ -582,7 +583,7 @@ export function mount({
     if (!auto) want.add('SETUP');
     for (const n of PAGES) if (!want.has(n) && open.has(n)) closePage(n);
     for (const n of PAGES) if (want.has(n) && !open.has(n)) openPage(n);
-    if (!auto) layoutSays('LOADED');
+    if (!auto) layoutSays('CHARGÉ');
     return true;
   }
   /* ---- standing in the same line as somebody else -------------------
@@ -763,16 +764,16 @@ export function mount({
       const cy = r.y + r.h / 2 + (hot && !dis ? -1 : 0);
       if (id === 'generate' && lk) {
         /* somebody else has it: say who, until they stop */
-        const who = String((net.name && net.name(owner)) || 'SOMEONE').toUpperCase().slice(0, 14);
-        UI.word(g, 'WATCHING', r.x + r.w / 2, cy - 18, { size: 22, track: 0.2, colour: watchT > 0 ? UI.HOT : UI.MUT });
+        const who = String((net.name && net.name(owner)) || 'QUELQU’UN').toUpperCase().slice(0, 14);
+        UI.word(g, 'SPECTATEUR', r.x + r.w / 2, cy - 18, { size: 22, track: 0.2, colour: watchT > 0 ? UI.HOT : UI.MUT });
         UI.word(g, who + ' PLAYS', r.x + r.w / 2, cy + 18, { size: 20, track: 0.12, colour: UI.INK, max: r.w - 20 });
       } else if (id === 'generate') {
         icon(g, 'generate', r.x + 56, cy, 42, { colour: UI.INK, width: 2.2 });
-        UI.word(g, 'GENERATE', r.x + r.w / 2 + 32, cy, { size: 27, track: 0.18 });
+        UI.word(g, 'GÉNÉRER', r.x + r.w / 2 + 32, cy, { size: 27, track: 0.18 });
       } else if (id.startsWith('page:')) {
         const n = id.slice(5);
         icon(g, PAGE_IC[n], r.x + r.w / 2, cy - 18, 40, { colour: UI.INK, width: 2.2, alpha: dis ? .4 : 1 });
-        UI.word(g, n, r.x + r.w / 2, cy + 40, { size: 21, track: 0.16 });
+        UI.word(g, PAGE_FR[n] || n, r.x + r.w / 2, cy + 40, { size: 19, track: 0.1 });
       } else {
         const ic = id === 'play' ? (transport.playing ? 'stop' : 'play') : id;
         icon(g, ic, r.x + r.w / 2, cy, 46, { colour: UI.INK, width: 2.2, alpha: dis ? .4 : 1 });
@@ -855,7 +856,7 @@ export function mount({
   function clearKey(g, id, x, y, w, h) {
     const anyS = Bass.CHANNELS.some(c => Bass.SOLO[c]);
     UI.key(g, x, y, w, h, { hot: hotId === id, col: UI.CY, r: 16, disabled: !anyS });
-    UI.word(g, 'CLEAR', x + w / 2, y + h / 2 + (hotId === id && anyS ? -1 : 0),
+    UI.word(g, 'EFFACER', x + w / 2, y + h / 2 + (hotId === id && anyS ? -1 : 0),
             { size: 26, track: 0.22, colour: anyS ? UI.INK : UI.MUT });
   }
 
@@ -871,8 +872,8 @@ export function mount({
     g.strokeStyle = UI.INK; g.lineWidth = 3;
     g.beginPath(); g.moveTo(x + 40, y + 170); g.lineTo(x + w - 40, y + 170); g.stroke();
 
-    const cells = [[d.bars, 'BARS'], [d.notes, 'NOTES'], [d.accents, 'ACCENTS'],
-                   [d.slides, 'SLIDES'], [d.bpm, 'BPM'], [(hpos + 1) + '/' + history.length, 'TAKE']];
+    const cells = [[d.bars, 'MESURES'], [d.notes, 'NOTES'], [d.accents, 'ACCENTS'],
+                   [d.slides, 'GLISSÉS'], [d.bpm, 'BPM'], [(hpos + 1) + '/' + history.length, 'PRISE']];
     cells.forEach(([v, k], i) => {
       const px = x + w * (0.27 + 0.46 * (i % 2));
       const py = y + 240 + Math.floor(i / 2) * 112;
@@ -899,7 +900,7 @@ export function mount({
         UI.word(g, (T('b3Groove') || 'GROOVE').toUpperCase(), 260, 96, { size: 26, track: 0.24 });
         UI.pad(g, 64, 124, 392, 392, toNorm(FADERS.slides, P.slides), toNorm(FADERS.accents, P.accents),
                { hot: hotId === 'pad:groove' });
-        UI.word(g, 'SLIDES ' + FADERS.slides.fmt(P.slides), 160, 544, { size: 21, track: 0.14, colour: UI.MUT });
+        UI.word(g, 'GLISSÉS ' + FADERS.slides.fmt(P.slides), 160, 544, { size: 21, track: 0.14, colour: UI.MUT });
         UI.word(g, 'ACCENTS ' + FADERS.accents.fmt(P.accents), 364, 544, { size: 21, track: 0.14, colour: UI.MUT });
         drawH(g, 'notes',  110, 596, 346, 78);
         drawH(g, 'octave', 110, 700, 346, 78);
@@ -915,20 +916,20 @@ export function mount({
       box(SHOT, 'wave', 300, 666, 420, 108, u => Bass.setWave(u < 510 ? 'sawtooth' : 'square'));
       return () => {
         const g = sheet.g;
-        UI.word(g, 'FILTER', 269, 104, { size: 26, track: 0.24 });
+        UI.word(g, 'FILTRE', 269, 104, { size: 26, track: 0.24 });
         UI.pad(g, 64, 136, 410, 410, toNorm(FADERS.cutoff, P.cutoff), toNorm(FADERS.reso, P.reso),
                { hot: hotId === 'pad:filter' });
         UI.word(g, FADERS.cutoff.fmt(P.cutoff) + '   RESO ' + FADERS.reso.fmt(P.reso), 269, 582,
                 { size: 21, track: 0.14, colour: UI.MUT });
 
-        UI.word(g, 'ENVELOPE', 785, 104, { size: 26, track: 0.24 });
+        UI.word(g, 'ENVELOPPE', 785, 104, { size: 26, track: 0.24 });
         UI.pad(g, 580, 136, 410, 410, toNorm(FADERS.envmod, P.envmod), toNorm(FADERS.decay, P.decay),
                { hot: hotId === 'pad:env', col: UI.VIO });
         UI.word(g, 'ENV ' + FADERS.envmod.fmt(P.envmod) + '   DECAY ' + FADERS.decay.fmt(P.decay), 785, 582,
                 { size: 21, track: 0.14, colour: UI.MUT });
 
         icon(g, 'cognote', 240, 720, 46, { colour: UI.INK, width: 2.4 });
-        UI.seg(g, 300, 666, 420, 108, ['SAW', 'SQUARE'], Bass.waveType === 'square' ? 1 : 0);
+        UI.seg(g, 300, 666, 420, 108, ['SCIE', 'CARRÉ'], Bass.waveType === 'square' ? 1 : 0);
         readout(g, RX, RY, RW, RH);
       };
     },
@@ -955,7 +956,7 @@ export function mount({
         strips.forEach(([id, ch], i) => {
           const x = sx(i), quiet = !Bass.aud(ch);
           muteKey(g, ch, x + 35, 122, 56, 56);
-          if (Bass.SAFE[ch]) UI.word(g, 'SAFE', x + 63, 196, { size: 15, track: 0.18, colour: UI.MUT });
+          if (Bass.SAFE[ch]) UI.word(g, 'PROTÉGÉ', x + 63, 196, { size: 15, track: 0.18, colour: UI.MUT });
           g.save(); g.globalAlpha = quiet ? 0.42 : 1;
           drawV(g, id, x, 200, 126, 400, { ...MIXK, labelY: 98 });
           g.restore();
@@ -1044,23 +1045,23 @@ export function mount({
         drawH(g, 'tempo', 110, 480, 900, 90);
 
         UI.word(g, '303 QUIRKS', 300, 634, { size: 20, track: 0.2, colour: UI.MUT });
-        UI.seg(g, 110, 660, 380, 96, ['ON', 'OFF'], Bass.QUIRKS ? 0 : 1);
+        UI.seg(g, 110, 660, 380, 96, ['ON', 'ARRÊT'], Bass.QUIRKS ? 0 : 1);
         UI.word(g, 'STYLE', 820, 634, { size: 20, track: 0.2, colour: UI.MUT });
         UI.key(g, 620, 660, 400, 96, { on: styleOn, hot: hotId === 'style', r: 14, disabled: !STYLE });
-        UI.word(g, STYLE ? (styleOn ? 'MY DOWNLOADS' : 'OFF') : 'NOTHING LEARNED', 820, 708,
+        UI.word(g, STYLE ? (styleOn ? 'MES TÉLÉCHARGEMENTS' : 'ARRÊT') : 'RIEN D’APPRIS', 820, 708,
                 { size: 21, track: 0.16, colour: STYLE ? UI.INK : UI.MUT });
         readout(g, RX, RY, RW, RH);
 
-        UI.word(g, 'PANEL BACKING', 116, 778, { size: 18, track: 0.2, colour: UI.MUT, align: 'left' });
+        UI.word(g, 'FOND DES PANNEAUX', 116, 778, { size: 18, track: 0.2, colour: UI.MUT, align: 'left' });
         UI.word(g, Math.round(backing * 100) + '%', 1004, 778, { size: 20, track: 0.1, colour: UI.MUT, align: 'right' });
         UI.hfader(g, 110, 790, 900, 60, backing, { hot: hotId === 'backing', col: UI.LIME });
 
-        UI.word(g, layoutMsg ? 'LAYOUT \u00b7 ' + layoutMsg : 'MY LAYOUT', RX + RW / 2, 732,
+        UI.word(g, layoutMsg ? 'LAYOUT \u00b7 ' + layoutMsg : 'MA DISPOSITION', RX + RW / 2, 732,
                 { size: 20, track: 0.2, colour: layoutMsg ? UI.INK : UI.MUT });
         UI.key(g, RX, 752, 250, 84, { hot: hotId === 'laysave', r: 14 });
-        UI.word(g, 'SAVE', RX + 125, 794, { size: 26, track: 0.2 });
+        UI.word(g, 'SAUVER', RX + 125, 794, { size: 26, track: 0.2 });
         UI.key(g, RX + RW - 250, 752, 250, 84, { hot: hotId === 'layload', r: 14, disabled: !hasLayout() });
-        UI.word(g, 'LOAD', RX + RW - 125, 794, { size: 26, track: 0.2, colour: hasLayout() ? UI.INK : UI.MUT });
+        UI.word(g, 'CHARGER', RX + RW - 125, 794, { size: 26, track: 0.2, colour: hasLayout() ? UI.INK : UI.MUT });
       };
     }
   };
@@ -1073,7 +1074,7 @@ export function mount({
     const shut = hotFace === pn && hotId === 'close:' + name;
     UI.clear(g, SHW, SHH);
     backPlate(g, SHW, SHH);
-    UI.word(g, name, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
+    UI.word(g, PAGE_FR[name] || name, 56, 52, { size: 28, track: 0.42, colour: UI.MUT, align: 'left' });
     UI.key(g, SHW - 110, 24, 70, 70, { hot: shut, col: UI.HOT, r: 18 });
     const cx = SHW - 75, cy = 59 + (shut ? -1 : 0);
     g.strokeStyle = UI.INK; g.lineWidth = 4; g.lineCap = 'round';
@@ -1126,7 +1127,7 @@ export function mount({
     slots[i] = take;
     drawnFor(take);
     Slots.save(slots);
-    says(i, 'KEPT');
+    says(i, 'GARDÉ');
     return true;
   }
 
@@ -1205,17 +1206,17 @@ export function mount({
     if (!sl || !saveFile) return;
     let pat;
     try { pat = patternOf(sl); } catch (_) { pat = []; }
-    if (!pat.length) { says(i, 'EMPTY'); return; }
+    if (!pat.length) { says(i, 'VIDE'); return; }
     const bytes = Midi.write(pat, { bpm: sl.bpm, name: 'BASSLINER303 ' + (i + 1) });
     const name = Midi.filename(sl.bpm, sl.bars);
     /* onto the shelf now, headset or not: that is the save you can use
        straight away, OPEN in the headset picks from it */
     const kept = Shelf.put(name, bytes);
-    says(i, kept ? 'SAVED' : 'NO ROOM');
+    says(i, kept ? 'SAUVÉ' : 'PLUS DE PLACE');
     /* and the copy on disk, which the browser writes now outside the
        headset and on the way out inside it */
     Promise.resolve(saveFile(name, bytes)).then(ok => {
-      if (!kept) says(i, ok === false ? 'NO' : filesNow() ? 'SAVED' : 'ON EXIT');
+      if (!kept) says(i, ok === false ? 'NO' : filesNow() ? 'SAUVÉ' : 'EN SORTANT');
     }).catch(() => { if (!kept) says(i, 'NO'); });
   }
 
@@ -1226,7 +1227,7 @@ export function mount({
     if (!file || !file.bytes) { says(i, ''); return false; }
     let got;
     try { got = Midi.read(file.bytes); }
-    catch (e) { says(i, 'NOT MIDI'); return false; }
+    catch (e) { says(i, 'PAS DU MIDI'); return false; }
     const take = Slots.clean({
       steps: got.steps,
       name: String(file.name || '').replace(/\.midi?$/i, '').slice(0, 20),
@@ -1238,7 +1239,7 @@ export function mount({
       sky: sky.mode,
       when: Date.now(),
     });
-    if (!take) { says(i, 'EMPTY'); return false; }
+    if (!take) { says(i, 'VIDE'); return false; }
     /* a file brought in from disk goes on the shelf too, so it is there
        to open next time you are in the headset */
     if (file.fromDisk) Shelf.put(file.name, file.bytes);
@@ -1265,7 +1266,7 @@ export function mount({
     const i = picking;
     picking = -1; setRackMode();
     const f = Shelf.get(k);
-    if (f) openFileInto(i, f); else says(i, 'GONE');
+    if (f) openFileInto(i, f); else says(i, 'DISPARU');
     paintRack();
   }
   function shelfCancel() { picking = -1; setRackMode(); paintRack(); }
@@ -1303,13 +1304,13 @@ export function mount({
     const files = Shelf.list();
     const pages = Math.max(1, Math.ceil(files.length / SHELF_ROWS));
     shelfPage = Math.min(shelfPage, pages - 1);
-    UI.word(g, 'OPEN INTO ' + (picking + 1), SLOT_X0, 32, { size: 26, track: 0.3, align: 'left', colour: UI.INK });
-    UI.word(g, 'SAVED IN THIS BROWSER', RACKW - SLOT_X0, 32,
+    UI.word(g, 'OUVRIR DANS ' + (picking + 1), SLOT_X0, 32, { size: 26, track: 0.3, align: 'left', colour: UI.INK });
+    UI.word(g, 'SAUVÉ DANS CE NAVIGATEUR', RACKW - SLOT_X0, 32,
             { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
     if (!files.length) {
-      UI.word(g, 'NOTHING ON THE SHELF YET', RACKW / 2, 250, { size: 26, track: 0.2, colour: UI.MUT });
-      UI.word(g, 'SAVE A SLOT, OR OPEN A FILE', RACKW / 2, 300, { size: 21, track: 0.16, colour: UI.MUT });
-      UI.word(g, 'OUTSIDE THE HEADSET ONCE', RACKW / 2, 336, { size: 21, track: 0.16, colour: UI.MUT });
+      UI.word(g, 'RIEN SUR L’ÉTAGÈRE', RACKW / 2, 250, { size: 26, track: 0.2, colour: UI.MUT });
+      UI.word(g, 'SAUVE UNE CASE, OU OUVRE UN FICHIER', RACKW / 2, 300, { size: 21, track: 0.16, colour: UI.MUT });
+      UI.word(g, 'UNE FOIS HORS DU CASQUE', RACKW / 2, 336, { size: 21, track: 0.16, colour: UI.MUT });
     }
     const rh = 70, y0 = 66;
     for (let r = 0; r < SHELF_ROWS; r++) {
@@ -1320,7 +1321,7 @@ export function mount({
           f.name.replace(/\.midi?$/i, '').toUpperCase().slice(0, 34), () => shelfPick(k));
     }
     const by = RACKH - 86;
-    key(g, 'shelfcancel', SLOT_X0, by, 220, 64, 'CANCEL', shelfCancel);
+    key(g, 'shelfcancel', SLOT_X0, by, 220, 64, 'ANNULER', shelfCancel);
     if (pages > 1) {
       key(g, 'shelfprev', RACKW - SLOT_X0 - 300, by, 120, 64, '\u2039',
           () => { shelfPage = (shelfPage + pages - 1) % pages; setRackMode(); paintRack(); });
@@ -1337,8 +1338,8 @@ export function mount({
     backPlate(g, RACKW, RACKH);
     if (picking >= 0) { paintShelf(g); rack.tex.needsUpdate = true; return; }
 
-    UI.word(g, 'KEEP', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
-    UI.word(g, 'DRAG A LINE OFF THE ROLL, OR A SLOT INTO THE CHAIN', RACKW - SLOT_X0, 32,
+    UI.word(g, 'GARDER', SLOT_X0, 32, { size: 26, track: 0.34, align: 'left', colour: UI.MUT });
+    UI.word(g, 'GLISSE UNE LIGNE DU ROULEAU, OU UNE CASE DANS LA CHAÎNE', RACKW - SLOT_X0, 32,
             { size: 21, track: 0.16, align: 'right', colour: UI.MUT });
 
     for (let i = 0; i < Slots.N; i++) {
@@ -1368,10 +1369,10 @@ export function mount({
                                           colour: sl ? UI.INK : UI.LINE, halo: !sl });
 
       if (!sl) {
-        UI.word(g, live ? 'DROP IT' : 'EMPTY', b.x + b.w / 2, b.y + b.h / 2,
+        UI.word(g, live ? 'LÂCHE ICI' : 'VIDE', b.x + b.w / 2, b.y + b.h / 2,
                 { size: 26, track: 0.3, colour: live ? UI.INK : UI.LINE });
         /* an empty slot can still be filled from a file */
-        key(g, 'open:' + i, b.x + b.w / 2 - 70, b.y + b.h - 64, 140, 50, 'OPEN', () => openInto(i));
+        key(g, 'open:' + i, b.x + b.w / 2 - 70, b.y + b.h - 64, 140, 50, 'OUVRIR', () => openInto(i));
         continue;
       }
 
@@ -1390,15 +1391,15 @@ export function mount({
       }
 
       /* key, length and tempo, shrunk to fit rather than run off the card */
-      const line = (sl.steps ? (sl.name || 'FILE').toUpperCase()
+      const line = (sl.steps ? (sl.name || 'FICHIER').toUpperCase()
                              : noteName(sl.root) + ' ' + (SCALE_SHORT[sl.scale] || '')) +
                    '  ' + sl.bars + 'BAR  ' + Math.round(sl.bpm);
       UI.word(g, line, b.x + b.w / 2, gy + gh + 24,
               { size: 21, track: 0.1, colour: UI.MUT, halo: false, max: b.w - 36 });
 
       const kw = 84, kh = 50, ky = b.y + b.h - 64;
-      key(g, 'save:' + i, b.x + 16, ky, kw, kh, 'SAVE', () => saveSlot(i));
-      key(g, 'open:' + i, b.x + 16 + kw + 8, ky, kw, kh, 'OPEN', () => openInto(i));
+      key(g, 'save:' + i, b.x + 16, ky, kw, kh, 'SAUVER', () => saveSlot(i));
+      key(g, 'open:' + i, b.x + 16 + kw + 8, ky, kw, kh, 'OUVRIR', () => openInto(i));
       key(g, 'clear:' + i, b.x + b.w - 16 - 54, ky, 54, kh, '×', () => clearSlot(i));
 
       /* What just happened, in the corner — not across the picture, which
@@ -1422,12 +1423,12 @@ export function mount({
 
   function paintChain(g) {
     const hy = CHAIN_Y - 34;
-    UI.word(g, 'CHAIN', SLOT_X0, hy, { size: 26, track: 0.34, align: 'left', colour: chainOn ? UI.INK : UI.MUT });
+    UI.word(g, 'CHAÎNE', SLOT_X0, hy, { size: 26, track: 0.34, align: 'left', colour: chainOn ? UI.INK : UI.MUT });
     const filled = chain.filter(Boolean).length;
     key(g, 'chainplay', RACKW - SLOT_X0 - 220 - 12 - 150, hy - 28, 220, 54,
-        chainOn ? '■ STOP CHAIN' : '▶ PLAY CHAIN', () => playChain());
-    key(g, 'chainclear', RACKW - SLOT_X0 - 150, hy - 28, 150, 54, 'CLEAR', () => chainClear());
-    UI.word(g, filled ? filled + ' OF 4' : 'EMPTY', SLOT_X0 + 150, hy, { size: 21, track: 0.16, align: 'left', colour: UI.MUT });
+        chainOn ? '■ ARRÊTER LA CHAÎNE' : '▶ JOUER LA CHAÎNE', () => playChain());
+    key(g, 'chainclear', RACKW - SLOT_X0 - 150, hy - 28, 150, 54, 'EFFACER', () => chainClear());
+    UI.word(g, filled ? filled + ' OF 4' : 'VIDE', SLOT_X0 + 150, hy, { size: 21, track: 0.16, align: 'left', colour: UI.MUT });
     /* which link is sounding: the playhead's place in the whole loop */
     let nowLink = -1;
     if (chainOn && transport.playing && pattern.length) {
@@ -1463,7 +1464,7 @@ export function mount({
         g.setLineDash([12, 10]);
         g.strokeStyle = live ? UI.INK : UI.LINE; g.lineWidth = live ? 7 : 4; g.stroke();
         g.setLineDash([]);
-        UI.word(g, live ? 'DROP IT' : 'DRAG HERE', b.x + b.w / 2, b.y + b.h / 2 + 10,
+        UI.word(g, live ? 'LÂCHE ICI' : 'GLISSE ICI', b.x + b.w / 2, b.y + b.h / 2 + 10,
                 { size: 22, track: 0.26, colour: live ? UI.INK : UI.LINE });
       }
       UI.word(g, String(c + 1), b.x + 16, b.y + 24, { size: 24, track: 0.2, align: 'left', colour: sl ? UI.INK : UI.LINE, halo: !sl });

@@ -87,7 +87,7 @@ export function mount(ctx) {
   /* neon on the walls */
   const sign = (text, col, w, x, y, z, ry) => { const t = tex(512, 128, (g, W2, H2) => { g.clearRect(0, 0, W2, H2); g.font = `900 78px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 26; g.fillStyle = col; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); });
     const m = plane(w, w / 4, new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }), x, y, z, ry); m.renderOrder = 4; halo(x, y, z, col, 'l', .4); };
-  sign('PRIZES', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PIXEL PALACE', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('RETRO//ARCADE', '#39e6ff', 4.6, -hw + .05, 3.28, -3.96, Math.PI / 2); sign('7 JEUX ORIGINAUX', '#ffe14a', 2.6, -hw + .05, 2.66, -3.96, Math.PI / 2); sign('INSERT COIN', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('PINBALL', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('TOKENS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
+  sign('PRIX', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PALAIS DES PIXELS', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('RETRO//ARCADE', '#39e6ff', 4.6, -hw + .05, 3.28, -3.96, Math.PI / 2); sign('7 JEUX ORIGINAUX', '#ffe14a', 2.6, -hw + .05, 2.66, -3.96, Math.PI / 2); sign('INSÈRE UNE PIÈCE', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('FLIPPERS', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('JETONS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
   R.exitDoor(0, hd - .04, Math.PI, { color: '#2a1740' });
   R.build();
   /* the seven RETRO//ARCADE machines: a name over each screen, and a press on any of them opens the games */
@@ -103,5 +103,5 @@ export function mount(ctx) {
   const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
   ticks.push((t, dt) => { if (!live) return; const a = R.audio(); if (!a || (next -= dt) > 0) return; next = .12 + rnd() * .5; const { ac, out } = a, now = ac.currentTime, n = 1 + Math.floor(rnd() * 4), g = ac.createGain(), o = ac.createOscillator(); o.type = pick(['square', 'triangle', 'square']);
     const base = Math.floor(rnd() * 6); for (let i = 0; i < n; i++) o.frequency.setValueAtTime(SCALE[(base + i * (rnd() < .5 ? 1 : 2)) % 10] * (rnd() < .2 ? 2 : 1), now + i * .07); g.gain.setValueAtTime(.012 + rnd() * .012, now); g.gain.exponentialRampToValueAtTime(.0005, now + n * .07 + .12); o.connect(g).connect(out); o.start(now); o.stop(now + n * .07 + .15); });
-  return R.api({ hud: 'Pixel Palace · les sept bornes RETRO//ARCADE, à gauche, ouvrent les vrais jeux : vise-en une et appuie · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
+  return R.api({ hud: 'Palais des Pixels · les sept bornes RETRO//ARCADE, à gauche, ouvrent les vrais jeux : vise-en une et appuie · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
 }

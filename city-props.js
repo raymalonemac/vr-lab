@@ -22,10 +22,10 @@ export function streetThings(K) {
 
   /* ---- one sheet of posters and street names: 6 wide ones, 6 tall ones, the street blades ---- */
   const SH = low ? 1024 : 2048, U = SH / 2048;
-  const WIDE = [['LA MAGIE DE PLUUUME', 'apprends en jouant', '#2a1b5e', '#ffd75a'], ['BASSLINER 303', 'acid · all night long', '#101014', '#c8ff3a'], ['MOONBEAN COFFEE', 'open late, like you', '#1d2b2a', '#f1e6d0'],
-    ['SHIMMERS', 'strings that ring forever', '#0b2a3a', '#7fe3ff'], ['CITY RADIO 99.9', 'the sound of downtown', '#7a1418', '#fff3d6'], ['RETRO//ARCADE', 'insert coin', '#16062a', '#ff4fd8']];
-  const TALL = [['NÉBULE', 'granular', '#281a4a', '#e6c8ff'], ['TONIGHT', 'live at O’Malone’s', '#0e2a1f', '#e3bd62'], ['NORTH GALLERY', 'new show', '#f4f3ef', '#191919'], ['IRON WORKS', 'join today', '#17181b', '#ffd21f'], ['THE MAJESTIC', 'late shows', '#2a0d10', '#ffd98a'], ['BUS', 'M8 · M14', '#12408a', '#ffffff']];
-  const NAMES = ['MAPLE AVE', 'W 8 ST', 'W 9 ST', 'ONE WAY', 'NO PARKING', 'BUS STOP'];
+  const WIDE = [['LA MAGIE DE PLUUUME', 'apprends en jouant', '#2a1b5e', '#ffd75a'], ['BASSLINER 303', 'acid · toute la nuit', '#101014', '#c8ff3a'], ['CAFÉ CLAIR DE LUNE', 'ouvert tard, comme toi', '#1d2b2a', '#f1e6d0'],
+    ['SHIMMERS', 'des cordes qui résonnent sans fin', '#0b2a3a', '#7fe3ff'], ['RADIO VILLE 99,9', 'le son du centre-ville', '#7a1418', '#fff3d6'], ['RETRO//ARCADE', 'insère une pièce', '#16062a', '#ff4fd8']];
+  const TALL = [['NÉBULE', 'granulaire', '#281a4a', '#e6c8ff'], ['CE SOIR', 'musique chez O’Malone’s', '#0e2a1f', '#e3bd62'], ['GALERIE DU NORD', 'nouvelle expo', '#f4f3ef', '#191919'], ['LA FORGE', 'viens t’entraîner', '#17181b', '#ffd21f'], ['LE MAJESTIC', 'séances du soir', '#2a0d10', '#ffd98a'], ['BUS', 'M8 · M14', '#12408a', '#ffffff']];
+  const NAMES = ['AV. DE L’ÉRABLE', '8e RUE', '9e RUE', 'SENS UNIQUE', 'ARRÊT INTERDIT', 'ARRÊT'];
   batchTex.ads = tex(SH, SH, g => { g.scale(U, U);
     WIDE.forEach(([t, sub, bg, fg], i) => { const x = (i % 2) * 1024, y = Math.floor(i / 2) * 512; const gr = g.createLinearGradient(x, y, x + 1024, y + 512); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = bg; g.fillRect(x, y, 1024, 512); g.globalAlpha = .45; g.fillStyle = gr; g.fillRect(x, y, 1024, 512); g.globalAlpha = 1;
       g.fillStyle = fg; g.globalAlpha = .16; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(x + 820 + rnd() * 160, y + 120 + rnd() * 280, 40 + rnd() * 130, 0, 7); g.fill(); } g.globalAlpha = 1;
@@ -71,7 +71,7 @@ export function streetThings(K) {
       put('box', 'metal', .06, .06, 1.9, 2.3, 1.05, 0, '#1d4a33'); put('box', 'metal', .04, .5, 1.9, 2.3, .3, 0, '#1d4a33'); for (let dz = -.92; dz <= .93; dz += .46) put('box', 'metal', .035, 1.05, .035, 2.3, .52, dz, '#1d4a33');
       for (const dz of [-.92, .92]) { put('cyl', 'metal', .1, 2.7, .1, -2.3, 1.35, dz, '#1d4a33'); put('sph', 'glow', .34, .34, .34, -2.3, 2.85, dz, '#58ff9a'); const w = world(-2.3, 2.85, dz); halo(w.x, w.y, w.z, '#3dff8a', 'm', .8); }
       put('box', 'metal', .1, .5, 2.0, -2.3, 2.45, 0, '#0c0c0e'); });
-    const sg = tex(512, 128, (g, w, h) => { g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 62px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('SUBWAY', 22, h / 2 + 3);
+    const sg = tex(512, 128, (g, w, h) => { g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 62px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('MÉTRO', 22, h / 2 + 3);
       ['#ff6a1a', '#2a6cff', '#19a35a'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(332 + i * 62, h / 2, 26, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText('MQR'[i], 332 + i * 62, h / 2 + 2); }); });
     const sm = new THREE.MeshBasicMaterial({ map: sg, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); plane(1.9, .46, sm, x - 2.36, 2.45, z, -Math.PI / 2); plane(1.9, .46, sm, x - 2.24, 2.45, z, Math.PI / 2);
     pool(x - 1.4, z, 4.4, 3, '#ffd9a0', .5); spots.subway = { x: x - 2.9, z }; }
@@ -82,7 +82,7 @@ export function streetThings(K) {
     at(x, z, 0, () => { put('box', 'metal', 1.6, .8, .8, 0, .85, 0, '#c8cdd2'); put('box', 'metal', 1.7, .05, .9, 0, 1.27, 0, '#9aa0a6'); for (const dx of [-.55, .55]) put('cyl', 'plain', .5, .08, .5, dx, .25, .42, '#151515', Math.PI / 2);
       put('cyl', 'metal', .05, 1.5, .05, 0, 2.0, 0, STEEL); for (let i = 0; i < 8; i++) at(0, 0, i * Math.PI / 4, () => put('box', 'plain', .9, .03, 1.15, 0, 2.6, .56, i % 2 ? '#f2c230' : '#c0281f', .3));
       put('box', 'glow', 1.2, .26, .03, 0, 1.52, -.42, '#ffd75a'); put('box', 'plain', .5, .22, .34, -.45, 1.4, 0, '#7a1418'); put('cyl', 'plain', .09, .22, .09, .5, 1.4, .1, '#f2c230'); put('cyl', 'plain', .09, .22, .09, .64, 1.4, .1, '#c0281f'); });
-    const ht = tex(256, 64, (g, w, h) => { g.fillStyle = '#ffd75a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOT DOGS', w / 2, h / 2 + 3); });
+    const ht = tex(256, 64, (g, w, h) => { g.fillStyle = '#ffd75a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOT-DOGS', w / 2, h / 2 + 3); });
     plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, 1.52, z + .44, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
     steam.push([x - .4, 1.35, z, .35]); spots.vendor = { x: x + .1, z: z - .75, yaw: 0 }; (spots.queue ??= []).push({ x: x - .2, z: z + 1.2, yaw: Math.PI }, { x: x + .7, z: z + 1.7, yaw: Math.PI }); }
 
@@ -122,7 +122,7 @@ export function streetThings(K) {
 
   /* street names at the corners */
   CX.forEach((cx, i) => { for (const sx of [-1, 1]) for (const sd of [-1, 1]) { const x = cx + sx * (CH + .7), z = sd * (RW + .7); put('cyl', 'metal', .07, 3.4, .07, x, 1.7, z, STEEL);
-    for (const n of [-1, 1]) { poster(uvN(0), x, 3.25, z + n * .012, .95, .22, 0, n); poster(uvN(1 + i), x + n * .012, 3.02, z, .95, .22, n, 0); } } });
+    for (const n of [-1, 1]) { poster(uvN(0), x, 3.25, z + n * .012, .95, .22, 0, n); poster(uvN(1 + i % 2), x + n * .012, 3.02, z, .95, .22, n, 0); } } });
 
   /* ---- along every curb: trees, hydrants, meters, bins, boxes, benches, bikes ---- */
   for (const [x, side] of lampAt) take(x, side, .6);

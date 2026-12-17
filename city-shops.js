@@ -12,29 +12,49 @@ const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helve
 
 /* id: name, sub, sign background, sign colour, font, piers, light (rgb), window painter, door [style, width cm, colour], where the door leads, what its plate says */
 const SHOPS = {
-  pub:      { n: 'O’MALONE’S', sub: 'IRISH PUB · ALES · LIVE MUSIC', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
-  studio:   { n: 'GAS STATION', sub: 'MUSIC STUDIO', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Gas Station Music Studio' },
-  arcade:   { n: 'PIXEL PALACE', sub: 'ARCADE · PINBALL · PRIZES', bg: '#12061f', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'arcade', tag: 'L’arcade', neon: 1, blade: ['ARCADE', '#39e6ff'] },
-  dance:    { n: 'Starlight Dance Academy', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
-  gym:      { n: 'IRON WORKS GYM', sub: 'OPEN 24 HOURS', bg: '#17181b', fg: '#ffd21f', f: BLACK, wall: '#232428', lit: '214,232,255', win: 'gym', door: ['glass', 190, '#2c2d31'], go: 'gym', tag: 'Le gym' },
-  cinema:   { n: 'THE MAJESTIC', sub: '', bg: '#2a0d10', fg: '#ffd98a', f: SERIF, wall: '#e7dcc4', lit: '255,206,130', win: 'cinema', door: ['brass', 200, '#6b1218'], go: 'cinema', tag: 'Le cinéma' },
+  pub: { n: 'O’MALONE’S', sub: 'PUB IRLANDAIS · BIÈRES · MUSIQUE', bg: '#0e2a1f', fg: '#e3bd62', f: SERIF, wall: '#12382a', lit: '255,176,84', win: 'frosted', door: ['wood', 110, '#17503a'], go: 'pub', lock: 1, tag: 'O’Malone’s', blade: ['PUB', '#ffb44a'] },
+  studio: { n: 'GAS STATION', sub: 'STUDIO DE MUSIQUE', bg: '#0b0b0d', fg: '#f2f2f2', f: SANS, wall: '#151517', lit: '255,150,90', win: 'studio', door: ['steel', 105, '#1c1c20'], go: 'lab', tag: 'Gas Station Music Studio' },
+  arcade: { n: 'PALAIS DES PIXELS', sub: 'ARCADE · FLIPPERS · PRIX', bg: '#12061f', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'arcade', tag: 'L’arcade', neon: 1, blade: ['ARCADE', '#39e6ff'] },
+  dance: { n: 'Académie de danse Étoile', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
+  gym: { n: 'GYM LA FORGE', sub: 'OUVERT 24 H', bg: '#17181b', fg: '#ffd21f', f: BLACK, wall: '#232428', lit: '214,232,255', win: 'gym', door: ['glass', 190, '#2c2d31'], go: 'gym', tag: 'Le gym' },
+  cinema: { n: 'LE MAJESTIC', sub: '', bg: '#2a0d10', fg: '#ffd98a', f: SERIF, wall: '#e7dcc4', lit: '255,206,130', win: 'cinema', door: ['brass', 200, '#6b1218'], go: 'cinema', tag: 'Le cinéma' },
   school:   { n: 'LA MAGIE DE PLUUUME', sub: '', bg: '#8d8677', fg: '#2c2924', f: SERIF, wall: '#5a3329', lit: '255,226,170', win: 'school', door: ['red', 200, '#8e1f1c'], go: 'pluuume', tag: 'La Magie de Pluuume · entre jouer !', blade: ['PLUUUME', '#ff7ad8'] },
-  gallery:  { n: 'NORTH GALLERY', sub: 'CONTEMPORARY ART', bg: '#f4f3ef', fg: '#191919', f: SANS, wall: '#ecebe6', lit: '255,246,232', win: 'art', door: ['glass', 110, '#f0efea'], go: 'gallery', tag: 'La galerie', thin: 1 },
-  coffee:   { n: 'MOONBEAN COFFEE', sub: 'ROASTERS · ESPRESSO BAR', bg: '#1d2b2a', fg: '#f1e6d0', f: SANS, wall: '#26201a', lit: '255,190,120', win: 'cafe', door: ['glass', 110, '#2a231c'], go: 'cafe', tag: 'Le café', awn: ['#1d2b2a'], round: 1 },
-  clothes:  { n: 'LA CABINE', sub: 'CLOTHING · COSTUMES · STYLE', bg: '#101012', fg: '#ffffff', f: SANS, wall: '#1b1b1e', lit: '255,226,236', win: 'mannequins', door: ['glass', 110, '#222226'], go: 'cabine', tag: 'Cabine d’essayage', thin: 1 },
-  diner:    { n: 'MAPLE DINER', sub: 'OPEN 24 HOURS', bg: '#7a1418', fg: '#fff3d6', f: SCRIPT, wall: '#b9bcc0', lit: '255,224,170', win: 'booths', door: ['glass', 105, '#c3c6ca'], go: 'diner', tag: 'Le diner', neon: 1, blade: ['DINER', '#ff4a4a'] },
-  laundry:  { n: 'TOY BOX', sub: 'TOYS · GAMES · WONDERS', bg: '#e84a3a', fg: '#ffffff', f: BLACK, wall: '#f2c230', lit: '255,236,200', win: 'shelves', door: ['glass', 105, '#e84a3a'], go: 'toys', tag: 'Le magasin de jouets', neon: 1 },
-  pizza:    { n: 'ANGELO’S PIZZA', sub: 'BY THE SLICE', bg: '#f4ead8', fg: '#b3201c', f: BLACK, wall: '#3a2a22', lit: '255,170,90', win: 'pizza', door: ['glass', 105, '#4a372c'], go: 'pizza', tag: 'La pizzeria', awn: ['#b3201c', '#f4ead8', '#1f7a3d'] },
-  barber:   { n: 'KING’S BARBER SHOP', sub: 'CUTS · SHAVES · WALK-INS', bg: '#14233f', fg: '#f4f1e6', f: SERIF, wall: '#22262c', lit: '255,236,206', win: 'barber', door: ['wood', 105, '#14233f'], go: 'barber', tag: 'Le barbier' },
-  hotel:    { n: 'HOTEL MERIDIAN', sub: '', bg: '#1a1410', fg: '#e8c878', f: SERIF, wall: '#3a3128', lit: '255,206,140', win: 'lobby', door: ['brass', 200, '#2a2018'], go: 'hotel', tag: 'L’hôtel', blade: ['HOTEL', '#ffcf7a'] },
-  books:    { n: 'PAPERBACK ALLEY', sub: 'NEW & USED BOOKS', bg: '#2c1f16', fg: '#f0dfb8', f: SERIF, wall: '#3b2a1e', lit: '255,200,130', win: 'books', door: ['wood', 105, '#4a2f1e'], go: 'books', tag: 'La librairie' },
-  bank:     { n: 'CITY MUSEUM', sub: 'DINOSAURS · PLANETS · WONDERS', bg: '#5d5a54', fg: '#e9e4d6', f: SERIF, wall: '#6a665e', lit: '255,236,200', win: 'art', door: ['brass', 190, '#4f4c47'], go: 'museum', tag: 'Le musée' },
-  records:  { n: 'SPIN CITY RECORDS', sub: 'VINYL · TAPES · HI-FI', bg: '#f2c230', fg: '#15120c', f: BLACK, wall: '#26221e', lit: '255,196,120', win: 'records', door: ['glass', 105, '#302b26'], go: 'records', tag: 'Le disquaire' },
-  pharmacy: { n: 'SCOOPS', sub: 'ICE CREAM · CANDY', bg: '#ffc0d8', fg: '#b3206a', f: BLACK, wall: '#fff6fa', lit: '255,226,236', win: 'flowers', door: ['glass', 190, '#ffd0e0'], go: 'sweets', tag: 'Glaces et bonbons', awn: ['#ff9ac0', '#ffffff'] },
-  flowers:  { n: 'Petal & Stem', sub: 'FLOWERS', bg: '#f1e9df', fg: '#3d6b45', f: SCRIPT, wall: '#40463c', lit: '255,224,190', win: 'flowers', door: ['wood', 105, '#3d6b45'], go: 'flowers', tag: 'Le fleuriste', awn: ['#3d6b45'] },
-  rent1:    { n: 'FOR RENT', sub: 'RETAIL SPACE · 555-0142', bg: '#b3201c', fg: '#ffffff', f: BLACK, wall: '#2b2a28', lit: '90,90,100', win: 'paper', door: ['glass', 105, '#33312e'], tag: 'À louer', dark: 1 },
-  rent2:    { n: 'FLASHMATH', sub: 'MATH CLUB · LE DÉFI', bg: '#7a5cff', fg: '#ffffff', f: BLACK, wall: '#fff3d6', lit: '255,244,214', win: 'books', door: ['glass', 105, '#7a5cff'], go: 'flash', tag: 'FlashMath' },
-  soon:     { n: 'COMING SOON', sub: 'WATCH THIS SPACE', bg: '#ffd21f', fg: '#15120c', f: BLACK, wall: '#2e2c2a', lit: '255,210,140', win: 'works', door: ['steel', 105, '#4b4a47'], tag: 'Bientôt', dark: 1 },
+  gallery: { n: 'GALERIE DU NORD', sub: 'ART CONTEMPORAIN', bg: '#f4f3ef', fg: '#191919', f: SANS, wall: '#ecebe6', lit: '255,246,232', win: 'art', door: ['glass', 110, '#f0efea'], go: 'gallery', tag: 'La galerie', thin: 1 },
+  coffee: { n: 'CAFÉ CLAIR DE LUNE', sub: 'TORRÉFACTEUR · ESPRESSO', bg: '#1d2b2a', fg: '#f1e6d0', f: SANS, wall: '#26201a', lit: '255,190,120', win: 'cafe', door: ['glass', 110, '#2a231c'], go: 'cafe', tag: 'Le café', awn: ['#1d2b2a'], round: 1 },
+  clothes: { n: 'LA CABINE', sub: 'VÊTEMENTS · COSTUMES · STYLE', bg: '#101012', fg: '#ffffff', f: SANS, wall: '#1b1b1e', lit: '255,226,236', win: 'mannequins', door: ['glass', 110, '#222226'], go: 'cabine', tag: 'Cabine d’essayage', thin: 1 },
+  diner: { n: 'Casse-croûte de l’Érable', sub: 'OUVERT 24 H', bg: '#7a1418', fg: '#fff3d6', f: SCRIPT, wall: '#b9bcc0', lit: '255,224,170', win: 'booths', door: ['glass', 105, '#c3c6ca'], go: 'diner', tag: 'Le diner', neon: 1, blade: ['RESTO', '#ff4a4a'] },
+  laundry: { n: 'LA BOÎTE À JOUETS', sub: 'JOUETS · JEUX · MERVEILLES', bg: '#e84a3a', fg: '#ffffff', f: BLACK, wall: '#f2c230', lit: '255,236,200', win: 'shelves', door: ['glass', 105, '#e84a3a'], go: 'toys', tag: 'Le magasin de jouets', neon: 1 },
+  pizza: { n: 'PIZZA CHEZ ANGELO', sub: 'À LA POINTE', bg: '#f4ead8', fg: '#b3201c', f: BLACK, wall: '#3a2a22', lit: '255,170,90', win: 'pizza', door: ['glass', 105, '#4a372c'], go: 'pizza', tag: 'La pizzeria', awn: ['#b3201c', '#f4ead8', '#1f7a3d'] },
+  barber: { n: 'BARBIER DU ROI', sub: 'COUPES · RASAGES · SANS RENDEZ-VOUS', bg: '#14233f', fg: '#f4f1e6', f: SERIF, wall: '#22262c', lit: '255,236,206', win: 'barber', door: ['wood', 105, '#14233f'], go: 'barber', tag: 'Le barbier' },
+  hotel: { n: 'HÔTEL MÉRIDIEN', sub: '', bg: '#1a1410', fg: '#e8c878', f: SERIF, wall: '#3a3128', lit: '255,206,140', win: 'lobby', door: ['brass', 200, '#2a2018'], go: 'hotel', tag: 'L’hôtel', blade: ['HÔTEL', '#ffcf7a'] },
+  books: { n: 'LA RUELLE DES LIVRES', sub: 'LIVRES NEUFS ET USAGÉS', bg: '#2c1f16', fg: '#f0dfb8', f: SERIF, wall: '#3b2a1e', lit: '255,200,130', win: 'books', door: ['wood', 105, '#4a2f1e'], go: 'books', tag: 'La librairie' },
+  bank: { n: 'MUSÉE DE LA VILLE', sub: 'DINOSAURES · PLANÈTES · MERVEILLES', bg: '#5d5a54', fg: '#e9e4d6', f: SERIF, wall: '#6a665e', lit: '255,236,200', win: 'art', door: ['brass', 190, '#4f4c47'], go: 'museum', tag: 'Le musée' },
+  records: { n: 'DISQUES TOURNE-VILLE', sub: 'VINYLES · CASSETTES · HI-FI', bg: '#f2c230', fg: '#15120c', f: BLACK, wall: '#26221e', lit: '255,196,120', win: 'records', door: ['glass', 105, '#302b26'], go: 'records', tag: 'Le disquaire' },
+  pharmacy: { n: 'LA BOULE', sub: 'GLACES · BONBONS', bg: '#ffc0d8', fg: '#b3206a', f: BLACK, wall: '#fff6fa', lit: '255,226,236', win: 'flowers', door: ['glass', 190, '#ffd0e0'], go: 'sweets', tag: 'Glaces et bonbons', awn: ['#ff9ac0', '#ffffff'] },
+  flowers: { n: 'Pétale & Tige', sub: 'FLEURS', bg: '#f1e9df', fg: '#3d6b45', f: SCRIPT, wall: '#40463c', lit: '255,224,190', win: 'flowers', door: ['wood', 105, '#3d6b45'], go: 'flowers', tag: 'Le fleuriste', awn: ['#3d6b45'] },
+  aquarium: { n: 'AQUARIUM DES ABYSSES', sub: 'REQUINS · MÉDUSES · TUNNEL', bg: '#06203a', fg: '#3ae0ff', f: BLACK, wall: '#0a2a48', lit: '90,190,255', win: 'machines', door: ['glass', 190, '#0c2a4a'], go: 'aquarium', tag: 'L’aquarium', neon: 1 },
+  planet: { n: 'PLANÉTARIUM', sub: 'LES ÉTOILES EN PLEIN JOUR', bg: '#0c0e24', fg: '#cfd8ff', f: SERIF, wall: '#141a3a', lit: '150,160,255', win: 'art', door: ['brass', 190, '#141a3a'], go: 'planet', tag: 'Le planétarium' },
+  bowling: { n: 'LE GRAND ABAT', sub: 'SALLE DE QUILLES', bg: '#2a1040', fg: '#ff4fd8', f: BLACK, wall: '#1a0b2c', lit: '255,120,220', win: 'machines', door: ['glass', 190, '#2a1740'], go: 'bowling', tag: 'Les quilles', neon: 1, blade: ['QUILLES', '#ff4fd8'] },
+  choco: { n: 'Cacao & Cie', sub: 'CHOCOLATERIE', bg: '#3a1c10', fg: '#f1e0c0', f: SCRIPT, wall: '#5a3420', lit: '255,200,140', win: 'shelves', door: ['wood', 105, '#3a1c10'], go: 'choco', tag: 'La chocolaterie', awn: ['#5a3420', '#f1e0c0'] },
+  pets: { n: 'Pattes & Plumes', sub: 'ANIMALERIE', bg: '#2a8a5a', fg: '#ffffff', f: SCRIPT, wall: '#dff0e0', lit: '255,250,230', win: 'shelves', door: ['glass', 105, '#2a8a5a'], go: 'pets', tag: 'L’animalerie' },
+  fire: { n: 'CASERNE 7', sub: 'POMPIERS', bg: '#b3201c', fg: '#ffd23a', f: BLACK, wall: '#8a2a22', lit: '255,230,190', win: 'gym', door: ['red', 200, '#b3201c'], go: 'fire', tag: 'La caserne de pompiers' },
+  luthier: { n: 'Cordes & Cuivres', sub: 'LUTHERIE · INSTRUMENTS', bg: '#5a2a14', fg: '#ffcf8a', f: SCRIPT, wall: '#3b2a1e', lit: '255,200,130', win: 'records', door: ['wood', 105, '#5a2a14'], go: 'luthier', tag: 'Le luthier' },
+  serre: { n: 'JARDIN D’HIVER', sub: 'PAPILLONS · CASCADE', bg: '#2a6a4a', fg: '#eaffea', f: SERIF, wall: '#e0f0e8', lit: '230,255,230', win: 'flowers', door: ['glass', 190, '#2a6a4a'], go: 'serre', tag: 'Le jardin d’hiver' },
+  lutins: { n: 'ATELIER DES LUTINS', sub: 'JOUETS DE NOËL', bg: '#8a1a1a', fg: '#ffd23a', f: SERIF, wall: '#1f5a34', lit: '255,200,130', win: 'shelves', door: ['red', 110, '#8a1a1a'], go: 'lutins', tag: 'L’atelier des lutins', neon: 1 },
+  rink: { n: 'PATINOIRE DU CARRÉ', sub: 'PATIN LIBRE', bg: '#1a4a7a', fg: '#ffffff', f: BLACK, wall: '#e8eef4', lit: '220,240,255', win: 'gym', door: ['glass', 190, '#1a4a7a'], go: 'rink', tag: 'La patinoire' },
+  sucre: { n: 'Chez Ti-Paul', sub: 'CABANE À SUCRE', bg: '#6a3a1a', fg: '#ffb84a', f: SCRIPT, wall: '#a8743c', lit: '255,190,120', win: 'booths', door: ['wood', 105, '#6a3a1a'], go: 'sucre', tag: 'La cabane à sucre' },
+  minigolf: { n: 'MINI-GOLF COSMOS', sub: 'FLUO · 5 TROUS', bg: '#10062a', fg: '#c8ff3a', f: BLACK, wall: '#1a0c3a', lit: '190,110,255', win: 'machines', door: ['glass', 190, '#1a0a2a'], go: 'minigolf', tag: 'Le mini-golf', neon: 1 },
+  atelier: { n: 'La Tache', sub: 'ATELIER D’ART', bg: '#f4f1e8', fg: '#e8552a', f: SCRIPT, wall: '#ecebe6', lit: '255,246,232', win: 'art', door: ['glass', 110, '#e8552a'], go: 'atelier', tag: 'L’atelier d’art' },
+  bakery: { n: 'Au Bon Pain', sub: 'BOULANGERIE', bg: '#8a5a2a', fg: '#fff3d6', f: SCRIPT, wall: '#f6e8d0', lit: '255,210,150', win: 'shelves', door: ['wood', 105, '#8a5a2a'], go: 'bakery', tag: 'La boulangerie', awn: ['#8a5a2a', '#f6e8d0'] },
+  magic: { n: 'ABRACADABRA', sub: 'TOURS · FARCES · MYSTÈRES', bg: '#3a1a5a', fg: '#ffd23a', f: BLACK, wall: '#2a1040', lit: '200,160,255', win: 'shelves', door: ['wood', 105, '#3a1a5a'], go: 'magic', tag: 'Le magasin de magie', neon: 1 },
+  puppets: { n: 'Le Petit Théâtre', sub: 'MARIONNETTES', bg: '#b3201c', fg: '#ffd23a', f: SCRIPT, wall: '#f1e0c0', lit: '255,230,170', win: 'dance', door: ['red', 110, '#b3201c'], go: 'puppets', tag: 'Le théâtre de marionnettes' },
+  pool: { n: 'PISCINE DES DAUPHINS', sub: 'BAIN LIBRE · GLISSADE', bg: '#1a6a9a', fg: '#ffffff', f: BLACK, wall: '#dff0f8', lit: '200,235,255', win: 'gym', door: ['glass', 190, '#1a6a9a'], go: 'pool', tag: 'La piscine' },
+  climb: { n: 'LE SOMMET', sub: 'ESCALADE', bg: '#e8552a', fg: '#ffffff', f: BLACK, wall: '#c8ccd0', lit: '255,240,220', win: 'gym', door: ['glass', 190, '#e8552a'], go: 'climb', tag: 'L’escalade' },
+  trains: { n: 'LE P’TIT TRAIN', sub: 'CLUB DE TRAINS MINIATURES', bg: '#1f4a3a', fg: '#ffd23a', f: SERIF, wall: '#e8e0c8', lit: '255,220,160', win: 'shelves', door: ['wood', 105, '#1f4a3a'], go: 'trains', tag: 'Les trains miniatures' },
+  ludo: { n: 'LE DÉ GÉANT', sub: 'LUDOTHÈQUE', bg: '#7a5cff', fg: '#ffffff', f: BLACK, wall: '#f1ecff', lit: '240,230,255', win: 'shelves', door: ['glass', 105, '#7a5cff'], go: 'ludo', tag: 'La ludothèque' },
+  rent1: { n: 'À LOUER', sub: 'LOCAL COMMERCIAL · 555-0142', bg: '#b3201c', fg: '#ffffff', f: BLACK, wall: '#2b2a28', lit: '90,90,100', win: 'paper', door: ['glass', 105, '#33312e'], tag: 'À louer', dark: 1 },
+  rent2: { n: 'FLASHMATH', sub: 'CLUB DE MATHS · LE DÉFI', bg: '#7a5cff', fg: '#ffffff', f: BLACK, wall: '#fff3d6', lit: '255,244,214', win: 'books', door: ['glass', 105, '#7a5cff'], go: 'flash', tag: 'FlashMath' },
+  soon: { n: 'BIENTÔT', sub: 'SURVEILLEZ CET ESPACE', bg: '#ffd21f', fg: '#15120c', f: BLACK, wall: '#2e2c2a', lit: '255,210,140', win: 'works', door: ['steel', 105, '#4b4a47'], tag: 'Bientôt', dark: 1 },
   later:    { n: '', sub: '', bg: '#1c1d20', fg: '#888', f: SANS, wall: '#24262a', lit: '80,90,110', win: 'shutter', door: ['steel', 105, '#3a3d42'], tag: 'Plus tard', dark: 1 },
 };
 
@@ -78,7 +98,7 @@ export function shopFronts(K) {
       g.fillStyle = '#c8cbce'; g.fillRect(x, y + h * .52, w, 7); g.fillStyle = '#8f1d22'; g.fillRect(x, y + h * .545, w, h * .16);   /* the counter */
       for (let xx = x + 24; xx < x + w - 10; xx += 46) { g.fillStyle = '#b3b6b9'; g.fillRect(xx - 2, y + h * .74, 4, h * .2); g.fillStyle = '#a3181e'; g.beginPath(); g.ellipse(xx, y + h * .73, 15, 6, 0, 0, 7); g.fill(); }
       for (let xx = x + 60; xx < x + w - 30; xx += 150) person(g, xx, y + h * .78, 120);
-      neon(g, 'OPEN', x + w - 64, y + 30, 26, '#ff4a4a'); },
+      neon(g, 'OUVERT', x + w - 64, y + 30, 26, '#ff4a4a'); },
     washers(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, 1, '170,180,190');
       for (let r = 0; r < 2; r++) for (let xx = x + 8; xx < x + w - 62; xx += 68) { const yy = y + h * (.3 + r * .33); g.fillStyle = '#e7ebee'; g.fillRect(xx, yy, 62, h * .3); g.strokeStyle = '#9aa3aa'; g.lineWidth = 1.5; g.strokeRect(xx, yy, 62, h * .3);
         g.fillStyle = '#5d6a74'; g.beginPath(); g.arc(xx + 31, yy + h * .17, 20, 0, 7); g.fill(); g.fillStyle = rnd() < .4 ? `hsl(${rnd() * 360},55%,55%)` : '#0f1418'; g.beginPath(); g.arc(xx + 31, yy + h * .17, 15, 0, 7); g.fill(); g.fillStyle = '#1667b7'; g.fillRect(xx + 6, yy + 5, 22, 6); }
@@ -95,12 +115,12 @@ export function shopFronts(K) {
         for (let k = 0; k < 5; k++) { g.fillStyle = `hsla(${rnd() * 360},${50 + rnd() * 40}%,${30 + rnd() * 45}%,.9)`; g.beginPath(); if (rnd() < .5) g.arc(xx + rnd() * pw, py + rnd() * ph, 6 + rnd() * 22, 0, 7); else g.rect(xx + rnd() * pw * .6, py + rnd() * ph * .7, 10 + rnd() * pw * .4, 6 + rnd() * ph * .3); g.save(); g.beginPath(); g.rect(xx, py, pw, ph); g.clip(); g.fill(); g.restore(); } }
       g.fillStyle = '#f5f3ee'; g.fillRect(x + w - 70, y + h * .56, 38, h * .3); g.fillStyle = '#1b1b1e'; g.beginPath(); g.ellipse(x + w - 51, y + h * .44, 14, 30, .3, 0, 7); g.fill(); },
     cafe(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, 1, '90,60,38'); g.fillStyle = '#17120e'; g.fillRect(x, y + 14, w, 54);
-      for (let xx = x + 12; xx < x + w - 50; xx += 64) { g.fillStyle = 'rgba(240,230,208,.85)'; g.font = `700 8px ${SANS}`; g.textAlign = 'left'; g.fillText(pick(['ESPRESSO', 'LATTE', 'COLD BREW', 'MOCHA', 'TEA', 'PASTRY']), xx, y + 28); for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(240,230,208,.4)'; g.fillRect(xx, y + 36 + k * 7, 30 + rnd() * 18, 2); } }
+      for (let xx = x + 12; xx < x + w - 50; xx += 64) { g.fillStyle = 'rgba(240,230,208,.85)'; g.font = `700 8px ${SANS}`; g.textAlign = 'left'; g.fillText(pick(['ESPRESSO', 'LATTE', 'CAFÉ GLACÉ', 'MOKA', 'THÉ', 'BRIOCHES']), xx, y + 28); for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(240,230,208,.4)'; g.fillRect(xx, y + 36 + k * 7, 30 + rnd() * 18, 2); } }
       for (let xx = x + 46; xx < x + w; xx += 110) { g.strokeStyle = '#1b1b1b'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xx, y + 68); g.lineTo(xx, y + 96); g.stroke(); lamp(g, xx, y + 104, 8, '255,200,120'); g.fillStyle = '#2a2420'; g.beginPath(); g.moveTo(xx - 12, y + 104); g.lineTo(xx + 12, y + 104); g.lineTo(xx + 5, y + 92); g.lineTo(xx - 5, y + 92); g.fill(); }
       g.fillStyle = '#5a3d27'; g.fillRect(x, y + h * .56, w * .44, h * .3); g.fillStyle = '#c9ccd0'; g.fillRect(x + w * .1, y + h * .43, 34, h * .13);   /* the bar and its machine */
       person(g, x + w * .26, y + h * .86, 168);
       for (let xx = x + w * .56; xx < x + w - 30; xx += 96) { g.fillStyle = '#3a281b'; g.fillRect(xx - 26, y + h * .7, 52, 4); g.fillRect(xx - 2, y + h * .7, 4, h * .16); person(g, xx - 30, y + h * .86, 128); glow(g, 'rgba(190,220,255,.9)', 14, () => { g.fillStyle = '#cfe2ff'; g.fillRect(xx - 6, y + h * .62, 20, 13); }); } },
-    gym(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, .95, '40,42,48'); g.fillStyle = 'rgba(255,210,31,.9)'; g.font = `900 30px ${BLACK}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('STRONGER EVERY DAY', x + 14, y + 12);
+    gym(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, .95, '40,42,48'); g.fillStyle = 'rgba(255,210,31,.9)'; g.font = `900 30px ${BLACK}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('PLUS FORT CHAQUE JOUR', x + 14, y + 12);
       for (let xx = x + 40, i = 0; xx < x + w - 60; xx += 104, i++) { const b = y + h * .86; g.fillStyle = '#1c1d20'; g.fillRect(xx - 34, b - 12, 80, 12); g.fillRect(xx + 34, b - 86, 5, 76); g.fillRect(xx + 22, b - 92, 30, 8); if (i % 2 === 0) person(g, xx, b - 12, 170, 'rgba(14,14,18,.95)', .2); }
       g.fillStyle = '#1c1d20'; g.fillRect(x + w - 96, y + h * .6, 84, 4); g.fillRect(x + w - 96, y + h * .72, 84, 4); for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + w - 88 + k * 14, y + h * .585, 6, 0, 7); g.arc(x + w - 88 + k * 14, y + h * .705, 7, 0, 7); g.fill(); } },
     dance(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, 1, '170,130,90'); const mg = g.createLinearGradient(x, 0, x + w, 0); mg.addColorStop(0, 'rgba(255,255,255,.35)'); mg.addColorStop(.5, 'rgba(255,255,255,.08)'); mg.addColorStop(1, 'rgba(255,255,255,.3)'); g.fillStyle = mg; g.fillRect(x, y + 20, w, h * .6);
@@ -116,15 +136,15 @@ export function shopFronts(K) {
     frosted(g, x, y, w, h, s) { room(g, x, y, w, h, s.lit, .82, '80,40,10'); g.strokeStyle = 'rgba(30,18,8,.75)'; g.lineWidth = 2;
       for (let xx = x; xx <= x + w; xx += 30) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx, y + h); g.stroke(); } for (let yy = y; yy <= y + h; yy += 36) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
       for (let i = 0; i < 4; i++) person(g, x + w * (.15 + i * .22), y + h, 168 + rnd() * 14, 'rgba(40,20,6,.4)');
-      g.fillStyle = 'rgba(227,189,98,.95)'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ALES · STOUT · WHISKEY', x + w / 2, y + h * .34);
-      neon(g, 'OPEN', x + w / 2, y + h * .62, 24, '#ff5a3a'); },
+      g.fillStyle = 'rgba(227,189,98,.95)'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BIÈRES · STOUT · WHISKEY', x + w / 2, y + h * .34);
+      neon(g, 'OUVERT', x + w / 2, y + h * .62, 24, '#ff5a3a'); },
     paper(g, x, y, w, h, s) { g.fillStyle = '#0b0b0c'; g.fillRect(x, y, w, h);
       for (let xx = x; xx < x + w; xx += 88) for (let yy = y; yy < y + h; yy += 110) { g.fillStyle = `rgb(${128 + rnd() * 20},${104 + rnd() * 16},${74 + rnd() * 12})`; g.fillRect(xx + rnd() * 3, yy + rnd() * 3, 86, 108); g.fillStyle = 'rgba(230,220,190,.5)'; g.fillRect(xx + 2, yy + 2, 12, 4); }
       g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, y, w, h);
       g.fillStyle = '#f4f1e6'; g.fillRect(x + w / 2 - 62, y + h * .28, 124, 86); g.fillStyle = '#b3201c'; g.font = `900 30px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FOR', x + w / 2, y + h * .28 + 22); g.fillText('RENT', x + w / 2, y + h * .28 + 50); g.fillStyle = '#15120c'; g.font = `700 11px ${SANS}`; g.fillText('CALL ' + s.sub.slice(-8), x + w / 2, y + h * .28 + 74); },
     works(g, x, y, w, h, s) { g.fillStyle = '#0b0b0c'; g.fillRect(x, y, w, h); lamp(g, x + w * .6, y + h * .3, 16, s.lit);
       g.fillStyle = 'rgba(200,190,170,.25)'; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(60,50,40,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + w * .2, y + h); g.lineTo(x + w * .34, y + h * .3); g.lineTo(x + w * .48, y + h); g.moveTo(x + w * .25, y + h * .75); g.lineTo(x + w * .43, y + h * .75); g.stroke();   /* a ladder behind the dust sheet */
-      g.save(); g.translate(x + w / 2, y + h * .5); g.rotate(-.06); g.fillStyle = '#ffd21f'; g.fillRect(-w * .42, -22, w * .84, 44); g.fillStyle = '#15120c'; g.font = `900 26px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OPENING SOON', 0, 1); g.restore(); },
+      g.save(); g.translate(x + w / 2, y + h * .5); g.rotate(-.06); g.fillStyle = '#ffd21f'; g.fillRect(-w * .42, -22, w * .84, 44); g.fillStyle = '#15120c'; g.font = `900 26px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OUVERTURE BIENTÔT', 0, 1); g.restore(); },
     shutter(g, x, y, w, h) { g.fillStyle = '#3a3d42'; g.fillRect(x, y, w, h); for (let yy = y; yy < y + h; yy += 9) { g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x, yy, w, 2.2); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x, yy + 3, w, 1.5); }
       g.lineCap = 'round'; g.lineJoin = 'round'; for (let i = 0; i < 5; i++) { g.strokeStyle = `hsla(${rnd() * 360},80%,60%,.8)`; g.lineWidth = 5 + rnd() * 5; g.beginPath(); let px = x + rnd() * w * .8, py = y + h * (.3 + rnd() * .5); g.moveTo(px, py); for (let k = 0; k < 7; k++) { px += 16 + rnd() * 26; g.quadraticCurveTo(px - 12, py - 50 + rnd() * 100, px, py + (rnd() - .5) * 36); } g.stroke(); }
       g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y, w, h); },
@@ -205,20 +225,20 @@ export function shopFronts(K) {
       g.fillStyle = '#fff'; g.font = `900 15px ${BLACK}`; g.fillText('◀  ENTRE ICI', cx, 387); });
     return dx; };
   /* the cinema: a deep entrance, the box office in the middle, poster cases either side */
-  const FILMS = [['MIDNIGHT', 'ON MAPLE'], ['THE LAST', 'TRAIN HOME'], ['ROBOTS', 'IN LOVE'], ['CAPTAIN', 'NOODLE'], ['A QUIET', 'COMET'], ['SALEM', '& THE MOON']];
+  const FILMS = [['MINUIT', 'RUE DE L’ÉRABLE'], ['LE DERNIER', 'TRAIN'], ['ROBOTS', 'AMOUREUX'], ['CAPITAINE', 'NOUILLE'], ['UNE COMÈTE', 'TRANQUILLE'], ['SALEM', 'ET LA LUNE']];
   const paintCinema = (g, Wc, s, S) => { const H = 480; g.fillStyle = S.wall; g.fillRect(0, 0, Wc, H); g.fillStyle = 'rgba(4,6,16,.22)'; g.fillRect(0, 0, Wc, H);
     for (let x = 0; x < Wc; x += 80) { g.fillStyle = 'rgba(120,20,26,.9)'; g.fillRect(x, 0, 6, H); } g.fillStyle = '#2a0d10'; g.fillRect(0, 0, Wc, 60);
     const posters = (a, b) => { for (let x = a + 16, i = 0; x < b - 110; x += 138, i++) { const f = FILMS[(i + (a > 400 ? 3 : 0)) % 6], hue = rnd() * 360;
       glow(g, 'rgba(255,236,190,.8)', 24, () => { g.fillStyle = '#fff3d0'; g.fillRect(x - 6, 110, 122, 262); });
       const pg = g.createLinearGradient(0, 118, 0, 364); pg.addColorStop(0, `hsl(${hue},60%,30%)`); pg.addColorStop(1, `hsl(${(hue + 60) % 360},70%,14%)`); g.fillStyle = pg; g.fillRect(x, 118, 110, 246);
       g.fillStyle = `hsl(${(hue + 180) % 360},80%,62%)`; g.beginPath(); g.arc(x + 55, 205, 34, 0, 7); g.fill(); person(g, x + 55, 300, 120, 'rgba(8,6,10,.9)');
-      g.fillStyle = '#fff'; g.font = `900 15px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f[0], x + 55, 322); g.fillText(f[1], x + 55, 340); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `600 7px ${SANS}`; g.fillText('NOW SHOWING', x + 55, 356); } };
+      g.fillStyle = '#fff'; g.font = `900 15px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f[0], x + 55, 322); g.fillText(f[1], x + 55, 340); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `600 7px ${SANS}`; g.fillText('À L’AFFICHE', x + 55, 356); } };
     const dx = Wc * .29, d2 = Wc * .71; posters(10, dx - 120); posters(d2 + 120, Wc - 10);
     g.fillStyle = '#120708'; g.fillRect(dx - 118, 90, d2 - dx + 236, 390);   /* the entrance, set back */
     const cg = g.createLinearGradient(0, 90, 0, 480); cg.addColorStop(0, `rgba(${S.lit},.9)`); cg.addColorStop(1, `rgba(${S.lit},.35)`); g.fillStyle = cg; g.fillRect(dx + 118, 96, d2 - dx - 236, 384);
     for (let i = 0; i < 9; i++) lamp(g, dx + 140 + i * (d2 - dx - 280) / 8, 104, 4);
     const bx = Wc / 2; g.fillStyle = '#5a1218'; g.fillRect(bx - 70, 200, 140, 280); g.fillStyle = '#c9a227'; g.fillRect(bx - 74, 194, 148, 8); g.fillRect(bx - 74, 330, 148, 6); room(g, bx - 56, 214, 112, 110, '255,236,190', 1); person(g, bx, 324, 96);
-    glow(g, '#ffd98a', 14, () => { g.fillStyle = '#ffd98a'; g.font = `700 20px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TICKETS', bx, 180); });
+    glow(g, '#ffd98a', 14, () => { g.fillStyle = '#ffd98a'; g.font = `700 20px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BILLETS', bx, 180); });
     for (const d of [dx, d2]) { g.fillStyle = '#050506'; g.fillRect(d - 108, 130, 216, 350); room(g, d - 100, 138, 200, 104, S.lit, .85); }
     return dx; };
 
@@ -299,9 +319,9 @@ export function shopFronts(K) {
       g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; for (let y = H / 4; y < H; y += H / 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       g.fillStyle = '#18120e'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => { g.font = `900 ${i ? 46 : 58}px ${BLACK}`; g.fillText(l, W / 2, H * (i + .55) / lines.length, W - 40); }); });
     const mm = t => new THREE.MeshBasicMaterial({ map: t, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), fz = s.zf - s.side * (out2 + .012), ry = s.side < 0 ? 0 : Math.PI;
-    plane(w - .5, hh - .3, mm(board(['NOW SHOWING', 'MIDNIGHT ON MAPLE  ·  ROBOTS IN LOVE'], 1536)), xc, y0 + hh / 2, fz, ry);
-    plane(out2 - .4, hh - .3, mm(board(['TONIGHT', 'THE LAST TRAIN HOME'], 640)), xc - w / 2 - .012, y0 + hh / 2, zc, -Math.PI / 2); plane(out2 - .4, hh - .3, mm(board(['LATE SHOW', 'CAPTAIN NOODLE'], 640)), xc + w / 2 + .012, y0 + hh / 2, zc, Math.PI / 2);
-    { const nt = tex(1024, 192, (g, W, H) => { g.clearRect(0, 0, W, H); g.font = `italic 700 132px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.shadowColor = '#ff5a3a'; g.shadowBlur = 34; g.fillStyle = '#ff7a52'; g.fillText('The Majestic', W / 2, H / 2 + 4); g.fillText('The Majestic', W / 2, H / 2 + 4); g.restore(); g.fillStyle = '#fff1dc'; g.fillText('The Majestic', W / 2, H / 2 + 4); });
+    plane(w - .5, hh - .3, mm(board(['À L’AFFICHE', 'MINUIT RUE DE L’ÉRABLE  ·  ROBOTS AMOUREUX'], 1536)), xc, y0 + hh / 2, fz, ry);
+    plane(out2 - .4, hh - .3, mm(board(['CE SOIR', 'LE DERNIER TRAIN'], 640)), xc - w / 2 - .012, y0 + hh / 2, zc, -Math.PI / 2); plane(out2 - .4, hh - .3, mm(board(['EN SOIRÉE', 'CAPITAINE NOUILLE'], 640)), xc + w / 2 + .012, y0 + hh / 2, zc, Math.PI / 2);
+    { const nt = tex(1024, 192, (g, W, H) => { g.clearRect(0, 0, W, H); g.font = `italic 700 132px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.shadowColor = '#ff5a3a'; g.shadowBlur = 34; g.fillStyle = '#ff7a52'; g.fillText('Le Majestic', W / 2, H / 2 + 4); g.fillText('Le Majestic', W / 2, H / 2 + 4); g.restore(); g.fillStyle = '#fff1dc'; g.fillText('Le Majestic', W / 2, H / 2 + 4); });
       const nm = plane(6.6, 1.24, new THREE.MeshBasicMaterial({ map: nt, transparent: true, toneMapped: false, depthWrite: false }), xc - 2.4, y0 + hh + .68, fz, ry); nm.renderOrder = 4; }   /* the name in neon script, standing on the canopy */
     /* bulbs: a still grid under the canopy, and a border that runs */
     for (let ix = 0; ix < 13; ix++) for (let iz = 0; iz < 4; iz++) put('sph', 'glow', .09, .06, .09, xc - w / 2 + .5 + ix * (w - 1) / 12, y0 - .02, s.zf - s.side * (.4 + iz * (out2 - .8) / 3), '#ffe3a8');
@@ -325,7 +345,7 @@ export function shopFronts(K) {
     for (const dx of [-1.5, 1.5]) put('cyl', 'metal', .07, 3.1, .07, x + dx, 1.55, s.zf - s.side * 3.3, '#c9a227'); put('box', 'plain', 2.2, .02, 3.3, x, .012, z, '#6b1218'); for (let i = 0; i < 6; i++) put('sph', 'glow', .08, .05, .08, x - 1.2 + i * .48, 3.08, z, '#ffe3a8'); pool(x, z, 6, 6, '#ffcf8a', .5); }
   const sch = shops.find(s => s.id === 'school');
   if (sch) { const s = sch, x = sch.door.x; put('cyl', 'metal', .07, 7, .07, x + 4.6, 3.5, s.zf - s.side * .9, '#b9bcc0'); put('sph', 'metal', .16, .16, .16, x + 4.6, 7.05, s.zf - s.side * .9, '#c9a227');
-    for (let i = 0; i < 7; i++) put('box', 'plain', 1.5, .115, .03, x + 4.6 + .78, 6.8 - i * .115, s.zf - s.side * .9, i % 2 ? '#e9e6dc' : '#a82226'); put('box', 'plain', .62, .46, .034, x + 4.6 + .34, 6.63, s.zf - s.side * .9, '#1f2f66');
+    for (let i = 0; i < 7; i++) put('box', 'plain', 1.5, .115, .03, x + 4.6 + .78, 6.8 - i * .115, s.zf - s.side * .9, i % 2 ? '#ffd75a' : '#2a1b5e'); put('box', 'plain', .62, .46, .034, x + 4.6 + .34, 6.63, s.zf - s.side * .9, '#d04f8f');   /* the school's own colours */
     for (const dx of [-1.25, 1.25]) { put('box', 'metal', .05, .9, .05, x + dx, .45, s.zf - s.side * .9, '#2a2a2e'); put('box', 'metal', .05, .05, 1.5, x + dx, .9, s.zf - s.side * .7, '#2a2a2e'); } }
 
   /* ---- doors: glow under the pointer, swing when pressed, say where they lead ---- */

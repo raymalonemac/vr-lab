@@ -24,11 +24,11 @@ const pk = (r, a) => a[Math.floor(r() * a.length)];
 
 /* the twenty-four fronts: stuff, colours, kind of window, and what makes each one itself */
 const SPEC = {
-  gym:      { mat: 'brick', wall: '#7b4a3b', trim: '#b6a892', frame: '#1b1c1e', kind: 'loft', ww: .8, wh: .66, piers: 1, cornice: 'corbel', ghost: 'IRON WORKS · EST. 1924', lit: .34 },
-  rent1:    { mat: 'brick', wall: '#d8cdb4', trim: '#8a8474', frame: '#2f5a44', kind: 'sash', ww: .44, wh: .58, cornice: 'bracket', ghost: 'FURNITURE & CARPETS', ac: .2, lit: .2 },
+  gym:      { mat: 'brick', wall: '#7b4a3b', trim: '#b6a892', frame: '#1b1c1e', kind: 'loft', ww: .8, wh: .66, piers: 1, cornice: 'corbel', ghost: 'LA FORGE · DEPUIS 1924', lit: .34 },
+  rent1:    { mat: 'brick', wall: '#d8cdb4', trim: '#8a8474', frame: '#2f5a44', kind: 'sash', ww: .44, wh: .58, cornice: 'bracket', ghost: 'MEUBLES ET TAPIS', ac: .2, lit: .2 },
   laundry:  { mat: 'brick', wall: '#c99a4a', trim: '#f1ebdc', frame: '#f4f1e8', kind: 'arch', ww: .5, wh: .62, belt: 2, quoins: 1, cornice: 'dentil', boxes: .3, lit: .36 },
   cinema:   { mat: 'stucco', wall: '#e3d6b8', trim: '#b9442f', frame: '#3a2a22', kind: 'port', ww: .3, wh: .34, mural: 'fins', cornice: 'deco', lit: .5, bays: 5 },
-  diner:    { mat: 'brick', wall: '#8f3f33', trim: '#e9e2d0', frame: '#ebe7dc', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', corniceCol: '#24483a', ac: .35, neon: ['ROOMS', '#ff5a4a'], lit: .4 },
+  diner:    { mat: 'brick', wall: '#8f3f33', trim: '#e9e2d0', frame: '#ebe7dc', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', corniceCol: '#24483a', ac: .35, neon: ['CHAMBRES', '#ff5a4a'], lit: .4 },
   school:   { mat: 'brick', wall: '#9a5140', trim: '#d9d0ba', frame: '#f2efe6', kind: 'triple', ww: .86, wh: .68, belt: 1, cornice: 'coping', mural: 'banner', bays: 5, lit: .3 },
   arcade:   { mat: 'iron', wall: '#1d1b22', trim: '#3a3442', frame: '#0c0c10', kind: 'loft', ww: .82, wh: .72, piers: 1, cornice: 'dentil', glowIn: '190,110,255', lit: .5 },
   gallery:  { mat: 'iron', wall: '#eeeae0', trim: '#fbf9f3', frame: '#17171a', kind: 'loft', ww: .84, wh: .76, piers: 1, cornice: 'bracket', corniceCol: '#f4f1e8', lit: .3 },
@@ -40,12 +40,32 @@ const SPEC = {
   pizza:    { mat: 'brick', wall: '#6d2f28', trim: '#c9bfa8', frame: '#d9d4c6', kind: 'sash', ww: .44, wh: .58, cornice: 'bracket', mural: 'stripe', ac: .4, lit: .42 },
   soon:     { mat: 'brick', wall: '#9a8f80', trim: '#c9c2b2', frame: '#4a4640', kind: 'sash', ww: .46, wh: .6, cornice: 'coping', mural: 'net', lit: .06 },
   barber:   { mat: 'brick', wall: '#c2a274', trim: '#f0e9d8', frame: '#14233f', kind: 'pair', ww: .74, wh: .58, cornice: 'dentil', awn: ['#14233f', '#f4f1e6'], quoins: 1, lit: .36 },
-  studio:   { mat: 'panel', wall: '#3a3d43', trim: '#23252a', frame: '#0e0f11', kind: 'slit', ww: .3, wh: .7, cornice: 'coping', neon: ['ON AIR', '#ff3b30'], lit: .4, bays: 6 },
-  pub:      { mat: 'brick', wall: '#84463a', trim: '#efe8d6', frame: '#f4f1e8', kind: 'georgian', ww: .5, wh: .66, belt: 4, cornice: 'dentil', corniceCol: '#12382a', boxes: .7, band: ['ALES · STOUT · LIVE MUSIC', '#12382a', '#e3bd62'], lit: .5, bays: 4 },
+  studio:   { mat: 'panel', wall: '#3a3d43', trim: '#23252a', frame: '#0e0f11', kind: 'slit', ww: .3, wh: .7, cornice: 'coping', neon: ['EN ONDES', '#ff3b30'], lit: .4, bays: 6 },
+  pub:      { mat: 'brick', wall: '#84463a', trim: '#efe8d6', frame: '#f4f1e8', kind: 'georgian', ww: .5, wh: .66, belt: 4, cornice: 'dentil', corniceCol: '#12382a', boxes: .7, band: ['BIÈRES · STOUT · MUSIQUE', '#12382a', '#e3bd62'], lit: .5, bays: 4 },
   clothes:  { mat: 'glass', wall: '#5f8f9a', trim: '#f2f4f5', frame: '#dfe5e8', kind: 'curtain', ww: 1, wh: 1, cornice: 'coping', fins: 1, lit: .4, bays: 5 },
-  coffee:   { mat: 'brick', wall: '#6e4a36', trim: '#4f8a78', frame: '#20201e', kind: 'archloft', ww: .78, wh: .7, piers: 1, cornice: 'bracket', corniceCol: '#4f8a78', ghost: 'COFFEE ROASTERS', lit: .44, bays: 4 },
+  coffee:   { mat: 'brick', wall: '#6e4a36', trim: '#4f8a78', frame: '#20201e', kind: 'archloft', ww: .78, wh: .7, piers: 1, cornice: 'bracket', corniceCol: '#4f8a78', ghost: 'TORRÉFACTEUR', lit: .44, bays: 4 },
   records:  { mat: 'brick', wall: '#d8a52c', trim: '#2a2622', frame: '#2a2622', kind: 'sash', ww: .44, wh: .58, cornice: 'coping', mural: 'vinyl', lit: .36 },
   pharmacy: { mat: 'terracotta', wall: '#f3efe6', trim: '#f2b8cd', frame: '#8c2d5c', kind: 'tall', ww: .42, wh: .72, belt: 3, cornice: 'deco', corniceCol: '#f2b8cd', lit: .34, bays: 5 },
+  aquarium: { mat: 'glass', wall: '#3a7a9a', trim: '#e0f4ff', frame: '#cfe6f0', kind: 'curtain', ww: 1, wh: 1, cornice: 'coping', fins: 1, lit: .5, bays: 5 },
+  planet:   { mat: 'stone', wall: '#4a4e6a', trim: '#8a90b8', frame: '#1a1e3a', kind: 'round', ww: .5, wh: .68, belt: 2, cornice: 'deco', lit: .3 },
+  bowling:  { mat: 'iron', wall: '#2a1a3a', trim: '#4a2a5a', frame: '#0c0c10', kind: 'loft', ww: .8, wh: .7, piers: 1, cornice: 'dentil', glowIn: '255,110,220', lit: .5 },
+  choco:    { mat: 'brick', wall: '#8a5236', trim: '#f1e0c0', frame: '#f1e0c0', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', boxes: .5, ghost: 'CHOCOLAT FIN', lit: .4 },
+  pets:     { mat: 'brick', wall: '#a8c8a0', trim: '#f4f1e8', frame: '#2a8a5a', kind: 'sash', ww: .46, wh: .58, cornice: 'coping', boxes: .6, lit: .36 },
+  fire:     { mat: 'brick', wall: '#9a3a2a', trim: '#e8e2d0', frame: '#f4f1e8', kind: 'arch', ww: .56, wh: .66, belt: 1, quoins: 1, cornice: 'dentil', ghost: 'POMPIERS · CASERNE 7', lit: .4, bays: 4 },
+  luthier:  { mat: 'brick', wall: '#8a5a3a', trim: '#e8d8b8', frame: '#3a2a1e', kind: 'pair', ww: .72, wh: .58, cornice: 'bracket', ac: .2, lit: .4 },
+  serre:    { mat: 'glass', wall: '#8ab8a0', trim: '#f4f8f4', frame: '#f4f8f4', kind: 'curtain', ww: 1, wh: 1, cornice: 'coping', fins: 1, mural: 'ivy', lit: .4, bays: 5 },
+  lutins:   { mat: 'brick', wall: '#2a6a44', trim: '#c8201c', frame: '#f4f1e8', kind: 'georgian', ww: .5, wh: .64, belt: 2, cornice: 'dentil', corniceCol: '#c8201c', boxes: .4, lit: .6 },
+  rink:     { mat: 'concrete', wall: '#c8d2da', trim: '#1a4a7a', frame: '#1a4a7a', kind: 'square', ww: .6, wh: .5, cornice: 'coping', lit: .3 },
+  sucre:    { mat: 'brick', wall: '#a8743c', trim: '#f1e6d0', frame: '#6a3a1a', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', ghost: 'SIROP D’ÉRABLE', ac: .2, lit: .4 },
+  minigolf: { mat: 'panel', wall: '#2a1a4a', trim: '#1a1030', frame: '#0e0a1a', kind: 'slit', ww: .3, wh: .7, cornice: 'coping', neon: ['FLUO', '#c8ff3a'], lit: .5 },
+  atelier:  { mat: 'iron', wall: '#e8e4da', trim: '#f8f6f0', frame: '#e8552a', kind: 'loft', ww: .82, wh: .74, piers: 1, cornice: 'bracket', lit: .4 },
+  bakery:   { mat: 'stucco', wall: '#f0dcb8', trim: '#8a5a2a', frame: '#8a5a2a', kind: 'round', ww: .5, wh: .66, cornice: 'coping', awn: ['#8a5a2a', '#f6e8d0'], boxes: .5, lit: .4 },
+  magic:    { mat: 'brick', wall: '#5a3a7a', trim: '#c9a227', frame: '#1a0e2a', kind: 'arch', ww: .5, wh: .64, cornice: 'deco', corniceCol: '#c9a227', glowIn: '200,160,255', lit: .5 },
+  puppets:  { mat: 'stucco', wall: '#e8c8a0', trim: '#b3201c', frame: '#b3201c', kind: 'round', ww: .56, wh: .7, cornice: 'coping', belt: 3, lit: .4 },
+  pool:     { mat: 'concrete', wall: '#b8d0dc', trim: '#f4f8fa', frame: '#1a6a9a', kind: 'square', ww: .66, wh: .5, cornice: 'coping', lit: .3 },
+  climb:    { mat: 'panel', wall: '#8a9098', trim: '#6a7078', frame: '#2a2c30', kind: 'slit', ww: .3, wh: .74, cornice: 'coping', neon: ['GRIMPE', '#ff7a3a'], lit: .4 },
+  trains:   { mat: 'brick', wall: '#7a8a66', trim: '#f1e6d0', frame: '#1f4a3a', kind: 'sash', ww: .46, wh: .6, cornice: 'dentil', ghost: 'CHEMIN DE FER', lit: .36 },
+  ludo:     { mat: 'stucco', wall: '#c8b8f0', trim: '#f4f1e8', frame: '#7a5cff', kind: 'pair', ww: .72, wh: .6, cornice: 'coping', boxes: .3, lit: .4 },
   later:    { mat: 'concrete', wall: '#8d8c86', trim: '#6f6e69', frame: '#2b2c2e', kind: 'square', ww: .56, wh: .5, cornice: 'coping', mural: 'boards', lit: .08 },
   flowers:  { mat: 'brick', wall: '#8fa58a', trim: '#f6f3ea', frame: '#f6f3ea', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', corniceCol: '#f6f3ea', boxes: 1, mural: 'ivy', lit: .4 },
 };
@@ -178,7 +198,7 @@ export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }
       if (!st.office && v % 7 === 5) { const bx = X + (st.win[0] - .03) * CW, by = Y + (st.win[1] + st.win[3]) * CHh - CHh * .03, bw = (st.win[2] + .06) * CW; ga.fillStyle = '#5a4030'; ga.fillRect(bx, by, bw, CHh * .05); for (let i = 0; i < 7; i++) { ga.fillStyle = pk(r, ['#e84a6a', '#ffd23a', '#f4f1e8', '#c44ad8', '#3f8f48', '#3f8f48']); ga.beginPath(); ga.arc(bx + bw * (.08 + i * .14), by - CHh * .012, CW * .035, 0, 7); ga.fill(); } } }   /* a box of flowers on the sill */
     ga.restore(); gla.restore(); } });
   /* the row of small shops for the streets beyond: a name board, a window with its shelves, a door; some shut */
-  const SHOPN = ['DELI', 'SHOES', 'BAKERY', 'BOOKS', 'TAILOR', 'HATS', 'TEA', 'BIKES', 'KEYS', 'PETS', 'PHOTO', 'OPTICS', 'CAFE', 'HARDWARE', 'NAILS', 'TOYS'];
+  const SHOPN = ['ÉPICERIE', 'SOULIERS', 'PÂTISSERIE', 'LIVRES', 'TAILLEUR', 'CHAPEAUX', 'THÉ', 'VÉLOS', 'CLÉS', 'FLEURS', 'PHOTO', 'LUNETTES', 'CAFÉ', 'QUINCAILLERIE', 'ONGLES', 'JOUETS'];
   for (let v = 0; v < COLS; v++) { const X = v * CW, Y = SHOPROW * CHh, r = R(5000 + v * 31), Hs = SHh, hue = Math.floor(r() * 360), board = `hsl(${hue},${30 + r() * 45}%,${20 + r() * 30}%)`, shut = v % 8 === 7, col = pk(r, ['255,206,140', '255,170,110', '170,220,255', '255,120,150', '190,255,200', '255,240,210']);
     ga.fillStyle = pk(r, ['#4a4a4e', '#6a5a4e', '#3e4a54', '#7a7268', '#55524e', '#8a8478']); ga.fillRect(X, Y, CW, Hs);
     const name = c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${Hs * .1}px ${BLACK}`; c.fillText(SHOPN[v], X + CW / 2, Y + Hs * .115, CW * .84); };
@@ -234,17 +254,17 @@ export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }
       gl.save(); gl.globalAlpha = .9; gl.drawImage(g.canvas, x, y, w, h, x, y, w, h); gl.restore(); }   /* lit at night: the name must be read at any hour */
     if (sp.mural === 'vinyl') { const cx = edge + bw * 1.0, cy = fh * 1.0, rad = Math.min(bw * .95, fh * .95); for (let f = 0; f < 2; f++) for (let b = 0; b < 2; b++) skip.add(cell(f, b));
       g.fillStyle = '#15130f'; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1; for (let q = rad * .42; q < rad * .97; q += rad * .045) { g.beginPath(); g.arc(cx, cy, q, 0, 7); g.stroke(); }
-      g.fillStyle = '#c8321e'; g.beginPath(); g.arc(cx, cy, rad * .36, 0, 7); g.fill(); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(cx, cy, rad * .05, 0, 7); g.fill(); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${rad * .13}px ${BLACK}`; g.fillText('SPIN CITY', cx, cy - rad * .16); g.font = `700 ${rad * .08}px ${SANS}`; g.fillText('33⅓ RPM', cx, cy + rad * .18);
+      g.fillStyle = '#c8321e'; g.beginPath(); g.arc(cx, cy, rad * .36, 0, 7); g.fill(); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(cx, cy, rad * .05, 0, 7); g.fill(); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${rad * .13}px ${BLACK}`; g.fillText('TOURNE-VILLE', cx, cy - rad * .16); g.font = `700 ${rad * .08}px ${SANS}`; g.fillText('33⅓ TOURS', cx, cy + rad * .18);
       g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, rad * .97, -1.1, -.7); g.closePath(); g.fill(); }
     if (sp.mural === 'numbers') { const f0 = 0, y = f0 * fh + fh * .08, h = fh * .84; for (let b = 0; b < nb; b++) skip.add(cell(0, b)); g.fillStyle = '#fff6dc'; g.fillRect(edge, y, W - edge * 2, h); g.strokeStyle = '#7a5cff'; g.lineWidth = Math.max(2, u * .08); g.strokeRect(edge, y, W - edge * 2, h);
       const sym = ['7', '×', '8', '=', '56'], cols = ['#ff5a4a', '#7a5cff', '#1f9a6a', '#ff9a1f', '#2a7ad8']; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${h * .66}px ${BLACK}`; sym.forEach((s, i) => { g.fillStyle = cols[i]; g.fillText(s, edge + (W - edge * 2) * (i + .5) / 5 + (i === 4 ? u * .2 : 0), y + h * .54, (W - edge * 2) / 5); }); gl.save(); gl.globalAlpha = .7; gl.drawImage(g.canvas, edge, y, W - edge * 2, h, edge, y, W - edge * 2, h); gl.restore(); }
     if (sp.mural === 'stripe') { const x = edge + (nb - 1) * bw + bw * .2, w = bw * .6; for (let f = 0; f < nF; f++) skip.add(cell(f, nb - 1)); ['#1f7a3d', '#f4ead8', '#b3201c'].forEach((c, i) => { g.fillStyle = c; g.globalAlpha = .88; g.fillRect(x + i * w / 3, fh * .3, w / 3, H - fh * .6); }); g.globalAlpha = 1;
-      g.save(); g.translate(x + w / 2, H / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#2a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${w * .34}px ${BLACK}`; g.fillText('P I Z Z A   ·   B Y   T H E   S L I C E', 0, 0, H * .8); g.restore(); }
+      g.save(); g.translate(x + w / 2, H / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#2a1a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${w * .34}px ${BLACK}`; g.fillText('P I Z Z A   ·   À   L A   P O I N T E', 0, 0, H * .8); g.restore(); }
     if (sp.mural === 'fins') { for (let f = 0; f < nF; f++) for (let b = 0; b < nb; b++) if (!(f === 0 && (b === 0 || b === nb - 1))) skip.add(cell(f, b));
       const n = 15; for (let i = 0; i < n; i++) { const x = edge + (W - edge * 2) * (i + .5) / n, t = 1 - Math.abs(i - (n - 1) / 2) / ((n - 1) / 2), hh = H * (.5 + t * .46); g.fillStyle = i % 2 ? sp.trim : '#f3ead2'; g.fillRect(x - u * .16, H - hh, u * .32, hh); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + u * .16, H - hh, u * .07, hh); }
       for (let k = 0; k < 3; k++) { g.fillStyle = k % 2 ? '#f3ead2' : sp.trim; g.fillRect(0, H * (.8 + k * .05), W, H * .02); }
       gl.save(); for (let i = 0; i < n; i++) { const x = edge + (W - edge * 2) * (i + .5) / n, t = 1 - Math.abs(i - (n - 1) / 2) / ((n - 1) / 2), hh = H * (.5 + t * .46), lg = gl.createLinearGradient(0, H, 0, H - hh); lg.addColorStop(0, 'rgba(255,170,110,.5)'); lg.addColorStop(1, 'rgba(255,170,110,0)'); gl.fillStyle = lg; gl.fillRect(x - u * .16, H - hh, u * .32, hh); } gl.restore(); }
-    if (sp.mural === 'banners') { [['DINOSAURS', '#b3421c'], ['PLANETS', '#1f3f8a'], ['WONDERS', '#1f7a5a']].forEach(([t, c], i) => { const b = [0, Math.floor(nb / 2), nb - 1][i], x = edge + b * bw + bw * .22, w = bw * .56, y = fh * (nF - 3) + fh * .1, h = fh * 2.6; for (let f = nF - 3; f < nF; f++) skip.add(cell(f, b));
+    if (sp.mural === 'banners') { [['DINOSAURES', '#b3421c'], ['PLANÈTES', '#1f3f8a'], ['MERVEILLES', '#1f7a5a']].forEach(([t, c], i) => { const b = [0, Math.floor(nb / 2), nb - 1][i], x = edge + b * bw + bw * .22, w = bw * .56, y = fh * (nF - 3) + fh * .1, h = fh * 2.6; for (let f = nF - 3; f < nF; f++) skip.add(cell(f, b));
         g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + u * .07, y + u * .08, w, h); g.fillStyle = c; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(x, y, w, h * .12); g.save(); g.translate(x + w / 2, y + h * .56); g.rotate(-Math.PI / 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${w * .46}px ${BLACK}`; g.fillText(t, 0, 0, h * .8); g.restore(); }); }
     /* piers, the bands between floors, the stones at the corners */
     if (sp.piers) for (let i = 0; i <= nb; i++) { const x = edge + i * bw, pw = (sp.kind === 'deco' ? .46 : .34) * u; g.fillStyle = sp.trim; g.fillRect(x - pw / 2, 0, pw, H); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + pw / 2, 0, Math.max(1, u * .05), H); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x - pw / 2, 0, Math.max(1, u * .04), H); }
@@ -270,7 +290,7 @@ export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }
     if (sp.mural === 'ivy') { for (const side of [0, 1]) { let x = side ? W - u * .3 : u * .3, y = H; const n = 260 + Math.floor(r() * 200); for (let i = 0; i < n; i++) { x += (r() - (side ? .58 : .42)) * u * .5; y -= r() * u * .34; if (y < H * .12 || x < 0 || x > W) { x = side ? W - u * r() * 2 : u * r() * 2; y = H - r() * H * .3; } g.fillStyle = pk(r, ['#2f5e34', '#3a7240', '#27502c', '#4a8a4a', '#5a3a2a']); g.beginPath(); g.ellipse(x, y, u * (.1 + r() * .12), u * (.07 + r() * .08), r() * 3, 0, 7); g.fill(); } } }
     if (sp.mural === 'net') { g.fillStyle = 'rgba(40,110,70,.5)'; g.fillRect(0, fh * .5, W, H - fh * .5); g.strokeStyle = 'rgba(20,60,40,.35)'; g.lineWidth = 1; for (let x = 0; x < W; x += u * .25) { g.beginPath(); g.moveTo(x, fh * .5); g.lineTo(x, H); g.stroke(); } for (let y = fh * .5; y < H; y += u * .25) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       g.strokeStyle = '#c9cdd2'; g.lineWidth = Math.max(1, u * .06); for (let x = u * .2; x < W; x += u * 2.2) { g.beginPath(); g.moveTo(x, fh * .4); g.lineTo(x, H); g.stroke(); } for (let f = 0; f <= nF; f++) { const y = Math.max(fh * .4, f * fh - u * .2); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillStyle = '#8a6a44'; g.fillRect(0, y + u * .05, W, u * .09); }
-      g.fillStyle = '#ffd21f'; g.fillRect(W * .3, fh * 1.6, W * .4, u * .7); g.fillStyle = '#15120c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${u * .4}px ${BLACK}`; g.fillText('RENOVATION', W / 2, fh * 1.6 + u * .37, W * .36); }
+      g.fillStyle = '#ffd21f'; g.fillRect(W * .3, fh * 1.6, W * .4, u * .7); g.fillStyle = '#15120c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${u * .4}px ${BLACK}`; g.fillText('RÉNOVATION', W / 2, fh * 1.6 + u * .37, W * .36); }
     if (sp.mural === 'crown') { const h = fh * 1.1, lg = gl.createLinearGradient(0, h, 0, 0); lg.addColorStop(0, 'rgba(255,214,140,0)'); lg.addColorStop(1, 'rgba(255,214,140,.55)'); gl.fillStyle = lg; gl.fillRect(0, 0, W, h); g.fillStyle = sp.trim; for (let i = 0; i < nb * 3; i++) g.fillRect(edge + (W - edge * 2) * (i + .5) / (nb * 3) - u * .05, 0, u * .1, fh * .5); }
     /* the top of the wall */
     const cc = sp.corniceCol || sp.trim;
@@ -289,7 +309,7 @@ export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }
     const m = new THREE.Mesh(geo, mat(T(cv), T(lv, true), false)); m.material.color.setScalar(shade(0, -lot.side)); group.add(m); fronts.push(m); return m; };
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
-  const DW = low ? 2048 : 4096, DH = low ? 256 : 512, DX = 128, DZ = 16;
+  const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 200, DZ = 16;
   const ground = ({ RW, HALF, CX, CH, crossX }) => { const d = mk(DW, DH), g = d.getContext('2d'), r = R(424242), sx = DW / (DX * 2), sz = DH / (DZ * 2), X = x => (x + DX) * sx, Z = z => (z + DZ) * sz;
     const grey = (v, a = 1) => `rgba(${v},${v},${v},${a})`; g.fillStyle = grey(128); g.fillRect(0, 0, DW, DH);
     const road = (x0, x1, z0, z1) => { g.save(); g.beginPath(); g.rect(X(x0), Z(z0), (x1 - x0) * sx, (z1 - z0) * sz); g.clip();

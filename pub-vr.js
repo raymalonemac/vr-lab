@@ -462,8 +462,8 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     at(1.15, hd - .5, 0, () => { put('cyl', 'metal', .3, .6, .3, 0, .3, 0, BRASS); put('cyl', 'plain', .02, .9, .02, .05, .75, 0, '#111', .1, 0, .12); put('cyl', 'plain', .02, .85, .02, -.06, .72, .04, '#5a1f1f', -.1, 0, -.1); });   /* umbrellas */
     /* the chalkboard */
     const chalk = tex(768, 1024, (g, w, h) => { g.fillStyle = '#1e2a25'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .03})`; g.fillRect(rnd() * w, rnd() * h, 30 + rnd() * 80, 2); }
-      g.fillStyle = '#f5f0e0'; g.textAlign = 'center'; g.font = `700 70px ${SERIF}`; g.fillText('Aujourd’hui · Today', w / 2, 100); g.fillStyle = '#e9c46a'; g.fillRect(140, 126, w - 280, 4);
-      const rows = [['Ragoût irlandais', 'Irish stew'], ['Poisson-frites', 'Fish & chips'], ['Colcannon', 'chou et pommes de terre'], ['Boxty', 'galettes de pommes de terre'], ['Pain au bicarbonate', 'Soda bread'], ['Tarte aux pommes', 'Apple tart'], ['— À boire · Drinks —', ''], ['Limonade maison', 'Jus de pomme · Apple juice'], ['Chocolat chaud', 'Thé · Tea']];
+      g.fillStyle = '#f5f0e0'; g.textAlign = 'center'; g.font = `700 70px ${SERIF}`; g.fillText('Aujourd’hui', w / 2, 100); g.fillStyle = '#e9c46a'; g.fillRect(140, 126, w - 280, 4);
+      const rows = [['Ragoût irlandais', 'mijoté à l’agneau'], ['Poisson-frites', 'morue et frites'], ['Colcannon', 'chou et pommes de terre'], ['Boxty', 'galettes de pommes de terre'], ['Pain au bicarbonate', 'tout chaud'], ['Tarte aux pommes', 'et crème'], ['— À boire —', ''], ['Limonade maison', 'Jus de pomme'], ['Chocolat chaud', 'Thé']];
       rows.forEach(([a, b], i) => { const y = 210 + i * 86; g.fillStyle = a.startsWith('—') ? '#e9c46a' : '#f5f0e0'; g.font = `600 44px ${FONT}`; g.fillText(a, w / 2, y); g.fillStyle = '#a9c9b8'; g.font = `italic 28px ${SERIF}`; g.fillText(b, w / 2, y + 36); });
       g.fillStyle = '#7fd39a'; g.font = `60px ${FONT}`; g.fillText('☘', 90, 100); g.fillText('☘', w - 90, 100); });
     put('box', 'wood', .06, 1.95, 1.5, -hw + .05, 1.75, hd - 1.3, MID);
@@ -493,9 +493,9 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   const fox = (g, x, y, s) => { g.beginPath(); g.moveTo(x - 44 * s, y - 44 * s); g.lineTo(x - 18 * s, y - 14 * s); g.lineTo(x + 18 * s, y - 14 * s); g.lineTo(x + 44 * s, y - 44 * s); g.lineTo(x + 40 * s, y + 4 * s); g.lineTo(x, y + 52 * s); g.lineTo(x - 40 * s, y + 4 * s); g.closePath(); g.moveTo(x - 20 * s, y + 4 * s); g.lineTo(x - 8 * s, y + 10 * s); g.moveTo(x + 20 * s, y + 4 * s); g.lineTo(x + 8 * s, y + 10 * s); };
   const tower = (g, x, y, s) => { g.beginPath(); g.moveTo(x - 60 * s, y + 50 * s); g.lineTo(x - 60 * s, y + 22 * s); g.quadraticCurveTo(x - 34 * s, y - 6 * s, x - 14 * s, y + 22 * s); g.lineTo(x - 14 * s, y - 50 * s); g.lineTo(x - 6 * s, y - 50 * s); g.lineTo(x - 6 * s, y - 42 * s); g.lineTo(x + 6 * s, y - 42 * s); g.lineTo(x + 6 * s, y - 50 * s); g.lineTo(x + 14 * s, y - 50 * s); g.lineTo(x + 14 * s, y + 22 * s); g.quadraticCurveTo(x + 34 * s, y - 6 * s, x + 60 * s, y + 22 * s); g.lineTo(x + 60 * s, y + 50 * s); g.closePath(); };
   const BRANDS = [
-    { name: 'BLACKWATER', sub: 'DRY STOUT', bg: '#0c0c0c', fg: '#eadfc2', ac: '#d8a94a', neon: '#fff1cf', neon2: '#ffc04a', emblem: heron },
-    { name: 'RED FOX', sub: 'IRISH RED ALE', bg: '#7a1418', fg: '#f3e6c8', ac: '#f0b14a', neon: '#ff3b30', neon2: '#fff1cf', emblem: fox },
-    { name: 'CASTLEBRIDGE', sub: 'CREAM ALE', bg: '#14432e', fg: '#f3e6c8', ac: '#d8a94a', neon: '#39ff88', neon2: '#ffd86b', emblem: tower },
+    { name: 'BLACKWATER', sub: 'STOUT SEC', bg: '#0c0c0c', fg: '#eadfc2', ac: '#d8a94a', neon: '#fff1cf', neon2: '#ffc04a', emblem: heron },
+    { name: 'RENARD ROUX', sub: 'ROUSSE IRLANDAISE', bg: '#7a1418', fg: '#f3e6c8', ac: '#f0b14a', neon: '#ff3b30', neon2: '#fff1cf', emblem: fox },
+    { name: 'CASTLEBRIDGE', sub: 'BLONDE CRÉMEUSE', bg: '#14432e', fg: '#f3e6c8', ac: '#d8a94a', neon: '#39ff88', neon2: '#ffd86b', emblem: tower },
   ];
   const badge = b => tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fillStyle = b.bg; g.fill(); g.lineWidth = 8; g.strokeStyle = b.ac; g.stroke(); g.beginPath(); g.arc(128, 128, 108, 0, 7); g.lineWidth = 2; g.stroke();
     g.strokeStyle = b.ac; g.lineWidth = 6; g.lineJoin = 'round'; b.emblem(g, 128, 104, .9); g.stroke();

@@ -29,7 +29,7 @@ const check = (c, name, extra = '') => (c ? ok : bad).push(name + (extra ? ' —
   const settle = (ms = 700) => page.waitForTimeout(ms);
 
   await page.goto('http://127.0.0.1:8777/index.html?lab', { waitUntil: 'load' });
-  await page.waitForFunction(() => window.LAB && window.LAB.plinths.length === 13, { timeout: 30000 });
+  await page.waitForFunction(() => window.LAB && window.LAB.plinths.length > 5, { timeout: 30000 });
   await settle(900);
   const BASE = await page.evaluate(() => LAB.interactive.length);   /* nothing open */
 

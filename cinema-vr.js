@@ -53,8 +53,8 @@ export function mount(ctx) {
     for (let i = 0; i < 3; i++) { put('cyl', 'metal', .16, .5, .16, .1 + i * .3, 1.35, .1, '#c8cdd2'); put('box', 'plain', .08, .1, .1, .1 + i * .3, 1.2, -.12, ['#b3201c', '#f2c230', '#19a35a'][i]); }
     for (let i = 0; i < 5; i++) { put('box', 'plain', .16, .24, .12, 1.0 + i * .2, 1.22, 0, i % 2 ? '#b3201c' : '#f1eee6'); put('sph', 'plain', .15, .1, .11, 1.0 + i * .2, 1.36, 0, '#ffe9a0'); }
     for (let i = 0; i < 12; i++) put('box', 'plain', .12, .05, .2, -1.9 + (i % 6) * .16, .3 + Math.floor(i / 6) * .3, -.37, `hsl(${rnd() * 360},70%,55%)`); const p = world(0, 0, -1.3); pool(p.x, .012, p.z, 5, 3, '#ffd9a0', .45); });
-  const menu = tex(512, 256, (g, w, h) => { g.fillStyle = '#1a0c0e'; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#ffd98a'; g.textAlign = 'center'; g.font = `700 44px ${SERIF}`; g.fillText('REFRESHMENTS', w / 2, 62);
-    g.font = `600 26px ${SERIF}`; g.fillStyle = '#f4e6c8'; [['POPCORN', '· · · ·  small · large'], ['SODA', '· · · ·  cola · orange · lime'], ['SWEETS', '· · · ·  by the box'], ['HOT COCOA', '· · · ·  with cream']].forEach(([a, b], i) => { g.textAlign = 'left'; g.fillText(a, 40, 112 + i * 36); g.textAlign = 'right'; g.fillText(b, w - 40, 112 + i * 36); }); });
+  const menu = tex(512, 256, (g, w, h) => { g.fillStyle = '#1a0c0e'; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#ffd98a'; g.textAlign = 'center'; g.font = `700 44px ${SERIF}`; g.fillText('FRIANDISES', w / 2, 62);
+    g.font = `600 26px ${SERIF}`; g.fillStyle = '#f4e6c8'; [['POPCORN', '· · · ·  petit · grand'], ['BOISSONS', '· · · ·  cola · orange · lime'], ['BONBONS', '· · · ·  à la boîte'], ['CHOCOLAT CHAUD', '· · · ·  avec crème']].forEach(([a, b], i) => { g.textAlign = 'left'; g.fillText(a, 40, 112 + i * 36); g.textAlign = 'right'; g.fillText(b, w - 40, 112 + i * 36); }); });
   plane(3.2, 1.6, new THREE.MeshBasicMaterial({ map: menu, toneMapped: false }), -hw + 2.6, 3.1, hd - .06, Math.PI);
   R.exitDoor(3, hd - .04, Math.PI, { color: '#5a1218' });
   R.build();
@@ -63,24 +63,24 @@ export function mount(ctx) {
   const card = (g, a, b) => { g.fillStyle = '#0a0806'; g.fillRect(0, 0, 512, 218); g.strokeStyle = '#d8c9a0'; g.lineWidth = 2; g.strokeRect(22, 16, 468, 186); g.fillStyle = '#efe4c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 700 44px ${SERIF}`; g.fillText(a, 256, 96, 440); g.font = `400 18px ${SERIF}`; g.fillText(b, 256, 148); };
   const SCENES = [
     [7, (g, u, t) => { g.fillStyle = '#1c1a16'; g.fillRect(0, 0, 512, 218); g.strokeStyle = '#d8d0b8'; g.lineWidth = 3; g.beginPath(); g.arc(256, 109, 92, 0, 7); g.moveTo(256, 0); g.lineTo(256, 218); g.moveTo(0, 109); g.lineTo(512, 109); g.stroke(); const k = (u * 7) % 1; g.fillStyle = 'rgba(216,208,184,.25)'; g.beginPath(); g.moveTo(256, 109); g.arc(256, 109, 92, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.fill(); g.fillStyle = '#efe8d0'; g.font = `900 110px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(7 - Math.floor(u * 7)), 256, 116); }],
-    [4, (g) => card(g, 'The Majestic', 'proudly presents')],
-    [3, (g) => card(g, 'Midnight on Maple', 'a picture in one reel')],
+    [4, (g) => card(g, 'Le Majestic', 'a le plaisir de présenter')],
+    [3, (g) => card(g, 'Minuit, rue de l’Érable', 'un film en une bobine')],
     [10, (g, u, t) => { const gr = g.createLinearGradient(0, 0, 0, 218); gr.addColorStop(0, '#06091c'); gr.addColorStop(1, '#2a2444'); g.fillStyle = gr; g.fillRect(0, 0, 512, 218); g.fillStyle = '#f2edd8'; g.beginPath(); g.arc(400 - u * 60, 50, 22, 0, 7); g.fill();
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.3 + (i % 5) * .14})`; g.fillRect((i * 97) % 512, (i * 53) % 110, 2, 2); }
       for (let i = 0; i < 16; i++) { const x = ((i * 70 - u * 300) % 620 + 620) % 620 - 60, h = 60 + (i * 37) % 80; g.fillStyle = '#0a0a14'; g.fillRect(x, 218 - h, 52, h); g.fillStyle = '#ffd98a'; for (let k = 0; k < 6; k++) if ((i + k) % 3) g.fillRect(x + 8 + (k % 3) * 14, 218 - h + 10 + Math.floor(k / 3) * 22, 7, 10); }
       g.fillStyle = '#05050a'; g.fillRect(0, 196, 512, 22); const px = 120 + u * 200; g.fillRect(px - 5, 168, 10, 30); g.beginPath(); g.arc(px, 162, 7, 0, 7); g.fill(); g.fillStyle = 'rgba(255,220,150,.25)'; g.beginPath(); g.moveTo(300, 60); g.lineTo(280, 196); g.lineTo(330, 196); g.fill(); }],
-    [3, (g) => card(g, 'Robots in Love', 'a romance in two transistors')],
+    [3, (g) => card(g, 'Robots amoureux', 'une romance en deux transistors')],
     [9, (g, u, t) => { g.fillStyle = '#10202a'; g.fillRect(0, 0, 512, 218); g.fillStyle = '#1c3644'; g.fillRect(0, 150, 512, 68); const bot = (x, c, s) => { g.fillStyle = c; g.fillRect(x - 22, 96, 44, 54); g.fillRect(x - 16, 60, 32, 30); g.fillRect(x - 2, 46, 4, 14); g.fillStyle = '#ffe14a'; g.fillRect(x - 10, 70, 6, 6); g.fillRect(x + 4, 70, 6, 6); g.fillStyle = c; g.fillRect(x - 14, 150, 10, 22); g.fillRect(x + 4, 150, 10, 22); g.fillRect(x + s * 22, 104, s * (16 + Math.sin(t * 3) * 6), 8); };
       const d = 150 - Math.min(1, u * 1.6) * 80; bot(256 - d, '#7fc8d8', 1); bot(256 + d, '#d88ab0', -1); if (u > .6) { const s = 1 + Math.sin(t * 6) * .12; g.fillStyle = '#ff4a6a'; g.save(); g.translate(256, 60 - (u - .6) * 40); g.scale(s, s); g.beginPath(); g.moveTo(0, 10); g.bezierCurveTo(-22, -8, -10, -22, 0, -8); g.bezierCurveTo(10, -22, 22, -8, 0, 10); g.fill(); g.restore(); } }],
-    [3, (g) => card(g, 'The Last Train Home', 'a journey')],
+    [3, (g) => card(g, 'Le Dernier Train', 'un voyage')],
     [9, (g, u, t) => { const gr = g.createLinearGradient(0, 0, 0, 218); gr.addColorStop(0, '#f2a65a'); gr.addColorStop(.6, '#c2567a'); gr.addColorStop(1, '#3a2a5a'); g.fillStyle = gr; g.fillRect(0, 0, 512, 218); g.fillStyle = '#ffe9b0'; g.beginPath(); g.arc(380, 120, 30, 0, 7); g.fill();
       g.fillStyle = '#2a1c3a'; g.beginPath(); g.moveTo(0, 150); for (let x = 0; x <= 512; x += 32) g.lineTo(x, 130 + Math.sin(x * .02 + 1) * 18); g.lineTo(512, 218); g.lineTo(0, 218); g.fill(); g.fillStyle = '#120c1c'; g.fillRect(0, 180, 512, 38);
       const x0 = 560 - u * 900; for (let i = 0; i < 5; i++) { const x = x0 + i * 78; g.fillStyle = '#0c0812'; g.fillRect(x, 150, 72, 30); g.fillStyle = '#ffd98a'; for (let k = 0; k < 4; k++) g.fillRect(x + 8 + k * 16, 156, 9, 9); g.fillStyle = '#0c0812'; g.beginPath(); g.arc(x + 14, 182, 6, 0, 7); g.arc(x + 58, 182, 6, 0, 7); g.fill(); }
       g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x0 - 10 - i * 16, 140 - i * 9 - Math.sin(t * 2 + i) * 3, 6 + i * 2, 0, 7); g.fill(); } }],
-    [3, (g) => card(g, 'Captain Noodle', 'adventures in soup')],
+    [3, (g) => card(g, 'Capitaine Nouille', 'aventures dans la soupe')],
     [8, (g, u, t) => { g.fillStyle = '#04061a'; g.fillRect(0, 0, 512, 218); for (let i = 0; i < 60; i++) { const z = ((i * .137 + t * .25) % 1), a = i * 2.4, r = z * z * 300; g.fillStyle = `rgba(255,255,255,${z})`; g.fillRect(256 + Math.cos(a) * r, 109 + Math.sin(a) * r * .5, 1 + z * 3, 1 + z * 3); }
       const y = 109 + Math.sin(t * 1.4) * 18; g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(256, y, 54, 16, 0, 0, 7); g.fill(); g.fillStyle = '#9fe8ff'; g.beginPath(); g.ellipse(256, y - 12, 24, 16, 0, Math.PI, 0); g.fill(); g.strokeStyle = '#f4e6c8'; g.lineWidth = 3; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(226 + i * 20, y + 14); g.quadraticCurveTo(220 + i * 20 + Math.sin(t * 4 + i) * 8, y + 34, 228 + i * 20, y + 50); g.stroke(); } }],
-    [3, (g) => card(g, 'Intermission', 'the counter at the back is open')],
+    [3, (g) => card(g, 'Entracte', 'le comptoir du fond est ouvert')],
   ];
   const TOTAL = SCENES.reduce((a, s) => a + s[0], 0); let acc = 0, bright = .5;
   ticks.push((t, dt) => { if ((acc += dt) < 1 / 15) return; acc = 0; let u = t % TOTAL, i = 0; while (u > SCENES[i][0]) { u -= SCENES[i][0]; i++; }
@@ -95,5 +95,5 @@ export function mount(ctx) {
   const CH = [[196, 247, 294, 370], [165, 208, 247, 330], [175, 220, 262, 349], [147, 185, 220, 294]];
   ticks.push((t, dt) => { if (!live || (nextChord -= dt) > 0) return; nextChord = 5; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.03, now + 1.5); g.gain.linearRampToValueAtTime(0, now + 6); g.connect(out);
     for (const fr of CH[ci++ % 4]) for (const dt2 of [0, 3]) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = fr; o.detune.value = dt2; o.connect(g); o.start(now); o.stop(now + 6.2); } });
-  return R.api({ hud: 'The Majestic · appuie sur un fauteuil pour t’asseoir · la porte du fond ramène à la rue', start: { x: 3, z: hd - 2, yaw: 0 } });
+  return R.api({ hud: 'Le Majestic · appuie sur un fauteuil pour t’asseoir · la porte du fond ramène à la rue', start: { x: 3, z: hd - 2, yaw: 0 } });
 }

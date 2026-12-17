@@ -391,7 +391,8 @@ import { mount as mountCinema } from './cinema-vr.js';
 import { mount as mountCafe } from './cafe-vr.js';
 import { mount as mountGallery } from './gallery-vr.js';
 import { mount as mountGym } from './gym-vr.js';
-import { mountTown, TOWN } from './town-rooms.js';               /* ten more places on the avenue */
+import { mountTown, TOWN } from './town-rooms.js';
+import { mountTown2, TOWN2 } from './town-rooms2.js';             /* and twenty more */               /* ten more places on the avenue */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
@@ -2825,6 +2826,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
+  ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
   arcade:  () => mountArcade ({ ...streetRoom(), retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
@@ -4254,23 +4256,25 @@ function companyLine() {
 
 /* ---- the map: X on the left controller, or the X key, shows every place there is; press one and you are there ---- */
 const placesMap = (() => {
-  const ROWS = [[['🏋️', 'Gym', 'gym'], ['🔑', 'À louer', null], ['🧸', 'Jouets', 'toys'], ['🎬', 'Cinéma', 'cinema'], ['🍔', 'Diner', 'diner'], ['🦥', 'Pluuume', 'pluuume'], ['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum']],
-                [['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🚧', 'Bientôt', null], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Pub', 'pub'], ['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🔒', 'Fermé', null], ['💐', 'Fleurs', 'flowers']]];
-  const CW = 1500, CH = 760, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const ROWS = [[['🐠', 'Aquarium', 'aquarium'], ['🐶', 'Animalerie', 'pets'], ['🚒', 'Pompiers', 'fire'], ['🪐', 'Planétarium', 'planet'], ['🏋️', 'Gym', 'gym'], ['🥖', 'Boulangerie', 'bakery'], ['🧸', 'Jouets', 'toys'], ['🎬', 'Cinéma', 'cinema'], ['🍔', 'Casse-croûte', 'diner'], ['🦥', 'Pluuume', 'pluuume']],
+                [['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum'], ['🎁', 'Lutins', 'lutins'], ['🍫', 'Chocolat', 'choco'], ['🦋', 'Jardin', 'serre'], ['🎻', 'Luthier', 'luthier']],
+                [['🏊', 'Piscine', 'pool'], ['🧗', 'Escalade', 'climb'], ['⛸️', 'Patinoire', 'rink'], ['🎳', 'Quilles', 'bowling'], ['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🍁', 'Cabane à sucre', 'sucre'], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Pub', 'pub']],
+                [['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🎩', 'Magie', 'magic'], ['💐', 'Fleurs', 'flowers'], ['🎭', 'Marionnettes', 'puppets'], ['🎲', 'Ludothèque', 'ludo'], ['🚂', 'Trains', 'trains'], ['🎨', 'Atelier', 'atelier'], ['⛳', 'Mini-golf', 'minigolf']]];
+  const CW = 1500, CH = 1010, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 60; m.visible = false; m.name = 'places-map'; m.userData.hover = 0; scene.add(m); interactive.push(m);
   let hits = [];
   const draw = () => { const c = cv.getContext('2d'); hits = []; c.clearRect(0, 0, CW, CH); c.beginPath(); c.roundRect(6, 6, CW - 12, CH - 12, 40); c.fillStyle = 'rgba(8,12,22,0.95)'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#7fd4ff'; c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#eaf6ff'; c.font = '700 46px ' + UI_FACE; c.fillText('Où veux-tu aller ?', CW / 2, 58);
-    c.fillStyle = '#23262c'; c.fillRect(30, 330, CW - 60, 100); c.fillStyle = '#c9a227'; c.fillRect(30, 377, CW - 60, 6);
-    const here = inSpace ? spaceId : 'lab', tw = 114, gap = 34;
-    ROWS.forEach((row, r) => row.forEach(([icon, name, to], i) => { const x = 36 + i * tw + Math.floor(i / 4) * gap, y = r ? 444 : 110, on = to && (to === 'lab' || SPACES[to]), cur = to === here;
-      c.beginPath(); c.roundRect(x, y, tw - 10, 206, 18); c.fillStyle = cur ? '#1f6f5a' : on ? 'rgba(127,212,255,0.16)' : 'rgba(255,255,255,0.05)'; c.fill(); c.lineWidth = 3; c.strokeStyle = cur ? '#7dffc8' : on ? '#7fd4ff' : '#3a4250'; c.stroke();
-      c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 84); c.font = '600 21px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 166, tw - 16); c.globalAlpha = 1;
-      if (on) hits.push({ x, y, w: tw - 10, h: 206, to }); }));
-    const bw = 360, bx = CW / 2 - bw / 2; c.beginPath(); c.roundRect(bx, 342, bw, 76, 22); c.fillStyle = here === 'ville' ? '#1f6f5a' : '#12408a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fd4ff'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 34px ' + UI_FACE; c.fillText('🏙️  La rue', CW / 2, 382); hits.push({ x: bx, y: 342, w: bw, h: 76, to: 'ville' });
-    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 342, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 382); hits.push({ x: dx, y: 342, w: dw, h: 76, to: 'drone' }); }   /* the alley's secret, for Ray alone */
-    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Vise un endroit et appuie · X pour fermer', CW / 2, CH - 46); tx.needsUpdate = true; };
+    c.fillStyle = '#23262c'; c.fillRect(30, 468, CW - 60, 100); c.fillStyle = '#c9a227'; c.fillRect(30, 515, CW - 60, 6);
+    const here = inSpace ? spaceId : 'lab', TH = 172;
+    ROWS.forEach((row, r) => row.forEach(([icon, name, to], i) => { const tw = (CW - 62) / row.length, x = 36 + i * tw, y = [100, 284, 580, 764][r], on = to && (to === 'lab' || SPACES[to]), cur = to === here;
+      c.beginPath(); c.roundRect(x, y, tw - 10, TH, 18); c.fillStyle = cur ? '#1f6f5a' : on ? 'rgba(127,212,255,0.16)' : 'rgba(255,255,255,0.05)'; c.fill(); c.lineWidth = 3; c.strokeStyle = cur ? '#7dffc8' : on ? '#7fd4ff' : '#3a4250'; c.stroke();
+      c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 70); c.font = '600 22px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 140, tw - 18); c.globalAlpha = 1;
+      if (on) hits.push({ x, y, w: tw - 10, h: TH, to }); }));
+    const bw = 360, bx = CW / 2 - bw / 2; c.beginPath(); c.roundRect(bx, 480, bw, 76, 22); c.fillStyle = here === 'ville' ? '#1f6f5a' : '#12408a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fd4ff'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 34px ' + UI_FACE; c.fillText('🏙️  La rue', CW / 2, 520); hits.push({ x: bx, y: 480, w: bw, h: 76, to: 'ville' });
+    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' }); }   /* the alley's secret, for Ray alone */
+    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Vise un endroit et appuie · X pour fermer', CW / 2, CH - 36); tx.needsUpdate = true; };
   const goDrone = () => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v.droneSpot; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };

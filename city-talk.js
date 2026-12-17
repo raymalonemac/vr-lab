@@ -39,7 +39,7 @@ const PLACES = {
     'douze cartes, un chrono, et des étoiles à gagner.',
     'les Fractions jumelles t’y attendent sur le mur de droite.',
     'tu peux y battre ton meilleur temps.' ] },
-  arcade: { le: 'l’arcade Pixel Palace', de: 'de l’arcade Pixel Palace', au: 'à l’arcade Pixel Palace', acts: [
+  arcade: { le: 'l’arcade du Palais des Pixels', de: 'de l’arcade du Palais des Pixels', au: 'à l’arcade du Palais des Pixels', acts: [
     'les bornes y brillent de toutes les couleurs.',
     'on y trouve des bornes et des flippers qui clignotent.',
     'c’est un vrai palais de pixels.',
@@ -92,7 +92,7 @@ const PLACES = {
     'il y a un sac de frappe qui se balance.',
     'l’horloge du mur donne la vraie heure.',
     'on y trouve des vélos et des haltères.' ] },
-  diner: { le: 'le diner', de: 'du diner', au: 'au diner', acts: [
+  diner: { le: 'le casse-croûte', de: 'du casse-croûte', au: 'au casse-croûte', acts: [
     'on s’assoit sur une banquette comme dans les films.',
     'il y a des tabourets tout le long du comptoir.',
     'il est ouvert jour et nuit.' ] },
@@ -125,6 +125,86 @@ const PLACES = {
     'on s’assoit sur un tabouret au comptoir.',
     'c’est tout rose et ça donne faim.' ] },
   /* a landmark only: nobody is sent there */
+  aquarium: { le: 'l’aquarium', de: 'de l’aquarium', au: 'à l’aquarium', acts: [
+    'un requin passe au-dessus de ta tête dans le tunnel de verre.',
+    'les méduses montent et descendent dans leurs grands tubes.',
+    'il y a un bassin où l’on voit des étoiles de mer.' ] },
+  planet: { le: 'le planétarium', de: 'du planétarium', au: 'au planétarium', acts: [
+    'les huit planètes tournent autour du Soleil.',
+    'on s’assoit dans un fauteuil et on regarde les étoiles.',
+    'Saturne a ses anneaux, tu verras !' ] },
+  bowling: { le: 'la salle de quilles', de: 'de la salle de quilles', au: 'à la salle de quilles', acts: [
+    'les boules roulent toutes seules et font des abats.',
+    'tout brille en rose et en bleu.',
+    'il y a cinq allées et des banquettes.' ] },
+  choco: { le: 'la chocolaterie', de: 'de la chocolaterie', au: 'à la chocolaterie', acts: [
+    'une fontaine de chocolat coule au milieu.',
+    'ça sent bon le cacao jusque dans la rue.',
+    'les chocolats défilent sur un petit tapis.' ] },
+  pets: { le: 'l’animalerie', de: 'de l’animalerie', au: 'à l’animalerie', acts: [
+    'les chiots et les chatons jouent derrière la vitre.',
+    'il y a un perroquet rouge sur son perchoir.',
+    'les hamsters courent partout dans leur maison.' ] },
+  fire: { le: 'la caserne de pompiers', de: 'de la caserne de pompiers', au: 'à la caserne de pompiers', acts: [
+    'il y a un vrai gros camion rouge avec sa grande échelle.',
+    'tu peux faire sonner la cloche.',
+    'le chien des pompiers t’attend près du camion.' ] },
+  luthier: { le: 'le luthier', de: 'du luthier', au: 'chez le luthier', acts: [
+    'chaque instrument joue une note quand tu le vises.',
+    'il y a un piano à queue, une batterie et des trompettes.',
+    'les guitares couvrent tout le mur du fond.' ] },
+  serre: { le: 'le jardin d’hiver', de: 'du jardin d’hiver', au: 'au jardin d’hiver', acts: [
+    'des papillons volent partout autour de toi.',
+    'il y a un pont rouge au-dessus des carpes.',
+    'une cascade coule tout au fond.' ] },
+  lutins: { le: 'l’atelier des lutins', de: 'de l’atelier des lutins', au: 'à l’atelier des lutins', acts: [
+    'les lutins emballent les cadeaux sur le tapis roulant.',
+    'le traîneau est déjà chargé.',
+    'ton nom est sur la liste des enfants sages.' ] },
+  rink: { le: 'la patinoire', de: 'de la patinoire', au: 'à la patinoire', acts: [
+    'les patineurs tournent sur la glace.',
+    'on s’assoit dans les gradins avec un chocolat chaud.',
+    'la surfaceuse est garée dans le coin.' ] },
+  sucre: { le: 'la cabane à sucre', de: 'de la cabane à sucre', au: 'à la cabane à sucre', acts: [
+    'la tire d’érable coule sur la neige.',
+    'on mange aux grandes tables à carreaux.',
+    'vise le violon : il joue un petit reel.' ] },
+  minigolf: { le: 'le mini-golf', de: 'du mini-golf', au: 'au mini-golf', acts: [
+    'tout brille dans le noir.',
+    'il y a un moulin, un volcan et une boucle.',
+    'les balles font le parcours toutes seules.' ] },
+  atelier: { le: 'l’atelier d’art', de: 'de l’atelier d’art', au: 'à l’atelier d’art', acts: [
+    'le tour du potier tourne tout le temps.',
+    'il y a des chevalets et plein de couleurs.',
+    'la grande table est pour les petits artistes.' ] },
+  bakery: { le: 'la boulangerie', de: 'de la boulangerie', au: 'à la boulangerie', acts: [
+    'les croissants sortent du four.',
+    'ça sent le pain chaud.',
+    'il y a des baguettes jusqu’au plafond.' ] },
+  magic: { le: 'le magasin de magie', de: 'du magasin de magie', au: 'au magasin de magie', acts: [
+    'un lapin sort du chapeau quand tu le vises.',
+    'la boule de cristal fait des étincelles.',
+    'des cartes volent toutes seules au-dessus du comptoir.' ] },
+  puppets: { le: 'le théâtre de marionnettes', de: 'du théâtre de marionnettes', au: 'au théâtre de marionnettes', acts: [
+    'Guignolet et le Loup jouent leur histoire.',
+    'on s’assoit sur les petits bancs de couleur.',
+    'ça finit toujours par un goûter.' ] },
+  pool: { le: 'la piscine', de: 'de la piscine', au: 'à la piscine', acts: [
+    'une grande glissade tourne jusqu’au bassin.',
+    'les nageurs font leurs longueurs.',
+    'il y a des chaises longues pour se reposer.' ] },
+  climb: { le: 'la salle d’escalade', de: 'de la salle d’escalade', au: 'à la salle d’escalade', acts: [
+    'les grimpeurs montent jusqu’au plafond.',
+    'le mur est plein de prises de toutes les couleurs.',
+    'il y a un gros rocher pour s’entraîner.' ] },
+  trains: { le: 'le club des trains', de: 'du club des trains', au: 'au club des trains', acts: [
+    'trois petits trains tournent dans un village miniature.',
+    'il y a un tunnel sous la montagne et un pont.',
+    'le chef de gare a une vraie casquette.' ] },
+  ludo: { le: 'la ludothèque', de: 'de la ludothèque', au: 'à la ludothèque', acts: [
+    'il y a un jeu d’échecs géant.',
+    'le puissance 4 est plus grand que toi.',
+    'les murs sont couverts de jeux de société.' ] },
   pub: { le: 'le pub', de: 'du pub', au: 'au pub' },
 };
 /* lots that lead nowhere yet, good for saying « next to… »; by the lot's own id */
@@ -189,7 +269,7 @@ const GAME_REC = [
   'Va voir si tu peux battre le chrono au club FlashMath.', 'Le club FlashMath, c’est douze cartes et un chrono.',
   'À l’école de danse, Bassliner 303 te laisse créer ta musique.', 'Derrière la porte de l’école de danse, c’est la fête de Bassliner 303.',
   'À La Cabine, tu habilles ton avatar comme tu veux.', 'À La Cabine, il y a des costumes de fée et de licorne.',
-  'L’arcade Pixel Palace brille de mille feux.', 'Au magasin de jouets, un train tourne sans s’arrêter.' ];
+  'L’arcade du Palais des Pixels brille de mille feux.', 'Au magasin de jouets, un train tourne sans s’arrêter.' ];
 
 /* ---- what the buttons do (checked against the lab's own controls) ---- */
 const TIP_OPEN = ['Astuce : ', 'Le savais-tu ? ', 'Petit truc : ', 'Bon à savoir : ', 'Psst… ', 'Un secret de la ville : ', 'Pour t’aider : '];

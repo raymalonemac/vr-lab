@@ -29,21 +29,25 @@ import { cityPark } from './city-park.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityCar } from './city-car.js';
 
-export const CITY = { RW: 6.4, HALF: 11, LEN: 88, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-32, 32], CH: 5, DEPTH: 16 };
+export const CITY = { RW: 6.4, HALF: 11, LEN: 152.5, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-96.5, -32, 32, 96.5], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 /* the shops, west to east, on each side of each block: [id, width m, floors above the shop, wall tile] */
-const BLOCKS = [-88, -23.5, 40.5];
+const BLOCKS = [-152.5, -88, -23.5, 40.5, 105];
 const LOTS = {
-  N: [[['gym', 13, 5, 4], ['rent1', 10, 4, 0], ['laundry', 10.5, 6, 1], ['cinema', 14, 2, 5]],
+  N: [[['aquarium', 14, 4, 0], ['pets', 10, 3, 0], ['fire', 12.5, 2, 0], ['planet', 11, 5, 0]],
+      [['gym', 13, 5, 4], ['bakery', 10, 4, 0], ['laundry', 10.5, 6, 1], ['cinema', 14, 2, 5]],
       [['diner', 10, 3, 0], ['school', 16, 3, 0], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
-      [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]]],
-  S: [[['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['soon', 11, 5, 1], ['barber', 13.5, 4, 0]],
+      [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]],
+      [['lutins', 11, 4, 0], ['choco', 10, 5, 0], ['serre', 13.5, 3, 0], ['luthier', 13, 4, 0]]],
+  S: [[['pool', 14, 3, 0], ['climb', 11, 6, 0], ['rink', 12.5, 3, 0], ['bowling', 10, 4, 0]],
+      [['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['sucre', 11, 5, 1], ['barber', 13.5, 4, 0]],
       [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['clothes', 11, 8, 2], ['coffee', 12, 5, 1]],
-      [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['later', 8, 5, 1], ['alley', 4, 0, 0], ['flowers', 11, 6, 5]]],   /* 'alley': a gap between two houses, and what hides at the end of it (city-drone.js) */
+      [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['magic', 8, 5, 1], ['alley', 4, 0, 0], ['flowers', 11, 6, 5]],   /* 'alley': a gap between two houses, and what hides at the end of it (city-drone.js) */
+      [['puppets', 9.5, 3, 0], ['ludo', 9, 5, 0], ['trains', 10, 4, 0], ['atelier', 9, 4, 0], ['minigolf', 10, 3, 0]]],
 };
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
-const HOME_X = (() => { for (let b = 0; b < 3; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
+const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
 export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, heads = () => [], setYaw = null }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
@@ -182,7 +186,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
   const cityRect = { x0: -FAR - 25, x1: FAR + 25, z0: -135, z1: 135 };
   flat(asphaltT, cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 8, .62);
-  const SLABS = [[-FAR, CX[0] - CH], [CX[0] + CH, CX[1] - CH], [CX[1] + CH, FAR]];
+  const EDG = [-FAR, ...CX, FAR], SLABS = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH : -FAR, i < CX.length ? e - CH : FAR]);
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
     flat(walkT, x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .9);   /* up to the curb stone, not under it */
     put('box', 'plain', x1 - x0, .15, .2, (x0 + x1) / 2, -.074, sd * (RW + .1), '#8b8a85');                                                   /* the curb along the avenue */
@@ -190,7 +194,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
   /* paint on the road */
   const paint = (x0, x1, z0, z1, c = '#c9c7bd') => put('box', 'paint', x1 - x0, .006, z1 - z0, (x0 + x1) / 2, RY + .005, (z0 + z1) / 2, c);
-  const RUNS = [[-FAR, CX[0] - CH - 4.4], [CX[0] + CH + 4.4, HOME_X - 2.7], [HOME_X + 2.7, CX[1] - CH - 4.4], [CX[1] + CH + 4.4, FAR]];
+  const RUNS = EDG.slice(1).flatMap((e, i) => { const a = i ? EDG[i] + CH + 4.4 : -FAR, b = i < CX.length ? e - CH - 4.4 : FAR; return HOME_X > a && HOME_X < b ? [[a, HOME_X - 2.7], [HOME_X + 2.7, b]] : [[a, b]]; });
   for (const [x0, x1] of RUNS) {
     paint(x0, x1, -.16, -.06, '#c9a227'); paint(x0, x1, .06, .16, '#c9a227');                 /* double yellow */
     for (const sd of [-1, 1]) { paint(x0, x1, sd * 3.3 - .05, sd * 3.3 + .05); paint(x0, x1, sd * 4.4 - .05, sd * 4.4 + .05);   /* the bike lane */
@@ -243,7 +247,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     /* the block's two ends look onto the side streets */
     const first = BLOCKS[bi], last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
     if (bi > 0) { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
-    if (bi < 2) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
+    if (bi < BLOCKS.length - 1) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
   });
   /* the alley: the two houses' side walls come down to the ground here, and a low back wall closes it */
   if (alley) { const a = alley, zf = a.zf, zb = zf + a.side * a.deep, L = W.look(4242), za = Math.min(zf, zb), zc = Math.max(zf, zb);
@@ -264,7 +268,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       if (sx > 0) { W.shopRow(xf, z0, xf, z1, bn); W.face(xf, z0, xf, z1, GF, h, L, o); } else { W.shopRow(xf, z1, xf, z0, bn); W.face(xf, z1, xf, z0, GF, h, L, o); }
       roof(xf, xf + sx * DEPTH, z0, z1, h, bn); z += d; } }
   /* behind the first row, more town, row on row: from above there is no bare ground between the streets */
-  { const gaps = [[-FAR, CX[0] - CH - 3.5 - DEPTH], [CX[0] + CH + 3.5 + DEPTH, CX[1] - CH - 3.5 - DEPTH], [CX[1] + CH + 3.5 + DEPTH, FAR]];
+  { const gaps = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH + 3.5 + DEPTH : -FAR, i < CX.length ? e - CH - 3.5 - DEPTH : FAR]);
     for (const sd of [-1, 1]) for (let row = 0; row < 5; row++) for (const [ga, gb] of gaps) { let x = ga; const za = sd * (HALF + DEPTH * (row + 1) + .2), zb = sd * (HALF + DEPTH * (row + 2) - .2), z0 = Math.min(za, zb), z1 = Math.max(za, zb);
       while (x < gb - 1) { let w = 11 + rnd() * 12; if (gb - x - w < 9) w = gb - x; const x0 = x, x1 = x + w; x = x1; if (row > 1 && (Math.abs(x0) > 190 || rnd() < .12)) continue;
         const fl = 3 + Math.floor(rnd() * (row ? 12 : 8)), h = GF + fl * FL, L = W.look(++bn, fl > 11), o = { coarse: row < 2 && Math.abs(x0) < 120 ? 2 : 3 };
