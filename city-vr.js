@@ -28,14 +28,14 @@ const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const BLOCKS = [-88, -23.5, 40.5];
 const LOTS = {
   N: [[['gym', 13, 5, 4], ['rent1', 10, 4, 0], ['laundry', 10.5, 6, 1], ['school', 14, 3, 0]],
-      [['diner', 10, 3, 0], ['cinema', 16, 2, 5], ['arcade', 11, 5, 4], ['deli', 10, 7, 1]],
+      [['diner', 10, 3, 0], ['cinema', 16, 2, 5], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
       [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]]],
   S: [[['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['soon', 11, 5, 1], ['barber', 13.5, 4, 0]],
-      [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['rent3', 11, 8, 2], ['coffee', 12, 5, 1]],
+      [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['clothes', 11, 8, 2], ['coffee', 12, 5, 1]],
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['later', 10, 5, 1], ['flowers', 13, 6, 5]]],
 };
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = null, heads = () => [] }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, heads = () => [] }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -315,7 +315,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, MATS, GEOS, ENV, keys, ticks, click, go, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, MATS, GEOS, ENV, keys, ticks, click, go, can, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
   for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
@@ -359,7 +359,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hud: 'Centre-ville · le cinéma est en face, O’Malone’s derrière toi · vise une porte et appuie pour entrer',
     get start() { return backAt || { x: -5.5, z: 7.7, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
-    comingBack(from) { const s = shops.find(o => o.id === from); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
+    comingBack(from) { const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5 },
     _shops: shops, _parts: parts,
   };
