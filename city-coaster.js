@@ -19,7 +19,9 @@ const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Ari
 /* the track: a turtle lays it down piece by piece (length m, yaw°, pitch°), then a slow curve closes it back to the station */
 function coasterTrack(SEG) {
   const D = Math.PI / 180, P = [], Z = [], RL = []; let x = -30, y = 4, z = 250, yaw = 90 * D, pit = 0, roll = 0;
-  for (const sg of SEG) { if (sg[0] === 'h') { const [, len, dy = 0, yT, zone = '', turns = 0] = sg, n = Math.round(len), y0 = y;   /* a smooth rise or fall to a height, turning as it goes */
+  for (const sg of SEG) { if (sg[0] === 'loop') { const [, r, w] = sg, n = Math.round(2 * Math.PI * r), x0 = x, y0 = y, z0 = z, fx = Math.sin(yaw), fz = Math.cos(yaw), sx = Math.cos(yaw), sz = -Math.sin(yaw);   /* a full vertical circle, sliding sideways as it goes so the way out clears the way in */
+      for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, e = (1 - Math.cos(a / 2)) / 2; P.push([x0 + fx * r * Math.sin(a) + sx * w * e, y0 + r * (1 - Math.cos(a)), z0 + fz * r * Math.sin(a) + sz * w * e]); Z.push(''); RL.push(roll); } x = x0 + sx * w; z = z0 + sz * w; pit = 0; continue; }
+    if (sg[0] === 'h') { const [, len, dy = 0, yT, zone = '', turns = 0] = sg, n = Math.round(len), y0 = y;   /* a smooth rise or fall to a height, turning as it goes */
       for (let i = 0; i < n; i++) { P.push([x, y, z]); Z.push(zone); RL.push(roll); const t = (i + .5) / n, sl = (yT - y0) * 30 * t * t * (1 - t) * (1 - t) / len; pit = Math.asin(Math.max(-.95, Math.min(.95, sl))); yaw += dy * D / n; roll += turns * 2 * Math.PI / n; x += Math.cos(pit) * Math.sin(yaw); y += Math.sin(pit); z += Math.cos(pit) * Math.cos(yaw); } pit = 0; continue; }
     const [len, dy = 0, dp = 0, zone = '', turns = 0] = sg, n = Math.round(len); for (let i = 0; i < n; i++) { P.push([x, y, z]); Z.push(zone); RL.push(roll); yaw += dy * D / n; pit += dp * D / n; roll += turns * 2 * Math.PI / n; x += Math.cos(pit) * Math.sin(yaw); y += Math.sin(pit); z += Math.cos(pit) * Math.cos(yaw); } }
   /* close: a cubic from the end back to the start */
@@ -53,6 +55,7 @@ const SEG = [
   ['h', 90, 90, 16], ['h', 90, 90, 6],                                      /* wave turn */
   [80, 0, 0, 'launch'], [110, 0, 88], [62, 0, -176], [110, 0, 88],            /* launch into the top hat */
   ['h', 165, 180, 34],                                                      /* low turn */
+  ['loop', 26, 7],                                                           /* the loop: 52 m of it, right over your head; you come out 7 m to the side of where you went in */
   [35, 0, 0], ['h', 110, 0, 60], ['h', 45, 0, 62, '', 1], ['h', 140, 0, 20],            /* zero-g roll */
   [52, 0, 0, 'brake'], [20, 0, 0, 'brake'], ['h', 141, -270, 4, 'home'],      /* the brakes, the turn home */
 ];
