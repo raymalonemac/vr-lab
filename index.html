@@ -2905,6 +2905,7 @@ async function toggleMic() {
   hudText();
 }
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleMic(); });
+addEventListener('keydown', e => { if (e.code === 'KeyY' && !e.repeat && inSpace && space && space.toggleDay && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) space.toggleDay(); });   /* day / night downtown */
 
 
 /* Put the player at the middle of a space, facing into it.
@@ -4087,6 +4088,8 @@ renderer.setAnimationLoop(now => {
   for (const c of controllers) {
     const src = c.userData.src, gp = src && src.gamepad;
     if (!gp) continue;
+    /* Y on the left controller: day / night, where the place has both (the street) */
+    if (src.handedness === 'left' && gp.buttons[5]) { const down = gp.buttons[5].pressed; if (down && !c.userData.yWas && inSpace && space && space.toggleDay) { space.toggleDay(); try { gp.hapticActuators && gp.hapticActuators[0] && gp.hapticActuators[0].pulse(.5, 40); } catch (_) {} } c.userData.yWas = down; }
     const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
     h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0, thumbDown(gp.buttons) ? 1 : 0);
   }

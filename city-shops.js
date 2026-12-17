@@ -258,7 +258,7 @@ export function shopFronts(K) {
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
     const Wc = s.w * 100, pw = Math.min(2048, Math.round(Wc * PX)), ph = Math.round(480 * PX); let dx = Wc / 2;
     const t = tex(pw, ph, g => { g.scale(pw / Wc, ph / 480); try { dx = (s.id === 'school' ? paintSchool : s.id === 'cinema' ? paintCinema : paintFront)(g, Wc, s, S); } catch (e) { console.warn('city: shop ' + s.id, e); } });
-    const xc = (s.x0 + s.x1) / 2; plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI);
+    const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); K.dayBits.tint.push([front.material, 1.5]);
     const wx = c => s.side < 0 ? s.x0 + c / 100 : s.x1 - c / 100;
     addDoor(s, S, wx(dx), S.door[1]); if (s.id === 'cinema') addDoor(s, S, wx(Wc * .71), S.door[1]);
     if (!S.dark) pool(xc, s.zf - s.side * 2.3, s.w * 1.05, 6.4, `rgb(${S.lit})`, .3);

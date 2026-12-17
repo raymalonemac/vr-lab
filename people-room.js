@@ -166,7 +166,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '🧔', title: 'Barbe', kind: 'tiles', slot: 'beard', also: 'moustache' },
     { icon: '〰', title: 'Sourcils', kind: 'tiles', slot: 'eyebrows' },
     { icon: '🚀', title: 'Astronaute', kind: 'astro' },   /* Ray's alone: one press puts the whole suit on */
+    { icon: '☀️', title: 'Jour ou nuit en ville', kind: 'day' },   /* the street by day or by night, for those with no Y button to press */
   ];
+  const DAY_KEY = 'vrlab.ville.day', isDay = () => { try { return localStorage.getItem(DAY_KEY) === '1'; } catch (_) { return false; } };
   let sec = 0, page = 0;
 
   /* the board, to the right of the mirror */
@@ -187,8 +189,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const t = tex(256, 256, (g, w) => {
       g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, 7); g.fillStyle = 'rgba(6,24,28,.9)'; g.fill();
       g.lineWidth = 8; g.strokeStyle = ACC; g.stroke();
-      g.font = `110px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s.icon, w / 2, w / 2 + 8);
+      g.font = `110px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s.kind === 'day' ? (isDay() ? '☀️' : '🌙') : s.icon, w / 2, w / 2 + 8);
     });
+    /* the day key shows what the street is set to: a sun or a moon */
+    const other = s.kind !== 'day' ? null : tex(256, 256, (g, w) => { g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, 7); g.fillStyle = 'rgba(6,24,28,.9)'; g.fill(); g.lineWidth = 8; g.strokeStyle = ACC; g.stroke(); g.font = `110px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(isDay() ? '🌙' : '☀️', w / 2, w / 2 + 8); });
     /* a round key standing proud of the wall, its picture on its face */
     const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .035, 40), std('#0d2a30', { roughness: .4, metalness: .3 }));
     m.rotation.x = Math.PI / 2;
@@ -201,7 +205,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     m.userData = { hover: 0, down: 0, icon: true, face: faceM, onSelect: () => {
       m.userData.down = 1; click(); picker = null;
       if (s.kind === 'astro') { wearAstronaut(); return; }
+      if (s.kind === 'day') { try { localStorage.setItem(DAY_KEY, isDay() ? '0' : '1'); } catch (_) {} const mp = faceM.material.map; faceM.material.map = faceM.userData.other; faceM.userData.other = mp; faceM.material.needsUpdate = true; return; }
       sec = i; page = 0; dirty = true; } };
+    if (other) faceM.userData.other = other;
     if (s.kind === 'astro') { g.visible = false; m.userData.rayOnly = g; }
     m.name = 'icon-' + i;
     keys.push(m);

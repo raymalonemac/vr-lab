@@ -39,6 +39,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
+  const dayBits = { night: [], tint: [] };   /* what only shows at night, and what is painted dark and must be brightened by day: [material, how much] */
   const rnd = (() => { let s = 20261217; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const pick = a => a[Math.floor(rnd() * a.length)];
   const aniso = Math.min(low ? 2 : 8, renderer ? renderer.capabilities.getMaxAnisotropy() : 4);
@@ -70,13 +71,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.restore();
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false, depthWrite: false }));
-    sky.renderOrder = -10; sky.frustumCulled = false; group.add(sky);
+    sky.renderOrder = -10; sky.frustumCulled = false; group.add(sky); dayBits.sky = sky; dayBits.skyT = skyT;
     /* the stars are points of light, sharp at any distance: many faint, a few bright */
     for (const [n, size] of [[low ? 1300 : 2400, 1.5], [170, 2.7]]) { const p = [], c = [];
       for (let i = 0; i < n; i++) { const el = Math.asin(.05 + rnd() * .95), az = rnd() * Math.PI * 2, b = (size > 2 ? .7 + rnd() * .3 : .2 + Math.pow(rnd(), 2) * .7) * Math.min(1, el / .3), k = rnd();
         p.push(Math.cos(el) * Math.cos(az) * 780, Math.sin(el) * 780, Math.cos(el) * Math.sin(az) * 780); c.push(b * (k < .15 ? 1 : k < .3 ? .75 : .95), b * (k < .15 ? .85 : .9), b * (k < .15 ? .68 : 1)); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); }
+      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); dayBits.night.push(st); }
     /* the rest of the town, far off: towers against the sky, their windows lit */
     const lineT = tex(low ? 1024 : 2048, 512, (g, w, h) => {
       g.clearRect(0, 0, w, h);
@@ -92,12 +93,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     });
     lineT.wrapS = THREE.RepeatWrapping; lineT.repeat.set(3, 1);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(520, 520, 190, 64, 1, true), new THREE.MeshBasicMaterial({ map: lineT, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false }));
-    ring.position.y = 80; ring.renderOrder = -9; ring.frustumCulled = false; group.add(ring);
+    ring.position.y = 80; ring.renderOrder = -9; ring.frustumCulled = false; group.add(ring); dayBits.ring = ring;
   }
 
   /* ---------------- light: the sky's own glow and the moon; the lamps are painted pools ---------------- */
-  group.add(new THREE.HemisphereLight(0x9fb2e6, 0x6a4f38, low ? 1.25 : 1.1));
-  { const moon = new THREE.DirectionalLight(0xb9cdff, .55); moon.position.set(40, 90, -70); group.add(moon); }
+  const hemi = new THREE.HemisphereLight(0x9fb2e6, 0x6a4f38, low ? 1.25 : 1.1); group.add(hemi);
+  const moon = new THREE.DirectionalLight(0xb9cdff, .55); moon.position.set(40, 90, -70); group.add(moon);   /* the moon by night, the sun by day */
 
   /* ---------------- four shapes, drawn as instances ---------------- */
   const ENV = (() => { const t = tex(512, 256, (g, w, h) => {
@@ -317,7 +318,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
   for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
@@ -327,7 +328,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     const t = batchTex[key] || (key === 'gshop' ? gshopT : tileTex[+key.slice(1)]); if (!batchTex[key]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); m.frustumCulled = false; group.add(m);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); m.frustumCulled = false; group.add(m); if (key !== 'ads') dayBits.tint.push([m.material, 2.3]);
   }
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
@@ -336,18 +337,33 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
   const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
-    pools.forEach(([x, y, z, sx, sz, c], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); }
+    pools.forEach(([x, y, z, sx, sz, c], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); dayBits.night.push(im); }
   for (const [size, arr] of Object.entries(halos)) { if (!arr.length) continue;
     const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .26, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
-    pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); }
+    pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); dayBits.night.push(pts); }
 
   /* ---------------- coming and going ---------------- */
+  /* ---------------- day and night ---------------- */
+  /* By day: a blue sky and a sun where the moon was, real light on the road, the cars and the people, the painted walls
+     brightened, and everything that is only light (pools, halos, stars, headlight beams) put away. The choice is kept on
+     this device ('vrlab.ville.day'), so the sun/moon key in the dressing room sets it for those without a controller. */
+  const DAY_KEY = 'vrlab.ville.day'; let day = false, dayT = null;
+  const readDay = () => { try { return localStorage.getItem(DAY_KEY) === '1'; } catch (_) { return false; } };
+  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); scene.fog.near = on ? 160 : 90; scene.fog.far = on ? 1100 : 620; };
+  const setDay = on => { day = !!on;
+    if (on && !dayT) dayT = tex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#1b56c0'); gr.addColorStop(.55, '#4d93e6'); gr.addColorStop(.9, '#a9d2f8'); gr.addColorStop(1, '#dcefff'); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#9aa8b4'; g.fillRect(0, h / 2, w, h / 2);
+      const el = 44 * Math.PI / 180, sx = w * .685, sy = h / 2 * (1 - el / (Math.PI / 2)), st = 1 / Math.cos(el), gl = g.createRadialGradient(sx, sy, 0, sx, sy, 90); gl.addColorStop(0, 'rgba(255,250,225,1)'); gl.addColorStop(.12, 'rgba(255,244,200,.9)'); gl.addColorStop(.3, 'rgba(255,240,200,.3)'); gl.addColorStop(1, 'rgba(255,240,200,0)');
+      g.save(); g.translate(sx, sy); g.scale(st, 1); g.translate(-sx, -sy); g.fillStyle = gl; g.fillRect(sx - 90, sy - 90, 180, 180); g.restore(); });
+    for (const o of dayBits.night) o.visible = !on; for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1);
+    dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.needsUpdate = true; dayBits.ring.material.color.setRGB(...(on ? [3, 3.3, 3.8] : [1, 1, 1]));
+    hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 2.6 : (low ? 1.25 : 1.1); moon.color.set(on ? 0xfff1d6 : 0xb9cdff); moon.intensity = on ? 2.6 : .55;
+    if (live) fogFor(on); };
   let live = false, keep = null, backAt = null;
   const settle = () => {   /* the night air and a long view, put back when you leave */
     keep = { far: camera.far, cnear: camera.near, near: scene.fog ? scene.fog.near : 0, color: scene.fog ? scene.fog.color.getHex() : 0 };
-    camera.far = 1300; camera.near = .16;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.set(0x0c1020); scene.fog.near = 90; scene.fog.far = 620; }
+    camera.far = 1300; camera.near = .16;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); setDay(readDay()); fogFor(day);
   };
   const unsettle = () => { if (!keep) return; camera.far = keep.far; camera.near = keep.cnear; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.setHex(keep.color); scene.fog.near = keep.near; } keep = null; };
   function update(t, dt, hovered, ray, held) {
@@ -358,7 +374,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     group, console: keys, update,
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
     allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); },
-    hud: 'Centre-ville · le cinéma est en face, O’Malone’s derrière toi · vise une porte et appuie pour entrer',
+    hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
+    toggleDay() { setDay(!day); try { localStorage.setItem(DAY_KEY, day ? '1' : '0'); } catch (_) {} click(); return day; },
     get start() { return backAt || { x: -4.4, z: 7.9, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     comingBack(from) { const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },

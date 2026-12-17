@@ -97,7 +97,7 @@ export function traffic(K) {
   const LIT = { r: new THREE.Color('#ff2a1c'), y: new THREE.Color('#ffb81f'), g: new THREE.Color('#2bff8a') }, DIM = { r: new THREE.Color('#2a0806'), y: new THREE.Color('#2a1c05'), g: new THREE.Color('#062a16') }, WALK = new THREE.Color('#aebfd0'), DONT = new THREE.Color('#d4500c');
   const glowT = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const dots = (n, size) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const p = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); return geo; };
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); geo.pts = p; return geo; };
   const headGlow = dots(heads.length, 2.6); heads.forEach((h, n) => headGlow.attributes.position.setXYZ(n, h.x, h.y, h.z));
   let shown = '';
   const showLights = t => { const st = CX.map((_, i) => phase(i, t)), key = st.join(''); if (key === shown) return; shown = key;
@@ -138,6 +138,7 @@ export function traffic(K) {
   const beamGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(.5, 0, 0);   /* lies on the road, running forward (+x) from the nose */
   const beams = new THREE.InstancedMesh(beamGeo, new THREE.MeshBasicMaterial({ map: beamT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: .5, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), moving.length); beams.frustumCulled = false; beams.renderOrder = 2; group.add(beams);
   const carGlow = dots(moving.length * 2, 1.7), S3 = new THREE.Vector3(), cam = new THREE.Vector3();
+  if (K.dayBits) K.dayBits.night.push(beams, carGlow.pts);   /* headlights matter at night only */
 
   /* ---------------- driving ---------------- */
   const A = 2.4, Bk = 4.5;
