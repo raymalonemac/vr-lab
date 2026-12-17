@@ -303,6 +303,8 @@ import { mount as mountCinema } from './cinema-vr.js';
 import { mount as mountCafe } from './cafe-vr.js';
 import { mount as mountGallery } from './gallery-vr.js';
 import { mount as mountGym } from './gym-vr.js';
+import { mountTown, TOWN } from './town-rooms.js';               /* ten more places on the avenue */
+import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
@@ -2715,6 +2717,8 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
+  ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
+  flash:   () => mountFlash  (streetRoom()),
   arcade:  () => mountArcade (streetRoom()),
   cinema:  () => mountCinema (streetRoom()),
   cafe:    () => mountCafe   (streetRoom()),
