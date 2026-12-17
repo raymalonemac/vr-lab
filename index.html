@@ -2082,9 +2082,10 @@ if (aboutWall) {
   const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); hopTo('cabine'); });
   avatarBtn.name = 'avatar-key';
   /* the pub: a round beer key right of the radio. O'Malone's is by code only: the first press brings
-     up a little letter pad; the right word opens the door and is remembered on this device. */
+     up a little letter pad; the right word opens the door. It is asked every time (children may share the device). */
   { const PUB_HASH = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c', PUB_KEY = 'vrlab.pub';
-    const pubOpen = () => { try { return localStorage.getItem(PUB_KEY) === PUB_HASH; } catch (_) { return false; } };
+    try { localStorage.removeItem(PUB_KEY); } catch (_) {}   /* never kept: children may use the same device */
+    const pubOpen = () => false;
     const beerTex = bake(256, 256, c => { c.clearRect(0, 0, 256, 256);
       c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.9)'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#e0b25a'; c.stroke();
       c.font = '130px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍺', 128, 136); });
@@ -2108,7 +2109,7 @@ if (aboutWall) {
     const tryCode = async () => {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(typed.toLowerCase()));
       const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      if (hex === PUB_HASH) { try { localStorage.setItem(PUB_KEY, PUB_HASH); } catch (_) {} pad.visible = false; typed = ''; hopTo('pub'); }
+      if (hex === PUB_HASH) { pad.visible = false; typed = ''; hopTo('pub'); }
       else { typed = ''; note = 'Non. Essaie encore.'; drawPad(); } };
     pad.userData.onSelect = () => { const h = raycaster.intersectObject(pad, false)[0]; if (!h || !h.uv) return;
       const px = h.uv.x * CW, py = (1 - h.uv.y) * CH, r = Math.floor((py - 176) / 106), i = Math.floor((px - 22) / 97);
