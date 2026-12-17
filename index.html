@@ -298,6 +298,7 @@ import { dressStudio } from './studio.js';
 import { makeMiniPanel } from './mini-panel.js';
 import { makeRayUsers } from './ray-users.js';       /* who is here and where, for Ray, with a key to join them */
 import { makeMiniRemote } from './mini-remote.js';   /* the Mac mini's screen, for Ray, from home only */   /* the Mac mini's status page, for Ray */
+import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -2033,7 +2034,7 @@ function radioStop() {
 }
 const radioToggle = () => { if (radio.playing) { radioUserStopped = true; radioStop(); } else { radioUserStopped = false; radioStart(); } };
 
-let miniPanel = null, miniRemote = null, rayUsers = null, aboutSpot = null;   /* the Mac mini's status page beside the radio (Ray only) */
+let miniPanel = null, miniRemote = null, rayUsers = null, aboutSpot = null, cityKey = null;   /* the Mac mini's status page beside the radio (Ray only) */
 if (aboutWall) {
   const g = new THREE.Group();
   g.position.copy(onWall(aboutWall, 2.35, 0.03));
@@ -2135,6 +2136,14 @@ if (aboutWall) {
   miniRemote = makeMiniRemote({ THREE, parent: room, wall: g, x: 2.42, y: 0.78, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO, low: QUALITY.low, maxTex: renderer.capabilities.maxTextureSize, aniso: renderer.capabilities.getMaxAnisotropy() });
   { g.updateMatrixWorld(true); const c = g.localToWorld(new THREE.Vector3(.35, 0, 0)), n = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld);
     aboutSpot = { x: c.x + n.x * 5.6, z: c.z + n.z * 5.6, yaw: Math.atan2(n.x, n.z) }; }
+  /* downtown: a round city key, for Ray only, between the visitors' key and the pub's */
+  { const cityTex = bake(256, 256, c => { c.clearRect(0, 0, 256, 256);
+      c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.9)'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#7fd4ff'; c.stroke();
+      c.font = '128px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏙️', 128, 136); });
+    cityKey = new THREE.Mesh(new THREE.CircleGeometry(0.15, 48), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, toneMapped: false, depthWrite: false }));
+    cityKey.position.set(2.1, 1.37, 0.045); cityKey.name = 'city-key'; cityKey.userData.hover = 0; cityKey.visible = false;
+    cityKey.userData.onSelect = () => { clickSound(); hopTo('ville'); };
+    g.add(cityKey); }
   rayUsers = makeRayUsers({ THREE, parent: room, wall: g, x: 2.1, y: 1.02, camera, interactive, ray: () => raycaster, click: clickSound, pass: () => rayPass(), mono: UI_MONO, face: UI_FACE,
     go: sp => { if (sp === 'lab') { if (inSpace) leaveSpace(); } else if (SPACES[sp]) hopTo(sp); } });
 }
@@ -2663,8 +2672,8 @@ function hopTo(id) {
   if (!inSpace) { cameFrom = null; return enterSpace(id); }
   const from = spaceId;
   fadeTo(1, () => {
-    finishLeave(space, true); cameFrom = id === 'cabine' && from !== 'cabine' ? from : null;
-    if (from === 'cabine' && built[id] && built[id].comingBack) built[id].comingBack();
+    finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : null;   /* a door on the street leads back to the street */
+    if ((from === 'cabine' || id === 'ville') && built[id] && built[id].comingBack) built[id].comingBack(from);
     enterSpace(id);
   });
 }
@@ -2692,7 +2701,9 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
-  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(),
+  ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); },
+                               heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
+  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
@@ -4041,6 +4052,9 @@ renderer.setAnimationLoop(now => {
   if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
   if (rayUsers) rayUsers.update(dt, hovered, room.visible && !inSpace && voixMine());
+  if (cityKey) { const on = room.visible && !inSpace && voixMine();   /* the way downtown shows for Ray alone */
+    if (on !== cityKey.visible) { cityKey.visible = on; const i = interactive.indexOf(cityKey); if (on && i < 0) interactive.push(cityKey); if (!on && i >= 0) interactive.splice(i, 1); }
+    cityKey.scale.setScalar(1 + (hovered === cityKey ? .12 : 0)); }
   if (voixMic) voixMic.visible = voixMine();   /* the studio's microphone is only there for Ray */
   avatarButton();
   animateHalo(t);

@@ -7,7 +7,7 @@
      who.update(dt, hovered, allowed)                                                             */
 const SERVER = 'https://vrlab.raymalone.com/mini';
 const W = 900, H = 640, PW = 1.25, PH = PW * H / W, G = '#38f59a';
-const ROOMS = { lab: 'Le lab', pluuume: 'Pluuume', cabine: 'Cabine d’essayage', pub: 'O’Malone’s', roll: 'Bassliner 303', synapse: 'Synapse', voix: 'Studio de voix' };
+const ROOMS = { lab: 'Le lab', pluuume: 'Pluuume', cabine: 'Cabine d’essayage', pub: 'O’Malone’s', ville: 'Centre-ville', roll: 'Bassliner 303', synapse: 'Synapse', voix: 'Studio de voix' };
 function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
 
 export function makeRayUsers({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, go, mono, face }) {
