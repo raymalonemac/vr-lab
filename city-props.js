@@ -126,13 +126,13 @@ export function streetThings(K) {
   take(-5.5, -1, 5.4);   /* keep the cinema's doorstep open */
   for (const [x, side] of lampAt) take(x, side, .6);
   for (const [x, side] of lampAt) { const tx = x + 11; if (Math.abs(tx) < LEN + 24 && free(tx, side, 1.4)) tree(tx, side); }
-  const bench = (x, side) => { take(x, side, 1.2); at(x, side * (HALF - 1.1), side > 0 ? 0 : Math.PI, () => { for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');
-    for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); } }); (spots.bench ??= []).push({ x, z: side * (HALF - 1.15), side }); };
+  const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');
+    for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); } }); (spots.bench ??= []).push({ x, z: side * (RW + .95), side }); };
   const bikeRack = (x, side) => { take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; put('cyl', 'metal', .05, .85, .05, -.3, .42, dz, STEEL); put('cyl', 'metal', .05, .85, .05, .3, .42, dz, STEEL); put('cyl', 'metal', .05, .6, .05, 0, .85, dz, STEEL, 0, 0, Math.PI / 2);
       if (i !== 1 || rnd() < .5) { const c = pick(['#b3201c', '#1f6ab3', '#e9e6dc', '#19a35a', '#f2c230']), bz = dz + .16; for (const dx of [-.52, .52]) { put('cyl', 'plain', .68, .035, .68, dx, .34, bz, '#0e0e10', Math.PI / 2); put('cyl', 'metal', .5, .04, .5, dx, .34, bz, '#3a3d42', Math.PI / 2); }
         put('box', 'metal', .62, .035, .035, .0, .78, bz, c); put('box', 'metal', .66, .035, .035, .1, .56, bz, c, 0, 0, -.75); put('box', 'metal', .5, .035, .035, -.3, .58, bz, c, 0, 0, 1.2); put('box', 'metal', .5, .03, .03, .48, .62, bz, c, 0, 0, 1.25); put('box', 'plain', .24, .05, .1, -.34, .92, bz, '#111'); put('box', 'metal', .04, .04, .46, .42, .98, bz, '#222'); } } }); };
   for (const side of [-1, 1]) {
-    for (const x of [-76, -30 * side - 14, 12, 57, 78]) bench(x, side);
+    for (const x0 of [-76, -30 * side - 14, 12, 57, 78]) { const x = [0, 3, -3, 5, -5].map(d => x0 + d).find(x => free(x, side, 1.3)); if (x != null) bench(x, side); }
     for (const x of [-64, -8 * side - 12, 21 * -side, 56]) if (free(x, side, 1.8)) bikeRack(x, side);
     for (let x = -84; x < LEN; x += 6) { const z = side * (RW + .38);
       if (free(x, side, .3) && Math.abs(x) < LEN) at(x, z, 0, () => { put('cyl', 'metal', .05, 1.1, .05, 0, .55, 0, '#4a4f55'); put('box', 'metal', .13, .24, .1, 0, 1.22, 0, '#2b2e33'); put('box', 'glow', .07, .05, .005, 0, 1.26, -side * .052, '#7dff9a'); }); }
