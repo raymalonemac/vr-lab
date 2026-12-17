@@ -1,8 +1,8 @@
 /* The Mac mini's own screen in the lab, for Ray: a floating 16:9 window with a
    keyboard under it. The picture and the mouse and keys travel through the lab
    relay to the Mac's Screen Sharing (noVNC, vendored in lib/novnc).
-   Three locks: Ray's code (the pass), a fresh passkey approval given on
-   raymalone.com/mini ("Permettre le contrôle", 10 minutes), and then the Mac
+   Three locks: Ray's code (the pass), being on the house's own network (the
+   relay checks the caller's address against the Mac mini's), and then the Mac
    asks for its own account, typed on the keyboard here.
 
      const remote = makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono })
@@ -64,7 +64,8 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   /* ---- the connection ---- */
   let rfb = null, state = 'idle', note = '', open = false, host = null;
   let user = '', pw = '', field = 0, wasLive = false, refused = false, fbDirty = true, closeCode = 0, retryAt = 0, retryUntil = 0;
-  const DOOR = 'Porte fermée. Sur ton téléphone : raymalone.com/mini → Face ID → « Permettre le contrôle du VR Lab ». Je réessaie tout seul : l’écran s’ouvre dès que c’est fait.';
+  const DOOR = 'Porte fermée : l’écran du Mac mini ne s’ouvre que depuis le Wi-Fi de la maison. Je réessaie tout seul.',
+    QUIET = 'Le relais du Mac mini ne répond pas, ou il n’a pas encore été redémarré. Je réessaie tout seul.';
   const say = (s, n = '') => { state = s; note = n; kdirty = true; };
   async function connect(quiet) {
     drop();
@@ -80,7 +81,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
       rfb.scaleViewport = false; rfb.clipViewport = false; rfb.focusOnClick = false; rfb.showDotCursor = true;
       try { rfb.qualityLevel = 9; } catch (_) {}                       /* the sharpest picture the Mac will send */
       rfb._RFB = RFB;
-      /* why the relay hung up (4401 pass, 4403 no approval, 4502 Screen Sharing silent), and when the picture changed */
+      /* why the relay hung up (4401 pass, 4403 not at home, 4502 Screen Sharing silent), and when the picture changed */
       try { const sk = rfb._sock, h = sk._eventHandlers.close; sk._eventHandlers.close = e => { closeCode = (e && e.code) || 0; h(e); }; } catch (_) {}
       try { const d = rfb._display, f = d.flip.bind(d); d.flip = q => { f(q); fbDirty = true; }; } catch (_) {}
       rfb.addEventListener('connect', () => { wasLive = true; pw = ''; retryUntil = 0; fbDirty = true; say('live'); });
@@ -97,7 +98,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
         /* the door: keep knocking quietly, so approving on the phone is all it takes */
         const now = performance.now(); if (!retryUntil) retryUntil = now + 15 * 60000;
         retryAt = now < retryUntil ? now + 4000 : 0;
-        say('fail', DOOR);
+        say('fail', closeCode === 4403 ? DOOR : QUIET);
       });
     } catch (e) { say('fail', 'Impossible d’ouvrir l’écran : ' + e.message); }
   }

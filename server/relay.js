@@ -576,10 +576,33 @@ function serve() {
   /* ---- remote control of this Mac from the VR Lab (/vnc) ----
      A plain pipe to the Mac's own Screen Sharing (127.0.0.1:5900), which then
      asks for the Mac account itself. The pipe only opens for Ray's pass AND
-     while a passkey approval is fresh (raymalone.com/mini writes remote-until).
+     from the house's own network (see atHome below).
      One session at a time, an hour at most. */
-  const REMOTE_FILE = process.env.MINI_REMOTE_FILE || join(os.homedir(), 'voice-engine', 'mini', 'remote-until');
-  const remoteOpen = () => { try { return Number(readFileSync(REMOTE_FILE, 'utf8').trim()) > Date.now(); } catch { return false; } };
+  /* Home only. The screen opens for Ray's pass when the caller comes from the same router as this Mac mini:
+     its public address must be the mini's own (same IPv4, or the same IPv6 /64). No phone approval. */
+  let homeIPs = (process.env.MINI_HOME_IPS || '').split(',').map(x => x.trim()).filter(Boolean), homeAt = 0, homeBusy = false;
+  async function learnHome() {
+    if (homeBusy || process.env.MINI_HOME_IPS) return; homeBusy = true;
+    const got = [];
+    for (const u of ['https://1.1.1.1/cdn-cgi/trace', 'https://[2606:4700:4700::1111]/cdn-cgi/trace']) {
+      try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); const m = /^ip=(.+)$/m.exec(await r.text()); if (m && !got.includes(m[1].trim())) got.push(m[1].trim()); } catch { /* that family is not routed here */ }
+    }
+    if (got.length) { if (got.join() !== homeIPs.join()) log('remote control: home is', got.join(' and ')); homeIPs = got; homeAt = Date.now(); }
+    homeBusy = false;
+  }
+  const net64 = ip => {                                   /* the first four groups of an IPv6 address, zero-filled */
+    const [a, b = ''] = ip.toLowerCase().split('%')[0].split('::'), h = a ? a.split(':') : [], t = b ? b.split(':') : [];
+    const g = ip.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
+    return g.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+  };
+  const sameNet = (a, b) => a.includes(':') !== b.includes(':') ? false : a.includes(':') ? net64(a) === net64(b) : a === b;
+  const atHome = req => {
+    const ip = String(req.headers['cf-connecting-ip'] || '').trim();
+    if (!ip) return /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');   /* straight to this machine, no tunnel */
+    if (Date.now() - homeAt > 60000) learnHome();          /* the house may have a new address: the lab knocks again in a moment */
+    return homeIPs.some(h => sameNet(h, ip));
+  };
+  learnHome(); setInterval(learnHome, 10 * 60000).unref();
   const vncWss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024, handleProtocols: () => 'binary' });
   /* Ray's pass rides in the socket's protocol list ("ray.<pass>"), not in the address */
   const vncPass = req => (String(req.headers['sec-websocket-protocol'] || '').split(',').map(x => x.trim()).find(x => x.startsWith('ray.')) || '').slice(4);
@@ -602,10 +625,10 @@ function serve() {
   http.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/vnc') {
-      const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !remoteOpen() ? 'no passkey approval' : '';
+      const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !atHome(req) ? 'not at home' : '';
       if (why) {
         log('refused remote control from', req.headers['cf-connecting-ip'] || 'here', '—', why);
-        /* the lab is told why, so the window can say it: 4401 the pass, 4403 no fresh approval */
+        /* the lab is told why, so the window can say it: 4401 the pass, 4403 not on the home network */
         if (why !== 'origin') return vncWss.handleUpgrade(req, socket, head, ws => { ws.on('error', () => {}); ws.close(why === 'no Ray pass' ? 4401 : 4403, why); });
         socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
         return socket.destroy();
