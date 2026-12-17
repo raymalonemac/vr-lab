@@ -297,6 +297,7 @@ import { makeStyledTheme } from './styled-theme.js';
 import { dressStudio } from './studio.js';
 import { makeMiniPanel } from './mini-panel.js';
 import { makeMiniRemote } from './mini-remote.js';   /* the Mac mini's screen, for Ray, behind a passkey */   /* the Mac mini's status page, for Ray */
+import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
 /* =========================================================================
@@ -2080,6 +2081,19 @@ if (aboutWall) {
   const avatarTex = btnTex(c => { c.beginPath(); c.arc(128, 98, 34, 0, 7); c.fill(); c.beginPath(); c.ellipse(128, 196, 66, 50, 0, Math.PI, 0); c.fill(); });
   const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); hopTo('cabine'); });
   avatarBtn.name = 'avatar-key';
+  /* the pub door: right of the radio, a green door under its hanging sign; it opens O'Malone's */
+  { const pubTex = bake(256, 384, c => { c.clearRect(0, 0, 256, 384);
+      c.fillStyle = '#c9a24a'; c.fillRect(20, 8, 216, 6); c.fillRect(40, 14, 4, 18); c.fillRect(212, 14, 4, 18);
+      c.fillStyle = '#16301f'; roundRect(c, 14, 30, 228, 74, 10); c.fill(); c.lineWidth = 5; c.strokeStyle = '#c9a24a'; c.stroke();
+      c.fillStyle = '#e9d08a'; c.font = '700 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('O’MALONE’S', 128, 58); c.font = 'italic 20px Georgia, serif'; c.fillText('pub irlandais', 128, 88);
+      c.fillStyle = '#3a2416'; roundRect(c, 50, 122, 156, 256, 8); c.fill();
+      c.fillStyle = '#1d6b3c'; c.beginPath(); c.moveTo(62, 372); c.lineTo(62, 200); c.arc(128, 200, 66, Math.PI, 0); c.lineTo(194, 372); c.closePath(); c.fill();
+      c.strokeStyle = '#0e3a20'; c.lineWidth = 5; c.strokeRect(78, 230, 100, 56); c.strokeRect(78, 300, 100, 58);
+      c.fillStyle = '#ffe2a6'; c.beginPath(); c.arc(128, 190, 30, Math.PI, 0); c.fill(); c.fillStyle = '#d8a94a'; c.beginPath(); c.arc(170, 296, 8, 0, 7); c.fill(); });
+    const pubDoor = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.93), new THREE.MeshBasicMaterial({ map: pubTex, transparent: true, toneMapped: false, depthWrite: false }));
+    pubDoor.position.set(2.1, 1.72, 0.045); pubDoor.name = 'pub-door-key'; pubDoor.userData.hover = 0;
+    pubDoor.userData.onSelect = () => { clickSound(); hopTo('pub'); };
+    g.add(pubDoor); interactive.push(pubDoor); radio.meshes.push(pubDoor); }
   const avLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false,
     map: bake(256, 60, c => { c.clearRect(0, 0, 256, 60); c.fillStyle = A; c.font = '600 34px ' + UI_MONO; c.textAlign = 'center'; c.textBaseline = 'middle'; try { c.letterSpacing = '4px'; } catch (_) {} c.fillText('AVATAR', 128, 32); }, {}) }));
   avLabel.position.set(-1.16, 0.52, 0.045); g.add(avLabel);
@@ -2636,6 +2650,7 @@ const SPACES = {
                                  share: () => shareState(),
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
+  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace() }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
   cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands, peers: () => (company && company._peers ? company._peers() : []),
                                 onRecipe: () => company && company.setLook && company.setLook(),
