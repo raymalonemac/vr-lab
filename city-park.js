@@ -58,7 +58,7 @@ export function cityPark(K) {
   const hash = new Map(), hk = (x, z) => Math.floor(x / 24) + ':' + Math.floor(z / 24);
   for (const R of ROADS) for (const [x, z] of R) { const k = hk(x, z); if (!hash.has(k)) hash.set(k, []); hash.get(k).push(x, z); }
   const nearRoad = (x, z, d) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = hash.get((Math.floor(x / 24) + i) + ':' + (Math.floor(z / 24) + j)); if (a) for (let k = 0; k < a.length; k += 2) if (Math.hypot(a[k] - x, a[k + 1] - z) < d) return true; } return false; };
-  K.nearRoad = nearRoad;
+  K.nearRoad = nearRoad; K.roads = ROADS;
   const strip = (lines, w, lift, mat, vLen) => { const P = [], U = [], I = []; let n = 0;
     for (const L of lines) for (let i = 0; i < L.length; i++) { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, [x, z] = L[i];
       P.push(x - nx, Y(x - nx, z - nz) + lift, z - nz, x + nx, Y(x + nx, z + nz) + lift, z + nz); U.push(0, i * 4 / vLen, 1, i * 4 / vLen); if (i) I.push(n - 2, n - 1, n, n - 1, n + 1, n); n += 2; }
@@ -103,10 +103,15 @@ export function cityPark(K) {
   /* ---------------- trees ---------------- */
   GEOS.pine6 = new THREE.ConeGeometry(.5, 1, 6); GEOS.ico = new THREE.IcosahedronGeometry(.5, 0); GEOS.trunk5 = new THREE.CylinderGeometry(.5, .5, 1, 5);
   const PINE = snow ? ['#2f5a44', '#356650', '#284c3a'] : ['#24573a', '#2c6a44', '#1f4a30', '#35744a'], LEAF = snow ? ['#8a8f94', '#9aa0a6'] : ['#4a9a3c', '#5aa844', '#3f8a36', '#78b048', '#6a9a2c'];
-  const tree = (x, z, s, pine) => { const y = Y(x, z) - .1; if (pine) { put('trunk5', 'plain', .4 * s, 2 * s, .4 * s, x, y + s, z, '#4a3626'); put('pine6', 'plain', 3.4 * s, 4.6 * s, 3.4 * s, x, y + 3.6 * s, z, pk(PINE)); put('pine6', 'plain', 2.4 * s, 3.6 * s, 2.4 * s, x, y + 6 * s, z, snow ? '#e8eef6' : pk(PINE)); }
+  /* at Christmas every fir in the park wears its own string of lights, no two alike */
+  const XL = [], XC = [], XCOL = ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058', '#ff7ad8', '#ff8a2a', '#b98cff', '#ffffff', '#3ae0e0'], xc = new THREE.Color();
+  const lights = (x, y, z, s) => { const n = low ? 5 : 9, a0 = r() * 6.28, one = r() < .3 ? pk(XCOL) : null; for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = 1.5 + f * 5.6, rad = (h < 5.2 ? 1.7 * (1 - (h - 1.3) / 4.6) : 1.2 * (1 - (h - 4.2) / 3.6)) * s + .06, a = a0 + i * 2.4; XL.push(x + Math.cos(a) * rad, y + h * s, z + Math.sin(a) * rad); xc.set(one || pk(XCOL)); XC.push(xc.r, xc.g, xc.b); } XL.push(x, y + 7.9 * s, z); xc.set('#ffe98a'); XC.push(xc.r, xc.g, xc.b); };
+  const tree = (x, z, s, pine) => { const y = Y(x, z) - .1; if (pine && snow) lights(x, y, z, s); if (pine) { put('trunk5', 'plain', .4 * s, 2 * s, .4 * s, x, y + s, z, '#4a3626'); put('pine6', 'plain', 3.4 * s, 4.6 * s, 3.4 * s, x, y + 3.6 * s, z, pk(PINE)); put('pine6', 'plain', 2.4 * s, 3.6 * s, 2.4 * s, x, y + 6 * s, z, snow ? '#e8eef6' : pk(PINE)); }
     else { put('trunk5', 'plain', .5 * s, 3 * s, .5 * s, x, y + 1.5 * s, z, '#5a4430'); put('ico', 'plain', 4.6 * s, 4 * s, 4.6 * s, x, y + 4.6 * s, z, pk(LEAF), 0, r() * 3); if (!snow && r() < .5) put('ico', 'plain', 3 * s, 2.8 * s, 3 * s, x + s, y + 6 * s, z + .6 * s, pk(LEAF), 0, r() * 3); } };
   const free = (x, z, m = 6) => !inTown(x, z, 26) && lakeK(x, z) > 1.1 && !nearRoad(x, z, m + 4) && Math.hypot(x - CO.x, z - CO.z) > CO.r + 6 && segD(x, z, RIVER) > 16 && segD(x, z, FALL) > 12;
   for (let i = 0, n = 0; i < 60000 && n < (low ? 1500 : 3800); i++) { const x = X0 + 10 + r() * (SX - 20), z = Z0 + 10 + r() * (SZ - 20), f = forest(x, z), h = heightAt(x, z); if (r() > (f - .42) * 2.4 || h > 150 || !free(x, z)) continue; tree(x, z, .8 + r() * .9, h > 40 || r() < .45); n++; }
+  K.xmasLights = () => { if (!XL.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(XL, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(XC, 3)); const dot = cvT(64, 64, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, w, w); c.fillStyle = q; c.fillRect(0, 0, w, w); });
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.5, sizeAttenuation: true, map: dot, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); };
   for (let a = 0; a < 6.283; a += low ? .05 : .028) for (const rr of [CO.r + 14, CO.r + 34]) { const x = CO.x + Math.cos(a + rr) * (rr + r() * 12), z = CO.z + Math.sin(a + rr) * (rr + r() * 12); if (!nearRoad(x, z, 9)) tree(x, z, 1.7 + r() * .8, true); }   /* the belt that hides the clearing */
   for (const R of ROADS.slice(0, 2 + CX.length * 2)) for (let i = 8; i < R.length; i += 9) for (const s of [-1, 1]) { const a = R[i], b = R[i - 1], dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz), x = a[0] - dz / l * 9 * s, z = a[1] + dx / l * 9 * s; if (lakeK(x, z) > 1.1 && !inTown(x, z, 10)) tree(x, z, 1.2, false); }   /* an avenue of trees along the roads into town */
 
@@ -174,5 +179,6 @@ export function cityPark(K) {
   floorAlso.push({ x0: X0, x1: X1, z0: Z0, z1: IN.z0 - 2 }, { x0: X0, x1: X1, z0: IN.z1 + 2, z1: Z1 }, { x0: X0, x1: IN.x0 - 2, z0: IN.z0, z1: IN.z1 }, { x0: IN.x1 + 2, x1: X1, z0: IN.z0, z1: IN.z1 });
   /* on foot out here you stand on the land, whatever its height */
   const hp = new THREE.Vector3(); ticks.push(() => { if (K.flightOn && K.flightOn()) return; const rig = camera.parent; camera.getWorldPosition(hp); const y = inTown(hp.x, hp.z) ? 0 : heightAt(hp.x, hp.z); if (Math.abs(rig.position.y - y) > .001 && (y > 0 || rig.position.y > 0)) rig.position.y = y; });
+  K.xmasLights();
   return { heightAt, reset() { camera.parent.position.y = 0; } };
 }

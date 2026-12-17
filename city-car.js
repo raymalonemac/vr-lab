@@ -43,6 +43,27 @@ export function cityCar(K) {
   const hAt = (x, z) => (K.townRect && x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1) || !K.heightAt ? 0 : K.heightAt(x, z) + .02, inTown = (x, z) => !K.townRect || (x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1);
   const pose = () => { car.position.set(D.x, RY + hAt(D.x, D.z), D.z); car.rotation.y = D.yaw; tilt.rotation.set(D.pitch, 0, D.roll); hinge.rotation.y = -D.door * 1.15; };
   pose();
+  /* ---- out in the country, a little sign where you get out ---- */
+  const post = new THREE.Group(); post.visible = false; group.add(post);
+  { const t = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff8ea'; g.fillRect(0, 0, 512, 320); g.lineWidth = 12; g.strokeStyle = '#ff7ad8'; g.strokeRect(6, 6, 500, 308); g.fillStyle = '#3a1230'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 40px ${SANS}`; g.fillText('Pour rentrer en ville', 256, 62); g.font = `600 30px ${SANS}`; g.fillText('Bouton X (ou touche X) :', 256, 130); g.fillText('la carte te ramène partout.', 256, 172); g.fillStyle = '#b3421c'; g.fillText('Ou remonte dans la voiture :', 256, 232); g.fillText('le téléphone montre la route.', 256, 274); return c; })()); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); const st = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.1, .08), new THREE.MeshStandardMaterial({ color: '#5a3a22' })); st.position.set(0, .5, -.03); post.add(st); }
+  /* ---- the phone on the dash: a little GPS, the way you are heading at the top, the roads, the town, and how far home is ---- */
+  const GW = 256, GH = 448, gcv = document.createElement('canvas'); gcv.width = GW; gcv.height = GH; const gtx = new THREE.CanvasTexture(gcv); gtx.colorSpace = THREE.SRGBColorSpace;
+  { const ph = new THREE.Mesh(new THREE.BoxGeometry(.125, .215, .014), new THREE.MeshStandardMaterial({ color: '#111114', roughness: .3, metalness: .6 })), sc = new THREE.Mesh(new THREE.PlaneGeometry(.112, .196), new THREE.MeshBasicMaterial({ map: gtx, toneMapped: false })), arm = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .12, 8), new THREE.MeshStandardMaterial({ color: '#222' }));
+    const hold = new THREE.Group(); hold.position.set(-.16, 1.34, -.5); hold.rotation.set(-.18, .22, 0); sc.position.z = .008; arm.position.set(0, -.16, -.02); hold.add(ph, sc, arm); tilt.add(hold); }
+  const gps = () => { const g = gcv.getContext('2d'), c = Math.cos(D.yaw), s = Math.sin(D.yaw), K2 = .42, ox = GW / 2, oy = GH * .68, T = K.townRect || K.cityRect;
+    const X = (x, z) => ox + ((x - D.x) * c - (z - D.z) * s) * K2, Y = (x, z) => oy + ((x - D.x) * s + (z - D.z) * c) * K2;
+    g.fillStyle = '#cfe6c4'; g.fillRect(0, 0, GW, GH);
+    if (T) { g.fillStyle = '#b9bcc6'; g.beginPath(); g.moveTo(X(T.x0, T.z0), Y(T.x0, T.z0)); g.lineTo(X(T.x1, T.z0), Y(T.x1, T.z0)); g.lineTo(X(T.x1, T.z1), Y(T.x1, T.z1)); g.lineTo(X(T.x0, T.z1), Y(T.x0, T.z1)); g.closePath(); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(X(T.x0, 0), Y(T.x0, 0)); g.lineTo(X(T.x1, 0), Y(T.x1, 0)); for (const x of (K.C && K.C.CX) || []) { g.moveTo(X(x, T.z0), Y(x, T.z0)); g.lineTo(X(x, T.z1), Y(x, T.z1)); } g.stroke(); }
+    if (K.roads) { g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); for (const r of K.roads) { let pen = false; for (let i = 0; i < r.length; i += 3) { const p = r[i]; if (Math.abs(p[0] - D.x) > 760 || Math.abs(p[1] - D.z) > 760) { pen = false; continue; } const x = X(p[0], p[1]), y = Y(p[0], p[1]); if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true; } } } g.stroke(); }
+    /* the way home: a line toward the middle of town, and how far */
+    const hx = 0 - D.x, hz = 0 - D.z, far = Math.hypot(hx, hz), inT = inTown(D.x, D.z);
+    if (!inT) { g.strokeStyle = '#ff3a8a'; g.lineWidth = 4; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(ox, oy); g.lineTo(X(0, 0), Y(0, 0)); g.stroke(); g.setLineDash([]); }
+    g.fillStyle = '#1a73e8'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(ox, oy - 15); g.lineTo(ox + 11, oy + 11); g.lineTo(ox, oy + 5); g.lineTo(ox - 11, oy + 11); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(18,22,30,.9)'; g.fillRect(0, 0, GW, 74); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 26px ${SANS}`;
+    if (inT) g.fillText('Tu es en ville', GW / 2, 38); else { const a = Math.atan2(hx * c - hz * s, -(hx * s + hz * c)), ar = Math.abs(a) < .4 ? '↑' : Math.abs(a) > 2.7 ? '↓' : a > 0 ? (a < 1.2 ? '↗' : a < 1.95 ? '→' : '↘') : (a > -1.2 ? '↖' : a > -1.95 ? '←' : '↙'); g.fillText(ar + '  La ville · ' + (far > 950 ? (far / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(far / 10) * 10 + ' m'), GW / 2, 38); }
+    gtx.needsUpdate = true; };
   /* ---- the radio: real stations ---- */
   let el = null; const tune = () => { if (!D.radio) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } return; } if (!el) { el = new Audio(); el.preload = 'none'; el.addEventListener('error', () => { if (D.radio && el.src) { D.st = (D.st + 1) % STATIONS.length; tune(); draw(); } }); } el.src = STATIONS[D.st][1]; el.volume = .32; const p = el.play(); if (p && p.catch) p.catch(() => {}); };
   const BT = [['◀', 20, 150, 90, 'prev'], ['▶', 120, 150, 90, 'next'], ['⏻', 220, 150, 90, 'pow'], ['SORTIR', 322, 150, 170, 'out']];
@@ -52,34 +73,50 @@ export function cityCar(K) {
   draw();
   /* ---- getting in and out ---- */
   const place = rig => { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), lx = -.42, lz = .3, sx = D.x + lx * c + lz * s, sz = D.z - lx * s + lz * c, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
-    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + hAt(D.x, D.z) + 1.24 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
-  const board = () => { if (D.on || (K.flightOn && K.flightOn())) return; click(); const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.door = 0; D.away = 0;
+    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + hAt(D.x, D.z) + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
+  const board = () => { if (D.on || (K.flightOn && K.flightOn())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.door = 0; D.away = 0;
     if (xr()) rig.rotation.y += D.yaw - e.y; else if (K.setYaw) { K.setYaw(D.yaw); rig.rotation.y = D.yaw; }
-    D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); };
-  const leave = () => { D.on = false; D.v = 0; D.door = 1; D.radio = false; tune(); const rig = camera.parent; rig.position.y = 0; pose(); draw(); const c = Math.cos(D.yaw), s = Math.sin(D.yaw); return { ok: false, x: D.x - 1.9 * c + .2 * s, z: D.z + 1.9 * s + .2 * c }; };
+    D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); };
+  const leave = () => { post.visible = false; if (!inTown(D.x, D.z)) { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), px = D.x - 3.2 * c - 1.6 * s, pz = D.z + 3.2 * s - 1.6 * c; post.position.set(px, RY + hAt(px, pz), pz); post.rotation.y = Math.atan2(D.x - 1.9 * c - px, D.z + 1.9 * s - pz); post.visible = true; }
+    D.on = false; D.v = 0; D.door = 1; D.radio = false; tune(); const rig = camera.parent; rig.position.y = 0; pose(); draw(); const c = Math.cos(D.yaw), s = Math.sin(D.yaw); return { ok: false, x: D.x - 1.9 * c + .2 * s, z: D.z + 1.9 * s + .2 * c }; };
   let lastRay = null, wantOut = false;
   hit.userData = { hover: 0, label: 'Monter · la voiture rose', onSelect: () => { if (!D.on) board(); } };
   screen.userData = { hover: 0, label: 'Radio', onSelect: () => { const h = lastRay && lastRay.intersectObject(screen, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, b = BT.find(b => x >= b[1] && x <= b[1] + b[3] && y >= b[2] && y <= b[2] + 86); if (!b) return; click();
     if (b[4] === 'out') { if (D.on) wantOut = true; } else if (b[4] === 'pow') { D.radio = !D.radio; tune(); } else { D.st = (D.st + (b[4] === 'next' ? 1 : STATIONS.length - 1)) % STATIONS.length; D.radio = true; tune(); } draw(); } }; keys.push(screen);
+  /* ---- nobody gets hurt: the car slows by itself when someone or something is ahead, and what it does touch it only nudges off ---- */
+  const OB = [], obstacles = () => { OB.length = 0; const T = K.traffic, P = K.parts && K.parts.people, hs = K.heads ? K.heads() : [];
+    if (T) { for (const v of T.moving) { const L = v.lane, x = L.x0 + L.dx * v.s, z = L.z0 + L.dz * v.s; if (Math.abs(x - D.x) < 60 && Math.abs(z - D.z) < 60) { const h = Math.max(0, v.L / 2 - 1.1); OB.push(x - L.dx * h, z - L.dz * h, 2.5, 0, x + L.dx * h, z + L.dz * h, 2.5, 0); } }
+      for (const p of T.parked) if (Math.abs(p.x - D.x) < 40 && Math.abs(p.z - D.z) < 40 && Math.hypot(p.x - HOME.x, p.z - HOME.z) > 1) OB.push(p.x - 1.1, p.z, 2.3, 0, p.x + 1.1, p.z, 2.3, 0); }
+    if (P && P.folk) for (const p of P.folk) if (Math.abs(p.x - D.x) < 40 && Math.abs(p.z - D.z) < 40) OB.push(p.x, p.z, 2.5, 1);
+    for (const h of hs) if (h && Math.abs(h.x - D.x) < 40 && Math.abs(h.z - D.z) < 40) OB.push(h.x, h.z, 2.6, 1); };
+  let obT = 0;
+  const soft = (nx, nz, dt) => { if ((obT -= dt) <= 0) { obT = .1; obstacles(); } const fx = -Math.sin(D.yaw) * Math.sign(D.v || 1), fz = -Math.cos(D.yaw) * Math.sign(D.v || 1), sp = Math.abs(D.v);
+    for (let i = 0; i < OB.length; i += 4) { const ox = OB[i], oz = OB[i + 1], R = OB[i + 2], soul = OB[i + 3], dx = ox - nx, dz = oz - nz, d = Math.hypot(dx, dz) || .001, ahead = (dx * fx + dz * fz) / d;
+      if (ahead > .3 && Math.abs(dx * fz - dz * fx) < (soul ? 2.1 : 1.5) && d < R + (soul ? 5 : 2) + sp * 1.1) { const lim = Math.max(0, (d - R - (soul ? 1.2 : .3)) * (soul ? .9 : 1.6)); if (sp > lim) D.v = Math.sign(D.v) * Math.max(lim, sp - (soul ? 60 : 40) * dt); }   /* brakes by itself */
+      if (d < R) { nx = ox - dx / d * R; nz = oz - dz / d * R; D.v = -Math.sign(D.v) * Math.min(.8, sp * .15); } }
+    return [nx, nz]; };
   /* ---- driving ---- */
   const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent;
     if (wantOut) { wantOut = false; return leave(); }
-    const thr = inp.f || 0, st = Math.max(-1, Math.min(1, (inp.s || 0) + (inp.turn || 0))), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), vmax = road ? 27 : 11;
-    if (thr > .05) D.v += (D.v < 0 ? 12 : 5.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
+    /* the stick that drives also steers, and a thumb pushed forward always leans a little: nothing sideways counts until it is meant */
+    const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), sIn = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0);
+    const thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), vmax = road ? 50 : 22;
+    if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
     if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt); if (D.v < -6) D.v = -6;
-    D.steer += (st - D.steer) * (1 - Math.exp(-dt / .12)); const ang = D.steer * (.55 / (1 + Math.abs(D.v) * .09)), dpsi = -Math.tan(ang) * D.v / 2.8 * dt; D.yaw += dpsi;
+    D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .16 : .07))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), dpsi = -Math.tan(ang) * D.v / 2.8 * dt; D.yaw += dpsi;
     if (xr()) rig.rotation.y += dpsi; else if (K.setYaw) { const y = rig.rotation.y + dpsi; K.setYaw(y); rig.rotation.y = y; }
     let nx = D.x - Math.sin(D.yaw) * D.v * dt, nz = D.z - Math.cos(D.yaw) * D.v * dt;
-    for (const b of solids) { const x0 = b[0] - 1.3, x1 = b[1] + 1.3, z0 = b[2] - 1.3, z1 = b[3] + 1.3; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; D.v *= .5; }
+    for (const b of solids) { const x0 = b[0] - 1.3, x1 = b[1] + 1.3, z0 = b[2] - 1.3, z1 = b[3] + 1.3; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; D.v = -Math.sign(D.v) * Math.min(1.4, Math.abs(D.v) * .2); }
+    { const o = soft(nx, nz, dt); nx = o[0]; nz = o[1]; }
     if (K.lakeAt && K.lakeAt(nx, nz)) { nx = D.x; nz = D.z; D.v = -D.v * .2; }
     if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
-    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hf = hAt(D.x - s * 1.4, D.z - c * 1.4), hb = hAt(D.x + s * 1.4, D.z + c * 1.4), hl = hAt(D.x - c * .9, D.z + s * .9), hr = hAt(D.x + c * .9, D.z - s * .9), k = 1 - Math.exp(-dt / .15);
-    D.pitch += (Math.atan2(hf - hb, 2.8) - D.pitch) * k; D.roll += (Math.atan2(hr - hl, 1.8) - D.steer * Math.min(.06, Math.abs(D.v) * .004) - D.roll) * k;
+    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hf = hAt(D.x - s * 1.4, D.z - c * 1.4), hb = hAt(D.x + s * 1.4, D.z + c * 1.4), hl = hAt(D.x - c * .9, D.z + s * .9), hr = hAt(D.x + c * .9, D.z - s * .9), k = 1 - Math.exp(-dt / .3);
+    D.pitch += (Math.atan2(hf - hb, 2.8) - D.pitch) * k; D.roll += (Math.max(-.07, Math.min(.07, Math.atan2(hr - hl, 1.8) * .35)) - D.steer * Math.min(.03, Math.abs(D.v) * .002) - D.roll) * k;
     place(rig); return null; };
   let acc = 0;
-  ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (D.on) { if ((acc += dt) > .2) { acc = 0; draw(); } return; }
+  ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (D.on) { if ((acc += dt) > .2) { acc = 0; draw(); gps(); } return; }
     /* left far from anyone for a while, it goes home */
-    if (D.x !== HOME.x || D.z !== HOME.z) { camera.getWorldPosition(V); if (Math.hypot(V.x - D.x, V.z - D.z) > 80) { if ((D.away += dt) > 25) { D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; D.away = 0; pose(); } } else D.away = 0; } });
-  return { ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche, W A S D ou le pavé pour rouler · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
-    reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); }, board, home: HOME };
+    /* it stays where it was left, so you can get back in and drive home */ });
+  return { ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
+    reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); post.visible = false; gps(); }, board, home: HOME, get spot() { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw), x = HOME.x + 2.3 * c, z = HOME.z - 2.3 * s;   /* on the sidewalk beside it */ return { x, z, yaw: Math.atan2(x - HOME.x, z - HOME.z) }; } };
 }

@@ -2799,8 +2799,10 @@ const pubUnlock = async word => { try { const buf = await crypto.subtle.digest('
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
 const landDowntown = () => { if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
+/* sitting: a standing visitor comes down by the seat's drop; one already sitting in a real chair is set at the eye height the seat is meant for, not lower still */
+const seatY = drop => (renderer.xr.isPresenting && camera.position.y > .3 && camera.position.y < 1.45 ? (1.62 - drop) - camera.position.y : -drop);
 const streetRoom = () => ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => hopTo('ville'),
-  sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; } });
+  sitAt: st => { faceTheSpace(st); rig.position.y = seatY(st.drop || 0); }, standUp: () => { rig.position.y = 0; } });
 const SPACES = {
   synapse: () => mountSynapse({ THREE, scene, camera, T, watching }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
@@ -2837,7 +2839,7 @@ const SPACES = {
                                setYaw: v => { setYaw(v); rig.rotation.y = v; }, locked: id => id === 'pub' && !voixMine(), unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
-                               sitAt: st => { faceTheSpace(st); rig.position.y = -(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
+                               sitAt: st => { faceTheSpace(st); rig.position.y = seatY(st.drop || 0); }, standUp: () => { rig.position.y = 0; },
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
   cabine:  () => mountPeopleRoom({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, isRay: () => voixMine(), ownHands: myHands, peers: () => (company && company._peers ? company._peers() : []),
@@ -3711,7 +3713,7 @@ function openPlaces() {
   const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); i.textContent = icon; b.append(i, document.createTextNode(name));
     if (wide) b.className = 'wide'; if (to === here) b.classList.add('here');
     b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; placesMap.go(to); }); grid.append(b); };
-  tile('🏙️', 'La rue', 'ville', true); if (voixMine()) tile('🚁', 'Drone', 'drone', false);
+  tile('🏙️', 'La rue', 'ville', true); if (voixMine()) { tile('🚁', 'Drone', 'drone', false); tile('🚗', 'Voiture', 'car', false); }
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
   placesEl.hidden = false;
 }
@@ -4273,18 +4275,21 @@ const placesMap = (() => {
       c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 70); c.font = '600 22px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 140, tw - 18); c.globalAlpha = 1;
       if (on) hits.push({ x, y, w: tw - 10, h: TH, to }); }));
     const bw = 360, bx = CW / 2 - bw / 2; c.beginPath(); c.roundRect(bx, 480, bw, 76, 22); c.fillStyle = here === 'ville' ? '#1f6f5a' : '#12408a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fd4ff'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 34px ' + UI_FACE; c.fillText('🏙️  La rue', CW / 2, 520); hits.push({ x: bx, y: 480, w: bw, h: 76, to: 'ville' });
-    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' }); }   /* the alley's secret, for Ray alone */
+    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
+      const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
     c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Vise un endroit et appuie · X pour fermer', CW / 2, CH - 36); tx.needsUpdate = true; };
-  const goDrone = () => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v.droneSpot; if (!st) return;
+  const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
-  const go = to => { if (to === 'drone') return goDrone(); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
+  const go = to => { if (flying() && space.stopRides) { space.stopRides(); rig.quaternion.identity(); rig.position.y = 0; fly.s = fly.f = fly.lift = fly.turn = fly.touch = 0; }   /* the map works from the coaster, the car and the drone: the ride ends, and off you go */
+    if (to === 'drone') return goDrone(); if (to === 'car') return goDrone('carSpot'); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
     if (to === 'ville' && inSpace && spaceId === 'ville' && !flying()) { fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(space.start); fadeTo(0); }); return; }   /* already out there (in the country, say): back to where you arrive */
     if (!SPACES[to] || (inSpace && spaceId === to)) return; if (inSpace) hopTo(to); else enterSpace(to); };
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
+  const _mp = new THREE.Vector3(), _mf = new THREE.Vector3(), follow = () => { if (!m.visible || !flying()) return; camera.getWorldPosition(_mp); camera.getWorldDirection(_mf); m.position.copy(_mp).addScaledVector(_mf, 1.9); camera.getWorldQuaternion(m.quaternion); };   /* on a ride the board rides with you */
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); go(k.to); };
-  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go };
+  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go, follow };
 })();
 addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) placesMap.toggle(); });
 function hudText() {
@@ -4421,7 +4426,7 @@ renderer.setAnimationLoop(now => {
   if (mode === 'gate') gateStep(t);
   else if (mode === 'desktop') { deskStep(dt); if (!inSpace) clampToRoom(); }
   else if (mode === 'vr') { pollXR(dt); if (!inSpace) clampToRoom(); }
-  flyWatch();
+  flyWatch(); placesMap.follow();
   stepFade(raw);
 
   touchUi(now);

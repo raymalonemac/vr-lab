@@ -35,9 +35,10 @@ function coasterTrack(SEG) {
     if (zn === 'station') to(2.5, 2); else if (zn === 'drive') to(8, 3); else if (zn === 'lift') to(9, 4); else if (zn === 'launch') { if (v < 50) v = Math.min(50, Math.sqrt(v * v + 2 * 13 * ds)); } else if (zn === 'brake') { if (v > 7) v = Math.max(7, Math.sqrt(v * v - 2 * 13 * ds)); } else if (zn === 'home') to(5, 4);
     V[i] = v; }
   /* which way is up: where the seat pushes (the turn's pull and gravity together), smoothed; rolls are turned on top */
-  let U = [], prev = [0, 1, 0]; const G = [];
+  let U = [], prev = [0, 1, 0], ref = [0, 1, 0]; const G = [];   /* ref: heads-up, carried along the track (and gently righted), so a hill that lifts you out of the seat does not turn the train over */
   for (let i = 0; i < N; i++) { const k = sub(T[(i + 1) % N], T[(i - 1 + N) % N]).map(c => c / (S[i + 1] - S[i] + (i ? S[i] - S[i - 1] : 1))), a = k.map(c => c * V[i] * V[i]); let n = [a[0], a[1] + 9.81, a[2]]; const t = T[i], d = dot(n, t); n = [n[0] - t[0] * d, n[1] - t[1] * d, n[2] - t[2] * d]; G.push(n);
-    if (len(n) > 3) prev = nrm(n); else { const d2 = dot(prev, t); prev = nrm([prev[0] - t[0] * d2, prev[1] - t[1] * d2, prev[2] - t[2] * d2]); } U.push(prev); }
+    { const r0 = [ref[0], ref[1] + .04, ref[2]], dr = dot(r0, t), r1 = [r0[0] - t[0] * dr, r0[1] - t[1] * dr, r0[2] - t[2] * dr]; if (len(r1) > 1e-4) ref = nrm(r1); }
+    if (len(n) > 3) { const dv = dot(n, ref); if (dv < 0) { const lat = [n[0] - ref[0] * dv, n[1] - ref[1] * dv, n[2] - ref[2] * dv]; if (len(lat) < -dv * 2.5) n = [lat[0] - ref[0] * dv, lat[1] - ref[1] * dv, lat[2] - ref[2] * dv]; else { const q = Math.max(dv, -.2 * len(lat)); n = [lat[0] + ref[0] * q, lat[1] + ref[1] * q, lat[2] + ref[2] * q]; } } prev = nrm(n); } else prev = ref; U.push(prev); }
   for (let pass = 0; pass < 3; pass++) { const W = 9, o = []; for (let i = 0; i < N; i++) { let s = [0, 0, 0]; for (let j = -W; j <= W; j++) { const u = U[(i + j + N) % N]; s[0] += u[0]; s[1] += u[1]; s[2] += u[2]; } const t = T[i], d = dot(s, t); o.push(nrm([s[0] - t[0] * d, s[1] - t[1] * d, s[2] - t[2] * d])); } U = o; }
   for (let i = 0; i < N; i++) if (RL[i]) { const t = T[i], u = U[i], c = Math.cos(RL[i]), s = Math.sin(RL[i]), w = cross(t, u); U[i] = nrm([u[0] * c + w[0] * s, u[1] * c + w[1] * s, u[2] * c + w[2] * s]); }
   const gV = G.map((n, i) => dot(n, U[i]) / 9.81), gL = G.map((n, i) => dot(n, cross(T[i], U[i])) / 9.81);
@@ -123,7 +124,9 @@ export function cityCoaster(K) {
     fr.p.set(CO.x + a[0] + (b[0] - a[0]) * f, RY + a[1] + (b[1] - a[1]) * f, CO.z + a[2] + (b[2] - a[2]) * f); fr.t.set(k.T[i][0] + (k.T[j][0] - k.T[i][0]) * f, k.T[i][1] + (k.T[j][1] - k.T[i][1]) * f, k.T[i][2] + (k.T[j][2] - k.T[i][2]) * f).normalize();
     fr.u.set(k.U[i][0] + (k.U[j][0] - k.U[i][0]) * f, k.U[i][1] + (k.U[j][1] - k.U[i][1]) * f, k.U[i][2] + (k.U[j][2] - k.U[i][2]) * f); fr.u.addScaledVector(fr.t, -fr.u.dot(fr.t)).normalize(); fr.x.crossVectors(fr.t, fr.u); fr.v = k.V[i] + (k.V[j] - k.V[i]) * f; fr.z = k.Z[i]; return fr; };
   const Mb = new THREE.Matrix4(), nz = new THREE.Vector3(), Qr = new THREE.Quaternion(), Qy = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), hv = new THREE.Vector3();
-  const train = s => { for (let c = 0; c < 5; c++) { const f = frameAt(s - c * 2.7); Mb.makeBasis(f.x, f.u, nz.copy(f.t).negate()).setPosition(f.p.x + f.u.x * .12, f.p.y + f.u.y * .12, f.p.z + f.u.z * .12); cars[c].matrix.copy(Mb); } };
+  /* the red button on the front car's panel: enough, let me off */
+  const stopB = new THREE.Mesh(new THREE.CylinderGeometry(.17, .19, .1, 20), new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false })), Ml = new THREE.Matrix4().makeRotationX(.35).setPosition(0, .82, -1.38); stopB.matrixAutoUpdate = false; stopB.frustumCulled = false; stopB.name = 'coaster-stop'; group.add(stopB); keys.push(stopB);
+  const train = s => { for (let c = 0; c < 5; c++) { const f = frameAt(s - c * 2.7); Mb.makeBasis(f.x, f.u, nz.copy(f.t).negate()).setPosition(f.p.x + f.u.x * .12, f.p.y + f.u.y * .12, f.p.z + f.u.z * .12); cars[c].matrix.copy(Mb); } stopB.matrix.multiplyMatrices(cars[0].matrix, Ml); stopB.matrixWorldNeedsUpdate = true; };
   const HOME = 16; train(HOME);
   /* ---- sound: wind and rumble with speed, the chain's clack on the lift ---- */
   const snd = (() => { let ac, out, lp, hiss, rum, on = false, clack = 0;
@@ -141,10 +144,12 @@ export function cityCoaster(K) {
   const board = () => { if (R.on || (K.flightOn && K.flightOn())) return; click(); const rig = camera.parent; R.on = true; R.s = HOME; R.t = 0; R.h0.copy(camera.position); if (!xr()) { R.h0.set(0, camera.position.y, 0); if (K.setYaw) K.setYaw(0); rig.rotation.set(0, 0, 0); } train(R.s); seat(rig); };
   btn.userData = { hover: 0, label: 'Monter · Tonnerre Boréal', onSelect: board };
   const off = rig => { R.on = false; snd.stop(); const yaw = Math.PI; rig.quaternion.identity(); rig.rotation.set(0, yaw, 0); if (K.setYaw) K.setYaw(yaw); rig.position.y = 0; R.s = HOME; train(HOME); };
+  stopB.userData = { hover: 0, label: 'Arrêter le tour', onSelect: () => { if (R.on) { click(); R.quit = true; } } };
   const drive = (inp, dt) => { if (!R.on) return null; dt = Math.min(dt, .1); R.t += dt; const rig = camera.parent;
+    if (R.quit) { R.quit = false; off(rig); return { ok: false, x: PLAT.x + 26, z: PLAT.z + 12 }; }
     if (R.t > 3.5) { const f = frameAt(R.s); R.s += Math.max(1.2, f.v) * dt; snd.set(f.v, f.z, dt); }
     if (R.s >= k.L + HOME - .5) { off(rig); return { ok: false, x: PLAT.x + 26, z: PLAT.z + 12 }; }
     train(R.s); seat(rig); return null; };
   ticks.push((t, dt, hovered) => { btn.scale.setScalar(hovered === btn ? 1.25 : 1 + Math.sin(t * 3) * .06); });
-  return { ride: { get on() { return R.on; }, drive, noLift: true, hud: 'Tonnerre Boréal · tiens-toi bien ! · regarde tout autour de toi', get state() { return R; } }, reset() { if (R.on) off(camera.parent); }, track: k, pad: PAD, board };
+  return { ride: { get on() { return R.on; }, drive, noLift: true, hud: 'Tonnerre Boréal · tiens-toi bien ! · trop fort ? vise le bouton rouge devant toi pour arrêter', get state() { return R; } }, reset() { R.quit = false; if (R.on) off(camera.parent); }, track: k, pad: PAD, board };
 }
