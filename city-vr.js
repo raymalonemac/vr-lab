@@ -134,7 +134,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const halo = (x, y, z, color, size = 'm', k = 1) => halos[size].push([x, y, z, new THREE.Color(color).multiplyScalar(k)]);
 
   /* walls: every upper wall in town is a quad in one of a few batches (one mesh per tile) */
-  const batches = {};
+  const batches = {}, batchTex = {};   /* batchTex: other files may bring a sheet of their own (signs, posters) and draw quads from it */
   const quad = (key, a, b, c, d, u0, v0, u1, v1) => { const B = batches[key] ??= { p: [], u: [] };
     B.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); B.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); };
   /* a standing wall from (x0,z0) to (x1,z1), y0..y1, its windows fitted to whole bays */
@@ -315,7 +315,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, MATS, GEOS, ENV, keys, ticks, click, go, can, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
   for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
@@ -324,7 +324,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* ---------------- make the batches and the instances ---------------- */
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
-    const t = key === 'gshop' ? gshopT : tileTex[+key.slice(1)]; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = batchTex[key] || (key === 'gshop' ? gshopT : tileTex[+key.slice(1)]); if (!batchTex[key]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.frustumCulled = false; group.add(m);
   }
   for (const [key, arr] of Object.entries(lists)) {
@@ -338,7 +338,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (const [size, arr] of Object.entries(halos)) { if (!arr.length) continue;
     const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .7, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .26, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
     pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); }
 
   /* ---------------- coming and going ---------------- */
