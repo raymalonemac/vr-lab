@@ -302,6 +302,7 @@ import { mount as mountArcade } from './arcade-vr.js';           /* behind the s
 import { mount as mountCinema } from './cinema-vr.js';
 import { mount as mountCafe } from './cafe-vr.js';
 import { mount as mountGallery } from './gallery-vr.js';
+import { mount as mountGym } from './gym-vr.js';
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
@@ -2712,6 +2713,7 @@ const SPACES = {
   cinema:  () => mountCinema (streetRoom()),
   cafe:    () => mountCafe   (streetRoom()),
   gallery: () => mountGallery(streetRoom()),
+  gym:     () => mountGym    (streetRoom()),
   ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
