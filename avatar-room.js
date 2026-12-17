@@ -957,7 +957,9 @@ export function makeMuzak() {
     s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .16);
   }
   function tick() {
-    while (next < ac.currentTime + .3) {
+    /* written 4 s ahead: building a new look can hold the page for a moment, and the music must not stop for it */
+    if (next < ac.currentTime) next = ac.currentTime + .05;
+    while (next < ac.currentTime + 4) {
       { const b4 = beat % 4; kick(next); if (b4 === 1 || b4 === 3) clap(next);
         shaker(next + SPB / 4, .02); shaker(next + SPB * 3 / 4, .02);
         PROG[Math.floor(beat / 4) % PROG.length].slice(1).forEach(n => epiano(n + 12, next + SPB / 2, SPB * .4, .045));   /* off-beat stabs */

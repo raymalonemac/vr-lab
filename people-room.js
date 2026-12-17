@@ -102,13 +102,19 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   {
     const m = new THREE.Group();
     const silver = std('#e4e7ec', { metalness: .45, roughness: .22 });
-    const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.3, roughness: .3 });
+    const bulbM = new THREE.MeshBasicMaterial({ color: '#fffaf0', toneMapped: false });
+    /* each bulb wears a soft warm halo, so the ring of lights really glows */
+    const hc = document.createElement('canvas'); hc.width = hc.height = 64; { const x = hc.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,244,214,1)'); gr.addColorStop(.25, 'rgba(255,224,160,.55)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+    const haloM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const haloG = new THREE.PlaneGeometry(.3, .3);
+    const _add = add; const addBulb = (g, mat, x, y, z, par) => { const b = _add(g, mat, x, y, z, par); const h = new THREE.Mesh(haloG, haloM); h.position.set(x, y, z + .04); h.renderOrder = 5; par.add(h); return b; };
     add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
     const glass = makeMirror(THREE, renderer, MW, MH, low ? .4 : .75, 1);
     glass.position.z = .002; m.add(glass);
     const nx = low ? 5 : 8, ny = low ? 7 : 11;
-    for (let i = 0; i <= nx; i++) for (const y of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, -MW / 2 - .06 + i * (MW + .12) / nx, y * (MH / 2 + .08), .03, m);
-    for (let j = 1; j < ny; j++) for (const x of [-1, 1]) add(new THREE.SphereGeometry(.035, 12, 8), bulbM, x * (MW / 2 + .08), -MH / 2 - .06 + j * (MH + .12) / ny, .03, m);
+    for (let i = 0; i <= nx; i++) for (const y of [-1, 1]) addBulb(new THREE.SphereGeometry(.035, 12, 8), bulbM, -MW / 2 - .06 + i * (MW + .12) / nx, y * (MH / 2 + .08), .03, m);
+    for (let j = 1; j < ny; j++) for (const x of [-1, 1]) addBulb(new THREE.SphereGeometry(.035, 12, 8), bulbM, x * (MW / 2 + .08), -MH / 2 - .06 + j * (MH + .12) / ny, .03, m);
     onWall(0, 0, MY, m, .06);
   }
 

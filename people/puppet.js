@@ -15,7 +15,7 @@ export function makePuppet(vrm) {
   const S = new THREE.Vector3(), T = new THREE.Vector3(), E = new THREE.Vector3(), ax = new THREE.Vector3(), pole = new THREE.Vector3(), fw = new THREE.Vector3();
   const YPI = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), e = new THREE.Euler();
   const legs = ["left", "right"].map((side) => ({ U: raw(side + "UpperLeg"), L: raw(side + "LowerLeg"), F: raw(side + "Foot") }));
-  let yaw = null, blinkAt = 2, blink = -1, t = 0, seated = false;
+  let yaw = null, blinkAt = 2, blink = -1, t = 0, seated = false, stand = 0;
 
   // turn `bone` so that its child (at rest `child.position`) points along world direction `w`
   function aim(bone, child, w) {
@@ -52,6 +52,10 @@ export function makePuppet(vrm) {
     /** headPos, headQuat: in the frame of the avatar's parent (camera convention: looks down -z). Hands: world positions or null. */
     drive(headPos, headQuat, left, right, dt = 0.016) {
       t += dt;
+      // the body is sized to its owner: standing height is the highest the head has been, so the
+      // avatar's eyes sit where the real ones are and its hands land exactly on the real hands
+      if (headPos.y > stand && headPos.y < 2.2) stand = stand ? Math.min(headPos.y, stand + dt * 0.6) : headPos.y;
+      root.scale.setScalar(Math.max(0.6, Math.min(1.25, stand / eye)));
       const scale = root.scale.y;
       fw.set(0, 0, -1).applyQuaternion(headQuat);
       const want = Math.atan2(fw.x, fw.z);
@@ -61,7 +65,7 @@ export function makePuppet(vrm) {
       root.rotation.set(0, yaw, 0);
       // a head well below standing height means they sat down: the body lowers and the knees bend
       const low = eye * scale - headPos.y, sit = low > 0.24 && low < 0.75;
-      root.position.set(headPos.x - Math.sin(yaw) * 0.09, sit ? -low : 0, headPos.z - Math.cos(yaw) * 0.09);
+      root.position.set(headPos.x - Math.sin(yaw) * 0.09, low > 0 ? -Math.min(low, 0.75) : 0, headPos.z - Math.cos(yaw) * 0.09);
       if (sit || seated) for (const g of legs) { if (!g.U || !g.L || !g.F) continue;
         if (sit) { root.updateMatrixWorld(true); aim(g.U, g.L, new THREE.Vector3(Math.sin(yaw), -0.08, Math.cos(yaw))); aim(g.L, g.F, new THREE.Vector3(Math.sin(yaw) * 0.05, -1, Math.cos(yaw) * 0.05)); }
         else { g.U.quaternion.identity(); g.L.quaternion.identity(); } }
@@ -77,7 +81,7 @@ export function makePuppet(vrm) {
         head.quaternion.setFromEuler(e);
       }
       // the avatar stands at its own height: hands keep their place relative to the head
-      const lift = seated ? 0 : eye * scale - headPos.y;
+      const lift = 0;   // the body is sized and lowered to its owner, so the hands are exactly where the real ones are
       const hs = [left, right].map((p) => (p ? p.clone().setY(p.y + lift) : null));
       arm(arms[0], hs[0], scale); arm(arms[1], hs[1], scale);
       const em = vrm.expressionManager;
