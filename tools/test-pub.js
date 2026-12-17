@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(700); await p.screenshot({ path: '/tmp/pub-key.png' });
   console.log('door key on the wall:', key);
   await p.evaluate(() => LAB.enterSpace('pub')); await p.waitForTimeout(2500);
-  const shots = [['in', 0, 1.6, 9.6, 0, 1.4, 0], ['bar', -2, 1.7, -5.5, -2.5, 1.5, -12], ['fire', 6.5, 1.6, 1.5, 13, 1.2, -1.8], ['stage', 6.2, 1.7, -5.2, 10.5, 1.1, -11], ['snugs', -6, 1.7, 4, -13, 1.2, 0], ['darts', 8.5, 1.6, 9.5, 13, 1.7, 6.4], ['wide', 11.5, 3.6, 11.5, -2, 1, -4]];
+  const shots = [['in', 0, 1.6, 5.0, 0, 1.4, 0], ['bar', -2.2, 1.6, -.2, -2.2, 1.5, -6.5], ['fire', 2.2, 1.6, .9, 6.5, 1.5, .6], ['stage', 2.0, 1.6, -1.0, 4.6, 1.3, -5.0], ['snugs', -1.6, 1.6, 1.6, -6.5, 1.3, 1.0], ['darts', 3.4, 1.6, 4.5, 6.5, 1.7, 4.5], ['south', 0, 1.6, .5, 0, 1.6, 6.5], ['wide', 5.6, 3.1, 5.6, -1.5, .8, -1.5], ['wide2', -5.6, 3.1, 5.6, 2, .8, -2]];
   for (const [n, ...a] of shots) { await p.evaluate(a => LAB.look(...a), a); await p.waitForTimeout(600); await p.screenshot({ path: '/tmp/pub-' + n + '.png' }); }
   console.log('keys', await p.evaluate(() => LAB.space.console.map(k => k.name)));
   console.log('music on at arrival:', await p.evaluate(() => LAB.space._jig.on));

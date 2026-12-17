@@ -22,7 +22,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   group.visible = false;
   scene.add(group);
   const keys = [];
-  const W = 26, D = 26, H = 4.2, hw = W / 2, hd = D / 2;
+  const W = 13, D = 13, H = 3.4, hw = W / 2, hd = D / 2;
 
   const tex = (w, h, draw, rx = 1, ry = 1) => {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -82,7 +82,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
         g.fillStyle = 'rgba(20,10,4,.7)'; g.fillRect(0, y0, w, 2);
         const cut = rnd() * w; g.fillRect(cut, y0, 2, h / 8);
       }
-    }, 12, 12);
+    }, 6, 6);
     const f = plane(W, D, new THREE.MeshStandardMaterial({ map: floorT, bumpMap: floorT, bumpScale: low ? 0 : .5, roughness: .5, envMap: ENV, envMapIntensity: .35 }), 0, 0, 0, 0, -Math.PI / 2);
     f.name = 'pub-floor';
     const wallT = tex(512, 1024, (g, w, h) => {
@@ -96,14 +96,14 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.fillStyle = '#c9a24a'; g.fillRect(0, y0 - 54, w, 5);                    /* a gold line round the room */
       let sh = g.createLinearGradient(0, 0, 0, h * .3); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, w, h * .3);
       sh = g.createLinearGradient(0, h * .86, 0, h); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = sh; g.fillRect(0, h * .86, w, h * .14);
-    }, 7, 1);
+    }, 4, 1);
     const wm = new THREE.MeshStandardMaterial({ map: wallT, roughness: .85 });
     plane(W, H, wm, 0, H / 2, -hd, 0); plane(W, H, wm, 0, H / 2, hd, Math.PI);
     plane(D, H, wm, hw, H / 2, 0, -Math.PI / 2); plane(D, H, wm, -hw, H / 2, 0, Math.PI / 2);
     plane(W, D, new THREE.MeshStandardMaterial({ color: '#d9c7a1', roughness: .95 }), 0, H, 0, 0, Math.PI / 2);
-    for (let i = 0; i < 7; i++) put('box', 'wood', W, .28, .24, 0, H - .14, -hd + 1.9 + i * 3.7, DARK);
-    for (const x of [-6.5, 0, 6.5]) put('box', 'wood', .3, .34, D, x, H - .17, 0, DARK);
-    for (const [x, z] of [[-6.5, -2], [6.5, -2], [-6.5, 5.4], [6.5, 5.4]]) { put('box', 'wood', .3, H, .3, x, H / 2, z, DARK); put('box', 'wood', .44, .2, .44, x, .1, z, DARK); put('box', 'wood', .44, .14, .44, x, H - .4, z, DARK); }
+    for (let i = 0; i < 4; i++) put('box', 'wood', W, .28, .24, 0, H - .14, -hd + 1.5 + i * 3.4, DARK);
+    for (const x of [-2.6, 2.6]) put('box', 'wood', .3, .34, D, x, H - .17, 0, DARK);
+    for (const [x, z] of [[-2.6, 1.5], [2.6, 3.2]]) { put('box', 'wood', .3, H, .3, x, H / 2, z, DARK); put('box', 'wood', .44, .2, .44, x, .1, z, DARK); put('box', 'wood', .44, .14, .44, x, H - .4, z, DARK); }
   }
   group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? 2.1 : 1.6));
   { const d = new THREE.DirectionalLight(0xffd9a8, low ? 1.1 : .7); d.position.set(4, 8, 6); group.add(d); }
@@ -149,7 +149,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   });
 
   /* ---- the bar (north) ---- */
-  const BZ = -10.2, BX0 = -9.5, BX1 = 5.5, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
+  const TAPS = [-4.2, -2.2, -.2];
+  const BZ = -hd + 2.8, BX0 = -5.2, BX1 = .8, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
   {
     put('box', 'wood', BL, 1.05, .7, BC, .525, BZ, DARK);
     put('box', 'wood', BL + .3, .07, 1.0, BC, 1.085, BZ + .08, MID);
@@ -159,10 +160,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (let x = BX0 + .5; x < BX1; x += 2) put('cyl', 'metal', .035, .3, .035, x, .2, BZ + .49, BRASS, Math.PI / 2);
     /* the end of the bar turns back to the wall, with a flap */
     put('box', 'wood', .7, 1.05, 2.4, BX1 + .35, .525, BZ - 1.2 + .35, DARK); put('box', 'wood', .95, .07, 2.6, BX1 + .35, 1.085, BZ - 1.1 + .35, MID);
-    shades.push([BC, BZ + .35, BL + 1, 2.2]); for (let i = 0; i < 12; i++) mats[i % 3].push([BX0 + .8 + i * 1.2 + rnd() * .3, 1.123, BZ + .18 + rnd() * .2, rnd() * 6]);
-    for (let i = 0; i < 10; i++) stool(BX0 + .9 + i * 1.45, BZ + 1.05, i % 3 === 1 ? RED : GREEN);
+    shades.push([BC, BZ + .35, BL + 1, 2.2]); for (let i = 0; i < 6; i++) mats[i % 3].push([BX0 + .6 + i * .9 + rnd() * .3, 1.123, BZ + .18 + rnd() * .2, rnd() * 6]);
+    for (let i = 0; i < 5; i++) stool(BX0 + .7 + i * 1.2, BZ + 1.05, i % 3 === 1 ? RED : GREEN);
     /* taps: three fonts, brass, with their handles */
-    for (const x of [-6, -2, 2]) at(x, BZ + .05, 0, () => {
+    for (const x of TAPS) at(x, BZ + .05, 0, () => {
       put('box', 'metal', .7, .04, .26, 0, 1.14, .16, IRON);                               /* drip tray */
       put('cyl', 'metal', .09, .42, .09, 0, 1.33, -.08, BRASS); put('box', 'metal', .62, .1, .12, 0, 1.56, -.08, BRASS);
       ['#151515', '#8a1a1e', '#1d5a3c'].forEach((c, i) => { const hx = (i - 1) * .2;
@@ -170,27 +171,27 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
         put('box', 'plain', .05, .2, .04, hx, 1.71, -.06, c, -.25); put('sph', 'plain', .06, .06, .06, hx, 1.82, -.09, c); });
     });
     /* a few glasses left on the bar, a till, bar towels, a bell */
-    for (const [x, full] of [[-7.6, 1], [-4.2, 1], [-3.9, 0], [.4, 1], [3.6, 0], [4.4, 1]]) at(x, BZ + .22, 0, () => {
+    for (const [x, full] of [[-4.9, 1], [-3.3, 1], [-3.0, 0], [-1.2, 1], [.1, 0]]) at(x, BZ + .22, 0, () => {
       if (full) { put('cone', 'plain', .088, .125, .088, 0, 1.183, 0, '#120a07', Math.PI); put('cone', 'plain', .09, .03, .09, 0, 1.262, 0, '#f1e2c2', Math.PI); }
       else put('cone', 'glass', .088, .16, .088, 0, 1.2, 0, '#f4f4f4', Math.PI);
     });
-    put('box', 'metal', .46, .3, .4, 4.9, 1.27, BZ - .05, IRON); put('box', 'metal', .4, .12, .3, 4.9, 1.47, BZ - .1, BRASS); put('box', 'plain', .3, .1, .02, 4.9, 1.47, BZ + .06, '#1d3a2a');
-    for (const x of [-8.4, -.6, 2.9]) put('box', 'plain', .5, .012, .22, x, 1.126, BZ + .3, x < 0 ? GREEN : RED);
-    put('cyl', 'metal', .02, .28, .02, -9.2, 1.26, BZ, BRASS); put('cone', 'metal', .16, .14, .16, -9.2, 1.38, BZ, BRASS);
+    put('box', 'metal', .46, .3, .4, .35, 1.27, BZ - .05, IRON); put('box', 'metal', .4, .12, .3, .35, 1.47, BZ - .1, BRASS); put('box', 'plain', .3, .1, .02, .35, 1.47, BZ + .06, '#1d3a2a');
+    for (const x of [-4.5, -1.7]) put('box', 'plain', .5, .012, .22, x, 1.126, BZ + .3, x < -3 ? GREEN : RED);
+    put('cyl', 'metal', .02, .28, .02, -5.0, 1.26, BZ, BRASS); put('cone', 'metal', .16, .14, .16, -5.0, 1.38, BZ, BRASS);
     /* the glass rack hanging over the bar */
-    put('box', 'wood', BL - 2, .06, .5, BC, 2.45, BZ + .05, DARK); put('box', 'wood', BL - 2, .05, .05, BC, 2.3, BZ + .28, DARK); put('box', 'wood', BL - 2, .05, .05, BC, 2.3, BZ - .18, DARK);
-    for (let x = BX0 + 1.2; x < BX1 - 1; x += 2.6) for (const z of [.28, -.18]) put('cyl', 'metal', .02, H - 2.45, .02, x, (H + 2.45) / 2, BZ + z, IRON);
-    for (let x = BX0 + 1.3; x < BX1 - 1.2; x += (low ? .5 : .26)) for (const z of [.2, -.1]) put('cone', 'glass', .09, .16, .09, x, 2.33, BZ + z, '#ffffff', Math.PI);
+    put('box', 'wood', BL - 1, .06, .5, BC, 2.45, BZ + .05, DARK); put('box', 'wood', BL - 1, .05, .05, BC, 2.3, BZ + .28, DARK); put('box', 'wood', BL - 1, .05, .05, BC, 2.3, BZ - .18, DARK);
+    for (let x = BX0 + .7; x < BX1 - .4; x += 1.6) for (const z of [.28, -.18]) put('cyl', 'metal', .02, H - 2.45, .02, x, (H + 2.45) / 2, BZ + z, IRON);
+    for (let x = BX0 + .7; x < BX1 - .6; x += (low ? .5 : .26)) for (const z of [.2, -.1]) put('cone', 'glass', .09, .16, .09, x, 2.33, BZ + z, '#ffffff', Math.PI);
     /* the back bar: cupboards, shelves, bottles, and the mirror between */
     const WZ = -hd + .28;
     put('box', 'wood', BL, 1.0, .55, BC, .5, WZ, DARK); put('box', 'wood', BL + .1, .05, .62, BC, 1.025, WZ + .02, MID);
     for (let x = BX0 + .75; x < BX1; x += 1.5) { put('box', 'wood', 1.2, .7, .02, x, .5, WZ + .285, MID); put('sph', 'metal', .04, .04, .04, x + .45, .55, WZ + .3, BRASS); }
-    for (const x of [BX0, BX0 + BL / 4, BC - 4.2, BC + 4.2, BX1 - BL / 4 + 0, BX1]) put('box', 'wood', .14, 2.3, .32, x, 2.15, WZ - .1, DARK);
-    put('box', 'wood', BL + .3, .22, .4, BC, 3.38, WZ - .08, DARK); put('box', 'wood', BL + .5, .08, .5, BC, 3.52, WZ - .06, MID);
+    for (const x of [BX0, BC - 1.7, BC + 1.7, BX1]) put('box', 'wood', .14, 2.1, .32, x, 2.05, WZ - .1, DARK);
+    put('box', 'wood', BL + .3, .2, .4, BC, 3.16, WZ - .08, DARK); put('box', 'wood', BL + .5, .07, .5, BC, 3.29, WZ - .06, MID);
     const COLS = ['#7a4a12', '#2f5d2a', '#d9c9a0', '#3a1d0c', '#a0522d', '#1f3d5a', '#c8902c'];
-    for (const y of [1.45, 1.95, 2.45, 2.95]) {
-      const mid = y < 2.9;
-      for (const [a, b] of mid ? [[BX0 + .1, BC - 4.3], [BC + 4.3, BX1 - .1]] : [[BX0 + .1, BX1 - .1]]) {
+    for (const y of [1.45, 1.9, 2.35, 2.8]) {
+      const mid = y < 2.75;
+      for (const [a, b] of mid ? [[BX0 + .1, BC - 1.78], [BC + 1.78, BX1 - .1]] : [[BX0 + .1, BX1 - .1]]) {
         put('box', 'wood', b - a, .04, .3, (a + b) / 2, y, WZ - .08, MID);
         for (let x = a + .12; x < b - .08; x += (low ? .34 : .17) + rnd() * .05) {
           const c = COLS[Math.floor(rnd() * COLS.length)], h = .2 + rnd() * .09, r = .065 + rnd() * .02, z = WZ - .06 + rnd() * .06;
@@ -206,25 +207,23 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.fillStyle = '#c9a24a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${SERIF}`; g.fillText('O’MALONE’S', w / 2, h / 2 - 14);
       g.font = `italic 34px ${SERIF}`; g.fillText('Céad míle fáilte  ·  Cent mille bienvenues', w / 2, h / 2 + 68);
     });
-    plane(8.3, 1.42, new THREE.MeshStandardMaterial({ map: mirT, roughness: .42, metalness: .5, envMap: ENV, envMapIntensity: .8 }), BC, 2.2, -hd + .06);
-    put('box', 'wood', 8.6, .12, .1, BC, 2.96, -hd + .08, MID); put('box', 'wood', 8.6, .12, .1, BC, 1.44, -hd + .08, MID);
-    for (const x of [BC - 4.3, BC + 4.3]) put('box', 'wood', .12, 1.6, .1, x, 2.2, -hd + .08, MID);
-    for (const x of [-7.2, -3.4, .4, 4.2]) lamp(x, BZ + .1, 2.85, BRASS);
+    plane(3.3, 1.12, new THREE.MeshStandardMaterial({ map: mirT, roughness: .42, metalness: .5, envMap: ENV, envMapIntensity: .8 }), BC, 2.1, -hd + .06);
+    put('box', 'wood', 3.5, .1, .1, BC, 2.71, -hd + .08, MID); put('box', 'wood', 3.5, .1, .1, BC, 1.49, -hd + .08, MID);
+    for (const x of [BC - 1.7, BC + 1.7]) put('box', 'wood', .1, 1.3, .1, x, 2.1, -hd + .08, MID);
+    for (const x of [-4.2, -2.2, -.2]) lamp(x, BZ + .55, 2.62, BRASS);
     /* barrels at the open end, to lean on */
-    barrel(BX0 - 1.4, BZ + .3, 1.1); barrel(BX0 - 2.4, BZ - 1.2, .95);
   }
 
   /* ---- the snugs (west) ---- */
-  for (let i = 0; i < 4; i++) { const z = -5.2 + i * 4.1; booth(-hw + 1.35, z, 0); lamp(-hw + 1.4, z, 2.3, RED); }
+  for (let i = 0; i < 2; i++) { const z = -.5 + i * 3.1; booth(-hw + 1.35, z, 0); lamp(-hw + 1.4, z, 2.3, RED); }
 
   /* ---- tables in the middle ---- */
-  const TABLES = [[-4.6, -5.4, 4], [-.2, -6.2, 3], [-4.4, -.6, 4], [.6, -1.6, 4], [-4.6, 4.2, 4], [.2, 3.4, 5], [-2.2, 8.2, 4], [3.6, 7.6, 3], [4.6, -5.2, 4]];
+  const TABLES = [[-1.8, -.6, 4], [.9, 2.2, 3], [-2.0, 4.0, 4]];
   TABLES.forEach(([x, z, n], i) => { roundTable(x, z, n, i * .7); lamp(x, z, 2.2, i % 2 ? GREEN : '#234a6b'); });
-  barrel(2.9, 1.2, 1.1); barrel(-7.6, 9.6, 1.1); stool(3.7, 1.5, RED); stool(2.3, .4, RED);
-  barrel(-11.6, 11.4); barrel(-10.7, 11.8, .9); barrel(-11.3, 10.4, .9);
+  barrel(1.7, -1.3, 1.1); stool(.95, -1.75, RED); barrel(hw - .8, hd - .75, .9);
 
   /* ---- the fireplace (east), armchairs and a rug ---- */
-  const FZ = -1.6, fire = [];
+  const FZ = .6, fire = [];
   {
     const stoneT = tex(512, 512, (g, w, h) => {
       g.fillStyle = '#2a2826'; g.fillRect(0, 0, w, h);
@@ -246,45 +245,45 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (let i = 0; i < (low ? 3 : 6); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); s.position.set(X - .66, .55, FZ - .35 + i * (low ? .35 : .14)); s.userData.ph = rnd() * 6; group.add(s); fire.push(s); }
     if (!low) { const pl = new THREE.PointLight(0xff9040, 14, 9, 1.6); pl.position.set(X - 1.2, .9, FZ); group.add(pl); fire.light = pl; }
     const rugT = tex(256, 256, (g, w, h) => { g.fillStyle = '#6b1f1f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(34, 34, w - 68, h - 68); g.fillStyle = '#1f4a3a'; g.beginPath(); g.ellipse(w / 2, h / 2, 60, 80, 0, 0, 7); g.fill(); g.strokeStyle = '#d8b56a'; g.stroke(); });
-    plane(3.2, 4.4, new THREE.MeshStandardMaterial({ map: rugT, roughness: .95 }), X - 3.0, .012, FZ, 0, -Math.PI / 2);
+    plane(2.3, 3.2, new THREE.MeshStandardMaterial({ map: rugT, roughness: .95 }), X - 2.35, .012, FZ, 0, -Math.PI / 2);
     const armchair = (x, z, ry) => at(x, z, ry, () => { put('box', 'plain', .9, .34, .85, 0, .3, 0, GREEN); put('box', 'plain', .9, .75, .22, 0, .78, .36, GREEN); for (const s of [-1, 1]) put('box', 'plain', .2, .34, .85, s * .45, .6, 0, GREEN); put('box', 'plain', .62, .1, .6, 0, .5, -.06, '#2a7049'); for (const [a, b] of [[-.36, -.34], [.36, -.34], [-.36, .34], [.36, .34]]) put('cyl', 'wood', .07, .13, .07, a, .065, b, DARK); });
-    armchair(X - 2.5, FZ - 1.7, 2.6); armchair(X - 2.5, FZ + 1.7, .55); armchair(X - 4.4, FZ, Math.PI / 2 * 3);
-    at(X - 2.9, FZ, 0, () => { put('cyl', 'wood', .6, .05, .6, 0, .5, 0, MID); put('cyl', 'wood', .09, .48, .09, 0, .25, 0, DARK); put('box', 'plain', .26, .04, .18, .05, .545, 0, RED); });
-    lamp(X - 3.0, FZ, 2.5, RED);
+    armchair(X - 2.2, FZ - 1.25, 2.6); armchair(X - 2.2, FZ + 1.25, .55);
+    at(X - 2.7, FZ, 0, () => { put('cyl', 'wood', .6, .05, .6, 0, .5, 0, MID); put('cyl', 'wood', .09, .48, .09, 0, .25, 0, DARK); put('box', 'plain', .26, .04, .18, .05, .545, 0, RED); });
+    lamp(X - 2.5, FZ, 2.4, RED);
   }
 
   /* ---- the stage (north-east): the session's corner ---- */
   let musicKey = null;
   {
-    const SX = 10.1, SZ = -10.3;
-    put('box', 'wood', 5.4, .26, 5.0, SX, .13, SZ, MID); put('box', 'wood', 5.5, .05, 5.1, SX, .27, SZ, LIGHT); put('box', 'wood', 1.6, .13, .5, SX - 1.4, .065, SZ + 2.75, MID);
+    const SX = hw - 2.1, SZ = -hd + 1.9;
+    put('box', 'wood', 3.7, .26, 3.3, SX, .13, SZ, MID); put('box', 'wood', 3.8, .05, 3.4, SX, .27, SZ, LIGHT); put('box', 'wood', 1.4, .13, .45, SX - .9, .065, SZ + 1.9, MID);
     const curtT = tex(256, 256, (g, w, h) => { for (let i = 0; i < 16; i++) { const gr = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, '#5a1414'); gr.addColorStop(.5, '#8a2222'); gr.addColorStop(1, '#4a1010'); g.fillStyle = gr; g.fillRect(i * 16, 0, 16, h); } }, 3, 1);
     const cm = new THREE.MeshStandardMaterial({ map: curtT, roughness: .95 });
-    plane(5.2, 3.2, cm, SX, 1.9, -hd + .05); plane(4.8, 3.2, cm, hw - .05, 1.9, SZ, -Math.PI / 2);
+    plane(3.7, 2.8, cm, SX, 1.7, -hd + .05); plane(3.3, 2.8, cm, hw - .05, 1.7, SZ, -Math.PI / 2);
     const Y = .29;
-    at(SX - 1.3, SZ + .2, .3, () => {                                         /* the fiddle on its chair */
+    at(SX - 1.0, SZ + .3, .3, () => {                                         /* the fiddle on its chair */
       chair(0, 0, Math.PI); put('box', 'wood', .2, .05, .34, 0, .52 + Y * 0, -.02, '#9a4a1c', 0, .5); put('box', 'wood', .035, .03, .3, .12, .535, -.24, '#2a1a10', 0, .5); put('cyl', 'wood', .012, .62, .012, -.1, .56, .02, LIGHT, Math.PI / 2, 0, .9);
     }, Y);
     at(SX + .2, SZ - .6, 0, () => {                                           /* the bodhrán, leaning on a stool, with its tipper */
       stool(0, 0, RED); put('cyl', 'wood', .5, .1, .5, 0, 1.06, .02, MID, 1.1); put('cyl', 'plain', .47, .012, .47, 0, 1.085, .065, '#eadfc6', 1.1); put('cyl', 'wood', .02, .22, .02, .2, .83, .1, DARK, 0, 0, 1.2);
     }, Y);
-    at(SX + 1.5, SZ + .3, -.5, () => {                                        /* the guitar on its stand */
+    at(SX + 1.2, SZ + .5, -.5, () => {                                        /* the guitar on its stand */
       put('cyl', 'metal', .02, .7, .02, 0, .35, .1, IRON); for (const a of [-.5, .5]) put('cyl', 'metal', .015, .45, .015, a * .3, .12, .1, IRON, 0, 0, a * 1.6);
       put('cyl', 'wood', .4, .1, .4, 0, .42, 0, '#b5651d', Math.PI / 2 - .15); put('cyl', 'wood', .3, .1, .3, 0, .68, .04, '#b5651d', Math.PI / 2 - .15); put('cyl', 'plain', .1, .105, .1, 0, .6, .028, '#1a0f0a', Math.PI / 2 - .15);
       put('box', 'wood', .055, .62, .03, 0, 1.1, .1, '#3a2416', -.15); put('box', 'wood', .08, .16, .03, 0, 1.47, .155, '#2a1a10', -.15);
     }, Y);
-    at(SX - .2, SZ + 1.3, 0, () => {                                          /* the microphone */
+    at(SX + .1, SZ + 1.2, 0, () => {                                          /* the microphone */
       put('cyl', 'metal', .32, .03, .32, 0, .015, 0, IRON); put('cyl', 'metal', .022, 1.45, .022, 0, .74, 0, IRON); put('cyl', 'metal', .035, .14, .035, 0, 1.5, .04, IRON, .9); put('sph', 'metal', .07, .07, .07, 0, 1.55, .1, '#9a9aa2');
     }, Y);
-    at(SX + 2.0, SZ - 1.7, 0, () => { put('box', 'plain', .6, .5, .32, 0, .25, 0, '#1a1a1c'); put('box', 'plain', .52, .36, .02, 0, .27, .165, '#3a332a'); put('box', 'metal', .5, .05, .02, 0, .47, .165, BRASS); }, Y);
-    at(SX - 2.0, SZ - 1.4, .4, () => { chair(0, 0, Math.PI); put('box', 'plain', .3, .12, .16, 0, .55, 0, '#1c1c1c'); put('box', 'plain', .16, .13, .17, 0, .55, 0, '#e8dcc0'); }, Y);   /* a squeezebox */
-    lamp(SX - .8, SZ + .4, 3.0, BRASS); lamp(SX + 1.2, SZ - .4, 3.0, BRASS);
+    at(SX + 1.3, SZ - 1.2, 0, () => { put('box', 'plain', .6, .5, .32, 0, .25, 0, '#1a1a1c'); put('box', 'plain', .52, .36, .02, 0, .27, .165, '#3a332a'); put('box', 'metal', .5, .05, .02, 0, .47, .165, BRASS); }, Y);
+    at(SX - 1.3, SZ - 1.0, .4, () => { chair(0, 0, Math.PI); put('box', 'plain', .3, .12, .16, 0, .55, 0, '#1c1c1c'); put('box', 'plain', .16, .13, .17, 0, .55, 0, '#e8dcc0'); }, Y);   /* a squeezebox */
+    lamp(SX - .6, SZ + .4, 2.75, BRASS); lamp(SX + .9, SZ - .3, 2.75, BRASS);
     /* the notice: press it and the session plays (or rests) */
     const signT = tex(512, 320, (g, w, h) => { g.fillStyle = '#16301f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
       g.fillStyle = '#e9d08a'; g.textAlign = 'center'; g.font = `700 64px ${SERIF}`; g.fillText('SEISIÚN', w / 2, 92); g.font = `italic 36px ${SERIF}`; g.fillText('Musique ce soir · Ceol anocht', w / 2, 150);
       g.fillStyle = '#fff'; g.font = `700 44px ${FONT}`; g.fillText('♫  Appuie ici  ♫', w / 2, 240); g.font = `500 26px ${FONT}`; g.fillStyle = '#cfe3d6'; g.fillText('pour lancer ou arrêter la musique', w / 2, 284); });
-    musicKey = plane(1.3, .81, new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), SX - 3.1, 1.75, SZ + 2.0, -Math.PI / 2 - .9);
-    put('cyl', 'wood', .07, 1.35, .07, SX - 3.1, .675, SZ + 2.0, DARK); put('cyl', 'wood', .4, .04, .4, SX - 3.1, .02, SZ + 2.0, DARK);
+    musicKey = plane(1.3, .81, new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), SX - 2.3, 1.75, SZ + 2.1, -Math.PI / 2 - .9);
+    put('cyl', 'wood', .07, 1.35, .07, SX - 2.3, .675, SZ + 2.1, DARK); put('cyl', 'wood', .4, .04, .4, SX - 2.3, .02, SZ + 2.1, DARK);
     musicKey.name = 'pub-music'; musicKey.userData = { hover: 0, onSelect: () => { click(); jig.toggle(); } }; keys.push(musicKey);
   }
 
@@ -292,7 +291,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const darts = [];
   let board = null, lastRay = null, dartN = 0;
   {
-    const DZ = 6.4, X = hw - .06;
+    const DZ = hd - 2.0, X = hw - .06;
     const dT = tex(512, 512, (g, w) => {
       const c = w / 2; g.fillStyle = '#111'; g.beginPath(); g.arc(c, c, 250, 0, 7); g.fill();
       const NUM = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -315,12 +314,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     keys.push(board);
     put('box', 'plain', .05, .004, 1.2, X - 2.37, .006, DZ, BRASS);                 /* the oche: stand behind the brass line */
     const sc = tex(256, 384, (g, w, h) => { g.fillStyle = '#1b1b1b'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7a5a3a'; g.lineWidth = 12; g.strokeRect(0, 0, w, h); g.fillStyle = '#eee'; g.font = `32px ${FONT}`; g.fillText('501', 30, 60); g.fillText('501', 150, 60); g.fillText('441', 30, 110); g.fillText('460', 150, 110); g.fillText('381', 30, 160); g.fillText('400', 150, 160); g.beginPath(); g.moveTo(128, 20); g.lineTo(128, h - 20); g.strokeStyle = '#eee'; g.lineWidth = 2; g.stroke(); });
-    plane(.5, .75, new THREE.MeshBasicMaterial({ map: sc, toneMapped: false }), X, 1.7, DZ + 1.55, -Math.PI / 2);
-    lamp(X - .9, DZ, 2.7, GREEN);
+    plane(.5, .75, new THREE.MeshBasicMaterial({ map: sc, toneMapped: false }), X, 1.7, DZ + 1.4, -Math.PI / 2);
+    lamp(X - .9, DZ, 2.5, GREEN);
   }
 
   /* ---- the piano (south wall) ---- */
-  at(8.4, hd - .42, Math.PI, () => {
+  at(3.0, hd - .42, Math.PI, () => {
     put('box', 'wood', 1.5, 1.25, .55, 0, .625, 0, '#2a1a12'); put('box', 'wood', 1.5, .08, .35, 0, .74, .42, '#2a1a12'); put('box', 'plain', 1.36, .03, .16, 0, .785, .47, '#f4f1e8');
     for (let i = 0; i < 20; i++) put('box', 'plain', .022, .034, .1, -.62 + i * .0655 + (i % 7 > 2 ? .02 : 0), .79, .44, '#111');
     for (const s of [-1, 1]) put('box', 'wood', .08, .72, .1, s * .7, .36, .5, '#2a1a12');
@@ -343,18 +342,18 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.strokeStyle = 'rgba(70,45,20,.9)'; g.lineWidth = 3; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + h, h); g.stroke(); g.beginPath(); g.moveTo(i * 32 + h, 0); g.lineTo(i * 32, h); g.stroke(); }
       g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(w / 2, h / 2, 92, 48, 0, 0, 7); g.fill(); g.fillStyle = '#5a3a1a'; g.font = `700 28px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('O’MALONE’S', w / 2, h / 2); });
     const wm = new THREE.MeshBasicMaterial({ map: winT, toneMapped: false });
-    for (const x of [-9.5, -5, 4.2, 11.3]) { plane(1.9, 1.5, wm, x, 2.25, hd - .04, Math.PI); put('box', 'wood', 2.1, .1, .12, x, 3.05, hd - .06, DARK); put('box', 'wood', 2.2, .1, .22, x, 1.45, hd - .1, DARK); for (const s of [-1, 0, 1]) put('box', 'wood', .09, 1.6, .1, x + s * 1.0, 2.25, hd - .06, DARK); }
+    for (const x of [-4.7, 4.9]) { plane(1.9, 1.5, wm, x, 2.25, hd - .04, Math.PI); put('box', 'wood', 2.1, .1, .12, x, 3.05, hd - .06, DARK); put('box', 'wood', 2.2, .1, .22, x, 1.45, hd - .1, DARK); for (const s of [-1, 0, 1]) put('box', 'wood', .09, 1.6, .1, x + s * 1.0, 2.25, hd - .06, DARK); }
     put('box', 'wood', 2.4, .12, .05, -2.6, 1.75, hd - .04, MID); for (let i = 0; i < 6; i++) { put('cyl', 'metal', .025, .12, .025, -3.6 + i * .4, 1.72, hd - .11, BRASS, Math.PI / 2); put('sph', 'metal', .05, .05, .05, -3.6 + i * .4, 1.72, hd - .18, BRASS); }
     put('box', 'plain', .34, .8, .1, -3.2, 1.3, hd - .16, '#3a3f4a'); put('box', 'plain', .3, .7, .1, -2.4, 1.34, hd - .16, '#7a2e2e'); put('cone', 'plain', .34, .18, .34, -2.8, 1.84, hd - .22, '#5a4632');   /* coats and a cap */
-    at(1.9, hd - .5, 0, () => { put('cyl', 'metal', .3, .6, .3, 0, .3, 0, BRASS); put('cyl', 'plain', .02, .9, .02, .05, .75, 0, '#111', .1, 0, .12); put('cyl', 'plain', .02, .85, .02, -.06, .72, .04, '#5a1f1f', -.1, 0, -.1); });   /* umbrellas */
+    at(1.15, hd - .5, 0, () => { put('cyl', 'metal', .3, .6, .3, 0, .3, 0, BRASS); put('cyl', 'plain', .02, .9, .02, .05, .75, 0, '#111', .1, 0, .12); put('cyl', 'plain', .02, .85, .02, -.06, .72, .04, '#5a1f1f', -.1, 0, -.1); });   /* umbrellas */
     /* the chalkboard */
     const chalk = tex(768, 1024, (g, w, h) => { g.fillStyle = '#1e2a25'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .03})`; g.fillRect(rnd() * w, rnd() * h, 30 + rnd() * 80, 2); }
       g.fillStyle = '#f5f0e0'; g.textAlign = 'center'; g.font = `700 70px ${SERIF}`; g.fillText('Aujourd’hui · Today', w / 2, 100); g.fillStyle = '#e9c46a'; g.fillRect(140, 126, w - 280, 4);
       const rows = [['Ragoût irlandais', 'Irish stew'], ['Poisson-frites', 'Fish & chips'], ['Colcannon', 'chou et pommes de terre'], ['Boxty', 'galettes de pommes de terre'], ['Pain au bicarbonate', 'Soda bread'], ['Tarte aux pommes', 'Apple tart'], ['— À boire · Drinks —', ''], ['Limonade maison', 'Jus de pomme · Apple juice'], ['Chocolat chaud', 'Thé · Tea']];
       rows.forEach(([a, b], i) => { const y = 210 + i * 86; g.fillStyle = a.startsWith('—') ? '#e9c46a' : '#f5f0e0'; g.font = `600 44px ${FONT}`; g.fillText(a, w / 2, y); g.fillStyle = '#a9c9b8'; g.font = `italic 28px ${SERIF}`; g.fillText(b, w / 2, y + 36); });
       g.fillStyle = '#7fd39a'; g.font = `60px ${FONT}`; g.fillText('☘', 90, 100); g.fillText('☘', w - 90, 100); });
-    put('box', 'wood', 1.5, 1.95, .06, BX1 + 2.2, 1.9, -hd + .05, MID);
-    plane(1.35, 1.8, new THREE.MeshBasicMaterial({ map: chalk, toneMapped: false }), BX1 + 2.2, 1.9, -hd + .09);
+    put('box', 'wood', .06, 1.95, 1.5, -hw + .05, 1.75, hd - 1.3, MID);
+    plane(1.35, 1.8, new THREE.MeshBasicMaterial({ map: chalk, toneMapped: false }), -hw + .09, 1.75, hd - 1.3, Math.PI / 2);
     /* pictures and old signs */
     const frame = (w, h, x, y, z, ry, draw, glow = false, mirror = false) => {
       const t = tex(384, Math.round(384 * h / w), draw);
@@ -369,12 +368,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const sign = (bg, fg, lines) => (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(12, 12, w - 24, h - 24); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach(([t, s, f], i) => { g.font = `${f || '700'} ${s}px ${SERIF}`; g.fillText(t, w / 2, h * (i + 1) / (lines.length + 1)); }); };
     const map = (g, w, h) => { g.fillStyle = '#e6d3a3'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fa07a'; g.beginPath(); g.moveTo(w * .45, h * .12); g.bezierCurveTo(w * .8, h * .1, w * .78, h * .5, w * .66, h * .82); g.bezierCurveTo(w * .4, h * .98, w * .2, h * .8, w * .28, h * .55); g.bezierCurveTo(w * .18, h * .35, w * .3, h * .15, w * .45, h * .12); g.fill(); g.strokeStyle = '#5a4a2a'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#5a4a2a'; g.font = `italic 30px ${SERIF}`; g.textAlign = 'center'; g.fillText('Éire', w * .5, h * .5); };
     const N = -hd + .04, Sw = hd - .04, Ww = -hw + .04, Ew = hw - .04;
-    frame(1.5, 1.0, -11.3, 2.5, N, 0, cliffs); frame(.9, 1.2, BX1 + 4.0, 2.6, N, 0, harp);
-    frame(1.3, .7, -9.5, 3.42, Sw, Math.PI, sign('#16301f', '#e9d08a', [['CÉAD MÍLE FÁILTE', 38], ['cent mille bienvenues', 26, 'italic']]));
-    frame(1.2, .8, -7.2, 2.5, Sw, Math.PI, hills); frame(.8, 1.0, 2.4, 2.5, Sw, Math.PI, map); frame(1.4, .8, 6.3, 2.75, Sw, Math.PI, sign('#f1e6c4', '#7a1f1f', [['STOUT MAISON', 44], ['tirée lentement · bien fraîche', 24, 'italic']]));
-    for (const [z, d] of [[-7.2, sign('#7a1f1f', '#f1e6c4', [['SLÁINTE !', 60], ['à ta santé', 28, 'italic']])], [-3.1, hills], [5.1, cliffs], [9.4, sign('#1f3d5a', '#f1e6c4', [['PORT DE GALWAY', 34], ['bateaux · filets · marées', 22, 'italic']])]]) frame(1.0, .7, Ww, 2.85, z, Math.PI / 2, d);
-    frame(1.3, .9, Ew, 2.7, -6.4, -Math.PI / 2, map); frame(1.4, .8, Ew, 2.7, 2.6, -Math.PI / 2, sign('#16301f', '#e9d08a', [['WHISKEY', 56], ['vieilli 12 ans en fût de chêne', 22, 'italic']])); frame(1.2, .8, Ew, 2.6, 10.2, -Math.PI / 2, cliffs);
-    frame(1.6, .6, Ew, 3.3, 6.4, -Math.PI / 2, sign('#111', '#e9d08a', [['FLÉCHETTES · DARTS', 34]]));
+    frame(1.3, .5, Ew, 2.85, hd - 2.0, -Math.PI / 2, sign('#111', '#e9d08a', [['FLÉCHETTES · DARTS', 34]]));
+    frame(1.0, .7, Ww, 2.6, -hd + 1.1, Math.PI / 2, cliffs); frame(.9, .6, Sw, 2.5, -hw + 3.3 + 2.0, Math.PI, hills);
   }
 
   /* ---------------- the house's three ales (all invented), on neon, mirrors, taps and mats ----------------
@@ -393,7 +388,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillStyle = b.fg; g.textAlign = 'center'; g.font = `700 ${b.name.length > 9 ? 26 : 34}px ${SERIF}`; g.fillText(b.name, 128, 196); g.font = `600 15px ${FONT}`; g.fillStyle = b.ac; g.fillText(b.sub, 128, 220); });
   const BADGES = BRANDS.map(badge);
   /* a badge on each tap font */
-  [-6, -2, 2].forEach((x, i) => { const m = plane(.2, .2, new THREE.MeshStandardMaterial({ map: BADGES[i], transparent: true, roughness: .35, metalness: .3, envMap: ENV }), x, 1.57, BZ + .05 - .08 + .065); m.renderOrder = 3; });
+  TAPS.forEach((x, i) => { const m = plane(.2, .2, new THREE.MeshStandardMaterial({ map: BADGES[i], transparent: true, roughness: .35, metalness: .3, envMap: ENV }), x, 1.57, BZ + .05 - .08 + .065); m.renderOrder = 3; });
   /* beer mats: on the bar, the tables, the barrels */
   mats.forEach((arr, b) => { if (!arr.length) return; const im = new THREE.InstancedMesh(new THREE.CircleGeometry(.052, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: BADGES[b], roughness: .9 }), arr.length);
     arr.forEach(([x, y, z, r], i) => im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, r, 0)), _s.set(1, 1, 1)))); im.frustumCulled = false; group.add(im); });
@@ -402,7 +397,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .44, h * .42, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
     g.lineWidth = 5; g.lineJoin = 'round'; b.emblem(g, w / 2, h * .36, h / 300); g.stroke();
     g.fillStyle = b.ac; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${b.name.length > 9 ? 40 : 52}px ${SERIF}`; g.fillText(b.name, w / 2, h * .66); g.fillStyle = b.fg; g.font = `italic 24px ${SERIF}`; g.fillText(b.sub.toLowerCase() + ' · brassée ici', w / 2, h * .8); };
-  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.85, 1.0, Math.PI / 2], [2, 1.0, .75, hw - .04, 2.6, -4.6, -Math.PI / 2], [0, 1.0, .75, -7.2, 3.5, hd - .04, Math.PI]]) {
+  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -2.6, 2.33, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
     plane(w, h, new THREE.MeshStandardMaterial({ map: tex(512, 384, mirrorSign(BRANDS[b])), roughness: .15, metalness: .7, envMap: ENV, envMapIntensity: 1.3 }), x + nx * .03, y, z + nz * .03, ry);
@@ -424,16 +419,17 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const word = (text, font, y = .5) => (g, w, h, tube, col) => tube(col, () => g.strokeText(text, w / 2, h * y), 7);
   const brandNeon = b => (g, w, h, tube) => { g.font = `700 ${b.name.length > 9 ? 96 : 124}px ${SERIF}`; tube(b.neon, () => g.strokeText(b.name, w * .58, h * .4, w * .76), 6);
     g.font = `600 52px ${FONT}`; tube(b.neon2, () => g.strokeText(b.sub, w * .58, h * .78), 4); tube(b.neon2, () => { b.emblem(g, w * .1, h * .5, h / 150); g.stroke(); }, 6); };
+  const SXn = hw - 2.1;
   const Nw = -hd + .02, Sw2 = hd - .02, Ww2 = -hw + .02, Ew2 = hw - .02;
-  neon(3.4, 1.0, 10.1, 3.05, -hd + .08, 0, '#ff5fae', (g, w, h, tube) => { g.font = `italic 700 150px ${SERIF}`; tube('#ff5fae', () => g.strokeText('O’Malone’s', w / 2, h * .46), 7); tube('#ffd86b', () => { g.beginPath(); g.moveTo(w * .12, h * .86); g.quadraticCurveTo(w / 2, h * .98, w * .88, h * .86); g.stroke(); }, 6); });
-  neon(2.6, .75, Ww2, 3.5, -5.2, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
-  neon(2.4, .75, 6.3, 3.6, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
-  neon(2.8, .75, Ew2, 3.55, 4.4, -Math.PI / 2, BRANDS[2].neon, brandNeon(BRANDS[2]));
+  neon(2.7, .8, SXn, 2.9, -hd + .08, 0, '#ff5fae', (g, w, h, tube) => { g.font = `italic 700 150px ${SERIF}`; tube('#ff5fae', () => g.strokeText('O’Malone’s', w / 2, h * .46), 7); tube('#ffd86b', () => { g.beginPath(); g.moveTo(w * .12, h * .86); g.quadraticCurveTo(w / 2, h * .98, w * .88, h * .86); g.stroke(); }, 6); });
+  neon(2.0, .58, Ww2, 2.95, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
+  neon(1.8, .56, 2.4, 3.05, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
+  neon(1.8, .5, -2.4, 3.05, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2]));
   neon(1.1, .5, 1.75, 2.45, Sw2, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
-  neon(1.5, .9, hw - .12, 3.0, -9.2, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('LIVE MUSIC', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
-  neon(1.3, .55, -11.3, 3.5, Nw, 0, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
+  neon(1.2, .72, hw - .12, 2.75, -hd + 1.9, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('LIVE MUSIC', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
+  neon(1.2, .5, Ww2, 2.75, 2.75, Math.PI / 2, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
   /* the harp, Ireland's own emblem, in yellow and white neon over the fire (our own drawing: a plain Celtic harp) */
-  neon(1.45, 1.8, hw - .93, 3.2, FZ, -Math.PI / 2, '#ffd23f', (g, w, h, tube) => {
+  neon(.92, 1.14, hw - .93, 2.8, FZ, -Math.PI / 2, '#ffd23f', (g, w, h, tube) => {
     const X = f => w * f, Y = f => h * f;
     tube('#ffd23f', () => { g.beginPath(); g.moveTo(X(.26), Y(.9)); g.lineTo(X(.2), Y(.16)); g.bezierCurveTo(X(.34), Y(.02), X(.5), Y(.2), X(.62), Y(.14)); g.bezierCurveTo(X(.74), Y(.08), X(.84), Y(.12), X(.82), Y(.22));   /* the pillar, and the neck's wave */
       g.bezierCurveTo(X(.86), Y(.5), X(.6), Y(.78), X(.26), Y(.9)); g.stroke(); }, 10);                                                                                   /* the soundbox sweeping back down */
@@ -468,7 +464,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     pools.forEach(([x, z], i) => im.setMatrixAt(i, _m.compose(_p.set(x, .02, z), _q.identity(), _s.set(3.4, 1, 3.4))));
     im.frustumCulled = false; im.renderOrder = 1; group.add(im);
   }
-  if (!low) for (const [x, z] of [[-5, BZ + 1.5], [2, BZ + 1.5], [-3, 3], [9.5, -9]]) { const p = new THREE.PointLight(0xffc680, 10, 11, 1.7); p.position.set(x, 2.6, z); group.add(p); }
+  if (!low) for (const [x, z] of [[-2.2, BZ + 1.5], [-2, 3.2], [hw - 2.2, -hd + 2.2]]) { const p = new THREE.PointLight(0xffc680, 7, 9, 1.7); p.position.set(x, 2.4, z); group.add(p); }
 
   /* ---------------- the session: a little jig of our own, quietly ---------------- */
   const jig = (() => {
@@ -509,8 +505,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     group, console: keys, update,
     arm: async () => { jig.start(); },
     allOff: () => { jig.stop(); },
-    hud: 'O’Malone’s · le bar au fond, la cheminée à droite, la scène au fond à droite · la porte verte derrière toi pour sortir',
-    start: { x: 0, z: 9.6, yaw: 0 },
+    hud: 'O’Malone’s · le bar au fond à gauche, la cheminée à droite, la scène au fond à droite · la porte verte derrière toi pour sortir',
+    start: { x: 0, z: hd - 1.5, yaw: 0 },
     floor: { w: W, d: D, margin: .5 },
     _jig: jig, _darts: () => dartN, _board: board,
   };
