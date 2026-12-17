@@ -131,7 +131,7 @@ export function cityCoaster(K) {
     fr.u.set(k.U[i][0] + (k.U[j][0] - k.U[i][0]) * f, k.U[i][1] + (k.U[j][1] - k.U[i][1]) * f, k.U[i][2] + (k.U[j][2] - k.U[i][2]) * f); fr.u.addScaledVector(fr.t, -fr.u.dot(fr.t)).normalize(); fr.x.crossVectors(fr.t, fr.u); fr.v = k.V[i] + (k.V[j] - k.V[i]) * f; fr.z = k.Z[i]; return fr; };
   const Mb = new THREE.Matrix4(), nz = new THREE.Vector3(), Qr = new THREE.Quaternion(), Qy = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), hv = new THREE.Vector3();
   /* the red button on the front car's panel: enough, let me off */
-  const stopB = new THREE.Mesh(new THREE.CylinderGeometry(.17, .19, .1, 20), new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false })), Ml = new THREE.Matrix4().makeRotationX(.35).setPosition(0, .82, -1.38); stopB.matrixAutoUpdate = false; stopB.frustumCulled = false; stopB.name = 'coaster-stop'; group.add(stopB); keys.push(stopB);
+  const stopB = new THREE.Mesh(new THREE.CylinderGeometry(.11, .125, .08, 20), new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false })), Ml = new THREE.Matrix4().makeRotationX(.35).setPosition(0, .8, -1.42); stopB.matrixAutoUpdate = false; stopB.frustumCulled = false; stopB.name = 'coaster-stop'; group.add(stopB); keys.push(stopB);
   const train = s => { for (let c = 0; c < 5; c++) { const f = frameAt(s - c * 2.7); Mb.makeBasis(f.x, f.u, nz.copy(f.t).negate()).setPosition(f.p.x + f.u.x * .12, f.p.y + f.u.y * .12, f.p.z + f.u.z * .12); cars[c].matrix.copy(Mb); } stopB.matrix.multiplyMatrices(cars[0].matrix, Ml); stopB.matrixWorldNeedsUpdate = true; };
   const HOME = 16; train(HOME);
   /* ---- sound: wind and rumble with speed, the chain's clack on the lift ---- */
