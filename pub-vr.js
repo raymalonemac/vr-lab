@@ -596,7 +596,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
         note(next, D[bar[i]] + (Math.floor(step / 96) % 2 ? 0 : 0), S * 1.05, .2, 'sawtooth');
         if (i === 0) { thump(next, .5); note(next, D[bar[0]] - 24, S * 3, .16, 'triangle'); } else if (i === 3) { thump(next, .3); note(next, D[bar[3]] - 17, S * 3, .1, 'triangle'); } else if (i === 2 || i === 5) thump(next, .12);
         next += S; step++; } };
-    const start = () => { if (on) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const start = () => { if (on) return; try { ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); if (ac.state === 'suspended') ac.resume();
         if (!out) { out = ac.createGain(); out.gain.value = .1; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; out.connect(lp); lp.connect(ac.destination); }
         on = true; next = ac.currentTime + .1; timer = setInterval(tick, 80); } catch (_) {} };
     const stop = () => { on = false; clearInterval(timer); };

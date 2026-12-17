@@ -83,7 +83,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   };
   /* sound made on the spot: one context for the room, opened on the press that brings you in */
   let ac = null, out = null;
-  const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); } catch (_) { return null; } } return { ac, out }; };
+  const audio = () => { if (!ac) { try { ac = (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); out = ac.createGain();   /* one context for the whole lab: a browser only allows a handful, and running out is what made sound cut */ out.gain.value = 0; out.connect(ac.destination); } catch (_) { return null; } } return { ac, out }; };
   const update = (t, dt, hovered, ray, held) => {
     for (const f of ticks) f(t, dt, hovered, ray, held);
     for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.color.setScalar(1 + d.hover * .7); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }

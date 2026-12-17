@@ -14,7 +14,7 @@ export function cityNoise(K) {
   const tone = (freqs, type, dur, gain, lp = 4000, glide = null) => { const t = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .04); g.gain.setValueAtTime(gain, t + dur - .08); g.gain.linearRampToValueAtTime(0, t + dur); f.connect(g).connect(master);
     for (const fr of freqs) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr, t); if (glide) glide(o.frequency, fr, t); o.connect(f); o.start(t); o.stop(t + dur + .05); } };
   const start = () => { if (on) return; on = true;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    try { ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); if (ac.state === 'suspended') ac.resume();
       if (!master) { master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
         const br = noise(4, true), wh = noise(3, false);
         loop(br, 'lowpass', 240, .3, .5);            /* the town's own hum */

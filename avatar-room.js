@@ -977,7 +977,7 @@ export function makeMuzak() {
     start() {
       if (on) return; on = true;
       try {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()));
         if (ac.state !== 'running') ac.resume();
         out = ac.createGain(); out.gain.value = .1;                  /* 10% */
         const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800;
