@@ -97,9 +97,10 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-import { makeMirror, makeSelf } from './avatar-room.js';
+import { makeMirror } from './avatar-room.js';
+import { makePersonSelf } from './people/self.js';
 
-export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, ownHands = () => [null, null] }) {
+export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, ownHands = () => [null, null], isRay = () => false }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -489,7 +490,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   /* ================= the guitar corner: a door to the dressing room, and a mirror ==== */
   const DOORX = ROOMP.W / 2 - .02, DOORZ = -5.9;
   const DOOR_KEYS = [];
-  const self = renderer ? makeSelf(THREE, { parent: group, camera, low, ownHands }) : null;
+  const self = renderer ? makePersonSelf(THREE, { parent: group, camera, low, ownHands, isRay }) : null;
   {
     const door = new THREE.Group(); door.position.set(DOORX, 0, DOORZ); door.rotation.y = -Math.PI / 2; group.add(door);
     const trimM = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .45 });
