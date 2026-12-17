@@ -114,6 +114,8 @@ export function streetThings(K) {
     halo(x + nx * 1.2, y - 2.3, z + nz * 1.2, '#fff2d8', 'l', .5); };
   board('diner', 0, .25); board('pub', 1, -.2); board('barber', 4, .3); board('books', 3, -.3); board('records', 5, .2); board('rent1', 2, -.25);
 
+  /* keep clear: the cinema's doorstep under its marquee, Pluuume's doorstep, and both ends of the crosswalk that leads to it */
+  { const c = shop('cinema'), p = shop('school'), hx = K.crossX ?? -5.5; if (c) take((c.x0 + c.x1) / 2, c.side, 5.6); if (p) take(p.door ? p.door.x : (p.x0 + p.x1) / 2, p.side, 4.2); take(hx, 1, 3.2); take(hx, -1, 3.2); }
   /* lit poster stands on the sidewalk */
   for (const [x, side, ad] of [[-14.5, 1, 0], [9, -1, 2], [-47, -1, 4], [52, 1, 1], [70, -1, 3], [-70, 1, 4]]) { if (!free(x, side, 1)) continue; take(x, side, 1); const z = side * (RW + 1.0);
     put('box', 'metal', 1.0, 2.7, .26, x, 1.35, z, '#101014'); poster(uvT(ad), x, 1.5, z + .135, .84, 1.9, 0, 1); poster(uvT((ad + 2) % 5), x, 1.5, z - .135, .84, 1.9, 0, -1); pool(x, z, 3.4, 3.4, '#dfe8ff', .3); halo(x, 1.6, z, '#dfe8ff', 'm', .3); }
@@ -123,7 +125,6 @@ export function streetThings(K) {
     for (const n of [-1, 1]) { poster(uvN(0), x, 3.25, z + n * .012, .95, .22, 0, n); poster(uvN(1 + i), x + n * .012, 3.02, z, .95, .22, n, 0); } } });
 
   /* ---- along every curb: trees, hydrants, meters, bins, boxes, benches, bikes ---- */
-  take(-5.5, -1, 5.4);   /* keep the cinema's doorstep open */
   for (const [x, side] of lampAt) take(x, side, .6);
   for (const [x, side] of lampAt) { const tx = x + 11; if (Math.abs(tx) < LEN + 24 && free(tx, side, 1.4)) tree(tx, side); }
   const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');

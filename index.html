@@ -2675,15 +2675,19 @@ const myHands = () => { const all = [0, 1].map(i => renderer.xr.getController(i)
 /* go straight from one space to another (Pluuume's door to the dressing
    room, and back); the dressing room's door returns where you came from */
 let cameFrom = null;
+let viaStreet = false;   /* you walked in from the street: the way out of any place (Pluuume, Bassliner…) is back to its door on the street */
 function hopTo(id) {
-  if (!inSpace) { cameFrom = null; return enterSpace(id); }
-  const from = spaceId;
+  if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
+  const from = spaceId; let back = null;
+  if (from === 'ville') { viaStreet = true; streetDoor = id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine') streetDoor = id;
   fadeTo(1, () => {
     finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : null;   /* a door on the street leads back to the street */
-    if ((from === 'cabine' || id === 'ville') && built[id] && built[id].comingBack) built[id].comingBack(from);
+    if ((from === 'cabine' || id === 'ville') && built[id] && built[id].comingBack) built[id].comingBack(id === 'ville' && back ? back : from);
     enterSpace(id);
   });
 }
+let streetDoor = null;   /* the door you took off the street, so you come back out of that one */
+const wayOut = () => { if (inSpace && spaceId !== 'ville' && viaStreet && SPACES.ville) hopTo('ville'); else { viaStreet = false; leaveSpace(); } };
 /* the pub's word, checked against its hash and never kept (children may use the same headset) */
 const PUB_SHA = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c';
 const pubUnlock = async word => { try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(word || '').toLowerCase())); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === PUB_SHA; } catch (_) { return false; } };
@@ -2830,7 +2834,7 @@ exitPlate.position.set(1.70, 1.08, -2.55);
 exitPlate.lookAt(0, 1.6, 0);
 exitPlate.renderOrder = 10;
 exitPlate.visible = false;
-exitPlate.userData.onSelect = () => leaveSpace();
+exitPlate.userData.onSelect = () => wayOut();
 scene.add(exitPlate);
 
 /* =========================================================================
@@ -3832,7 +3836,7 @@ addEventListener('keydown', e => {
   if (e.code !== 'Escape') return;
   if (modal.classList.contains('on')) hideModal();
   else if (panel.visible) closePanel();
-  else if (inSpace) leaveSpace();
+  else if (inSpace) wayOut();
 });
 
 /* =========================================================================
@@ -3932,7 +3936,7 @@ function companyLine() {
 
 /* ---- the map: X on the left controller, or the X key, shows every place there is; press one and you are there ---- */
 const placesMap = (() => {
-  const ROWS = [[['🏋️', 'Gym', 'gym'], ['🔑', 'À louer', null], ['🧸', 'Jouets', 'toys'], ['🏫', 'École', 'pluuume'], ['🍔', 'Diner', 'diner'], ['🎬', 'Cinéma', 'cinema'], ['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum']],
+  const ROWS = [[['🏋️', 'Gym', 'gym'], ['🔑', 'À louer', null], ['🧸', 'Jouets', 'toys'], ['🎬', 'Cinéma', 'cinema'], ['🍔', 'Diner', 'diner'], ['🦥', 'Pluuume', 'pluuume'], ['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum']],
                 [['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🚧', 'Bientôt', null], ['💈', 'Barbier', 'barber'], ['🎙️', 'Studio', 'lab'], ['🍺', 'Pub', 'pub'], ['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🔒', 'Fermé', null], ['💐', 'Fleurs', 'flowers']]];
   const CW = 1500, CH = 760, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
@@ -3991,7 +3995,7 @@ const btnHome = document.getElementById('btn-home');
 btnHome.title = btnHome.ariaLabel = T('recentre');
 btnHome.setAttribute('aria-label', T('recentre'));
 btnHome.addEventListener('click', () => {
-  if (inSpace) { leaveSpace(); return; }      /* out there it is the way back */
+  if (inSpace) { wayOut(); return; }      /* out there it is the way back */
   closePanel(); stand();
 });
 

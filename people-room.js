@@ -168,7 +168,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '🚀', title: 'Astronaute', kind: 'astro' },   /* Ray's alone: one press puts the whole suit on */
     { icon: '☀️', title: 'Jour ou nuit en ville', kind: 'day' },   /* the street by day or by night, for those with no Y button to press */
   ];
-  const DAY_KEY = 'vrlab.ville.day', isDay = () => { try { return localStorage.getItem(DAY_KEY) === '1'; } catch (_) { return false; } };
+  const DAY_KEY = 'vrlab.ville.light', isDay = () => { try { return localStorage.getItem(DAY_KEY) !== '0'; } catch (_) { return true; } };   /* day unless the night was chosen */
   let sec = 0, page = 0;
 
   /* the board, to the right of the mirror */

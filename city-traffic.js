@@ -120,7 +120,8 @@ export function traffic(K) {
   const moving = lanes.flatMap(l => l.v);
 
   /* parked along both curbs, noses the way the traffic runs */
-  const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x + 5.5) < 4.5;   /* the cinema's doorstep, and the view of it from across the street */
+  const cine = (K.shops || []).find(o => o.id === 'cinema'), cineX = cine ? (cine.x0 + cine.x1) / 2 : null;
+  const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x - (K.crossX ?? -5.5)) < 7 || (cineX !== null && side < 0 && Math.abs(x - cineX) < 6);   /* the crosswalk to Pluuume's door and the view across it, and the cinema's doorstep */
   for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < .3) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
     parked.push({ kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }); }
 

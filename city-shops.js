@@ -18,7 +18,7 @@ const SHOPS = {
   dance:    { n: 'Starlight Dance Academy', sub: 'BALLET · JAZZ · HIP-HOP', bg: '#f3ece6', fg: '#c2347a', f: SCRIPT, wall: '#d9cfc6', lit: '255,214,224', win: 'dance', door: ['glass', 110, '#e8dfd8'], go: 'roll', tag: 'Bassliner 303' },
   gym:      { n: 'IRON WORKS GYM', sub: 'OPEN 24 HOURS', bg: '#17181b', fg: '#ffd21f', f: BLACK, wall: '#232428', lit: '214,232,255', win: 'gym', door: ['glass', 190, '#2c2d31'], go: 'gym', tag: 'Le gym' },
   cinema:   { n: 'THE MAJESTIC', sub: '', bg: '#2a0d10', fg: '#ffd98a', f: SERIF, wall: '#e7dcc4', lit: '255,206,130', win: 'cinema', door: ['brass', 200, '#6b1218'], go: 'cinema', tag: 'Le cinéma' },
-  school:   { n: 'WESTSIDE ELEMENTARY SCHOOL', sub: '', bg: '#8d8677', fg: '#2c2924', f: SERIF, wall: '#5a3329', lit: '255,226,170', win: 'school', door: ['red', 200, '#8e1f1c'], go: 'pluuume', tag: 'Pluuume' },
+  school:   { n: 'LA MAGIE DE PLUUUME', sub: '', bg: '#8d8677', fg: '#2c2924', f: SERIF, wall: '#5a3329', lit: '255,226,170', win: 'school', door: ['red', 200, '#8e1f1c'], go: 'pluuume', tag: 'La Magie de Pluuume · entre jouer !', blade: ['PLUUUME', '#ff7ad8'] },
   gallery:  { n: 'NORTH GALLERY', sub: 'CONTEMPORARY ART', bg: '#f4f3ef', fg: '#191919', f: SANS, wall: '#ecebe6', lit: '255,246,232', win: 'art', door: ['glass', 110, '#f0efea'], go: 'gallery', tag: 'La galerie', thin: 1 },
   coffee:   { n: 'MOONBEAN COFFEE', sub: 'ROASTERS · ESPRESSO BAR', bg: '#1d2b2a', fg: '#f1e6d0', f: SANS, wall: '#26201a', lit: '255,190,120', win: 'cafe', door: ['glass', 110, '#2a231c'], go: 'cafe', tag: 'Le café', awn: ['#1d2b2a'], round: 1 },
   clothes:  { n: 'LA CABINE', sub: 'CLOTHING · COSTUMES · STYLE', bg: '#101012', fg: '#ffffff', f: SANS, wall: '#1b1b1e', lit: '255,226,236', win: 'mannequins', door: ['glass', 110, '#222226'], go: 'cabine', tag: 'Cabine d’essayage', thin: 1 },
@@ -48,6 +48,7 @@ export function shopFronts(K) {
   const person = (g, x, base, s, col = 'rgba(16,13,12,.94)', arms = 0) => { g.fillStyle = col; g.beginPath(); g.arc(x, base - s * .92, s * .075, 0, 7); g.fill();
     g.beginPath(); g.moveTo(x - s * .13, base - s * .8); g.quadraticCurveTo(x, base - s * .88, x + s * .13, base - s * .8); g.lineTo(x + s * .1, base - s * .45); g.lineTo(x + s * .09, base); g.lineTo(x - s * .09, base); g.lineTo(x - s * .1, base - s * .45); g.closePath(); g.fill();
     if (arms) { g.strokeStyle = col; g.lineWidth = s * .05; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - s * .12, base - s * .78); g.lineTo(x - s * .3, base - s * (.78 + arms * .28)); g.moveTo(x + s * .12, base - s * .78); g.lineTo(x + s * .32, base - s * (.78 + arms * .2)); g.stroke(); } };
+  const star = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); };
   const lamp = (g, x, y, r, col = '255,226,170') => { const rg = g.createRadialGradient(x, y, 0, x, y, r * 3.5); rg.addColorStop(0, `rgba(${col},1)`); rg.addColorStop(.2, `rgba(${col},.55)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); };
   const neon = (g, text, x, y, size, col, font = SANS, align = 'center') => { g.font = `700 ${size}px ${font}`; g.textAlign = align; g.textBaseline = 'middle';
     glow(g, col, size * .5, () => { g.fillStyle = col; g.fillText(text, x, y); g.fillText(text, x, y); }); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(text, x, y); };
@@ -174,17 +175,34 @@ export function shopFronts(K) {
     if (!S.dark) { const fg = g.createLinearGradient(0, H - 70, 0, H); fg.addColorStop(0, `rgba(${S.lit},0)`); fg.addColorStop(1, `rgba(${S.lit},.16)`); g.fillStyle = fg; g.fillRect(0, H - 70, Wc, 70); }
     return dx;
   };
-  /* the school is a wall of brick and tall windows, not a shop */
+  /* the school is a wall of brick and tall windows, not a shop: the house of La Magie de Pluuume, its name cut in the stone,
+     a neon over the door, and two lit posters beside it (Pluuume himself, and what you play inside) */
   const paintSchool = (g, Wc, s, S) => { const H = 480; g.fillStyle = S.wall; g.fillRect(0, 0, Wc, H);
     for (let y = 0, r = 0; y < H; y += 7.5, r++) for (let x = -(r % 2) * 11; x < Wc; x += 22) { const d = rnd() * .2 - .1; g.fillStyle = d > 0 ? `rgba(255,210,180,${d})` : `rgba(0,0,0,${-d * 1.5})`; g.fillRect(x + .6, y + .6, 20.8, 6.3); }
     g.fillStyle = 'rgba(4,6,16,.42)'; g.fillRect(0, 0, Wc, H); g.fillStyle = S.bg; g.fillRect(0, 0, Wc, 18); g.fillRect(0, 440, Wc, 40);
     const dx = Wc / 2; g.fillStyle = S.bg; g.fillRect(dx - 330, 30, 660, 58); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(dx - 330, 84, 660, 4); g.fillStyle = S.fg; g.font = `700 34px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '4px'; } catch (_) {} g.fillText(S.n, dx, 60); try { g.letterSpacing = '0px'; } catch (_) {}
-    lamp(g, dx - 150, 150, 9); lamp(g, dx + 150, 150, 9);
-    for (let x = 60, i = 0; x < Wc - 150; x += 150, i++) { if (Math.abs(x + 55 - dx) < 190) continue; const lit = i % 3 === 1;
+    for (let x = 60, i = 0; x < Wc - 150; x += 150, i++) { if (Math.abs(x + 55 - dx) < 300) continue; const lit = i % 3 === 1;
       g.fillStyle = S.bg; g.fillRect(x - 8, 118, 126, 12); g.fillRect(x - 8, 408, 126, 10); g.fillStyle = '#06080c'; g.fillRect(x, 130, 110, 278);
       if (lit) { room(g, x, 130, 110, 278, S.lit, .9); for (let k = 0; k < 8; k++) { g.fillStyle = `hsl(${rnd() * 360},75%,62%)`; g.fillRect(x + 8 + (k % 4) * 25, 150 + Math.floor(k / 4) * 40, 19, 26); } g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + 22 + k * 32, 270, 10, 0, 7); g.fill(); } }   /* drawings and paper snowflakes */
       g.strokeStyle = '#d8d2c2'; g.lineWidth = 3; g.strokeRect(x, 130, 110, 278); g.beginPath(); g.moveTo(x + 55, 130); g.lineTo(x + 55, 408); for (const yy of [200, 270, 340]) { g.moveTo(x, yy); g.lineTo(x + 110, yy); } g.stroke(); }
     g.fillStyle = S.bg; g.fillRect(dx - 132, 150, 264, 330); g.fillStyle = '#050506'; g.fillRect(dx - 108, 170, 216, 310); room(g, dx - 100, 178, 200, 60, S.lit, .9); g.strokeStyle = '#d8d2c2'; g.lineWidth = 3; g.strokeRect(dx - 100, 178, 200, 60);
+    neon(g, 'Viens jouer !', dx, 120, 46, '#ff7ad8', SCRIPT); for (const [sx, sy, r] of [[-190, 112, 13], [-232, 128, 8], [190, 112, 13], [232, 128, 8]]) glow(g, '#ffd23a', 22, () => star(g, dx + sx, sy, r, '#ffe27a'));
+    /* Pluuume: a round grey sloth, pale face, brown masks round golden eyes, pink cheeks, his wand and its gold star */
+    const card = (x, w, fn) => { glow(g, 'rgba(255,226,170,.9)', 30, () => { g.fillStyle = '#fff3d0'; g.fillRect(x - 6, 144, w + 12, 262); }); const bg = g.createLinearGradient(0, 150, 0, 400); bg.addColorStop(0, '#3a2a7a'); bg.addColorStop(1, '#16224e'); g.fillStyle = bg; g.fillRect(x, 150, w, 250);
+      g.save(); g.beginPath(); g.rect(x, 150, w, 250); g.clip(); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,${220 + rnd() * 35},${150 + rnd() * 100},${.4 + rnd() * .6})`; g.beginPath(); g.arc(x + rnd() * w, 152 + rnd() * 246, .8 + rnd() * 1.8, 0, 7); g.fill(); } fn(x + w / 2); g.restore(); };
+    card(dx - 318, 164, cx => { const y = 262;
+      g.fillStyle = '#a9a49f'; g.beginPath(); g.ellipse(cx, y + 78, 50, 56, 0, 0, 7); g.fill(); g.fillStyle = '#e9e6e1'; g.beginPath(); g.ellipse(cx, y + 86, 32, 40, 0, 0, 7); g.fill();
+      g.strokeStyle = '#a9a49f'; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + 40, y + 52); g.quadraticCurveTo(cx + 70, y + 22, cx + 56, y - 24); g.stroke(); g.beginPath(); g.moveTo(cx - 40, y + 56); g.quadraticCurveTo(cx - 62, y + 84, cx - 44, y + 108); g.stroke();
+      g.strokeStyle = '#7a5230'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 50, y - 8); g.lineTo(cx + 66, y - 70); g.stroke(); glow(g, '#ffd23a', 26, () => star(g, cx + 68, y - 80, 15, '#ffe27a'));
+      g.fillStyle = '#b7b2ad'; g.beginPath(); g.ellipse(cx, y, 52, 46, 0, 0, 7); g.fill(); g.fillStyle = '#efece7'; g.beginPath(); g.ellipse(cx, y + 3, 42, 34, 0, 0, 7); g.fill();
+      for (const k of [-1, 1]) { g.fillStyle = '#5a3a26'; g.beginPath(); g.ellipse(cx + k * 20, y - 1, 15, 10, k * .5, 0, 7); g.fill(); g.fillStyle = '#e8b23a'; g.beginPath(); g.arc(cx + k * 17, y - 2, 7, 0, 7); g.fill(); g.fillStyle = '#17120e'; g.beginPath(); g.arc(cx + k * 17, y - 2, 3.6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + k * 17 - 1.6, y - 4, 1.4, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,140,160,.7)'; g.beginPath(); g.ellipse(cx + k * 30, y + 15, 7, 4.5, 0, 0, 7); g.fill(); }
+      g.fillStyle = '#1b1612'; g.beginPath(); g.ellipse(cx, y + 10, 7, 5, 0, 0, 7); g.fill(); g.strokeStyle = '#1b1612'; g.lineWidth = 2.4; g.beginPath(); g.arc(cx, y + 14, 11, .25, Math.PI - .25); g.stroke();
+      g.fillStyle = '#ffe9f6'; g.font = `700 30px ${SCRIPT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Pluuume', cx, 176); });
+    card(dx + 154, 164, cx => { g.textAlign = 'center'; g.textBaseline = 'middle'; glow(g, '#ffd23a', 30, () => star(g, cx, 200, 26, '#ffe27a'));
+      g.fillStyle = '#fff'; g.font = `900 27px ${BLACK}`; g.fillText('JOUE', cx, 250); g.font = `700 15px ${SANS}`; g.fillText('avec Pluuume', cx, 274);
+      [['calcul', '#7fe0ff'], ['mots', '#ffb0de'], ['coloriage', '#b8f58a'], ['magie', '#ffe27a']].forEach(([w, c], i) => { g.fillStyle = c; g.font = `700 21px ${SANS}`; g.fillText(w, cx, 300 + i * 20.5); });
+      g.fillStyle = '#fff'; g.font = `900 15px ${BLACK}`; g.fillText('◀  ENTRE ICI', cx, 387); });
     return dx; };
   /* the cinema: a deep entrance, the box office in the middle, poster cases either side */
   const FILMS = [['MIDNIGHT', 'ON MAPLE'], ['THE LAST', 'TRAIN HOME'], ['ROBOTS', 'IN LOVE'], ['CAPTAIN', 'NOODLE'], ['A QUIET', 'COMET'], ['SALEM', '& THE MOON']];

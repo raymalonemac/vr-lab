@@ -28,13 +28,15 @@ const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 /* the shops, west to east, on each side of each block: [id, width m, floors above the shop, wall tile] */
 const BLOCKS = [-88, -23.5, 40.5];
 const LOTS = {
-  N: [[['gym', 13, 5, 4], ['rent1', 10, 4, 0], ['laundry', 10.5, 6, 1], ['school', 14, 3, 0]],
-      [['diner', 10, 3, 0], ['cinema', 16, 2, 5], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
+  N: [[['gym', 13, 5, 4], ['rent1', 10, 4, 0], ['laundry', 10.5, 6, 1], ['cinema', 14, 2, 5]],
+      [['diner', 10, 3, 0], ['school', 16, 3, 0], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
       [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]]],
   S: [[['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['soon', 11, 5, 1], ['barber', 13.5, 4, 0]],
       [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['clothes', 11, 8, 2], ['coffee', 12, 5, 1]],
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['later', 10, 5, 1], ['flowers', 13, 6, 5]]],
 };
+/* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
+const HOME_X = (() => { for (let b = 0; b < 3; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
 export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, heads = () => [] }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
@@ -242,12 +244,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
   /* paint on the road */
   const paint = (x0, x1, z0, z1, c = '#c9c7bd') => put('box', 'paint', x1 - x0, .006, z1 - z0, (x0 + x1) / 2, RY + .005, (z0 + z1) / 2, c);
-  const RUNS = [[-FAR, CX[0] - CH - 4.4], [CX[0] + CH + 4.4, CX[1] - CH - 4.4], [CX[1] + CH + 4.4, FAR]];
+  const RUNS = [[-FAR, CX[0] - CH - 4.4], [CX[0] + CH + 4.4, HOME_X - 2.7], [HOME_X + 2.7, CX[1] - CH - 4.4], [CX[1] + CH + 4.4, FAR]];
   for (const [x0, x1] of RUNS) {
     paint(x0, x1, -.16, -.06, '#c9a227'); paint(x0, x1, .06, .16, '#c9a227');                 /* double yellow */
     for (const sd of [-1, 1]) { paint(x0, x1, sd * 3.3 - .05, sd * 3.3 + .05); paint(x0, x1, sd * 4.4 - .05, sd * 4.4 + .05);   /* the bike lane */
       for (let x = x0 + 3; x < x1 - 3; x += 6) if (Math.abs(x) < LEN + 30) paint(x - .05, x + .05, sd > 0 ? 4.4 : -6.3, sd > 0 ? 6.3 : -4.4); }   /* parking bays */
   }
+  /* the crosswalk from where you land to Pluuume's door: stripes, a stop line each way, and lights set in the road along its edges */
+  for (let z = -RW + .5; z < RW - .2; z += 1.1) paint(HOME_X - 1.6, HOME_X + 1.6, z, z + .55, '#e4e2d8');
+  paint(HOME_X - 2.5, HOME_X - 2.1, .2, RW - .2, '#d8d6cc'); paint(HOME_X + 2.1, HOME_X + 2.5, -RW + .2, -.2, '#d8d6cc');
+  for (const sx of [-1, 1]) { for (let z = -RW + .7; z < RW; z += 1.4) { put('cyl', 'glow', .13, .02, .13, HOME_X + sx * 1.85, RY + .012, z, '#ffd23a'); halo(HOME_X + sx * 1.85, RY + .06, z, '#ffc21f', 's', .9); }
+    for (const sd of [-1, 1]) at(HOME_X + sx * 2.5, sd * (RW + .5), Math.PI / 2, () => {   /* a walking-person sign on a post at each corner, facing the traffic, two amber lamps over it */
+      put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); put('box', 'plain', .62, .62, .03, 0, 2.55, 0, '#f2c81f', 0, 0, Math.PI / 4); put('box', 'plain', .5, .2, .03, 0, 1.95, 0, '#f2c81f');
+      put('sph', 'plain', .1, .1, .05, 0, 2.72, 0, '#15120c'); put('box', 'plain', .07, .22, .05, 0, 2.56, 0, '#15120c'); put('box', 'plain', .05, .2, .05, -.05, 2.38, 0, '#15120c', 0, 0, -.3); put('box', 'plain', .05, .2, .05, .05, 2.38, 0, '#15120c', 0, 0, .3);
+      for (const dx of [-.2, .2]) { put('sph', 'glow', .13, .13, .09, dx, 3.02, 0, '#ffb21f'); const w = world(dx, 3.02, 0); halo(w.x, w.y, w.z, '#ffa81f', 'm', .22); } }); }
   for (const cx of CX) {
     for (const s of [-1, 1]) { const xa = cx + s * (CH + .9), xb = cx + s * (CH + 3.9);                   /* zebra across the avenue, and the stop line before it */
       for (let z = -RW + .5; z < RW - .2; z += 1.1) paint(Math.min(xa, xb), Math.max(xa, xb), z, z + .55, '#d8d6cc');
@@ -320,7 +330,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
-  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { THREE, group, scene, camera, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {};
   for (const [name, make] of [['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
@@ -351,9 +361,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* ---------------- day and night ---------------- */
   /* By day: a blue sky and a sun where the moon was, real light on the road, the cars and the people, the painted walls
      brightened, and everything that is only light (pools, halos, stars, headlight beams) put away. The choice is kept on
-     this device ('vrlab.ville.day'), so the sun/moon key in the dressing room sets it for those without a controller. */
-  const DAY_KEY = 'vrlab.ville.day'; let day = false, dayT = null;
-  const readDay = () => { try { return localStorage.getItem(DAY_KEY) === '1'; } catch (_) { return false; } };
+     this device ('vrlab.ville.light'), so the sun/moon key in the dressing room sets it for those without a controller.
+     It is day unless you chose the night. */
+  const DAY_KEY = 'vrlab.ville.light'; let day = true, dayT = null;
+  const readDay = () => { try { return localStorage.getItem(DAY_KEY) !== '0'; } catch (_) { return true; } };
   const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); scene.fog.near = on ? 160 : 90; scene.fog.far = on ? 1100 : 620; };
   const setDay = on => { day = !!on;
     if (on && !dayT) dayT = tex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#1b56c0'); gr.addColorStop(.55, '#4d93e6'); gr.addColorStop(.9, '#a9d2f8'); gr.addColorStop(1, '#dcefff'); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#9aa8b4'; g.fillRect(0, h / 2, w, h / 2);
@@ -379,7 +390,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
     toggleDay() { setDay(!day); try { localStorage.setItem(DAY_KEY, day ? '1' : '0'); } catch (_) {} click(); return day; },
-    get start() { return backAt || { x: -4.4, z: 7.9, yaw: 0 }; },
+    get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     comingBack(from) { const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5 },
