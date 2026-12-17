@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -125,6 +125,12 @@
     display: grid; place-items: center; color: var(--accent); opacity: .93;
   }
   #btn-avatar[hidden] { display: none; }
+  /* a phone or a tablet is held sideways in here: upright, it asks to be turned */
+  #turn { display: none; position: fixed; inset: 0; z-index: 20; place-items: center; text-align: center;
+          background: #070a10; color: #eaf6ff; font: 600 20px/1.4 "Avenir Next", "Helvetica Neue", Arial, sans-serif; padding: 30px; }
+  #turn i { display: block; font-style: normal; font-size: 64px; margin-bottom: 14px; animation: turnme 1.8s ease-in-out infinite; }
+  @keyframes turnme { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) { body.touch #turn { display: grid; } }
   body.touch #btn-avatar { top: calc(64px + env(safe-area-inset-top, 0px)); }
 
   /* ---------- phone controls ---------- */
@@ -147,14 +153,15 @@
   #stick.live #knob { box-shadow: var(--inset-sm); }
   #btn-home, #btn-gyro {
     position: absolute;
-    right: calc(20px + env(safe-area-inset-right, 0px));
+    top: calc(16px + env(safe-area-inset-top, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
     display: grid; place-items: center;
     color: var(--dim); pointer-events: auto; opacity: .93;
   }
   /* the corner under the right thumb belongs to the big key (below); these two sit above it */
-  #btn-home { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
-  #btn-gyro { bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
+  /* the round keys sit in a row along the top left; the right side is for the big key and the drone's ▲ ▼ */
+  #btn-home { left: calc(20px + env(safe-area-inset-left, 0px)); }
+  #btn-gyro { left: calc(84px + env(safe-area-inset-left, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
   /* ---------- thumbs: one big key for whatever you are facing, and the map and the sun within reach ----------
      Aiming a finger at a door across a street is hard. So the thing nearest the middle of the screen lights up
@@ -175,13 +182,13 @@
                   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #btn-act span:empty { display: none; }
   #btn-map, #btn-day {
-    position: absolute; top: calc(64px + env(safe-area-inset-top, 0px));
+    position: absolute; top: calc(16px + env(safe-area-inset-top, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
     display: grid; place-items: center; font-size: 26px; line-height: 1;
     pointer-events: auto; opacity: .95; touch-action: manipulation;
   }
-  #btn-map { right: calc(80px + env(safe-area-inset-right, 0px)); }
-  #btn-day { right: calc(144px + env(safe-area-inset-right, 0px)); }
+  #btn-map { left: calc(148px + env(safe-area-inset-left, 0px)); }
+  #btn-day { left: calc(212px + env(safe-area-inset-left, 0px)); }
   /* in the drone: two big keys under the right thumb take it up and down */
   #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
                        display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
@@ -211,10 +218,9 @@
     #knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
     #btn-home, #btn-gyro, #btn-map, #btn-day { width: 66px; height: 66px; }
     #btn-map, #btn-day { font-size: 31px; }
-    #btn-map { right: calc(92px + env(safe-area-inset-right, 0px)); }
-    #btn-day { right: calc(168px + env(safe-area-inset-right, 0px)); }
-    #btn-home { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
-    #btn-gyro { bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
+    #btn-gyro { left: calc(96px + env(safe-area-inset-left, 0px)); }
+    #btn-map { left: calc(172px + env(safe-area-inset-left, 0px)); }
+    #btn-day { left: calc(248px + env(safe-area-inset-left, 0px)); }
     #btn-act { height: 94px; min-width: 230px; max-width: 380px; padding: 0 26px; border-radius: 28px; }
     #btn-act b { font-size: 22px; } #btn-act span { font-size: 16px; }
     #places-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
@@ -317,6 +323,7 @@
   </svg>
 </button>
 
+<div id="turn"><div><i>📱</i>Tourne ton appareil à l’horizontale<br>pour entrer dans la ville.</div></div>
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -391,7 +398,7 @@ import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, 
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
 /* =========================================================================
-   1. STRINGS — English now, French ready. No UI text sits in the markup.
+   1. STRINGS — French for everyone (the English set is kept as a fallback). No UI text sits in the markup.
    ========================================================================= */
 const STR = {
   en: {
@@ -463,9 +470,8 @@ const STR = {
   },
   fr: {
     eyebrow: 'Ray Malone // Lab',
-    titleA: 'La salle VR', titleB: ' — un lieu pour ce que je fabrique',
-    tagline: 'Entre, et les projets t’entourent, chacun dans sa fenêtre. Pointe-en une et elle s’ouvre.',
-    tagline: 'Entre, et les projets t’entourent, chacun sur son socle. Prends-en un et il s’ouvre.',
+    titleA: 'Le VR Lab', titleB: ' — une ville pour ce que je fabrique',
+    tagline: 'Entre : tu arrives au centre-ville. Derrière chaque porte, un endroit à visiter, un jeu, ou le studio où mes projets t’entourent, chacun dans sa fenêtre.',
     yourName: 'Ton nom, pour la salle',
     enterVR: 'Entrer en VR',
     desk: 'Visiter ici, sans casque',
@@ -475,7 +481,7 @@ const STR = {
     noteMic: 'Autorise le micro pour que tes amis t’entendent, puis appuie encore pour entrer.',
     noteName: 'Touche la case au-dessus pour écrire ton nom, puis appuie ailleurs pour entrer.',
     noteNoVR: 'Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris.',
-    hud: 'pour marcher · souris pour regarder · Maj pour accélérer · Échap libère le curseur',
+    hud: 'pour marcher · la souris pour regarder · Maj pour aller plus vite · Échap libère le curseur',
     deskTouch: 'Entrer depuis ce téléphone',
     noteTouch: 'Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche une fenêtre pour l’ouvrir.',
     hudTouch: 'Glisse pour regarder · appuie pour avancer · touche une fenêtre',
@@ -492,7 +498,7 @@ const STR = {
     openApp: 'Ouvrir l’app',
     stepInside: 'Entrer',
     hudSpace: 'Glisse pour regarder \u00b7 tiens un orbe pour le jouer \u00b7 console en bas \u00b7 la perle rouge pour sortir',
-    hudRoad: 'Glisse pour regarder \u00b7 GENERATE tire une nouvelle ligne \u00b7 les curseurs remodèlent celle que tu as \u00b7 la perle rouge pour sortir',
+    hudRoad: 'Glisse pour regarder \u00b7 GÉNÉRER tire une nouvelle ligne \u00b7 les curseurs remodèlent celle que tu as \u00b7 la perle rouge pour sortir',
     b3Groove: 'Groove',
     synKey: 'Ton', synMode: 'Mode', synMajor: 'majeur', synMinor: 'mineur', synVoice: 'Timbre',
     synOct: 'Hauteur', synInv: '\u00c9cart', synFilter: 'Filtre', synCutoff: 'coupure', synRes: 'r\u00e9sonance',
@@ -510,6 +516,11 @@ const STR = {
     synKick: 'Grosse', synSnare: 'Caisse', synHat: 'Charley',
     synFoot: 'TIENS UN ORBE POUR LE JOUER \u00b7 GLISSE POUR LE PLIER',
     source: 'Source',
+    btnVR: 'VR', btnApp: 'App', btnVRSoon: 'VR \u00b7 bient\u00f4t', btnExit: 'Sortir',
+    aboutTitle: 'RAY MALONE // LAB',
+    aboutSub: 'Une salle pleine de choses que j’ai faites.',
+    aboutBody: 'Chaque écran sur ces murs est une vraie application que j’ai construite : synthés, séquenceurs, un vocodeur, des jeux, des jeux pour apprendre et de petits outils. Vise un écran pour lire ce que c’est. App l’ouvre dans ton navigateur. VR te fait entrer dedans, pour celles qui ont une salle à elles.',
+    aboutFoot: 'CONÇU PAR RAY MALONE',
     leaveTitle: 'Cela quitte la salle',
     leaveBody: 'Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt.',
     leaveGo: 'Ouvrir',
@@ -523,7 +534,7 @@ const STR = {
     fileDrop: 'Laisse tomber'
   }
 };
-const LANG = 'en';
+const LANG = 'fr';   /* everyone gets French, whatever the browser says; English stays as the fallback for a missing word */
 const T = k => (STR[LANG][k] ?? STR.en[k]);
 
 /* =========================================================================
@@ -2088,18 +2099,18 @@ function radioVolume() {
 function radioTry() {
   if (!radio.playing) return;
   if (radio.at >= RADIO_URLS.length) {
-    radio.playing = false; radio.failed = true; radio.status = 'tap to open the Bassdrive player';
+    radio.playing = false; radio.failed = true; radio.status = 'touche pour ouvrir le lecteur Bassdrive';
     radioIcon(); radioPaint();
     return;
   }
   const url = RADIO_URLS[radio.at];
-  radio.status = 'tuning in…'; radioPaint();
+  radio.status = 'recherche de la station…'; radioPaint();
   radio.el.src = url;
   radio.el.volume = radio.vol;
   const p = radio.el.play();
   if (p && p.catch) p.catch(err => {
     /* NotAllowed means the browser wants a press, not that the address is bad */
-    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'starts on your first tap'; radioIcon(); radioPaint(); return; }
+    if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'démarre à ton premier appui'; radioIcon(); radioPaint(); return; }
     radio.at++; radioTry();
   });
 }
@@ -2110,7 +2121,7 @@ function radioStart() {
     el.preload = 'none';
     el.addEventListener('error', () => { if (radio.playing && el.src) { radio.at++; radioTry(); } });
     el.addEventListener('playing', () => { radio.status = ''; radioPaint(); });
-    el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'buffering…'; radioPaint(); } });
+    el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'chargement…'; radioPaint(); } });
     radio.el = el;
   }
   radio.playing = true;
@@ -2146,7 +2157,7 @@ if (aboutWall) {
     c.font = '700 64px ' + UI_FACE; c.fillStyle = '#f2f7ff'; c.fillText('BASSDRIVE', 250, 100);
     try { c.letterSpacing = '2px'; } catch (_) {}
     c.font = '500 32px ' + UI_MONO; c.fillStyle = radio.playing ? A : '#8a98ab';
-    c.fillText(radio.failed ? 'STREAM UNAVAILABLE' : radio.live ? '● LIVE  DRUM & BASS RADIO' : radio.playing ? 'TUNING IN…' : 'DRUM & BASS RADIO', 250, 168);
+    c.fillText(radio.failed ? 'RADIO INDISPONIBLE' : radio.live ? '● EN DIRECT  RADIO DRUM & BASS' : radio.playing ? 'RECHERCHE…' : 'RADIO DRUM & BASS', 250, 168);
     /* the volume: ten bars */
     for (let i = 0; i < 10; i++) {
       const on = i < Math.round(radio.vol * 10);
@@ -2340,6 +2351,9 @@ for (let i = 0; i < 2; i++) {
   );
   c.add(ray);
   c.userData.ray = ray;
+  /* a bright dot where the line lands, so you always see exactly what you are pointing at */
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: .95, toneMapped: false }));
+  dot.renderOrder = 99; dot.visible = false; c.add(dot); c.userData.dot = dot;
 
   c.addEventListener('connected', e => {
     c.userData.handedness = e.data.handedness; c.userData.src = e.data;
@@ -2426,7 +2440,10 @@ function updateHover() {
       const h = hd.ray.intersectObjects(interactive, false).find(h => shownAll(h.object));
       if (h) hd.hit = h.object;
       /* let the ray land on what it touches instead of running through it */
-      if (ctl.userData.ray) ctl.userData.ray.scale.z = h ? Math.max(h.distance / 1.4, 0.05) : 1;
+      /* the line runs all the way: to what it touches, else down to the floor, else far ahead; a dot marks the end */
+      const toFloor = _rd.y < -0.02 ? (0 - _ro.y) / _rd.y : Infinity, len = h ? Math.max(h.distance, 0.03) : Math.min(toFloor > 0 ? toFloor : Infinity, 12);
+      if (ctl.userData.ray) { ctl.userData.ray.scale.z = len / 1.4; ctl.userData.ray.material.opacity = h ? 0.85 : 0.45; }
+      if (ctl.userData.dot) { const d = ctl.userData.dot; d.visible = !!h || toFloor < 12; d.position.set(0, 0, -len); d.scale.setScalar(Math.max(1, len * 0.35)); d.material.color.setHex(h ? 0xffffff : 0x7fd4ff); }
     }
     hit = hand.right.hit || hand.left.hit;
     const lead = hand.right.hit ? hand.right : hand.left.hit ? hand.left : hand.right;
@@ -3002,11 +3019,11 @@ function gateWho(co) {
   if (!co.live) { el.classList.remove('on'); return; }
   const n = co.peers;
   el.innerHTML =
-      co.status === 'denied' ? (co.why || 'The lab is not letting anyone in just now.')
-    : co.status === 'connecting' ? 'Looking for the lab…'
-    : (co.status === 'offline' || co.status === 'reconnecting') ? 'The lab is not answering. Trying again…'
-    : n === 0 ? 'Nobody in the lab just now. Go in and wait, or come back later.'
-    : '<b>' + co.names().join(', ') + '</b> ' + (n === 1 ? 'is' : 'are') + ' in the lab.';
+      co.status === 'denied' ? (co.why || 'Le lab ne laisse entrer personne pour le moment.')
+    : co.status === 'connecting' ? 'Je cherche le lab…'
+    : (co.status === 'offline' || co.status === 'reconnecting') ? 'Le lab ne répond pas. Nouvel essai…'
+    : n === 0 ? 'Personne dans le lab pour le moment. Entre et attends, ou reviens plus tard.'
+    : '<b>' + co.names().join(', ') + '</b> ' + (n === 1 ? 'est' : 'sont') + ' dans le lab.';
   el.classList.add('on');
 }
 
@@ -3191,6 +3208,12 @@ function finishLeave(going, now) {
    ========================================================================= */
 let pendingLeave = null;
 
+/* Leaving the lab for good sends the browser on to raymalone.com, so the next visit always starts from a freshly
+   loaded page and never from an old copy of this one left open in a tab. (Not while the page is served from a desk
+   for testing.) */
+const HOME_URL = 'https://raymalone.com/';
+const goHome = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) setTimeout(() => { location.href = HOME_URL; }, 400); };
+
 function exitRoom() {
   unpinAll();
   if (inSpace) leaveSpaceNow();
@@ -3206,6 +3229,7 @@ function exitRoom() {
   arc.visible = marker.visible = false;
   closePanel();
   gate.classList.remove('gone');
+  goHome();
 }
 
 function requestLeave(url) {
@@ -3995,7 +4019,8 @@ function enterDesktop() {
   camera.rotation.set(0, 0, 0);
   stand(); landDowntown();
   /* A phone has no cursor to capture, and asking for one there throws. */
-  if (TOUCH) showPad();
+  if (TOUCH) { showPad();   /* sideways: where the browser allows it, the screen is locked that way (Android); elsewhere the turn screen asks */
+    try { const d = document.documentElement; if (d.requestFullscreen && screen.orientation && screen.orientation.lock) d.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch (_) {} }
   else canvas.requestPointerLock();
 }
 
@@ -4071,6 +4096,7 @@ renderer.xr.addEventListener('sessionend', () => {
   scene.fog.near = THEME.fog.near;
   closePanel();
   if (pendingLeave) showLeaveModal();   /* now there is a DOM to click in */
+  else if (!modal.classList.contains('on')) goHome();   /* out for good (no file waiting to be saved): off to the home page */
 });
 
 /* =========================================================================
@@ -4222,7 +4248,7 @@ function companyLine() {
   if (!company.live) return '';
   const who = company.who();
   if (!company.peers) return '';
-  const mic = company.voiceOn ? (company.muted ? ' · mic off' : ' · mic on') : ' · M to talk';
+  const mic = company.voiceOn ? (company.muted ? ' · micro fermé' : ' · micro ouvert') : ' · M pour parler';
   return ' · ' + who + mic;
 }
 
@@ -4302,6 +4328,7 @@ btnHome.addEventListener('click', () => {
   const ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false));
   btnVR.textContent = ok ? T('enterVR') : T('noVR');
   btnVR.disabled = !ok;
+  if (!ok) { btnVR.hidden = true; btnVR.style.display = 'none'; btnDesk.classList.remove('ghost'); btnDesk.textContent = TOUCH ? 'Entrer avec le téléphone' : 'Entrer ici'; }   /* no headset: one big button to go in on this screen */
   if (ok) btnVR.addEventListener('click', enterVR);
   document.getElementById('t-note').textContent =
     ok ? T('noteVR') : (TOUCH ? T('noteTouch') : T('noteNoVR'));

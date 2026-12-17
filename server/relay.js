@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { connect as tcpConnect } from 'node:net';
+import { execFile } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
 
@@ -280,6 +281,38 @@ function notify(text, { force = false, who = '' } = {}) {
   }
   return Promise.all(jobs).then(r => r.join(', '));
 }
+/* ---- a text when a new version is live -------------------------------------
+   The site is this repository's main branch, served by GitHub Pages a minute or two after each push. The relay looks
+   at the branch's head every 75 seconds (git ls-remote: nothing to run out of). When it has moved, it takes a file
+   the new version changed and asks the site for it until the site answers with the new one: then the version is
+   really live, and one text goes out with the commit's first line. Several pushes close together make one text, for
+   the last of them. If the site has not caught up after eight minutes the text goes anyway and says so. */
+const REPO_DIR = join(HERE, '..'), SITE = 'https://raymalonemac.github.io/vr-lab/';
+const git = (...args) => new Promise(res => execFile('git', args, { cwd: REPO_DIR, timeout: 25000, maxBuffer: 8 << 20 }, (e, out) => res(e ? null : String(out))));
+function watchLive() {
+  let seen = null, want = null, since = 0, busy = false;
+  const tick = async () => {
+    if (busy) return; busy = true;
+    try {
+      const out = await git('ls-remote', 'origin', 'refs/heads/main'), sha = out && out.trim().split(/\s+/)[0];
+      if (!sha || !/^[0-9a-f]{40}$/.test(sha)) return;
+      if (seen === null) { seen = sha; return; }
+      if (sha !== seen && sha !== want) { want = sha; since = Date.now(); await git('fetch', '--quiet', 'origin', 'main'); }
+      if (!want) return;
+      const names = ((await git('diff', '--name-only', seen, want)) || '').split('\n').filter(n => /\.(js|html|css|json)$/.test(n) && !/^(server|tools)\//.test(n));
+      let live = !names.length && Date.now() - since > 150000;      /* nothing the site serves changed: nothing to wait for */
+      for (const f of names.slice(0, 4)) { const mine = await git('show', want + ':' + f); if (mine === null) continue;
+        try { const r = await fetch(SITE + f + '?v=' + want.slice(0, 12), { cache: 'no-store', signal: AbortSignal.timeout(10000) }); live = r.ok && (await r.text()) === mine; } catch { live = false; }
+        break; }
+      if (!live && Date.now() - since < 8 * 60000) return;
+      const subject = ((await git('log', '-1', '--format=%s', want)) || '').trim(), n = +((await git('rev-list', '--count', seen + '..' + want)) || '1');
+      const sent = want; seen = want; want = null;
+      const r = await notify(`VR Lab : nouvelle version en ligne${live ? '' : ' (pas encore vérifiée)'}${n > 1 ? ', ' + n + ' envois' : ''}. ${subject}`.slice(0, 300), { force: true });
+      log('a new version is live:', sent.slice(0, 7), '·', r);
+    } catch (e) { log('watching for new versions:', e.message); } finally { busy = false; }
+  };
+  tick(); setInterval(tick, 75000).unref();
+}
 /* The arrival text, once per visit. The quiet ten minutes are per person
    (name and address together), so one anonymous visitor never silences the
    next one. */
@@ -290,12 +323,12 @@ function tellIn(c) {
   if (DEV && !process.env.NOTIFY_IN_DEV) return;
   const others = [...clients.values()].filter(x => x.ok && x !== c).map(x => x.name);
   const dev = deviceOf(c.ua);
-  notify(`🥽 ${c.name} just came into the VR Lab${dev ? ' on ' + dev : ''}${c.invite ? '' : ' (open door)'}.` +
-         (others.length ? ` Also in: ${others.join(', ')}.` : ''), { who: c.name + '|' + c.ip });
+  notify(`🥽 ${c.name} vient d’entrer dans le VR Lab${dev ? ' sur ' + dev : ''}${c.invite ? '' : ' (porte ouverte)'}.` +
+         (others.length ? ` Aussi présents : ${others.join(', ')}.` : ''), { who: c.name + '|' + c.ip });
 }
 
-const deviceOf = ua => /Quest 3/i.test(ua) ? 'a Quest 3' : /Quest 2/i.test(ua) ? 'a Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'a Quest'
-  : /iPhone/i.test(ua) ? 'an iPhone' : /iPad/i.test(ua) ? 'an iPad' : /Android/i.test(ua) ? 'Android' : /Macintosh/i.test(ua) ? 'a Mac' : /Windows/i.test(ua) ? 'Windows' : '';
+const deviceOf = ua => /Quest 3/i.test(ua) ? 'un Quest 3' : /Quest 2/i.test(ua) ? 'un Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'un Quest'
+  : /iPhone/i.test(ua) ? 'un iPhone' : /iPad/i.test(ua) ? 'un iPad' : /Android/i.test(ua) ? 'Android' : /Macintosh/i.test(ua) ? 'un Mac' : /Windows/i.test(ua) ? 'Windows' : '';
 
 const atHome = req => !req.headers['cf-connecting-ip'] && !req.headers['cf-ray'] &&
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''));
@@ -603,6 +636,7 @@ function serve() {
     return homeIPs.some(h => sameNet(h, ip));
   };
   learnHome(); setInterval(learnHome, 10 * 60000).unref();
+  if (!DEV || process.env.NOTIFY_IN_DEV) watchLive();   /* a text each time a new version of the site is live */
   const vncWss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024, handleProtocols: () => 'binary' });
   /* Ray's pass rides in the socket's protocol list ("ray.<pass>"), not in the address */
   const vncPass = req => (String(req.headers['sec-websocket-protocol'] || '').split(',').map(x => x.trim()).find(x => x.startsWith('ray.')) || '').slice(4);
@@ -966,8 +1000,12 @@ function cli() {
         delete cfg[key]; saveCfg(cfg); console.log(`\n  ${val} is off.\n`); return;
       }
       if (kind === 'off') { saveCfg({}); console.log('\n  No more texts.\n'); return; }
+      if (kind === 'say' && val) {   /* node relay.js notify say "the words" : one text, now */
+        notify(String(val).slice(0, 300), { force: true }).then(r => { console.log('\n  ' + r + '\n'); process.exit(0); });
+        return;
+      }
       if (kind === 'test') {
-        notify('🥽 Test from the VR Lab relay on ' + os.hostname() + '.', { force: true })
+        notify('🥽 Essai du relais VR Lab sur ' + os.hostname() + '.', { force: true })
           .then(r => { console.log('\n  ' + r + '\n'); process.exit(0); });
         return;
       }

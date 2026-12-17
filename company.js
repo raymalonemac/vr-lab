@@ -302,14 +302,14 @@ export function makeCompany({
 
   /* One line for the hint bar. */
   co.who = () => {
-    if (co.status === 'denied') return co.why || 'not on the list';
-    if (co.status === 'offline' || co.status === 'reconnecting') return 'reconnecting…';
-    if (co.status === 'connecting') return 'connecting…';
+    if (co.status === 'denied') return co.why || 'pas sur la liste';
+    if (co.status === 'offline' || co.status === 'reconnecting') return 'reconnexion…';
+    if (co.status === 'connecting') return 'connexion…';
     const n = avatars.names();
-    if (!n.length) return 'on your own';
-    if (n.length === 1) return n[0] + ' is here';
-    if (n.length === 2) return n[0] + ' and ' + n[1] + ' are here';
-    return n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ' are here';
+    if (!n.length) return 'tu es seul ici';
+    if (n.length === 1) return n[0] + ' est ici';
+    if (n.length === 2) return n[0] + ' et ' + n[1] + ' sont ici';
+    return n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] + ' sont ici';
   };
 
   co.avatars = avatars;
