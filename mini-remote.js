@@ -195,7 +195,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     open = on;
     if (on) {
       camera.getWorldPosition(_c); camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
-      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = _c.y + .32; g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
+      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = Math.max(_c.y + .32, 1.45);   /* never so low that the keyboard meets the floor, even sitting down */ g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
       connect();
     } else { drop(); say('idle'); }
   }
