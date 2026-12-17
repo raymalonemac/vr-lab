@@ -916,7 +916,7 @@ export function makeSelf(THREE, { parent, camera, low = false, ownHands = () => 
    little tune on top, at 10% volume. */
 export function makeMuzak() {
   let ac = null, out = null, timer = null, beat = 0, next = 0, on = false;
-  const BPM = 92, SPB = 60 / BPM;
+  const BPM = 126, SPB = 60 / BPM;   /* upbeat: a shop on a Saturday */
   /* Fmaj7 · Dm7 · Gm7 · C7, then Am7 · D7 · Gm7 · C7 */
   const PROG = [[53, 57, 60, 64], [50, 53, 57, 60], [55, 58, 62, 65], [48, 52, 55, 58],
                 [57, 60, 64, 67], [50, 54, 57, 60], [55, 58, 62, 65], [48, 52, 55, 58]];
@@ -944,14 +944,30 @@ export function makeMuzak() {
     s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = v;
     s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .12);
   }
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .25);
+  }
+  function clap(t) {
+    if (!noiseBuf) shaker(t, 0);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .8; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .16);
+  }
   function tick() {
     while (next < ac.currentTime + .3) {
+      { const b4 = beat % 4; kick(next); if (b4 === 1 || b4 === 3) clap(next);
+        shaker(next + SPB / 4, .02); shaker(next + SPB * 3 / 4, .02);
+        PROG[Math.floor(beat / 4) % PROG.length].slice(1).forEach(n => epiano(n + 12, next + SPB / 2, SPB * .4, .045));   /* off-beat stabs */
+        bass(PROG[Math.floor(beat / 4) % PROG.length][0], next + SPB / 2, SPB / 2); }
       const bar = Math.floor(beat / 4) % PROG.length, b = beat % 4, ch = PROG[bar];
       if (b === 0) ch.forEach((n, i) => epiano(n, next + i * .012, SPB * 3, .09));
       if (b === 2 && Math.random() < .6) ch.slice(1).forEach(n => epiano(n, next + SPB * .5, SPB, .05));
       bass(b === 0 ? ch[0] : b === 2 ? ch[0] + 7 : ch[0], next, SPB);
       shaker(next, .05); shaker(next + SPB / 2, .03);
-      if (Math.random() < .35) epiano(SCALE[Math.floor(Math.random() * SCALE.length)] + 12, next + (Math.random() < .5 ? 0 : SPB / 2), SPB, .06);
+      if (Math.random() < .7) epiano(SCALE[Math.floor(Math.random() * SCALE.length)] + 12, next + (Math.random() < .5 ? 0 : SPB / 2), SPB, .06);
       next += SPB; beat++;
     }
   }
