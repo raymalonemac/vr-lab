@@ -14,6 +14,7 @@ import { fitRig, tPose, skinPositions, smoothNormals, encodeImage, writeVRM } fr
 import { addHairSprings, springBoneExtension } from "./lib/springs.js";
 import { skirtSkin } from "./lib/cloth.js";
 import { addEva } from "./eva.js";
+import { addExtras } from "./extras.js";
 
 export const A = new URL("./assets/", import.meta.url).href;
 export { ageYears };
@@ -451,6 +452,9 @@ export async function makePerson(recipeIn, opts = {}) {
   const base = await loadPeople(), entry = (slot, id) => base.index.categories[slot]?.items.find((i) => i.id === id);
   const helmet = entry("hat", recipe?.hat)?.proc === "eva_helmet", pack = !!entry("outfit", recipe?.outfit)?.eva;
   if (helmet || pack) addEva(THREE, vrm, { helmet, pack });
+  // wings, ears, tails, tiaras, hair pieces: named by what is worn (extras.js)
+  const extras = [...new Set(["outfit", "hat", "hair"].flatMap((s) => entry(s, s === "hair" ? recipe?.hair?.style : recipe?.[s])?.extras ?? []))];
+  if (extras.length) addExtras(THREE, vrm, extras, { hair: recipe?.hair?.color || "#3a281d" });
   const h = recipe?.height ?? 1;
   if (h !== 1) vrm.scene.scale.setScalar(h);
   return vrm;

@@ -149,7 +149,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '🎨', title: 'Peau et yeux', kind: 'skin' },
     { icon: '🙂', title: 'Visage', kind: 'face' },
     { icon: '💇', title: 'Cheveux', kind: 'tiles', slot: 'hair', colours: true },
-    { icon: '👗', title: 'Tenues', kind: 'tiles', slot: 'outfit' },
+    { icon: '🦄', title: 'Enfants : robes et costumes', kind: 'tiles', slot: 'outfit', only: i => i.kid },
+    { icon: '👗', title: 'Tenues', kind: 'tiles', slot: 'outfit', only: i => !i.kid },
     { icon: '👕', title: 'Hauts', kind: 'tiles', slot: 'top' },
     { icon: '👖', title: 'Bas', kind: 'tiles', slot: 'bottom' },
     { icon: '👟', title: 'Chaussures', kind: 'tiles', slot: 'shoes' },
@@ -187,9 +188,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const faceM = new THREE.Mesh(new THREE.CircleGeometry(.105, 40), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
     faceM.rotation.x = -Math.PI / 2; faceM.position.y = .0185; m.add(faceM);
     m.userData.face = faceM;
-    const left = i < 7, row = left ? i : i - 7;
+    const left = i < 8, row = left ? i : i - 8;
     const g = new THREE.Group(); g.add(m);
-    onWall(0, (left ? -1 : 1) * (MW / 2 + .42), 2.1 - row * .29, g, .06);
+    onWall(0, (left ? -1 : 1) * (MW / 2 + .42), 2.2 - row * .27, g, .06);
     m.userData = { hover: 0, down: 0, icon: true, face: faceM, onSelect: () => {
       m.userData.down = 1; click(); picker = null;
       if (s.kind === 'astro') { wearAstronaut(); return; }
@@ -218,7 +219,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (s.kind === 'presets') tiles(g, presets.map(p => ({ id: p.id, label: p.label, img: ASSETS + 'presets/' + p.id + '.webp', on: false, pick: () => pickPreset(p) })), 130);
     else if (s.kind === 'body') sliders(g, [
       ['Homme  ↔  Femme', 0, 1, () => 1 - recipe.body.gender, v => { recipe.body.gender = 1 - v; }],
-      ['Âge', 0.1875, 1, () => recipe.body.age, v => { recipe.body.age = v; }],   /* 11 years and up */
+      ['Âge', 0.1, 1, () => recipe.body.age, v => { recipe.body.age = v; }],   /* 11 years and up */
       ['Poids', 0, 1, () => recipe.body.weight, v => { recipe.body.weight = v; }],
       ['Muscles', 0, 1, () => recipe.body.muscle, v => { recipe.body.muscle = v; }],
       ['Taille', .85, 1.15, () => recipe.height ?? 1, v => { recipe.height = v; }],
@@ -238,7 +239,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       const list = [];
       const cat = base.index.categories[s.slot];
       if (cat.none !== null && cat.none !== undefined && s.slot !== 'outfit') list.push({ id: null, label: cat.none || 'Aucun', img: null, on: !current(s.slot), pick: () => setSlot(s.slot, null) });
-      for (const it of items(s.slot)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.slot) === it.id, pick: () => setSlot(s.slot, it.id) });
+      for (const it of items(s.slot).filter(s.only || (() => true))) list.push({ id: it.id, label: it.label, icon: it.icon, img: itemThumb(it), on: current(s.slot) === it.id, pick: () => setSlot(s.slot, it.id) });
       if (s.also) for (const it of items(s.also)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.also) === it.id, pick: () => setSlot(s.also, current(s.also) === it.id ? null : it.id) });
       let y = 130;
       if (s.colours) y = swatches(g, null, [...HAIR_COLOURS.map(([n, c]) => ({ c, on: recipe.hair.color === c, pick: () => { recipe.hair.color = c; } })), rainbow('Couleur des cheveux', () => recipe.hair.color, c => { recipe.hair.color = c; })], y - 10, 40);
@@ -294,7 +295,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       if (im) {
         const s = Math.min((tw - 20) / im.naturalWidth, (th - 58) / im.naturalHeight);
         g.drawImage(im, x + (tw - im.naturalWidth * s) / 2, y + 10, im.naturalWidth * s, im.naturalHeight * s);
-      } else if (!it.img) { g.fillStyle = '#6f9aa3'; g.font = `600 64px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.id === null ? '∅' : '✦', x + tw / 2, y + (th - 46) / 2); }
+      } else if (!it.img) { g.fillStyle = '#6f9aa3'; g.font = `600 64px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.id === null ? '∅' : (it.icon || '✦'), x + tw / 2, y + (th - 46) / 2); }
       g.fillStyle = '#e8fbff'; g.font = `600 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.fillText(fit(g, it.label, tw - 16), x + tw / 2, y + th - 16);
       hits.push({ x, y, w: tw, h: th, pick: it.pick });

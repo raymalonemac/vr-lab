@@ -206,3 +206,4 @@ MakeHuman's CC0 skins (young_caucasian_male, young_caucasian_female, young_asian
 | Item | Author | License |
 |---|---|---|
 | Combinaison spatiale (EVA suit texture, painted by `pipeline/paint_eva.py` onto the MC-SkinSuit_2022 mesh), Bottes spatiales (texture on hero_boots_1), gloves, and the helmet, backpack and chest module made in `eva.js` | VR Lab (our own work, no agency logos or insignia) | CC0 |
+- Children's wardrobe (kid_*): repainted textures and three.js extras of our own (pipeline/paint_kids.py, extras.js), CC0, on the same CC0 meshes.

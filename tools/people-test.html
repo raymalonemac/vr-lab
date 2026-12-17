@@ -23,7 +23,8 @@ window.go = async () => {
   const t0 = performance.now();
   const people = [];
   for (const [i, id] of ids.entries()) {
-    const p = presets.find((x) => x.id === id);
+    let p = presets.find((x) => x.id === id);
+    if (id.includes(':')) { const [a, b, c, g] = id.split(':'); p = { recipe: { body: { gender: g ? 1 : 0, age: .16, muscle: .5, weight: .45 }, outfit: 'kid_' + a, hair: { style: b ? 'kid_' + b : 'long01', color: '#6f4a2a' }, hat: c ? 'kid_' + c : null, shoes: 'toigo_mj_cloth_shoes' } }; }
     const vrm = await makePerson(p.recipe, { ray: RAY });
     for (const [b, r] of Object.entries({ leftUpperArm: [0, 0, -1.2], rightUpperArm: [0, 0, 1.2], leftLowerArm: [0, -.15, 0], rightLowerArm: [0, .15, 0] }))
       vrm.humanoid.getNormalizedBoneNode(b)?.rotation.set(...r);
