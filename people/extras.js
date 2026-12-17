@@ -4,7 +4,7 @@
 //
 //   addExtras(THREE, vrm, ["wings_fairy", "tiara"], { hair: "#3a281d" })   right after loading, in the rest pose
 
-export function addExtras(THREE, vrm, list, { hair = "#3a281d" } = {}) {
+export function addExtras(THREE, vrm, list, { hair = "#3a281d", colors = {} } = {}) {
   if (!list || !list.length) return;
   const H = vrm.humanoid, raw = (n) => H.getRawBoneNode(n);
   vrm.scene.updateMatrixWorld(true);
@@ -25,8 +25,8 @@ export function addExtras(THREE, vrm, list, { hair = "#3a281d" } = {}) {
   const hairM = std("#ffffff", { roughness: 0.55 });
   { const n = parseInt(String(hair).replace("#", ""), 16); hairM.color.setRGB((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, THREE.LinearSRGBColorSpace).multiplyScalar(0.8); }  // the hair textures are tinted the same way
   const gold = std("#f2c94c", { metalness: 0.7, roughness: 0.3 }), silver = std("#dfe6f0", { metalness: 0.8, roughness: 0.25 });
-  const groups = { head: new THREE.Group(), chest: new THREE.Group(), hips: new THREE.Group() };
-  const mesh = (where, geo, mat, pos, rot) => { const m = new THREE.Mesh(geo, mat); m.position.copy(pos); if (rot) m.rotation.set(...rot); m.frustumCulled = false; groups[where].add(m); return m; };
+  const groups = {};
+  const mesh = (where, geo, mat, pos, rot) => { groups[where] ??= new THREE.Group(); const m = new THREE.Mesh(geo, mat); m.position.copy(pos); if (rot) m.rotation.set(...rot); m.frustumCulled = false; groups[where].add(m); return m; };
   // a soft rope of overlapping balls along a curve: hair tails, braids, animal tails
   const strand = (where, pts, r0, r1, mat, n = 14, bead = 0) => {
     const c = new THREE.CatmullRomCurve3(pts);
@@ -106,6 +106,14 @@ export function addExtras(THREE, vrm, list, { hair = "#3a281d" } = {}) {
         mesh("head", new THREE.SphereGeometry(0.017, 10, 8), std(c), p); mesh("head", new THREE.SphereGeometry(0.007, 8, 6), std("#ffb300"), p.clone().add(V(Math.sin(a) * 0.014, 0.004, Math.cos(a) * 0.014))); }
       break; }
     case "cape_blue": cape("#1d5fd6"); break; case "cape_red": cape("#d62828"); break; case "cape_purple": cape("#7b4bc4"); break; case "cape_gold": cape("#e9b949"); break;
+    case "hood": { const m = std(colors.top || "#888888", { roughness: 0.85, side: THREE.DoubleSide });
+      const h = mesh("chest", new THREE.SphereGeometry(0.115, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), m, V(0, sh.y + 0.0, cp.z - 0.1), [-2.0, 0, 0]); h.scale.set(1.15, 1, 0.75);
+      mesh("chest", new THREE.TorusGeometry(0.085, 0.022, 8, 22), m, V(0, sh.y + 0.045, cp.z + 0.0), [Math.PI / 2.15, 0, 0]);
+      for (const sx of [1, -1]) mesh("chest", new THREE.CylinderGeometry(0.004, 0.004, 0.14, 6), std("#f5f5f5"), V(sx * 0.035, sh.y - 0.06, cp.z + 0.125), [0.12, 0, 0]);
+      break; }
+    case "cuffs": for (const side of ["left", "right"]) { const f = at(side + "Foot"); if (!f) continue;
+      const c = mesh(side + "LowerLeg", new THREE.TorusGeometry(0.052, 0.024, 10, 20), std(colors.bottom || "#888888", { roughness: 0.9 }), V(f.x, f.y + 0.065, f.z - 0.005), [Math.PI / 2, 0, 0]); c.scale.set(1, 1.1, 1.5); }
+      break;
     case "pony_high": pony(0.3); break;
     case "pony_high_long": pony(0.62, 0.036); break;
     case "pony_half": pony(0.2, 0.024); break;
@@ -115,5 +123,6 @@ export function addExtras(THREE, vrm, list, { hair = "#3a281d" } = {}) {
     case "buns": for (const sx of [1, -1]) { mesh("head", new THREE.SphereGeometry(0.04, 14, 10), hairM, V(sx * 0.06, TOP.y + 0.012, TOP.z - 0.02)); mesh("head", new THREE.TorusGeometry(0.028, 0.006, 6, 16), std("#ff5fae"), V(sx * 0.055, TOP.y - 0.012, TOP.z - 0.02), [Math.PI / 2, sx * 0.4, 0]); } break;
     case "bun_top": mesh("head", new THREE.SphereGeometry(0.046, 14, 10), hairM, V(0, TOP.y + 0.012, TOP.z - 0.05)); mesh("head", new THREE.TorusGeometry(0.034, 0.006, 6, 18), std("#ffd1e3"), V(0, TOP.y - 0.012, TOP.z - 0.045), [Math.PI / 2.4, 0, 0]); break;
   }
-  for (const [k, bone] of [["head", headB], ["chest", chestB], ["hips", hipsB]]) if (groups[k].children.length) { vrm.scene.add(groups[k]); groups[k].updateMatrixWorld(true); bone.attach(groups[k]); }
+  const boneOf = { head: headB, chest: chestB, hips: hipsB };
+  for (const [k, grp] of Object.entries(groups)) { const bone = boneOf[k] || raw(k); if (!bone) continue; vrm.scene.add(grp); grp.updateMatrixWorld(true); bone.attach(grp); }
 }

@@ -35,7 +35,7 @@ const ICE = {
 };
 
 /* A voice is clear close up and gone by the far wall. */
-const PAN = { refDistance: 1.1, maxDistance: 26, rolloffFactor: 1.05, distanceModel: 'inverse' };
+const PAN = { refDistance: 1.2, maxDistance: 40, rolloffFactor: 2.2, distanceModel: 'exponential' };   /* close = clear; across the room = a murmur, so two corners can each hold a conversation */
 
 export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => true } = {}) {
   /* only the people standing in the same space as you */

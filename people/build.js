@@ -38,6 +38,7 @@ export const DEFAULT_RECIPE = {
   moustache: null, beard: null, glasses: null, hat: null,
   outfit: "male_casualsuit04", top: null, bottom: null, shoes: "shoes02",
   makeup: { eyeshadow: { amount: 0, color: "#7a5a8c" }, lips: { amount: 0, color: "#a8323e" }, nails: { amount: 0, color: "#b0283a" } },
+  colors: {},  // ours: a free colour per clothing slot (top, bottom, outfit), e.g. { top: "#ff5fae" }
   height: 1,  // ours: overall scale on top of the body (children are also small by age)
 };
 
@@ -186,6 +187,8 @@ export async function buildVRM(recipeIn, { texSize = 1024, ray = false } = {}) {
     skin.getContext("2d").drawImage(gl, 0, 0, skin.width, skin.height);
   }
 
+  // a colour of one's own on a garment (any garment; the white "toutes couleurs" ones take it truly)
+  const clothTint = (slot, id) => { const c = CLOTHES.includes(slot) && (recipe.colors?.[slot] || index.categories[slot]?.items.find((i) => i.id === id)?.color); return c ? new THREE.Color(c).toArray().concat(1) : null; };
   // VRM (editor.js exportVRM()).
   const { heads, tails } = fitRig(base.rig, current);
   const matrices = tPose(base.rig, heads, tails);
@@ -217,7 +220,7 @@ export async function buildVRM(recipeIn, { texSize = 1024, ray = false } = {}) {
     const image = e.canvas ? await encodeImage(e.canvas, { jpeg: !cut, maxSize: cut ? Math.min(1024, texSize) : texSize }) : null;
     meshes.push({ name: slot === "eyes" ? "eyes" : it.id, positions: pos, normals: smoothNormals(pos, it.source, it.indices), source: it.source,
       uv: it.uv, indices: it.indices, joints: sk.joints, weights: sk.weights, morphs: it.faceShapes,
-      image, color: [0.95, 0.94, 0.91, 1], tint: slot === "tongue01" ? new THREE.Color(TONGUE_TINT).toArray().concat(1) : null,
+      image, color: [0.95, 0.94, 0.91, 1], tint: slot === "tongue01" ? new THREE.Color(TONGUE_TINT).toArray().concat(1) : clothTint(slot, it.id),
       alpha: cut ? "MASK" : "OPAQUE", alphaCutoff: cutoff(slot), doubleSided: slot !== "teeth_front" && slot !== "tongue01" });
   }
   const meta = { name: recipe.name || "VR Lab", version: "1", authors: ["VR Lab (VRM Avatar Maker parts)"],
@@ -453,8 +456,9 @@ export async function makePerson(recipeIn, opts = {}) {
   const helmet = entry("hat", recipe?.hat)?.proc === "eva_helmet", pack = !!entry("outfit", recipe?.outfit)?.eva;
   if (helmet || pack) addEva(THREE, vrm, { helmet, pack });
   // wings, ears, tails, tiaras, hair pieces: named by what is worn (extras.js)
-  const extras = [...new Set(["outfit", "hat", "hair"].flatMap((s) => entry(s, s === "hair" ? recipe?.hair?.style : recipe?.[s])?.extras ?? []))];
-  if (extras.length) addExtras(THREE, vrm, extras, { hair: recipe?.hair?.color || "#3a281d" });
+  const extras = [...new Set(["outfit", "top", "bottom", "hat", "hair"].flatMap((s) => entry(s, s === "hair" ? recipe?.hair?.style : recipe?.[s])?.extras ?? []))];
+  if (extras.length) addExtras(THREE, vrm, extras, { hair: recipe?.hair?.color || "#3a281d",
+    colors: Object.fromEntries(["top", "bottom"].map((s) => [s, recipe?.colors?.[s] || entry(s, recipe?.[s])?.color || "#888888"])) });
   const h = recipe?.height ?? 1;
   if (h !== 1) vrm.scene.scale.setScalar(h);
   return vrm;

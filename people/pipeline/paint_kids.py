@@ -42,9 +42,13 @@ def rainbow(scale=1.0, pastel=.45, diag=True):
     return out
 def ombre(c1, c2): t = (yy / S)[..., None]; return hexc(c1) * (1 - t) + hexc(c2) * t
 
-def paint(base, new, color, pattern=None, glitter=0.0, gamma=.75):
+def paint(base, new, color, pattern=None, glitter=0.0, gamma=.75, flat=0):
     """color: '#hex' or an HxWx3 array. pattern: list of (mask, '#hex'). The cloth's own folds stay as shading."""
-    g = np.asarray(Image.open(A + 'textures/view/' + base + '.jpg').convert('L').resize((S, S)), np.float32) / 255
+    im = Image.open(A + 'textures/view/' + base + '.jpg').convert('L').resize((S, S))
+    if flat:
+        from PIL import ImageFilter
+        im = im.filter(ImageFilter.GaussianBlur(flat))   # a printed cloth becomes plain: only the big folds stay
+    g = np.asarray(im, np.float32) / 255
     L = np.clip(g / max(1e-3, np.percentile(g, 92)), 0, 1.12) ** gamma
     col = np.broadcast_to(hexc(color), (S, S, 3)).copy() if isinstance(color, str) else color.copy()
     for m, c in (pattern or []):
@@ -57,17 +61,19 @@ def paint(base, new, color, pattern=None, glitter=0.0, gamma=.75):
 index = json.load(open(A + 'index.json'))
 def entry(slot, id): return next(i for i in index['categories'][slot]['items'] if i['id'] == id)
 def drop(slot, pred): index['categories'][slot]['items'] = [i for i in index['categories'][slot]['items'] if not pred(i)]
-for s in ('outfit', 'top', 'hat', 'hair'): drop(s, lambda i: i['id'].startswith('kid_'))
+for s in ('outfit', 'top', 'bottom', 'hat', 'hair'): drop(s, lambda i: i['id'].startswith('kid_'))
 
-def garment(slot, base, new, label, color, pattern=None, glitter=0.0, extras=None, **more):
+def garment(slot, base, new, label, color, pattern=None, glitter=0.0, extras=None, puff=None, flat=0, **more):
     new = 'kid_' + new
-    paint(base, new, color, pattern, glitter)
+    paint(base, new, color, pattern, glitter, flat=flat)
     info = json.load(open(A + 'items/' + base + '.json')); info['name'] = new; info['texture'] = new + '.jpg'
+    if puff: info['inflate'] = puff
     json.dump(info, open(A + 'items/' + new + '.json', 'w'))
     shutil.copy(A + 'items/' + base + '.bin.gz', A + 'items/' + new + '.bin.gz')
     e = {'id': new, 'label': label, 'triangles': entry(slot, base)['triangles'], 'thumb': True, 'kid': True, **more}
     if entry(slot, base).get('skirt'): e['skirt'] = True
     if extras: e['extras'] = extras
+    if 'dye' in e: e['color'] = e.pop('dye')
     index['categories'][slot]['items'].append(e)
 
 SHIFT, FULL, LACE, TIER, KEY = ('toigo_shift_dress', 'toigo_camisole_dress_with_full_skirt', 'toigo_bodice_dress_with_lace_ruffle_skirt',
@@ -123,6 +129,11 @@ for base, tag in (('elvs_crude_t-shirt_male', 'g'), ('joepal_crude_t-shirt_femal
     garment('top', base, 'tee_coeurs_' + tag, 'T-shirt cœurs', '#ffd1e3', [(hearts(110), '#ff4f8b')])
     garment('top', base, 'tee_fusee_' + tag, 'T-shirt galaxie', ombre('#1b1b4b', '#6a2c91'), [(dots(90, .08), '#ffffff')], glitter=.6)
 
+# ---- hoodies and joggers: loose, thick, white cloth that takes any colour (recipe.colors) ----
+garment('top', 'toigo_fisherman_sweater', 'hoodie', 'Hoodie (toutes couleurs)', '#f4f4f4', puff=.14, extras=['hood'], tintable=True, dye='#8f99a6')
+garment('top', 'toigo_fisherman_sweater', 'sweat', 'Sweat ample (toutes couleurs)', '#f4f4f4', puff=.12, tintable=True, dye='#e85d75')
+garment('bottom', 'toigo_harem_pants', 'joggers', 'Joggers épais (toutes couleurs)', '#f4f4f4', puff=.13, flat=14, extras=['cuffs'], tintable=True, dye='#5b6472')
+garment('bottom', 'toigo_wool_pants', 'joggers_droits', 'Joggers droits (toutes couleurs)', '#f4f4f4', puff=.11, extras=['cuffs'], tintable=True, dye='#2f3542')
 # ---- things made in three.js: hats and hair pieces ----
 def proc(slot, id, label, icon, extras, **more):
     index['categories'][slot]['items'].append({'id': 'kid_' + id, 'label': label, 'thumb': False, 'icon': icon, 'kid': True, 'extras': extras, **more})

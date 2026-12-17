@@ -27,6 +27,7 @@ const HAIR_COLOURS = [['Noir', '#1d1a18'], ['Brun foncé', '#3a281d'], ['Brun', 
   ['Blond', '#c4a36d'], ['Blond clair', '#ddc797'], ['Gris', '#8e8a86'], ['Blanc', '#e6e3de'], ['Bleu', '#2f5fd0'], ['Turquoise', '#1f9a94'], ['Vert', '#3f9a3a'], ['Mauve', '#7a3fb8'], ['Rose', '#e05a9a'], ['Argent', '#c8ccd4']];
 const FANTASY = [['Naturelle', null], ['Vert', '#5fa85a'], ['Turquoise', '#3fa3a0'], ['Bleu', '#5a7fd0'], ['Mauve', '#9a6ad0'], ['Gris', '#9a9aa2'], ['Or', '#d0a640'], ['Rouge', '#c8584a']];
 const EYES = [['brown', '#5a3a22'], ['brownlight', '#8a5a2e'], ['green', '#4c7a3a'], ['bluegreen', '#3f8080'], ['blue', '#3d6fb0'], ['lightblue', '#7fb0e0'], ['deepblue', '#20407a'], ['grey', '#8a9096'], ['ice', '#cfe4f0']];
+const CLOTH_COLOURS = ['#ffffff', '#1c1c22', '#8f99a6', '#e63946', '#ff5fae', '#ff9f1c', '#ffd23f', '#3fae6b', '#2ec4b6', '#3f7fd6', '#7b4bc4', '#c9a7f0'];
 const FACE_FR = { noseSize: 'Nez : taille', noseWidth: 'Nez : largeur', noseLength: 'Nez : longueur', noseDepth: 'Nez : avancée', noseHump: 'Nez : bosse', noseTip: 'Nez : pointe',
   noseNostrils: 'Narines', headWidth: 'Visage : largeur', headLength: 'Visage : longueur', chinWidth: 'Menton : largeur', chinProminent: 'Menton', cheekbones: 'Pommettes',
   lips: 'Lèvres', mouthWidth: 'Bouche : largeur', eyeSize: 'Yeux : taille', earSize: 'Oreilles : taille', earWing: 'Oreilles décollées', earPointed: 'Oreilles pointues' };
@@ -151,8 +152,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '💇', title: 'Cheveux', kind: 'tiles', slot: 'hair', colours: true },
     { icon: '🦄', title: 'Enfants : robes et costumes', kind: 'tiles', slot: 'outfit', only: i => i.kid },
     { icon: '👗', title: 'Tenues', kind: 'tiles', slot: 'outfit', only: i => !i.kid },
-    { icon: '👕', title: 'Hauts', kind: 'tiles', slot: 'top' },
-    { icon: '👖', title: 'Bas', kind: 'tiles', slot: 'bottom' },
+    { icon: '👕', title: 'Hauts', kind: 'tiles', slot: 'top', tint: true },
+    { icon: '👖', title: 'Bas', kind: 'tiles', slot: 'bottom', tint: true },
     { icon: '👟', title: 'Chaussures', kind: 'tiles', slot: 'shoes' },
     { icon: '🎩', title: 'Chapeaux', kind: 'tiles', slot: 'hat' },
     { icon: '👓', title: 'Lunettes', kind: 'tiles', slot: 'glasses' },
@@ -243,6 +244,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       if (s.also) for (const it of items(s.also)) list.push({ id: it.id, label: it.label, img: itemThumb(it), on: current(s.also) === it.id, pick: () => setSlot(s.also, current(s.also) === it.id ? null : it.id) });
       let y = 130;
       if (s.colours) y = swatches(g, null, [...HAIR_COLOURS.map(([n, c]) => ({ c, on: recipe.hair.color === c, pick: () => { recipe.hair.color = c; } })), rainbow('Couleur des cheveux', () => recipe.hair.color, c => { recipe.hair.color = c; })], y - 10, 40);
+      if (s.tint) { const cs = recipe.colors || (recipe.colors = {}), set = c => { recipe.colors = { ...recipe.colors, [s.slot]: c }; };
+        y = swatches(g, null, [{ c: null, on: !cs[s.slot], pick: () => set(null) }, ...CLOTH_COLOURS.map(c => ({ c, on: cs[s.slot] === c, pick: () => set(c) })), rainbow('Couleur du vêtement', () => cs[s.slot], set)], y - 10, 40); }
       tiles(g, list, y);
     }
     boardT.needsUpdate = true;
