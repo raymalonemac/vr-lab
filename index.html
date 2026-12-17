@@ -300,6 +300,8 @@ import { makeRayUsers } from './ray-users.js';       /* who is here and where, f
 import { makeMiniRemote } from './mini-remote.js';   /* the Mac mini's screen, for Ray, from home only */   /* the Mac mini's status page, for Ray */
 import { mount as mountArcade } from './arcade-vr.js';           /* behind the street's doors */
 import { mount as mountCinema } from './cinema-vr.js';
+import { mount as mountCafe } from './cafe-vr.js';
+import { mount as mountGallery } from './gallery-vr.js';
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* O'Malone's, the Irish pub */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
@@ -2708,6 +2710,8 @@ const SPACES = {
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   arcade:  () => mountArcade (streetRoom()),
   cinema:  () => mountCinema (streetRoom()),
+  cafe:    () => mountCafe   (streetRoom()),
+  gallery: () => mountGallery(streetRoom()),
   ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
