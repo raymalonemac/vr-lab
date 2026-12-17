@@ -110,6 +110,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     metal: new THREE.MeshStandardMaterial({ roughness: .34, metalness: .85, envMap: ENV, envMapIntensity: 1.2 }),
     glass: new THREE.MeshStandardMaterial({ roughness: .06, metalness: .3, transparent: true, opacity: .45, envMap: ENV, envMapIntensity: 1.6 }),
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
+    paint: new THREE.MeshStandardMaterial({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),   /* lines on the road: always drawn over the asphalt, never flickering into it */
   };
   const GEOS = {
     box: new THREE.BoxGeometry(1, 1, 1),
@@ -232,12 +233,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   flat(asphaltT, -FAR, FAR, -ZFAR, ZFAR, RY, 8, .62);
   const SLABS = [[-FAR, CX[0] - CH], [CX[0] + CH, CX[1] - CH], [CX[1] + CH, FAR]];
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
-    flat(walkT, x0, x1, sd < 0 ? -ZFAR : RW, sd < 0 ? -RW : ZFAR, 0, 6, .9);
+    flat(walkT, x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .9);   /* up to the curb stone, not under it */
     put('box', 'plain', x1 - x0, .15, .2, (x0 + x1) / 2, -.074, sd * (RW + .1), '#8b8a85');                                                   /* the curb along the avenue */
     for (const xe of [x0, x1]) if (Math.abs(xe) < FAR) put('box', 'plain', .2, .15, ZFAR - RW, xe + (xe === x0 ? .1 : -.1), -.074, sd * (RW + ZFAR) / 2, '#8b8a85');   /* and round the corner */
   }
   /* paint on the road */
-  const paint = (x0, x1, z0, z1, c = '#c9c7bd') => put('box', 'plain', x1 - x0, .006, z1 - z0, (x0 + x1) / 2, RY + .005, (z0 + z1) / 2, c);
+  const paint = (x0, x1, z0, z1, c = '#c9c7bd') => put('box', 'paint', x1 - x0, .006, z1 - z0, (x0 + x1) / 2, RY + .005, (z0 + z1) / 2, c);
   const RUNS = [[-FAR, CX[0] - CH - 4.4], [CX[0] + CH + 4.4, CX[1] - CH - 4.4], [CX[1] + CH + 4.4, FAR]];
   for (const [x0, x1] of RUNS) {
     paint(x0, x1, -.16, -.06, '#c9a227'); paint(x0, x1, .06, .16, '#c9a227');                 /* double yellow */
@@ -254,7 +255,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- buildings ---------------- */
-  const DARKS = ['#1c1513', '#17191d', '#1f1b17', '#14161a', '#201816'];
+  /* a building is its front and a wall down each side: nothing solid behind the front for it to flicker against */
+  const sides = (key, x0, x1, zf, side, h) => { for (const x of [x0 + .06, x1 - .06]) wall(key, x, zf, x, zf + side * DEPTH, 0, h); };
   const roofBits = (x0, x1, zf, side, h) => {   /* what stands on a roof: a parapet, a water tank, vents, an aerial */
     const xc = (x0 + x1) / 2, w = x1 - x0, zc = zf + side * DEPTH / 2;
     put('box', 'plain', w, .5, .3, xc, h + .25, zf + side * .15, '#2a2522');
@@ -269,7 +271,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const shops = [];
   for (const side of [-1, 1]) LOTS[side < 0 ? 'N' : 'S'].forEach((row, bi) => { let x = BLOCKS[bi];
     for (const [id, w, floors, tile] of row) { const zf = side * HALF, h = GF + floors * FL, x0 = x, x1 = x + w; x = x1;
-      put('box', 'plain', w - .02, h, DEPTH, (x0 + x1) / 2, h / 2, zf + side * (DEPTH / 2 + .03), pick(DARKS));
+      sides('t' + tile, x0, x1, zf, side, h);
       if (side < 0) wall('t' + tile, x0, zf, x1, zf, GF, h); else wall('t' + tile, x1, zf, x0, zf, GF, h);
       put('box', 'plain', w + .1, .34, .5, (x0 + x1) / 2, h - .2, zf - side * .2, '#3b342e'); put('box', 'plain', w, .22, .3, (x0 + x1) / 2, GF + .1, zf - side * .12, '#2e2925');   /* cornice, and the band over the shop */
       roofBits(x0, x1, zf, side, h);
@@ -283,20 +285,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* the avenue going on, either way, as far as you can see */
   for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = LEN;
     while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 150 ? 22 : 11)), tile = Math.floor(rnd() * 6), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
-      put('box', 'plain', w - .02, h, DEPTH, (x0 + x1) / 2, h / 2, zf + side * (DEPTH / 2 + .03), pick(DARKS));
+      sides('t' + tile, x0, x1, zf, side, h);
       if (side < 0) { wall('gshop', x0, zf, x1, zf, 0, GF, BAY * 4, GF); wall('t' + tile, x0, zf, x1, zf, GF, h); } else { wall('gshop', x1, zf, x0, zf, 0, GF, BAY * 4, GF); wall('t' + tile, x1, zf, x0, zf, GF, h); }
       if (x < 150) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
     while (z < ZFAR + 30) { const d = 11 + rnd() * 10, fl = 4 + Math.floor(rnd() * 12), tile = Math.floor(rnd() * 6), h = GF + fl * FL, za = sd * z, zb = sd * (z + d);
-      put('box', 'plain', DEPTH, h, d - .02, xf + sx * DEPTH / 2, h / 2, (za + zb) / 2, pick(DARKS));
+      for (const zz of [za + sd * .06, zb - sd * .06]) wall('t' + tile, xf, zz, xf + sx * DEPTH, zz, 0, h);
       wall('gshop', xf, za, xf, zb, 0, GF, BAY * 4, GF); wall('t' + tile, xf, za, xf, zb, GF, h); z += d; } }
   /* towers further back, over the roofs */
   for (let i = 0; i < (low ? 26 : 44); i++) {
     const x = (rnd() - .5) * 560, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 190); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
     const w = 16 + rnd() * 22, d = 16 + rnd() * 22, h = 46 + rnd() * rnd() * 190, tile = rnd() < .6 ? 3 : pick([2, 4, 5, 0]), k = 't' + tile;
     wall(k, x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h); wall(k, x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h); wall(k, x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h); wall(k, x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h);
-    put('box', 'plain', w, 1.2, d, x, h + .5, z, '#15171c');
+    put('box', 'plain', w, 1.2, d, x, h + .62, z, '#15171c');
     if (h > 90) { put('cyl', 'metal', .3, 16, .3, x, h + 8, z, '#3a3d42'); halo(x, h + 16.2, z, '#ff2a1c', 'l', 1); }
   }
 
@@ -325,7 +327,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     const t = batchTex[key] || (key === 'gshop' ? gshopT : tileTex[+key.slice(1)]); if (!batchTex[key]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.frustumCulled = false; group.add(m);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); m.frustumCulled = false; group.add(m);
   }
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
@@ -333,7 +335,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im);
   }
   const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-  if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), pools.length);
+  if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
     pools.forEach(([x, y, z, sx, sz, c], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); }
   for (const [size, arr] of Object.entries(halos)) { if (!arr.length) continue;
     const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
@@ -344,10 +346,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* ---------------- coming and going ---------------- */
   let live = false, keep = null, backAt = null;
   const settle = () => {   /* the night air and a long view, put back when you leave */
-    keep = { far: camera.far, near: scene.fog ? scene.fog.near : 0, color: scene.fog ? scene.fog.color.getHex() : 0 };
-    camera.far = 1300; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.set(0x0c1020); scene.fog.near = 90; scene.fog.far = 620; }
+    keep = { far: camera.far, cnear: camera.near, near: scene.fog ? scene.fog.near : 0, color: scene.fog ? scene.fog.color.getHex() : 0 };
+    camera.far = 1300; camera.near = .16;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.set(0x0c1020); scene.fog.near = 90; scene.fog.far = 620; }
   };
-  const unsettle = () => { if (!keep) return; camera.far = keep.far; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.setHex(keep.color); scene.fog.near = keep.near; } keep = null; };
+  const unsettle = () => { if (!keep) return; camera.far = keep.far; camera.near = keep.cnear; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.setHex(keep.color); scene.fog.near = keep.near; } keep = null; };
   function update(t, dt, hovered, ray, held) {
     if (!live) { live = true; settle(); }
     for (const f of ticks) f(t, dt, hovered, ray, held);
@@ -357,7 +359,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
     allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); },
     hud: 'Centre-ville · le cinéma est en face, O’Malone’s derrière toi · vise une porte et appuie pour entrer',
-    get start() { return backAt || { x: -5.5, z: 7.7, yaw: 0 }; },
+    get start() { return backAt || { x: -4.4, z: 7.9, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     comingBack(from) { const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5 },

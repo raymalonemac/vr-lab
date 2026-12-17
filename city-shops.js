@@ -226,7 +226,7 @@ export function shopFronts(K) {
 
   const addDoor = (s, S, x, wide) => {
     const base = new THREE.Group(); base.position.set(x, 0, s.zf - s.side * .05); base.rotation.y = s.side < 0 ? 0 : Math.PI; group.add(base);
-    const n = wide > 150 ? 2 : 1, lw = wide / 100 / n, mat = new THREE.MeshBasicMaterial({ map: leafTex(S.door[0], S.door[2]) }), leaves = [];
+    const n = wide > 150 ? 2 : 1, lw = wide / 100 / n, mat = new THREE.MeshBasicMaterial({ map: leafTex(S.door[0], S.door[2]), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24 }), leaves = [];
     for (let i = 0; i < n; i++) { const piv = new THREE.Group(), dir = n === 1 ? 1 : (i ? -1 : 1); piv.position.x = n === 1 ? -lw / 2 : (i ? lw : -lw);
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw - .012, 2.28, .05), mat); leaf.position.set(dir * lw / 2, 1.14, 0); piv.add(leaf); base.add(piv); piv.userData.dir = dir; leaves.push(leaf); }
     const ready = S.go && (S.go === 'lab' || (K.can && K.can(S.go)));
@@ -243,7 +243,7 @@ export function shopFronts(K) {
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
     const Wc = s.w * 100, pw = Math.min(2048, Math.round(Wc * PX)), ph = Math.round(480 * PX); let dx = Wc / 2;
     const t = tex(pw, ph, g => { g.scale(pw / Wc, ph / 480); try { dx = (s.id === 'school' ? paintSchool : s.id === 'cinema' ? paintCinema : paintFront)(g, Wc, s, S); } catch (e) { console.warn('city: shop ' + s.id, e); } });
-    const xc = (s.x0 + s.x1) / 2; plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI);
+    const xc = (s.x0 + s.x1) / 2; plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI);
     const wx = c => s.side < 0 ? s.x0 + c / 100 : s.x1 - c / 100;
     addDoor(s, S, wx(dx), S.door[1]); if (s.id === 'cinema') addDoor(s, S, wx(Wc * .71), S.door[1]);
     if (!S.dark) pool(xc, s.zf - s.side * 2.3, s.w * 1.05, 6.4, `rgb(${S.lit})`, .3);
@@ -253,7 +253,7 @@ export function shopFronts(K) {
     /* a sign standing out from the wall, read from up and down the street */
     if (S.blade) { const [word, col] = S.blade, hh = word.length * .72 + .5, bt = tex(128, Math.round(128 * hh / .9), (g, w, h) => { g.fillStyle = '#0b0b0e'; g.fillRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 5; glow(g, col, 14 / PX, () => g.strokeRect(7, 7, w - 14, h - 14));
         [...word].forEach((ch, i) => { g.font = `900 84px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const y = (i + .5) * (h - 60) / word.length + 30; g.save(); g.shadowColor = col; g.shadowBlur = 26; g.fillStyle = col; g.fillText(ch, w / 2, y); g.fillText(ch, w / 2, y); g.restore(); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(ch, w / 2, y); }); });
-      const bx = s.side < 0 ? s.x0 + .9 : s.x1 - .9, by = C.GF + .6 + hh / 2, bz = s.zf - s.side * .75, m = new THREE.MeshBasicMaterial({ map: bt, toneMapped: false });
+      const bx = s.side < 0 ? s.x0 + .9 : s.x1 - .9, by = C.GF + .6 + hh / 2, bz = s.zf - s.side * .75, m = new THREE.MeshBasicMaterial({ map: bt, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
       plane(.9, hh, m, bx + .06, by, bz, Math.PI / 2); plane(.9, hh, m, bx - .06, by, bz, -Math.PI / 2); put('box', 'metal', .1, hh + .1, .92, bx, by, bz, '#101014'); put('box', 'metal', .06, .06, .5, bx, by + hh / 2 - .3, s.zf - s.side * .2, '#2a2a2e');
       halo(bx, by, bz, col, 'l', .5); pool(bx, s.zf - s.side * 1.6, 5, 4, col, .22); }
   }
@@ -265,7 +265,7 @@ export function shopFronts(K) {
     const board = (lines, wpx) => tex(wpx, 256, (g, W, H) => { g.fillStyle = '#fff6dc'; g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,220,150,.0)'); gr.addColorStop(1, 'rgba(255,190,110,.25)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; for (let y = H / 4; y < H; y += H / 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       g.fillStyle = '#18120e'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => { g.font = `900 ${i ? 46 : 58}px ${BLACK}`; g.fillText(l, W / 2, H * (i + .55) / lines.length, W - 40); }); });
-    const mm = t => new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), fz = s.zf - s.side * (out2 + .012), ry = s.side < 0 ? 0 : Math.PI;
+    const mm = t => new THREE.MeshBasicMaterial({ map: t, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), fz = s.zf - s.side * (out2 + .012), ry = s.side < 0 ? 0 : Math.PI;
     plane(w - .5, hh - .3, mm(board(['NOW SHOWING', 'MIDNIGHT ON MAPLE  ·  ROBOTS IN LOVE'], 1536)), xc, y0 + hh / 2, fz, ry);
     plane(out2 - .4, hh - .3, mm(board(['TONIGHT', 'THE LAST TRAIN HOME'], 640)), xc - w / 2 - .012, y0 + hh / 2, zc, -Math.PI / 2); plane(out2 - .4, hh - .3, mm(board(['LATE SHOW', 'CAPTAIN NOODLE'], 640)), xc + w / 2 + .012, y0 + hh / 2, zc, Math.PI / 2);
     { const nt = tex(1024, 192, (g, W, H) => { g.clearRect(0, 0, W, H); g.font = `italic 700 132px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.shadowColor = '#ff5a3a'; g.shadowBlur = 34; g.fillStyle = '#ff7a52'; g.fillText('The Majestic', W / 2, H / 2 + 4); g.fillText('The Majestic', W / 2, H / 2 + 4); g.restore(); g.fillStyle = '#fff1dc'; g.fillText('The Majestic', W / 2, H / 2 + 4); });

@@ -120,7 +120,7 @@ export function traffic(K) {
   const moving = lanes.flatMap(l => l.v);
 
   /* parked along both curbs, noses the way the traffic runs */
-  const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || (side < 0 && Math.abs(x + 5.5) < 4);
+  const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x + 5.5) < 4.5;   /* the cinema's doorstep, and the view of it from across the street */
   for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < .3) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
     parked.push({ kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }); }
 
@@ -136,7 +136,7 @@ export function traffic(K) {
   const beamT = tex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(.35, 'rgba(255,240,210,.35)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const m = g.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.3, 'rgba(0,0,0,0)'); m.addColorStop(.7, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, w, h); });
   const beamGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(.5, 0, 0);   /* lies on the road, running forward (+x) from the nose */
-  const beams = new THREE.InstancedMesh(beamGeo, new THREE.MeshBasicMaterial({ map: beamT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: .5 }), moving.length); beams.frustumCulled = false; beams.renderOrder = 2; group.add(beams);
+  const beams = new THREE.InstancedMesh(beamGeo, new THREE.MeshBasicMaterial({ map: beamT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: .5, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), moving.length); beams.frustumCulled = false; beams.renderOrder = 2; group.add(beams);
   const carGlow = dots(moving.length * 2, 1.7), S3 = new THREE.Vector3(), cam = new THREE.Vector3();
 
   /* ---------------- driving ---------------- */

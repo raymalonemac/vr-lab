@@ -66,14 +66,14 @@ export function streetThings(K) {
     const stairT = tex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#4a4a48'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 14; i++) { const y = h - (i + 1) * h / 14, k = 1 - i / 15; g.fillStyle = `rgba(150,146,138,${.5 * k})`; g.fillRect(w * .5 * (1 - k) * .5, y, w * (1 - (1 - k) * .5), h / 28); g.fillStyle = `rgba(255,214,120,${.5 * k})`; g.fillRect(w * .5 * (1 - k) * .5, y + h / 28, w * (1 - (1 - k) * .5), 2); }
       const lg = g.createRadialGradient(w / 2, h * .1, 0, w / 2, h * .1, w * .6); lg.addColorStop(0, 'rgba(255,220,150,.55)'); lg.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = lg; g.fillRect(0, 0, w, h * .6); });
-    const st = plane(1.7, 4.4, new THREE.MeshBasicMaterial({ map: stairT }), x, .012, z, 0, -Math.PI / 2); st.rotation.z = -Math.PI / 2;
+    const st = plane(1.7, 4.4, new THREE.MeshBasicMaterial({ map: stairT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, .012, z, 0, -Math.PI / 2); st.rotation.z = -Math.PI / 2;
     at(x, z, 0, () => { for (const dz of [-.92, .92]) { put('box', 'metal', 4.6, .06, .06, 0, 1.05, dz, '#1d4a33'); put('box', 'metal', 4.6, .5, .04, 0, .3, dz, '#1d4a33'); for (let dx = -2.3; dx <= 2.3; dx += .46) put('box', 'metal', .035, 1.05, .035, dx, .52, dz, '#1d4a33'); }
       put('box', 'metal', .06, .06, 1.9, 2.3, 1.05, 0, '#1d4a33'); put('box', 'metal', .04, .5, 1.9, 2.3, .3, 0, '#1d4a33'); for (let dz = -.92; dz <= .93; dz += .46) put('box', 'metal', .035, 1.05, .035, 2.3, .52, dz, '#1d4a33');
       for (const dz of [-.92, .92]) { put('cyl', 'metal', .1, 2.7, .1, -2.3, 1.35, dz, '#1d4a33'); put('sph', 'glow', .34, .34, .34, -2.3, 2.85, dz, '#58ff9a'); const w = world(-2.3, 2.85, dz); halo(w.x, w.y, w.z, '#3dff8a', 'm', .8); }
       put('box', 'metal', .1, .5, 2.0, -2.3, 2.45, 0, '#0c0c0e'); });
     const sg = tex(512, 128, (g, w, h) => { g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 62px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('SUBWAY', 22, h / 2 + 3);
       ['#ff6a1a', '#2a6cff', '#19a35a'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(332 + i * 62, h / 2, 26, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText('MQR'[i], 332 + i * 62, h / 2 + 2); }); });
-    const sm = new THREE.MeshBasicMaterial({ map: sg, toneMapped: false }); plane(1.9, .46, sm, x - 2.36, 2.45, z, -Math.PI / 2); plane(1.9, .46, sm, x - 2.24, 2.45, z, Math.PI / 2);
+    const sm = new THREE.MeshBasicMaterial({ map: sg, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); plane(1.9, .46, sm, x - 2.36, 2.45, z, -Math.PI / 2); plane(1.9, .46, sm, x - 2.24, 2.45, z, Math.PI / 2);
     pool(x - 1.4, z, 4.4, 3, '#ffd9a0', .5); spots.subway = { x: x - 2.9, z }; }
 
   /* the hot dog cart by the cinema: steel box, striped umbrella, a lit sign, steam off the griddle */
@@ -83,7 +83,7 @@ export function streetThings(K) {
       put('cyl', 'metal', .05, 1.5, .05, 0, 2.0, 0, STEEL); for (let i = 0; i < 8; i++) at(0, 0, i * Math.PI / 4, () => put('box', 'plain', .9, .03, 1.15, 0, 2.6, .56, i % 2 ? '#f2c230' : '#c0281f', .3));
       put('box', 'glow', 1.2, .26, .03, 0, 1.52, -.42, '#ffd75a'); put('box', 'plain', .5, .22, .34, -.45, 1.4, 0, '#7a1418'); put('cyl', 'plain', .09, .22, .09, .5, 1.4, .1, '#f2c230'); put('cyl', 'plain', .09, .22, .09, .64, 1.4, .1, '#c0281f'); });
     const ht = tex(256, 64, (g, w, h) => { g.fillStyle = '#ffd75a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOT DOGS', w / 2, h / 2 + 3); });
-    plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false }), x, 1.52, z + .44, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
+    plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, 1.52, z + .44, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
     steam.push([x - .4, 1.35, z, .35]); spots.vendor = { x: x + .1, z: z - .75, yaw: 0 }; (spots.queue ??= []).push({ x: x - .2, z: z + 1.2, yaw: Math.PI }, { x: x + .7, z: z + 1.7, yaw: Math.PI }); }
 
   /* the sidewalk shed over the shop being fitted out: posts, a deck, hoarding, work lights; cones and a steam stack in the road */
