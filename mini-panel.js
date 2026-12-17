@@ -140,7 +140,7 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
     open = on;
     if (on && camera) {
       camera.getWorldPosition(_c);
-      camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
+      camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -.5);   /* on your right; the visitors list comes up on your left */
       _p.copy(_c).addScaledVector(_n, 1.6); _p.y = _c.y - 0.05;
       if (g.parent) g.parent.worldToLocal(_p);
       g.position.copy(_p);

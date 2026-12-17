@@ -558,7 +558,7 @@ export function makeHome(THREE, o) {
   wire(LP, lightButtons, paintLights); paintLights();
 
   /* the holiday radio */
-  const RADIO_URLS = ['https://ice1.somafm.com/christmas-128-mp3', 'https://ice2.somafm.com/christmas-128-mp3', 'https://ice4.somafm.com/christmas-128-mp3', 'https://ice1.somafm.com/jollysoul-128-mp3'];
+  const RADIO_URLS = ['https://ice2.somafm.com/christmas-128-mp3', 'https://ice1.somafm.com/christmas-128-mp3', 'https://ice4.somafm.com/christmas-128-mp3', 'https://ice6.somafm.com/christmas-128-mp3', 'https://ice2.somafm.com/christmas-128-aac', 'https://ice2.somafm.com/jollysoul-128-mp3', 'https://ice1.somafm.com/xmasinfrisko-128-mp3'];
   const radio = { el: null, playing: false, vol: .2, at: 0, status: '', stopped: false, failed: false };
   try { const v = parseFloat(localStorage.getItem('pluuume.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; radio.stopped = localStorage.getItem('pluuume.radioOff') === '1'; } catch (_) {}
   const RP = panel(.9, .42, 900, 420);
@@ -569,6 +569,8 @@ export function makeHome(THREE, o) {
     radio.status = 'je cherche la station…'; paintRadio();
     radio.el.src = RADIO_URLS[radio.at]; radio.el.volume = radio.vol;
     const p = radio.el.play();
+    /* a station that neither plays nor fails within 9 s counts as silent: on to the next one */
+    clearTimeout(radio.wait); const tried = radio.at; radio.wait = setTimeout(() => { if (radio.playing && radio.at === tried && (radio.el.paused || radio.el.readyState < 3)) { radio.at++; radioTry(); } }, 9000);
     if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') { radio.playing = false; radio.status = 'touche ▶ pour écouter'; paintRadio(); return; } radio.at++; radioTry(); });
   }
   function radioStart() {
@@ -581,7 +583,7 @@ export function makeHome(THREE, o) {
     }
     radio.playing = true; radio.at = radio.failed ? 0 : Math.min(radio.at, RADIO_URLS.length - 1); radioTry();
   }
-  function radioStop() { radio.playing = false; radio.status = ''; if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); } paintRadio(); }
+  function radioStop() { clearTimeout(radio.wait); radio.playing = false; radio.status = ''; if (radio.el) { radio.el.pause(); radio.el.removeAttribute('src'); radio.el.load(); } paintRadio(); }
   const saveRadio = () => { try { localStorage.setItem('pluuume.radioVol', String(radio.vol)); localStorage.setItem('pluuume.radioOff', radio.stopped ? '1' : '0'); } catch (_) {} };
   const radioButtons = () => [
     { x: 40, y: 150, w: 150, h: 150, on: () => { if (radio.playing) { radio.stopped = true; radioStop(); } else { radio.stopped = false; radioStart(); } saveRadio(); sfx.tap(); } },
