@@ -2081,19 +2081,44 @@ if (aboutWall) {
   const avatarTex = btnTex(c => { c.beginPath(); c.arc(128, 98, 34, 0, 7); c.fill(); c.beginPath(); c.ellipse(128, 196, 66, 50, 0, Math.PI, 0); c.fill(); });
   const avatarBtn = mk(avatarTex, -1.16, 0.78, 0.34, () => { clickSound(); hopTo('cabine'); });
   avatarBtn.name = 'avatar-key';
-  /* the pub door: right of the radio, a green door under its hanging sign; it opens O'Malone's */
-  { const pubTex = bake(256, 384, c => { c.clearRect(0, 0, 256, 384);
-      c.fillStyle = '#c9a24a'; c.fillRect(20, 8, 216, 6); c.fillRect(40, 14, 4, 18); c.fillRect(212, 14, 4, 18);
-      c.fillStyle = '#16301f'; roundRect(c, 14, 30, 228, 74, 10); c.fill(); c.lineWidth = 5; c.strokeStyle = '#c9a24a'; c.stroke();
-      c.fillStyle = '#e9d08a'; c.font = '700 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('O’MALONE’S', 128, 58); c.font = 'italic 20px Georgia, serif'; c.fillText('pub irlandais', 128, 88);
-      c.fillStyle = '#3a2416'; roundRect(c, 50, 122, 156, 256, 8); c.fill();
-      c.fillStyle = '#1d6b3c'; c.beginPath(); c.moveTo(62, 372); c.lineTo(62, 200); c.arc(128, 200, 66, Math.PI, 0); c.lineTo(194, 372); c.closePath(); c.fill();
-      c.strokeStyle = '#0e3a20'; c.lineWidth = 5; c.strokeRect(78, 230, 100, 56); c.strokeRect(78, 300, 100, 58);
-      c.fillStyle = '#ffe2a6'; c.beginPath(); c.arc(128, 190, 30, Math.PI, 0); c.fill(); c.fillStyle = '#d8a94a'; c.beginPath(); c.arc(170, 296, 8, 0, 7); c.fill(); });
-    const pubDoor = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.93), new THREE.MeshBasicMaterial({ map: pubTex, transparent: true, toneMapped: false, depthWrite: false }));
+  /* the pub: a round beer key right of the radio. O'Malone's is by code only: the first press brings
+     up a little letter pad; the right word opens the door and is remembered on this device. */
+  { const PUB_HASH = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c', PUB_KEY = 'vrlab.pub';
+    const pubOpen = () => { try { return localStorage.getItem(PUB_KEY) === PUB_HASH; } catch (_) { return false; } };
+    const beerTex = bake(256, 256, c => { c.clearRect(0, 0, 256, 256);
+      c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fillStyle = 'rgba(5,8,13,0.9)'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#e0b25a'; c.stroke();
+      c.font = '130px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍺', 128, 136); });
+    const pubDoor = new THREE.Mesh(new THREE.CircleGeometry(0.16, 48), new THREE.MeshBasicMaterial({ map: beerTex, transparent: true, toneMapped: false, depthWrite: false }));
     pubDoor.position.set(2.1, 1.72, 0.045); pubDoor.name = 'pub-door-key'; pubDoor.userData.hover = 0;
-    pubDoor.userData.onSelect = () => { clickSound(); hopTo('pub'); };
-    g.add(pubDoor); interactive.push(pubDoor); radio.meshes.push(pubDoor); }
+    /* the letter pad */
+    const ROWS = ['abcdefg', 'hijklmn', 'opqrstu', 'vwxyz⌫✓'], PW = 0.72, PH = 0.62, CW = 720, CH = 620;
+    const padCv = document.createElement('canvas'); padCv.width = CW; padCv.height = CH;
+    const padTex = new THREE.CanvasTexture(padCv); padTex.colorSpace = THREE.SRGBColorSpace;
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: padTex, transparent: true, toneMapped: false, depthWrite: false }));
+    pad.position.set(2.1, 2.42, 0.06); pad.visible = false; pad.name = 'pub-pad'; pad.userData.hover = 0;
+    let typed = '', note = 'Le mot de passe ?';
+    const drawPad = () => { const c = padCv.getContext('2d'); c.clearRect(0, 0, CW, CH);
+      c.beginPath(); c.roundRect(4, 4, CW - 8, CH - 8, 30); c.fillStyle = 'rgba(5,8,13,0.94)'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#e0b25a'; c.stroke();
+      c.fillStyle = '#e9d08a'; c.font = '600 34px ' + UI_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍺  ' + note, CW / 2, 50);
+      c.fillStyle = '#f2f7ff'; c.font = '700 52px ' + UI_MONO; c.fillText(typed ? typed.split('').join(' ') : '· · · · ·', CW / 2, 122);
+      ROWS.forEach((row, r) => [...row].forEach((k, i) => { const x = 22 + i * 97, y = 176 + r * 106;
+        c.beginPath(); c.roundRect(x, y, 88, 94, 16); c.fillStyle = k === '✓' ? '#2f8f55' : 'rgba(224,178,90,0.14)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#e0b25a'; c.stroke();
+        c.fillStyle = '#f2f7ff'; c.font = '700 50px ' + UI_FACE; c.fillText(k, x + 44, y + 50); }));
+      padTex.needsUpdate = true; };
+    const tryCode = async () => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(typed.toLowerCase()));
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hex === PUB_HASH) { try { localStorage.setItem(PUB_KEY, PUB_HASH); } catch (_) {} pad.visible = false; typed = ''; hopTo('pub'); }
+      else { typed = ''; note = 'Non. Essaie encore.'; drawPad(); } };
+    pad.userData.onSelect = () => { const h = raycaster.intersectObject(pad, false)[0]; if (!h || !h.uv) return;
+      const px = h.uv.x * CW, py = (1 - h.uv.y) * CH, r = Math.floor((py - 176) / 106), i = Math.floor((px - 22) / 97);
+      const k = r >= 0 && r < 4 && i >= 0 && i < 7 ? [...ROWS[r]][i] : null; if (!k) return;
+      clickSound();
+      if (k === '✓') return void tryCode();
+      if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 12) typed += k;
+      note = 'Le mot de passe ?'; drawPad(); };
+    pubDoor.userData.onSelect = () => { clickSound(); if (pubOpen()) return hopTo('pub'); pad.visible = !pad.visible; typed = ''; note = 'Le mot de passe ?'; drawPad(); };
+    g.add(pubDoor, pad); interactive.push(pubDoor, pad); radio.meshes.push(pubDoor); }
   const avLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false,
     map: bake(256, 60, c => { c.clearRect(0, 0, 256, 60); c.fillStyle = A; c.font = '600 34px ' + UI_MONO; c.textAlign = 'center'; c.textBaseline = 'middle'; try { c.letterSpacing = '4px'; } catch (_) {} c.fillText('AVATAR', 128, 32); }, {}) }));
   avLabel.position.set(-1.16, 0.52, 0.045); g.add(avLabel);
