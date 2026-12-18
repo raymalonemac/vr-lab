@@ -159,6 +159,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   let frame = new THREE.Matrix4();
   let nth = 0; const hair = v => nth * Math.min(.0008, Math.abs(v) * .002);   /* no two pieces the same size: faces laid flush never flicker (see room-kit.js) */
   const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => {
+    if (shape === 'box' && Math.min(sx, sy, sz) < (PHONE || low ? .075 : .03)) shape = 'flat';   /* too thin for a rounded edge to show */
     nth = (nth + 1) % 29; sx += hair(sx); sy += hair(sy); sz += hair(sz);
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame);
     (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) });
