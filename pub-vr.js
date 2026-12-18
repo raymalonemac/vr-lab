@@ -18,7 +18,7 @@ import { radioPlayer } from './radio-wake.js';
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
 
-export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {} }) {
+export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {} }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -662,9 +662,9 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   function bubbles(t) { const st = mySeat; if (!st || st.level <= .02) { bub.m.visible = false; return; } if (bub.m.parent !== st.glass) st.glass.add(bub.m); bub.m.visible = true; const yT = topOf(st.level); for (let i = 0; i < bub.n; i++) { const [a, rr, ph, sp] = bub.seedB[i], y = .012 + ((t * .02 * sp + ph) % 1) * (yT - .014), r = (pr(y) - .004) * rr; bub.P[i * 3] = Math.cos(a) * r; bub.P[i * 3 + 1] = y; bub.P[i * 3 + 2] = Math.sin(a) * r; } bub.m.geometry.attributes.position.needsUpdate = true; }
   function drinkStep(t, dt) { bubbles(t);
     for (const st of seats) { if (st.sip < 0) continue; st.sip += dt; const u = st.sip, k = u < .45 ? u / .45 : u < 1.05 ? 1 : Math.max(0, 1 - (u - 1.05) / .45), e = k * k * (3 - 2 * k);
-      camera.getWorldPosition(_mouth); camera.getWorldDirection(_fw); _mouth.addScaledVector(_fw, .24); _mouth.y -= .15; group.worldToLocal(_mouth); st.glass.position.lerpVectors(st.pint, _mouth, e); _ce.setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'); st.glass.rotation.set(-e * (.55 + (1 - st.level) * .7), _ce.y, 0);
+      camera.getWorldPosition(_mouth); camera.getWorldDirection(_fw); _mouth.addScaledVector(_fw, .3); _mouth.y -= .2; group.worldToLocal(_mouth); st.glass.position.lerpVectors(st.pint, _mouth, e); _ce.setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'); st.glass.rotation.set(e * (.5 + (1 - st.level) * .7), _ce.y, 0);   /* tipped towards you: the rim comes to your lips */
       if (u > .6 && !st.drank) { st.drank = true; st.level = Math.max(0, st.level - .2); gulp(); } if (u > .6 && u < 1.05) { const from = st.level + .2, f = (u - .6) / .45; setLevel(st, Math.max(0, from - .2 * f)); }
-      if (u >= 1.5) { st.sip = -1; st.glass.position.copy(st.pint); st.glass.rotation.set(0, 0, 0); setLevel(st); if (st.level <= .01) st.wait = 1.4; } }
+      if (u >= 1.5) { st.sip = -1; st.glass.position.copy(st.pint); st.glass.rotation.set(0, 0, 0); setLevel(st); if (st.level <= .01) { st.wait = 1.4; onPint(); } } }
     if (mySeat && mySeat.wait > 0 && (mySeat.wait -= dt) <= 0) callWaiter(mySeat);
     const J = waiter.job; if (!J) return; const goal = J.ph === 0 ? J.to : HOMEW, dx = goal.x - waiter.x, dz = goal.z - waiter.z, d = Math.hypot(dx, dz);
     if (J.ph === 1) { if ((J.t += dt) > 1.1) { J.st.level = 1; setLevel(J.st); waiter.full.visible = false; J.ph = 2; } }

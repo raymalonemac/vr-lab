@@ -6,14 +6,15 @@
 import { radioPlayer } from './radio-wake.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const XMAS = [['Noël · douceur', 'https://ice2.somafm.com/christmas-128-mp3'], ['Noël · rock', 'https://ice2.somafm.com/xmasrocks-128-mp3'], ['Noël · soul', 'https://ice2.somafm.com/jollysoul-128-mp3']];
-const REST = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Groove tranquille', 'https://ice2.somafm.com/groovesalad-128-mp3'], ['Années 70', 'https://ice2.somafm.com/seventies-128-mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Indie pop', 'https://ice2.somafm.com/indiepop-128-mp3'], ['Jazz secret', 'https://ice2.somafm.com/secretagent-128-mp3']];
+/* name, address, and other addresses of the same station if the first does not answer */
+const REST = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Drum and bass', 'https://bassdrive.radioca.st/stream/1/', 'https://bassdrive.radioca.st/stream', 'https://bassdrive.radioca.st/;'], ['Groove tranquille', 'https://ice2.somafm.com/groovesalad-128-mp3'], ['Années 70', 'https://ice2.somafm.com/seventies-128-mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Indie pop', 'https://ice2.somafm.com/indiepop-128-mp3'], ['Jazz secret', 'https://ice2.somafm.com/secretagent-128-mp3']];
 export function cityRadio(K) {
   const { THREE, keys, ticks, click } = K, q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8)));
-  const STATIONS = season ? [...XMAS, ...REST] : [...REST, ...XMAS], R = { st: 0, on: false, STATIONS, panels: [], onChange: [] }; let el = null, lastRay = null, fails = 0;
+  const STATIONS = season ? [...XMAS, ...REST] : [...REST, ...XMAS], R = { st: 0, on: false, STATIONS, panels: [], onChange: [] }; let el = null, lastRay = null, fails = 0, alt = 1, was = -1;
   const redraw = () => { for (const p of R.panels) if (p.mesh.visible) p.draw(); for (const f of R.onChange) try { f(); } catch (_) {} };
   R.tune = () => { if (!R.on) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } redraw(); return; }
-    if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (R.on && el.src && ++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
-    el.src = STATIONS[R.st][1]; el.volume = .32; const p = el.play(); if (p && p.catch) p.catch(() => {}); redraw(); };
+    if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (!R.on || !el.getAttribute('src')) return; if (STATIONS[R.st][alt + 1]) { alt++; R.tune(); return; } if (++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
+    if (was !== R.st) { was = R.st; alt = 1; } el.src = STATIONS[R.st][alt]; el.volume = .32; const p = el.play(); if (p && p.catch) p.catch(() => {}); redraw(); };
   R.off = () => { if (R.on) { R.on = false; R.tune(); } for (const p of R.panels) p.close(); };
   R.name = () => (R.on ? '♪ ' + STATIONS[R.st][0] : 'Radio éteinte');
   /* a panel hung on a machine: hidden until its ♪ is pressed */

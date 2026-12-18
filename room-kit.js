@@ -73,6 +73,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const sitters = [];   /* where the room's own people are sitting: press a seat that is taken and you get the free one nearest to it, not somebody's lap */
   const taken = st => sitters.some(p => Math.hypot(p.x - st.x, p.z - st.z) < .34);
   const freeSeat = st => { if (!taken(st)) return st; const free = seats.filter(o => !taken(o)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)); return free[0] || st; };
+  let adrift = () => false;   /* a room may let you wander far from your seat and still call it yours (the planetarium, out among the stars) */
   const seats = []; let mySeat = null, seatClock = 0; const seatMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _h = new THREE.Vector3();
   const seat = (x, z, yaw, drop = .38, y0 = 0, size = .5) => { const w = world(x, y0, z), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame), st = { x: w.x, z: w.z, y: w.y, yaw: Math.atan2(-f.x, -f.z), drop };   /* y: how high the ground under the seat is */
     const hit = new THREE.Mesh(new THREE.BoxGeometry(size, .6, size), seatMat); hit.position.set(st.x, st.y + .6, st.z); hit.name = 'room-seat'; group.add(hit);
@@ -95,7 +96,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const update = (t, dt, hovered, ray, held) => {
     for (const f of ticks) f(t, dt, hovered, ray, held);
     for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.color.setScalar(1 + d.hover * .7); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }
-    if (mySeat && (seatClock += dt) > .25) { seatClock = 0; camera.getWorldPosition(_h); group.worldToLocal(_h); if (Math.hypot(_h.x - mySeat.x, _h.z - mySeat.z) > .6) { mySeat = null; standUp(); } }
+    if (mySeat && !adrift() && (seatClock += dt) > .25) { seatClock = 0; camera.getWorldPosition(_h); group.worldToLocal(_h); if (Math.hypot(_h.x - mySeat.x, _h.z - mySeat.z) > .6) { mySeat = null; standUp(); } }
   };
   const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
     group, console: keys, update,
@@ -105,5 +106,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { radio, sitters, get sitting() { return mySeat; }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
+  return { radio, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+    /* on your feet again, just in front of your seat */
+    riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }

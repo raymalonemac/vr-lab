@@ -286,7 +286,7 @@ export function shopFronts(K) {
     keys.push(m); return P; })();
   ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (pad.m.visible && (pad.idle += dt) > 40) pad.m.visible = false; });
   const press = d => { if (d.busy) return;
-    if (d.S.lock && K.locked && K.locked(d.S.go)) { click(); if (pad.m.visible && pad.d === d) { pad.m.visible = false; return; } pad.d = d; pad.typed = ''; pad.note = 'Le mot de passe ?'; pad.idle = 0; pad.m.position.set(d.x, 1.45, d.s.zf - d.s.side * .55); pad.m.rotation.y = d.s.side < 0 ? 0 : Math.PI; pad.m.visible = true; pad.draw(); return; }
+    if (d.S.lock && K.locked && K.locked(d.S.go)) { click(); if (K.askWord && K.askWord(w => K.unlock(d.S.go, w), () => enter(d, true))) return;   /* a phone: the pad fills the screen */ if (pad.m.visible && pad.d === d) { pad.m.visible = false; return; } pad.d = d; pad.typed = ''; pad.note = 'Le mot de passe ?'; pad.idle = 0; pad.m.position.set(d.x, 1.45, d.s.zf - d.s.side * .55); pad.m.rotation.y = d.s.side < 0 ? 0 : Math.PI; pad.m.visible = true; pad.draw(); return; }
     enter(d); };
   const enter = (d) => { click(); d.want = 1; d.busy = 1;
     const dest = d.S.go, ready = dest && (dest === 'lab' || (K.can && K.can(dest)));

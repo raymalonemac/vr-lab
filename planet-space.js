@@ -5,8 +5,9 @@
    the ceiling. The moment you are in a seat all of that goes, walls, floor,
    chairs and names included, and you are out there: a whole sphere of stars,
    the Milky Way across it, and the Sun and its planets grown large, going
-   round ahead of you, the far ones passing overhead and behind. Walk off or
-   hop away and the room is back.
+   round ahead of you, the far ones passing overhead and behind. From there
+   you can walk: wherever you look is the way you go, between the planets and
+   round behind them. When you stop, a button offers the way back.
 
    As near to photographs as can be made on the spot: the graphics chip paints
    each world once, in fine detail, into a picture of its own (bake), and a
@@ -137,22 +138,34 @@ export function planetSpace(T, PL) {
   const TINT = [[.62, .74, 1], [.78, .86, 1], [1, 1, 1], [1, .96, .88], [1, .86, .68], [1, .72, .5]], N = low ? 2600 : 6500, dpr = renderer.getPixelRatio ? Math.min(2, renderer.getPixelRatio()) : 1;
   { const p = [], c = [], z = []; for (let i = 0; i < N; i++) { let x, y, w, q; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; w = rnd() * 2 - 1; q = Math.hypot(x, y, w); } while (q > 1 || q < .05 || rnd() > .3 + Math.exp(-Math.pow((x * .4 + y * .8 + w * .45) / q, 2) * 14) * .9); const m = Math.pow(rnd(), 5), l = .16 + m * 1.1, t = TINT[Math.floor(rnd() * 6)]; p.push(x / q * 46, y / q * 46, w / q * 46); c.push(t[0] * l, t[1] * l, t[2] * l); z.push((1.5 + m * 3.6) * dpr); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('tint', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('big', new THREE.Float32BufferAttribute(z, 1));
-    const s = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: dotT } }, vertexShader: 'attribute vec3 tint; attribute float big; varying vec3 vC; void main() { vC = tint; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = big; }', fragmentShader: 'uniform sampler2D map; varying vec3 vC; void main() { gl_FragColor = vec4(vC * texture2D(map, gl_PointCoord).a, 1.);\n#include <colorspace_fragment>\n}' })); s.frustumCulled = false; s.renderOrder = -9; deep.add(s); }
+    const s = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: dotT } }, vertexShader: 'attribute vec3 tint; attribute float big; varying vec3 vC; void main() { vC = tint; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .99999; /* behind every planet, however far */ gl_PointSize = big; }', fragmentShader: 'uniform sampler2D map; varying vec3 vC; void main() { gl_FragColor = vec4(vC * texture2D(map, gl_PointCoord).a, 1.);\n#include <colorspace_fragment>\n}' })); s.frustumCulled = false; s.renderOrder = -9; deep.add(s); }
   /* how to come back: says it once, low down, then fades like the rest */
-  const hintT = T.tex(768, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#cfe0ff'; g.font = '500 44px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Pour revenir, avance un peu.', w / 2, h / 2); });
-  const hint = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .1875), new THREE.MeshBasicMaterial({ map: hintT, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })); hint.renderOrder = 20; deep.add(hint);
+  const hintT = T.tex(768, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#cfe0ff'; g.font = '500 40px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Avance : promène-toi parmi les étoiles.', w / 2, h / 2, w - 12); });
+  const hint = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .1875), new THREE.MeshBasicMaterial({ map: hintT, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })); hint.renderOrder = 20; const near = new THREE.Group(); group.add(near); near.visible = false; near.add(hint);
+  /* the way back, for a headset or a desk (a phone has its own button on the glass): it comes up in front of you once you stop */
+  const keyT = T.tex(768, 144, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 66); g.fillStyle = 'rgba(16,26,52,.94)'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#9fc0ff'; g.stroke(); g.fillStyle = '#f2f6ff'; g.font = '600 48px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Revenir au planétarium', w / 2, h / 2 + 2, w - 70); });
+  const exitKey = new THREE.Mesh(new THREE.PlaneGeometry(.8, .15), new THREE.MeshBasicMaterial({ map: keyT, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); exitKey.name = 'space-exit'; exitKey.renderOrder = 21; exitKey.visible = false; near.add(exitKey); R.keys.push(exitKey);
 
   /* in and out */
-  let out = false, e = 0, since = 0, ahead = 0; const hid = [], home = new THREE.Vector3(0, 4.4, 0), far = new THREE.Vector3(), mid = new THREE.Vector3(), eye = new THREE.Vector3(), up = new THREE.Vector3();
-  const go = st => { out = true; since = 0; hid.length = 0; for (const o of group.children) if (o !== solar && o !== deep && !o.isLight) { hid.push([o, o.visible]); o.visible = false; }
-    deep.visible = true; const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw); ahead = Math.atan2(fz, fx); deep.position.set(st.x, 1.2, st.z); far.set(st.x + fx * 14, 5.4, st.z + fz * 14); hint.position.set(fx * 2.2, -.62, fz * 2.2); hint.rotation.set(0, st.yaw, 0); };
-  const back = () => { if (!out) return; out = false; e = 0; for (const [o, v] of hid) o.visible = v; deep.visible = false; };
+  let out = false, e = 0, since = 0, ahead = 0, sat = null, still = 0, glass = false; const hid = [], _p = new THREE.Vector3(), _w = new THREE.Vector3(), home = new THREE.Vector3(0, 4.4, 0), far = new THREE.Vector3(), mid = new THREE.Vector3(), eye = new THREE.Vector3(), up = new THREE.Vector3();
+  const go = st => { out = true; sat = st; since = 0; still = 0; hid.length = 0; for (const o of group.children) if (o !== solar && o !== deep && o !== near && !o.isLight) { hid.push([o, o.visible]); o.visible = false; }
+    deep.visible = near.visible = true; near.position.set(st.x, 1.2, st.z); const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw); ahead = Math.atan2(fz, fx); deep.position.set(st.x, 1.2, st.z); far.set(st.x + fx * 14, 5.4, st.z + fz * 14); hint.position.set(fx * 2.2, -.62, fz * 2.2); hint.rotation.set(0, st.yaw, 0); };
+  const back = () => { if (!out) return; out = false; e = 0; for (const [o, v] of hid) o.visible = v; deep.visible = near.visible = exitKey.visible = false; };
+  R.setAdrift(() => out);
+  /* what the lab asks of it while you are out there */
+  const drift = { get on() { return out; }, get still() { return still; }, moved() { still = 0; }, set glass(v) { glass = v; }, get glass() { return glass; },
+    /* p: where your head is, in the world. Never inside a world or the Sun (they are round and soft to the touch), never lost in the dark. */
+    keep(p) { for (let i = 0; i < balls.length + 2; i++) { const o = balls[i] || (i === balls.length ? moon : sun), r = o.scale.x / 2 + (o === sun ? .9 : .35); o.getWorldPosition(_w); _p.subVectors(p, _w); const d = _p.length(); if (d < r) { if (d < 1e-4) _p.set(0, 1, 0); p.copy(_w).addScaledVector(_p.normalize(), r); } }
+      sun.getWorldPosition(_w); _p.subVectors(p, _w); if (_p.length() > 31) p.copy(_w).addScaledVector(_p.normalize(), 31); return p; },
+    back: () => R.riseHere() };
+  exitKey.userData = { hover: 0, onSelect: () => { if (out && T.leaveStars) T.leaveStars(drift.back); } };
   R.stops.push(back);
-  return { get out() { return out; }, at: i => balls[i].position, size: i => balls[i].scale.x, update(t, dt) {
-    const st = R.sitting; if (st && !out) go(st); else if (!st && out) back(); else if (st && out && Math.hypot(deep.position.x - st.x, deep.position.z - st.z) > .01) { back(); go(st); }
-    if (out) { since += dt; e = Math.min(1, e + dt / 3.5); hint.material.opacity = Math.max(0, Math.min(1, since - 1.5, (8 - since) / 1.5)); }
+  return { drift, get out() { return out; }, at: i => balls[i].position, size: i => balls[i].scale.x, update(t, dt) {
+    const st = R.sitting; if (st && !out) go(st); else if (!st && out) back(); else if (st && out && sat !== st) { back(); go(st); }
+    if (out) { since += dt; e = Math.min(1, e + dt / 3.5); hint.material.opacity = Math.max(0, Math.min(1, since - 1.5, (8 - since) / 1.5)); still += dt;
+      const want = !glass && since > 3.5 && still > 1.3; if (want && !exitKey.visible) { T.camera.getWorldPosition(_p); T.camera.getWorldDirection(_w); _w.y = 0; if (_w.lengthSq() < .01) _w.set(0, 0, -1); _w.normalize(); exitKey.position.copy(near.worldToLocal(_w.clone().multiplyScalar(1.5).add(_p).setY(_p.y - .5))); exitKey.rotation.set(-.3, Math.atan2(-_w.x, -_w.z), 0, 'YXZ'); } exitKey.visible = want; }
     const k = e * e * (3 - 2 * e), L = (a, b) => a + (b - a) * k; mid.copy(home); if (out) mid.lerp(far, k); time.value = t; fill.value = L(.16, .004); group.updateWorldMatrix(true, false);
-    sun.position.copy(mid); sunAt.value.copy(mid).applyMatrix4(group.matrixWorld); corona.position.copy(mid); light.position.copy(mid); const ss = L(.9, 3.1); sun.scale.setScalar(ss); corona.scale.setScalar(ss / .30 * 1.0); T.camera.getWorldPosition(eye); corona.lookAt(eye);
+    sun.position.copy(mid); sunAt.value.copy(mid).applyMatrix4(group.matrixWorld); corona.position.copy(mid); light.position.copy(mid); const ss = L(.9, 3.1); sun.scale.setScalar(ss); corona.scale.setScalar(ss / .30 * 1.0); T.camera.getWorldPosition(eye); corona.lookAt(eye); if (out) { deep.position.copy(eye); group.worldToLocal(deep.position); }   /* the stars are too far to ever come closer */
     PL.forEach(([, , s, r, sp], i) => { const [S, O, A] = OUT[i], a = out ? ahead + A + since * sp * .035 : t * sp * .25 + i * 1.3, m = balls[i], z = L(s, S), o = L(r * .95, O); m.position.set(mid.x + Math.cos(a) * o, mid.y, mid.z + Math.sin(a) * o); m.scale.set(z, z * (m.userData.flat || 1), z); m.rotation.y = t * (i > 3 && i < 6 ? .07 : .045) + i; const u = m.material.uniforms; u.mid.value.copy(m.position).applyMatrix4(group.matrixWorld);
       const h = halos[i]; if (h) { const hu = h.material.uniforms; h.position.copy(m.position); h.scale.setScalar(z * (1 + hu.thick.value) * 1.02); hu.mid.value.copy(u.mid.value); hu.rad.value = z / 2; } });
     balls[2].material.uniforms.drift.value = t * .0012;

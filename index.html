@@ -196,6 +196,33 @@
   #btn-up { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); }
   #btn-down { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
   #btn-up[hidden], #btn-down[hidden] { display: none; }
+  /* among the stars: the way back, there whenever no finger is on the screen */
+  #btn-room { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 16px 28px; border-radius: 30px; font-size: 18px; font-weight: 600;
+              white-space: nowrap; pointer-events: auto; touch-action: manipulation; color: #f2f6ff; }
+  body.studio #btn-room { background: rgba(16,26,52,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1.5px rgba(159,192,255,.75); }
+  #btn-room[hidden] { display: none; }
+  body.bare #btn-room { pointer-events: none; }
+  /* the password on a phone: the whole screen is the pad */
+  #word { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; gap: 8px; background: #0b0a0c; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+          padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); }
+  #word[hidden], #talk[hidden] { display: none; }
+  #word-top { display: flex; align-items: center; gap: 14px; height: 54px; flex: none; }
+  #word-note { font-size: 20px; font-weight: 600; color: #f1cf7e; white-space: nowrap; } #word-said { flex: 1; text-align: center; font-size: 36px; line-height: 1; letter-spacing: .16em; color: #fff; white-space: nowrap; overflow: hidden; }
+  body #word #word-close { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 24px; color: #fff; background: #3a2024; }
+  #word-keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 7px; }
+  body #word-keys button { padding: 0; min-width: 0; min-height: 0; border-radius: 14px; font-size: min(38px, 9vmin); font-weight: 700; line-height: 1; color: #fff; background: #2b2417; box-shadow: inset 0 0 0 2px #b98f45; touch-action: manipulation; }
+  body #word-keys button:active { background: #f1cf7e; color: #1a1408; } body #word-keys button.ok { background: #2f8f55; box-shadow: inset 0 0 0 2px #7fe0a6; }
+  @media (orientation: portrait) { #word-keys { grid-template-columns: repeat(4, 1fr); } }
+  #talk { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(4,5,8,.5); }
+  #talk > div { width: min(600px, calc(100vw - 40px)); padding: 24px 26px; border-radius: 26px; text-align: center; background: rgba(16,13,10,.97); box-shadow: inset 0 0 0 2px #e0b25a, 0 24px 70px rgba(0,0,0,.6); }
+  #talk h3 { margin: 0 0 10px; font-size: 27px; color: #f1cf7e; } #talk p { margin: 0 0 20px; font-size: 20px; line-height: 1.4; color: #f6f1e6; }
+  #talk-row { display: flex; gap: 14px; justify-content: center; } body #talk-row button { padding: 16px 26px; border-radius: 18px; font-size: 19px; font-weight: 700; color: #fff6e0; background: #3a2c12; box-shadow: inset 0 0 0 2px #e0b25a; }
+  /* nobody there? asked for the last twenty seconds before the lab lets go */
+  #idle { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; padding: 24px 34px; border-radius: 24px; text-align: center; pointer-events: none;
+          background: rgba(8,12,20,.9); box-shadow: inset 0 0 0 1.5px rgba(159,192,255,.6), 0 20px 60px rgba(0,0,0,.6); color: #f2f6ff; }
+  #idle b { display: block; font-size: 25px; margin-bottom: 8px; } #idle span { font-size: 17px; color: #c9d6ee; }
+  #idle[hidden] { display: none; }
+  #t-gone { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--accent-2); } #t-gone:empty { display: none; }
   /* the places, as a sheet of big tiles: a finger wants buttons, not a board hung in the air */
   #places { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center;
             background: rgba(4,7,12,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -296,6 +323,7 @@
 <div id="gate">
   <div class="card">
     <p class="eyebrow" id="t-eyebrow"></p>
+    <p id="t-gone" role="status"></p>
     <h1 id="t-title"></h1>
     <p class="tagline" id="t-tagline"></p>
     <p class="namer">
@@ -327,6 +355,12 @@
   </svg>
 </button>
 
+<div id="word" hidden>
+  <div id="word-top"><span id="word-note"></span><b id="word-said"></b><button id="word-close" aria-label="Fermer">✕</button></div>
+  <div id="word-keys"></div>
+</div>
+<div id="talk" hidden><div><h3 id="talk-title"></h3><p id="talk-text"></p><div id="talk-row"></div></div></div>
+<div id="idle" hidden role="status"><b>Tu es toujours là ?</b><span></span></div>
 <div id="turn"><div><i>📱</i>Tourne ton appareil à l’horizontale<br>pour entrer dans la ville.</div></div>
 <div id="pad">
   <div id="go"></div>
@@ -341,6 +375,7 @@
   </button>
   <button id="btn-map" title="La carte" aria-label="La carte">🗺️</button>
   <button id="btn-day" hidden title="Jour ou nuit" aria-label="Jour ou nuit">☀️</button>
+  <button id="btn-room" hidden>Revenir au planétarium</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
   <button id="btn-home">
@@ -2227,7 +2262,7 @@ if (aboutWall) {
       if (k === '✓') return void tryCode();
       if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 12) typed += k;
       note = 'Le mot de passe ?'; drawPad(); };
-    pubDoor.userData.onSelect = () => { clickSound(); if (pubOpen()) return hopTo('pub'); pad.visible = !pad.visible; typed = ''; note = 'Le mot de passe ?'; drawPad(); };
+    pubDoor.userData.onSelect = () => { clickSound(); if (pubOpen()) return hopTo('pub'); if (askWord(pubUnlock, () => hopTo('pub'))) return; pad.visible = !pad.visible; typed = ''; note = 'Le mot de passe ?'; drawPad(); };
     g.add(pubDoor, pad); interactive.push(pubDoor, pad); radio.meshes.push(pubDoor); }
   const avLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false,
     map: bake(256, 60, c => { c.clearRect(0, 0, 256, 60); c.fillStyle = A; c.font = '600 34px ' + UI_MONO; c.textAlign = 'center'; c.textBaseline = 'middle'; try { c.letterSpacing = '4px'; } catch (_) {} c.fillText('AVATAR', 128, 32); }, {}) }));
@@ -2797,6 +2832,46 @@ const wayOut = () => { if (inSpace && spaceId !== 'ville' && viaStreet && SPACES
 /* the pub's word, checked against its hash and never kept (children may use the same headset) */
 const PUB_SHA = '9c4ce345a115a93ccd38ff66bc951b1bd6356f84500c1940c5f83047e20f314c';
 const pubUnlock = async word => { try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(word || '').toLowerCase())); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === PUB_SHA; } catch (_) { return false; } };
+/* On a phone the password pad is the whole screen: keys as big as it allows, what you press lights up and is named at the top.
+   Elsewhere (headset, desk) it says no, and the pad in the air does the job. Nothing typed is kept. */
+function askWord(check, done) {
+  if (!padShown) return false;
+  const box = document.getElementById('word'), keysEl = document.getElementById('word-keys'), said = document.getElementById('word-said'), note = document.getElementById('word-note');
+  let typed = '', busy = false, hide = 0;
+  const show = last => { clearTimeout(hide); said.textContent = typed ? '•'.repeat(typed.length - (last ? 1 : 0)) + (last ? typed.slice(-1).toUpperCase() : '') : ' '; if (last) hide = setTimeout(() => show(false), 1100); };
+  const close = () => { clearTimeout(hide); typed = ''; box.hidden = true; keysEl.textContent = ''; };
+  const press = async k => { if (busy) return; clickSound();
+    if (k === '⌫') { typed = typed.slice(0, -1); show(false); return; }
+    if (k !== 'OK') { if (typed.length < 12) typed += k; note.textContent = 'Le mot de passe ?'; show(true); return; }
+    if (!typed) return; busy = true; const ok = await check(typed); busy = false; if (ok) { close(); done(); } else { typed = ''; show(false); note.textContent = 'Non. Essaie encore.'; } };
+  keysEl.textContent = ''; for (const k of [...'abcdefghijklmnopqrstuvwxyz', '⌫', 'OK']) { const b = document.createElement('button'); b.textContent = k.length === 1 ? k.toUpperCase() : k; if (k === 'OK') b.className = 'ok'; if (k === '⌫') b.setAttribute('aria-label', 'Effacer'); b.addEventListener('click', () => press(k)); keysEl.append(b); }
+  note.textContent = 'Le mot de passe ?'; show(false); document.getElementById('word-close').onclick = () => { clickSound(); close(); }; box.hidden = false; return true;
+}
+/* Somebody says something to you and waits for an answer: a sheet on a phone, a board in the air in a headset or at a desk.
+   options: [[what the button says, what it does], …] */
+let talkBoard = null;
+function talkEnd() { document.getElementById('talk').hidden = true; if (talkBoard) { for (const m of talkBoard.userData.keys) { const i = interactive.indexOf(m); if (i >= 0) interactive.splice(i, 1); } talkBoard.removeFromParent(); talkBoard.traverse(o => { if (o.material) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); talkBoard = null; } }
+function talkTo(title, text, options) {
+  talkEnd();
+  if (padShown) { const el = document.getElementById('talk'), row = document.getElementById('talk-row'); document.getElementById('talk-title').textContent = title; document.getElementById('talk-text').textContent = text; row.textContent = '';
+    for (const [t, f] of options) { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', () => { clickSound(); talkEnd(); if (f) f(); }); row.append(b); } el.hidden = false; return; }
+  const g = talkBoard = new THREE.Group(); g.userData.keys = [];
+  const sheet = (w, h, pw, ph, draw) => { const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; draw(cv.getContext('2d'), pw, ph); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); };
+  const lines = (c, s, w) => { const out = []; let l = ''; for (const x of s.split(' ')) { if (l && c.measureText(l + ' ' + x).width > w) { out.push(l); l = x; } else l = l ? l + ' ' + x : x; } out.push(l); return out; };
+  const face = sheet(1.2, .66, 1200, 660, (c, w, h) => { c.beginPath(); c.roundRect(5, 5, w - 10, h - 10, 44); c.fillStyle = 'rgba(14,12,10,.96)'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#e0b25a'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f1cf7e'; c.font = '700 64px ' + UI_FACE; c.fillText(title, w / 2, 84, w - 90); c.fillStyle = '#f6f1e6'; c.font = '500 46px ' + UI_FACE; const L = lines(c, text, w - 130); L.forEach((l, i) => c.fillText(l, w / 2, 184 + i * 60)); });
+  face.renderOrder = 30; g.add(face); const n = options.length, bw = n > 1 ? .52 : .6;
+  options.forEach(([t, f], i) => { const b = sheet(bw, .14, 780, 210, (c, w, h) => { c.beginPath(); c.roundRect(5, 5, w - 10, h - 10, 60); c.fillStyle = '#3a2c12'; c.fill(); c.lineWidth = 7; c.strokeStyle = '#e0b25a'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff6e0'; c.font = '700 70px ' + UI_FACE; c.fillText(t, w / 2, h / 2 + 3, w - 60); });
+    b.position.set((i - (n - 1) / 2) * .56, -.22, .01); b.renderOrder = 31; b.name = 'talk-key'; b.userData = { hover: 0, onSelect: () => { clickSound(); talkEnd(); if (f) f(); } }; g.add(b); g.userData.keys.push(b); interactive.push(b); });
+  const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); g.position.copy(p).addScaledVector(d, 1.35); g.position.y = p.y - .05; g.rotation.y = Math.atan2(-d.x, -d.z); scene.add(g);
+}
+/* Three pints in the pub and the barman keeps the keys: neither the pink car nor the drone, for a quarter of an hour. */
+const bar = { pints: 0, until: 0, rest: 15 * 60000 };
+const onPint = () => { if (++bar.pints !== 3) return; bar.until = Date.now() + bar.rest;
+  setTimeout(() => talkTo('Trois pintes !', 'Dis-moi… tu comptes conduire la voiture ou piloter le drone, après ça ?', [
+    ['Oui, pourquoi ?', () => talkTo('Pas question !', 'Je garde les clés de la voiture et du drone. On ne conduit jamais après avoir bu. Rentre à pied !', [['D’accord']])],
+    ['Non, je marche', () => talkTo('Bravo !', 'Excellente décision. Je garde quand même les clés, au cas où. Bonne promenade !', [['Merci !']])]]), 900); };
+const mayDrive = () => { if (bar.until && Date.now() >= bar.until) { bar.until = 0; bar.pints = 0; } if (!bar.until) return true;
+  const m = Math.ceil((bar.until - Date.now()) / 60000); clickSound(); talkTo('Pas question !', 'Trois pintes, et tu voudrais conduire ? Les clés sont au pub. Marche un peu et bois de l’eau : tu pourras repartir dans ' + m + (m > 1 ? ' minutes.' : ' minute.'), [['D’accord']]); return false; };
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
 const landDowntown = () => { if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
@@ -2833,7 +2908,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
-  ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), camera, low: QUALITY.low })])),
+  ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
   arcade:  () => mountArcade ({ ...streetRoom(), retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
@@ -2841,9 +2916,9 @@ const SPACES = {
   gallery: () => mountGallery(streetRoom()),
   gym:     () => mountGym    (streetRoom()),
   ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
-                               setYaw: v => { setYaw(v); rig.rotation.y = v; }, sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
+                               setYaw: v => { setYaw(v); rig.rotation.y = v; }, sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), askWord, mayDrive, unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
-  pub:     () => mountPub    ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
+  pub:     () => mountPub    ({ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: sitDown, standUp: getUp,
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
@@ -3123,6 +3198,7 @@ function enterSpace(id) {
     faceTheSpace();
     /* Tell the relay which room you walked into, so you see the people in
        it and not the ones still out among the plinths. */
+    talkEnd(); document.getElementById('word').hidden = true;
     company.goto(id);
     hudText();
     if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); }   /* the studio is out of sight: it comes back by itself when looked at */
@@ -3292,9 +3368,18 @@ function turn(angle) {
 
 /* a space can hold you where you are for a while (the colouring book) */
 const staying = () => !!(inSpace && space && space.stay);
+/* out among the stars, from a planetarium seat: no floor and no walls, so where you look is the way you go */
+const drifting = () => !!(inSpace && space && space.drift && space.drift.on);
+const backToRoom = back => fadeTo(1, () => { if (drifting()) { (back || space.drift.back)(); pitch = 0; } fadeTo(0); });
 function walk(x, y, dt) {
   if (staying()) return;
   if (Math.hypot(x, y) < 0.15) return;                 // deadzone
+  if (drifting()) {
+    space.drift.moved(); camera.getWorldDirection(_v);
+    const side = Math.hypot(_v.x, _v.z) > .05 ? _right.set(-_v.z, 0, _v.x).normalize() : _right.set(1, 0, 0).applyQuaternion(camera.getWorldQuaternion(_q));
+    rig.position.addScaledVector(_v, -y * SPEED * 1.15 * dt).addScaledVector(side, x * SPEED * 1.15 * dt);
+    return;
+  }
   camera.getWorldQuaternion(_q);
   const fwd = _v.set(0, 0, -1).applyQuaternion(_q); fwd.y = 0; fwd.normalize();
   _right.crossVectors(UP, fwd).normalize().negate();
@@ -3421,7 +3506,11 @@ function pollXR(dt) {
       continue;
     }
 
-    if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
+    if (drifting() && src.handedness === 'left') {   /* among the stars: no floor to hop on, so a slow glide, the way you look; X is still the map */
+      walk(dead(sx), dead(sy), dt); const x = bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; placesMap.toggle(); } else if (!x) latch.mic = false;
+    } else if (drifting()) {
+      if (Math.abs(sx) > 0.72) { if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; } } else if (Math.abs(sx) < 0.4) latch.snap = false;
+    } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
@@ -3463,7 +3552,7 @@ function pollXR(dt) {
       }
       if (hd.target || hd.pen) {
         /* pointing at something: not a teleport */
-      } else if (ctl && !grabbed && !(inSpace && space && space.noTeleport) && !flying()) {
+      } else if (ctl && !grabbed && !(inSpace && space && space.noTeleport) && !flying() && !drifting()) {
         aiming = true;
         hd.aimed = aimArc(ctl);
       }
@@ -3935,6 +4024,7 @@ const toggleGyro = () => (gyro.on ? stopGyro() : startGyro());
    9. GATE — the slow drift behind the card, before you step in
    ========================================================================= */
 let mode = 'gate';
+let letGoIdle = false;   /* being let go for not moving: back to this front page, not away to the home page */
 const gate = document.getElementById('gate');
 const hud = document.getElementById('hud');
 
@@ -3957,7 +4047,8 @@ function stand() {              /* inside the ring, where the plaques face you *
 }
 
 /* The name Ray does not get in without Ray's code (the relay keeps such a visitor out too). */
-try { if (sessionStorage.getItem('vrlab.kicked')) { sessionStorage.removeItem('vrlab.kicked'); document.getElementById('t-note').textContent = 'Tu as été sorti du VR Lab.'; } } catch (_) {}
+try { if (sessionStorage.getItem('vrlab.kicked')) { sessionStorage.removeItem('vrlab.kicked'); document.getElementById('t-gone').textContent = 'Tu as été sorti du VR Lab.'; }
+  if (sessionStorage.getItem('vrlab.idle')) { sessionStorage.removeItem('vrlab.idle'); document.getElementById('t-gone').textContent = 'Tu n’as pas bougé pendant 2 minutes, alors tu es sorti du VR Lab. Reviens quand tu veux !'; } } catch (_) {}
 function rayBlocked() {
   if (!(rayName() && !rayPass())) return false;
   const note = document.getElementById('t-note');
@@ -4055,6 +4146,7 @@ renderer.xr.addEventListener('sessionend', () => {
   arc.visible = marker.visible = false;
   scene.fog.near = THEME.fog.near;
   closePanel();
+  if (letGoIdle) { location.href = location.pathname; return; }
   if (pendingLeave) showLeaveModal();   /* now there is a DOM to click in */
   else if (!modal.classList.contains('on')) goHome();   /* out for good (no file waiting to be saved): off to the home page */
 });
@@ -4256,6 +4348,7 @@ function hudText() {
   const portrait = window.innerHeight > window.innerWidth;
   const el = document.getElementById('t-hud');
   if (!el) return;
+  if (drifting()) { el.textContent = 'Avance avec W A S D, du côté où tu regardes · arrête-toi pour voir le bouton de retour'; return; }
   if (flying() && space.flight.hud) { el.textContent = space.flight.hud; return; }
   if (flying()) { el.textContent = touch ? 'Le pavé fait avancer · ▲ ▼ montent et descendent · pose-toi au sol pour sortir' : 'Drone · W A S D · Espace monte · C descend · pose-toi au sol pour sortir'; return; }
   if (inSpace) {
@@ -4352,6 +4445,15 @@ btnHome.addEventListener('click', () => {
 const FOV = 62, H_FOV = 70, FOV_MAX = 74;
 
 let fitW = 0, fitH = 0;
+const btnRoom = document.getElementById('btn-room'), _dk = new THREE.Vector3(), _dh = new THREE.Vector3(); let wasDrift = false;
+function starWatch() {
+  const on = drifting();
+  if (on) { space.drift.glass = padShown; camera.getWorldPosition(_dh); _dk.copy(_dh); space.drift.keep(_dk); rig.position.add(_dk.sub(_dh)); }
+  const key = on && padShown; if (btnRoom.hidden === key) btnRoom.hidden = !key;
+  if (on !== wasDrift) { wasDrift = on; if (hud) hud.classList.remove('fade'); hudText(); }
+}
+btnRoom.addEventListener('click', () => { if (drifting()) { clickSound(); backToRoom(); } });
+
 function fitCamera() {
   if (renderer.xr.isPresenting) return;   /* the headset owns the picture; keepFit catches up on the way out */
   /* measured from the canvas itself, which CSS stretches over the whole
@@ -4405,6 +4507,7 @@ renderer.setAnimationLoop(now => {
      space can draw only while it is (the mirror game, the colouring book) */
   const held = mouseHeld || touchHeld || Object.values(hand).some(h => h && h.trig);
   if (inSpace && space) space.update(t, dt, hovered, raycaster, held);
+  starWatch();
   animatePlinths(t, dt);
   animateExit(dt);
   animateIcons(dt);
@@ -4453,9 +4556,39 @@ addEventListener('wheel', e => {
    same tab and within two minutes, has their name ready in the box. Leaving the ordinary way forgets it. */
 setInterval(() => { try { if (mode !== 'gate' && !document.hidden && myName()) sessionStorage.setItem('vrlab.was', JSON.stringify([myName(), Date.now()])); } catch (_) {} }, 4000);
 addEventListener('pagehide', () => { try { sessionStorage.removeItem('vrlab.was'); } catch (_) {} });
+/* NOBODY THERE. Two minutes without moving and the lab lets a visitor go: out of everybody's sight, back to the front page,
+   the name box empty for whoever comes next. Moving is a finger, a key or the mouse; a headset or a phone that shifts in
+   somebody's hands; or being carried (the car, the coaster). The last twenty seconds are announced. A page asleep in the
+   background counts too, and is let go when it wakes. */
+const IDLE = { limit: 120000, warn: 20000, at: performance.now() }, idleEl = document.getElementById('idle'), _ip = new THREE.Vector3(), _iq = new THREE.Quaternion(), _ip0 = new THREE.Vector3(1e9, 0, 0), _iq0 = new THREE.Quaternion();
+const here = () => { IDLE.at = Date.now(); if (!idleEl.hidden) idleEl.hidden = true; };
+IDLE.at = Date.now();
+for (const e of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'keydown', 'wheel', 'input']) addEventListener(e, () => { if (Date.now() - IDLE.at < IDLE.limit) here(); }, { capture: true, passive: true });
+function idleTick() {
+  if (mode !== 'desktop' && mode !== 'vr') { IDLE.at = Date.now(); if (!idleEl.hidden) idleEl.hidden = true; return; }
+  if (letGoIdle) return;
+  const gone = Date.now() - IDLE.at;
+  if (gone < IDLE.limit) {
+    camera.getWorldPosition(_ip); camera.getWorldQuaternion(_iq);
+    let busy = _ip.distanceTo(_ip0) > .05 || _iq.angleTo(_iq0) > .035;
+    if (mode === 'vr') for (const s of (renderer.xr.getSession() || { inputSources: [] }).inputSources) if (s.gamepad && (s.gamepad.buttons.some(b => b.pressed) || s.gamepad.axes.some(a => Math.abs(a) > .3))) busy = true;
+    if (busy) { _ip0.copy(_ip); _iq0.copy(_iq); here(); return; }
+    const left = Math.ceil((IDLE.limit - gone) / 1000); idleEl.hidden = left * 1000 > IDLE.warn;
+    if (!idleEl.hidden) idleEl.lastElementChild.textContent = (TOUCH ? 'Touche l’écran pour rester. ' : 'Bouge un peu pour rester. ') + 'Sortie dans ' + left + (left > 1 ? ' secondes.' : ' seconde.');
+    return;
+  }
+  letGoIdle = true; idleEl.hidden = true;
+  try { sessionStorage.setItem('vrlab.idle', '1'); } catch (_) {}
+  try { company.leave(); } catch (_) {}
+  const s = renderer.xr.getSession(), off = () => { location.href = location.pathname; };
+  if (s) { s.end().catch(off); setTimeout(off, 1500); } else off();
+}
+setInterval(idleTick, 500);
+
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
 window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+               IDLE, bar, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
                  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);

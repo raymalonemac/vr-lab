@@ -47,7 +47,7 @@ const ROOMS = {
       for (let r = 0; r < 2; r++) for (let i = 0; i < (r ? 12 : 8); i++) { const a = i / (r ? 12 : 8) * 6.283 + r * .2, R = 3.6 + r * 1.9, x = Math.cos(a) * R, z = Math.sin(a) * R; if (Math.abs(x) < 1 && z > 0) continue; at(x, z, Math.atan2(-x, -z) + P, () => { put('box', 'plain', .6, .16, .6, 0, .36, 0, '#3a1a4a'); put('box', 'plain', .6, .8, .14, 0, .74, .36, '#3a1a4a', .4); put('box', 'metal', .5, .3, .5, 0, .15, 0, '#1c1c2a'); T.seat(0, 0, 0, .5); }); }
       const st = swarm(T, 260, 'sph', false); for (let i = 0; i < 260; i++) { const a = rnd() * 6.283, e = Math.asin(rnd()), R = 7.2; st.col(i, ['#ffffff', '#cfe0ff', '#ffe9c8'][i % 3]); const s = .02 + rnd() * .04; st.set(i, Math.cos(a) * Math.cos(e) * R, 1.2 + Math.sin(e) * 5.6, Math.sin(a) * Math.cos(e) * R, s, s, s); } st.up();
       const V = planetSpace(T, PL), lab = PL.map(([n]) => { const t = T.tex(256, 64, g => { g.clearRect(0, 0, 256, 64); g.fillStyle = '#eaf0ff'; g.font = '600 40px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 34); }); return T.plane(.8, .2, new T.THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), 0, 0, 0, 0); });
-      T.alone = () => V.out; const cm = swarm(T, 1, 'sph', false); cm.col(0, '#fff');
+      T.alone = () => V.out; T.drift = V.drift; const cm = swarm(T, 1, 'sph', false); cm.col(0, '#fff');
       T.ticks.push((t, dt) => { V.update(t, dt); if (V.out) return; lab.forEach((m, i) => { const p = V.at(i); m.position.set(p.x, p.y + V.size(i) / 2 + .2, p.z); m.rotation.y = Math.atan2(T.camera.position.x - p.x, 9); });
         const c = (t * .12) % 1; cm.set(0, -7 + c * 14, 6 - c * 2, -5 + c * 3, .08, .08, .5, 1.2); cm.up(); });
       T.neon('PLANÉTARIUM', '#8a9aff', 4.6, 0, 6.2, -hd, 0); T.board('Le système solaire', ['Mercure · Vénus · Terre · Mars', 'Jupiter · Saturne', 'Uranus · Neptune', '', 'Huit planètes, une étoile :', 'le Soleil.'], 2.4, 2, -hw, 2, 2, P / 2, '#0a0c20', '#cfd8ff');
@@ -335,11 +335,11 @@ const ROOMS = {
 };
 export const TOWN2 = Object.keys(ROOMS);
 export function mountTown2(id, ctx) {
-  const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.renderer = ctx.renderer; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
+  const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.renderer = ctx.renderer; T.leaveStars = ctx.leaveStars; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
   T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
   T.R.radio(id);
   try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.R.build();
-  const A = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.alone) Object.defineProperty(A, 'alone', { get: T.alone });   /* sitting out among the planets: the lab hides its own things too */
+  const A = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.alone) { Object.defineProperty(A, 'alone', { get: T.alone }); A.drift = T.drift; }   /* sitting out among the planets: the lab hides its own things too */
   return A;
 }
