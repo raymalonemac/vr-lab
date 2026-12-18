@@ -1,4 +1,5 @@
 import { roomRadio, muteKey } from './room-radio.js';
+import { softBox, soften } from './soft.js';
 import { wallMirror } from './avatar-room.js';
 import { crowd, castFor } from './people/crowd.js';   /* real people, not blocks */
 /* ---------------------------------------------------------------------------
@@ -32,7 +33,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     glass: new THREE.MeshStandardMaterial({ roughness: .05, metalness: .3, transparent: true, opacity: .35, envMap: ENV, envMapIntensity: 1.6 }),
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
   };
-  const GEOS = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 18), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 18), sph: new THREE.SphereGeometry(.5, low ? 10 : 16, low ? 7 : 12) };
+  soften(Object.values(MATS));   /* soft.js: nothing blocky */
+  const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 14 : 28), sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16) };
   const lists = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   /* Two faces in exactly the same place flicker. So every piece is a hair bigger than the one put before it (a tenth of a

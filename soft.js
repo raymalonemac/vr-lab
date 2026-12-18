@@ -1,0 +1,33 @@
+/* ---------------------------------------------------------------------------
+   NOTHING BLOCKY. The town, the country and the shops are made of thousands of
+   boxes drawn as instances of one. This is that one box, with its edges and
+   corners rounded: the rounding is worked out for each box from its own size,
+   so a plank gets a plank's edge and a cupboard a cupboard's, and none is
+   stretched. 'pill' rounds as far as it will go: limbs, bodies, animals.
+
+     const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }) };  soften(Object.values(MATS));
+   Any other shape drawn with a softened material is left exactly as it was.
+   --------------------------------------------------------------------------- */
+export function softBox(THREE, { pill = 0 } = {}) {
+  const P = [], N = [], B = [], U = [], I = [], w = 2 + (pill ? .49 : .26), axes = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+  const vert = (sg, n, a) => { U.push(.5 + .5 * sg[a ? 0 : 2], .5 + .5 * sg[a === 1 ? 2 : 1]); const l = Math.hypot(...n); P.push(sg[0] * .5, sg[1] * .5, sg[2] * .5); N.push(n[0] / l, n[1] / l, n[2] / l); B.push(n[0] / l, n[1] / l, n[2] / l, w); return P.length / 3 - 1; };
+  const tri = (a, b, c) => { const p = i => [P[i * 3] + N[i * 3] * .2, P[i * 3 + 1] + N[i * 3 + 1] * .2, P[i * 3 + 2] + N[i * 3 + 2] * .2], A = p(a), C = p(b), D = p(c), u = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], m = N[a * 3] + N[b * 3] + N[c * 3], m2 = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1], m3 = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2]; if (x[0] * m + x[1] * m2 + x[2] * m3 >= 0) I.push(a, b, c); else I.push(a, c, b); };
+  if (pill) { const T = []; for (let j = pill; j >= 0; j--) T.push([-1, Math.tan(j / pill * Math.PI / 4)]); for (let j = 0; j <= pill; j++) T.push([1, Math.tan(j / pill * Math.PI / 4)]); const K = T.length;
+    for (const [a, b, c] of axes) for (const s of [-1, 1]) { const at = P.length / 3; for (const [su, tu] of T) for (const [sv, tv] of T) { const sg = [0, 0, 0], n = [0, 0, 0]; sg[a] = s; sg[b] = su; sg[c] = sv; n[a] = s; n[b] = su * tu; n[c] = sv * tv; vert(sg, n, a); } for (let i = 0; i < K - 1; i++) for (let j = 0; j < K - 1; j++) { const p = at + i * K + j; tri(p, p + 1, p + K); tri(p + 1, p + K + 1, p + K); } } }
+  else { const id = {}; for (const [a, b, c] of axes) for (const s of [-1, 1]) { const q = []; for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const sg = [0, 0, 0], n = [0, 0, 0]; sg[a] = s; sg[b] = su; sg[c] = sv; n[a] = s; q.push(id[a + '|' + sg] = vert(sg, n, a)); } tri(q[0], q[1], q[2]); tri(q[0], q[2], q[3]); }
+    for (const [a, b, c] of axes) for (const sa of [-1, 1]) for (const sb of [-1, 1]) { const g = s => { const v = [0, 0, 0]; v[a] = sa; v[b] = sb; v[c] = s; return v; }, p = [id[a + '|' + g(-1)], id[a + '|' + g(1)], id[b + '|' + g(1)], id[b + '|' + g(-1)]]; tri(p[0], p[1], p[2]); tri(p[0], p[2], p[3]); }
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(id['0|' + [x, y, z]], id['1|' + [x, y, z]], id['2|' + [x, y, z]]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aBox', new THREE.Float32BufferAttribute(B, 4)); g.setIndex(I); return g; }
+
+const HEAD = `attribute vec4 aBox;
+vec3 softSize() {
+#ifdef USE_INSTANCING
+  return vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+#else
+  return vec3(1.);
+#endif
+}`;
+export function soften(mats) { for (const m of mats) { if (!m || m.userData.soft) continue; m.userData.soft = true; const was = m.onBeforeCompile, key = String(was);
+  m.onBeforeCompile = function (s, r) { was.call(this, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (aBox.w > 1.5) objectNormal = normal * softSize();')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (aBox.w > 1.5) { vec3 sz = max(softSize(), vec3(1e-5)); float f = aBox.w - 2., rr = f * min(sz.x, min(sz.y, sz.z)); if (f < .4) rr = min(rr, .06); transformed = position + (aBox.xyz - sign(position)) * rr / sz; }'); };
+  m.customProgramCacheKey = () => 'soft|' + key; } return mats; }

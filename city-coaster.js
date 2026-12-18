@@ -60,6 +60,7 @@ const SEG = [
   [52, 0, 0, 'brake'], [20, 0, 0, 'brake'], ['h', 141, -270, 4, 'home'],      /* the brakes, the turn home */
 ];
 
+import { softBox, soften } from './soft.js';
 export function cityCoaster(K) {
   const { THREE, group, camera, low, tex, put, at, halo, pool, ticks, keys, click, ENV, C } = K, CO = K.coasterAt || { x: 820, z: -760 }, RY = C.RY;
   const k = coasterTrack(SEG), N = k.N, W = i => { const p = k.P[i]; return [CO.x + p[0], RY + p[1], CO.z + p[2]]; };
@@ -74,7 +75,7 @@ export function cityCoaster(K) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setIndex(I); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .6, envMap: ENV, envMapIntensity: .9 })); m.frustumCulled = false; group.add(m); }
   /* ---- ties between the rails ---- */
-  { const st = low ? 3 : 1.5, n = Math.floor(N / st), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .6, metalness: .4 }), n), M = new THREE.Matrix4(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), Zv = new THREE.Vector3(), c1 = new THREE.Color('#8a2416'), c2 = new THREE.Color('#6a4a30');
+  { const st = low ? 3 : 1.5, n = Math.floor(N / st), im = new THREE.InstancedMesh(softBox(THREE), soften([new THREE.MeshStandardMaterial({ roughness: .6, metalness: .4 })])[0], n), M = new THREE.Matrix4(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), Zv = new THREE.Vector3(), c1 = new THREE.Color('#8a2416'), c2 = new THREE.Color('#6a4a30');
     for (let q = 0; q < n; q++) { const i = Math.floor(q * st) % N, p = W(i), u = k.U[i], t = k.T[i], s = cross(t, u); X.set(...s).multiplyScalar(1.3); Yv.set(...u).multiplyScalar(timber(i) ? .16 : .1); Zv.set(...t).multiplyScalar(timber(i) ? .22 : .12); M.makeBasis(X, Yv, Zv).setPosition(p[0] - u[0] * .28, p[1] - u[1] * .28, p[2] - u[2] * .28); im.setMatrixAt(q, M); im.setColorAt(q, timber(i) ? c2 : c1); }
     im.frustumCulled = false; group.add(im); }
   /* ---- what holds it up: steel columns under the steel, a lattice of timber under the wood ---- */

@@ -27,6 +27,8 @@ import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
+import { softBox, soften } from './soft.js';
+import { cityForest } from './city-forest.js';
 import { citySky } from './city-sky.js';
 import { cityScenery } from './city-scenery.js';
 import { cityCoaster } from './city-coaster.js';
@@ -142,13 +144,14 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
     paint: new THREE.MeshStandardMaterial({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),   /* lines on the road: always drawn over the asphalt, never flickering into it */
   };
+  soften([MATS.plain, MATS.metal, MATS.glass, MATS.glow]);
   const GEOS = {
-    box: new THREE.BoxGeometry(1, 1, 1),
-    cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 16),
-    cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 16),
-    sph: new THREE.SphereGeometry(.5, low ? 10 : 14, low ? 7 : 10),
+    box: softBox(THREE), pill: softBox(THREE, { pill: low || PHONE ? 1 : 2 }), flat: new THREE.BoxGeometry(1, 1, 1),   /* soft.js: nothing blocky */
+    cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 12 : PHONE ? 16 : 24),
+    cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 12 : PHONE ? 16 : 24),
+    sph: new THREE.SphereGeometry(.5, low ? 12 : PHONE ? 16 : 22, low ? 8 : PHONE ? 11 : 15),
     bank: (() => { const g = new THREE.SphereGeometry(.5, PHONE || low ? 12 : 20, PHONE || low ? 7 : 11), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 9 + 1) * Math.cos(z * 8) + .06 * Math.sin(z * 13 + y * 7); p.setXYZ(i, x * k, y * (y > 0 ? k : 1), z * k); } g.computeVertexNormals(); return g; })(),   /* a heap of snow, soft all over */
-    lump: new THREE.SphereGeometry(.5, 7, 4),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
+    lump: new THREE.SphereGeometry(.5, low ? 7 : 10, low ? 5 : 7),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
   };
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -326,7 +329,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -351,7 +354,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* what stands on the ground, as footprints [x, z, half width, half depth, …]: whoever walks in the street can go round it (city-police.js) */
   { const F = []; for (const arr of Object.values(lists)) for (const o of arr) { const e = o.m.elements, hy = (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])) / 2; if (e[13] + hy < .34 || e[13] - hy > 1.75) continue; const hx = (Math.abs(e[0]) + Math.abs(e[4]) + Math.abs(e[8])) / 2, hz = (Math.abs(e[2]) + Math.abs(e[6]) + Math.abs(e[10])) / 2; if (hx < 6 && hz < 6) F.push(e[12], e[14], hx, hz); } K.things = new Float32Array(F); }
   for (const [key, arr] of Object.entries(lists)) {
-    const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
+    const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(shape === 'box' && mat === 'paint' ? GEOS.flat : GEOS[shape], MATS[mat], arr.length);
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im);
   }

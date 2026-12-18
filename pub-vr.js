@@ -13,6 +13,7 @@
    couple of dozen draw calls. Labels and names are invented: no real brands.
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
+import { softBox, soften } from './soft.js';
 import { crowd } from './people/crowd.js';
 import { wallMirror } from './avatar-room.js';
 import { radioPlayer } from './radio-wake.js';
@@ -59,11 +60,12 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     glass: new THREE.MeshStandardMaterial({ roughness: .05, metalness: .25, transparent: true, opacity: .62, envMap: ENV, envMapIntensity: 1.6 }),
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
   };
+  soften(Object.values(MATS));   /* soft.js: nothing blocky */
   const GEOS = {
-    box: new THREE.BoxGeometry(1, 1, 1),
-    cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 12 : 20),
-    cone: new THREE.CylinderGeometry(.22, .5, 1, low ? 12 : 20),
-    sph: new THREE.SphereGeometry(.5, low ? 10 : 16, low ? 8 : 12),
+    box: softBox(THREE),
+    cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28),
+    cone: new THREE.CylinderGeometry(.22, .5, 1, low ? 14 : 28),
+    sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16),
   };
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
