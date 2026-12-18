@@ -12,7 +12,9 @@ garde les accords ailleurs.
 
 - `debut` et `fin` : facultatifs, les deux jours compris. Rien n’est à retirer à la main.
 - `adultes` : obligatoire. `true` pour la bière, les boissons énergisantes, tout ce qui n’est pas pour les enfants.
-  Ces publicités ne s’affichent que dans le pub, derrière son mot de passe ; ailleurs, elles sont refusées.
+  Dans le pub, elles sont toujours là. Dans la rue, elles n’apparaissent qu’à la personne qui est entrée au pub
+  avec le mot de passe pendant sa visite, sur son écran seulement. La bière reste dans le pub : ne lui donne pas de place dans la rue.
+- `place` : une place, ou une liste, par exemple `["panneau-1", "affiche-2"]`.
 - `fond` : couleur derrière l’image (facultatif). L’image n’est jamais coupée ni étirée.
 
 | place | où | image |

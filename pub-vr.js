@@ -1,4 +1,4 @@
-import { adsToday, fit } from './ads.js';
+import { adsToday, fit, setGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
    O'MALONE'S — an Irish pub, four times the floor of the lab (26 m × 26 m).
 
@@ -551,7 +551,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   neon(1.6, .5, 1.52, 2.74, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
   neon(1.6, .45, -1.52, 2.74, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2])); tubesOf.push(neons.at(-3), neons.at(-2), neons.at(-1));
   /* real brands, with their approval: a beer takes over a tap, its mats, its mirror (and the invented one's neon goes out); an energy drink has a lit poster */
-  adsToday('pub').then(L => { for (const ad of L) { const n = +ad.place.at(-1) - 1;
+  adsToday('pub').then(L => { for (const ad of L.flatMap(q => q.places.map(place => ({ ...q, place })))) { const n = +ad.place.at(-1) - 1;
     if (ad.place.startsWith('b')) { const t = tex(512, 512, (g, w) => { g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fillStyle = ad.fond || '#ffffff'; g.fill(); g.save(); g.translate(76, 76); fit(g, ad.img, w - 152, w - 152, ''); g.restore(); g.lineWidth = 10; g.strokeStyle = '#c9a24a'; g.beginPath(); g.arc(256, 256, 246, 0, 7); g.stroke(); }); for (const m of wears[n]) m.map = t;
       const o = wall[n] && wall[n].userData.over; if (o) o.material.map = tex(1024, 768, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.ellipse(w / 2, h / 2, w * .42, h * .42, 0, 0, 7); g.fillStyle = ad.fond || '#ffffff'; g.fill(); g.lineWidth = 12; g.strokeStyle = '#c9a24a'; g.stroke(); g.save(); g.translate(w * .22, h * .22); fit(g, ad.img, w * .56, h * .56, ''); g.restore(); });
       const k = tubesOf[n]; if (k) { k.m.visible = k.halo.visible = false; k.flicker = false; if (k.m.userData.light) k.m.userData.light.visible = false; } }
@@ -746,7 +746,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   return {
     group, console: keys, update,
     _waiter: { waiter, seats, callWaiter, shut: (x, z) => { const [i, k] = cellOf(x, z); return !!shut[k * NW + i]; } },
-    arm: async () => { music.enter(); street.start();
+    arm: async () => { setGrown(true);   /* through the door: the street's own ads for grown-ups may show (ads.js) */ music.enter(); street.start();
       if (!folk.list.length) { waiter.body = folk.add('waiter', { x: waiter.x, z: waiter.z, yaw: waiter.yaw, carry: -1 }); folk.add('m5', { x: BX0 + 1.7, z: BZ - .85, yaw: 0, talk: 1, seed: .3 });
         for (const st of seats) if (st.npc) folk.add(st.npc, { x: st.x, z: st.z, yaw: st.yaw + Math.PI, mode: 'sit', seat: Math.max(.4, .84 - st.drop), talk: st.chat, seed: st.x * .37 % 1, lean: .1 }); } },
     allOff: () => { folk.clear(); waiter.body = null; music.leave(); street.stop(); if (mySeat) { mySeat = null; standUp(); } },

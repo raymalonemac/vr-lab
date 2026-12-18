@@ -433,6 +433,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
+import { setGrown } from './ads.js';
 import { makePhone, PICS } from './phone.js';
 import { photos } from './photos.js';
 import { makePersonSelf } from './people/self.js';
@@ -4330,7 +4331,7 @@ rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); })
    both code boxes are empty, so whoever picks up the headset is asked again. */
 new MutationObserver(() => {
   if (gate.classList.contains('gone')) return;
-  codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
+  setGrown(false); codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
   if (globalThis.__rayPass) { globalThis.__rayPass = null; if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
 }).observe(gate, { attributes: true, attributeFilter: ['class'] });

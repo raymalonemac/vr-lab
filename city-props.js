@@ -1,4 +1,4 @@
-import { adsToday, fit } from './ads.js';
+import { adsToday, fit, onGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — what stands on the sidewalks, and the pigeons.
 
@@ -100,8 +100,10 @@ export function streetThings(K) {
       else put('box', 'metal', .42, FL - .5, .05, x + 1.3, y + (FL - .5) / 2, s.zf - s.side * .18, '#17181b'); }
     put('box', 'metal', .46, 2.2, .05, x - 1.3, GF - .6, s.zf - s.side * .95, '#17181b'); }
 
-  adsToday('rue').then(L => { for (const ad of L) { const Q = placed[ad.place]; if (!Q) continue; const wide = ad.place.startsWith('p'), p = [], u = [], e = .012; for (const { a, b, h, nx, nz } of Q) { const A = [a[0] + nx * e, a[1], a[2] + nz * e], B = [b[0] + nx * e, b[1], b[2] + nz * e], T = v => [v[0], v[1] + h, v[2]]; p.push(...A, ...B, ...T(B), ...A, ...T(B), ...T(A)); u.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); const q = low ? .5 : 1, m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex((wide ? 1024 : 512) * q, (wide ? 512 : 1024) * q, (c, w, h) => fit(c, ad.img, w, h, ad.fond || '#ffffff')), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10, toneMapped: false })); m.name = 'ad-' + ad.place; m.frustumCulled = false; K.group.add(m); } });
+  const hang = (L, e) => { const G = new THREE.Group(); for (const ad of L) for (const kind of ['p', 'a']) { const p = [], u = []; for (const { a, b, h, nx, nz } of ad.places.filter(q => q[0] === kind).flatMap(q => placed[q] || [])) { const A = [a[0] + nx * e, a[1], a[2] + nz * e], B = [b[0] + nx * e, b[1], b[2] + nz * e], T = v => [v[0], v[1] + h, v[2]]; p.push(...A, ...B, ...T(B), ...A, ...T(B), ...T(A)); u.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }
+    if (!p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); const q = low ? .5 : 1, wide = kind === 'p', m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex((wide ? 1024 : 512) * q, (wide ? 512 : 1024) * q, (c, w, h) => fit(c, ad.img, w, h, ad.fond || '#ffffff')), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10, toneMapped: false })); m.name = 'ad-' + ad.name; m.frustumCulled = false; G.add(m); } K.group.add(G); return G; };
+  adsToday('rue').then(L => hang(L, .012));
+  { let G = null, asked = false, on = false; onGrown(v => { on = v; if (G) G.visible = v; else if (v && !asked) { asked = true; adsToday('rue-adultes').then(L => { G = hang(L, .024); G.name = 'ads-grown'; G.visible = on; }); } }); }
 
   /* billboards on the low roofs, lit from below */
   const board = (id, ad, turn) => { const s = shop(id); if (!s) return; const x = (s.x0 + s.x1) / 2, y = s.h + 3.6, z = s.zf + s.side * 2.2, ry = (s.side < 0 ? 0 : Math.PI) + turn, nx = Math.sin(ry), nz = Math.cos(ry);
