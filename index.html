@@ -4332,7 +4332,7 @@ rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); })
 new MutationObserver(() => {
   if (gate.classList.contains('gone')) return;
   setGrown(false); codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
-  if (globalThis.__rayPass) { globalThis.__rayPass = null; if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
+  if (globalThis.__rayPass) { globalThis.__rayPass = null; setGrown(false); if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
 }).observe(gate, { attributes: true, attributeFilter: ['class'] });
 rayEl.addEventListener('change', async () => {
@@ -4344,7 +4344,7 @@ rayEl.addEventListener('change', async () => {
     const j = await r.json();
     rayEl.value = '';
     if (j.pass) {
-      globalThis.__rayPass = { t: j.pass, exp: j.exp };
+      globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
       rayEl.hidden = true;
       if (company.rename) company.rename(nameEl.value.slice(0, 18));
     } else rayEl.placeholder = j.error || 'Mauvais code';

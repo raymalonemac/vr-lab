@@ -8,11 +8,11 @@
 
    Children play in the street. What is for grown-ups ("adultes": true: beer,
    energy drinks) shows in the pub, whose door has a password; on the street it
-   comes up only for somebody who has been in the pub during this visit, on
+   comes up only for somebody who has been in the pub during this visit (or is Ray), on
    their own screen, and goes when the front page comes back. Keep beer in
    the pub.
    --------------------------------------------------------------------------- */
-const STREET = /^(panneau-[1-6]|affiche-[1-5])$/, PUB = /^(biere-[1-3]|pub-[1-3])$/;
+const STREET = /^(panneau-[1-6]|affiche-[1-5]|metro)$/, PUB = /^(biere-[1-3]|pub-[1-3])$/;
 let list = null;
 /* has this visitor been through the pub's door? Kept for the visit only, never written down */
 let grown = false; const told = new Set();
