@@ -134,7 +134,7 @@
      The stick and the drone's ▲ ▼ still answer a thumb while unseen; the other keys let the touch through. */
   #stick, #pad > button, #btn-avatar { transition: opacity .25s ease; }
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
-  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-phone, body.bare #btn-sound, body.bare #btn-avatar { pointer-events: none; }
+  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
   #btn-avatar {
@@ -3763,7 +3763,12 @@ function touchUi(now) {
   touchUiAt = now;
   const on = mode === 'desktop' && !phone.open; if (btnPhone.hidden === on) btnPhone.hidden = !on;
 }
-btnPhone.addEventListener('click', () => phone.toggle());
+/* the phone answers at any moment, also with a thumb on the stick: an iPhone sends no click while another finger is down,
+   so the finger's own lift is what counts (and the click that may follow it is let go) */
+{ let at = 0; const press = () => { at = performance.now(); document.body.classList.remove('bare'); phone.toggle(); };
+  btnPhone.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+  btnPhone.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0], r = btnPhone.getBoundingClientRect(); if (t.clientX > r.left - 24 && t.clientX < r.right + 24 && t.clientY > r.top - 24 && t.clientY < r.bottom + 24) press(); }, { passive: false });
+  btnPhone.addEventListener('click', () => { if (performance.now() - at > 700) press(); }); }
 /* a finger on the view or the stick clears the screen; it all comes back once no finger has been there for a moment */
 {
   const BACK_MS = 1200; let back = 0;
