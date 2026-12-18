@@ -133,8 +133,8 @@ export function cityDrone(K) {
   const say = (text, secs = 2.6) => { F.note = text; F.noteT = secs; };
   const board = here => { if (F.on || (K.mayDrive && !K.mayDrive())) return; here = here === true && rest; rest = false; unstand(); click(); if (K.speak) K.speak('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
-    if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { K.setYaw(OUT); rig.rotation.y = OUT; }
-    if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { K.setYaw(F.yaw); rig.rotation.y = F.yaw; } }
+    if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { const y = rig.rotation.y + OUT - e.y; K.setYaw(y); rig.rotation.y = y; }
+    if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { const y = rig.rotation.y + dy; K.setYaw(y); rig.rotation.y = y; } }
     Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
     mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
   /* the rig rides the machine: your head stays where it was over the seat when you got in, lean as you like */
