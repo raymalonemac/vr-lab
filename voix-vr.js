@@ -1,4 +1,3 @@
-import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    VOIX — the voice studio, as a room. Not on any plinth: it opens from the
    little microphone in a corner of the lab (three quick presses), and that
@@ -95,7 +94,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     const px = 140, c = canvasTex(Math.round(px * w / h), px);
     const face = new THREE.MeshBasicMaterial({ map: c.tex, toneMapped: false });
     const side = new THREE.MeshStandardMaterial({ color: accent ? 0x8a1420 : 0x0a0405, roughness: .6 });
-    const m = new THREE.Mesh(block(THREE, w, h, .022), [side, side, side, side, face, side]);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .022), [side, side, side, side, face, side]);
     m.renderOrder = 2;
     m.position.set(x, y, .016);
     m.userData = { hover: 0, down: 0, base: .016, label, accent, size, c, onSelect: () => { m.userData.down = 1; click(); onPress(); } };
