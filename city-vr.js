@@ -27,6 +27,7 @@ import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
+import { cityScenery } from './city-scenery.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityMetro } from './city-metro.js';
 import { cityPolice } from './city-police.js';
@@ -323,7 +324,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 

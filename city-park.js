@@ -28,6 +28,7 @@ export function cityPark(K) {
   const lakeK = (x, z) => { let m = 9; for (const [lx, lz, rx, rz] of LAKES) { const k = Math.hypot((x - lx) / rx, (z - lz) / rz); if (k < m) m = k; } return m; };
   const RIVER = [[-560, -620], [-520, -740], [-470, -830]], FALL = [[-930, -860], [-890, -800], [-840, -720], [-790, -650], [-760, -610]];
   const segD = (x, z, P) => { let m = 1e9; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], bx = P[i + 1][0] - ax, bz = P[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz))); m = Math.min(m, Math.hypot(x - ax - bx * t, z - az - bz * t)); } return m; };
+  const PARK = K.parkAt = { x: -150, z: -260, r: 92 };   /* the great park (city-scenery.js): level ground, its own trees */
   const SUM = { x: -950, z: -900, h: 264 };
   const PEAKS = [[-950, -900, 240, 220], [1000, 950, 180, 200], [-1050, 900, 150, 190], [330, -1180, 110, 170]];
   /* the land's height before it is put on the grid */
@@ -35,6 +36,7 @@ export function cityPark(K) {
     let h = 9 * Math.sin(x * .011 + 1) * Math.cos(z * .009) + 7 * Math.sin(x * .023 + z * .017) + 12 * Math.sin((x + z) * .0045 + 2) * Math.sin((x - z) * .006) + 14;
     for (const [px, pz, ph, ps] of PEAKS) { const d2 = (x - px) ** 2 + (z - pz) ** 2; h += ph * Math.exp(-d2 / (2 * ps * ps)) * (1 + .12 * Math.sin(x * .05) * Math.sin(z * .043)); }
     { const dS = Math.hypot(x - SUM.x, z - SUM.z); if (dS < 64) h += (SUM.h - h) * (1 - ss(30, 64, dS)); }   /* the top of the highest mountain is levelled for the lookout */
+    { const dP = Math.hypot(x - PARK.x, z - PARK.z); if (dP < 190) h += (5 - h) * (1 - ss(PARK.r, 190, dP)); }
     h = Math.max(0, h) * ss(30, 260, dTown) * ss(1.02, 1.5, lakeK(x, z)) * ss(CO.r + 15, CO.r + 130, Math.hypot(x - CO.x, z - CO.z)) * ss(14, 70, segD(x, z, RIVER));
     return h; };
   const N = low ? 96 : 144, cx = SX / N, cz = SZ / N, HG = new Float32Array((N + 1) * (N + 1));
@@ -119,14 +121,14 @@ export function cityPark(K) {
       if (snow) for (let u = -HL; u <= HL; u += 4) for (const s of [-5.2, 5.2]) put('sph', 'glow', .22, .22, .22, s, top(u) + .25, u, ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058'][((u + HL) / 4) % 4 | 0]); }, Y(bx, bz)); }
 
   /* ---------------- trees ---------------- */
-  GEOS.pine6 = new THREE.ConeGeometry(.5, 1, 6); GEOS.ico = new THREE.IcosahedronGeometry(.5, 0); GEOS.trunk5 = new THREE.CylinderGeometry(.5, .5, 1, 5);
+  GEOS.pine6 = new THREE.ConeGeometry(.5, 1, 6); GEOS.ico = new THREE.IcosahedronGeometry(.5, low ? 0 : 1); GEOS.trunk5 = new THREE.CylinderGeometry(.5, .5, 1, 5);
   const PINE = snow ? ['#2f5a44', '#356650', '#284c3a'] : ['#24573a', '#2c6a44', '#1f4a30', '#35744a'], LEAF = snow ? ['#8a8f94', '#9aa0a6'] : ['#4a9a3c', '#5aa844', '#3f8a36', '#78b048', '#6a9a2c'];
   /* at Christmas every fir in the park wears its own string of lights, no two alike */
   const XL = [], XC = [], XCOL = ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058', '#ff7ad8', '#ff8a2a', '#b98cff', '#ffffff', '#3ae0e0'], xc = new THREE.Color();
   const lights = (x, y, z, s) => { const n = low ? 5 : 9, a0 = r() * 6.28, one = r() < .3 ? pk(XCOL) : null; for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = 1.5 + f * 5.6, rad = (h < 5.2 ? 1.7 * (1 - (h - 1.3) / 4.6) : 1.2 * (1 - (h - 4.2) / 3.6)) * s + .06, a = a0 + i * 2.4; XL.push(x + Math.cos(a) * rad, y + h * s, z + Math.sin(a) * rad); xc.set(one || pk(XCOL)); XC.push(xc.r, xc.g, xc.b); } XL.push(x, y + 7.9 * s, z); xc.set('#ffe98a'); XC.push(xc.r, xc.g, xc.b); };
   const tree = (x, z, s, pine) => { const y = Y(x, z) - .1; if (pine && snow) lights(x, y, z, s); if (pine) { put('trunk5', 'plain', .4 * s, 2 * s, .4 * s, x, y + s, z, '#4a3626'); put('pine6', 'plain', 3.4 * s, 4.6 * s, 3.4 * s, x, y + 3.6 * s, z, pk(PINE)); put('pine6', 'plain', 2.4 * s, 3.6 * s, 2.4 * s, x, y + 6 * s, z, snow ? '#e8eef6' : pk(PINE)); }
     else { put('trunk5', 'plain', .5 * s, 3 * s, .5 * s, x, y + 1.5 * s, z, '#5a4430'); put('ico', 'plain', 4.6 * s, 4 * s, 4.6 * s, x, y + 4.6 * s, z, pk(LEAF), 0, r() * 3); if (!snow && r() < .5) put('ico', 'plain', 3 * s, 2.8 * s, 3 * s, x + s, y + 6 * s, z + .6 * s, pk(LEAF), 0, r() * 3); } };
-  const free = (x, z, m = 6) => !byMetro(x, z, 11) && !inTown(x, z, 26) && lakeK(x, z) > 1.1 && !nearRoad(x, z, m + 4) && Math.hypot(x - CO.x, z - CO.z) > CO.r + 6 && segD(x, z, RIVER) > 16 && segD(x, z, FALL) > 12;
+  const free = (x, z, m = 6) => Math.hypot(x - PARK.x, z - PARK.z) > PARK.r && !byMetro(x, z, 11) && !inTown(x, z, 26) && lakeK(x, z) > 1.1 && !nearRoad(x, z, m + 4) && Math.hypot(x - CO.x, z - CO.z) > CO.r + 6 && segD(x, z, RIVER) > 16 && segD(x, z, FALL) > 12;
   for (let i = 0, n = 0; i < 60000 && n < (low ? 1500 : 3800); i++) { const x = X0 + 10 + r() * (SX - 20), z = Z0 + 10 + r() * (SZ - 20), f = forest(x, z), h = heightAt(x, z); if (r() > (f - .42) * 2.4 || h > 150 || !free(x, z)) continue; tree(x, z, .8 + r() * .9, h > 40 || r() < .45); n++; }
   K.xmasLights = () => { if (!XL.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(XL, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(XC, 3)); const dot = cvT(64, 64, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, w, w); c.fillStyle = q; c.fillRect(0, 0, w, w); });
     const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.5, sizeAttenuation: true, map: dot, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); };
