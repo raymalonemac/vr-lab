@@ -74,7 +74,7 @@ export function streetThings(K) {
       put('box', 'glow', 1.2, .26, .03, 0, 1.52, -.42, '#ffd75a'); put('box', 'plain', .5, .22, .34, -.45, 1.4, 0, '#7a1418'); put('cyl', 'plain', .09, .22, .09, .5, 1.4, .1, '#f2c230'); put('cyl', 'plain', .09, .22, .09, .64, 1.4, .1, '#c0281f'); });
     const ht = tex(256, 64, (g, w, h) => { g.fillStyle = '#ffd75a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOT-DOGS', w / 2, h / 2 + 3); });
     plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, 1.52, z + .44, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
-    steam.push([x - .4, 1.35, z, .35]); spots.vendor = { x: x + .1, z: z - .75, yaw: 0 }; (spots.queue ??= []).push({ x: x - .2, z: z + 1.2, yaw: Math.PI }, { x: x + .7, z: z + 1.7, yaw: Math.PI }); }
+    steam.push([x - .4, 1.35, z, .35, .5]); spots.vendor = { x: x + .1, z: z - .75, yaw: 0 }; (spots.queue ??= []).push({ x: x - .2, z: z + 1.2, yaw: Math.PI }, { x: x + .7, z: z + 1.7, yaw: Math.PI }); }
 
   /* the sidewalk shed over the shop being fitted out: posts, a deck, hoarding, work lights; cones and a steam stack in the road */
   { const s = shop('soon'); if (s) { const x0 = s.x0 + .4, x1 = s.x1 - .4, zi = s.zf - s.side * .35, zo = s.zf - s.side * 3.3, zc = (zi + zo) / 2;
@@ -146,7 +146,7 @@ export function streetThings(K) {
     const puff = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: puff, size: 3.1, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true })); pts.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= vColor.r; diffuseColor.rgb = vec3(.97, .97, .98);'); };   /* the colour carries how thick each puff is: real white steam, by day as by night */
     pts.frustumCulled = false; pts.renderOrder = 4; group.add(pts);
-    ticks.push((t, dt) => { for (let i = 0; i < n; i++) { const s = steam[Math.floor(i / per)]; life[i] += dt * (.16 + (i % 5) * .02); if (life[i] > 1) life[i] -= 1; const l = life[i], k = Math.sin(l * Math.PI) * .13 * s[3] / .5;   /* only a little mist, day and night */
+    ticks.push((t, dt) => { for (let i = 0; i < n; i++) { const s = steam[Math.floor(i / per)]; life[i] += dt * (.16 + (i % 5) * .02); if (life[i] > 1) life[i] -= 1; const l = life[i], k = Math.sin(l * Math.PI) * (s[4] || .143) * s[3] / .5;   /* only a little mist, day and night */
       pos[i * 3] = s[0] + Math.sin(i * 1.7 + l * 4 + t * .3) * l * .9 + l * .8; pos[i * 3 + 1] = s[1] + l * 4.2; pos[i * 3 + 2] = s[2] + Math.cos(i * 2.3 + l * 3) * l * .6; col[i * 3] = k; col[i * 3 + 1] = k * .9; col[i * 3 + 2] = k * .8; }
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; }); }
 

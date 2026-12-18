@@ -118,7 +118,7 @@ export function traffic(K) {
   const lane = (x0, z0, dx, dz, len, stops, kinds, n, v0) => { const Lr = { x0, z0, dx, dz, len, stops, v: [], yaw: Math.atan2(-dz, dx) };
     for (let k = 0; k < n; k++) { const kind = pick(kinds); Lr.v.push({ kind, s: (k + rnd() * .6) * len / n, v: v0 * (.8 + rnd() * .3), v0: v0 * (.85 + rnd() * .3) * (kind === 'bus' ? .8 : kind === 'truck' ? .88 : 1), L: KINDS[kind].L, lane: Lr, col: new THREE.Color(paintOf(kind)) }); }
     Lr.v.sort((a, b) => a.s - b.s); lanes.push(Lr); return Lr; };
-  const MIX = ['sedan', 'sedan', 'sedan', 'taxi', 'taxi', 'taxi', 'suv', 'suv', 'pickup', 'truck', 'truck', 'bus'], nMain = low ? 6 : 10, nSide = low ? 2 : 3;
+  const MIX = ['sedan', 'sedan', 'sedan', 'sedan', 'taxi', 'taxi', 'suv', 'suv', 'pickup', 'pickup', 'truck', 'bus'], nMain = low ? 3 : 4, nSide = 1;   /* a quiet town */
   /* the avenue: east on the south side, west on the north; a red light holds the nose 4.8 m short of the crossing */
   lane(-FAR, 1.65, 1, 0, FAR * 2, CX.map((cx, i) => ({ s: cx - CH - 4.8 + FAR, i, axis: 0 })), MIX, nMain, 11);
   lane(FAR, -1.65, -1, 0, FAR * 2, CX.map((cx, i) => ({ s: FAR - (cx + CH + 4.8), i, axis: 0 })).reverse(), MIX, nMain, 11);
@@ -130,7 +130,7 @@ export function traffic(K) {
   /* parked along both curbs, noses the way the traffic runs */
   const cine = (K.shops || []).find(o => o.id === 'cinema'), cineX = cine ? (cine.x0 + cine.x1) / 2 : null;
   const HOLD = (K.crossX ?? -5.5) + 16; const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x - (K.crossX ?? -5.5)) < 7 || (cineX !== null && side < 0 && Math.abs(x - cineX) < 6);   /* the crosswalk to Pluuume's door and the view across it, and the cinema's doorstep */
-  for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < .3) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
+  for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < .42) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
     const pk = { kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }; if (!(side > 0 && Math.abs(pk.x - HOLD) < 5.7)) parked.push(pk); }   /* one place kept for the pink car */
 
   /* ---------------- the meshes: one body and one set of lamps per kind ---------------- */

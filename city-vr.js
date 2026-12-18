@@ -27,6 +27,7 @@ import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
+import { citySky } from './city-sky.js';
 import { cityScenery } from './city-scenery.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityMetro } from './city-metro.js';
@@ -216,7 +217,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   paint(HOME_X - 2.5, HOME_X - 2.1, .2, RW - .2, '#d8d6cc'); paint(HOME_X + 2.1, HOME_X + 2.5, -RW + .2, -.2, '#d8d6cc');
   for (const sx of [-1, 1]) { for (let z = -RW + .7; z < RW; z += 1.4) { put('cyl', 'glow', .13, .02, .13, HOME_X + sx * 1.85, RY + .012, z, '#ffd23a'); halo(HOME_X + sx * 1.85, RY + .06, z, '#ffc21f', 's', .9); }
     for (const sd of [-1, 1]) at(HOME_X + sx * 2.5, sd * (RW + .5), Math.PI / 2, () => {   /* a walking-person sign on a post at each corner, facing the traffic, two amber lamps over it */
-      put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); put('box', 'plain', .62, .62, .03, 0, 2.55, 0, '#f2c81f', 0, 0, Math.PI / 4); put('box', 'plain', .5, .2, .03, 0, 1.95, 0, '#f2c81f');
+      put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); put('box', 'plain', .62, .62, .03, 0, 2.55, 0, '#f2c81f', 0, 0, Math.PI / 4); put('box', 'plain', .5, .2, .03, 0, 1.95, 0, '#f2c81f'); put('box', 'plain', .26, .035, .05, 0, 1.95, 0, '#15120c'); for (const e of [-1, 1]) put('box', 'plain', .1, .03, .05, -.1, 1.95 + e * .03, 0, '#15120c', 0, 0, e * .75);
       put('sph', 'plain', .1, .1, .05, 0, 2.72, 0, '#15120c'); put('box', 'plain', .07, .22, .05, 0, 2.56, 0, '#15120c'); put('box', 'plain', .05, .2, .05, -.05, 2.38, 0, '#15120c', 0, 0, -.3); put('box', 'plain', .05, .2, .05, .05, 2.38, 0, '#15120c', 0, 0, .3);
       for (const dx of [-.2, .2]) { put('sph', 'glow', .13, .13, .09, dx, 3.02, 0, '#ffb21f'); const w = world(dx, 3.02, 0); halo(w.x, w.y, w.z, '#ffa81f', 'm', .22); } }); }
   for (const cx of CX) {
@@ -324,7 +325,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
