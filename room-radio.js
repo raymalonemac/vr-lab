@@ -6,21 +6,22 @@
    --------------------------------------------------------------------------- */
 import { radioPlayer } from './radio-wake.js';
 const XMAS = (() => { const q = new URLSearchParams(location.search).get('noel'), d = new Date(); return q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8))); })();
-/* which SomaFM channel suits which room */
+/* which channel suits which room. All from 181.FM, which publishes its direct links (181.fm/links). Not SomaFM: it refuses to
+   play inside other sites and games, on purpose, and its terms say so; that is why the rooms were silent. tools/radios.html tries them all. */
 export const STREAMS = {
-  diner: 'seventies', pizza: 'illstreet', books: 'folkfwd', records: '7soul', flowers: 'lush', barber: 'sonicuniverse', hotel: 'secretagent', toys: 'poptron', sweets: 'indiepop', museum: 'gsclassic',
-  aquarium: 'groovesalad', planet: 'deepspaceone', bowling: 'u80s', choco: 'bossa', pets: 'indiepop', fire: 'bootliquor', luthier: 'folkfwd', serre: 'tikitime', lutins: 'christmas', rink: XMAS ? 'xmasrocks' : 'poptron',
-  sucre: 'thistle', minigolf: 'vaporwaves', atelier: 'fluid', bakery: 'lush', magic: 'synphaera', puppets: 'covers', pool: 'reggae', climb: 'beatblender', trains: 'bootliquor', ludo: 'poptron', prison: 'bootliquor', metro: 'beatblender',
-  cinema: 'secretagent', cafe: 'bossa', gallery: 'groovesalad', gym: 'thetrip', arcade: 'u80s', flash: 'fluid', cabine: 'poptron',
+  diner: 'goodtime', pizza: 'vocals', books: 'classicalguitar', records: 'soul', flowers: 'breeze', barber: 'blues', hotel: 'classicaljazz', toys: 'star90s', sweets: 'themix', museum: 'classical', aquarium: 'chilled', planet: 'chilled', bowling: 'awesome80s', choco: 'jazzmix', pets: 'lite80s', fire: 'highway', luthier: 'classicalguitar', serre: 'breeze', lutins: 'xkids', sucre: 'frontporch', minigolf: 'yachtrock', atelier: 'acidjazz', bakery: 'smoothac', magic: 'trancejazz', puppets: 'office', pool: 'yachtrock', climb: 'energy93', trains: 'realcountry', ludo: 'lite90s', prison: 'blues', metro: 'acidjazz', cinema: 'vocals', cafe: 'jazzmix', gallery: 'trancejazz', gym: 'classicenergy', arcade: 'awesome80s', flash: 'chilled', cabine: 'star90s', rink: XMAS ? 'xrock' : 'star90s',
 };
+export const streamOf = id => `https://listen.181fm.com/181-${id}_128k.mp3`;
+/* when a room's own does not answer: once more, then these */
+export const SPARE = ['https://stream.radioparadise.com/mellow-128', 'https://listen.181fm.com/181-chilled_128k.mp3', 'https://stream.radioparadise.com/mp3-128'];
 let el = null, cur = null, k = 0, muted = false; try { localStorage.removeItem('vrlab.rooms.mute'); } catch (_) {}
-const subs = new Set(), HOSTS = ['ice2', 'ice4', 'ice6', 'ice1', 'ice5'];
+const subs = new Set();
 let dog = 0;
-const next = () => { if (!cur || muted) return; if (++k >= HOSTS.length * 2) return; play(); };   /* this server is not answering: another; none of them: the house station */
+const next = () => { if (!cur || muted) return; if (++k >= 2 + SPARE.length) return; play(); };   /* this server is not answering: another; none of them: the house station */
 const play = () => { clearTimeout(dog); if (!cur || muted) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } return; }
   if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (cur && !muted && el.getAttribute('src')) { clearTimeout(dog); dog = setTimeout(next, 250); } }); el.addEventListener('playing', () => { clearTimeout(dog); }); el.addEventListener('ended', () => { if (cur && !muted) { k = 0; play(); } });
     el.addEventListener('waiting', () => { if (!cur || muted) return; clearTimeout(dog); dog = setTimeout(next, 9000); }); }
-  const id = k < HOSTS.length ? cur.id : 'groovesalad'; el.src = `https://${HOSTS[k % HOSTS.length]}.somafm.com/${id}-128-mp3`; el.volume = cur.vol; dog = setTimeout(() => { if (!el.paused) next(); }, 9000); const p = el.play(); if (p && p.catch) p.catch(() => {}); };
+  el.src = k < 2 ? streamOf(cur.id) : SPARE[k - 2]; el.volume = cur.vol; dog = setTimeout(() => { if (!el.paused) next(); }, 9000); const p = el.play(); if (p && p.catch) p.catch(() => {}); };
 export const roomRadio = {
   start(room, vol = .16) { cur = { id: STREAMS[room] || room, vol }; k = 0; if (muted) { muted = false; for (const f of subs) f(); } play(); }, stop() { cur = null; play(); },
   get muted() { return muted; }, toggle() { muted = !muted; k = 0; play(); for (const f of subs) f(); }, };

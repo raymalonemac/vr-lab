@@ -559,7 +559,7 @@ export function makeHome(THREE, o) {
   wire(LP, lightButtons, paintLights); paintLights();
 
   /* the holiday radio */
-  const RADIO_URLS = ['https://ice2.somafm.com/christmas-128-mp3', 'https://ice1.somafm.com/christmas-128-mp3', 'https://ice4.somafm.com/christmas-128-mp3', 'https://ice6.somafm.com/christmas-128-mp3', 'https://ice2.somafm.com/christmas-128-aac', 'https://ice2.somafm.com/jollysoul-128-mp3', 'https://ice1.somafm.com/xmasinfrisko-128-mp3'];
+  const RADIO_URLS = ['https://listen.181fm.com/181-xtraditional_128k.mp3', 'https://listen.181fm.com/181-xsmooth_128k.mp3', 'https://listen.181fm.com/181-xstandards_128k.mp3', 'https://listen.181fm.com/181-xmix_128k.mp3'];
   const radio = { el: null, playing: false, vol: .2, at: 0, status: '', stopped: false, failed: false };
   try { const v = parseFloat(localStorage.getItem('pluuume.radioVol')); if (v >= 0 && v <= 1) radio.vol = v; radio.stopped = localStorage.getItem('pluuume.radioOff') === '1'; } catch (_) {}
   const RP = panel(.9, .42, 900, 420);
@@ -601,7 +601,7 @@ export function makeHome(THREE, o) {
     c.textAlign = 'left'; c.textBaseline = 'middle';
     c.fillStyle = '#6a2a7a'; c.font = `700 50px ${FONT}`; c.fillText('🎄 La radio de Noël', 40, 66);
     c.fillStyle = radio.playing ? '#2a9d8f' : '#8a7a6a'; c.font = `600 28px ${FONT}`;
-    c.fillText(radio.status || (radio.playing ? '● SomaFM · Christmas Lounge' : 'SomaFM · Christmas Lounge'), 42, 118);
+    c.fillText(radio.status || (radio.playing ? '● 181.FM · Noël classique' : '181.FM · Noël classique'), 42, 118);
     rr(c, 40, 150, 150, 150, 30); c.fillStyle = radio.playing ? '#ffe0ec' : '#e8f7ee'; c.fill(); c.lineWidth = 5; c.strokeStyle = radio.playing ? '#c2185b' : '#2a9d8f'; c.stroke();
     c.fillStyle = radio.playing ? '#c2185b' : '#2a9d8f';
     if (radio.playing) { c.fillRect(85, 195, 22, 60); c.fillRect(123, 195, 22, 60); } else { c.beginPath(); c.moveTo(92, 190); c.lineTo(150, 225); c.lineTo(92, 260); c.fill(); }

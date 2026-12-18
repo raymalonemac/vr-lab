@@ -5,9 +5,9 @@
    --------------------------------------------------------------------------- */
 import { radioPlayer } from './radio-wake.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
-const XMAS = [['Noël · douceur', 'https://ice2.somafm.com/christmas-128-mp3'], ['Noël · rock', 'https://ice2.somafm.com/xmasrocks-128-mp3'], ['Noël · soul', 'https://ice2.somafm.com/jollysoul-128-mp3']];
+const XMAS = [['Noël · classique', 'https://listen.181fm.com/181-xtraditional_128k.mp3'], ['Noël · rock', 'https://listen.181fm.com/181-xrock_128k.mp3'], ['Noël · soul', 'https://listen.181fm.com/181-xtrue_128k.mp3']];
 /* name, address, and other addresses of the same station if the first does not answer */
-const REST = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Drum and bass', 'https://bassdrive.radioca.st/stream/1/', 'https://bassdrive.radioca.st/stream', 'https://bassdrive.radioca.st/;'], ['Groove tranquille', 'https://ice2.somafm.com/groovesalad-128-mp3'], ['Années 70', 'https://ice2.somafm.com/seventies-128-mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Indie pop', 'https://ice2.somafm.com/indiepop-128-mp3'], ['Jazz secret', 'https://ice2.somafm.com/secretagent-128-mp3']];
+const REST = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Drum and bass', 'https://bassdrive.radioca.st/stream/1/', 'https://bassdrive.radioca.st/stream', 'https://bassdrive.radioca.st/;'], ['Groove tranquille', 'https://listen.181fm.com/181-chilled_128k.mp3'], ['Années 70', 'https://listen.181fm.com/181-70s_128k.mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Pop', 'https://listen.181fm.com/181-themix_128k.mp3'], ['Jazz vocal', 'https://listen.181fm.com/181-vocals_128k.mp3']];
 export function cityRadio(K) {
   const { THREE, keys, ticks, click } = K, q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8)));
   const STATIONS = season ? [...XMAS, ...REST] : [...REST, ...XMAS], R = { st: 0, on: false, STATIONS, panels: [], onChange: [] }; let el = null, lastRay = null, fails = 0, alt = 1, was = -1;

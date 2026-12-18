@@ -696,10 +696,10 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   }
 
   /* ---------------- the music: a classic rock station from a real radio stream at 10 % (181.FM The Eagle; then ROCK ANTENNE
-     Classic Perlen, Radio Paradise's rock mix, SomaFM's Left Coast 70s if it does not answer); our own jig if no station answers.
+     Classic Perlen, Radio Paradise's rock mix, 181.FM's rock if it does not answer); our own jig if no station answers.
      Muting (the speaker behind the bar, or the SEISIÚN notice) is each person's own: nobody else's sound changes. */
   const music = (() => {
-    const URLS = ['https://listen.181fm.com/181-eagle_128k.mp3', 'https://stream.rockantenne.de/classic-perlen/stream/mp3', 'https://stream.radioparadise.com/rock-128', 'https://ice2.somafm.com/seventies-128-mp3', 'https://ice1.somafm.com/seventies-128-mp3'];
+    const URLS = ['https://listen.181fm.com/181-eagle_128k.mp3', 'https://stream.rockantenne.de/classic-perlen/stream/mp3', 'https://stream.radioparadise.com/rock-128', 'https://listen.181fm.com/181-rock_128k.mp3', 'https://listen.181fm.com/181-70s_128k.mp3'];
     let el = null, at = 0, muted = false, inside = false, wait = 0;
     const led = () => { if (speakerLed) speakerLed.material.color.set(muted ? 0x7a2a2e : 0x1f7a4e); };
     const next = () => { clearTimeout(wait); if (!inside || muted) return; at++; tryOne(); };
