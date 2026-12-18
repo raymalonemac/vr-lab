@@ -12,7 +12,7 @@
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
 import { createServer, request as httpRequest } from 'node:http';
-import { readFileSync, writeFileSync, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync } from 'node:fs';
 import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -42,7 +42,7 @@ const okOrigin = o => {
 const MAX_CLIENTS   = 16;      // a mesh of voices stops being pleasant long before this
 const MAX_ROOM      = 8;
 const HELLO_MS      = 6000;    // say who you are, quickly
-const MAX_MSG       = 16 * 1024;
+const MAX_MSG       = 48 * 1024;   // a video call's handshake is a long one
 const MAX_RATE      = 120;     // messages a second, averaged over a second
 const PING_MS       = 15000;
 const POSE_HZ       = 20;
@@ -94,6 +94,71 @@ const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space)
    object the pages check themselves. The relay only keeps it, under 3 KB. */
 const lookOf = v => { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; try { return JSON.stringify(v).length <= 3000 ? v : null; } catch { return null; } };
 
+// ---- the phone everybody carries --------------------------------------------
+/* Who is inside and where, for everybody's phone; a message to one person; a
+   call to one person (voice and the picture of their character go straight from
+   one to the other, the relay only passes the handshake).
+   Every message is written down in server/messages.jsonl (never committed), and
+   the phone says so to whoever writes one: only Ray can read it back, with his
+   pass (POST /messages) or here: node relay.js messages [name] */
+const MESSAGES_FILE = join(HERE, 'messages.jsonl'), TEXT_MAX = 300;
+const reachable = c => c.ok && c.inside && !c.held;
+const blocked = (a, b) => (a.blocks && a.blocks.has(b.id)) || (b.blocks && b.blocks.has(a.id));
+let folkTimer = 0;
+function folk() {                                    // a moment's wait, so ten changes make one packet
+  if (folkTimer) return;
+  folkTimer = setTimeout(() => { folkTimer = 0;
+    const all = [...clients.values()].filter(reachable);
+    for (const c of all) send(c, { t: 'folk', p: all.filter(o => o !== c && !(o.blocks && o.blocks.has(c.id))).map(o => ({ id: o.id, name: o.name, space: o.space, no: c.blocks && c.blocks.has(o.id) ? 1 : undefined })) });
+  }, 150);
+}
+const textOf = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, TEXT_MAX);
+function writeDown(from, to, text, why) {
+  const row = { at: Date.now(), from: from.name, fromIp: from.ip, to: to.name, toIp: to.ip, text };
+  if (why) row.undelivered = why;
+  appendFile(MESSAGES_FILE, JSON.stringify(row) + '\n', { mode: 0o600 }, e => { if (e) log('could not write a message down:', e.message); });
+}
+function message(c, m) {
+  const to = clients.get(String(m.to)), text = textOf(m.text);
+  if (!text) return;
+  const now = Date.now(); c.texts = (c.texts || []).filter(t => now - t < 10000);
+  if (c.texts.length >= 8) return send(c, { t: 'msgNo', k: m.k, why: 'Doucement ! Attends quelques secondes.' });
+  c.texts.push(now);
+  if (!reachable(c) || !to || !reachable(to)) return send(c, { t: 'msgNo', k: m.k, why: 'Cette personne n’est plus là.' });
+  if (blocked(c, to)) { writeDown(c, to, text, 'blocked'); return send(c, { t: 'msgNo', k: m.k, why: 'Le message n’a pas pu être envoyé.' }); }
+  writeDown(c, to, text);
+  send(to, { t: 'msg', from: c.id, name: c.name, text, at: now });
+  send(c, { t: 'msgOk', k: m.k, at: now });
+}
+/* a call: ring, yes, no, end, and the handshake ('sig') once both have said yes */
+function endCall(c, why) { const o = c.call && clients.get(c.call); c.call = null; c.callOn = false; if (o && o.call === c.id) { o.call = null; o.callOn = false; send(o, { t: 'call', k: 'end', from: c.id, why }); } }
+function call(c, m) {
+  const to = clients.get(String(m.to));
+  if (m.k === 'end' || m.k === 'no') return endCall(c, m.k);
+  if (m.k === 'ring') {
+    const no = why => send(c, { t: 'call', k: 'end', from: String(m.to), why });
+    const now = Date.now(); c.rings = (c.rings || []).filter(t => now - t < 60000);
+    if (c.rings.length >= 6) return no('slow'); c.rings.push(now);
+    if (!reachable(c) || !to || to === c || !reachable(to) || blocked(c, to)) return no('gone');
+    if (to.call) return no('busy');
+    if (c.call) endCall(c, 'end');
+    c.call = to.id; to.call = c.id; c.callOn = to.callOn = false;
+    return send(to, { t: 'call', k: 'ring', from: c.id, name: c.name, video: !!m.video });
+  }
+  if (!to || c.call !== to.id || to.call !== c.id) return;          // only the two who are on the line
+  if (m.k === 'yes') { c.callOn = to.callOn = true; return send(to, { t: 'call', k: 'yes', from: c.id }); }
+  if (m.k === 'sig' && c.callOn) return send(to, { t: 'call', k: 'sig', from: c.id, d: m.d });
+}
+/* what was written, for Ray: the newest first, and who wrote how many */
+function readMessages({ name = '', limit = 400 } = {}) {
+  const t = tail(MESSAGES_FILE, 6 * 1024 * 1024, 1e9), rows = [];
+  for (const l of t.lines) { try { rows.push(JSON.parse(l)); } catch { /* half a line */ } }
+  const who = new Map();
+  for (const r of rows) for (const n of new Set([r.from, r.to])) { const w = who.get(n) || { name: n, n: 0, last: 0 }; w.n++; w.last = Math.max(w.last, r.at); who.set(n, w); }
+  const list = name ? rows.filter(r => r.from === name || r.to === name) : rows;
+  return { total: rows.length, players: [...who.values()].sort((a, b) => b.last - a.last), messages: list.slice(-limit).reverse() };
+}
+
 /* The name Ray without Ray's code does not get in: that socket waits alone in
    a room of its own (nobody sees, hears or reaches it) until the code comes. */
 function holdRay(c, asked) {
@@ -133,12 +198,15 @@ function enter(c, space) {
     by: r.by,
   });
   toRoom(space, { t: 'join', ...seat(c) }, c.id);
+  folk();
 }
 
 function drop(c, why) {
   if (!clients.has(c.id)) return;
   if (c.ok && c.inside && !c.toldIn) tellIn(c);              /* a short visit still counts */
+  if (c.call) endCall(c, 'gone');
   clients.delete(c.id);
+  folk();
   if (c.space && rooms.has(c.space)) {
     const r = rooms.get(c.space);
     r.members.delete(c.id);
@@ -333,6 +401,7 @@ function tellIn(c) {
 function cameIn(c) {
   if (c.inside) return;
   c.inside = true;
+  folk();
   if (c.name && c.name !== 'someone') tellIn(c);
   else c.inTimer = setTimeout(() => tellIn(c), 20000);
 }
@@ -379,7 +448,7 @@ function lookMissed(ip) {
 const json = (res, o) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
 
 /* the end of a log file, without reading all of it */
-function tail(file, bytes = 96 * 1024) {
+function tail(file, bytes = 96 * 1024, most = 800) {
   let fd;
   try {
     fd = openSync(file, 'r');
@@ -387,7 +456,7 @@ function tail(file, bytes = 96 * 1024) {
     readSync(fd, buf, 0, n, size - n);
     const lines = buf.toString('utf8').split('\n');
     if (size > n) lines.shift();                       /* half a line */
-    return { file, size, lines: lines.filter(l => l.length).slice(-800) };
+    return { file, size, lines: lines.filter(l => l.length).slice(-most) };
   } catch (e) { return { file, error: e.code === 'ENOENT' ? 'no such file' : e.code === 'EACCES' ? 'not allowed to read it' : e.message, lines: [] }; }
   finally { if (fd !== undefined) try { closeSync(fd); } catch {} }
 }
@@ -608,6 +677,17 @@ function serve() {
         res.writeHead(200, h); res.end(JSON.stringify({ ok: n })); });
       return;
     }
+    /* what was written on the phones, for Ray alone: POST /messages { ray: <pass>, name?, clear? } */
+    if (req.url === '/messages') {
+      const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+      if (okOrigin(o) && o) { h['access-control-allow-origin'] = o; h.vary = 'Origin'; h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'POST'; }
+      if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); }
+      let body = ''; req.on('data', d => { body += d; if (body.length > 4000) req.destroy(); });
+      req.on('end', () => { let j = {}; try { j = JSON.parse(body) || {}; } catch {}
+        if (!rayPassOk(j.ray)) { res.writeHead(403, h); return res.end(JSON.stringify({ error: 'Ray seulement.' })); }
+        res.writeHead(200, h); res.end(JSON.stringify(readMessages({ name: String(j.name || '') }))); });
+      return;
+    }
     /* the Mac mini status page (raymalone.com/mini): it checks its own passkeys */
     if (req.url === '/mini' || req.url.startsWith('/mini/')) return proxyMini(req, res);
     res.writeHead(404, { 'content-type': 'text/plain' });
@@ -751,7 +831,7 @@ function serve() {
         if (isRay(c.name) && !c.ray) c.name = 'Ray?';       /* the name Ray needs Ray's code */
         clearTimeout(c.helloTimer);
         if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
-        send(c, { t: 'welcome', id: c.id, name: c.name });
+        send(c, { t: 'welcome', id: c.id, name: c.name, phone: 1 });
         STATS.joins++;
         const n = [...clients.values()].filter(x => x.ok).length;
         if (n > STATS.peak) { STATS.peak = n; STATS.peakAt = Date.now(); }
@@ -803,6 +883,7 @@ function serve() {
           c.ray = rayPassOk(m.ray);
           if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           holdRay(c, m.name);
+          folk();
           if (c.inside && !c.toldIn) tellIn(c);     /* the first-visit name has come */
           break;
         }
@@ -832,6 +913,14 @@ function serve() {
           STATS.lookChanges = (STATS.lookChanges || 0) + 1;
           toRoom(c.space, { t: 'look', id: c.id, look: L }, c.id);
           break;
+        }
+        case 'msg': message(c, m); break;
+        case 'call': call(c, m); break;
+        case 'block': {
+          /* somebody you do not want to hear from: no messages, no calls, and they no longer see you on their phone */
+          const o = String(m.id); c.blocks ??= new Set();
+          if (m.on) { if (c.blocks.size < 50) c.blocks.add(o); if (c.call === o) endCall(c, 'end'); } else c.blocks.delete(o);
+          folk(); break;
         }
         case 'ping': send(c, { t: 'pong', s: m.s }); break;
         case 'bye': drop(c, 'said bye'); break;
@@ -894,6 +983,13 @@ function cli() {
   const [, , cmd, arg] = process.argv;
   switch (cmd) {
     case 'serve': case undefined: return serve();
+
+    case 'messages': {
+      const { total, messages } = readMessages({ name: arg || '', limit: 1e9 });
+      for (const r of messages.slice().reverse()) console.log(new Date(r.at).toLocaleString('fr-CA'), '·', r.from, '→', r.to + (r.undelivered ? ' (non remis)' : ''), ':', r.text);
+      console.log(`\n${messages.length} message${messages.length === 1 ? '' : 's'}${arg ? ' de ou pour ' + arg : ''} (${total} en tout)`);
+      return;
+    }
 
     case 'invite': {
       if (!arg) { console.error('who for?  node relay.js invite "Dave"'); process.exit(1); }

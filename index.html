@@ -134,7 +134,7 @@
      The stick and the drone's ▲ ▼ still answer a thumb while unseen; the other keys let the touch through. */
   #stick, #pad > button, #btn-avatar { transition: opacity .25s ease; }
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
-  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-map, body.bare #btn-day, body.bare #btn-sound, body.bare #btn-avatar { pointer-events: none; }
+  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-phone, body.bare #btn-sound, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
   #btn-avatar {
@@ -182,16 +182,31 @@
   #btn-home[hidden] { display: none; }   /* put away: it took people to the studio by surprise; the map goes everywhere */
   #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
-  #btn-day[hidden] { display: none; }
-  #btn-map, #btn-day, #btn-sound {
+  #btn-phone, #btn-sound {
     position: absolute; top: calc(16px + env(safe-area-inset-top, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
     display: grid; place-items: center; font-size: 26px; line-height: 1;
     pointer-events: auto; opacity: .95; touch-action: manipulation;
   }
-  #btn-map { left: calc(84px + env(safe-area-inset-left, 0px)); }
-  #btn-day { left: calc(148px + env(safe-area-inset-left, 0px)); }
-  #btn-sound { left: calc(212px + env(safe-area-inset-left, 0px)); } #btn-sound.off { box-shadow: inset 0 0 0 2px #ff6a6a; }
+  #btn-phone { position: fixed; z-index: 6; left: calc(20px + env(safe-area-inset-left, 0px)); } #btn-phone[hidden] { display: none; } body.touch #btn-phone { left: calc(84px + env(safe-area-inset-left, 0px)); }
+  #btn-phone[data-n]:not([data-n="0"])::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; display: grid; place-items: center; font: 800 14px system-ui, sans-serif; background: #ff4b4b; color: #fff; }
+  /* the phone in your hand: phone.js draws it, these only place it */
+  #phone { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(4,7,14,.38); touch-action: none; } #phone[hidden] { display: none; }
+  #phone .sheet { filter: drop-shadow(0 24px 60px rgba(0,0,0,.65)); animation: phup .26s cubic-bezier(.2,.9,.3,1.1); } #phone canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; } #phone .sheet.turned { transform: rotate(90deg); animation: none; }
+  @keyframes phup { from { transform: translateY(40%) scale(.9); opacity: 0; } }
+  #ph-type { position: fixed; z-index: 14; left: 0; right: 0; top: 0; display: flex; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px)); background: rgba(14,20,36,.97); } #ph-type[hidden] { display: none; }
+  #ph-type input { flex: 1; min-width: 0; font: 500 18px system-ui, sans-serif; padding: 13px 18px; border-radius: 24px; border: 0; outline: 0; background: #fff; color: #111; } body #ph-type button { padding: 0 20px; border-radius: 24px; font-weight: 700; font-size: 17px; color: #fff; background: #2fa85a; } body #ph-type button.x { width: 50px; padding: 0; background: #444c60; }
+  #ph-cam { position: fixed; inset: 0; z-index: 11; pointer-events: none; } #ph-cam[hidden] { display: none; } body #ph-cam button { position: absolute; pointer-events: auto; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border-radius: 50%; font-size: 26px; line-height: 1; color: #fff; background: rgba(10,14,24,.6); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); touch-action: manipulation; }
+  body #ph-cam [data-k=x] { right: calc(24px + env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); } body #ph-cam [data-k=snap] { right: calc(20px + env(safe-area-inset-right, 0px)); top: 50%; width: 84px; height: 84px; margin-top: -42px; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.45); color: transparent; }
+  body #ph-cam [data-k=flip] { right: calc(124px + env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); } body #ph-cam [data-k=in] { right: calc(124px + env(safe-area-inset-right, 0px)); top: calc(50% - 66px); } body #ph-cam [data-k=out] { right: calc(124px + env(safe-area-inset-right, 0px)); top: calc(50% + 6px); }
+  body #ph-cam [data-k=roll] { right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: auto; padding: 0 18px; border-radius: 30px; font-size: 19px; font-weight: 700; }
+  body.shooting #btn-phone, body.shooting #btn-sound, body.shooting #btn-gyro, body.shooting #hud, body.phone-up #stick { visibility: hidden; }
+  #ph-flash { position: fixed; inset: 0; z-index: 13; background: #fff; opacity: 0; pointer-events: none; } #ph-flash.go { animation: phflash .42s ease-out; } @keyframes phflash { from { opacity: .95; } to { opacity: 0; } }
+  body #ph-toast { position: fixed; z-index: 13; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); max-width: min(560px, 62vw); padding: 12px 22px; border-radius: 26px; text-align: left; font-size: 16px; line-height: 1.3; color: #fff; background: rgba(14,20,38,.95); box-shadow: inset 0 0 0 1.5px rgba(120,190,255,.7), 0 14px 40px rgba(0,0,0,.5); } #ph-toast[hidden] { display: none; }
+  /* on the way out: the pictures taken inside */
+  #ph-out { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,7,14,.78); } #ph-out[hidden] { display: none; } #ph-out .box { width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-sizing: border-box; overflow: auto; padding: 18px 20px; border-radius: 26px; background: #141b2c; color: #f2f6ff; text-align: center; } #ph-out h3 { margin: 0 0 12px; font-size: 22px; }
+  #ph-out-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 44vh; overflow: auto; } #ph-out-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; } #ph-out-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; } body #ph-out-row button { padding: 15px 24px; border-radius: 20px; font-size: 17px; font-weight: 700; color: #fff; background: #37415a; } body #ph-out-row .primary { background: #2f8cff; color: #fff; }
+  #btn-sound { left: calc(148px + env(safe-area-inset-left, 0px)); } #btn-sound.off { box-shadow: inset 0 0 0 2px #ff6a6a; }
   /* in the drone: two big keys under the right thumb take it up and down */
   #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
                        display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
@@ -247,11 +262,10 @@
   @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
     #stick { width: 158px; height: 158px; }
     #knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
-    #btn-home, #btn-gyro, #btn-map, #btn-day, #btn-sound { width: 66px; height: 66px; }
-    #btn-map, #btn-day, #btn-sound { font-size: 31px; }
+    #btn-home, #btn-gyro, #btn-phone, #btn-sound { width: 66px; height: 66px; }
+    #btn-phone, #btn-sound { font-size: 31px; }
     #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
-    #btn-map { left: calc(96px + env(safe-area-inset-left, 0px)); }
-    #btn-day { left: calc(172px + env(safe-area-inset-left, 0px)); } #btn-sound { left: calc(248px + env(safe-area-inset-left, 0px)); }
+    body.touch #btn-phone { left: calc(96px + env(safe-area-inset-left, 0px)); } #btn-sound { left: calc(172px + env(safe-area-inset-left, 0px)); }
     #places-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
     #places-grid button { height: 112px; font-size: 15px; } #places-grid button i { font-size: 42px; }
     #places h3 { font-size: 24px; }
@@ -287,7 +301,7 @@
   body.studio button.primary:disabled { background: rgba(255,255,255,.05); color: var(--dim); box-shadow: inset 0 0 0 1px var(--edge); }
   body.studio #hud { background: rgba(8,12,18,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   body.studio #hud kbd { background: rgba(255,255,255,.06); }
-  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro, body.studio #btn-map, body.studio #btn-day, body.studio #btn-sound {
+  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro, body.studio #btn-phone, body.studio #btn-sound {
     background: rgba(8,12,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     opacity: 1;
   }
@@ -376,8 +390,6 @@
       <path d="M3.6 12h16.8"/>
     </svg>
   </button>
-  <button id="btn-map" title="La carte" aria-label="La carte">🗺️</button>
-  <button id="btn-day" hidden title="Jour ou nuit" aria-label="Jour ou nuit">☀️</button>
   <button id="btn-sound" title="Le son" aria-label="Couper le son">🔊</button>
   <button id="btn-room" hidden>Revenir au planétarium</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
@@ -390,6 +402,9 @@
     </svg>
   </button>
 </div>
+
+<button id="btn-phone" class="phone-key" hidden title="Ton téléphone (X)" aria-label="Ouvrir ton téléphone">📱</button>
+<div id="ph-out" hidden><div class="box"><h3 id="ph-out-t">Tes photos</h3><div id="ph-out-grid"></div><div id="ph-out-row"><button class="primary" id="ph-out-save">Enregistrer les photos</button><button id="ph-out-no">Sortir sans les garder</button></div></div></div>
 
 <div id="places" hidden>
   <div class="sheet">
@@ -413,6 +428,10 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
+import { makePhone } from './phone.js';
+import { photos } from './photos.js';
+import { makePersonSelf } from './people/self.js';
+import { mirrorLive } from './avatar-room.js';
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
@@ -3144,7 +3163,6 @@ async function toggleMic() {
   hudText();
 }
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleMic(); });
-addEventListener('keydown', e => { if (e.code === 'KeyY' && !e.repeat && inSpace && space && space.toggleDay && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) space.toggleDay(); });   /* day / night downtown */
 
 
 /* Put the player at the middle of a space, facing into it.
@@ -3326,7 +3344,8 @@ let pendingLeave = null;
    loaded page and never from an old copy of this one left open in a tab. (Not while the page is served from a desk
    for testing.) */
 const HOME_URL = 'https://raymalone.com/';
-const goHome = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) setTimeout(() => { location.href = HOME_URL; }, 400); };
+const goHome = () => { if (photos.list.length) return offerPhotos(goHomeNow); goHomeNow(); };
+const goHomeNow = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) setTimeout(() => { location.href = HOME_URL; }, 400); };
 
 function exitRoom() {
   unpinAll();
@@ -3521,8 +3540,9 @@ function pollXR(dt) {
       continue;
     }
 
+    if (phone.open && Math.abs(sy) > .3 && Math.abs(sy) > Math.abs(sx) && phone.stick(sy)) continue;   /* the sticks turn its pages */
     if (drifting() && src.handedness === 'left') {   /* among the stars: no floor to hop on, so a slow glide, the way you look; X is still the map */
-      walk(dead(sx), dead(sy), dt); const x = bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; placesMap.toggle(); } else if (!x) latch.mic = false;
+      walk(dead(sx), dead(sy), dt); const x = bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (!x) latch.mic = false;
     } else if (drifting()) {
       if (Math.abs(sx) > 0.72) { if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; } } else if (Math.abs(sx) < 0.4) latch.snap = false;
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
@@ -3536,9 +3556,9 @@ function pollXR(dt) {
          how you lose a panel behind you, so it is one or the other. */
       if (carrying()) { push(-sy, dt); tiltBy(sx, dt); }
       else if (!stickAim(hd, sx, sy, src.handedness)) jumpStick(sx, sy);
-      /* X shows the map of everywhere there is to go (the mic is always on now; there is nothing to mute) */
+      /* X brings up the phone: friends, messages, the map, day and night, the camera */
       const x = bt[4] && bt[4].pressed;
-      if (x && !latch.mic) { latch.mic = true; toggleMic(); placesMap.toggle(); }
+      if (x && !latch.mic) { latch.mic = true; phone.toggle(); }
       else if (!x) latch.mic = false;
     } else if (stickAim(hd, sx, sy, src.handedness)) {
       /* the right stick pushed forward: aiming a jump, not turning */
@@ -3737,15 +3757,14 @@ function tapOn(o) {
   }
   select(o);
 }
-const btnDay = document.getElementById('btn-day'), btnMap = document.getElementById('btn-map'), placesEl = document.getElementById('places');
-const dayFace = () => { let d = true; try { d = localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) {} return d ? '☀️' : '🌙'; };
+const btnPhone = document.getElementById('btn-phone'), placesEl = document.getElementById('places');
 let touchUiAt = 0;
 function touchUi(now) {
-  if (!padShown || now - touchUiAt < 110) return;
+  if (now - touchUiAt < 110) return;
   touchUiAt = now;
-  const sky = mode === 'desktop' && inSpace && !!(space && space.toggleDay);
-  if (btnDay.hidden === sky) { btnDay.hidden = !sky; if (sky) btnDay.textContent = dayFace(); }
+  const on = mode === 'desktop' && !phone.open; if (btnPhone.hidden === on) btnPhone.hidden = !on;
 }
+btnPhone.addEventListener('click', () => phone.toggle());
 /* a finger on the view or the stick clears the screen; it all comes back once no finger has been there for a moment */
 {
   const BACK_MS = 1200; let back = 0;
@@ -3757,7 +3776,6 @@ function touchUi(now) {
   addEventListener('touchend', rest, { passive: true });
   addEventListener('touchcancel', rest, { passive: true });
 }
-btnDay.addEventListener('click', () => { if (inSpace && space && space.toggleDay) btnDay.textContent = space.toggleDay() ? '☀️' : '🌙'; });
 /* all the sound, off and on again: a press on a phone, N at a desk */
 const btnSound = document.getElementById('btn-sound');
 sound.onChange(off => { btnSound.textContent = off ? '🔇' : '🔊'; btnSound.classList.toggle('off', off); btnSound.setAttribute('aria-label', off ? 'Remettre le son' : 'Couper le son'); });
@@ -3769,7 +3787,7 @@ for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventD
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
 let wasFlying = false;
 function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
-/* the places as a sheet of big tiles (the board hung in the air is for the X button) */
+/* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
   grid.textContent = '';
@@ -3780,7 +3798,6 @@ function openPlaces() {
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
   placesEl.hidden = false;
 }
-btnMap.addEventListener('click', () => { if (mode !== 'desktop') return; clickSound(); if (placesMap.open) placesMap.hide(); if (placesEl.hidden) openPlaces(); else placesEl.hidden = true; });
 document.getElementById('places-close').addEventListener('click', () => { clickSound(); placesEl.hidden = true; });
 placesEl.addEventListener('click', e => { if (e.target === placesEl) placesEl.hidden = true; });
 
@@ -4349,7 +4366,7 @@ const placesMap = (() => {
     { const mx = bx + bw + 24, mw = 224; c.beginPath(); c.roundRect(mx, 480, mw, 76, 22); c.fillStyle = here === 'metro' ? '#1f6f5a' : '#5a2a08'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff9a4a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚇  Métro', mx + mw / 2, 520); hits.push({ x: mx, y: 480, w: mw, h: 76, to: 'metro' }); }
     if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
       const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
-    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Vise un endroit et appuie · X pour fermer', CW / 2, CH - 36); tx.needsUpdate = true; };
+    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 36); tx.needsUpdate = true; };
   const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
@@ -4362,9 +4379,49 @@ const placesMap = (() => {
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
   const _mp = new THREE.Vector3(), _mf = new THREE.Vector3(), follow = () => { if (!m.visible || !flying()) return; camera.getWorldPosition(_mp); camera.getWorldDirection(_mf); m.position.copy(_mp).addScaledVector(_mf, 1.9); camera.getWorldQuaternion(m.quaternion); };   /* on a ride the board rides with you */
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); go(k.to); };
-  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go, follow };
+  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go, follow,
+    /* for the phone: the board as a picture, and what lies under a point of it */
+    paint: () => { draw(); return cv; }, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
 })();
-addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) placesMap.toggle(); });
+addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) phone.toggle(); });
+/* =========================================================================
+   THE PHONE (phone.js): what it needs to know of the lab
+   ========================================================================= */
+const PLACE = { lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
+for (const row of placesMap.rows) for (const [, name, to] of row) if (to && !PLACE[to]) PLACE[to] = name;
+const placeName = id => /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
+/* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
+const bodyG = new THREE.Group(); bodyG.name = 'own-body'; scene.add(bodyG); let ownMe = null, ownAt = 0; const reach = new THREE.Object3D(); scene.add(reach);
+const ownElsewhere = () => inSpace && (spaceId === 'cabine' || spaceId === 'pluuume');   /* these two have one already */
+const ownHandsNow = () => { const h = myHands(); if (!phone.selfie && !renderer.xr.isPresenting) return [null, null]; if (phone.selfie) { reach.visible = true; return [h[0] && h[0].visible && renderer.xr.isPresenting ? h[0] : null, reach]; } return h; };
+function ownBody(t, dt, force) { const want = !ownElsewhere() && mode !== 'gate' && (force || phone.needsBody || performance.now() - mirrorLive.at < 700); bodyG.visible = want; if (!want) return; if (!ownMe) ownMe = makePersonSelf(THREE, { parent: bodyG, camera, low: QUALITY.low || PHONE_LITE, ownHands: ownHandsNow, isRay: () => voixMine() });
+  bodyG.position.y = flying() ? rig.position.y - .4 : floorY(); if (phone.selfie) { camera.updateMatrixWorld(); reach.position.set(.3, -.28, -.62).applyMatrix4(camera.matrixWorld); reach.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); reach.updateMatrixWorld(); } if (force || t !== ownAt) { ownAt = t; ownMe.update(t, dt); } }
+const PHONE_LITE = matchMedia('(pointer: coarse)').matches;
+/* the little sounds of the phone */
+function phoneSound(name) { try { const A = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()), n = (f, at, d, v, type = 'sine') => { const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .03); };
+  if (name === 'send') { n(660, 0, .12, .07); n(990, .07, .16, .06); } else if (name === 'msg') { n(880, 0, .2, .1); n(1320, .12, .34, .09); } else if (name === 'ring') [0, .18, .36, .9, 1.08, 1.26].forEach((a, i) => { n([784, 988, 1175][i % 3], a, .22, .13, 'triangle'); n([392, 494, 587][i % 3], a, .22, .06); }); else if (name === 'wait') n(425, 0, 1.1, .05); else if (name === 'shutter') { const b = A.createBuffer(1, A.sampleRate * .09, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / d.length * 7) * (i < d.length * .4 || i > d.length * .6 ? 1 : .1); const q = A.createBufferSource(), g = A.createGain(); g.gain.value = .25; q.buffer = b; q.connect(g).connect(A.destination); q.start(); } } catch (_) {} }
+/* to a friend: into the place where they are, then beside them, facing them */
+let friendGo = null;
+function joinFriend(p) { if (inJail()) return 'Tu es en prison. Attends la fin de ta peine !'; if (staying()) return 'Attends un instant.'; if (flying()) return 'Termine d’abord ta balade.'; const sp = p.space || 'lab';
+  if (sp === 'prison') return p.name + ' est en prison. Pas de visite !'; if (sp === 'pub' && spaceId !== 'pub' && !voixMine()) return 'Le pub a un mot de passe : entre par sa porte.'; if (sp === 'voix' && !voixMine()) return 'Cet endroit est fermé.';
+  friendGo = { id: p.id, until: performance.now() + 25000, wait: 0 }; const m = /^metro-(t-)?(.+)$/.exec(sp); if (m) { if (spaceId !== 'metro') goDown(m[2]); return; } if (sp === 'lab') { if (inSpace) leaveSpace(); return; } if (!SPACES[sp]) { friendGo = null; return 'Je ne trouve pas cet endroit.'; } if (inSpace && spaceId === sp) return; if (inSpace) hopTo(sp); else enterSpace(sp); }
+const _fr = new THREE.Vector3(), _fd = new THREE.Vector3();
+function reachFriend() { const g = friendGo; if (!g) return; const now = performance.now(); if (now > g.until) { friendGo = null; phone.toast('📍', 'Ton ami a changé d’endroit', 'Regarde dans Amis.'); return; } if (veil.v > .05 || veil.to > 0) return; const b = company.sees && company.sees(g.id) && company.avatars.group.getObjectByName('visitor:' + g.id); if (!b || !b.children[0]) { g.wait = 0; return; } if (!g.wait) { g.wait = now; return; } if (now - g.wait < 900) return; friendGo = null;
+  fadeTo(.85, () => { const hd = b.children[0]; hd.getWorldPosition(_fr); hd.getWorldDirection(_fd); _fd.y = 0; if (_fd.lengthSq() < .01) _fd.set(0, 0, 1); _fd.normalize(); const f = space && space.floor, inside = (x, z) => !f || !f.w || (Math.abs(x) < f.w / 2 - (f.margin || 0) && Math.abs(z) < f.d / 2 - (f.margin || 0)) || (f.also || []).some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1); let x = _fr.x, z = _fr.z; for (const [a, d] of [[Math.PI, 1.4], [0, 1.4], [Math.PI / 2, 1.3], [-Math.PI / 2, 1.3], [0, .9], [Math.PI, .9]]) { const c = Math.cos(a), q = Math.sin(a), px = _fr.x + (_fd.x * c + _fd.z * q) * d, pz = _fr.z + (_fd.z * c - _fd.x * q) * d; if (inside(px, pz)) { x = px; z = pz; break; } }
+    teleportTo(new THREE.Vector3(x, 0, z)); if (Math.abs(rig.position.y) < .01 && _fr.y > 2.6) rig.position.y = _fr.y - 1.62; const h = head(), want = Math.atan2(-(_fr.x - h.x), -(_fr.z - h.z)); camera.getWorldDirection(_fd); turn(want - Math.atan2(-_fd.x, -_fd.z)); fadeTo(0); }); }
+const phone = makePhone({ THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
+  bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
+  day: { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } }, toggle: () => { const d = phoneDay.is(); if (inSpace && space && space.toggleDay) return space.toggleDay(); try { localStorage.setItem('vrlab.ville.light', d ? '0' : '1'); } catch (_) {} return !d; } },
+  isRay: () => voixMine(), pass: rayPass, body: { drive: (dt, f) => ownBody(last + (f ? .001 : 0), dt || .016, true), film: fn => { ownBody(last + .002, .05, true); fn(); } }, sound: phoneSound, quit: () => exitRoom(), host: () => (company.net && company.net.host) || 'vrlab.raymalone.com', me: () => myName(), low: QUALITY.low, lite: PHONE_LITE, flying });
+const phoneDay = { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } } };
+/* the pictures, offered on the way out (and at the next visit, if the page was shut in a hurry) */
+const outEl = document.getElementById('ph-out'); let outThen = null, outUrls = [];
+function offerPhotos(then, again) { const L = photos.list; if (!L.length) { then && then(); return; } outThen = then || null; const g = document.getElementById('ph-out-grid'); g.textContent = ''; for (const p of L) { const i = new Image(), u = URL.createObjectURL(p.blob); outUrls.push(u); i.src = u; i.alt = 'Photo prise dans VR Lab'; g.append(i); }
+  document.getElementById('ph-out-t').textContent = (again ? 'Tu as laissé ' : 'Tu as pris ') + L.length + (L.length > 1 ? ' photos' : ' photo') + (again ? ' à ta dernière visite' : '') + '. Veux-tu les garder ?'; document.getElementById('ph-out-no').textContent = again ? 'Effacer les photos' : 'Sortir sans les garder'; outEl.hidden = false; }
+const outDone = () => { for (const u of outUrls) URL.revokeObjectURL(u); outUrls = []; photos.clear(); outEl.hidden = true; const f = outThen; outThen = null; if (f) f(); };
+document.getElementById('ph-out-save').addEventListener('click', async () => { if (await photos.save()) setTimeout(outDone, 600); }); document.getElementById('ph-out-no').addEventListener('click', outDone);
+photos.load().then(n => { if (n && mode === 'gate') offerPhotos(null, true); });
+
 function hudText() {
   const touch = document.body.classList.contains('touch');
   const portrait = window.innerHeight > window.innerWidth;
@@ -4517,7 +4574,7 @@ renderer.setAnimationLoop(now => {
   if (mode === 'gate') gateStep(t);
   else if (mode === 'desktop') { deskStep(dt); if (!inSpace) clampToRoom(); }
   else if (mode === 'vr') { pollXR(dt); if (!inSpace) clampToRoom(); }
-  flyWatch(); placesMap.follow();
+  flyWatch(); placesMap.follow(); ownBody(t, dt); reachFriend(t);
   stepFade(raw);
 
   touchUi(now);
@@ -4529,7 +4586,7 @@ renderer.setAnimationLoop(now => {
      space can draw only while it is (the mirror game, the colouring book) */
   const held = mouseHeld || touchHeld || Object.values(hand).some(h => h && h.trig);
   if (inSpace && space) space.update(t, dt, hovered, raycaster, held);
-  starWatch();
+  starWatch(); phone.update(t, dt, hovered);
   animatePlinths(t, dt);
   animateExit(dt);
   animateIcons(dt);
@@ -4552,15 +4609,13 @@ renderer.setAnimationLoop(now => {
   for (const c of controllers) {
     const src = c.userData.src, gp = src && src.gamepad;
     if (!gp) continue;
-    /* Y on the left controller: day / night, where the place has both (the street) */
-    if (src.handedness === 'left' && gp.buttons[5]) { const down = gp.buttons[5].pressed; if (down && !c.userData.yWas && inSpace && space && space.toggleDay) { space.toggleDay(); try { gp.hapticActuators && gp.hapticActuators[0] && gp.hapticActuators[0].pulse(.5, 40); } catch (_) {} } c.userData.yWas = down; }
     const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
     h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0, thumbDown(gp.buttons) ? 1 : 0);
   }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 
   keepFit();
-  renderer.render(scene, camera);
+  renderer.render(scene, phone.lens() || camera);
 });
 
 /* a hand to reach from the console while building */
@@ -4609,7 +4664,7 @@ setInterval(idleTick, 500);
 
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
-window.LAB = { sound, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                IDLE, goDown, goUp, bar, jail, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';

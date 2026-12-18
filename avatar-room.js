@@ -800,6 +800,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
    studio.js): a second camera mirrored in the glass renders the room into a
    texture, once per eye in a headset. It also sees layer SELF, so you meet
    your own avatar in it while your eyes never see the inside of your head. */
+/* when a mirror was last looked into: that is when your own body is needed */
+export const mirrorLive = { at: 0 };
 export function makeMirror(THREE, renderer, w, h, scale, strength = 1) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const textureMatrix = new THREE.Matrix4();
@@ -838,6 +840,7 @@ export function makeMirror(THREE, renderer, w, h, scale, strength = 1) {
     N.set(0, 0, 1).applyMatrix4(R);
     V.subVectors(P, C);
     if (V.dot(N) > 0) return;
+    mirrorLive.at = performance.now();
     V.reflect(N).negate().add(P);
     R.extractRotation(camera.matrixWorld);
     L.set(0, 0, -1).applyMatrix4(R).add(C);

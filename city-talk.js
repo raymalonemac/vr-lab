@@ -274,15 +274,15 @@ const GAME_REC = [
 /* ---- what the buttons do (checked against the lab's own controls) ---- */
 const TIP_OPEN = ['Astuce : ', 'Le savais-tu ? ', 'Petit truc : ', 'Bon à savoir : ', 'Psst… ', 'Un secret de la ville : ', 'Pour t’aider : '];
 const TIP = [
-  'le bouton X de la manette gauche ouvre la carte de tous les endroits.',
+  'le bouton X de la manette gauche sort ton téléphone.',
   'sur la carte, tu vises un endroit, tu appuies, et tu y es tout de suite.',
-  'la touche X du clavier ouvre aussi la carte.',
-  'le bouton X referme la carte quand tu as fini.',
-  'la carte s’ouvre juste devant toi, là où tu regardes.',
+  'la touche X du clavier sort aussi ton téléphone.',
+  'avec ton téléphone, tu peux appeler un ami, ou aller le rejoindre.',
+  'la carte de tous les endroits est dans ton téléphone.',
   'la carte te montre aussi où tu es en ce moment.',
   'sur la carte, le bouton « La rue » te ramène ici.',
-  'dans la rue, le bouton Y de la manette gauche change le jour en nuit, et la nuit en jour.',
-  'la touche Y du clavier fait venir le soleil ou la lune.',
+  'ton téléphone change le jour en nuit, et la nuit en jour.',
+  'ton téléphone prend des photos, et même des égoportraits.',
   'tu choisis toi-même s’il fait jour ou nuit, les autres gardent leur ciel.',
   'à La Cabine, la touche soleil et lune change aussi le jour et la nuit.',
   'pour entrer quelque part, tu vises la porte et tu appuies sur la gâchette.',

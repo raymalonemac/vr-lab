@@ -145,7 +145,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
       let m; try { m = JSON.parse(e.data); } catch { return; }
       switch (m.t) {
         case 'welcome':
-          net.id = m.id; net.name = m.name;
+          net.id = m.id; net.name = m.name; net.phone = !!m.phone; net.folk = [];
           setStatus('in');
           fire('welcome', m);
           break;
@@ -201,6 +201,9 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
         case 'sig':   fire('sig', m); break;
         case 'full':  fire('full', m.space); break;
         case 'kicked': net.shut = true; try { sessionStorage.setItem('vrlab.kicked', '1'); } catch (_) {} location.href = location.pathname; break;   /* shown the door: back to the front page */
+        case 'folk': net.folk = m.p || []; fire('folk', net.folk); break;
+        case 'msg': case 'msgOk': case 'msgNo': fire('text', m); break;
+        case 'call': fire('call', m); break;
         case 'pong':  break;
       }
     };
@@ -243,6 +246,10 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
   net.state = (k, v) => out({ t: 'state', k, v });
   net.act = (a, v) => out({ t: 'act', a, v });
   net.sig = (to, d) => out({ t: 'sig', to, d });
+  /* the phone: a few words to one person, a call, and who you would rather not hear from */
+  net.text = (to, text, k) => out({ t: 'msg', to, text, k });
+  net.call = (to, k, o = {}) => out({ t: 'call', to, k, ...o });
+  net.block = (id, on) => out({ t: 'block', id, on: !!on });
   net.rename = n => { net.name = String(n).slice(0, 18); setMyName(net.name); out({ t: 'name', name: net.name, ray: rayPassNow() }); };
   net.close = () => {
     net.shut = true;
