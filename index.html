@@ -182,6 +182,7 @@
   #btn-home[hidden] { display: none; }   /* put away: it took people to the studio by surprise; the map goes everywhere */
   #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
+  #btn-gyro.down, #btn-phone.down { box-shadow: var(--inset-sm), 0 0 0 3px var(--accent); }
   #btn-phone, #btn-sound {
     position: absolute; top: calc(16px + env(safe-area-inset-top, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
@@ -3763,12 +3764,22 @@ function touchUi(now) {
   touchUiAt = now;
   const on = mode === 'desktop' && !phone.open; if (btnPhone.hidden === on) btnPhone.hidden = !on;
 }
-/* the phone answers at any moment, also with a thumb on the stick: an iPhone sends no click while another finger is down,
-   so the finger's own lift is what counts (and the click that may follow it is let go) */
-{ let at = 0; const press = () => { at = performance.now(); document.body.classList.remove('bare'); phone.toggle(); };
-  btnPhone.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
-  btnPhone.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0], r = btnPhone.getBoundingClientRect(); if (t.clientX > r.left - 24 && t.clientX < r.right + 24 && t.clientY > r.top - 24 && t.clientY < r.bottom + 24) press(); }, { passive: false });
-  btnPhone.addEventListener('click', () => { if (performance.now() - at > 700) press(); }); }
+/* THE TWO ROUND KEYS, TOP LEFT. They are found by where the finger is on the glass, not by what the page says is under it, and
+   answer when it lifts. An iPhone sends no click while another finger is down, calls off touches close to the edge of the
+   screen, and after its keyboard has been up can look for a key a little away from where it is drawn. */
+const cornerKeys = [];   /* { el, press, always }: always = also while the screen is cleared */
+{ let at = 0, id = null, key = null, x0 = 0, y0 = 0; const shown = e => !e.hidden && e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const covered = () => mode !== 'desktop' || phone.open || ['places', 'ph-out', 'word', 'talk', 'turn'].some(n => { const e = document.getElementById(n); return e && e.offsetWidth > 0; }) || (modalEl && getComputedStyle(modalEl).display !== 'none' && getComputedStyle(modalEl).visibility !== 'hidden' && getComputedStyle(modalEl).pointerEvents !== 'none');
+  const modalEl = document.getElementById('modal'), find = (x, y) => { let best = null, bd = 1e9; for (const k of cornerKeys) { if (!shown(k.el) || (!k.always && document.body.classList.contains('bare'))) continue; const r = k.el.getBoundingClientRect(), cx = r.left + r.width / 2, d = Math.abs(x - cx); if (d < r.width / 2 + 14 && y < r.bottom + 24 && d < bd) { bd = d; best = k; } } return best; };
+  const up = () => { if (key) key.el.classList.remove('down'); key = null; id = null; }, run = k => { at = performance.now(); document.body.classList.remove('bare'); k.press(); };
+  addEventListener('touchstart', e => { if (id !== null && !Array.prototype.some.call(e.touches, t => t.identifier === id)) up(); if (id !== null || covered()) return; const t = e.changedTouches[0], k = find(t.clientX, t.clientY); if (!k) return; id = t.identifier; key = k; x0 = t.clientX; y0 = t.clientY; k.el.classList.add('down'); e.stopPropagation(); }, { capture: true, passive: true });
+  const lift = e => { const t = id !== null && Array.prototype.find.call(e.changedTouches, t => t.identifier === id); if (!t) return; const k = key, near = Math.hypot(t.clientX - x0, t.clientY - y0) < 40; up(); e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (!e.touches.length) document.body.classList.remove('bare'); if (near) run(k); };
+  addEventListener('touchend', lift, { capture: true, passive: false }); addEventListener('touchcancel', lift, { capture: true, passive: false });
+  cornerKeys.add = (el, press, always) => { cornerKeys.push({ el, press, always }); el.addEventListener('click', () => { if (performance.now() - at > 700) press(); }); };
+  cornerKeys.add(btnPhone, () => phone.toggle(), true);
+  /* the keyboard gone, the page goes back exactly where it was */
+  const home = () => { if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; const v = window.visualViewport; if (window.scrollX || window.scrollY || (v && (v.offsetTop > .5 || v.offsetLeft > .5))) window.scrollTo(0, 0); };
+  for (const ms of [60, 400, 1000]) { addEventListener('focusout', () => setTimeout(home, ms)); addEventListener('resize', () => setTimeout(home, ms)); } }
 /* a finger on the view or the stick clears the screen; it all comes back once no finger has been there for a moment */
 {
   const BACK_MS = 1200; let back = 0;
@@ -4447,7 +4458,7 @@ btnGyro.setAttribute('aria-label', T('gyro'));
 btnGyro.setAttribute('aria-pressed', 'false');
 if (HAS_GYRO) {
   btnGyro.hidden = false;
-  btnGyro.addEventListener('click', toggleGyro);
+  cornerKeys.add(btnGyro, toggleGyro, false);
 }
 
 /* the avatar button: shown on a desk or a phone while you walk the lab */
