@@ -37,7 +37,7 @@ export function people(K) {
   const stand = (x, z, yaw, o = {}) => person(Object.assign({ mode: 'stand', x, z, yaw }, o));
   { const v = spots.vendor; if (v) { stand(v.x, -(RW + .78), Math.PI, { top: '#e9e6dc', apron: 1 }); stand(v.x - .25, -(RW + 2.1), 0); stand(v.x + .55, -(RW + 2.3), .25); } }
   for (const w of spots.wait || []) { stand(w.x - w.side * .6, w.side * (RW + 1.55), w.side > 0 ? Math.PI : 0, { mode: 'sit', seat: .47 }); stand(w.x + 2.5, w.side * (RW + 1.5), w.side > 0 ? Math.PI * .9 : .2); stand(w.x - 2.9, w.side * (RW + 1.2), w.side > 0 ? Math.PI * 1.2 : -.3); }
-  (spots.bench || []).forEach((b, i) => { if (i % 2) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); if (i % 4 === 0) stand(b.x + .4, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });
+  (spots.bench || []).forEach((b, i) => { if (i % 2) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });   /* one place always left free, to sit */
   const shop = id => shops.find(s => s.id === id);
   { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, -Math.PI / 2 - .3, { talk: 1 }); stand(s.door.x + 2.4, z + .15, Math.PI / 2 + .2, { talk: 1 }); stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
   { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = 0; i < 4; i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */

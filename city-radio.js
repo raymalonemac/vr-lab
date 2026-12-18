@@ -3,6 +3,7 @@
    player. Each machine shows only a ♪ button; pressing it opens this little
    panel (stations back and forth, on and off, close).
    --------------------------------------------------------------------------- */
+import { radioPlayer } from './radio-wake.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const XMAS = [['Noël · douceur', 'https://ice2.somafm.com/christmas-128-mp3'], ['Noël · rock', 'https://ice2.somafm.com/xmasrocks-128-mp3'], ['Noël · soul', 'https://ice2.somafm.com/jollysoul-128-mp3']];
 const REST = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Groove tranquille', 'https://ice2.somafm.com/groovesalad-128-mp3'], ['Années 70', 'https://ice2.somafm.com/seventies-128-mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Indie pop', 'https://ice2.somafm.com/indiepop-128-mp3'], ['Jazz secret', 'https://ice2.somafm.com/secretagent-128-mp3']];
@@ -11,7 +12,7 @@ export function cityRadio(K) {
   const STATIONS = season ? [...XMAS, ...REST] : [...REST, ...XMAS], R = { st: 0, on: false, STATIONS, panels: [], onChange: [] }; let el = null, lastRay = null, fails = 0;
   const redraw = () => { for (const p of R.panels) if (p.mesh.visible) p.draw(); for (const f of R.onChange) try { f(); } catch (_) {} };
   R.tune = () => { if (!R.on) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } redraw(); return; }
-    if (!el) { el = new Audio(); el.preload = 'none'; el.addEventListener('error', () => { if (R.on && el.src && ++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
+    if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (R.on && el.src && ++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
     el.src = STATIONS[R.st][1]; el.volume = .32; const p = el.play(); if (p && p.catch) p.catch(() => {}); redraw(); };
   R.off = () => { if (R.on) { R.on = false; R.tune(); } for (const p of R.panels) p.close(); };
   R.name = () => (R.on ? '♪ ' + STATIONS[R.st][0] : 'Radio éteinte');

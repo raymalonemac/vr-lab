@@ -1,0 +1,10 @@
+/* The page keeps itself up to date: a newer version on the server restarts it once, at the front page only, name kept; never from inside. */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const F = path.join(__dirname, '..', 'index.html');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] }), p = await (await b.newContext({ viewport: { width: 500, height: 300 } })).newPage(); let loads = 0, bad = 0; const errs = []; p.on('load', () => loads++); p.on('pageerror', e => errs.push(e.message)); const ok = (c, n) => { console.log(c ? 'ok  ' : 'FAIL', n); if (!c) bad++; };
+  const wake = () => p.evaluate(() => { let h = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); h = false; document.dispatchEvent(new Event('visibilitychange')); });
+  const ready = () => p.waitForFunction(() => window.LAB, null, { timeout: 90000 }); const bump = s => { const t = new Date(Date.now() + s * 1000); fs.utimesSync(F, t, t); };
+  await p.goto('http://localhost:8777/'); await ready(); await p.waitForTimeout(3000); ok(loads === 1, 'opens once, no restart when nothing is new'); ok(await p.evaluate(async () => !!(await navigator.serviceWorker.ready).active), 'the helper is in place');
+  bump(60); await wake(); await p.waitForTimeout(6000); await ready(); ok(loads === 2, 'a newer version restarts the front page'); await wake(); await p.waitForTimeout(3000); ok(loads === 2, 'and only once');
+  await p.evaluate(() => { document.getElementById('t-name').value = 'Lili'; }); bump(120); await wake(); await p.waitForTimeout(3000); ok(loads === 2, 'not while a name is in the box');
+  await p.evaluate(() => { document.getElementById('t-name').value = ''; window.vrInside = () => true; }); await wake(); await p.waitForTimeout(3000); ok(loads === 2, 'never from inside');
+  bump(0); console.log('page errors:', errs.length, errs[0] || ''); await b.close(); process.exit(bad || errs.length ? 1 : 0); })();

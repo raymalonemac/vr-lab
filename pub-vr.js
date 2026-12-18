@@ -13,6 +13,7 @@
    couple of dozen draw calls. Labels and names are invented: no real brands.
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
+import { radioPlayer } from './radio-wake.js';
 
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -65,7 +66,9 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();   /* the piece of furniture being built stands here */
+  let nth = 0; const hair = v => nth * Math.min(.0002, Math.abs(v) * .002);   /* no two pieces the same size: faces laid flush never flicker (see room-kit.js) */
   const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => {
+    nth = (nth + 1) % 29; sx += hair(sx); sy += hair(sy); sz += hair(sz);
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame);
     (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) });
   };
@@ -437,7 +440,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     for (let i = 0; i < 20; i++) put('box', 'plain', .022, .034, .1, -.62 + i * .0655 + (i % 7 > 2 ? .02 : 0), .79, .44, '#111');
     for (const s of [-1, 1]) put('box', 'wood', .08, .72, .1, s * .7, .36, .5, '#2a1a12');
     put('box', 'wood', 1.56, .05, .6, 0, 1.27, 0, '#3a2418'); put('box', 'plain', .5, .34, .02, 0, .98, .29, CREAM, -.2);
-    put('box', 'wood', .7, .06, .32, 0, .48, .95, DARK); for (const [a, b] of [[-.3, .83], [.3, .83], [-.3, 1.07], [.3, 1.07]]) put('box', 'wood', .05, .46, .05, a, .23, b, DARK);
+    put('box', 'wood', .7, .06, .32, 0, .48, .95, DARK); seatHere(0, .95, 0, .38, [.32, 1.3, 0]); for (const [a, b] of [[-.3, .83], [.3, .83], [-.3, 1.07], [.3, 1.07]]) put('box', 'wood', .05, .46, .05, a, .23, b, DARK);
     put('cyl', 'metal', .08, .22, .08, .55, 1.41, 0, BRASS); put('sph', 'glow', .05, .07, .05, .55, 1.55, 0, '#ffcf70');
   });
 
@@ -698,7 +701,7 @@ export function mount({ sitAt = null, standUp = () => {}, heads = () => [], THRE
     }
     function start() {
       if (!inside || muted) return;
-      if (!el) { el = new Audio(); el.preload = 'none'; el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); jig.stop(); }); }
+      if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); jig.stop(); }); }
       at = 0; tryOne();
     }
     function stop() { clearTimeout(wait); jig.stop(); if (el) { el.pause(); el.removeAttribute('src'); el.load(); } }

@@ -89,9 +89,8 @@ export function mount(ctx) {
     const vg = fg.createRadialGradient(256, 109, 90, 256, 109, 290); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); fg.fillStyle = vg; fg.fillRect(0, 0, 512, 218); filmT.needsUpdate = true;
     const target = (i === 0 ? .35 : SCENES[i][0] <= 4 ? .22 : [0, 0, 0, .4, 0, .5, 0, .9, 0, .35, 0][i] || .3) * k; bright += (target - bright) * .3; const f = bright * (.92 + rnd() * .16);
     glowL.intensity = low ? 0 : 20 + f * 120; sky.intensity = .22 + f * (low ? .9 : .35); beam.material.opacity = .025 + f * .07; });
-  /* the projector's whirr, and slow chords under the picture */
-  let live = false, nextChord = 0, ci = 0, whirr = null; R.starts.push(() => { live = true; const a = R.audio(); if (a && !whirr) { const { ac, out } = a, n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (.6 + .4 * Math.sin(i / ac.sampleRate * 2 * Math.PI * 24));
-      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .8; g.gain.value = .012; s.connect(f).connect(g).connect(out); s.start(); whirr = s; } }); R.stops.push(() => { live = false; });
+  /* slow chords under the picture, if ever the room has no radio */
+  let live = false, nextChord = 0, ci = 0; R.starts.push(() => { live = true; }); R.stops.push(() => { live = false; });   /* no whirr: it was only hiss */
   const CH = [[196, 247, 294, 370], [165, 208, 247, 330], [175, 220, 262, 349], [147, 185, 220, 294]];
   R.radio('cinema');
   ticks.push((t, dt) => { if (!live || R.streamed || (nextChord -= dt) > 0) return; nextChord = 5; const a = R.audio(); if (!a) return; const { ac, out } = a, now = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.03, now + 1.5); g.gain.linearRampToValueAtTime(0, now + 6); g.connect(out);

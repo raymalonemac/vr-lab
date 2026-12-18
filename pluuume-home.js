@@ -12,6 +12,7 @@
    - a holiday radio panel;
    - route(): a way from one spot to another that walks round things, for
      Pluuume and Salem, so nobody goes through the tree. */
+import { radioPlayer } from './radio-wake.js';
 
 export function makeHome(THREE, o) {
   const { group, camera, sfx, say, speak, burst, show, loadTex, light, tone } = o;
@@ -578,7 +579,7 @@ export function makeHome(THREE, o) {
   }
   function radioStart() {
     if (!radio.el) {
-      const el = new Audio(); el.preload = 'none';
+      const el = radioPlayer();
       el.addEventListener('error', () => { if (radio.playing && el.src && radio.next) radio.next(); });
       el.addEventListener('playing', () => { clearTimeout(radio.wait); radio.status = ''; radio.failed = false; paintRadio(); });
       el.addEventListener('waiting', () => { if (radio.playing) { radio.status = 'un instant…'; paintRadio(); } });

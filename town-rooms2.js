@@ -11,6 +11,7 @@
    Every word in them is French.
    --------------------------------------------------------------------------- */
 import { kit } from './town-rooms.js';
+import { planetSpace } from './planet-space.js';   /* the planetarium, once you are sitting down */
 const P = Math.PI, SERIF = 'Georgia, "Times New Roman", serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* n things that move: set(i, x, y, z, sx, sy, sz, ry, rx, rz), then up() */
 const swarm = (T, n, shape = 'sph', lit = true) => { const X = T.THREE, m = new X.InstancedMesh(T.GEOS[shape], lit ? new X.MeshStandardMaterial({ roughness: .55 }) : new X.MeshBasicMaterial({ toneMapped: false }), n), M = new X.Matrix4(), Q = new X.Quaternion(), E = new X.Euler(), V = new X.Vector3(), S = new X.Vector3(), C = new X.Color(); m.frustumCulled = false; T.group.add(m);
@@ -26,7 +27,7 @@ const ROOMS = {
     shell: T => ({ floor: T.floor('tile', '#0c2238', '#081828', 2), ceil: '#04101e', wall: T.wall('#0a2a48', '#06203a') }),
     make(T) { const { put, at, pool, halo, hw, hd, rnd, pick } = T, FISH = ['#ff8a2a', '#ffd23a', '#3ae0ff', '#ff5a8a', '#b98cff', '#7dff9a', '#ffffff'];
       for (const sx of [-1, 1]) for (let z = -hd + 2; z < hd - 3; z += 4.4) { put('box', 'glow', .06, 2.2, 3.6, sx * (hw - .08), 1.7, z, '#0e6ab0'); put('box', 'glass', .1, 2.3, 3.7, sx * (hw - .16), 1.7, z, '#9fe0ff'); put('box', 'plain', .3, .5, 3.9, sx * (hw - .15), .25, z, '#0a1c30'); for (let i = 0; i < 5; i++) put('cone', 'plain', .16, .5 + rnd() * .8, .16, sx * (hw - .3), .8, z - 1.5 + i * .75, pick(['#2a8a4a', '#3aa05a', '#ff6a8a']), P); pool(sx * (hw - 1.4), .012, z, 3, 4, '#2a9aff', .5); }
-      for (let z = -4; z <= 4; z += 1) { put('box', 'glass', 4.2, .06, 1.02, 0, 3.0, z, '#9fe0ff'); for (const sx of [-1, 1]) { put('box', 'glass', .06, 3, 1.02, sx * 2.1, 1.5, z, '#9fe0ff'); if (z % 2 === 0) put('box', 'metal', .1, 3.1, .1, sx * 2.1, 1.55, z + .5, '#2a4a6a'); } }
+      for (let z = -4; z <= 4; z += 1) { put('box', 'glass', 4.2, .06, .985, 0, 3.0, z, '#9fe0ff'); for (const sx of [-1, 1]) { put('box', 'glass', .06, 2.94, .985, sx * 2.1, 1.49, z, '#9fe0ff'); if (z % 2 === 0) put('box', 'metal', .1, 3.1, .1, sx * 2.1, 1.55, z + .5, '#2a4a6a'); } }
       put('box', 'glow', 12, .05, 8, 0, 4.1, 0, '#0e5aa0'); pool(0, .012, 0, 6, 10, '#3ab8ff', .5);
       for (const [x, z] of [[-4.6, -6.6], [4.6, -6.6], [-4.6, 6], [4.6, 6]]) { put('cyl', 'glass', 1.1, 3.4, 1.1, x, 1.9, z, '#c9a0ff'); put('cyl', 'plain', 1.3, .3, 1.3, x, .15, z, '#1a1038'); put('cyl', 'glow', 1, .04, 1, x, .32, z, '#b98cff'); halo(x, 2, z, '#b98cff', 'l', .6); pool(x, .012, z, 3.4, 3.4, '#b98cff', .5); }
       at(0, -hd + 2, 0, () => { put('cyl', 'plain', 3.4, .8, 3.4, 0, .4, 0, '#2a4a6a'); put('cyl', 'glow', 3.1, .04, 3.1, 0, .78, 0, '#3ad0ff'); for (let i = 0; i < 9; i++) put('cone', 'plain', .26, .06, .26, Math.cos(i * .7) * (.4 + rnd()), .8, Math.sin(i * .7) * (.4 + rnd()), pick(['#ff7a3a', '#ff4a6a', '#ffd23a'])); for (let i = 0; i < 5; i++) put('sph', 'plain', .3, .16, .24, Math.cos(i * 1.3 + 1) * 1.1, .82, Math.sin(i * 1.3 + 1) * 1.1, '#8a8478'); });
@@ -45,10 +46,10 @@ const ROOMS = {
       put('cyl', 'metal', .5, 1.2, .5, 0, .6, 0, '#2a2e4a'); put('sph', 'metal', .9, .9, .9, 0, 1.5, 0, '#1a1e3a'); for (let i = 0; i < 14; i++) put('cyl', 'glow', .04, .06, .04, Math.cos(i) * .4, 1.5 + Math.sin(i * 2.3) * .35, Math.sin(i) * .4, '#fff6c8');
       for (let r = 0; r < 2; r++) for (let i = 0; i < (r ? 12 : 8); i++) { const a = i / (r ? 12 : 8) * 6.283 + r * .2, R = 3.6 + r * 1.9, x = Math.cos(a) * R, z = Math.sin(a) * R; if (Math.abs(x) < 1 && z > 0) continue; at(x, z, Math.atan2(-x, -z) + P, () => { put('box', 'plain', .6, .16, .6, 0, .36, 0, '#3a1a4a'); put('box', 'plain', .6, .8, .14, 0, .74, .36, '#3a1a4a', .4); put('box', 'metal', .5, .3, .5, 0, .15, 0, '#1c1c2a'); T.seat(0, 0, 0, .5); }); }
       const st = swarm(T, 260, 'sph', false); for (let i = 0; i < 260; i++) { const a = rnd() * 6.283, e = Math.asin(rnd()), R = 7.2; st.col(i, ['#ffffff', '#cfe0ff', '#ffe9c8'][i % 3]); const s = .02 + rnd() * .04; st.set(i, Math.cos(a) * Math.cos(e) * R, 1.2 + Math.sin(e) * 5.6, Math.sin(a) * Math.cos(e) * R, s, s, s); } st.up();
-      const pm = swarm(T, 12, 'sph', true), lab = []; PL.forEach(([n, c], i) => { pm.col(i, c); const t = T.tex(256, 64, g => { g.clearRect(0, 0, 256, 64); g.fillStyle = '#eaf0ff'; g.font = '600 40px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 34); }), m = T.plane(.8, .2, new T.THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), 0, 0, 0, 0); lab.push(m); }); pm.col(8, '#ffd23a'); pm.col(9, '#c9b88a'); pm.col(10, '#cfd2da'); pm.col(11, '#fff');
-      const sun = new T.THREE.Mesh(T.GEOS.sph, new T.THREE.MeshBasicMaterial({ color: '#ffd23a', toneMapped: false })); sun.scale.setScalar(.9); sun.position.set(0, 4.4, 0); T.group.add(sun); halo(0, 4.4, 0, '#ffb82a', 'l', 1.6); { const pl = new T.THREE.PointLight(0xffe2a0, 30, 16, 1.4); pl.position.set(0, 4.4, 0); T.group.add(pl); }
-      T.ticks.push(t => { PL.forEach(([n, c, s, R, sp], i) => { const a = t * sp * .25 + i * 1.3, x = Math.cos(a) * R * .95, z = Math.sin(a) * R * .95; pm.set(i, x, 4.4, z, s, s, s, t * .5); lab[i].position.set(x, 4.4 + s / 2 + .2, z); lab[i].rotation.y = Math.atan2(T.camera.position.x - x, 9); if (i === 5) pm.set(9, x, 4.4, z, 1.0, .02, 1.0, 0, .4); if (i === 2) pm.set(10, x + Math.cos(t * 2) * .3, 4.4, z + Math.sin(t * 2) * .3, .06, .06, .06); });
-        const c = (t * .12) % 1; pm.set(11, -7 + c * 14, 6 - c * 2, -5 + c * 3, .08, .08, .5, 1.2); pm.up(); });
+      const V = planetSpace(T, PL), lab = PL.map(([n]) => { const t = T.tex(256, 64, g => { g.clearRect(0, 0, 256, 64); g.fillStyle = '#eaf0ff'; g.font = '600 40px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 34); }); return T.plane(.8, .2, new T.THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), 0, 0, 0, 0); });
+      T.alone = () => V.out; const cm = swarm(T, 1, 'sph', false); cm.col(0, '#fff');
+      T.ticks.push((t, dt) => { V.update(t, dt); if (V.out) return; lab.forEach((m, i) => { const p = V.at(i); m.position.set(p.x, p.y + V.size(i) / 2 + .2, p.z); m.rotation.y = Math.atan2(T.camera.position.x - p.x, 9); });
+        const c = (t * .12) % 1; cm.set(0, -7 + c * 14, 6 - c * 2, -5 + c * 3, .08, .08, .5, 1.2); cm.up(); });
       T.neon('PLANÉTARIUM', '#8a9aff', 4.6, 0, 6.2, -hd, 0); T.board('Le système solaire', ['Mercure · Vénus · Terre · Mars', 'Jupiter · Saturne', 'Uranus · Neptune', '', 'Huit planètes, une étoile :', 'le Soleil.'], 2.4, 2, -hw, 2, 2, P / 2, '#0a0c20', '#cfd8ff');
       T.tune([[98, 147, 196, 294], [87, 131, 175, 262], [110, 165, 220, 330]], 'sine', 6, .03); } },
   /* ------------------------------------------------ QUILLES ------------------------------------------------ */
@@ -158,7 +159,7 @@ const ROOMS = {
     make(T) { const { put, at, pool, hw, hd, pick } = T;
       put('box', 'gloss', 12, .06, 16, -1, .05, -2, '#e8f4fc'); for (const [x, z, w, d] of [[-1, -10, 12.3, .16], [-1, 6, 12.3, .16], [-7.1, -2, .16, 16], [5.1, -2, .16, 16]]) { put('box', 'plain', w, 1, d, x, .5, z, '#f4f1e8'); put('box', 'plain', w + .02, .16, d + .02, x, .14, z, '#f2c230'); put('box', 'glass', w, .8, d * .4, x, 1.4, z, '#dff'); }
       put('cyl', 'plain', 3, .012, 3, -1, .085, -2, '#c8201c'); put('cyl', 'gloss', 2.8, .014, 2.8, -1, .086, -2, '#e8f4fc'); put('box', 'plain', 12, .012, .1, -1, .086, -2, '#c8201c'); for (const z of [-6.5, 2.5]) put('box', 'plain', 12, .012, .12, -1, .086, z, '#2a6ad8');
-      for (let r = 0; r < 3; r++) at(hw - 1.5 + r * .5, -2, -P / 2, () => { put('box', 'plain', 12, .4 + r * .4, .8, 0, .2 + r * .2, 0, '#1a4a7a'); put('box', 'plain', 12, .06, .5, 0, .44 + r * .4, .1, '#f2c230'); for (let s = -5; s <= 5; s += 1.25) T.seat(s, .1, 0, .4 - r * .4 - .04, 0); });
+      for (let r = 0; r < 3; r++) at(hw - 1.5 + r * .5, -2, -P / 2, () => { put('box', 'plain', 12, .4 + r * .4, .8, 0, .2 + r * .2, 0, '#1a4a7a'); put('box', 'plain', 12, .06, .5, 0, .44 + r * .4, .1, '#f2c230'); for (let s = -5; s <= 5; s += 1.25) T.seat(s, .1, 0, .36, r * .4); });
       at(-5.6, 8.8, .2, () => { put('box', 'gloss', 1.6, 1.2, 2.8, 0, .9, 0, '#2a6ad8'); put('box', 'plain', 1.4, .6, 1, 0, 1.8, .6, '#f4f1e8'); put('box', 'metal', 1.8, .3, .4, 0, .3, -1.5, '#8d9399'); for (const [x, z] of [[-.8, -.8], [.8, -.8], [-.8, .9], [.8, .9]]) put('cyl', 'plain', .6, .3, .6, x, .3, z, '#1a1a1c', 0, 0, P / 2); });
       T.counter(3, 9.6, P, 4.4, '#1a4a7a', '#f4f1e8'); for (let i = 0; i < 5; i++) { put('cyl', 'plain', .1, .12, .1, 1.4 + i * .5, 1.11, 9.5, '#f4f1e8'); put('cyl', 'plain', .08, .02, .08, 1.4 + i * .5, 1.17, 9.5, '#5a3018'); } T.guy(3, 10.4, P, { top: '#c8201c', apron: '#f4f1e8' }); for (let x = 1.5; x <= 4.5; x += 1) T.stool(x, 8.7, '#c8201c', .72, 0);
       bench(T, -1, 8, P, 3, '#1a4a7a'); T.neon('PATINOIRE DU CARRÉ', '#3ae0ff', 6, -1, 5, -hd, 0); T.neon('CHOCOLAT CHAUD', '#ffb84a', 3, 3, 3, hd, P); T.board('HORAIRE', ['Patin libre · tous les jours', 'Les petits d’abord !', 'Casque conseillé', 'On se relève en riant'], 2, 1.7, -hw, 3, 4, P / 2, '#1a4a7a', '#f4f1e8');
@@ -334,10 +335,11 @@ const ROOMS = {
 };
 export const TOWN2 = Object.keys(ROOMS);
 export function mountTown2(id, ctx) {
-  const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
+  const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.renderer = ctx.renderer; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
   T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
   T.R.radio(id);
   try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.R.build();
-  return T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } });
+  const A = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.alone) Object.defineProperty(A, 'alone', { get: T.alone });   /* sitting out among the planets: the lab hides its own things too */
+  return A;
 }

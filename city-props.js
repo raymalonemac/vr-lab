@@ -53,6 +53,7 @@ export function streetThings(K) {
     for (const dx of [-1.8, 1.8]) for (const dz of [-.55, .55]) put('box', 'metal', .07, 2.5, .07, dx, 1.25, dz, IRON);
     put('box', 'metal', 3.9, .08, 1.5, 0, 2.52, 0, IRON); put('box', 'glass', 3.5, 1.9, .03, 0, 1.3, .56, '#9fc4d8'); put('box', 'glass', .03, 1.9, 1.0, -1.8, 1.3, 0, '#9fc4d8');
     put('box', 'plain', 2.2, .06, .4, -.3, .46, .3, '#5a4634'); put('box', 'metal', .06, .46, .06, -1.2, .23, .3, IRON); put('box', 'metal', .06, .46, .06, .6, .23, .3, IRON);
+    K.seat(.3, .25, .38, 1.1);   /* beside whoever is waiting */
     put('box', 'metal', .14, 2.1, 1.12, 1.8, 1.25, 0, '#101014'); put('box', 'glow', 3.4, .03, .1, 0, 2.46, 0, '#dfeaff');
     put('cyl', 'metal', .06, 2.9, .06, -2.6, 1.45, -.5, STEEL);
     const p = world(1.8, 1.3, 0), n = side > 0 ? -1 : 1; poster(uvT(ad), p.x + .08, 1.3, p.z, 1.0, 1.9, 1, 0); poster(uvT((ad + 1) % 5), p.x - .08, 1.3, p.z, 1.0, 1.9, -1, 0);
@@ -128,7 +129,8 @@ export function streetThings(K) {
   for (const [x, side] of lampAt) take(x, side, .6);
   for (const [x, side] of lampAt) { const tx = x + 11; if (Math.abs(tx) < LEN + 24 && free(tx, side, 1.4)) tree(tx, side); }
   const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');
-    for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); } }); (spots.bench ??= []).push({ x, z: side * (RW + .95), side }); };
+    for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); }
+    if ((spots.bench || []).length % 2) for (const dx of [-.4, .4]) K.seat(dx, 0, .38, .8); else K.seat(side > 0 ? -.4 : .4, 0, .38, .9);   /* every other bench has somebody at one end (city-people.js): the other end is yours */ }); (spots.bench ??= []).push({ x, z: side * (RW + .95), side }); };
   const racks = [];   /* where the bike stands are: a bike can be taken from any of them (city-bike.js) */
   const bikeRack = (x, side) => { racks.push({ x, side, z: side * (RW + .9) }); take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; put('cyl', 'metal', .05, .85, .05, -.3, .42, dz, STEEL); put('cyl', 'metal', .05, .85, .05, .3, .42, dz, STEEL); put('cyl', 'metal', .05, .6, .05, 0, .85, dz, STEEL, 0, 0, Math.PI / 2);
       if (i !== 1 || rnd() < .5) { const c = pick(['#b3201c', '#1f6ab3', '#e9e6dc', '#19a35a', '#f2c230']), bz = dz + .16; for (const dx of [-.52, .52]) { put('cyl', 'plain', .68, .035, .68, dx, .34, bz, '#0e0e10', Math.PI / 2); put('cyl', 'metal', .5, .04, .5, dx, .34, bz, '#3a3d42', Math.PI / 2); }

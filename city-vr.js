@@ -53,7 +53,7 @@ const LOTS = {
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
 const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, heads = () => [], setYaw = null }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, heads = () => [], setYaw = null, sitAt = null, standUp = () => {} }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -146,7 +146,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();
+  let nth = 0; const hair = v => nth * Math.min(.0008, Math.abs(v) * .002);   /* no two pieces the same size: faces laid flush never flicker (see room-kit.js) */
   const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => {
+    nth = (nth + 1) % 29; sx += hair(sx); sy += hair(sy); sz += hair(sz);
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame);
     (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) });
   };
@@ -253,9 +255,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (bi > 0) { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
     if (bi < BLOCKS.length - 1) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
   });
-  /* the alley: the two houses' side walls come down to the ground here, and a low back wall closes it */
+  /* the alley: the two houses' own side walls already come down to the ground (a second wall drawn over them is what used to flicker), and a low back wall closes it */
   if (alley) { const a = alley, zf = a.zf, zb = zf + a.side * a.deep, L = W.look(4242), za = Math.min(zf, zb), zc = Math.max(zf, zb);
-    W.face(a.x0 - .06, zc, a.x0 - .06, za, 0, GF, L, { blank: 1 }); W.face(a.x1 + .06, za, a.x1 + .06, zc, 0, GF, L, { blank: 1 });
     if (a.side > 0) W.face(a.x1, zb, a.x0, zb, 0, a.back, L, { blank: 1 }); else W.face(a.x0, zb, a.x1, zb, 0, a.back, L, { blank: 1 });
     roof(a.x0, a.x1, zb, zf + a.side * DEPTH, a.back, 3); }
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
@@ -305,7 +306,14 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
 
   /* ---------------- the rest of the street, each in its own file ---------------- */
   if (alley) floorAlso.push({ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) });
-  const K = { THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  /* the benches: press one and you sit, walk off and you stand. yaw 0 faces the piece's own -z; y0: the ground there */
+  let mySeat = null, seatClock = 0; const seatM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _sv = new THREE.Vector3();
+  const seat = (x, z, drop = .38, w = .7, y0 = 0) => { const p = world(x, y0, z), f = new THREE.Vector3(0, 0, -1).transformDirection(frame), st = { x: p.x, z: p.z, yaw: Math.atan2(-f.x, -f.z), drop, y: p.y };
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(w, .7, .6), seatM); hit.position.set(p.x, p.y + .6, p.z); hit.rotation.y = st.yaw; hit.name = 'street-seat'; group.add(hit); keys.push(hit);
+    hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
+  const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
+  ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
+  const K = { seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
@@ -377,7 +385,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   return {
     group, console: keys, update,
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
-    allOff: () => { live = false; unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
+    allOff: () => { live = false; rise(); unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
     toggleDay() { setDay(!day); try { localStorage.setItem(DAY_KEY, day ? '1' : '0'); } catch (_) {} click(); return day; },
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },

@@ -191,7 +191,7 @@ export function cityPark(K) {
   view.far = 6500;   /* the sky and the mountains must stay inside the view from the far corner of the country */ view.fogDay = [600, 4600]; view.fogNight = [300, 3000];
   floorAlso.push({ x0: X0, x1: X1, z0: Z0, z1: IN.z0 - 2 }, { x0: X0, x1: X1, z0: IN.z1 + 2, z1: Z1 }, { x0: X0, x1: IN.x0 - 2, z0: IN.z0, z1: IN.z1 }, { x0: IN.x1 + 2, x1: X1, z0: IN.z0, z1: IN.z1 });
   /* on foot out here you stand on the land, whatever its height */
-  const hp = new THREE.Vector3(); ticks.push((t, dt) => { if (K.flightOn && K.flightOn()) return; const rig = camera.parent; camera.getWorldPosition(hp); const y = inTown(hp.x, hp.z) ? (K.roofAt ? K.roofAt(hp.x, hp.z, Math.min(dt || .016, .1)) : 0) : heightAt(hp.x, hp.z);   /* in town: the street, or the roof a drone set you on */ if (Math.abs(rig.position.y - y) > .001 && (y > 0 || rig.position.y > 0)) rig.position.y = y; });
+  const hp = new THREE.Vector3(); ticks.push((t, dt) => { if ((K.flightOn && K.flightOn()) || K.seated) return; const rig = camera.parent; camera.getWorldPosition(hp); const y = inTown(hp.x, hp.z) ? (K.roofAt ? K.roofAt(hp.x, hp.z, Math.min(dt || .016, .1)) : 0) : heightAt(hp.x, hp.z);   /* in town: the street, or the roof a drone set you on */ if (Math.abs(rig.position.y - y) > .001 && (y > 0 || rig.position.y > 0)) rig.position.y = y; });
   /* ---- the lookout: a painted landing pad on the highest summit, and a little timber house with a great window ---- */
   { const sx = SUM.x, sz = SUM.z, sy = Y(sx, sz), W1 = '#8a5a34', W2 = '#6a4424', RF = snow ? '#eef2f8' : '#7a2a22';
     at(sx - 12, sz + 4, 0, () => { put('cyl', 'plain', 13, .14, 13, 0, .08, 0, '#3a3d44'); put('cyl', 'glow', 11.4, .02, 11.4, 0, .16, 0, '#f2c81f'); put('cyl', 'plain', 10.6, .03, 10.6, 0, .17, 0, '#3a3d44'); put('box', 'glow', .9, .03, 5, -1.6, .2, 0, '#fff'); put('box', 'glow', .9, .03, 5, 1.6, .2, 0, '#fff'); put('box', 'glow', 3.2, .03, .9, 0, .2, 0, '#fff');
@@ -203,7 +203,7 @@ export function cityPark(K) {
       for (const x of [-3.2, 3.2]) put('box', 'plain', 2.6, 3, .22, x, 1.8, 3.6, W1); put('box', 'plain', 9, .5, .22, 0, 3.05, 3.6, W1);
       for (const s of [-1, 1]) put('box', 'plain', 9.8, .2, 4.6, 0, 4.2, s * 1.95, RF, s * .52); put('box', 'plain', 9.8, .24, .3, 0, 5.32, 0, W2);
       for (const s of [-1, 1]) for (let k = 0; k < 6; k++) put('box', 'plain', .2, .3 + k * .32, .7, s * 4.4, 3.45 + k * .16, -3.2 + k * .58 + .0, W1), put('box', 'plain', .2, .3 + k * .32, .7, s * 4.4, 3.45 + k * .16, 3.2 - k * .58, W1);
-      put('box', 'plain', 3.4, .12, .7, 0, .5, -2.9, W2); put('box', 'plain', 3.4, .5, .12, 0, .3, -2.9, W2);                                       /* the bench under the window */
+      put('box', 'plain', 3.4, .12, .7, 0, .5, -2.9, W2); put('box', 'plain', 3.4, .5, .12, 0, .3, -2.9, W2); for (const bx of [-1.1, 0, 1.1]) K.seat(bx, -2.9, .28, 1);                                       /* the bench under the window */
       put('cyl', 'metal', .16, 1.1, .16, 3.2, 1.1, -2.4, '#c9a227', 1.2); put('cyl', 'metal', .06, 1.3, .06, 3.2, .65, -2.2, '#3a3d44');           /* a brass telescope */
       put('cyl', 'metal', .7, .9, .7, -3.3, .75, 2.2, '#1c1c1e'); put('cyl', 'metal', .2, 3.6, .2, -3.3, 3, 2.2, '#1c1c1e'); put('box', 'glow', .34, .26, .04, -3.3, .7, 1.84, '#ff7a2a');   /* the stove */
       put('box', 'plain', 2.2, .1, 1.2, -1.2, .8, 1.2, W1); for (const [x, z] of [[-2.1, .7], [-.3, .7], [-2.1, 1.7], [-.3, 1.7]]) put('box', 'plain', .1, .5, .1, x, .55, z, W2);

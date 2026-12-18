@@ -86,7 +86,7 @@ export function mount(ctx) {
   put('box', 'plain', .8, 1.6, .5, -5.2, .8, -hd + .4, '#1a2a6a'); put('box', 'glow', .5, .3, .02, -5.2, 1.25, -hd + .66, '#ffe14a'); put('box', 'metal', .3, .12, .02, -5.2, .7, -hd + .66, '#999');   /* the change machine */
   /* neon on the walls */
   const sign = (text, col, w, x, y, z, ry) => { const t = tex(512, 128, (g, W2, H2) => { g.clearRect(0, 0, W2, H2); g.font = `900 78px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 26; g.fillStyle = col; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(text, W2 / 2, H2 / 2 + 4, W2 - 30); });
-    const m = plane(w, w / 4, new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }), x, y, z, ry); m.renderOrder = 4; halo(x, y, z, col, 'l', .4); };
+    const m = plane(w, w / 4, new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }), x, y, z, ry); m.renderOrder = 4; halo(x + Math.sin(ry) * .1, y, z + Math.cos(ry) * .1, col, 'l', .4); };
   sign('PRIX', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PALAIS DES PIXELS', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('RETRO//ARCADE', '#39e6ff', 4.6, -hw + .05, 3.28, -3.96, Math.PI / 2); sign('7 JEUX ORIGINAUX', '#ffe14a', 2.6, -hw + .05, 2.66, -3.96, Math.PI / 2); sign('INSÈRE UNE PIÈCE', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('FLIPPERS', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('JETONS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
   R.exitDoor(0, hd - .04, Math.PI, { color: '#2a1740' });
   R.build();

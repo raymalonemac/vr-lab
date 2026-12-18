@@ -32,7 +32,10 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const GEOS = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 18), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 18), sph: new THREE.SphereGeometry(.5, low ? 10 : 16, low ? 7 : 12) };
   const lists = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();
-  const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => { _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame); (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) }); };
+  /* Two faces in exactly the same place flicker. So every piece is a hair bigger than the one put before it (a tenth of a
+     millimetre a side, twenty-nine sizes in turn): laid flush, the later one always wins, and nobody can see the difference. */
+  let nth = 0; const hair = s => nth * Math.min(.0002, Math.abs(s) * .002);
+  const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => { nth = (nth + 1) % 29; sx += hair(sx); sy += hair(sy); sz += hair(sz); _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame); (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) }); };
   const at = (x, z, ry, fn, y = 0) => { const keep = frame; frame = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1)).premultiply(keep); fn(); frame = keep; };
   const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame);
   const pools = [], halos = { s: [], m: [], l: [] };
@@ -67,10 +70,13 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     keys.push(leaf); doors.push(d); const p = new THREE.Vector3(0, 2.5, .3).applyMatrix4(base.matrixWorld.compose(base.position, base.quaternion, base.scale)); halo(p.x, p.y, p.z, '#3dff8a', 'm', .35); return d; };
 
   /* seats: press one and you sit; walk off and you stand */
+  const sitters = [];   /* where the room's own people are sitting: press a seat that is taken and you get the free one nearest to it, not somebody's lap */
+  const taken = st => sitters.some(p => Math.hypot(p.x - st.x, p.z - st.z) < .34);
+  const freeSeat = st => { if (!taken(st)) return st; const free = seats.filter(o => !taken(o)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)); return free[0] || st; };
   const seats = []; let mySeat = null, seatClock = 0; const seatMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _h = new THREE.Vector3();
-  const seat = (x, z, yaw, drop = .38, y0 = 0, size = .5) => { const w = world(x, y0, z), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame), st = { x: w.x, z: w.z, y: w.y, yaw: Math.atan2(-f.x, -f.z), drop };
+  const seat = (x, z, yaw, drop = .38, y0 = 0, size = .5) => { const w = world(x, y0, z), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame), st = { x: w.x, z: w.z, y: w.y, yaw: Math.atan2(-f.x, -f.z), drop };   /* y: how high the ground under the seat is */
     const hit = new THREE.Mesh(new THREE.BoxGeometry(size, .6, size), seatMat); hit.position.set(st.x, st.y + .6, st.z); hit.name = 'room-seat'; group.add(hit);
-    hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y }); } }; keys.push(hit); seats.push(st); return st; };
+    hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); const at = freeSeat(st); mySeat = at; sitAt({ x: at.x, z: at.z, yaw: at.yaw, drop: at.drop - at.y }); } }; keys.push(hit); seats.push(st); return st; };
 
   /* turn the lists into meshes: call once, when everything has been put */
   const build = () => {
@@ -99,5 +105,5 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { radio, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
+  return { radio, sitters, get sitting() { return mySeat; }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }

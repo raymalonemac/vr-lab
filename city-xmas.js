@@ -41,9 +41,10 @@ export function xmas(K) {
     if (s.id === 'cinema') { put('box', 'plain', 9.3, .12, 3, xc, 5.16, s.zf - s.side * 1.45, SNOW); for (let i = 0; i < 8; i++) lump(xc - 4 + i * 1.1 + rnd() * .4, 5.2, s.zf - s.side * (2.4 + rnd() * .3), 1 + rnd() * .5, .3, .7); }
     if (s.door) quad('xmas', ...sheet(2, s.door.x, 2.78, s.zf - s.side * .1, .62, .62, 0, -s.side)); }
   /* slush on the road: thick in the parking lanes, thinning to streaks between the wheel tracks */
+  let lay = 0;   /* each patch of slush lies a hair above the one before it, so where two overlap they do not flicker */
   for (let i = 0; i < (K.low ? 260 : 520); i++) { const x = (rnd() * 2 - 1) * (LEN + 40), k = rnd(), az = k < .5 ? 4.5 + rnd() * 1.7 : k < .72 ? 3.3 + rnd() * 1.1 : k < .86 ? rnd() * .55 : 1.2 + rnd() * .9, big = k < .5;
-    if (near(x, 0)) continue; put('cyl', 'paint', (big ? 1.2 : .5) + rnd() * (big ? 1.8 : 1.4), .012, (big ? .7 : .22) + rnd() * (big ? .8 : .3), x, RY + .012, (rnd() < .5 ? -1 : 1) * az, pick(big ? [SNOW, SLUSH[0], SLUSH[0]] : SLUSH), 0, (rnd() - .5) * .2); }
-  for (const cx of CX) for (let i = 0; i < 26; i++) put('cyl', 'paint', .6 + rnd() * 1.6, .012, .3 + rnd() * .5, cx + (rnd() - .5) * 8, RY + .012, (rnd() < .5 ? -1 : 1) * (RW + 6 + rnd() * 60), pick(SLUSH), 0, Math.PI / 2 + (rnd() - .5) * .3);
+    if (near(x, 0)) continue; put('cyl', 'paint', (big ? 1.2 : .5) + rnd() * (big ? 1.8 : 1.4), .012, (big ? .7 : .22) + rnd() * (big ? .8 : .3), x, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * az, pick(big ? [SNOW, SLUSH[0], SLUSH[0]] : SLUSH), 0, (rnd() - .5) * .2); }
+  for (const cx of CX) for (let i = 0; i < 26; i++) put('cyl', 'paint', .6 + rnd() * 1.6, .012, .3 + rnd() * .5, cx + (rnd() - .5) * 8, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * (RW + 6 + rnd() * 60), pick(SLUSH), 0, Math.PI / 2 + (rnd() - .5) * .3);
   /* on parked cars, benches, shelters, trees */
   for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('box', 'plain', l, .07, w, x, y, 0, SNOW);
     if (p.kind === 'truck') snow(4.7, 2.3, -1, 3.34); else if (p.kind === 'pickup') { snow(1.2, 1.6, .45, 1.93); snow(2.1, 1.6, -1.5, 1.2); snow(.9, 1.7, 2.15, 1.12); } else if (p.kind === 'suv') { snow(2.7, 1.6, -.8, 1.87); snow(1, 1.7, 1.75, 1.14); } else { snow(1.7, 1.5, -.35, 1.53); snow(1.1, 1.6, 1.65, 1.0); snow(.6, 1.6, -2, 1.0); } }, RY);
@@ -188,7 +189,7 @@ export function xmas(K) {
       by(s, 2.25, .85, .25, () => { drummer(.78); glowAt(.6, '#ffe2cc', .3); }); by(s, -2.2, .7, 0, () => feltTree(.4)); } }
   { const s = shops.find(o => o.id === 'pharmacy');   /* Scoops: canes at the door */
     if (s && s.door) for (const d of [-1, 1]) cane(s.door.x + d * 1.42, s.zf - s.side * .5, d > 0 ? 0 : Math.PI); }
-  for (const sd of [-1, 1]) for (const d of [-1, 1]) cane(crossX + d * 2.1, sd * (RW + .8), d > 0 ? Math.PI : 0);   /* a pair at each end of the crosswalk, bent over the way across */
+  for (const sd of [-1, 1]) for (const d of [-1, 1]) cane(crossX + d * (sd > 0 && d > 0 ? 3.6 : 2.1), sd * (RW + .8), d > 0 ? Math.PI : 0);   /* a pair at each end of the crosswalk, bent over the way across; the one where you arrive stands further along, clear of the warning sign */
   if (spots.subway) { const cx = spots.subway.x + 2.9, cz = spots.subway.z; for (const dz of [-.92, .92]) garland([cx - 2.2, 1.14, cz + dz], [cx + 2.3, 1.14, cz + dz]); garland([cx + 2.3, 1.14, cz - .8], [cx + 2.3, 1.14, cz + .8]); }
   { const s = shops.find(o => o.id === 'hotel'); if (s && s.door) garland([s.door.x - 1.6, 2.69, s.zf - s.side * 3.49], [s.door.x + 1.6, 2.69, s.zf - s.side * 3.49]); }
 
