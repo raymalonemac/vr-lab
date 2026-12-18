@@ -17,6 +17,7 @@
 
    Names and signs are invented: no real brands.
    --------------------------------------------------------------------------- */
+import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
 import { traffic } from './city-traffic.js';
@@ -68,8 +69,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
     if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
-    return t;
+    return letGo(t, cv, renderer);
   };
+  const held = t => { t.userData.keep = true; return t; };   /* laid down several times over, each with its own repeat: its canvas stays */
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };
 
   /* ---------------- the sky: clear, deep, full of stars, a moon over the cinema ---------------- */
@@ -166,26 +168,26 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const quad = (key, a, b, c, d, u0, v0, u1, v1) => { const B = batches[key] ??= { p: [], u: [] };
     B.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); B.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); };
   /* the walls themselves, and what makes the ground different everywhere: city-walls.js */
-  const W = cityWalls({ THREE, group, low, aniso, C: CITY, sun: [40, 90, -70] });
+  const W = cityWalls({ THREE, group, renderer, low, aniso, C: CITY, sun: [40, 90, -70] });
   const G = W.ground({ RW, HALF, CX, CH, crossX: HOME_X });
   const wall = () => {};   /* (nothing asks for the old tiled walls any more) */
-  const TS = low ? 512 : 1024;
+  const TS = low || PHONE ? 512 : 1024;
   /* painted fronts are brightened by day without burning out what is already bright */
   const dayU = { value: 0 };
   const dayLift = m => { m.onBeforeCompile = sh => { sh.uniforms.uDayLift = dayU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDayLift;').replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 0.62 ) ) * 1.03, uDayLift );'); }; return m; };
 
   /* ---------------- the ground ---------------- */
-  const asphaltT = tex(TS, TS, (g, S) => {
+  const asphaltT = held(tex(TS, TS, (g, S) => {
     g.fillStyle = '#1d1e21'; g.fillRect(0, 0, S, S);
     for (let i = 0; i < S * 22; i++) { const v = 20 + rnd() * 70; g.fillStyle = `rgba(${v},${v},${v + 4},${.12 + rnd() * .3})`; g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 1.6, 1 + rnd() * 1.6); }
     /* only the grain: patches, cracks and oil are drawn once for the whole avenue (city-walls.js), never repeated */
-  }, 1, 1);
-  const walkT = tex(TS, TS, (g, S) => {
+  }, 1, 1));
+  const walkT = held(tex(TS, TS, (g, S) => {
     g.fillStyle = '#5f5d59'; g.fillRect(0, 0, S, S);
     for (let i = 0; i < S * 16; i++) { const v = 60 + rnd() * 80; g.fillStyle = `rgba(${v},${v},${v - 4},${.08 + rnd() * .2})`; g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1 + rnd() * 2); }
     g.fillStyle = 'rgba(18,17,16,.8)'; for (let i = 0; i < 4; i++) { g.fillRect(i * S / 4 - 1, 0, Math.max(2, S / 256), S); g.fillRect(0, i * S / 4 - 1, S, Math.max(2, S / 256)); }
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(14,13,12,${.25 + rnd() * .35})`; g.beginPath(); g.arc(rnd() * S, rnd() * S, S * (.002 + rnd() * .005), 0, 7); g.fill(); }   /* old gum */
-  }, 1, 1);
+  }, 1, 1));
   const flat = (t, x0, x1, z0, z1, y, per, rough) => { const m = t.clone(); m.needsUpdate = true; m.repeat.set((x1 - x0) / per, (z1 - z0) / per);
     plane(x1 - x0, z1 - z0, G(new THREE.MeshStandardMaterial({ map: m, roughness: rough, metalness: 0, envMap: rough < .7 ? ENV : null, envMapIntensity: .35 }), per), (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
   const ZFAR = 96;

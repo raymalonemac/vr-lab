@@ -16,6 +16,7 @@
    take everything that would be recognised twice (patches, cracks, stains,
    the odd new slab) from one long drawing of the whole avenue.
    --------------------------------------------------------------------------- */
+import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* a stream of chance from a number: the number is stirred first, so neighbouring numbers give unrelated streams */
 const R = seed => { let s = (Math.imul((seed | 0) ^ 0x5bd1e995, 0x9e3779b1) >>> 0) % 2147483646 + 1; const f = () => (s = s * 16807 % 2147483647) / 2147483647; f(); f(); return f; };
@@ -72,11 +73,12 @@ const SPEC = {
 /* which sheet row, and what tint, stands in for each front on its side walls and round the corner */
 const KIN = { loft: 4, sash: 0, arch: 1, port: 9, triple: 3, deco: 8, round: 1, tall: 2, pair: 3, slit: 7, georgian: 0, curtain: 6, archloft: 4, square: 7 };
 
-export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }) {
+export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = [.36, .8, -.48] }) {
   const { BAY, FL, GF } = C;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); return c; };
   /* a wall's picture is drawn once and never again: once the card has it, the page lets its own copy go */
   const T = (cv, pre) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.premultiplyAlpha = !!pre;
+    if (PHONE) return letGo(t, cv, renderer);
     t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { try { cv.width = cv.height = 1; } catch (_) {} }, 50); }; return t; };
   const U = { uNight: { value: 0 }, uWall: { value: new THREE.Color(1, 1, 1) } };
   const mat = (base, lights, tinted) => { const m = new THREE.MeshBasicMaterial({ map: base, vertexColors: !!tinted, side: THREE.DoubleSide });
@@ -329,10 +331,10 @@ export function cityWalls({ THREE, group, low, aniso, C, sun = [.36, .8, -.48] }
     if (crossX !== undefined) { g.fillStyle = grey(150, .25); g.fillRect(X(crossX - 1.6), Z(-RW), 3.2 * sx, RW * 2 * sz); }
     g.fillStyle = grey(128); g.fillRect(0, 0, DW, 3); g.fillRect(0, DH - 3, DW, 3); g.fillRect(0, 0, 3, DH); g.fillRect(DW - 3, 0, 3, DH);
     if (DBG) DBG.detail = d.toDataURL('image/png');
-    const dt = new THREE.CanvasTexture(d); dt.flipY = false; dt.anisotropy = aniso; dt.colorSpace = THREE.NoColorSpace;
+    const dt = new THREE.CanvasTexture(d); dt.flipY = false; dt.anisotropy = aniso; dt.colorSpace = THREE.NoColorSpace; letGo(dt, d, renderer);
     const m = mk(512, 256), q = m.getContext('2d'); q.fillStyle = grey(128); q.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 260; i++) { const x = r() * 512, y = r() * 256, rad = 6 + r() * 34, dk = r() < .55, rg = q.createRadialGradient(x, y, 0, x, y, rad); rg.addColorStop(0, grey(dk ? 78 : 176, .16 + r() * .2)); rg.addColorStop(1, grey(dk ? 78 : 176, 0)); q.fillStyle = rg; q.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
-    const mt = new THREE.CanvasTexture(m); mt.flipY = false; mt.colorSpace = THREE.NoColorSpace; mt.wrapS = mt.wrapT = THREE.RepeatWrapping;
+    const mt = new THREE.CanvasTexture(m); mt.flipY = false; mt.colorSpace = THREE.NoColorSpace; mt.wrapS = mt.wrapT = THREE.RepeatWrapping; letGo(mt, m, renderer);
     /* (material, metres to one turn of its grain): the grain is laid by where the ground is in the world, so slabs line up with the drawing */
     return (material, per) => { material.onBeforeCompile = sh => { sh.uniforms.uMacro = { value: mt }; sh.uniforms.uDetail = { value: dt }; sh.uniforms.uPer = { value: 1 / per };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform float uPer;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvGw = ( modelMatrix * vec4( position, 1.0 ) ).xz;\n#ifdef USE_MAP\n\tvMapUv = vGw * uPer;\n#endif');
