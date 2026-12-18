@@ -14,6 +14,7 @@
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
 import { crowd } from './people/crowd.js';
+import { wallMirror } from './avatar-room.js';
 import { radioPlayer } from './radio-wake.js';
 
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
@@ -305,12 +306,12 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     }
     /* the mirror, with the house name across it */
     const mirT = tex(1024, 256, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#5d6b68'); gr.addColorStop(.45, '#a9b6b1'); gr.addColorStop(.55, '#8e9c98'); gr.addColorStop(1, '#55625f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.clearRect(0, 0, w, h);
       g.strokeStyle = '#c9a24a'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60);
       g.fillStyle = '#c9a24a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${SERIF}`; g.fillText('MALONE’S', w / 2, h / 2 - 14);
       g.font = `italic 34px ${SERIF}`; g.fillText('Céad míle fáilte  ·  Cent mille bienvenues', w / 2, h / 2 + 68);
     });
-    plane(3.3, 1.12, new THREE.MeshStandardMaterial({ map: mirT, roughness: .42, metalness: .5, envMap: ENV, envMapIntensity: .8 }), BC, 2.1, -hd + .06);
+    wallMirror(THREE, renderer, group, { w: 3.3, h: 1.12, x: BC, y: 2.1, z: -hd + .06, ry: 0, low, reach: 6, over: mirT });
     put('box', 'wood', 3.5, .1, .1, BC, 2.71, -hd + .08, MID); put('box', 'wood', 3.5, .1, .1, BC, 1.49, -hd + .08, MID);
     for (const x of [BC - 1.7, BC + 1.7]) put('box', 'wood', .1, 1.3, .1, x, 2.1, -hd + .08, MID);
     for (const x of [-4.2, -2.2, -.2]) lamp(x, BZ + .55, 2.62, BRASS);
@@ -511,14 +512,14 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   mats.forEach((arr, b) => { if (!arr.length) return; const im = new THREE.InstancedMesh(new THREE.CircleGeometry(.052, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: BADGES[b], roughness: .9 }), arr.length);
     arr.forEach(([x, y, z, r], i) => im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, r, 0)), _s.set(1, 1, 1)))); im.frustumCulled = false; group.add(im); });
   /* mirror signs, gilded, the kind breweries used to give pubs */
-  const mirrorSign = b => (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#59605e'); gr.addColorStop(.5, '#aab3b0'); gr.addColorStop(1, '#4f5654'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .44, h * .42, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
+  const mirrorSign = b => (g, w, h) => { g.clearRect(0, 0, w, h);
+    g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .40, h * .38, 0, 0, 7); g.globalAlpha = .6; g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
     g.lineWidth = 5; g.lineJoin = 'round'; b.emblem(g, w / 2, h * .36, h / 300); g.stroke();
     g.fillStyle = b.ac; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${b.name.length > 9 ? 40 : 52}px ${SERIF}`; g.fillText(b.name, w / 2, h * .66); g.fillStyle = b.fg; g.font = `italic 24px ${SERIF}`; g.fillText(b.sub.toLowerCase() + ' · brassée ici', w / 2, h * .8); };
   for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -3.55, 2.2, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
-    plane(w, h, new THREE.MeshStandardMaterial({ map: tex(512, 384, mirrorSign(BRANDS[b])), roughness: .15, metalness: .7, envMap: ENV, envMapIntensity: 1.3 }), x + nx * .03, y, z + nz * .03, ry);
+    wallMirror(THREE, renderer, group, { w, h, x: x + nx * .03, y, z: z + nz * .03, ry, low, reach: 3, over: tex(512, 384, mirrorSign(BRANDS[b])) });
   }
   /* neon: glass tubes with their glow, and a halo on the wall behind */
   const neons = [];

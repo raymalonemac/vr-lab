@@ -1,4 +1,5 @@
 import { roomRadio, muteKey } from './room-radio.js';
+import { wallMirror } from './avatar-room.js';
 import { crowd, castFor } from './people/crowd.js';   /* real people, not blocks */
 /* ---------------------------------------------------------------------------
    What the rooms behind the street's doors are built with.
@@ -15,6 +16,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const keys = [], ticks = [], starts = [], stops = [];
   const rnd = (() => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const pick = a => a[Math.floor(rnd() * a.length)];
+  const mirror = o => wallMirror(THREE, renderer, group, { low, ...o });
   const aniso = Math.min(low ? 2 : 8, renderer ? renderer.capabilities.getMaxAnisotropy() : 4);
   const tex = (w, h, draw, rx = 0, ry = 0) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; };
@@ -119,7 +121,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }

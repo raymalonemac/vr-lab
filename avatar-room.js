@@ -802,7 +802,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
    your own avatar in it while your eyes never see the inside of your head. */
 /* when a mirror was last looked into: that is when your own body is needed */
 export const mirrorLive = { at: 0 };
-export function makeMirror(THREE, renderer, w, h, scale, strength = 1) {
+export function makeMirror(THREE, renderer, w, h, scale, strength = 1, reach = 1e9) {   /* further than reach, it is only refreshed now and then */
+  let turns = Math.floor(Math.random() * 12), drawn = false;
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const textureMatrix = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({
@@ -841,6 +842,7 @@ export function makeMirror(THREE, renderer, w, h, scale, strength = 1) {
     V.subVectors(P, C);
     if (V.dot(N) > 0) return;
     mirrorLive.at = performance.now();
+    if (drawn && V.length() > reach && ++turns % 12) return; drawn = true;
     V.reflect(N).negate().add(P);
     R.extractRotation(camera.matrixWorld);
     L.set(0, 0, -1).applyMatrix4(R).add(C);
@@ -998,3 +1000,10 @@ function makeMuzakOld() {
     },
   };
 }
+
+/* A mirror on a wall of a room: it really reflects, you included; lighter on a phone and on a Quest 2. over: a picture with a
+   see-through ground, for what is written on the glass. */
+export function wallMirror(THREE, renderer, parent, { w, h, x, y, z, ry, low = false, reach = 5, over = null }) {
+  const m = makeMirror(THREE, renderer, w, h, low ? .35 : matchMedia('(pointer: coarse)').matches ? .5 : .7, 1, reach); m.name = 'wall-mirror'; m.raycast = () => {}; m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
+  if (over) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: over, transparent: true, depthWrite: false })); o.raycast = () => {}; o.position.set(x + Math.sin(ry) * .006, y, z + Math.cos(ry) * .006); o.rotation.y = ry; o.renderOrder = 1; parent.add(o); }
+  return m; }
