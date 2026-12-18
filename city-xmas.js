@@ -22,7 +22,7 @@ export function xmas(K) {
   if (q === '0' || (q !== '1' && !season)) return {};
   const SNOW = '#eef3fb', SLUSH = ['#dfe4ea', '#c9ced6', '#b4bac2'], BULB = ['#ff3b30', '#34d058', '#ffd23a', '#3aa0ff', '#fff3d6', '#ff7ad8'];
   const near = (x, m = 4.6) => CX.some(cx => Math.abs(x - cx) < CH + m);
-  const lump = (x, y, z, sx, sy, sz, c = SNOW) => put('lump', 'plain', sx, sy, sz, x, y, z, c, 0, rnd() * 3);
+  const lump = (x, y, z, sx, sy, sz, c = SNOW) => put('bank', 'plain', sx, sy, sz, x, y, z, c, 0, rnd() * 3);
 
   /* ---- snow ---- */
   /* the banks stop where people step off the curb: the corners, the crosswalk in the middle of the block, the cinema's doorstep, the bus shelters, the cart, the subway stairs */
@@ -46,8 +46,8 @@ export function xmas(K) {
     if (near(x, 0)) continue; put('cyl', 'paint', (big ? 1.2 : .5) + rnd() * (big ? 1.8 : 1.4), .012, (big ? .7 : .22) + rnd() * (big ? .8 : .3), x, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * az, pick(big ? [SNOW, SLUSH[0], SLUSH[0]] : SLUSH), 0, (rnd() - .5) * .2); }
   for (const cx of CX) for (let i = 0; i < 26; i++) put('cyl', 'paint', .6 + rnd() * 1.6, .012, .3 + rnd() * .5, cx + (rnd() - .5) * 8, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * (RW + 6 + rnd() * 60), pick(SLUSH), 0, Math.PI / 2 + (rnd() - .5) * .3);
   /* on parked cars, benches, shelters, trees */
-  for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('box', 'plain', l, .07, w, x, y, 0, SNOW);
-    if (p.kind === 'truck') snow(4.7, 2.3, -1, 3.34); else if (p.kind === 'pickup') { snow(1.2, 1.6, .45, 1.93); snow(2.1, 1.6, -1.5, 1.2); snow(.9, 1.7, 2.15, 1.12); } else if (p.kind === 'suv') { snow(2.7, 1.6, -.8, 1.87); snow(1, 1.7, 1.75, 1.14); } else { snow(1.7, 1.5, -.35, 1.53); snow(1.1, 1.6, 1.65, 1.0); snow(.6, 1.6, -2, 1.0); } }, RY);
+  for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('sph', 'plain', l, .17, w, x, y, 0, SNOW);
+    if (p.kind === 'truck') snow(4.7, 2.3, -1, 3.34); else if (p.kind === 'pickup') { snow(1.1, 1.3, .15, 1.87); snow(1.9, 1.5, -1.66, 1.2); snow(.9, 1.5, 2.0, 1.1); } else if (p.kind === 'suv') { snow(2.3, 1.4, -.8, 1.85); snow(.9, 1.5, 1.6, 1.11); } else { snow(1.3, 1.2, -.3, 1.5); snow(.95, 1.4, 1.5, .94); snow(.4, 1.4, -2.1, 1.0); } }, RY);
   for (const b of spots.bench || []) put('box', 'plain', 1.7, .07, .42, b.x, .51, b.z, SNOW); for (const w of spots.wait || []) put('box', 'plain', 3.9, .12, 1.5, w.x, 2.63, w.side * (RW + 1.25), SNOW);
   for (const t of spots.trees || []) { const z = t.side * (RW + 1.15); lump(t.x, 5.85, z, 2.2, .5, 2.2); lump(t.x + .8, 5.0, z + .3, 1.5, .4, 1.5); lump(t.x - .7, 5.15, z - .4, 1.6, .4, 1.6); lump(t.x, .1, z, 1.5, .3, 1.5); }
 

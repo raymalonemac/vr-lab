@@ -147,6 +147,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 10 : 16),
     cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 10 : 16),
     sph: new THREE.SphereGeometry(.5, low ? 10 : 14, low ? 7 : 10),
+    bank: (() => { const g = new THREE.SphereGeometry(.5, PHONE || low ? 12 : 20, PHONE || low ? 7 : 11), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 9 + 1) * Math.cos(z * 8) + .06 * Math.sin(z * 13 + y * 7); p.setXYZ(i, x * k, y * (y > 0 ? k : 1), z * k); } g.computeVertexNormals(); return g; })(),   /* a heap of snow, soft all over */
     lump: new THREE.SphereGeometry(.5, 7, 4),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
   };
   const lists = {};

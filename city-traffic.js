@@ -11,6 +11,8 @@
    glows. Headlight beams on the road and the glow round the lamps are one
    mesh each for the whole street.
    --------------------------------------------------------------------------- */
+import { vehicles } from './cars.js';
+import { PHONE } from './lean.js';
 export function traffic(K) {
   const { THREE, group, low, tex, rnd, pick, put, ticks, camera, ENV, C } = K;
   const { RW, LEN, FAR, RY, CX, CH } = C;
@@ -28,31 +30,6 @@ export function traffic(K) {
       done: () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; },
     }; };
   const PAINT = [1, 1, 1], GLASS = [.07, .09, .12], TYRE = [.03, .03, .03], HUB = [.5, .5, .52], DARK = [.05, .05, .06], CHROME = [.75, .75, .78], HEAD = [1, .95, .8], TAIL = [1, .07, .04], AMBER = [1, .62, .1], WARM = [.95, .82, .6];
-  /* a car from a few numbers: length, width, height, belt line, and where the glass starts and ends */
-  const car = (o) => { const B = builder(), Lm = builder(), { L, W, H, belt, cab } = o, h = L / 2, f = h + .075;   /* f: where the rounded skin really ends */
-    B.slab([[-h, .3], [-h, belt - .08], [-h + .14, belt], [cab[3] + .25, belt], [h - .3, belt - .16], [h, belt - .38], [h, .3]], W, PAINT, .07);
-    B.slab([[cab[0], belt - .02], [cab[1], H], [cab[2], H], [cab[3], belt - .02]], W - .22, GLASS, .05); B.box(cab[2] - cab[1] + .16, .05, W - .34, (cab[1] + cab[2]) / 2, H + .04, 0, PAINT);
-    B.box(.09, H - belt, W - .2, (cab[1] + cab[2]) / 2 - .1, (H + belt) / 2, 0, PAINT);                               /* the pillar between the doors */
-    for (const x of [h - .88, -h + .92]) for (const z of [-1, 1]) B.wheel(.33, .24, x, z * (W / 2 - .1));
-    B.box(.05, .26, W * .5, f, .6, 0, DARK); B.box(.1, .16, W - .06, f - .03, .36, 0, DARK); B.box(.1, .16, W - .06, -f + .03, .36, 0, DARK);   /* grille, bumpers */
-    B.box(.03, .12, .42, f + .012, .46, 0, [.9, .9, .85]); B.box(.03, .12, .42, -f - .012, .56, 0, [.9, .9, .85]);                                    /* plates */
-    for (const z of [-1, 1]) { B.box(.05, .14, .36, f - .02, .74, z * (W / 2 - .34), CHROME); B.box(.05, .12, .4, -f + .02, .84, z * (W / 2 - .32), [.35, .03, .03]); B.box(.16, .1, .2, cab[3] - .15, belt + .08, z * (W / 2 + .08), PAINT); }
-    if (o.bed) { B.box(o.bed[1] - o.bed[0], .03, W - .3, (o.bed[0] + o.bed[1]) / 2, belt + .012, 0, DARK); }
-    if (o.taxi) { B.box(.5, .16, .34, (cab[1] + cab[2]) / 2, H + .12, 0, DARK); for (let i = 0; i < 9; i++) for (const z of [-1, 1]) B.box(.14, .1, .01, -1.3 + i * .3, belt - .2 - (i % 2) * .1, z * (W / 2 + .004), DARK); Lm.box(.46, .13, .36, (cab[1] + cab[2]) / 2, H + .12, 0, [1, .85, .2]); }
-    for (const z of [-1, 1]) { Lm.box(.05, .13, .34, f - .012, .74, z * (W / 2 - .34), HEAD); Lm.box(.05, .11, .38, -f + .012, .84, z * (W / 2 - .32), TAIL); }
-    return { body: B.done(), lamps: Lm.done(), L: L + .15, front: f, head: .74 }; };
-  const truck = () => { const B = builder(), Lm = builder();
-    B.box(1.75, 1.8, 2.1, 2.3, 1.3, 0, PAINT); B.box(.06, .78, 1.9, 3.19, 1.68, 0, GLASS); for (const z of [-1, 1]) B.box(.9, .6, .03, 2.5, 1.72, z * 1.06, GLASS);
-    B.box(4.7, 2.6, 2.34, -1.0, 2.0, 0, PAINT); B.box(6.2, .3, 1.9, -.2, .62, 0, DARK); B.box(.14, .3, 2.2, 3.2, .5, 0, DARK); B.box(.1, .1, 2.3, -3.36, .6, 0, DARK);
-    for (const x of [2.25, -2.1]) for (const z of [-1, 1]) B.wheel(.44, .3, x, z * .98); for (const z of [-1, 1]) B.box(.05, 2.3, .04, -3.36, 2.0, z * .6, DARK);
-    for (const z of [-1, 1]) { Lm.box(.05, .16, .3, 3.2, .82, z * .82, HEAD); Lm.box(.05, .14, .2, -3.37, .82, z * 1.0, TAIL); Lm.box(.05, .06, .1, 3.18, 2.26, z * .9, AMBER); } Lm.box(.05, .06, .1, 3.18, 2.26, 0, AMBER);
-    return { body: B.done(), lamps: Lm.done(), L: 6.6, front: 3.25, head: .82 }; };
-  const bus = () => { const B = builder(), Lm = builder();
-    B.box(12, 2.75, 2.55, 0, 1.78, 0, PAINT); B.box(.05, 1.5, 2.3, 6.01, 2.0, 0, GLASS); B.box(.05, .8, 2.0, -6.01, 2.3, 0, GLASS); B.box(11.4, .2, 2.57, 0, .62, 0, DARK);
-    for (const z of [-1, 1]) { B.box(10.6, 1.0, .02, -.3, 2.22, z * 1.286, GLASS); for (let i = 0; i < 9; i++) Lm.box(1.0, .8, .01, -4.9 + i * 1.16, 2.22, z * 1.3, WARM); }
-    for (const x of [3.9, -3.6]) for (const z of [-1, 1]) B.wheel(.5, .32, x, z * 1.08);
-    Lm.box(.05, .3, 1.7, 6.03, 2.92, 0, AMBER); for (const z of [-1, 1]) { Lm.box(.05, .16, .3, 6.03, .9, z * .95, HEAD); Lm.box(.05, .16, .22, -6.03, 1.0, z * 1.05, TAIL); }
-    return { body: B.done(), lamps: Lm.done(), L: 12, front: 6.05, head: .9 }; };
   const cycle = () => { const B = builder(), Lm = builder(), FR = [.16, .16, .18], LEG = [.07, .08, .12], SKIN = [.7, .52, .42], N1 = low ? 8 : 14;
     const V1 = new THREE.Vector3(), qq = new THREE.Quaternion(), ee = new THREE.Euler(), UP1 = new THREE.Vector3(0, 1, 0);
     /* a tube or a limb from one point to another, round at both ends; a ball, squashed as needed */
@@ -68,13 +45,7 @@ export function traffic(K) {
       const K1 = z > 0 ? [.14, .92, .1] : [.08, .7, -.1], F1 = z > 0 ? [-.02, .5, .11] : [-.1, .2, -.11]; rod([-.26, .97, z * .08], K1, .072, LEG); rod(K1, F1, .048, LEG); ball(.05, F1[0] + .05, F1[1] - .03, F1[2], DARK, 2, .75, .85); rod([F1[0] + .03, F1[1] - .075, z * .07], [F1[0] + .03, F1[1] - .075, z * .15], .012, HUB); rod([BB[0], BB[1], z * .06], [F1[0] + .03, F1[1] - .075, z * .06], .011, HUB); }
     Lm.add(new THREE.SphereGeometry(.035, 10, 8), .43, .93, 0, HEAD); Lm.add(new THREE.SphereGeometry(.028, 10, 8), -.42, .78, 0, TAIL);
     return { body: B.done(), lamps: Lm.done(), L: 1.8, front: .9, head: .93, bike: 1 }; };
-  const KINDS = {
-    sedan: car({ L: 4.6, W: 1.84, H: 1.44, belt: .92, cab: [-1.78, -1.15, .45, 1.15] }),
-    taxi: car({ L: 4.7, W: 1.86, H: 1.46, belt: .94, cab: [-1.8, -1.15, .5, 1.2], taxi: 1 }),
-    suv: car({ L: 4.8, W: 1.95, H: 1.78, belt: 1.06, cab: [-2.3, -2.1, .5, 1.22] }),
-    pickup: car({ L: 5.5, W: 2.0, H: 1.86, belt: 1.1, cab: [-.3, -.1, 1.0, 1.72], bed: [-2.6, -.4] }),
-    truck: truck(), bus: bus(), bike: cycle(),
-  };
+  const KINDS = { ...vehicles(THREE, { lite: low || PHONE }), bike: cycle() }, FARK = vehicles(THREE, { tiny: true }), NEAR = low || PHONE ? 24 : 46;   /* cars.js; a light shape for those further than NEAR */
   const COLORS = ['#c3c6ca', '#1a1b1e', '#f1eee6', '#5a1014', '#14315a', '#3a3d42', '#7a8a94', '#254a34', '#9a1c1c', '#c8b890', '#2a2f4a'];
   const TRUCKS = ['#f1eee6', '#d8d2c4', '#4a3524', '#1f4a8a', '#e9a81c'], JACKETS = ['#e84a3a', '#f2c230', '#3ad0ff', '#f1eee6', '#7dff9a', '#ff7ac8'];
   const paintOf = kind => kind === 'taxi' ? '#f2c230' : kind === 'bus' ? pick(['#1f5fae', '#e9e6dc']) : kind === 'truck' ? pick(TRUCKS) : kind === 'bike' ? pick(JACKETS) : pick(COLORS);
@@ -134,15 +105,17 @@ export function traffic(K) {
     const pk = { kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }; if (!(side > 0 && Math.abs(pk.x - HOLD) < 5.7)) parked.push(pk); }   /* one place kept for the pink car */
 
   /* ---------------- the meshes: one body and one set of lamps per kind ---------------- */
-  const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .55, envMap: ENV, envMapIntensity: 1.1 }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: ENV, envMapIntensity: 1.1 }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   /* the paint goes on what is white in the shape: not on tyres, hubs, glass or somebody's face */
   bodyMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nif (color.r + color.g + color.b < 2.96) vColor.rgb = color.rgb;\n#endif'); };
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), WHITE = new THREE.Color(1, 1, 1);
   const sets = {};
   for (const [kind, G] of Object.entries(KINDS)) { const mv = moving.filter(v => v.kind === kind), pk = parked.filter(p => p.kind === kind); if (!mv.length && !pk.length) continue;
-    const body = new THREE.InstancedMesh(G.body, bodyMat, mv.length + pk.length), lampsM = mv.length ? new THREE.InstancedMesh(G.lamps, lampMat, mv.length) : null;
-    mv.forEach((v, n) => { v.n = n; body.setColorAt(n, v.col); }); pk.forEach((p, n) => { body.setMatrixAt(mv.length + n, M.compose(P.set(p.x, RY, p.z), q.setFromAxisAngle(UP, p.yaw), ONE)); body.setColorAt(mv.length + n, p.col); });
-    body.frustumCulled = false; group.add(body); if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } if (body.instanceColor) body.instanceColor.needsUpdate = true; sets[kind] = { body, lamps: lampsM }; }
+    const mk = g => { const m = new THREE.InstancedMesh(g, bodyMat, mv.length + pk.length); m.frustumCulled = false; m.setColorAt(0, WHITE); m.count = 0; group.add(m); return m; }, body = mk(G.body), far = FARK[kind] ? mk(FARK[kind].body) : null, lampsM = mv.length ? new THREE.InstancedMesh(G.lamps, lampMat, mv.length) : null;
+    mv.forEach((v, n) => { v.n = n; }); for (const p of pk) p.M = new THREE.Matrix4().compose(P.set(p.x, RY, p.z), q.setFromAxisAngle(UP, p.yaw), ONE).clone();
+    if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } sets[kind] = { body, far, lamps: lampsM, pk, a: 0, b: 0 }; }
+  /* every car, every frame: into the fine shape or the light one */
+  const place = (S, M1, col, x, z) => { const near = !S.far || (x - cam.x) ** 2 + (z - cam.z) ** 2 < NEAR * NEAR && cam.y < 30, m = near ? S.body : S.far, i = near ? S.a++ : S.b++; m.setMatrixAt(i, M1); m.setColorAt(i, col); };
   /* headlight beams on the road, and the glow round head and tail lamps */
   const beamT = tex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(.35, 'rgba(255,240,210,.35)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const m = g.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.3, 'rgba(0,0,0,0)'); m.addColorStop(.7, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, w, h); });
@@ -168,17 +141,17 @@ export function traffic(K) {
         v.v += Math.max(-Bk * 1.6 * d, Math.min(A * rush * d, target - v.v)); if (v.v < .02) v.v = 0; v.s += v.v * d;
       }
       /* off the far end: come back at the start, another colour */
-      while (Lr.v.length && Lr.v[Lr.v.length - 1].s > Lr.len) { const v = Lr.v.pop(); v.s -= Lr.len; const first = Lr.v[0]; if (first && v.s > first.s - first.L - 8) v.s = first.s - first.L - 8 - rnd() * 20; v.col.set(paintOf(v.kind)); sets[v.kind].body.setColorAt(v.n, v.col); sets[v.kind].body.instanceColor.needsUpdate = true; Lr.v.unshift(v); }
+      while (Lr.v.length && Lr.v[Lr.v.length - 1].s > Lr.len) { const v = Lr.v.pop(); v.s -= Lr.len; const first = Lr.v[0]; if (first && v.s > first.s - first.L - 8) v.s = first.s - first.L - 8 - rnd() * 20; v.col.set(paintOf(v.kind)); Lr.v.unshift(v); }
     }
     q.identity(); let n = 0; const gp = carGlow.attributes.position, gc = carGlow.attributes.color;
     for (const Lr of lanes) { const aside = out.siren && Lr.dx && Math.abs(Lr.z0) < 2 ? .6 : 0; Lr.off = (Lr.off || 0) + (aside - (Lr.off || 0)) * Math.min(1, d * 1.6);   /* and you keep to the side */
       q.setFromAxisAngle(UP, Lr.yaw); for (const v of Lr.v) { const G = KINDS[v.kind], x = Lr.x0 + Lr.dx * v.s, z = Lr.z0 + Lr.dz * v.s + (Lr.z0 < 0 ? -1 : 1) * Lr.off, set = sets[v.kind];
-      M.compose(P.set(x, RY, z), q, ONE); set.body.setMatrixAt(v.n, M); set.lamps.setMatrixAt(v.n, M);
+      M.compose(P.set(x, RY, z), q, ONE); place(set, M, v.col, x, z); set.lamps.setMatrixAt(v.n, M);
       const bw = G.bike ? 1.2 : 4.4, bl = G.bike ? 4 : 13; M.compose(P.set(x + Lr.dx * G.front, RY + .02, z + Lr.dz * G.front), q, S3.set(bl, 1, bw)); beams.setMatrixAt(n, M);
       gp.setXYZ(n * 2, x + Lr.dx * (G.front + .05), RY + G.head, z + Lr.dz * (G.front + .05)); gc.setXYZ(n * 2, G.bike ? .35 : .95, G.bike ? .33 : .9, G.bike ? .3 : .75);
       const brake = v.v < v.v0 * .5 ? 1 : .45; gp.setXYZ(n * 2 + 1, x - Lr.dx * (G.L - G.front + .05), RY + G.head + .08, z - Lr.dz * (G.L - G.front + .05)); gc.setXYZ(n * 2 + 1, brake * (G.bike ? .5 : 1), .04 * brake, .03 * brake);
       const dd = Math.hypot(x - cam.x, z - cam.z); if (!G.bike && dd < nd) { nd = dd; nv = v.v; } n++; } }
-    for (const s of Object.values(sets)) { s.body.instanceMatrix.needsUpdate = true; if (s.lamps) s.lamps.instanceMatrix.needsUpdate = true; }
+    for (const s of Object.values(sets)) { for (const p of s.pk) place(s, p.M, p.col, p.x, p.z); for (const [m, n2] of [[s.body, s.a], [s.far, s.b]]) if (m) { m.count = n2; m.visible = n2 > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } s.a = s.b = 0; if (s.lamps) s.lamps.instanceMatrix.needsUpdate = true; }
     beams.instanceMatrix.needsUpdate = true; gp.needsUpdate = true; gc.needsUpdate = true; out.near.d = nd; out.near.v = nv;
   });
   K.traffic = out; return out;
