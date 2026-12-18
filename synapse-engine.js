@@ -119,7 +119,6 @@ const Synth = (() => {
     return b;
   }
   async function init(startBpm = 108){            /* VR: tempo passed in */
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iOS: play with silent switch on
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
     bus = ctx.createGain(); bus.gain.value = .5;

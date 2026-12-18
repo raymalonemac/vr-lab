@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 /* =========================================================================
    VOICE — talking in the room.
    =========================================================================
@@ -68,6 +69,7 @@ export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => tru
 
   async function open() {
     if (mine) return mine;
+    sound.mic(true);
     try {
       mine = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -82,6 +84,7 @@ export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => tru
       });
       return mine;
     } catch (e) {
+      sound.mic(false);
       v.error = e && e.name === 'NotAllowedError'
         ? 'The headset did not give the page a microphone.'
         : 'No microphone: ' + (e && e.message ? e.message : e);
@@ -216,14 +219,24 @@ export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => tru
     return true;
   };
 
+  v._bytes = async () => { let n = 0; for (const { pc } of pears.values()) (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') n += r.bytesReceived || 0; }); return n; };
+  v.open = open;                     /* the same microphone, for a phone call */
+
   v.stop = () => {
     want = false;
     v.listening = false;
     v.on = false;
     for (const id of [...pears.keys()]) drop(id);
     if (mine) { for (const t of mine.getTracks()) t.stop(); mine = null; }
+    sound.mic(false);
     say('off');
   };
+
+  /* Nobody to talk to: on a phone the microphone is put down, or the phone thinks it is in a call and
+     will not let its volume go to nothing. It is picked up again the moment somebody is there. */
+  v.resting = false;
+  v.rest = () => { if (!v.on || !mine || v.resting) return; for (const t of mine.getTracks()) t.stop(); mine = null; v.resting = true; sound.mic(false); };
+  v.rouse = async () => { if (!v.resting) return; v.resting = false; if (!await open()) return; for (const t of mine.getAudioTracks()) t.enabled = !v.muted; for (const id of near()) { drop(id); net.sig(id, { hello: 1 }); greet(id); } };
 
   v.mute = on => {
     v.muted = on === undefined ? !v.muted : !!on;

@@ -8,6 +8,7 @@
    the keyboard, tweak the voice, press Écouter; Sauver keeps the voice on
    the mini under a name.
    --------------------------------------------------------------------------- */
+import { sound } from './sound.js';
 
 const DEFAULT_SRV = 'https://vrlab.raymalone.com/voix';
 const store = {
@@ -317,7 +318,6 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
   const STREAM = { ac: null, sources: [] };
   /* iPhone: play even with the silent switch on (Safari 17+), and start a fresh
      sound context when iOS has suspended or interrupted the old one */
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
   function streamCtx() {
     const a = STREAM.ac;
     if (a && (a.state === 'closed' || a.state === 'interrupted')) { try { a.close(); } catch (_) {} STREAM.ac = null; }
@@ -424,7 +424,7 @@ export function mount({ THREE, scene, camera, low = false, click = () => {} }) {
     return btoa(s);
   }
   async function micStart() {
-    try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    sound.mic(true); try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (_) { return say('Le micro est refusé. Autorise-le dans le navigateur du casque.', true); }
     rec.ctx = new (window.AudioContext || window.webkitAudioContext)(); rec.sr = rec.ctx.sampleRate; rec.bufs = [];
     const src = rec.ctx.createMediaStreamSource(rec.stream);

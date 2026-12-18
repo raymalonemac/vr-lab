@@ -62,6 +62,8 @@ export function makeCompany({
     names: () => avatars.names(),
     voiceOn: false,
     muted: false,
+    get _voice() { return voice; },
+    onPhone: {},             /* the phone (phone.js) listens here */
   };
 
   /* ---- the marker on your own left hand -------------------------------- */
@@ -172,6 +174,7 @@ export function makeCompany({
       },
 
       sig(m) { if (voice) voice.signal(m); },
+      folk(l) { co.onPhone.folk && co.onPhone.folk(l); }, text(m) { co.onPhone.text && co.onPhone.text(m); }, call(m) { co.onPhone.call && co.onPhone.call(m); },
     },
   });
 
@@ -203,6 +206,7 @@ export function makeCompany({
     return g && g.children[0] ? g.children[0].getWorldPosition(_at) : null;
   };
 
+  const TOUCH = matchMedia('(pointer: coarse)').matches; let alone = 0;
   let fakeT = 0, fakeReach = 0;
   const _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fe = new THREE.Euler();
   const fake = (x, y, z, k) => {
@@ -246,6 +250,9 @@ export function makeCompany({
       if (fakeReach !== undefined && !controllers.some(c => c.userData.handedness && c.visible)) code = Math.round(fakeReach * 9) * 10;
       net.pose(read(camera), hands.l, hands.r, code);
     }
+
+    /* on a phone the microphone is only open while somebody is there, or on the line */
+    if (voice && co.voiceOn && TOUCH) { const need = near() > 0 || !!(co.onPhone.busy && co.onPhone.busy()); if (need) { alone = 0; if (voice.resting) voice.rouse(); } else if ((alone += dt) > 2) voice.rest(); }
 
     avatars.update(dt, camera);
     if (voice) voice.update(camera, bodyAt);

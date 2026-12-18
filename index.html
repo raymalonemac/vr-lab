@@ -134,7 +134,7 @@
      The stick and the drone's ▲ ▼ still answer a thumb while unseen; the other keys let the touch through. */
   #stick, #pad > button, #btn-avatar { transition: opacity .25s ease; }
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
-  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-map, body.bare #btn-day, body.bare #btn-avatar { pointer-events: none; }
+  body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-map, body.bare #btn-day, body.bare #btn-sound, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
   #btn-avatar {
@@ -183,7 +183,7 @@
   #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
   #btn-day[hidden] { display: none; }
-  #btn-map, #btn-day {
+  #btn-map, #btn-day, #btn-sound {
     position: absolute; top: calc(16px + env(safe-area-inset-top, 0px));
     width: 56px; height: 56px; padding: 0; border-radius: 50%;
     display: grid; place-items: center; font-size: 26px; line-height: 1;
@@ -191,6 +191,7 @@
   }
   #btn-map { left: calc(84px + env(safe-area-inset-left, 0px)); }
   #btn-day { left: calc(148px + env(safe-area-inset-left, 0px)); }
+  #btn-sound { left: calc(212px + env(safe-area-inset-left, 0px)); } #btn-sound.off { box-shadow: inset 0 0 0 2px #ff6a6a; }
   /* in the drone: two big keys under the right thumb take it up and down */
   #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
                        display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
@@ -246,11 +247,11 @@
   @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
     #stick { width: 158px; height: 158px; }
     #knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
-    #btn-home, #btn-gyro, #btn-map, #btn-day { width: 66px; height: 66px; }
-    #btn-map, #btn-day { font-size: 31px; }
+    #btn-home, #btn-gyro, #btn-map, #btn-day, #btn-sound { width: 66px; height: 66px; }
+    #btn-map, #btn-day, #btn-sound { font-size: 31px; }
     #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
     #btn-map { left: calc(96px + env(safe-area-inset-left, 0px)); }
-    #btn-day { left: calc(172px + env(safe-area-inset-left, 0px)); }
+    #btn-day { left: calc(172px + env(safe-area-inset-left, 0px)); } #btn-sound { left: calc(248px + env(safe-area-inset-left, 0px)); }
     #places-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
     #places-grid button { height: 112px; font-size: 15px; } #places-grid button i { font-size: 42px; }
     #places h3 { font-size: 24px; }
@@ -286,7 +287,7 @@
   body.studio button.primary:disabled { background: rgba(255,255,255,.05); color: var(--dim); box-shadow: inset 0 0 0 1px var(--edge); }
   body.studio #hud { background: rgba(8,12,18,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   body.studio #hud kbd { background: rgba(255,255,255,.06); }
-  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro, body.studio #btn-map, body.studio #btn-day {
+  body.studio #stick, body.studio #btn-home, body.studio #btn-gyro, body.studio #btn-map, body.studio #btn-day, body.studio #btn-sound {
     background: rgba(8,12,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     opacity: 1;
   }
@@ -377,6 +378,7 @@
   </button>
   <button id="btn-map" title="La carte" aria-label="La carte">🗺️</button>
   <button id="btn-day" hidden title="Jour ou nuit" aria-label="Jour ou nuit">☀️</button>
+  <button id="btn-sound" title="Le son" aria-label="Couper le son">🔊</button>
   <button id="btn-room" hidden>Revenir au planétarium</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
@@ -410,6 +412,7 @@
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
+import { sound } from './sound.js';   /* first: before anything can make a sound */
 import * as THREE from './lib/three.module.js';
 import { PROJECTS } from './projects.js';
 import { mount as mountSynapse } from './synapse-vr.js';
@@ -3755,6 +3758,11 @@ function touchUi(now) {
   addEventListener('touchcancel', rest, { passive: true });
 }
 btnDay.addEventListener('click', () => { if (inSpace && space && space.toggleDay) btnDay.textContent = space.toggleDay() ? '☀️' : '🌙'; });
+/* all the sound, off and on again: a press on a phone, N at a desk */
+const btnSound = document.getElementById('btn-sound');
+sound.onChange(off => { btnSound.textContent = off ? '🔇' : '🔊'; btnSound.classList.toggle('off', off); btnSound.setAttribute('aria-label', off ? 'Remettre le son' : 'Couper le son'); });
+btnSound.addEventListener('click', () => { sound.toggle(); clickSound(); });
+addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) sound.toggle(); });
 /* the drone's two lift keys: held, not tapped */
 const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
@@ -4601,7 +4609,7 @@ setInterval(idleTick, 500);
 
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
-window.LAB = { THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { sound, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                IDLE, goDown, goUp, bar, jail, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
