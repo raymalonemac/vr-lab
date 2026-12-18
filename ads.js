@@ -10,7 +10,7 @@
    energy drinks) is only ever shown in the pub, whose door has a password; on a
    street place it is refused here, whatever the list says.
    --------------------------------------------------------------------------- */
-const STREET = /^(panneau-[1-6]|affiche-[1-5])$/, PUB = /^(biere-[1-3]|pub-[1-2])$/;
+const STREET = /^(panneau-[1-6]|affiche-[1-5])$/, PUB = /^(biere-[1-3]|pub-[1-3])$/;
 let list = null;
 const day = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const DATE = /^\d{4}-\d\d-\d\d$/;

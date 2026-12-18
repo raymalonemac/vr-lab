@@ -22,3 +22,6 @@ garde les accords ailleurs.
 | `biere-1` à `biere-3` | une bière : robinet, sous-verres et grand miroir | logo carré, 1024 × 1024, fond transparent |
 | `pub-1` | affiche lumineuse au-dessus du piano | 1024 × 1536 |
 | `pub-2` | affiche lumineuse entre le foyer et les fléchettes | 1024 × 1536 |
+| `pub-3` | affiche lumineuse, mur de gauche, près de l’ardoise | 1024 × 1536 |
+
+Le cadre des affiches du pub prend la forme de l’image.

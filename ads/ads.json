@@ -1,1 +1,6 @@
-[]
+[
+  {"nom": "Guinness", "image": "guinness-nom.png", "place": "biere-1", "adultes": true, "fond": "#0b0b0b", "note": "image provisoire"},
+  {"nom": "GURU", "image": "guru-affiche.jpg", "place": "pub-1", "adultes": true, "note": "image provisoire"},
+  {"nom": "Guinness", "image": "guinness-pintes.jpg", "place": "pub-2", "adultes": true, "note": "image provisoire"},
+  {"nom": "Guinness", "image": "guinness-affiche.jpg", "place": "pub-3", "adultes": true, "note": "image provisoire"}
+]
