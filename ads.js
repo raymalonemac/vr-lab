@@ -34,7 +34,7 @@ export async function adsToday(where) {
   list ??= fetch(new URL('./ads/ads.json', import.meta.url)).then(r => (r.ok ? r.json() : [])).catch(() => []);
   const now = day(), seen = new Set(), out = [], all = await list;
   for (const a of Array.isArray(all) ? all : []) { const why = refused(a); if (why) { console.warn('publicité laissée de côté :', a && a.nom, '·', why); continue; }
-    if ((a.debut && now < a.debut) || (a.fin && now > a.fin) || (where !== 'pub' && a.adultes !== (where === 'rue-adultes'))) continue; const places = placesOf(a).filter(p => PUB.test(p) === (where === 'pub') && !seen.has(p)); for (const p of places) seen.add(p); if (places.length) out.push({ ...a, places }); }
+    if (a.actif === false || (a.debut && now < a.debut) || (a.fin && now > a.fin) || (where !== 'pub' && a.adultes !== (where === 'rue-adultes'))) continue; const places = placesOf(a).filter(p => PUB.test(p) === (where === 'pub') && !seen.has(p)); for (const p of places) seen.add(p); if (places.length) out.push({ ...a, places }); }
   return (await Promise.all(out.map(a => new Promise(res => { const img = new Image(); img.onload = () => res({ places: a.places, name: a.nom || '', img, fond: a.fond || '' }); img.onerror = () => { console.warn('publicité sans image :', a.image); res(null); }; img.src = new URL('./ads/' + a.image, import.meta.url).href; })))).filter(Boolean);
 }
 /* the whole picture, never cropped nor stretched, on its own background colour */

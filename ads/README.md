@@ -1,5 +1,24 @@
 # Publicités de marque
 
+## Changer ou retirer une publicité, sans toucher au code
+
+- **Changer l’image :** `Add file` → `Upload files`, avec une image qui porte **exactement le même nom** qu’ici (même fin, `.jpg` ou `.png`). Puis `Commit changes`.
+- **Retirer une publicité :** ouvre `ads.json`, touche le crayon, remplace `"actif": true` par `"actif": false` sur sa ligne. Puis `Commit changes`. Remets `true` pour la ramener.
+- **Tout retirer d’un coup :** remplace tout le contenu de `ads.json` par `[]`.
+
+Une publicité retirée laisse la place à l’affiche d’origine du VR Lab, jamais à un trou. Compte quelques minutes, puis rouvre le lab.
+
+| image | où elle est |
+|---|---|
+| `guru-panneau.jpg` | les 6 panneaux sur les toits |
+| `guru-rue.jpg` | affiches des trottoirs et abribus |
+| `guru-affiche.jpg` | stations de métro, et au-dessus du piano dans le pub |
+| `guinness-nom.png` | robinet, sous-verres et miroir du pub |
+| `guinness-affiche.jpg` | mur de gauche du pub |
+| `guinness-pintes.jpg` | entre le foyer et les fléchettes, dans le pub |
+
+## Ajouter une marque
+
 Une ligne dans `ads.json` par publicité, l’image à côté, dans ce dossier.
 Ne mets une marque ici qu’avec son accord écrit. Ce dossier est public :
 garde les accords ailleurs.
