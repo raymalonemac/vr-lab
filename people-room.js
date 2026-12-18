@@ -18,12 +18,12 @@ import { makeMirror, makeMuzak } from './avatar-room.js';
 import { makePuppet } from './people/puppet.js';
 
 const SELF = 5;                 /* your own body: mirrors see it, your eyes do not */
-const KEY = 'vrlab.person';
+import { readPerson, writePerson } from './my-person.js';   /* 'vrlab.person' */
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const ACC = '#4fd6ff';
 
-export const loadRecipe = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; } };
-export const saveRecipe = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (_) {} };
+export const loadRecipe = readPerson;
+export const saveRecipe = writePerson;
 
 const HAIR_COLOURS = [['Noir', '#1d1a18'], ['Brun foncé', '#3a281d'], ['Brun', '#5e4029'], ['Auburn', '#6f3420'], ['Roux', '#9a4524'], ['Blond foncé', '#8c6c45'],
   ['Blond', '#c4a36d'], ['Blond clair', '#ddc797'], ['Gris', '#8e8a86'], ['Blanc', '#e6e3de'], ['Bleu', '#2f5fd0'], ['Turquoise', '#1f9a94'], ['Vert', '#3f9a3a'], ['Mauve', '#7a3fb8'], ['Rose', '#e05a9a'], ['Argent', '#c8ccd4']];

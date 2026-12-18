@@ -57,6 +57,8 @@ export function cityDrone(K) {
   const blurT = tex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); const r = g.createRadialGradient(w / 2, w / 2, w * .06, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(30,30,34,.0)'); r.addColorStop(.2, 'rgba(30,30,34,.28)'); r.addColorStop(.86, 'rgba(40,40,46,.42)'); r.addColorStop(.94, 'rgba(240,240,240,.5)'); r.addColorStop(1, 'rgba(240,240,240,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   const PODS = [[-1.12, -1.08], [1.12, -1.08], [-1.12, 1.08], [1.12, 1.08]], RR = .5;
+  /* the one you sit in: everything ahead of your knees is see-through, so it never hides where you are going */
+  const clear = {}; for (const k in MAT) { const m = clear[k] = MAT[k].clone(); m.transparent = true; m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAhead = position.z;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= mix(.2, 1., smoothstep(-.42, .12, vAhead));'); }; m.customProgramCacheKey = () => 'drone-clear'; }
   function makeDrone(withDash) {
     const parts = {};
     const add = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s)); (parts[mat] ??= []).push(g); };
@@ -84,7 +86,7 @@ export function cityDrone(K) {
     add('red', new THREE.SphereGeometry(.04, 8, 6), -1.12, .88, -1.08); add('green', new THREE.SphereGeometry(.04, 8, 6), 1.12, .88, -1.08); add('white', new THREE.SphereGeometry(.035, 8, 6), 0, 1.86, .64);
     const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt);
     for (const [k, list] of Object.entries(parts)) { let n = 0; for (const q of list) n += q.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, MAT[k]); if (k === 'glass') m.renderOrder = 5; tilt.add(m); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, (withDash ? clear : MAT)[k]); m.renderOrder = k === 'glass' ? 5 : withDash ? 4 : 0; tilt.add(m); }
     /* eight rotors, two to a motor, turning opposite ways; at speed they are discs */
     const props = new THREE.InstancedMesh(block(THREE, RR * 2, .012, .075), MAT.seat, 8), discM = new THREE.MeshBasicMaterial({ map: blurT, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), discs = new THREE.InstancedMesh(new THREE.CircleGeometry(RR, low ? 18 : 28).rotateX(-Math.PI / 2), discM, 8);
     discs.renderOrder = 6; props.frustumCulled = discs.frustumCulled = false; tilt.add(props, discs);
@@ -94,7 +96,7 @@ export function cityDrone(K) {
       PODS.forEach(([px, pz], i) => { for (const top of [0, 1]) { const a = D.spin * ((i + top) % 2 ? 1 : -1) + i; props.setMatrixAt(i * 2 + top, _m.compose(_p.set(px, top ? .86 : .38, pz), _q.setFromAxisAngle(UP, a), _s)); } }); props.instanceMatrix.needsUpdate = true; };
     D.turn(0);
     if (withDash) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-      const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); sc.position.set(0, 1.115, -.6); sc.rotation.x = -.55; tilt.add(sc); D.screen = sc; D.cv = cv; D.tx = t;
+      const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, opacity: .62 })); sc.renderOrder = 6; sc.position.set(0, 1.115, -.6); sc.rotation.x = -.55; tilt.add(sc); D.screen = sc; D.cv = cv; D.tx = t;
       const nt = tex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.beginPath(); g.roundRect(6, 6, w - 12, w - 12, 26); g.fillStyle = '#12060e'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#ff9ad0'; g.stroke(); g.fillStyle = '#ff9ad0'; g.font = '800 84px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', w / 2, w / 2 + 4); }), nb = new THREE.Mesh(new THREE.PlaneGeometry(.11, .11), new THREE.MeshBasicMaterial({ map: nt, transparent: true, toneMapped: false })); nb.position.set(-.33, 1.115, -.6); nb.rotation.x = -.55; tilt.add(nb); D.note = nb; }
     group.add(g); return D;
   }

@@ -137,11 +137,14 @@ export function makeProps(THREE) {
     const post = new THREE.Mesh(block(THREE, .11, 1.1, .11), wood); post.position.set(0, .55, 0); rail.add(post);
     const pts = []; for (let i = 0; i <= 80; i++) pts.push(new THREE.Vector3(Math.sin(i * .9) * .05, 1.06 + Math.sin(i * .5) * .03, i * RL / 80));
     const garlandCurve = new THREE.CatmullRomCurve3(pts);
-    const garland = new THREE.Mesh(new THREE.TubeGeometry(garlandCurve, 240, .07, 8), std({ color: 0x1f4a32, roughness: .9 }));
+    const garland = new THREE.Mesh(new THREE.TubeGeometry(garlandCurve, 240, .045, 10), std({ color: 0x1f4a32, emissive: 0x0f3a1e, emissiveIntensity: .5, roughness: .9 }));
     rail.add(garland);
+    /* its needles: short sprigs standing out all round, so it reads as fir and not as a tube */
+    { const N = 2600, sprig = new THREE.ConeGeometry(.0075, .1, 4); sprig.translate(0, .045, 0); const nm = new THREE.InstancedMesh(sprig, std({ color: 0xffffff, emissive: 0x0f3a1e, emissiveIntensity: .55, roughness: .85 }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), cl = new THREE.Color(), at = garlandCurve.getSpacedPoints(400);
+      for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, p = at[Math.floor(Math.random() * 400)]; v.set(Math.cos(a), Math.sin(a), (Math.random() - .2) * 1.3).normalize(); q.setFromUnitVectors(up, v); const k = .75 + Math.random() * .5; s.set(1, k, 1); m.compose(p.clone().addScaledVector(v, .03), q, s); nm.setMatrixAt(i, m); nm.setColorAt(i, cl.setHSL(.36 + Math.random() * .05, .45, .16 + Math.random() * .14)); } nm.raycast = () => {}; nm.frustumCulled = false; rail.add(nm); }
     for (let i = 0; i < 44; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), std({ color: i % 3 ? 0xb3162c : 0xd94b5c, roughness: .3 })); s.position.set((Math.random() - .5) * .12, 1.08 + Math.random() * .06, Math.random() * RL); rail.add(s); }
     /* points along the garland, in the room's frame, for its twinkling lights */
-    const garlandPts = garlandCurve.getSpacedPoints(90).map(p => p.clone().add(rail.position).add(new THREE.Vector3((Math.random() - .5) * .1, (Math.random() - .3) * .1, 0)));
+const garlandPts = garlandCurve.getSpacedPoints(119).map((p, i) => { const a = (i % 3 - 1) * 1.25 + (Math.random() - .5) * .5; return p.clone().add(rail.position).add(new THREE.Vector3(Math.sin(a) * .105, Math.cos(a) * .105, 0)); });
 
     /* the guitar on the wall above the railing */
     const guitar = new THREE.Group(); guitar.position.set(W / 2 - .02, 1.65, -4.2); guitar.rotation.y = -Math.PI / 2; g.add(guitar);

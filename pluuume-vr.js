@@ -500,7 +500,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     const knobD = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .7, roughness: .3 })); knobD.position.set(.4, 1.05, .05); door.add(knobD);
     const sign = canvasTex(640, 200);
     (c => { c.fillStyle = '#fff8ef'; c.beginPath(); c.roundRect(6, 6, 628, 188, 40); c.fill(); c.lineWidth = 6; c.strokeStyle = '#d4b06a'; c.stroke();
-      c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 64px ${FONT}`; c.fillText('👗 Cabine d’essayage', 320, 104); })(sign.ctx); sign.tex.needsUpdate = true;
+      c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 64; const say = '👗 Cabine d’essayage'; do c.font = `800 ${fs}px ${FONT}`; while (c.measureText(say).width > 548 && (fs -= 2) > 20); c.fillText(say, 320, 106);   /* as big as fits inside the frame, whatever the device's letters */ })(sign.ctx); sign.tex.needsUpdate = true;
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .34), new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true, toneMapped: false })); sm.position.set(0, 2.62, .06); door.add(sm);
     /* the whole door is the button */
     const hit = new THREE.Mesh(block(THREE, 1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(0, 1.13, .06); door.add(hit);

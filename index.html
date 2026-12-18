@@ -138,6 +138,7 @@
      The stick and the drone's ▲ ▼ still answer a thumb while unseen; the other keys let the touch through. */
   #stick, #pad > button, #btn-avatar { transition: opacity .25s ease; }
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
+  body.clean:not(.phone-up) #stick, body.clean #pad > button, body.clean #btn-up, body.clean #btn-down, body.clean #btn-home, body.clean #btn-gyro, body.clean #btn-phone, body.clean #btn-sound, body.clean #btn-avatar, body.clean #hud { opacity: 0 !important; transition: opacity .6s ease; }
   body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
@@ -194,6 +195,7 @@
     pointer-events: auto; opacity: .95; touch-action: manipulation;
   }
   #btn-phone { position: fixed; z-index: 6; left: calc(20px + env(safe-area-inset-left, 0px)); } #btn-phone[hidden] { display: none; } body.touch #btn-phone { left: calc(84px + env(safe-area-inset-left, 0px)); }
+  #btn-phone.tab { font-size: 0 !important; align-content: center; } #btn-phone.tab::before { content: ''; width: 34px; height: 24px; box-sizing: border-box; border: 3px solid #e8eefc; border-radius: 6px; background: linear-gradient(135deg, #4a7cff, #9a5cff 55%, #2fd0b0); }
   #btn-phone[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; display: grid; place-items: center; font: 800 14px system-ui, sans-serif; background: #ff4b4b; color: #fff; }
   /* the phone in your hand: phone.js draws it, these only place it */
   #phone { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(4,7,14,.38); touch-action: none; } #phone[hidden] { display: none; }
@@ -435,6 +437,8 @@
 import { sound } from './sound.js';   /* first: before anything can make a sound */
 import { setGrown } from './ads.js';
 import { makePhone, PICS } from './phone.js';
+import { roomRadio } from './room-radio.js';
+import { suitUp, suitOff } from './my-person.js';
 import { photos } from './photos.js';
 import { makePersonSelf } from './people/self.js';
 import { mirrorLive } from './avatar-room.js';
@@ -2911,7 +2915,8 @@ const notYet = () => { clickSound(); const n = Math.ceil((jail.until - Date.now(
 let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro'); }, goUp = id => { const v = built.ville || (built.ville = SPACES.ville()); v.arriveAt(v.surface(id)); hopTo('ville'); };
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
-const landDowntown = () => { if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
+const landDowntown = () => { if (voixMine()) return;   /* Ray always starts in his studio */
+  if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
 /* sitting: a standing visitor comes down by the seat's drop; one already sitting in a real chair is set at the eye height the seat is meant for, not lower still */
 const seatY = drop => (renderer.xr.isPresenting && camera.position.y > .3 && camera.position.y < 1.45 ? (1.62 - drop) - camera.position.y : -drop);
@@ -3219,7 +3224,7 @@ function enterSpace(id) {
      this call stack — the press — is long gone. */
   if (!built[id]) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
-  radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
+  toolsOut = false; radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
   space.arm().catch(() => {});
   closePanel();
   fadeTo(1, () => {
@@ -3307,7 +3312,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(()
 }, 60));
 function finishLeave(going, now) {
   {
-    inSpace = false;
+    inSpace = false; if (toolsOut) { toolsOut = false; for (const w of [miniPanel, miniRemote, rayUsers]) if (w && w.setOpen) w.setOpen(false); }
     grabbed = null;
     going.allOff();                         /* chord, pulse and beat all stop:
                                                a drum track left running behind
@@ -3769,6 +3774,7 @@ function touchUi(now) {
   if (now - touchUiAt < 110) return;
   touchUiAt = now;
   const on = mode === 'desktop' && !phone.open; if (btnPhone.hidden === on) btnPhone.hidden = !on;
+  const tab = voixMine(); if (btnPhone.classList.contains('tab') !== tab) { btnPhone.classList.toggle('tab', tab); btnPhone.title = tab ? 'Ta tablette (X)' : 'Ton téléphone (X)'; btnPhone.setAttribute('aria-label', tab ? 'Ouvrir ta tablette' : 'Ouvrir ton téléphone'); }
 }
 /* THE TWO ROUND KEYS, TOP LEFT. They are found by where the finger is on the glass, not by what the page says is under it, and
    answer when it lifts. An iPhone sends no click while another finger is down, calls off touches close to the edge of the
@@ -3804,7 +3810,9 @@ const btnUp = document.getElementById('btn-up'), btnDown = document.getElementBy
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
 let wasFlying = false;
-function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+/* in the drone nothing is drawn over the view on a phone: the pad and the arrows show for four seconds, then go; they still answer where they were */
+let cleanT = 0;
+function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); if (fl && padShown && !space.flight.noLift) cleanT = setTimeout(() => document.body.classList.add('clean'), 4000); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 /* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
@@ -4332,7 +4340,7 @@ rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); })
 new MutationObserver(() => {
   if (gate.classList.contains('gone')) return;
   setGrown(false); codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
-  if (globalThis.__rayPass) { globalThis.__rayPass = null; setGrown(false); if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
+  if (globalThis.__rayPass) { globalThis.__rayPass = null; suitOff(); company.setLook && company.setLook(); setGrown(false); if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
 }).observe(gate, { attributes: true, attributeFilter: ['class'] });
 rayEl.addEventListener('change', async () => {
@@ -4347,6 +4355,7 @@ rayEl.addEventListener('change', async () => {
       globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
       rayEl.hidden = true;
       if (company.rename) company.rename(nameEl.value.slice(0, 18));
+      suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {});   /* Ray is always in his astronaut suit */
     } else rayEl.placeholder = j.error || 'Mauvais code';
   } catch { rayEl.placeholder = 'Le relais ne répond pas'; }
   rayEl.disabled = false;
@@ -4439,7 +4448,16 @@ const _fr = new THREE.Vector3(), _fd = new THREE.Vector3();
 function reachFriend() { const g = friendGo; if (!g) return; const now = performance.now(); if (now > g.until) { friendGo = null; phone.toast('📍', 'Ton ami a changé d’endroit', 'Regarde dans Amis.'); return; } if (veil.v > .05 || veil.to > 0) return; const b = company.sees && company.sees(g.id) && company.avatars.group.getObjectByName('visitor:' + g.id); if (!b || !b.children[0]) { g.wait = 0; return; } if (!g.wait) { g.wait = now; return; } if (now - g.wait < 900) return; friendGo = null;
   fadeTo(.85, () => { const hd = b.children[0]; hd.getWorldPosition(_fr); hd.getWorldDirection(_fd); _fd.y = 0; if (_fd.lengthSq() < .01) _fd.set(0, 0, 1); _fd.normalize(); const f = space && space.floor, inside = (x, z) => !f || !f.w || (Math.abs(x) < f.w / 2 - (f.margin || 0) && Math.abs(z) < f.d / 2 - (f.margin || 0)) || (f.also || []).some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1); let x = _fr.x, z = _fr.z; for (const [a, d] of [[Math.PI, 1.4], [0, 1.4], [Math.PI / 2, 1.3], [-Math.PI / 2, 1.3], [0, .9], [Math.PI, .9]]) { const c = Math.cos(a), q = Math.sin(a), px = _fr.x + (_fd.x * c + _fd.z * q) * d, pz = _fr.z + (_fd.z * c - _fd.x * q) * d; if (inside(px, pz)) { x = px; z = pz; break; } }
     teleportTo(new THREE.Vector3(x, 0, z)); if (Math.abs(rig.position.y) < .01 && _fr.y > 2.6) rig.position.y = _fr.y - 1.62; const h = head(), want = Math.atan2(-(_fr.x - h.x), -(_fr.z - h.z)); camera.getWorldDirection(_fd); turn(want - Math.atan2(-_fd.x, -_fd.z)); fadeTo(0); }); }
-const phone = makePhone({ THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
+/* Ray's tablet: what hangs on the studio's wall, anywhere. The windows (Mac mini, its screen, the visitors) open in the air in front of him
+   wherever he is, and close when he changes place. */
+let toolsOut = false; const rayTools = () => voixMine() && ((room.visible && !inSpace) || (toolsOut && inSpace && mode !== 'gate'));
+const openTool = w => { if (!w) return; if (w.group.parent !== scene) scene.add(w.group); toolsOut = true; if (w.setOpen) w.setOpen(true);
+  if (w !== miniRemote && !renderer.xr.isPresenting) { const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); w.group.position.copy(p).addScaledVector(d, 1.9); w.group.lookAt(p.x, w.group.position.y, p.z); } };   /* on a screen: straight ahead, all of it in view */
+const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
+  studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
+  radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
+const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
+const phone = makePhone({ tools: tabletTools, THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } }, toggle: () => { const d = phoneDay.is(); if (inSpace && space && space.toggleDay) return space.toggleDay(); try { localStorage.setItem('vrlab.ville.light', d ? '0' : '1'); } catch (_) {} return !d; } },
   mute: sound, isRay: () => voixMine(), pass: rayPass, body: { drive: (dt, f) => ownBody(last + (f ? .001 : 0), dt || .016, true), film: fn => { ownBody(last + .002, .05, true); fn(); } }, sound: phoneSound, quit: () => exitRoom(), host: () => (company.net && company.net.host) || 'vrlab.raymalone.com', me: () => myName(), low: QUALITY.low, lite: PHONE_LITE, flying });
@@ -4625,9 +4643,9 @@ renderer.setAnimationLoop(now => {
   /* in the dressing room nobody else is drawn: each has a room of their own (voices still carry) */
   if (company && company.avatars) company.avatars.group.visible = !(inSpace && (spaceId === 'cabine' || (space && space.alone)));   /* alone: out among the planets, from a planetarium seat */
   if (inSpace && space && 'alone' in space) exitPlate.visible = !space.alone;
-  if (miniPanel) miniPanel.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
-  if (miniRemote) miniRemote.update(dt, hovered, room.visible && !inSpace && voixMine(), held);
-  if (rayUsers) rayUsers.update(dt, hovered, room.visible && !inSpace && voixMine());
+  if (miniPanel) miniPanel.update(dt, hovered, rayTools(), held);
+  if (miniRemote) miniRemote.update(dt, hovered, rayTools(), held);
+  if (rayUsers) rayUsers.update(dt, hovered, rayTools());
   if (cityKey) { const on = false;   /* (the round city key is retired: the door to the street does its job) */
     if (on !== cityKey.visible) { cityKey.visible = on; const i = interactive.indexOf(cityKey); if (on && i < 0) interactive.push(cityKey); if (!on && i >= 0) interactive.splice(i, 1); }
     cityKey.scale.setScalar(1 + (hovered === cityKey ? .12 : 0)); }

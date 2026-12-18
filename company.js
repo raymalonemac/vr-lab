@@ -25,6 +25,7 @@
 
 import { connect, readInvite, myName, setMyName } from './net.js';
 import { loadLook } from './avatar-room.js';
+import { readPerson } from './my-person.js';
 import { makeAvatars } from './avatars.js';
 export { makeHand } from './avatars.js';
 import { makeVoice } from './voice.js';
@@ -40,7 +41,7 @@ const DEAD = {
 export const thumbDown = b => !!b && [3, 4, 5, 6].some(i => b[i] && (b[i].touched || b[i].pressed));
 
 /* your realistic person (the dressing room keeps it in 'vrlab.person') rides inside the look */
-const withPerson = L => { let p = null; try { p = JSON.parse(localStorage.getItem('vrlab.person') || 'null'); } catch (_) {} return p ? { ...L, person: p } : L; };
+const withPerson = L => { const p = readPerson(); return p ? { ...L, person: p } : L; };
 
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,

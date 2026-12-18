@@ -13,7 +13,6 @@ import { block } from './soft.js';
 import { bodyKit } from './cars.js';
 import { PHONE } from './lean.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", monospace';
-const STATIONS = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp3'], ['Groove tranquille', 'https://listen.181fm.com/181-chilled_128k.mp3'], ['Noël lounge', 'https://listen.181fm.com/181-xtraditional_128k.mp3'], ['Années 70', 'https://listen.181fm.com/181-70s_128k.mp3'], ['Radio Paradise', 'https://stream.radioparadise.com/mp3-128'], ['Pop', 'https://listen.181fm.com/181-themix_128k.mp3'], ['Jazz vocal', 'https://listen.181fm.com/181-vocals_128k.mp3']];
 
 export function cityCar(K) {
   const { THREE, group, camera, low, keys, ticks, click, ENV, MATS, solids, C } = K, { RY, RW } = C;

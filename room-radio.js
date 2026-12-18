@@ -5,15 +5,15 @@
    for good, one stray press had every room silent for days).
    --------------------------------------------------------------------------- */
 import { radioPlayer } from './radio-wake.js';
+import { ST } from './stations.js';
 const XMAS = (() => { const q = new URLSearchParams(location.search).get('noel'), d = new Date(); return q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8))); })();
-/* which channel suits which room. All from 181.FM, which publishes its direct links (181.fm/links). Not SomaFM: it refuses to
-   play inside other sites and games, on purpose, and its terms say so; that is why the rooms were silent. tools/radios.html tries them all. */
+/* which station suits which room: none of them has adverts (stations.js) */
 export const STREAMS = {
-  diner: 'goodtime', pizza: 'vocals', books: 'classicalguitar', records: 'soul', flowers: 'breeze', barber: 'blues', hotel: 'classicaljazz', toys: 'star90s', sweets: 'themix', museum: 'classical', aquarium: 'chilled', planet: 'chilled', bowling: 'awesome80s', choco: 'jazzmix', pets: 'lite80s', fire: 'highway', luthier: 'classicalguitar', serre: 'breeze', lutins: 'xkids', sucre: 'frontporch', minigolf: 'yachtrock', atelier: 'acidjazz', bakery: 'smoothac', magic: 'trancejazz', puppets: 'office', pool: 'yachtrock', climb: 'energy93', trains: 'realcountry', ludo: 'lite90s', prison: 'blues', metro: 'acidjazz', cinema: 'vocals', cafe: 'jazzmix', gallery: 'trancejazz', gym: 'classicenergy', arcade: 'awesome80s', flash: 'chilled', cabine: 'star90s', rink: XMAS ? 'xrock' : 'star90s',
+  diner: 'pop', pizza: 'jazz', books: 'classique', records: 'groove', flowers: 'doux', barber: 'fipjazz', hotel: 'jazz', toys: 'fippop', sweets: 'pop', museum: 'classique', aquarium: 'doux', planet: 'doux', bowling: 'rock', choco: 'jazz', pets: 'pop', fire: 'rock', luthier: 'classique', serre: 'monde', lutins: XMAS ? 'noel' : 'fippop', sucre: 'doux', minigolf: 'reggae', atelier: 'groove', bakery: 'fipjazz', magic: 'electro', puppets: 'monde', pool: 'reggae', climb: 'electro', trains: 'paradis', ludo: 'fippop', prison: 'fipjazz', metro: 'groove', cinema: 'jazz', cafe: 'jazz', gallery: 'electro', gym: 'electro', arcade: 'fippop', flash: 'doux', cabine: 'pop', rink: XMAS ? 'noelpop' : 'fippop',
 };
-export const streamOf = id => `https://listen.181fm.com/181-${id}_128k.mp3`;
+export const streamOf = id => ST[id] || ST.doux;
 /* when a room's own does not answer: once more, then these */
-export const SPARE = ['https://stream.radioparadise.com/mellow-128', 'https://listen.181fm.com/181-chilled_128k.mp3', 'https://stream.radioparadise.com/mp3-128'];
+export const SPARE = [ST.doux, ST.pop, ST.paradis];
 let el = null, cur = null, k = 0, muted = false; try { localStorage.removeItem('vrlab.rooms.mute'); } catch (_) {}
 const subs = new Set();
 let dog = 0;

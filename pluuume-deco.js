@@ -5,7 +5,7 @@ import { block } from './soft.js';
    beam in the air and its pool of light on the floor; lights twinkle
    through the garland on the railing; strings of coloured bulbs run round
    the top of the walls; a wreath, stockings, presents under the tree, big
-   candy canes and paper snowflakes on the window. No real lights are added
+   paper snowflakes on the window. No real lights are added
    for any of it: a headset pays for every light on every surface, so the
    beams, pools and bulbs are glowing shapes instead. */
 
@@ -65,16 +65,18 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   const _hc = new THREE.Color();
 
   /* ---- twinkling bulbs: a shared kind of string ---- */
-  const strings = [];
-  function bulbString(points, size, palette) {
-    const n = points.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), base = [], ph = [];
-    points.forEach((p, i) => { pos.set([p.x, p.y, p.z], i * 3); const c = new THREE.Color(palette[i % palette.length]); base.push(c); ph.push(Math.random() * 6.28); col.set([c.r, c.g, c.b], i * 3); });
+  /* each bulb is a little glass ball of its own colour, with a wide soft glow round it that goes over whatever is behind */
+  const strings = [], bulbGeo = new THREE.SphereGeometry(1, low ? 8 : 12, low ? 6 : 8), _m4 = new THREE.Matrix4(), _bc = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
+  function bulbString(points, size, palette, glow = 1) {
+    const n = points.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), base = [], ph = [], sp = [], fl = new Float32Array(n);
+    const balls = new THREE.InstancedMesh(bulbGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), n); balls.frustumCulled = false; balls.raycast = () => {};
+    points.forEach((p, i) => { pos.set([p.x, p.y, p.z], i * 3); const c = new THREE.Color(palette[i % palette.length]); base.push(c); ph.push(Math.random() * 6.28); sp.push(1.3 + Math.random() * 2.4); col.set([c.r, c.g, c.b], i * 3); balls.setMatrixAt(i, _m4.makeScale(size * .17, size * .21, size * .17).setPosition(p.x, p.y, p.z)); balls.setColorAt(i, c); });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: dotTex, size, vertexColors: true, transparent: true, depthWrite: false, blending: add, toneMapped: false }));
-    g.add(pts); strings.push({ geo, base, ph, col });
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: dotTex, size: size * 2.3 * glow, vertexColors: true, transparent: true, depthWrite: false, blending: add, toneMapped: false })); pts.raycast = () => {};
+    g.add(balls, pts); strings.push({ geo, base, ph, sp, fl, col, balls });
   }
-  /* lights through the garland on the railing */
-  bulbString(garlandPts, .09, [0xff3a3a, 0x3aff6a, 0xffd23a, 0x3ab0ff, 0xff5ad8, 0xffffff]);
+  /* lights along the garland on the railing, on top of the greenery and down both its sides */
+  bulbString(garlandPts, .13, [0xff3a3a, 0x3aff6a, 0xffd23a, 0x3ab0ff, 0xff5ad8, 0xfff0d0], 1.25);
   /* strings of big coloured bulbs round the top of the walls, in swags */
   const swag = [];
   const edge = [[-W / 2 + .05, -D / 2 + .05], [W / 2 - .05, -D / 2 + .05], [W / 2 - .05, D / 2 - .05], [-W / 2 + .05, D / 2 - .05]];
@@ -122,17 +124,6 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
     box.position.set(tree.x + Math.cos(a) * r, h / 2, tree.z + Math.sin(a) * r); box.rotation.y = Math.random() * 3; g.add(box);
     const rib = new THREE.Mesh(block(THREE, s + .005, h + .005, .025), std({ color: 0xd9b54a, metalness: .5, roughness: .3 })); rib.position.copy(box.position); rib.rotation.y = box.rotation.y; g.add(rib);
   }
-
-  /* ---- big candy canes, by the doorway of the room ---- */
-  const caneTex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 256); c.fillStyle = '#d7192d'; for (let y = -64; y < 256; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(64, y + 32); c.lineTo(64, y + 48); c.lineTo(0, y + 16); c.fill(); } const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 4); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  [[-1.6, 3.6], [1.6, 3.6]].forEach(([x, z], i) => {
-    const path = new THREE.CurvePath();
-    path.add(new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1.1, 0)));
-    path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 1.1, 0), new THREE.Vector3(0, 1.45, 0), new THREE.Vector3(.22 * (i ? -1 : 1), 1.4, 0)));
-    path.add(new THREE.LineCurve3(new THREE.Vector3(.22 * (i ? -1 : 1), 1.4, 0), new THREE.Vector3(.28 * (i ? -1 : 1), 1.22, 0)));
-    const cane = new THREE.Mesh(new THREE.TubeGeometry(path, 60, .05, 12), std({ map: caneTex, roughness: .3 }));
-    cane.position.set(x, 0, z); g.add(cane);
-  });
 
   /* ---- paper snowflakes on the window ---- */
   const flakeTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; for (let k = 0; k < 6; k++) { c.save(); c.translate(64, 64); c.rotate(k * Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -54); c.moveTo(0, -34); c.lineTo(-14, -46); c.moveTo(0, -34); c.lineTo(14, -46); c.stroke(); c.restore(); } const t = new THREE.CanvasTexture(cv); return t; })();
@@ -202,13 +193,16 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
       fcol[i * 3] = q.c[0] * k; fcol[i * 3 + 1] = q.c[1] * k; fcol[i * 3 + 2] = q.c[2] * k;
     }
     fgeo.attributes.position.needsUpdate = true; fgeo.attributes.color.needsUpdate = true;
-    strings.forEach(S => {
+    /* every bulb lives at its own pace: it dims and swells, and now and then flashes nearly white */
+    for (const S of strings) {
       for (let i = 0; i < S.base.length; i++) {
-        const k = .35 + .65 * Math.max(0, Math.sin(t * 2.2 + S.ph[i]) * .5 + .5) ** 2;
-        S.col[i * 3] = S.base[i].r * k; S.col[i * 3 + 1] = S.base[i].g * k; S.col[i * 3 + 2] = S.base[i].b * k;
+        if (S.fl[i] > 0) S.fl[i] = Math.max(0, S.fl[i] - dt * 2.6); else if (Math.random() < dt * .22) S.fl[i] = 1;
+        const w = Math.sin(t * S.sp[i] + S.ph[i]) * .5 + .5, f = S.fl[i], k = .16 + .62 * w * w + f * .75, b = S.base[i];
+        S.col[i * 3] = b.r * k + f * .22; S.col[i * 3 + 1] = b.g * k + f * .22; S.col[i * 3 + 2] = b.b * k + f * .22;
+        S.balls.setColorAt(i, _bc.copy(b).multiplyScalar(.45 + .75 * w + f * .6).lerp(WHITE, .12 + .2 * w + f * .45));
       }
-      S.geo.attributes.color.needsUpdate = true;
-    });
+      S.geo.attributes.color.needsUpdate = true; S.balls.instanceColor.needsUpdate = true;
+    }
     beams.forEach((b, i) => {
       const k = (.19 + .05 * Math.sin(t * .7 + i)) * LIGHT.dim / .7 * (LIGHT.col || LIGHT.rainbow ? 1.7 : 1);
       if (LIGHT.rainbow) _hc.setHSL((t * .08 + i / beams.length) % 1, 1, .55);

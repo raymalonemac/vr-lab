@@ -1,3 +1,4 @@
+import { ST } from './stations.js';
 import { adsToday, fit, setGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
    O'MALONE'S — an Irish pub, four times the floor of the lab (26 m × 26 m).
@@ -604,29 +605,6 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   }
   if (!low) for (const [x, z] of [[-2.2, BZ + 1.5], [-2, 3.2], [hw - 2.2, -hd + 2.2]]) { const p = new THREE.PointLight(0xffc680, 3.2, 8, 1.7); p.position.set(x, 2.4, z); group.add(p); }
 
-  /* ---------------- the session: a little jig of our own, quietly ---------------- */
-  const jig = (() => {
-    let ac = null, out = null, timer = null, next = 0, step = 0, on = false, wanted = true;
-    const D = [62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79, 81];                 /* D major, a fiddle's range */
-    const A = [[0, 2, 4, 7, 4, 2], [4, 5, 7, 9, 7, 5], [7, 9, 11, 9, 7, 4], [5, 4, 2, 4, 2, 0]];
-    const B = [[7, 9, 11, 9, 7, 9], [11, 9, 7, 5, 4, 5], [7, 4, 2, 4, 7, 9], [7, 5, 4, 2, 0, 0]];
-    const TUNE = [...A, ...A, ...B, ...B];
-    const hz = m => 440 * Math.pow(2, (m - 69) / 12), S = 60 / 116 / 3;     /* a jig: six quavers to the bar */
-    const note = (t, m, len, vol, type) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m);
-      const v = ac.createOscillator(), vg = ac.createGain(); v.frequency.value = 5.5; vg.gain.value = hz(m) * .006; v.connect(vg); vg.connect(o.frequency);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(out); o.start(t); v.start(t); o.stop(t + len + .02); v.stop(t + len + .02); };
-    const thump = (t, vol) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + .12); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g); g.connect(out); o.start(t); o.stop(t + .18); };
-    const tick = () => { if (!on) return;
-      while (next < ac.currentTime + .25) { const bar = TUNE[Math.floor(step / 6) % TUNE.length], i = step % 6;
-        note(next, D[bar[i]] + (Math.floor(step / 96) % 2 ? 0 : 0), S * 1.05, .2, 'sawtooth');
-        if (i === 0) { thump(next, .5); note(next, D[bar[0]] - 24, S * 3, .16, 'triangle'); } else if (i === 3) { thump(next, .3); note(next, D[bar[3]] - 17, S * 3, .1, 'triangle'); } else if (i === 2 || i === 5) thump(next, .12);
-        next += S; step++; } };
-    const start = () => { if (on) return; try { ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); if (ac.state === 'suspended') ac.resume();
-        if (!out) { out = ac.createGain(); out.gain.value = .1; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; out.connect(lp); lp.connect(ac.destination); }
-        on = true; next = ac.currentTime + .1; timer = setInterval(tick, 80); } catch (_) {} };
-    const stop = () => { on = false; clearInterval(timer); };
-    return { start, stop, toggle: () => { wanted = !on; on ? stop() : start(); }, get on() { return on; } };
-  })();
 
   /* seat keys and their pints */
   /* a real pint: the straight-sided glass with the bulge under the rim that pubs on this side of the ocean pour into (568 ml, 15 cm tall) */
@@ -707,27 +685,26 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     }
   }
 
-  /* ---------------- the music: a classic rock station from a real radio stream at 10 % (181.FM The Eagle; then ROCK ANTENNE
-     Classic Perlen, Radio Paradise's rock mix, 181.FM's rock if it does not answer); our own jig if no station answers.
+  /* ---------------- the music: a rock station without adverts at 10 % (stations.js). Nothing is made up here any more: no station, no music.
      Muting (the speaker behind the bar, or the SEISIÚN notice) is each person's own: nobody else's sound changes. */
   const music = (() => {
-    const URLS = ['https://listen.181fm.com/181-eagle_128k.mp3', 'https://stream.rockantenne.de/classic-perlen/stream/mp3', 'https://stream.radioparadise.com/rock-128', 'https://listen.181fm.com/181-rock_128k.mp3', 'https://listen.181fm.com/181-70s_128k.mp3'];
+    const URLS = [ST.rock, ST.fiprock, ST.rock, ST.paradis];
     let el = null, at = 0, muted = false, inside = false, wait = 0;
     const led = () => { if (speakerLed) speakerLed.material.color.set(muted ? 0x7a2a2e : 0x1f7a4e); };
     const next = () => { clearTimeout(wait); if (!inside || muted) return; at++; tryOne(); };
     function tryOne() {
       clearTimeout(wait);
-      if (at >= URLS.length) { jig.start(); return; }             /* no station: the house jig */
+      if (at >= URLS.length) return;
       el.src = URLS[at]; el.volume = .1;
       const p = el.play(); if (p && p.catch) p.catch(() => next());
       wait = setTimeout(() => { if (el.paused || el.readyState < 3) next(); }, 9000);   /* a station that never starts counts as silent */
     }
     function start() {
       if (!inside || muted) return;
-      if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); jig.stop(); }); }
+      if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); }); }
       at = 0; tryOne();
     }
-    function stop() { clearTimeout(wait); jig.stop(); if (el) { el.pause(); el.removeAttribute('src'); el.load(); } }
+    function stop() { clearTimeout(wait); if (el) { el.pause(); el.removeAttribute('src'); el.load(); } }
     return { enter() { inside = true; led(); start(); }, leave() { inside = false; stop(); }, toggle() { muted = !muted; led(); muted ? stop() : start(); }, get muted() { return muted; } };
   })();
 
@@ -753,6 +730,6 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     hud: 'Malone’s · appuie sur un tabouret ou une chaise pour t’asseoir · la porte verte derrière toi pour sortir',
     start: { x: 0, z: hd - 1.5, yaw: 0 },
     floor: { w: W, d: D, margin: .5 },
-    _seats: seats, _jig: jig, _music: music, _street: street, _darts: () => dartN, _board: board,
+    _seats: seats, _music: music, _street: street, _darts: () => dartN, _board: board,
   };
 }

@@ -2,14 +2,15 @@
 // ('vrlab.person'), lives on the SELF layer (mirrors see it, your eyes do not), and follows your head and hands.
 import { makePerson, disposePerson, cleanRecipe, DEFAULT_RECIPE } from "./build.js";
 import { makePuppet } from "./puppet.js";
+import { personRaw } from "../my-person.js";
 
-const SELF = 5, KEY = "vrlab.person";
+const SELF = 5;
 
 export function makePersonSelf(THREE, { parent, camera, low = false, ownHands = () => [null, null], isRay = () => false }) {
   const g = new THREE.Group(); parent.add(g);
   let me = null, puppet = null, worn = null, busy = false, check = 9;
   async function dress() {
-    let raw = null; try { raw = localStorage.getItem(KEY); } catch (_) {}
+    const raw = personRaw();
     const key = (raw || "") + "|" + isRay();
     if (busy || key === worn) return;
     busy = true;
