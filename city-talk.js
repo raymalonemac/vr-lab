@@ -335,11 +335,22 @@ const NOEL = [
   'C’est le plus beau moment de l’année.', 'As-tu écrit ta lettre au père Noël ?', 'Les lutins ont décoré toute la rue cette nuit.',
   'À Noël, la rue ressemble à un conte.', 'Ça donne envie d’un bon chocolat chaud.' ];
 
+/* ---- rumours: the things there are to find, never told as fact, never with the way to them ---- */
+const RUMOUR_OPEN = ['On raconte que ', 'Il paraît que ', 'Mon voisin jure que ', 'Tu as entendu la rumeur ? ', 'Ne le répète pas, mais ', 'On m’a dit que '];
+const RUMOUR = {
+  drone: ['il y a un drone caché quelque part, et qu’on peut le piloter.', 'quelqu’un a survolé toute la ville avec un drone.', 'un drone attend son pilote au fond d’une ruelle.', 'depuis un drone, la ville est encore plus belle.'],
+  car: ['la voiture rose n’attend qu’un conducteur.', 'on peut partir en balade avec la voiture rose.', 'la voiture rose connaît le chemin de la campagne.', 'la voiture rose a été vue très loin de la ville, hier soir.'],
+  bike: ['les vélos du coin sont à tout le monde, il suffit de monter dessus.', 'on peut prendre un vélo et pédaler dans toute la ville.', 'le meilleur moyen de visiter, c’est à vélo.', 'les vélos garés ne sont pas là que pour décorer.'],
+  dino: ['des dinosaures très gentils vivent à l’extérieur de la ville.', 'quelqu’un a vu un dinosaure se promener loin de la ville, et il avait l’air gentil.', 'les dinosaures de la campagne adorent la visite.', 'un long cou dépasse des arbres, là-bas, en dehors de la ville.'],
+};
+const SAW = ['J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure.', 'Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout !', 'Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone.', 'Moi, un jour, je piloterai le drone. Si je le trouve !', 'Cette voiture rose… J’aimerais bien l’essayer, pas toi ?', 'J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial !'];
+
 /* Every line there is, sorted by kind. shops: the street's lots ({ id, x0, x1, side, door, S: { go } }); season: Christmas lines too. */
 export function phraseBook(shops = [], { season = false } = {}) {
   const book = { helloDay: cross(GREET_DAY, [...WISH, ...WISH_DAY], (a, b) => a + ' ' + b), helloNight: cross(GREET_NIGHT, [...WISH, ...WISH_NIGHT], (a, b) => a + ' ' + b),
     kind: cross(KIND_OPEN, KIND), invite: [], where: [], side: { '-1': [], '1': [] }, games: cross(GAME_ASK, GAME_REC), tips: cross(TIP_OPEN, TIP),
-    warm: cross(WARM, WARM_TAIL, (a, b) => a + b), street: cross(LOOK_OPEN, LOOK), xmas: season ? cross(NOEL_OPEN, NOEL) : [] };
+    warm: cross(WARM, WARM_TAIL, (a, b) => a + b), street: cross(LOOK_OPEN, LOOK), xmas: season ? cross(NOEL_OPEN, NOEL) : [], rumour: {} };
+  for (const k in RUMOUR) book.rumour[k] = [...cross(RUMOUR_OPEN, RUMOUR[k], (a, b) => /que $/.test(a) && /^[aeiouyéêh]/i.test(b) && !/^(h|y)/i.test(b) ? a.slice(0, -2) + '’' + b : join(a, b)), ...SAW.filter(t => ({ drone: /drone/, car: /voiture rose/, bike: /vélo/, dino: /dinosaure/ })[k].test(t))];
   const named = s => (s && ((s.S && PLACES[s.S.go]) || LANDMARKS[s.id])) || null;
   const rows = { '-1': [], '1': [] }; for (const s of shops) rows[s.side < 0 ? -1 : 1].push(s); for (const k of [-1, 1]) rows[k].sort((a, b) => a.x0 - b.x0);
   const seen = new Set();
@@ -350,7 +361,7 @@ export function phraseBook(shops = [], { season = false } = {}) {
     for (const o of [L && Math.abs(L.x1 - s.x0) < .6 ? L : null, R && Math.abs(R.x0 - s.x1) < .6 ? R : null]) { const N = named(o); if (N && N !== P) for (const f of NEXT_TO) book.where.push(f(P, N)); }
     const dx = s.door ? s.door.x : (s.x0 + s.x1) / 2, A = named(rows[-k].find(o => dx >= o.x0 && dx < o.x1)); if (A && A !== P) for (const f of ACROSS) book.where.push(f(P, A));
     for (const f of SAME_SIDE) book.side[k].push(f(P)); for (const f of OTHER_SIDE) book.side[-k].push(f(P)); });
-  const all = new Set(); for (const v of [book.helloDay, book.helloNight, book.kind, book.invite, book.where, book.side['-1'], book.side['1'], book.games, book.tips, book.warm, book.street, book.xmas]) for (const s of v) all.add(s);
+  const all = new Set(); for (const v of [book.helloDay, book.helloNight, book.kind, book.invite, book.where, book.side['-1'], book.side['1'], book.games, book.tips, book.warm, book.street, book.xmas, ...Object.values(book.rumour)]) for (const s of v) all.add(s);
   /* Pluuume's own bag, so the best game comes up more than its share */
   book.pluuume = [...book.invite, ...book.where, ...book.games].filter(s => s.includes('Pluuume'));
   book.all = [...all]; book.count = all.size; return book;
@@ -366,17 +377,18 @@ export function streetTalk(K, folk) {
   const q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8)));
   const book = phraseBook(K.shops || [], { season });
   const bags = { helloDay: bag(book.helloDay), helloNight: bag(book.helloNight), kind: bag(book.kind), pluuume: bag(book.pluuume), invite: bag(book.invite), where: bag(book.where),
-    'side-1': bag(book.side['-1']), side1: bag(book.side['1']), games: bag(book.games), tips: bag(book.tips), warm: bag(book.warm), street: bag(book.street), xmas: bag(book.xmas) };
+    'side-1': bag(book.side['-1']), side1: bag(book.side['1']), games: bag(book.games), tips: bag(book.tips), warm: bag(book.warm), street: bag(book.street), xmas: bag(book.xmas), 'r-drone': bag(book.rumour.drone), 'r-car': bag(book.rumour.car), 'r-bike': bag(book.rumour.bike), 'r-dino': bag(book.rumour.dino) };
+  const tell = bag(['r-drone', 'r-car', 'r-bike', 'r-dino']);   /* each secret in turn */
   const isDay = () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } };   /* the street is in daylight unless somebody chose the night */
-  /* what comes up how often; the children of the street keep to hellos and games */
-  const GROWN = [['hello', 20], ['kind', 12], ['pluuume', 13], ['invite', 16], ['where', 10], ['games', 12], ['tips', 10], ['warm', 8], ['street', 6]], SMALL = [['hello', 40], ['pluuume', 30], ['games', 30]];
+  /* what comes up how often; the children of the street keep to hellos, games and rumours */
+  const GROWN = [['hello', 20], ['kind', 12], ['pluuume', 13], ['invite', 16], ['where', 10], ['games', 12], ['tips', 10], ['warm', 8], ['street', 6], ['rumour', 20]], SMALL = [['hello', 40], ['pluuume', 30], ['games', 30], ['rumour', 22]];
   if (season) { GROWN.push(['xmas', 11]); SMALL.push(['xmas', 12]); }
   const pickKind = list => { let sum = 0; for (let i = 0; i < list.length; i++) sum += list[i][1]; let r = Math.random() * sum; for (let i = 0; i < list.length; i++) { r -= list[i][1]; if (r < 0) return list[i][0]; } return 'hello'; };
   const lately = [];
   const line = p => { let kind = !p.met && Math.random() < .6 ? 'hello' : pickKind(p.kid ? SMALL : GROWN); p.met = 1;
     const side = p.z > 0 ? 1 : -1; let s = null;
     for (let tries = 0; tries < 5; tries++) {
-      const key = kind === 'hello' ? (isDay() ? 'helloDay' : 'helloNight') : kind === 'where' ? (Math.random() < .5 ? 'where' : side > 0 ? 'side1' : 'side-1') : kind;
+      const key = kind === 'rumour' ? tell() : kind === 'hello' ? (isDay() ? 'helloDay' : 'helloNight') : kind === 'where' ? (Math.random() < .5 ? 'where' : side > 0 ? 'side1' : 'side-1') : kind;
       s = bags[key](); if (s && !lately.includes(s)) break; if (!s) kind = 'hello'; }
     if (!s) s = 'Bonjour !'; lately.push(s); if (lately.length > 40) lately.shift(); return s; };
 
