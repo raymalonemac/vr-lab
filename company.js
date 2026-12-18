@@ -31,7 +31,7 @@ import { makeVoice } from './voice.js';
 
 const DEAD = {
   live: false, status: 'solo', peers: 0, names: () => [], voiceOn: false, muted: true,
-  update() {}, goto() {}, share() {}, act() {}, mic() { return true; },
+  update() {}, enter() {}, goto() {}, share() {}, act() {}, mic() { return true; },
   startVoice: async () => false, stopVoice() {}, leave() {}, who: () => '', invite: null,
   setLook() {}, saveLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }), loadLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }),
 };
@@ -261,6 +261,7 @@ export function makeCompany({
   /* ---- what the room asks for ------------------------------------------ */
 
   co.sees = id => net.peers.has(id) && visible(id);
+  co.enter = () => net.enter();
   co.goto = id => {
     net.goto(id);
     /* gone from where I was at once, bodies and voices, before the relay answers */

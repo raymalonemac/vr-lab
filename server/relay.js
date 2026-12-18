@@ -137,7 +137,7 @@ function enter(c, space) {
 
 function drop(c, why) {
   if (!clients.has(c.id)) return;
-  if (c.ok && !c.toldIn) tellIn(c);              /* a short visit still counts */
+  if (c.ok && c.inside && !c.toldIn) tellIn(c);              /* a short visit still counts */
   clients.delete(c.id);
   if (c.space && rooms.has(c.space)) {
     const r = rooms.get(c.space);
@@ -245,7 +245,7 @@ const cors = (req, res) => {
      node relay.js notify sms <SID> <token> <from> <to>   (a real text, Twilio)
      node relay.js notify ntfy my-secret-topic           (the free ntfy app)
      node relay.js notify test | off [sms|ntfy]
-   One text per visit; the same person back within ten minutes sends none. */
+   Sent when they really go in, not when the front page opens. One text per visit; the same person back within ten minutes sends none. */
 const NOTIFY_FILE = join(HERE, 'notify.json');
 const notifyCfg = () => { try { return JSON.parse(readFileSync(NOTIFY_FILE, 'utf8')); } catch { return {}; } };
 const lastTold = new Map();
@@ -325,6 +325,16 @@ function tellIn(c) {
   const dev = deviceOf(c.ua);
   notify(`🥽 ${c.name} vient d’entrer dans le VR Lab${dev ? ' sur ' + dev : ''}${c.invite ? '' : ' (porte ouverte)'}.` +
          (others.length ? ` Aussi présents : ${others.join(', ')}.` : ''), { who: c.name + '|' + c.ip });
+}
+
+/* The page connects as soon as it opens, to show who is inside. That is not a visit: the text waits for
+   the page to say the visitor has gone past the front page. With a name, tell at once; still "someone",
+   give the name up to 20 s to come (or until they leave), so the text says who it is. */
+function cameIn(c) {
+  if (c.inside) return;
+  c.inside = true;
+  if (c.name && c.name !== 'someone') tellIn(c);
+  else c.inTimer = setTimeout(() => tellIn(c), 20000);
 }
 
 const deviceOf = ua => /Quest 3/i.test(ua) ? 'un Quest 3' : /Quest 2/i.test(ua) ? 'un Quest 2' : /Quest|OculusBrowser/i.test(ua) ? 'un Quest'
@@ -750,11 +760,7 @@ function serve() {
           : `${c.name} is in, through the open door, from ${c.ip}`);
         enter(c, SPACES.has(m.space) ? m.space : 'lab');
         holdRay(c, m.name);
-        /* With a name already: tell at once. A first visit arrives as
-           "someone" before the name is typed: wait for it (up to 20 s, or
-           until they leave), so the text says who it is. */
-        if (c.name && c.name !== 'someone') tellIn(c);
-        else c.inTimer = setTimeout(() => tellIn(c), 20000);
+        if (m.in) cameIn(c);      /* a line that dropped and came back while they were inside */
         return;
       }
 
@@ -764,6 +770,7 @@ function serve() {
           c.pose = { h: vec(m.h, 7), l: vec(m.l, 7), r: vec(m.r, 7), t: num(m.tk) };
           break;
         }
+        case 'in': cameIn(c); break;
         case 'space': {
           if (!SPACES.has(m.space) || m.space === c.space) break;
           if (c.held) { c.wantSpace = m.space; break; }
@@ -796,7 +803,7 @@ function serve() {
           c.ray = rayPassOk(m.ray);
           if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           holdRay(c, m.name);
-          if (!c.toldIn) tellIn(c);                 /* the first-visit name has come */
+          if (c.inside && !c.toldIn) tellIn(c);     /* the first-visit name has come */
           break;
         }
         case 'lookSave': {

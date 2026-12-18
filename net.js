@@ -111,6 +111,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
     host: inv.host,
     tries: 0,
     shut: false,
+    inside: false,           /* false while only the front page is open: the relay texts Ray once it is true */
     look,
   };
 
@@ -137,7 +138,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
 
     ws.onopen = () => {
       net.tries = 0;
-      out({ t: 'hello', code: inv.code, name: net.name, space: net.space, ray: rayPassNow(), look: net.look || undefined });
+      out({ t: 'hello', code: inv.code, name: net.name, space: net.space, ray: rayPassNow(), look: net.look || undefined, in: net.inside || undefined });
     };
 
     ws.onmessage = e => {
@@ -238,6 +239,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
   net.setLook = L => { net.look = L; out({ t: 'look', look: L }); };
   net.pose = (h, l, r, tk) => { lastPose = { t: 'pose', h, l, r, tk }; };
   net.goto = s => { if (s !== net.space) { net.space = s; out({ t: 'space', space: s }); } };
+  net.enter = () => { if (net.inside) return; net.inside = true; out({ t: 'in' }); };   /* really in, not just on the front page */
   net.state = (k, v) => out({ t: 'state', k, v });
   net.act = (a, v) => out({ t: 'act', a, v });
   net.sig = (to, d) => out({ t: 'sig', to, d });

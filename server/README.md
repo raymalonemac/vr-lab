@@ -251,6 +251,7 @@ node relay.js notify               # where texts go
 node relay.js notify off sms       # or: off ntfy, or plain off for all
 ```
 
+It goes out when they really go in, not when the front page opens.
 The text names who came in, on what (a Quest 3, an iPhone…), and who else is
 already there: one per visit. A first visit waits for the typed name (up to
 20 s, or until they leave). The same person back within ten minutes sends

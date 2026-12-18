@@ -3934,6 +3934,7 @@ function enterDesktop() {
   /* with friends on the line, talking is on from the start (the browser asks once) */
   if (company.live && !company.voiceOn) company.startVoice();
   mode = 'desktop';
+  company.enter();                  /* past the front page: now the relay may say somebody came in */
   gate.classList.add('gone');
   hud.classList.add('on');
   camera.position.set(0, EYE, 0);
@@ -3998,6 +3999,7 @@ function reportResolution(session, scale, native) {
 renderer.xr.addEventListener('sessionstart', () => {
   company.resume && company.resume();
   mode = 'vr';
+  company.enter();
   if (gyro.on) stopGyro();          /* the headset owns the camera now */
   gate.classList.add('gone');
   hud.classList.remove('on');
