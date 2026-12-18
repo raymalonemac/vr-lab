@@ -4312,12 +4312,15 @@ btnHome.addEventListener('click', () => {
    side on a 390-wide screen. */
 const FOV = 62, H_FOV = 70, FOV_MAX = 74;
 
+let fitW = 0, fitH = 0;
 function fitCamera() {
+  if (renderer.xr.isPresenting) return;   /* the headset owns the picture; keepFit catches up on the way out */
   /* measured from the canvas itself, which CSS stretches over the whole
      screen, notch side included; innerWidth can come up short of that in a
      landscape iPhone and leave a bare strip down one edge */
   const cv = renderer.domElement;
   const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
+  fitW = w; fitH = h;
   camera.aspect = w / h;
   if (camera.aspect < 1) {
     const want = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(H_FOV) / 2) / camera.aspect);
@@ -4333,6 +4336,13 @@ function fitCamera() {
 fitCamera();
 addEventListener('resize', fitCamera);
 addEventListener('orientationchange', fitCamera);
+/* an iPhone can send both events BEFORE the turned page has its new size, and
+   nothing after: the upright picture then stays stretched across the wide
+   screen. So the canvas is also checked on every frame. */
+function keepFit() {
+  const cv = renderer.domElement;
+  if ((cv.clientWidth || window.innerWidth) !== fitW || (cv.clientHeight || window.innerHeight) !== fitH) fitCamera();
+}
 
 let last = 0;
 renderer.setAnimationLoop(now => {
@@ -4384,6 +4394,7 @@ renderer.setAnimationLoop(now => {
   }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
 
+  keepFit();
   renderer.render(scene, camera);
 });
 
