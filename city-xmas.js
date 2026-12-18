@@ -49,7 +49,7 @@ export function xmas(K) {
   for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('sph', 'plain', l, .17, w, x, y, 0, SNOW);
     if (p.kind === 'truck') snow(4.7, 2.3, -1, 3.34); else if (p.kind === 'pickup') { snow(1.1, 1.3, .15, 1.87); snow(1.9, 1.5, -1.66, 1.2); snow(.9, 1.5, 2.0, 1.1); } else if (p.kind === 'suv') { snow(2.3, 1.4, -.8, 1.85); snow(.9, 1.5, 1.6, 1.11); } else { snow(1.3, 1.2, -.3, 1.5); snow(.95, 1.4, 1.5, .94); snow(.4, 1.4, -2.1, 1.0); } }, RY);
   for (const b of spots.bench || []) put('box', 'plain', 1.7, .07, .42, b.x, .51, b.z, SNOW); for (const w of spots.wait || []) put('box', 'plain', 3.9, .12, 1.5, w.x, 2.63, w.side * (RW + 1.25), SNOW);
-  for (const t of spots.trees || []) { const z = t.side * (RW + 1.15); lump(t.x, 5.85, z, 2.2, .5, 2.2); lump(t.x + .8, 5.0, z + .3, 1.5, .4, 1.5); lump(t.x - .7, 5.15, z - .4, 1.6, .4, 1.6); lump(t.x, .1, z, 1.5, .3, 1.5); }
+  for (const t of spots.trees || []) { const z = t.side * (RW + 1.15); lump(t.x, .1, z, 1.5, .3, 1.5); }
 
   /* ---- the sheet the decorations are cut from: snowflake, star, wreath, candy cane, and the banner's two faces ---- */
   function sheet(i, x, y, z, w, h, nx, nz) { const tx = nz, tz = -nx, a = [x - tx * w / 2, y - h / 2, z - tz * w / 2], b = [x + tx * w / 2, y - h / 2, z + tz * w / 2], uv = i < 4 ? [i * .25, .5, i * .25 + .25, 1] : [0, i === 4 ? .25 : 0, 1, i === 4 ? .5 : .25];

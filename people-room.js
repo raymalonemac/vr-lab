@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 import { muteKey } from './room-radio.js';
 /* ---------------------------------------------------------------------------
    LA CABINE — the dressing room, with real people (people/build.js).
@@ -84,7 +85,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       }
     }
     const ledM = new THREE.MeshBasicMaterial({ color: ACC, toneMapped: false });
-    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(new THREE.BoxGeometry(2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
+    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(block(THREE, 2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
   }
   /* light on you from the mirror's side, so the mirror shows you well */
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(.6, 2.8, -2.2); group.add(sun);
@@ -110,7 +111,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const haloM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
     const haloG = new THREE.PlaneGeometry(.3, .3);
     const _add = add; const addBulb = (g, mat, x, y, z, par) => { const b = _add(g, mat, x, y, z, par); const h = new THREE.Mesh(haloG, haloM); h.position.set(x, y, z + .04); h.renderOrder = 5; par.add(h); return b; };
-    add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
+    add(block(THREE, MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
     const glass = makeMirror(THREE, renderer, MW, MH, low ? .4 : .75, 1);
     glass.position.z = .002; m.add(glass);
     const nx = low ? 5 : 8, ny = low ? 7 : 11;
@@ -123,8 +124,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   {
     const door = new THREE.Group();
     const wood = std('#2a3a3e', { roughness: .45, metalness: .3 }), frame = std('#d9e2e6', { roughness: .5 });
-    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(new THREE.BoxGeometry(w, h, .1), frame, x, y, 0, door);
-    const leaf = add(new THREE.BoxGeometry(1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
+    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(block(THREE, w, h, .1), frame, x, y, 0, door);
+    const leaf = add(block(THREE, 1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
     add(new THREE.SphereGeometry(.04, 14, 10), std('#d8b46a', { metalness: .7, roughness: .25 }), .4, 1.05, .05, door);
     const signT = tex(512, 160, (g, w, h) => {
       g.fillStyle = '#17a35a'; rr(g, 4, 4, w - 8, h - 8, 26); g.fill();
@@ -133,7 +134,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     });
     add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
     { const mk = muteKey(THREE); mk.position.set(.95, 1.4, .08); door.add(mk); keys.push(mk); }
-    const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
+    const hit = add(block(THREE, 1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
     hit.name = 'cabine-door';
     hit.userData = { hover: 0, down: 0, door: leaf, onSelect: () => { click(); leave(); } };
     keys.push(hit);
@@ -453,7 +454,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const frames = [0, 1, 2, 3].map(i => {
     const g = new THREE.Group();
     const rt = new THREE.WebGLRenderTarget(low ? 192 : 384, low ? 320 : 640);
-    add(new THREE.BoxGeometry(.98, 1.78, .04), std('#e4e7ec', { metalness: .45, roughness: .25 }), 0, 0, -.02, g);
+    add(block(THREE, .98, 1.78, .04), std('#e4e7ec', { metalness: .45, roughness: .25 }), 0, 0, -.02, g);
     add(new THREE.PlaneGeometry(.9, 1.5), new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false }), 0, .1, .003, g);
     const cv = document.createElement('canvas'); cv.width = 450; cv.height = 90;
     const lt = new THREE.CanvasTexture(cv); lt.colorSpace = THREE.SRGBColorSpace;

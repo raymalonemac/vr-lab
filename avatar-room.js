@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 import { roomRadio, muteKey } from './room-radio.js';
 /* ---------------------------------------------------------------------------
    LA CABINE — the avatar dressing room.
@@ -153,7 +154,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     }
     /* an LED line where the walls meet the floor */
     const ledM = new THREE.MeshBasicMaterial({ color: '#4fd6ff', toneMapped: false });
-    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(new THREE.BoxGeometry(2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
+    [[0, -S + .01, 0], [S - .01, 0, Math.PI / 2], [0, S - .01, 0], [-S + .01, 0, Math.PI / 2]].forEach(([x, z, ry]) => { const l = add(block(THREE, 2 * S, .012, .012), ledM, x, .02, z); l.rotation.y = ry; });
   }
   /* a soft key light on you, from the mirror's side, so the mirror shows you well */
   const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(.6, 2.6, -2.5); group.add(sun);
@@ -174,7 +175,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const bulbM = new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#ffe7b0', emissiveIntensity: 1.3, roughness: .3 });
   const mirrors = [0].map(w => {
     const m = new THREE.Group();
-    add(new THREE.BoxGeometry(MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
+    add(block(THREE, MW + .3, MH + .3, .05), silver, 0, 0, -.03, m);
     const glass = add(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: mirrorTex }), 0, 0, .002, m);
     glass.name = 'cabine-glass';
     /* bulbs all the way round */
@@ -356,7 +357,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const bgT = new THREE.CanvasTexture(bgCv); bgT.colorSpace = THREE.SRGBColorSpace; bgT.anisotropy = 4;
   const board = add(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: bgT, toneMapped: false }), 0, 0, 0, panelG);
   board.renderOrder = 1;
-  add(new THREE.BoxGeometry(PW + .06, PH + .06, .04), std(C.gold, { metalness: .5, roughness: .35 }), 0, 0, -.025, panelG);
+  add(block(THREE, PW + .06, PH + .06, .04), std(C.gold, { metalness: .5, roughness: .35 }), 0, 0, -.025, panelG);
   /* legs to the floor */
   
 
@@ -368,7 +369,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const face = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
     const side = new THREE.MeshStandardMaterial({ color: 0xd9c2a3, roughness: .6 });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .022), [side, side, side, side, face, side]);
+    const m = new THREE.Mesh(block(THREE, 1, 1, .022), [side, side, side, side, face, side]);
     m.renderOrder = 2; m.visible = false;
     m.userData = { hover: 0, down: 0, cv, t, side, onSelect: () => { if (!m.visible || !m.userData.press) return; m.userData.down = 1; click(); m.userData.press(); } };
     panelG.add(m); keys.push(m);
@@ -625,13 +626,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const g = new THREE.Group();
     const cv = document.createElement('canvas'); cv.width = 1000; cv.height = Math.round(1000 * bh / BW);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    add(new THREE.BoxGeometry(BW + .05, bh + .05, .03), std('#2a3240', { metalness: .4, roughness: .35 }), 0, 0, -.02, g);
+    add(block(THREE, BW + .05, bh + .05, .03), std('#2a3240', { metalness: .4, roughness: .35 }), 0, 0, -.02, g);
     add(new THREE.PlaneGeometry(BW, bh), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), 0, 0, 0, g);
     const S2 = { face, rows, cv, t, bh, title };
     rows.forEach(([, row], i) => {
       const y = bh / 2 - .2 - ROW / 2 - i * ROW;
       for (const [dir, tx, x] of [[-1, arrowL, .02], [1, arrowR, BW / 2 - .08]]) {
-        const k = new THREE.Mesh(new THREE.BoxGeometry(.11, .11, .03), [sideM, sideM, sideM, sideM, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }), sideM]);
+        const k = new THREE.Mesh(block(THREE, .11, .11, .03), [sideM, sideM, sideM, sideM, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }), sideM]);
         k.position.set(x, y, .02); k.renderOrder = 2;
         k.userData = { hover: 0, down: 0, base: .02, sec: S2, onSelect: () => { k.userData.down = 1; click(); lastSec = S2; stepRow(row, dir); } };
         g.add(k); keys.push(k);
@@ -708,9 +709,9 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   {
     const door = new THREE.Group();
     const wood = std('#9a6a42', { roughness: .55 }), frame = std('#e9d3b8', { roughness: .6 });
-    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(new THREE.BoxGeometry(w, h, .1), frame, x, y, 0, door);
-    const leaf = add(new THREE.BoxGeometry(1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
-    for (const [y, h] of [[1.6, .7], [.6, .8]]) add(new THREE.BoxGeometry(.8, h, .012), std('#8a5a36', { roughness: .5 }), 0, y, .02, door);
+    for (const [x, y, w, h] of [[-.58, 1.12, .1, 2.3], [.58, 1.12, .1, 2.3], [0, 2.3, 1.26, .12]]) add(block(THREE, w, h, .1), frame, x, y, 0, door);
+    const leaf = add(block(THREE, 1.06, 2.18, .05), wood, 0, 1.09, -.01, door);
+    for (const [y, h] of [[1.6, .7], [.6, .8]]) add(block(THREE, .8, h, .012), std('#8a5a36', { roughness: .5 }), 0, y, .02, door);
     add(new THREE.SphereGeometry(.04, 14, 10), std(C.gold, { metalness: .7, roughness: .25 }), .4, 1.05, .05, door);
     /* the lit sign over it */
     const signT = tex(512, 160, (g, w, h) => {
@@ -721,7 +722,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     add(new THREE.PlaneGeometry(.75, .235), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false }), 0, 2.56, .06, door);
     { const mk = muteKey(THREE); mk.position.set(.95, 1.4, .08); door.add(mk); keys.push(mk); }
     /* the whole door is the button: point at it and press */
-    const hit = add(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
+    const hit = add(block(THREE, 1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 1.12, .05, door);
     hit.name = 'cabine-door';
     hit.userData = { hover: 0, down: 0, base: .05, onSelect: () => { click(); leave(); } };
     keys.push(hit);

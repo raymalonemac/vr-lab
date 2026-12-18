@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the shop fronts and their doors.
 
@@ -266,7 +267,7 @@ export function shopFronts(K) {
     const base = new THREE.Group(); base.position.set(x, 0, s.zf - s.side * .05); base.rotation.y = s.side < 0 ? 0 : Math.PI; group.add(base);
     const n = wide > 150 ? 2 : 1, lw = wide / 100 / n, mat = new THREE.MeshBasicMaterial({ map: leafTex(S.door[0], S.door[2]), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24 }), leaves = [];
     for (let i = 0; i < n; i++) { const piv = new THREE.Group(), dir = n === 1 ? 1 : (i ? -1 : 1); piv.position.x = n === 1 ? -lw / 2 : (i ? lw : -lw);
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw - .012, 2.28, .05), mat); leaf.position.set(dir * lw / 2, 1.14, 0); piv.add(leaf); base.add(piv); piv.userData.dir = dir; leaves.push(leaf); }
+      const leaf = new THREE.Mesh(block(THREE, lw - .012, 2.28, .05), mat); leaf.position.set(dir * lw / 2, 1.14, 0); piv.add(leaf); base.add(piv); piv.userData.dir = dir; leaves.push(leaf); }
     const ready = S.go && (S.go === 'lab' || (K.can && K.can(S.go)));
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .25), new THREE.MeshBasicMaterial({ map: tagTex(S.go && !ready ? S.tag + ' · bientôt' : S.tag), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(0, 2.62, .16); tag.renderOrder = 6; base.add(tag);
     const d = { s, S, x, base, leaves, tag, mat, open: 0, want: 0, hover: 0, busy: 0, note: 0 };

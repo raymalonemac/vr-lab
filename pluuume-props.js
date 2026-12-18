@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* The things in Pluuume's living room, after the family's own.
 
    The tree in its wicker basket with warm white fairy lights and rose,
@@ -87,18 +88,18 @@ export function makeProps(THREE) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H), wallMat);
       m.position.set(x, H / 2, z); m.rotation.y = ry; g.add(m);
       const trim = std({ color: 0xf6f4ef, roughness: .45 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(len, .16, .03), trim);
+      const base = new THREE.Mesh(block(THREE, len, .16, .03), trim);
       base.position.set(x, .08, z); base.rotation.y = ry; base.translateZ(.015); g.add(base);
       /* white panelling below a chair rail, gold-edged panels */
-      const wains = new THREE.Mesh(new THREE.BoxGeometry(len, .9, .02), trim); wains.position.set(x, .45, z); wains.rotation.y = ry; wains.translateZ(.012); g.add(wains);
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(len, .05, .05), trim); rail.position.set(x, .92, z); rail.rotation.y = ry; rail.translateZ(.025); g.add(rail);
+      const wains = new THREE.Mesh(block(THREE, len, .9, .02), trim); wains.position.set(x, .45, z); wains.rotation.y = ry; wains.translateZ(.012); g.add(wains);
+      const rail = new THREE.Mesh(block(THREE, len, .05, .05), trim); rail.position.set(x, .92, z); rail.rotation.y = ry; rail.translateZ(.025); g.add(rail);
       const gold = std({ color: 0xd4b06a, metalness: .7, roughness: .3 });
       const nP = Math.floor(len / 1.2), pw = len / nP;
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(len, .66), new THREE.MeshStandardMaterial({ map: panelTex(nP), transparent: true, metalness: .6, roughness: .35 }));
       panel.position.set(x, .47, z); panel.rotation.y = ry; panel.translateZ(.024); g.add(panel);
       /* crown moulding along the ceiling */
-      const crown = new THREE.Mesh(new THREE.BoxGeometry(len, .18, .12), trim); crown.position.set(x, H - .09, z); crown.rotation.y = ry; crown.translateZ(.06); g.add(crown);
-      const crownGold = new THREE.Mesh(new THREE.BoxGeometry(len, .02, .13), gold); crownGold.position.set(x, H - .19, z); crownGold.rotation.y = ry; crownGold.translateZ(.065); g.add(crownGold);
+      const crown = new THREE.Mesh(block(THREE, len, .18, .12), trim); crown.position.set(x, H - .09, z); crown.rotation.y = ry; crown.translateZ(.06); g.add(crown);
+      const crownGold = new THREE.Mesh(block(THREE, len, .02, .13), gold); crownGold.position.set(x, H - .19, z); crownGold.rotation.y = ry; crownGold.translateZ(.065); g.add(crownGold);
     });
 
     /* the tall window, sheer white and striped brown curtains, snow outside */
@@ -114,7 +115,7 @@ export function makeProps(THREE) {
     glass.position.set(0, 1.45, 0); win.add(glass);
     const frameMat = std({ color: 0xf5f4f0, roughness: .5 });
     [[0, 2.33, .8, .1], [0, .57, .8, .1], [-.36, 1.45, .08, 1.86], [.36, 1.45, .08, 1.86]].forEach(([x, y, w, h]) => {
-      const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, .08), frameMat); f.position.set(x, y, .04); win.add(f);
+      const f = new THREE.Mesh(block(THREE, w, h, .08), frameMat); f.position.set(x, y, .04); win.add(f);
     });
     const sheer = new THREE.Mesh(new THREE.PlaneGeometry(.6, 1.55, 24, 1), std({ color: 0xffffff, transparent: true, opacity: .55, roughness: 1, side: THREE.DoubleSide }));
     { const p = sheer.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 40) * .012); sheer.geometry.computeVertexNormals(); }
@@ -130,10 +131,10 @@ export function makeProps(THREE) {
     const rail = new THREE.Group(); rail.position.set(W / 2 - 1.4, 0, -3.0); g.add(rail);
     const RL = 6.4;
     const wood = std({ color: 0xe3c08a, roughness: .55 });
-    const top = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, RL), wood); top.position.set(0, .98, RL / 2); rail.add(top);
-    for (let i = 0; i <= 52; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.035, .95, .035), wood); b.position.set(0, .48, i * RL / 52); rail.add(b); }
-    const post2 = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.1, .11), wood); post2.position.set(0, .55, RL); rail.add(post2);
-    const post = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.1, .11), wood); post.position.set(0, .55, 0); rail.add(post);
+    const top = new THREE.Mesh(block(THREE, .09, .07, RL), wood); top.position.set(0, .98, RL / 2); rail.add(top);
+    for (let i = 0; i <= 52; i++) { const b = new THREE.Mesh(block(THREE, .035, .95, .035), wood); b.position.set(0, .48, i * RL / 52); rail.add(b); }
+    const post2 = new THREE.Mesh(block(THREE, .11, 1.1, .11), wood); post2.position.set(0, .55, RL); rail.add(post2);
+    const post = new THREE.Mesh(block(THREE, .11, 1.1, .11), wood); post.position.set(0, .55, 0); rail.add(post);
     const pts = []; for (let i = 0; i <= 80; i++) pts.push(new THREE.Vector3(Math.sin(i * .9) * .05, 1.06 + Math.sin(i * .5) * .03, i * RL / 80));
     const garlandCurve = new THREE.CatmullRomCurve3(pts);
     const garland = new THREE.Mesh(new THREE.TubeGeometry(garlandCurve, 240, .07, 8), std({ color: 0x1f4a32, roughness: .9 }));
@@ -152,9 +153,9 @@ export function makeProps(THREE) {
     const b2 = new THREE.Mesh(new THREE.ExtrudeGeometry(upper, { depth: .09, bevelEnabled: false }), top2);
     guitar.add(b1, b2);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(.055, 20), std({ color: 0x111111 })); hole.position.set(0, .02, .091); guitar.add(hole);
-    const neck = new THREE.Mesh(new THREE.BoxGeometry(.055, .55, .03), std({ color: 0x4a3020 })); neck.position.set(0, .52, .08); guitar.add(neck);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(.075, .16, .03), std({ color: 0x3a2418 })); head.position.set(0, .86, .07); guitar.add(head);
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(.14, .025, .01), std({ color: 0x3a2418 })); bridge.position.set(0, -.16, .095); guitar.add(bridge);
+    const neck = new THREE.Mesh(block(THREE, .055, .55, .03), std({ color: 0x4a3020 })); neck.position.set(0, .52, .08); guitar.add(neck);
+    const head = new THREE.Mesh(block(THREE, .075, .16, .03), std({ color: 0x3a2418 })); head.position.set(0, .86, .07); guitar.add(head);
+    const bridge = new THREE.Mesh(block(THREE, .14, .025, .01), std({ color: 0x3a2418 })); bridge.position.set(0, -.16, .095); guitar.add(bridge);
 
     /* a low black sideboard on the left wall, for the little things */
     /* a little round wooden side table, for the lantern */
@@ -237,7 +238,7 @@ export function makeProps(THREE) {
     const ply = canvas(256, 256, (c, w, h) => { c.fillStyle = '#e2d2b4'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(150,120,80,.18)'; for (let i = 0; i < 40; i++) { c.lineWidth = 1 + Math.random() * 2; c.beginPath(); const y = Math.random() * h; c.moveTo(0, y); c.bezierCurveTo(w * .3, y + 8, w * .7, y - 8, w, y + 3); c.stroke(); } });
     const plyMat = std({ map: ply, roughness: .75 });
     const S = .42, Hb = .26;
-    const base = new THREE.Mesh(new THREE.BoxGeometry(S, Hb, S), plyMat); base.position.y = Hb / 2; g.add(base);
+    const base = new THREE.Mesh(block(THREE, S, Hb, S), plyMat); base.position.y = Hb / 2; g.add(base);
     const label = canvas(512, 512, () => {});
     const paintLabel = (n) => {
       const { c } = label.userData, w = 512, h = 512;
@@ -260,7 +261,7 @@ export function makeProps(THREE) {
     };
     const lidMat = [plyMat, plyMat, std({ map: label, roughness: .6 }), plyMat, plyMat, plyMat];
     const lidPivot = new THREE.Group(); lidPivot.position.set(0, Hb, -S / 2); g.add(lidPivot);
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(S + .01, .025, S + .01), lidMat); lid.position.set(0, .0125, S / 2); lidPivot.add(lid);
+    const lid = new THREE.Mesh(block(THREE, S + .01, .025, S + .01), lidMat); lid.position.set(0, .0125, S / 2); lidPivot.add(lid);
     const inside = new THREE.Mesh(new THREE.PlaneGeometry(S - .03, S - .03), std({ color: 0xffe9b0, emissive: 0xffc860, emissiveIntensity: .6 }));
     inside.rotation.x = -Math.PI / 2; inside.position.y = Hb - .02; g.add(inside);
     return { group: g, lidPivot, pick: [base, lid], paintLabel, top: new THREE.Vector3(0, Hb + .05, 0) };
@@ -279,7 +280,7 @@ export function makeProps(THREE) {
     lathe([[.0, 0], [.17, .02], [.2, .15], [.22, .35], [.2, .55], [.15, .68], [0, .7]], red, .2);
     lathe([[.215, 0], [.235, .04], [.215, .08]], white, .26);
     const belt = new THREE.Mesh(new THREE.TorusGeometry(.215, .025, 8, 32), black); belt.rotation.x = Math.PI / 2; belt.position.y = .55; g.add(belt);
-    const buckle = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, .02), std({ color: 0x222222, metalness: .5 })); buckle.position.set(0, .55, .225); g.add(buckle);
+    const buckle = new THREE.Mesh(block(THREE, .09, .07, .02), std({ color: 0x222222, metalness: .5 })); buckle.position.set(0, .55, .225); g.add(buckle);
     [-.16, .16].forEach(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(.065, 12, 10), white); m.scale.set(1.2, .9, 1); m.position.set(x * .7, .56, .19); g.add(m); });
     const beard = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 14, 0, Math.PI * 2, 0, Math.PI * .7), white); beard.rotation.x = Math.PI; beard.position.set(0, .96, .05); beard.scale.set(1, 1.35, .9); g.add(beard);
     const face = new THREE.Mesh(new THREE.SphereGeometry(.12, 20, 14), skin); face.position.set(0, 1.03, .03); g.add(face);
@@ -360,8 +361,8 @@ export function makeProps(THREE) {
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a0, toneMapped: false })); lamp.position.set(.3, .24, 0); g.add(lamp);
     const chimney = new THREE.Mesh(new THREE.CylinderGeometry(.04, .03, .1, 16), BRONZE_DK); chimney.position.set(.2, .32, 0); g.add(chimney);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), BRONZE); dome.position.set(.06, .3, 0); g.add(dome);
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(.2, .26, .22), BRONZE); cab.position.set(-.15, .25, 0); g.add(cab);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(.24, .025, .26), BRONZE_DK); roof.position.set(-.15, .39, 0); g.add(roof);
+    const cab = new THREE.Mesh(block(THREE, .2, .26, .22), BRONZE); cab.position.set(-.15, .25, 0); g.add(cab);
+    const roof = new THREE.Mesh(block(THREE, .24, .025, .26), BRONZE_DK); roof.position.set(-.15, .39, 0); g.add(roof);
     const scene = canvas(128, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(1, '#ffd890'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#d23a2a'; c.beginPath(); c.arc(64, 78, 26, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 50, 16, 0, 7); c.fill(); c.fillStyle = '#f4c8a8'; c.beginPath(); c.arc(64, 46, 10, 0, 7); c.fill(); c.fillStyle = '#d23a2a'; c.beginPath(); c.moveTo(52, 40); c.lineTo(64, 18); c.lineTo(76, 40); c.fill(); glitter(c, w, h, ['#ffffff', '#fff2c0'], 400); });
     const winMat = new THREE.MeshBasicMaterial({ map: scene, toneMapped: false });
     /* the cab is a snow globe: glitter swirls round Santa inside */
@@ -376,8 +377,8 @@ export function makeProps(THREE) {
   /* a wagon for the train: bronze, open, with a sign on the side facing her */
   function wagon() {
     const g = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(.4, .16, .24), BRONZE); box.position.y = .14; g.add(box);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .26), BRONZE_DK); rim.position.y = .23; g.add(rim);
+    const box = new THREE.Mesh(block(THREE, .4, .16, .24), BRONZE); box.position.y = .14; g.add(box);
+    const rim = new THREE.Mesh(block(THREE, .42, .02, .26), BRONZE_DK); rim.position.y = .23; g.add(rim);
     [.12, -.12].forEach(x => [.1, -.1].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .025, 16), BRONZE_DK); w.rotation.x = Math.PI / 2; w.position.set(x, .05, z); g.add(w); }));
     const tex = canvas(256, 160, () => {});
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(.38, .24), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
@@ -399,11 +400,11 @@ export function makeProps(THREE) {
     });
     const mat = std({ map: paper, roughness: .55 });
     const S = .34 + (i % 3) * .03, Hb = .26 + (i % 2) * .06;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(S, Hb, S), mat); box.position.y = Hb / 2; g.add(box);
+    const box = new THREE.Mesh(block(THREE, S, Hb, S), mat); box.position.y = Hb / 2; g.add(box);
     const lid = new THREE.Group(); lid.position.y = Hb; g.add(lid);
-    const lidBox = new THREE.Mesh(new THREE.BoxGeometry(S + .03, .06, S + .03), mat); lidBox.position.y = .03; lid.add(lidBox);
+    const lidBox = new THREE.Mesh(block(THREE, S + .03, .06, S + .03), mat); lidBox.position.y = .03; lid.add(lidBox);
     const ribbon = std({ color: 0xd9b54a, metalness: .5, roughness: .35 });
-    const r1 = new THREE.Mesh(new THREE.BoxGeometry(S + .035, .062, .05), ribbon); r1.position.y = .03; lid.add(r1);
+    const r1 = new THREE.Mesh(block(THREE, S + .035, .062, .05), ribbon); r1.position.y = .03; lid.add(r1);
     [-1, 1].forEach(s => { const bow = new THREE.Mesh(new THREE.TorusGeometry(.05, .018, 8, 16), ribbon); bow.position.set(s * .045, .09, 0); bow.rotation.set(0, Math.PI / 2, s * .5); lid.add(bow); });
     const tagTex = canvas(320, 220, () => {});
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(.37, .255), new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, toneMapped: false }));

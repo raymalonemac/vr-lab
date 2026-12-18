@@ -27,6 +27,7 @@
    and 25 %. Same save: the app and this room share the GitHub Pages origin,
    so her name, stars and baubles are the ones she has in the app. */
 
+import { block, softBox, soften } from './soft.js';
 import { lineBag } from './pluuume-lines.js';
 import { makeProps } from './pluuume-props.js';
 import { makeDeco } from './pluuume-deco.js';
@@ -349,7 +350,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off, true), 2400, .008, 5, true), railMat));
   });
   const nSl = Math.floor(trackCurve.getLength() / .1);
-  const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .015, .035), sleeperMat, nSl);
+  const sleepers = new THREE.InstancedMesh(block(THREE, .16, .015, .035), sleeperMat, nSl);
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
   for (let i = 0; i < nSl; i++) {
     const u = i / nSl, p = trackCurve.getPointAt(u); trackCurve.getTangentAt(u, _t);
@@ -494,21 +495,21 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   {
     const door = new THREE.Group(); door.position.set(DOORX, 0, DOORZ); door.rotation.y = -Math.PI / 2; group.add(door);
     const trimM = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .45 });
-    for (const [x, y, w, h] of [[-.58, 1.13, .1, 2.3], [.58, 1.13, .1, 2.3], [0, 2.32, 1.26, .12]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .1), trimM); b.position.set(x, y, 0); door.add(b); }
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.06, 2.2, .05), new THREE.MeshStandardMaterial({ color: 0xe86a92, roughness: .45 })); leaf.position.set(0, 1.1, -.01); door.add(leaf);
+    for (const [x, y, w, h] of [[-.58, 1.13, .1, 2.3], [.58, 1.13, .1, 2.3], [0, 2.32, 1.26, .12]]) { const b = new THREE.Mesh(block(THREE, w, h, .1), trimM); b.position.set(x, y, 0); door.add(b); }
+    const leaf = new THREE.Mesh(block(THREE, 1.06, 2.2, .05), new THREE.MeshStandardMaterial({ color: 0xe86a92, roughness: .45 })); leaf.position.set(0, 1.1, -.01); door.add(leaf);
     const knobD = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .7, roughness: .3 })); knobD.position.set(.4, 1.05, .05); door.add(knobD);
     const sign = canvasTex(640, 200);
     (c => { c.fillStyle = '#fff8ef'; c.beginPath(); c.roundRect(6, 6, 628, 188, 40); c.fill(); c.lineWidth = 6; c.strokeStyle = '#d4b06a'; c.stroke();
       c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 64px ${FONT}`; c.fillText('👗 Cabine d’essayage', 320, 104); })(sign.ctx); sign.tex.needsUpdate = true;
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .34), new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true, toneMapped: false })); sm.position.set(0, 2.62, .06); door.add(sm);
     /* the whole door is the button */
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(0, 1.13, .06); door.add(hit);
+    const hit = new THREE.Mesh(block(THREE, 1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(0, 1.13, .06); door.add(hit);
     hit.userData.onSelect = () => { sfx.tap && sfx.tap(); if (goCabine) goCabine(); };
     DOOR_KEYS.push(hit);
     /* a tall mirror between the door and the guitar: walk past and see yourself */
     if (renderer) {
       const mg = new THREE.Group(); mg.position.set(ROOMP.W / 2 - .78, 0, -ROOMP.D / 2 + .1); group.add(mg);   /* on the back wall, in the corner by the door */
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.0, .05), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .6, roughness: .3 })); fr.position.set(0, 1.2, -.02); mg.add(fr);
+      const fr = new THREE.Mesh(block(THREE, 1.0, 2.0, .05), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .6, roughness: .3 })); fr.position.set(0, 1.2, -.02); mg.add(fr);
       const glass = makeMirror(THREE, renderer, .88, 1.88, low ? .4 : .7); glass.position.set(0, 1.2, .01); mg.add(glass);
     }
   }
@@ -525,7 +526,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   boardMesh.position.set(TVX, BOARD_Y, TVZ + .19);
   boardMesh.userData.onSelect = () => { if (lastLine) speak(lastLine); };
   group.add(boardMesh);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(BW + .16, BH + .16, .06), new THREE.MeshStandardMaterial({ color: 0xd4b06a, roughness: .3, metalness: .7 }));
+  const frame = new THREE.Mesh(block(THREE, BW + .16, BH + .16, .06), new THREE.MeshStandardMaterial({ color: 0xd4b06a, roughness: .3, metalness: .7 }));
   frame.position.set(TVX, BOARD_Y, TVZ + .155); group.add(frame);
   const MZ = TVZ - .05 + .32, MY = FIRE.mantelY;
   [-.92, -.74, -.56].forEach((dx, i) => { const J = HOME.jars[i]; J.group.position.set(TVX + dx, MY, MZ); J.group.rotation.y = .1 * (i - 1); group.add(J.group); });
@@ -1117,7 +1118,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const pane = canvasTex(1024, 1024);
   const paneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pane.tex, transparent: true, toneMapped: false }));
   paneMesh.position.set(0, 1.42, -1.45); paneMesh.visible = false; group.add(paneMesh);
-  const paneFrame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .03), new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: .5 }));
+  const paneFrame = new THREE.Mesh(block(THREE, 1, 1, .03), new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: .5 }));
   paneFrame.position.set(0, 1.42, -1.47); paneFrame.visible = false; group.add(paneFrame);
   const frost = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
     const g = c.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#eef6ff'); g.addColorStop(1, '#dde9f8'); c.fillStyle = g; c.fillRect(0, 0, 512, 512);
@@ -1294,7 +1295,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const MAZE = new THREE.Group(); MAZE.position.set(0, 1.0, -1.25); MAZE.rotation.x = -.75; MAZE.visible = false; group.add(MAZE);
   const mazeBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0xbfe3d0, roughness: .9 }));
   MAZE.add(mazeBoard);
-  const mazeRim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.18, .04), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: .6 }));
+  const mazeRim = new THREE.Mesh(block(THREE, 1.18, 1.18, .04), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: .6 }));
   mazeRim.position.z = -.025; MAZE.add(mazeRim);
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7, emissive: 0x506070, emissiveIntensity: .25 });
   let mazeWalls = null;
@@ -1324,7 +1325,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       if (r < n - 1 && !conn[c].has(c + n)) segs.push([x0 + cs / 2, y0 - cs, cs + .018, .018]);
     }
     segs.push([0, S / 2, S + .02, .02], [0, -S / 2, S + .02, .02], [-S / 2, 0, .02, S + .02], [S / 2, 0, .02, S + .02]);
-    mazeWalls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), wallMat, segs.length);
+    mazeWalls = new THREE.InstancedMesh(softBox(THREE), soften([wallMat])[0], segs.length);
     const mtx = new THREE.Matrix4();
     segs.forEach(([x, y, w, h], i) => { mtx.compose(new THREE.Vector3(x, y, .025), new THREE.Quaternion(), new THREE.Vector3(w, h, .05)); mazeWalls.setMatrixAt(i, mtx); });
     MAZE.add(mazeWalls);
@@ -1413,7 +1414,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       const cols = n <= 4 ? n : Math.ceil(n / 2), rows = n <= 4 ? 1 : 2, w = .5 / cols, d = rows === 1 ? .22 : .16;
       for (let i = 0; i < n; i++) {
         const m = slices[sliceAt++], r = Math.floor(i / cols), k = i % cols;
-        m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(w - .012, .05, d - .012);
+        m.geometry.dispose(); m.geometry = block(THREE, w - .012, .05, d - .012);
         m.geometry.groups.forEach((g, gi) => { g.materialIndex = gi === 2 ? 0 : 1; });   /* top in the colour, sides in chocolate */
         m.material[1] = new THREE.MeshStandardMaterial({ color: 0x5a2f1a, roughness: .4 });
         m.position.set(at.x - .25 + (k + .5) * w, at.y + .035, at.z - (rows - 1) * d / 2 + r * d);
@@ -1921,7 +1922,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     new THREE.MeshStandardMaterial({ color: 0xe0202a, emissive: 0x7a0008, emissiveIntensity: .6, roughness: .3, metalness: .1 }));
   quit.add(quitBall);
   const quitX = new THREE.Group(); quitX.position.z = .082; quit.add(quitX);
-  [1, -1].forEach(k => { const bar = new THREE.Mesh(new THREE.BoxGeometry(.11, .022, .012), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); bar.rotation.z = k * Math.PI / 4; quitX.add(bar); });
+  [1, -1].forEach(k => { const bar = new THREE.Mesh(block(THREE, .11, .022, .012), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); bar.rotation.z = k * Math.PI / 4; quitX.add(bar); });
   show(quitBall, false);
   let quitHover = 0;
   function quitGame() {

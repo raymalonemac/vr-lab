@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 import { roomRadio, muteKey } from './room-radio.js';
 import { softBox, soften } from './soft.js';
 import { wallMirror } from './avatar-room.js';
@@ -65,8 +66,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
       g.fillStyle = '#0a0d14'; g.fillRect(22, 22, w - 44, h * .42); const sg = g.createLinearGradient(0, 22, 0, h * .5); sg.addColorStop(0, 'rgba(60,80,140,.6)'); sg.addColorStop(1, 'rgba(255,180,110,.5)'); g.fillStyle = sg; g.fillRect(22, 22, w - 44, h * .42);
       g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#c9a227'; g.fillRect(w - 26, h * .52, 10, 28); });
     const mat = new THREE.MeshBasicMaterial({ map: t }), piv = new THREE.Group(); piv.position.x = -.5; base.add(piv);
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1, 2.2, .05), mat); leaf.position.set(.5, 1.1, .04); piv.add(leaf);
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.32, .06), new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .6 })); fr.position.set(0, 1.16, -.01); base.add(fr);
+    const leaf = new THREE.Mesh(block(THREE, 1, 2.2, .05), mat); leaf.position.set(.5, 1.1, .04); piv.add(leaf);
+    const fr = new THREE.Mesh(block(THREE, 1.2, 2.32, .06), new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .6 })); fr.position.set(0, 1.16, -.01); base.add(fr);
     const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .22), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 92, (g, w, h) => { g.fillStyle = '#0c2414'; g.fillRect(0, 0, w, h); g.shadowColor = '#3dff8a'; g.shadowBlur = 16; g.fillStyle = '#5dffa0'; g.font = '900 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE', w / 2, h / 2 + 4, w - 20); }) })); ex.position.set(0, 2.52, .04); base.add(ex);
     { const mk = muteKey(THREE); mk.position.set(1.02, 1.4, .05); base.add(mk); keys.push(mk); }   /* by the door: the music, on or off */
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .22), new THREE.MeshBasicMaterial({ map: tagTex(label), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(0, 2.85, .1); tag.renderOrder = 6; base.add(tag);
@@ -93,7 +94,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   let adrift = () => false;   /* a room may let you wander far from your seat and still call it yours (the planetarium, out among the stars) */
   const seats = []; let mySeat = null, seatClock = 0; const seatMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _h = new THREE.Vector3();
   const seat = (x, z, yaw, drop = .38, y0 = 0, size = .5) => { const w = world(x, y0, z), f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(frame), st = { x: w.x, z: w.z, y: w.y, yaw: Math.atan2(-f.x, -f.z), drop };   /* y: how high the ground under the seat is */
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(size, .6, size), seatMat); hit.position.set(st.x, st.y + .6, st.z); hit.name = 'room-seat'; group.add(hit);
+    const hit = new THREE.Mesh(block(THREE, size, .6, size), seatMat); hit.position.set(st.x, st.y + .6, st.z); hit.name = 'room-seat'; group.add(hit);
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); const at = freeSeat(st); mySeat = at; sitAt({ x: at.x, z: at.z, yaw: at.yaw, drop: at.drop - at.y }); } }; keys.push(hit); seats.push(st); return st; };
 
   /* turn the lists into meshes: call once, when everything has been put */

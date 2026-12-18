@@ -7,6 +7,7 @@
    metroGround(K, …)  early, from city-park.js: picks and flattens the country spots
    cityMetro(K)       the entrances; .spot(id) where you stand when you come up
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { bag } from './mesh-bag.js';
 import { STOPS, LINE, badge } from './metro-line.js';
 const P = Math.PI;
@@ -58,7 +59,7 @@ export function cityMetro(K) {
   /* the hole: the ground is not cut. Where the opening is really in sight (the first sheet marks it), the depth is wiped (the second), and the stairs show */
   const holeG = new THREE.PlaneGeometry(W * 2, L * 2 + .1).rotateX(-P / 2), mark = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12 });
   const wipe = new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'void main() { gl_FragColor = vec4(.02, .02, .022, 1.); gl_FragDepth = 1.; }', depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.ZeroStencilOp });
-  const hitG = new THREE.BoxGeometry(W * 2 + .2, 1.9, L * 2), hitM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const hitG = block(THREE, W * 2 + .2, 1.9, L * 2), hitM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   const badgeT = tex(256, 256, (g, S) => badge(g, S / 2, S / 2, S / 2 - 3)), badgeM = new THREE.MeshBasicMaterial({ map: badgeT, transparent: true, toneMapped: false });
 
   /* only the nearest few are built up; they move to wherever you are */

@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — LA CHENILLE, the little coaster beside the big one.
 
@@ -27,7 +28,7 @@ export function cityCoaster2(K) {
     fr.u.copy(UP).addScaledVector(fr.x, bank).addScaledVector(fr.t, -fr.t.y).normalize(); fr.x.crossVectors(fr.t, fr.u).normalize(); fr.u.crossVectors(fr.x, fr.t).normalize(); return fr; };
   /* ---- rails, ties, candy-coloured posts ---- */
   { const railM = new THREE.MeshStandardMaterial({ color: '#ffd23a', roughness: .35, metalness: .6 }); for (const sd of [-.42, .42]) { const pts = []; for (let i = 0; i <= 210; i++) { const f = frameAt(i / 210 * L); pts.push(f.p.clone().addScaledVector(f.x, sd).addScaledVector(f.u, .12)); } const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 420, .05, 6, true), railM); m.frustumCulled = false; group.add(m); }
-    const nT = Math.floor(L / .8), ties = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, .07, .16), new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: .9 }), nT), M = new THREE.Matrix4(), nz = new THREE.Vector3(); for (let i = 0; i < nT; i++) { const f = frameAt(i * .8); M.makeBasis(f.x, f.u, nz.copy(f.t).negate()).setPosition(f.p.x, f.p.y + .04, f.p.z); ties.setMatrixAt(i, M); } ties.frustumCulled = false; group.add(ties);
+    const nT = Math.floor(L / .8), ties = new THREE.InstancedMesh(block(THREE, 1.05, .07, .16), new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: .9 }), nT), M = new THREE.Matrix4(), nz = new THREE.Vector3(); for (let i = 0; i < nT; i++) { const f = frameAt(i * .8); M.makeBasis(f.x, f.u, nz.copy(f.t).negate()).setPosition(f.p.x, f.p.y + .04, f.p.z); ties.setMatrixAt(i, M); } ties.frustumCulled = false; group.add(ties);
     const COL = ['#ff5a5a', '#3aa0ff', '#34d058', '#ff7ad8', '#ff9a2a', '#b98cff']; for (let i = 0, k = 0; i < L; i += 5.5, k++) { const f = frameAt(i), h = f.p.y - RY; if (h > .5) { put('cyl', 'plain', .22, h, .22, f.p.x, RY + h / 2, f.p.z, COL[k % 6]); put('cyl', 'plain', .5, .1, .5, f.p.x, RY + .05, f.p.z, '#e8e2d6'); } } }
   /* ---- the little station: a striped canopy, a fence, the sign, the button ---- */
   const st = frameAt(0), sx = st.p.x, sz = st.p.z, ox = -st.x.x, oz = -st.x.z;   /* o: out of the oval, where you stand */
@@ -41,7 +42,7 @@ export function cityCoaster2(K) {
   const btn = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .14, 22), new THREE.MeshBasicMaterial({ color: '#2aff7a', toneMapped: false })); btn.position.set(BT.x, RY + 1.14, BT.z); btn.name = 'coaster2-go'; group.add(btn); keys.push(btn);
   /* ---- the caterpillar: four round green cars, a face on the first ---- */
   const cars = [0, 1, 2, 3].map(i => { const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .5 }), body = new THREE.Mesh(new THREE.SphereGeometry(.72, 18, 12), M(i % 2 ? '#7ddc4a' : '#34b04a')); body.scale.set(1, .62, 1.15); body.position.y = .5; g.add(body);
-    const tub = new THREE.Mesh(new THREE.BoxGeometry(1.0, .12, 1.0), M('#1f6a34')); tub.position.y = .78; g.add(tub); const back = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .1), M('#ffd23a')); back.position.set(0, 1.05, .45); g.add(back);
+    const tub = new THREE.Mesh(block(THREE, 1.0, .12, 1.0), M('#1f6a34')); tub.position.y = .78; g.add(tub); const back = new THREE.Mesh(block(THREE, .9, .5, .1), M('#ffd23a')); back.position.set(0, 1.05, .45); g.add(back);
     if (!i) { const head = new THREE.Mesh(new THREE.SphereGeometry(.5, 18, 12), M('#7ddc4a')); head.position.set(0, .62, -1.1); g.add(head); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M('#ffffff')); e.position.set(s * .2, .78, -1.5); g.add(e); const pu = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), M('#111')); pu.position.set(s * .2, .78, -1.6); g.add(pu); const an = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .5, 6), M('#1f6a34')); an.position.set(s * .2, 1.25, -1.1); an.rotation.z = -s * .3; g.add(an); const tip = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), M('#ff5a5a')); tip.position.set(s * .28, 1.5, -1.1); g.add(tip); }
       const sm = new THREE.Mesh(new THREE.TorusGeometry(.16, .025, 6, 14, Math.PI), M('#b3201c')); sm.position.set(0, .55, -1.57); sm.rotation.z = Math.PI; g.add(sm); }
     g.matrixAutoUpdate = false; g.traverse(o => { o.frustumCulled = false; }); group.add(g); return g; });

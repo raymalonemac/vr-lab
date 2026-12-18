@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* =========================================================================
    AVATAR LOOK — what a visitor looks like, and the figure built from it.
    =========================================================================
@@ -567,7 +568,7 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
     }
     if (k === 'moustache') stache();
     if (k === 'guidon') { stache(); for (const s of [-1, 1]) tube([surf(s * .026, -.04, .004), surf(s * .036, -.034, .004), surf(s * .038, -.024, .004)], .0035); }
-    if (k === 'favoris') for (const s of [-1, 1]) { const f = mesh(new THREE.BoxGeometry(.012, .05, .025), bm, [s * R * sx * wAt(-.01) * .98, -.012, -.035], head); f.rotation.y = s * .5; }
+    if (k === 'favoris') for (const s of [-1, 1]) { const f = mesh(block(THREE, .012, .05, .025), bm, [s * R * sx * wAt(-.01) * .98, -.012, -.035], head); f.rotation.y = s * .5; }
     if (k === 'collier') shell(-.108, -.07, .62, .004);
   }
 
@@ -604,24 +605,24 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
   const front = -.15 * .72 * (.6 + .4 * build);
   if (T.hood) { const h = mesh(new THREE.TorusGeometry(.075, .028, 10, 24, Math.PI * 1.25), topM, [0, -.035, .055], body); h.rotation.set(Math.PI / 2 + .25, 0, -Math.PI * .125 + Math.PI); }
   if (T.hood) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.003, .003, .09, 6), trimM, [s * .025, -.1, front + .012], body);
-  if (T.pocket) { const p = mesh(new THREE.BoxGeometry(.14 * build, .06, .01), topM, [0, -.3 * tall, front + .02], body); }
-  if (T.zip) mesh(new THREE.BoxGeometry(.006, .3 * tall, .006), mat('#c9c4ba', { metalness: .6, roughness: .3 }), [0, -.2 * tall, front + .004], body);
+  if (T.pocket) { const p = mesh(block(THREE, .14 * build, .06, .01), topM, [0, -.3 * tall, front + .02], body); }
+  if (T.zip) mesh(block(THREE, .006, .3 * tall, .006), mat('#c9c4ba', { metalness: .6, roughness: .3 }), [0, -.2 * tall, front + .004], body);
   if (T.buttons) for (let i = 0; i < 4; i++) mesh(new THREE.SphereGeometry(.0065, 8, 6), trimM, [0, -.11 - i * .07 * tall, front + .006], body);
 
   /* --- the new tops' extras -------------------------------------------- */
   const bodyD = .15 * .72 * (.6 + .4 * build);          /* half-depth of the chest */
-  if (T.coat) for (const s of [-1, 1]) { const f = mesh(new THREE.BoxGeometry(.11 * build, .34 * tall, .01), mat('#f7f7f4', { roughness: .8 }), [s * .07 * build, -.24 * tall, -bodyD - .006], body); f.rotation.y = s * -.15; }
+  if (T.coat) for (const s of [-1, 1]) { const f = mesh(block(THREE, .11 * build, .34 * tall, .01), mat('#f7f7f4', { roughness: .8 }), [s * .07 * build, -.24 * tall, -bodyD - .006], body); f.rotation.y = s * -.15; }
   if (T.tux) {
-    mesh(new THREE.BoxGeometry(.08, .26 * tall, .008), mat('#f7f7f4'), [0, -.2 * tall, -bodyD - .004], body);
+    mesh(block(THREE, .08, .26 * tall, .008), mat('#f7f7f4'), [0, -.2 * tall, -bodyD - .004], body);
     for (const s of [-1, 1]) { const b = mesh(new THREE.ConeGeometry(.018, .035, 4), mat('#111'), [s * .018, -.065, -bodyD - .012], body); b.rotation.z = s * Math.PI / 2; }
   }
   if (T.bib) {
-    mesh(new THREE.BoxGeometry(.16 * build, .14, .012), trimM, [0, -.3 * tall, -bodyD - .004], body);
-    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.03, .2, .012), trimM, [s * .065 * build, -.13, -bodyD + .01], body).rotation.x = .2;
+    mesh(block(THREE, .16 * build, .14, .012), trimM, [0, -.3 * tall, -bodyD - .004], body);
+    for (const s of [-1, 1]) mesh(block(THREE, .03, .2, .012), trimM, [s * .065 * build, -.13, -bodyD + .01], body).rotation.x = .2;
   }
   if (T.skirt) { const k = mesh(new THREE.CylinderGeometry(.15 * build, .26 * build, .16, 24, 1, true), mat(topTex ? '#ffffff' : L.top.c, { map: topTex, side: THREE.DoubleSide, roughness: .8 }), [0, -.48 * tall, 0], body); k.scale.z = .8; }
   if (T.puffy) for (let i = 0; i < 4; i++) { const r = mesh(new THREE.TorusGeometry(.15 * build, .018, 8, 28), topM, [0, -.14 - i * .085 * tall, 0], body); r.rotation.x = Math.PI / 2; r.scale.set(1, .74 * (.6 + .4 * build), 1); }
-  if (T.wrap) { const w = mesh(new THREE.BoxGeometry(.035, .34 * tall, .01), trimM, [0, -.2 * tall, -bodyD - .005], body); w.rotation.z = .5; mesh(new THREE.BoxGeometry(.3 * build, .045, .012), trimM, [0, -.33 * tall, -bodyD - .003], body); }
+  if (T.wrap) { const w = mesh(block(THREE, .035, .34 * tall, .01), trimM, [0, -.2 * tall, -bodyD - .005], body); w.rotation.z = .5; mesh(block(THREE, .3 * build, .045, .012), trimM, [0, -.33 * tall, -bodyD - .003], body); }
   const torsoW = .15 * build * (1.03 - st * .06), waistY = -.2 - .05 * tall - (.1 * tall + .15) * .62;
   if (T.gown || T.fairy || T.tutu) {
     const sk = T.gown ? mesh(new THREE.CylinderGeometry(torsoW * .95, .36, .3, 32, 1, true), mat(L.top.c, { side: THREE.DoubleSide, roughness: .6, map: topTex }), [0, waistY - .13, 0], body) : null;
@@ -630,11 +631,11 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
     if (T.tutu) for (let k = 0; k < 3; k++) { const r = mesh(new THREE.TorusGeometry(torsoW + .05 + k * .025, .03, 6, 26), mat(k % 2 ? L.top.c2 : L.top.c, { roughness: .9, transparent: true, opacity: .85 }), [0, waistY - .02 - k * .02, 0], body); r.rotation.x = Math.PI / 2; r.scale.z = .75; }
   }
   if (T.puff) for (const s2 of [-1, 1]) { const p = mesh(new THREE.SphereGeometry(.065, 14, 10), trimM, [s2 * .19 * shw * build, -.1, 0], body); p.scale.set(1, .85, .9); }
-  if (T.track) for (const s2 of [-1, 1]) mesh(new THREE.BoxGeometry(.01, .22, .012), trimM, [s2 * .2 * shw * build, -.18, -.04], body).rotation.z = s2 * .18;
+  if (T.track) for (const s2 of [-1, 1]) mesh(block(THREE, .01, .22, .012), trimM, [s2 * .2 * shw * build, -.18, -.04], body).rotation.z = s2 * .18;
   if (T.blazer) {
     for (const s2 of [-1, 1]) { const l = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(s2 * .05, -.02), new THREE.Vector2(s2 * .01, -.16)])), mat(shade(L.top.c, -.18), { side: THREE.DoubleSide }), [s2 * .012, -.06, -bodyD - .006], body); l.rotation.y = Math.PI; }
-    mesh(new THREE.BoxGeometry(.05, .16, .006), mat(T.tie ? '#f7f7f4' : L.top.c2), [0, -.13, -bodyD - .003], body);
-    if (T.tie) { mesh(new THREE.BoxGeometry(.024, .02, .01), mat(L.top.c2), [0, -.07, -bodyD - .009], body); mesh(new THREE.BoxGeometry(.028, .13, .005), mat(L.top.c2), [0, -.145, -bodyD - .008], body); }
+    mesh(block(THREE, .05, .16, .006), mat(T.tie ? '#f7f7f4' : L.top.c2), [0, -.13, -bodyD - .003], body);
+    if (T.tie) { mesh(block(THREE, .024, .02, .01), mat(L.top.c2), [0, -.07, -bodyD - .009], body); mesh(block(THREE, .028, .13, .005), mat(L.top.c2), [0, -.145, -bodyD - .008], body); }
     mesh(new THREE.SphereGeometry(.007, 8, 6), mat('#c9a227', { metalness: .7 }), [0, -.27 * tall, -bodyD - .004], body);
   }
   if (T.open) {
@@ -652,9 +653,9 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
     band.scale.z = .72 * (.6 + .4 * build) / 1;
     if (!BT.skirt) { const cap = mesh(new THREE.SphereGeometry(torsoW * 1.04, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), bm, [0, waistY - .12, 0], body); cap.scale.set(1, .8, .72 * (.6 + .4 * build)); }
     if (BT.jeans || BT.belt) mesh(new THREE.TorusGeometry(torsoW * 1.03, .009, 6, 28), mat(BT.jeans ? '#5a3a22' : '#16181c', { roughness: .5 }), [0, waistY + .015, 0], body).rotation.x = Math.PI / 2;
-    if (BT.jeans || BT.belt) mesh(new THREE.BoxGeometry(.03, .022, .01), mat('#c9a227', { metalness: .7, roughness: .3 }), [0, waistY + .015, -torsoW * .72 * (.6 + .4 * build) - .008], body);
+    if (BT.jeans || BT.belt) mesh(block(THREE, .03, .022, .01), mat('#c9a227', { metalness: .7, roughness: .3 }), [0, waistY + .015, -torsoW * .72 * (.6 + .4 * build) - .008], body);
     if (BT.rips) for (const [x, y] of [[-.06, -.08], [.05, -.1]]) mesh(new THREE.CircleGeometry(.018, 10), mat('#cfd8e6'), [x, waistY + y, -torsoW * .72 * (.6 + .4 * build) - .004], body).rotation.y = Math.PI;
-    if (BT.track) for (const s2 of [-1, 1]) mesh(new THREE.BoxGeometry(.008, .14, .008), mat('#f4f1ea'), [s2 * torsoW * 1.02, waistY - .05, 0], body);
+    if (BT.track) for (const s2 of [-1, 1]) mesh(block(THREE, .008, .14, .008), mat('#f4f1ea'), [s2 * torsoW * 1.02, waistY - .05, 0], body);
   }
 
   marks.push(['hat', head.children.length, body.children.length]);
@@ -765,10 +766,10 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
       if (GL.k === 'aviator') ln.scale.y *= 1.1, ln.position.y = -.003;
     }
     mesh(new THREE.CylinderGeometry(th, th, eyeX * 2 - .04, 6), fm, [0, .004, 0], gg).rotation.z = Math.PI / 2;
-    for (const s of [-1, 1]) { const arm = mesh(new THREE.BoxGeometry(th * 1.6, th * 1.6, .1), fm, [s * (R * sx * wAt(eyeY) * .98), .004, .05], gg); }
+    for (const s of [-1, 1]) { const arm = mesh(block(THREE, th * 1.6, th * 1.6, .1), fm, [s * (R * sx * wAt(eyeY) * .98), .004, .05], gg); }
   }
   const ew = EYEWEAR[L.eyewear][0];
-  if (ew === 'vr') { const v = mesh(new THREE.BoxGeometry(.16, .07, .06), mat('#f4f4f2', { roughness: .4 }), [0, eyeY, -R * sz - .01], head); mesh(new THREE.PlaneGeometry(.15, .06), mat('#1b1d22', { roughness: .1, metalness: .5 }), [0, eyeY, -R * sz - .041], head).rotation.y = Math.PI; mesh(new THREE.TorusGeometry(R * 1.05, .008, 6, 30), mat('#2a2a2a'), [0, eyeY, .0], head).rotation.x = Math.PI / 2; }
+  if (ew === 'vr') { const v = mesh(block(THREE, .16, .07, .06), mat('#f4f4f2', { roughness: .4 }), [0, eyeY, -R * sz - .01], head); mesh(new THREE.PlaneGeometry(.15, .06), mat('#1b1d22', { roughness: .1, metalness: .5 }), [0, eyeY, -R * sz - .041], head).rotation.y = Math.PI; mesh(new THREE.TorusGeometry(R * 1.05, .008, 6, 30), mat('#2a2a2a'), [0, eyeY, .0], head).rotation.x = Math.PI / 2; }
   if (ew === 'monocle') { const g = new THREE.Group(); g.position.copy(surf(eyeX, eyeY, .012)); head.add(g); mesh(new THREE.TorusGeometry(.022, .0028, 6, 24), mat('#d4a72c', { metalness: .8, roughness: .2 }), null, g); mesh(new THREE.CylinderGeometry(.0008, .0008, .08, 4), mat('#d4a72c'), [.02, -.045, 0], g); }
   if (ew === 'pirate') { const g = new THREE.Group(); g.position.copy(surf(eyeX, eyeY, .006)); facing(g, eyeX, eyeY); head.add(g); const p = mesh(new THREE.CircleGeometry(.026, 18), basic('#111', { side: THREE.DoubleSide }), null, g); p.scale.y = .85; const st = mesh(new THREE.TorusGeometry(R * 1.03, .003, 4, 30), mat('#111'), [0, eyeY + .02, 0], head); st.rotation.set(Math.PI / 2, -.3, 0); }
   if (ew === 'ski') { const v = mesh(new THREE.CapsuleGeometry(.032, .08, 6, 16), mat(L.glasses.c === '#33373e' ? '#f08a24' : L.glasses.c, { roughness: .1, metalness: .6 }), [0, eyeY + .006, -R * sz - .004], head); v.rotation.z = Math.PI / 2; v.scale.z = .5; mesh(new THREE.TorusGeometry(R * 1.05, .01, 6, 30), mat('#2a2a2a'), [0, eyeY + .006, 0], head).rotation.x = Math.PI / 2; }
@@ -776,17 +777,17 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
   marks.push(['neck', head.children.length, body.children.length]);
   /* --- around the neck and on the back ----------------------------------- */
   const nk = NECKS[L.neck.s][0], nm = mat(L.neck.c, { roughness: .8 });
-  if (nk === 'foulard' || nk === 'cache-cou') { const r = mesh(new THREE.TorusGeometry(.058, nk === 'cache-cou' ? .03 : .022, 10, 24), nm, [0, -.02, 0], body); r.rotation.x = Math.PI / 2; if (nk === 'foulard') { const t = mesh(new THREE.BoxGeometry(.05, .16, .015), nm, [.035, -.11, -bodyD - .01], body); t.rotation.z = .12; } }
+  if (nk === 'foulard' || nk === 'cache-cou') { const r = mesh(new THREE.TorusGeometry(.058, nk === 'cache-cou' ? .03 : .022, 10, 24), nm, [0, -.02, 0], body); r.rotation.x = Math.PI / 2; if (nk === 'foulard') { const t = mesh(block(THREE, .05, .16, .015), nm, [.035, -.11, -bodyD - .01], body); t.rotation.z = .12; } }
   if (nk === 'cables') ['#e0453a', '#f2c33a', '#2fb3c8', '#7cc35a'].forEach((c, i) => { const pts = []; for (let k = 0; k <= 10; k++) { const a = Math.PI + k / 10 * Math.PI; pts.push(new THREE.Vector3(Math.cos(a) * (.075 + i * .012), -.04 - Math.sin(k / 10 * Math.PI) * (.06 + i * .03), -bodyD * .5 - Math.sin(k / 10 * Math.PI) * bodyD * .55)); } mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .005, 6, false), mat(c, { roughness: .4 }), null, body); });
   if (nk === 'chaine') for (let k = 0; k < 16; k++) { const a = Math.PI + (k / 15) * Math.PI; const l = mesh(new THREE.TorusGeometry(.008, .0025, 4, 8), mat('#b8bcc4', { metalness: .9, roughness: .3 }), [Math.cos(a) * .072, -.05 - Math.sin((k / 15) * Math.PI) * .07, -bodyD * .55 - Math.sin((k / 15) * Math.PI) * bodyD * .45], body); l.rotation.y = k % 2 ? Math.PI / 2 : 0; }
   if (nk === 'collier') for (let i = 0; i < 18; i++) { const a = Math.PI + (i / 17) * Math.PI; mesh(new THREE.SphereGeometry(.007, 8, 6), mat('#f6f2ea', { roughness: .2, metalness: .2 }), [Math.cos(a) * .07, -.05 + Math.sin(a) * .045 * -1 - .02 * Math.sin((i / 17) * Math.PI), -bodyD * .55 + Math.sin(a) * .02], body); }
   if (nk === 'noeud') for (const s of [-1, 1]) { const b = mesh(new THREE.ConeGeometry(.02, .04, 4), nm, [s * .019, -.06, -bodyD - .008], body); b.rotation.z = s * Math.PI / 2; }
-  if (nk === 'cravate') { mesh(new THREE.BoxGeometry(.03, .025, .01), nm, [0, -.06, -bodyD - .008], body); const t = mesh(new THREE.BoxGeometry(.035, .18, .006), nm, [0, -.16, -bodyD - .006], body); }
+  if (nk === 'cravate') { mesh(block(THREE, .03, .025, .01), nm, [0, -.06, -bodyD - .008], body); const t = mesh(block(THREE, .035, .18, .006), nm, [0, -.16, -bodyD - .006], body); }
   if (nk === 'medaille') { const r = mesh(new THREE.TorusGeometry(.07, .004, 6, 24, Math.PI), nm, [0, -.04, -bodyD * .6], body); r.rotation.set(Math.PI / 2 + .9, 0, Math.PI); const m = mesh(new THREE.CylinderGeometry(.025, .025, .006, 20), mat('#f2c33a', { metalness: .8, roughness: .25 }), [0, -.13, -bodyD - .01], body); m.rotation.x = Math.PI / 2; }
   marks.push(['back', head.children.length, body.children.length]);
   const bk = BACKS[L.back.s][0], km = mat(L.back.c, { roughness: .7 });
   const backZ = bodyD + .01;
-  if (bk === 'sac') { const b = mesh(new THREE.BoxGeometry(.22 * build, .26, .09), km, [0, -.24, backZ + .045], body); mesh(new THREE.BoxGeometry(.18, .1, .02), mat(shade(L.back.c, -.15)), [0, -.3, backZ + .1], body); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.025, .28, .012), mat('#33373e'), [s * .07, -.2, -bodyD - .002], body); }
+  if (bk === 'sac') { const b = mesh(block(THREE, .22 * build, .26, .09), km, [0, -.24, backZ + .045], body); mesh(block(THREE, .18, .1, .02), mat(shade(L.back.c, -.15)), [0, -.3, backZ + .1], body); for (const s of [-1, 1]) mesh(block(THREE, .025, .28, .012), mat('#33373e'), [s * .07, -.2, -bodyD - .002], body); }
   if (bk === 'cape') { const c = mesh(new THREE.CylinderGeometry(.13, .27, .55, 24, 1, true, Math.PI / 2 + .3, Math.PI - .6), mat(L.back.c, { side: THREE.DoubleSide, roughness: .7 }), [0, -.33, .02], body); c.scale.z = 1.1; }
   if (bk === 'ange' || bk === 'fee' || bk === 'papillon') {
     const wm = bk === 'ange' ? mat('#ffffff', { roughness: .9, side: THREE.DoubleSide }) : mat(bk === 'fee' ? '#bfe8ff' : L.back.c, { transparent: true, opacity: bk === 'fee' ? .55 : .85, side: THREE.DoubleSide, roughness: .3, depthWrite: false });
@@ -797,7 +798,7 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
       wg.userData.flap = s; (fig_flaps).push(wg);
     }
   }
-  if (bk === 'guitare') { const g = new THREE.Group(); g.position.set(0, -.25, backZ + .05); g.rotation.z = .7; body.add(g); mesh(new THREE.SphereGeometry(.11, 18, 12), km, [0, -.06, 0], g).scale.z = .35; mesh(new THREE.SphereGeometry(.085, 18, 12), km, [0, .07, 0], g).scale.z = .35; mesh(new THREE.BoxGeometry(.03, .3, .02), mat('#5a3a22'), [0, .27, 0], g); mesh(new THREE.CircleGeometry(.03, 16), basic('#1a1a1a'), [0, 0, .04], g); }
+  if (bk === 'guitare') { const g = new THREE.Group(); g.position.set(0, -.25, backZ + .05); g.rotation.z = .7; body.add(g); mesh(new THREE.SphereGeometry(.11, 18, 12), km, [0, -.06, 0], g).scale.z = .35; mesh(new THREE.SphereGeometry(.085, 18, 12), km, [0, .07, 0], g).scale.z = .35; mesh(block(THREE, .03, .3, .02), mat('#5a3a22'), [0, .27, 0], g); mesh(new THREE.CircleGeometry(.03, 16), basic('#1a1a1a'), [0, 0, .04], g); }
 
   marks.push(['buddy', head.children.length, body.children.length]);
   /* --- a little friend floating by your shoulder ------------------------ */
@@ -817,8 +818,8 @@ export function buildFigure(THREE, look, { low = false, parts = null, mannequin 
       else { sh.moveTo(0, -.035); sh.bezierCurveTo(-.06, .006, -.025, .045, 0, .018); sh.bezierCurveTo(.025, .045, .06, .006, 0, -.035); }
       mesh(new THREE.ExtrudeGeometry(sh, { depth: .015, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 2 }), mat(bud === 'etoile' ? '#f5c518' : '#e8456b', { emissive: bud === 'etoile' ? '#7a5a00' : '#5a0a20', roughness: .3 }), [0, 0, -.007], buddy);
     }
-    if (bud === 'flocon') { const fm = mat('#cfeaff', { emissive: '#2a5a8a', roughness: .2 }); for (let i = 0; i < 3; i++) { const b = mesh(new THREE.BoxGeometry(.09, .008, .008), fm, null, buddy); b.rotation.z = i * Math.PI / 3; } }
-    if (bud === 'drone') { mesh(new THREE.BoxGeometry(.06, .015, .06), mat('#33373e', { roughness: .4 }), null, buddy); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(new THREE.CylinderGeometry(.022, .022, .003, 14), mat('#9aa3ad', { transparent: true, opacity: .6 }), [x * .04, .012, z * .04], buddy); mesh(new THREE.SphereGeometry(.006, 8, 6), basic('#2fe07a'), [0, 0, -.032], buddy); }
+    if (bud === 'flocon') { const fm = mat('#cfeaff', { emissive: '#2a5a8a', roughness: .2 }); for (let i = 0; i < 3; i++) { const b = mesh(block(THREE, .09, .008, .008), fm, null, buddy); b.rotation.z = i * Math.PI / 3; } }
+    if (bud === 'drone') { mesh(block(THREE, .06, .015, .06), mat('#33373e', { roughness: .4 }), null, buddy); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(new THREE.CylinderGeometry(.022, .022, .003, 14), mat('#9aa3ad', { transparent: true, opacity: .6 }), [x * .04, .012, z * .04], buddy); mesh(new THREE.SphereGeometry(.006, 8, 6), basic('#2fe07a'), [0, 0, -.032], buddy); }
     if (bud === 'papillon') { const wm = mat('#9b5ad6', { side: THREE.DoubleSide, roughness: .4 }); for (const s of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(.03, 16), wm, [s * .025, 0, 0], buddy); w.rotation.y = s * .6; fig_flaps.push(w); w.userData.flap = s; w.userData.small = 1; } mesh(new THREE.CapsuleGeometry(.004, .03, 4, 6), mat('#2a2a2a'), null, buddy); }
   }
 

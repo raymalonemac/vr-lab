@@ -7,6 +7,7 @@
    The games on the screens are little made-up attract loops, not real titles.
    It is décor for now: nothing takes a coin.
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
 const BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 
@@ -94,7 +95,7 @@ export function mount(ctx) {
   { const hitM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), live = ctx.retro && ctx.retro.live;
     for (const b of retroBits) { const t = tex(256, 72, (g, w, h) => { g.fillStyle = '#07060c'; g.fillRect(0, 0, w, h); g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = b.c; g.shadowBlur = 14; g.fillStyle = b.c; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.matrixAutoUpdate = false; m.matrix.copy(b.m); group.add(m);
-      const k = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.9, 1.1), hitM); k.position.copy(b.p); k.rotation.y = b.ry; k.name = 'retro-' + b.name; k.userData = { hover: 0, label: 'Jouer · ' + b.name, onSelect: () => { R.click(); if (live && ctx.open) ctx.open(live); } }; group.add(k); R.keys.push(k); } }
+      const k = new THREE.Mesh(block(THREE, .86, 1.9, 1.1), hitM); k.position.copy(b.p); k.rotation.y = b.ry; k.name = 'retro-' + b.name; k.userData = { hover: 0, label: 'Jouer · ' + b.name, onSelect: () => { R.click(); if (live && ctx.open) ctx.open(live); } }; group.add(k); R.keys.push(k); } }
   /* the screens: one instanced mesh per game */
   for (const G of games) { if (!G.m.length) continue; const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: G.t, toneMapped: false }), G.m.length); G.m.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; group.add(im); }
   let turn = 0, acc = 0; ticks.push((t, dt) => { if ((acc += dt) < .04) return; acc = 0; const i = turn++ % 4; draws[i](games[i].g, t, games[i].s); games[i].t.needsUpdate = true; });

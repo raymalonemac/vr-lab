@@ -11,6 +11,7 @@
    glows. Headlight beams on the road and the glow round the lamps are one
    mesh each for the whole street.
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { vehicles } from './cars.js';
 import { PHONE } from './lean.js';
 export function traffic(K) {
@@ -22,7 +23,7 @@ export function traffic(K) {
     const add = (geo, x, y, z, c, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(M.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
       const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(n[i]); } for (let i = 0; i < p.length / 3; i++) col.push(c[0], c[1], c[2]); };
     return { add,
-      box: (w, h, d, x, y, z, c, rz = 0) => add(new THREE.BoxGeometry(w, h, d), x, y, z, c, 0, 0, rz),
+      box: (w, h, d, x, y, z, c, rz = 0) => add(block(THREE, w, h, d), x, y, z, c, 0, 0, rz),
       wheel: (r, w, x, z) => { add(new THREE.CylinderGeometry(r, r, w, low ? 10 : 16), x, r, z, TYRE, Math.PI / 2); add(new THREE.CylinderGeometry(r * .58, r * .58, w + .02, low ? 8 : 12), x, r, z, HUB, Math.PI / 2); },
       /* a side profile [[x,y]…] pushed across the width */
       slab: (pts, width, c, bevel = .05) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath();
@@ -70,7 +71,7 @@ export function traffic(K) {
     mast(i, 1, cx - CH - .7, RW + 1.0, 1, 0, CH + .7 - 2.4, 0, -1);      /* south */
   });
   const lampMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.105, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), lamps.length);
-  const pedMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.2, .22, .2), new THREE.MeshBasicMaterial({ toneMapped: false }), peds.length);
+  const pedMesh = new THREE.InstancedMesh(block(THREE, .2, .22, .2), new THREE.MeshBasicMaterial({ toneMapped: false }), peds.length);
   { const M = new THREE.Matrix4(); lamps.forEach((l, n) => lampMesh.setMatrixAt(n, M.makeTranslation(l.x, l.y, l.z))); peds.forEach((p, n) => { pedMesh.setMatrixAt(n, M.makeTranslation(p.x, p.y, p.z)); put('box', 'metal', .26, .05, .26, p.x, p.y + .135, p.z, '#0c0c0e'); }); }
   lampMesh.frustumCulled = pedMesh.frustumCulled = false; group.add(lampMesh, pedMesh);
   const LIT = { r: new THREE.Color('#ff2a1c'), y: new THREE.Color('#ffb81f'), g: new THREE.Color('#2bff8a') }, DIM = { r: new THREE.Color('#2a0806'), y: new THREE.Color('#2a1c05'), g: new THREE.Color('#062a16') }, WALK = new THREE.Color('#aebfd0'), DONT = new THREE.Color('#d4500c');

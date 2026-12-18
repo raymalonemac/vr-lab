@@ -8,6 +8,7 @@
 
    mount({ …streetRoom, talkTo, until: () => when you are out, free: () => … })
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { kit } from './town-rooms.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
@@ -65,10 +66,10 @@ export function mount(ctx) {
   const blues = () => { let w = 0; LICK[lick++ % LICK.length].forEach((n, i, a) => { const d = i === a.length - 1 ? .9 : .26 + (i % 2) * .1; for (const k of [1, 1.005, 2]) snd(BL[n] * k, d + .12, 'square', k === 2 ? .008 : .022, w, .06); w += d; }); };
   const REPLY = ['Doucement, le concert !', 'On a entendu, merci.', 'Pas mal, pour un mardi.', 'Encore une chanson !', 'Chut… le voisin dort.'], TIPS = ['Respire, et bois un peu d’eau.', 'La prochaine fois, rentre à pied.', 'Un harmonica traîne sur le lit.', 'Boire ou conduire, il faut choisir.', 'Sers-toi, les biscuits sont bons.', 'Essaie la tasse sur les barreaux.']; let nr = 0;
   const say = w => { word = w; wordT = 6; };
-  const press = (name, w, h, d, x, y, z, fn) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.position.set(x, y, z); m.name = name; m.userData = { hover: 0, onSelect: fn }; group.add(m); keys.push(m); return m; };
+  const press = (name, w, h, d, x, y, z, fn) => { const m = new THREE.Mesh(block(THREE, w, h, d), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.position.set(x, y, z); m.name = name; m.userData = { hover: 0, onSelect: fn }; group.add(m); keys.push(m); return m; };
   const cup = new THREE.Group(); cup.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .04, .1, 20, 1, true), new THREE.MeshStandardMaterial({ color: '#c8cdd2', metalness: .9, roughness: .3, envMap: R.ENV, side: THREE.DoubleSide })), new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 8, 16), R.MATS.metal)); cup.children[1].position.x = .058; const CUP = [-.9, 1.24, ZF - .1]; cup.position.set(...CUP); group.add(cup); let rattle = 9;
   press('jail-cup', .5, .5, .3, CUP[0], CUP[1], CUP[2], () => { rattle = 0; clang(); say(REPLY[nr++ % REPLY.length]); });
-  const harp = new THREE.Group(); { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.02, .1, 6, 12), R.MATS.metal); b.rotation.z = P / 2; const c = new THREE.Mesh(new THREE.BoxGeometry(.12, .012, .044), new THREE.MeshStandardMaterial({ color: '#7a1f1c', roughness: .4 })); harp.add(b, c); } harp.position.set(bx + .18, .575, bz + .42); harp.rotation.y = .5; group.add(harp);
+  const harp = new THREE.Group(); { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.02, .1, 6, 12), R.MATS.metal); b.rotation.z = P / 2; const c = new THREE.Mesh(block(THREE, .12, .012, .044), new THREE.MeshStandardMaterial({ color: '#7a1f1c', roughness: .4 })); harp.add(b, c); } harp.position.set(bx + .18, .575, bz + .42); harp.rotation.y = .5; group.add(harp);
   press('jail-harmonica', .34, .2, .28, bx + .18, .64, bz + .42, () => { blues(); say(REPLY[nr++ % REPLY.length]); });
 
   /* ---- the time, the door, and where you may walk ---- */

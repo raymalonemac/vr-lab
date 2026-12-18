@@ -1,3 +1,4 @@
+import { block } from '../soft.js';
 // The EVA spacesuit's hard parts, made here in three.js and fixed to the avatar's bones: the helmet
 // with its gold sun visor, lights and neck ring; the life-support backpack; the chest control module
 // with its display and hoses; the cuff checklist on the left wrist. The soft suit, boots and gloves
@@ -157,7 +158,7 @@ export function addEva(THREE, vrm, { helmet = false, pack = false } = {}) {
       const body = new THREE.Mesh(roundedBox(THREE, 0.055, 0.06, 0.12, 0.012), white); lamp.add(body);
       const lens = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.6, roughness: 0.1 }));
       lens.position.z = 0.061; lamp.add(lens);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.03), metal); arm.position.set(-sx * 0.025, -0.03, -0.02); lamp.add(arm);
+      const arm = new THREE.Mesh(block(THREE, 0.02, 0.05, 0.03), metal); arm.position.set(-sx * 0.025, -0.03, -0.02); lamp.add(arm);
       lamp.scale.setScalar(0.8); lamp.position.set(sx * r * 0.97, r * 0.45, r * 0.1); g.add(lamp);
     }
     const cam = new THREE.Mesh(roundedBox(THREE, 0.05, 0.035, 0.08, 0.01), dark); cam.position.set(r * 0.35, r * 0.93, r * 0.1); g.add(cam);
@@ -227,7 +228,7 @@ export function addEva(THREE, vrm, { helmet = false, pack = false } = {}) {
       const pg = pages.getContext("2d"); pg.fillStyle = "#f3f1e8"; pg.fillRect(0, 0, 128, 96);
       pg.fillStyle = "#555"; for (let i = 0; i < 8; i++) pg.fillRect(10, 12 + i * 10, 60 + (i * 37 % 45), 3);
       const pt = new THREE.CanvasTexture(pages); pt.colorSpace = THREE.SRGBColorSpace;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.1 * k, 0.018, 0.075 * k), [white, white, new THREE.MeshStandardMaterial({ map: pt, roughness: 0.9 }), white, white, white]);
+      const b = new THREE.Mesh(block(THREE, 0.1 * k, 0.018, 0.075 * k), [white, white, new THREE.MeshStandardMaterial({ map: pt, roughness: 0.9 }), white, white, white]);
       book.add(b);
       book.position.copy(la.clone().lerp(lh, 0.62)).add(new THREE.Vector3(0, 0.05 * k, 0));
       fix(THREE, raw("leftLowerArm"), book); parts.push(book);

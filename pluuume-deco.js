@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* Christmas, all over Pluuume's room.
 
    Coloured spots shine down at an angle from the ceiling, each with its
@@ -97,7 +98,7 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, r = .42 + (Math.random() - .5) * .22; const n = new THREE.Mesh(new THREE.ConeGeometry(.04, .14, 5), green); n.position.set(Math.cos(a) * r, Math.sin(a) * r, .06); n.rotation.z = a + Math.random(); wreath.add(n); }
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), std({ color: [0xb3162c, 0xd8b89a, 0xf1ebe3][i % 3], metalness: .4, roughness: .3 })); b.position.set(Math.cos(a) * .42, Math.sin(a) * .42, .13); wreath.add(b); }
   const bowMat = std({ color: 0xc8102e, roughness: .5 });
-  [-1, 1].forEach(sx => { const loop = new THREE.Mesh(new THREE.TorusGeometry(.09, .03, 8, 16), bowMat); loop.position.set(sx * .1, -.4, .12); loop.scale.set(1, .7, .6); wreath.add(loop); const tail = new THREE.Mesh(new THREE.BoxGeometry(.06, .3, .02), bowMat); tail.position.set(sx * .07, -.58, .12); tail.rotation.z = sx * .3; wreath.add(tail); });
+  [-1, 1].forEach(sx => { const loop = new THREE.Mesh(new THREE.TorusGeometry(.09, .03, 8, 16), bowMat); loop.position.set(sx * .1, -.4, .12); loop.scale.set(1, .7, .6); wreath.add(loop); const tail = new THREE.Mesh(block(THREE, .06, .3, .02), bowMat); tail.position.set(sx * .07, -.58, .12); tail.rotation.z = sx * .3; wreath.add(tail); });
   wreath.add(new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), bowMat).translateY(-.4).translateZ(.14));
   const wreathBulbs = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; wreathBulbs.push(new THREE.Vector3(Math.cos(a) * .5, 2.1 + Math.sin(a) * .5, D / 2 - .2)); }
   bulbString(wreathBulbs, .07, [0xfff0c0]);
@@ -109,7 +110,7 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   ['#c8102e', '#1f7a4a', '#c8102e', '#e7a8b9'].forEach((col, i) => {
     const st = new THREE.Group(); st.position.set(-W / 2 + .06, 1.55, -1.8 + i * .55); st.rotation.y = Math.PI / 2; g.add(st);
     st.add(new THREE.Mesh(new THREE.ExtrudeGeometry(stockShape, { depth: .06, bevelEnabled: true, bevelSize: .015, bevelThickness: .015 }), std({ color: col, roughness: .85 })));
-    const cuff = new THREE.Mesh(new THREE.BoxGeometry(.21, .09, .1), std({ color: 0xffffff, roughness: 1 })); cuff.position.set(.08, -.02, .03); st.add(cuff);
+    const cuff = new THREE.Mesh(block(THREE, .21, .09, .1), std({ color: 0xffffff, roughness: 1 })); cuff.position.set(.08, -.02, .03); st.add(cuff);
     const hook = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 12), std({ color: 0xd9b54a, metalness: .6 })); hook.position.set(.08, .05, .03); st.add(hook);
   });
 
@@ -117,9 +118,9 @@ export function makeDeco(THREE, { W, D, H, dotTex, garlandPts, tree, window: win
   const papers = [0xc8102e, 0xe7a8b9, 0xf1ebe3, 0x1f7a4a, 0xd8b89a, 0x8e2c3d];
   for (let i = 0; i < 9; i++) {
     const a = .8 + i * .55, r = .75 + (i % 2) * .15, s = .18 + Math.random() * .14, h = .12 + Math.random() * .14;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(s, h, s * (.8 + Math.random() * .4)), std({ color: papers[i % papers.length], roughness: .55 }));
+    const box = new THREE.Mesh(block(THREE, s, h, s * (.8 + Math.random() * .4)), std({ color: papers[i % papers.length], roughness: .55 }));
     box.position.set(tree.x + Math.cos(a) * r, h / 2, tree.z + Math.sin(a) * r); box.rotation.y = Math.random() * 3; g.add(box);
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(s + .005, h + .005, .025), std({ color: 0xd9b54a, metalness: .5, roughness: .3 })); rib.position.copy(box.position); rib.rotation.y = box.rotation.y; g.add(rib);
+    const rib = new THREE.Mesh(block(THREE, s + .005, h + .005, .025), std({ color: 0xd9b54a, metalness: .5, roughness: .3 })); rib.position.copy(box.position); rib.rotation.y = box.rotation.y; g.add(rib);
   }
 
   /* ---- big candy canes, by the doorway of the room ---- */

@@ -17,6 +17,7 @@
 
    Names and signs are invented: no real brands.
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
@@ -319,7 +320,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* the benches: press one and you sit, walk off and you stand. yaw 0 faces the piece's own -z; y0: the ground there */
   let mySeat = null, seatClock = 0; const seatM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), _sv = new THREE.Vector3();
   const seat = (x, z, drop = .38, w = .7, y0 = 0) => { const p = world(x, y0, z), f = new THREE.Vector3(0, 0, -1).transformDirection(frame), st = { x: p.x, z: p.z, yaw: Math.atan2(-f.x, -f.z), drop, y: p.y };
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(w, .7, .6), seatM); hit.position.set(p.x, p.y + .6, p.z); hit.rotation.y = st.yaw; hit.name = 'street-seat'; group.add(hit); keys.push(hit);
+    const hit = new THREE.Mesh(block(THREE, w, .7, .6), seatM); hit.position.set(p.x, p.y + .6, p.z); hit.rotation.y = st.yaw; hit.name = 'street-seat'; group.add(hit); keys.push(hit);
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
   const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });

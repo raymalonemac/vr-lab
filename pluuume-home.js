@@ -12,6 +12,7 @@
    - a holiday radio panel;
    - route(): a way from one spot to another that walks round things, for
      Pluuume and Salem, so nobody goes through the tree. */
+import { block } from './soft.js';
 import { radioPlayer } from './radio-wake.js';
 
 export function makeHome(THREE, o) {
@@ -362,7 +363,7 @@ export function makeHome(THREE, o) {
     const tail = []; let prev = cat; const tailRoot = new THREE.Group(); tailRoot.position.set(0, .2, -.14); cat.add(tailRoot); prev = tailRoot;
     for (let i = 0; i < 8; i++) { const s = new THREE.Group(); s.position.set(0, i ? .034 : 0, 0); const m = new THREE.Mesh(new THREE.CylinderGeometry(.011, .013, .036, 6), fur); m.position.y = .017; s.add(m); prev.add(s); prev = s; tail.push(s); }
     tailRoot.rotation.x = -.9;
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(.24, .4, .42), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .2; cat.add(hit);
+    const hit = new THREE.Mesh(block(THREE, .24, .4, .42), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .2; cat.add(hit);
     Object.assign(CAT, { body, headG, legs, tail, tailRoot, hit, purr: 0, sit: 0, wantSit: 0 });
   }
   cat.scale.setScalar(1.25);
@@ -479,7 +480,7 @@ export function makeHome(THREE, o) {
   PICS.forEach(([title], i) => {
     const [x, y, z, ry] = PIC_AT[i];
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(1.4); group.add(g);
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(1.16, .92, .04), frameMat); fr.position.z = .02; g.add(fr);
+    const fr = new THREE.Mesh(block(THREE, 1.16, .92, .04), frameMat); fr.position.z = .02; g.add(fr);
     const pc = cv(768, 600); picCanvases.push(pc);
     const t = ctex(pc);
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .8), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
@@ -498,7 +499,7 @@ export function makeHome(THREE, o) {
   function panel(w, h, cw, ch) {
     const c = cv(cw, ch), t = ctex(c);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
-    const back = new THREE.Mesh(new THREE.BoxGeometry(w + .05, h + .05, .03), std({ color: 0xf6f1e6, roughness: .4 })); back.position.z = -.016; m.add(back);
+    const back = new THREE.Mesh(block(THREE, w + .05, h + .05, .03), std({ color: 0xf6f1e6, roughness: .4 })); back.position.z = -.016; m.add(back);
     return { m, c: c.getContext('2d'), t, w, h, cw, ch };
   }
   /* buttons: rectangles in canvas pixels, hit by the uv of the pointer */
@@ -526,7 +527,7 @@ export function makeHome(THREE, o) {
     /* a real lectern: the near edge low, the far edge high, and the panel
        lying flat on the board (it was tilted the other way from the board
        and half sunk into it) */
-    const top = new THREE.Mesh(new THREE.BoxGeometry(.86, .05, .68), wood); top.position.set(0, 1.08, 0); top.rotation.x = .5; lectern.add(top);
+    const top = new THREE.Mesh(block(THREE, .86, .05, .68), wood); top.position.set(0, 1.08, 0); top.rotation.x = .5; lectern.add(top);
     LP.m.position.set(0, .027, .01); LP.m.rotation.x = -Math.PI / 2; LP.m.scale.setScalar(1.05); top.add(LP.m); }
   const LCOLS = [[null, 'Noël', 'multi'], ['#ffd9a0', 'Chaud'], ['#ffffff', 'Blanc'], ['#ff5aa8', 'Rose'], ['#ff2a2a', 'Rouge'], ['#2aff6a', 'Vert'], ['#3a8aff', 'Bleu'], ['#a05aff', 'Violet'], ['#ffd23a', 'Or'], ['rainbow', 'Arc-en-ciel']];
   let lightSel = 0;
@@ -636,7 +637,7 @@ export function makeHome(THREE, o) {
     const stone = std({ map: stoneTex, roughness: .9 });
     const W = 2.6, Dp = .6, mantelY = 1.22;
     /* the breast: two jambs, a lintel, and the chimney up to the ceiling */
-    const box = (w, h, d, x, y, z, mat = stone, rep) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
+    const box = (w, h, d, x, y, z, mat = stone, rep) => { const m = new THREE.Mesh(block(THREE, w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
     const st2 = stone.clone(); st2.map = stoneTex.clone(); st2.map.repeat.set(1.4, 1.6); st2.map.needsUpdate = true;
     box(.8, mantelY, Dp, -(W / 2 - .4), mantelY / 2, 0, st2);
     box(.8, mantelY, Dp, (W / 2 - .4), mantelY / 2, 0, st2);
@@ -695,7 +696,7 @@ export function makeHome(THREE, o) {
     const sparks = new THREE.Points(sgeo, new THREE.PointsMaterial({ color: 0xffb050, size: .035, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     g.add(sparks);
     let crackleAt = 1;
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, .85, .2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, .42, .3); g.add(hit);
+    const hit = new THREE.Mesh(block(THREE, 1.1, .85, .2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, .42, .3); g.add(hit);
     hit.userData.onSelect = () => { sfx.tap(); for (let i = 0; i < 3; i++) setTimeout(() => crackle(1), i * 90); say(pick(['Il fait bon près du feu !', 'Crac, crac, fait le feu.', 'Attention, c’est chaud !'])); };
     picks.push(hit);
     function crackle(v) { tone(180 + Math.random() * 900, .03 + Math.random() * .04, 'square', .02 * v); }

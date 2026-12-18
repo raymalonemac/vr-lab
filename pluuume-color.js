@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* Le livre à colorier — a giant colouring book, just for fun.
 
    Not a game: no score, no stars. A big book on a stand opens in front of
@@ -22,10 +23,10 @@ export function makeColoring(THREE, { group, camera, sfx, burst, say, player, on
   /* the legs stand behind the book, not through it */
   [-0.7, .7].forEach(x => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, 1.3, 10), wood); leg.position.set(x, .6, -.24); leg.rotation.x = .1; root.add(leg); });
   const back = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, 1.45, 10), wood); back.position.set(0, .66, -.45); back.rotation.x = -.35; root.add(back);
-  const ledge = new THREE.Mesh(new THREE.BoxGeometry(2.05, .05, .3), wood); ledge.position.set(0, .7, -.06); root.add(ledge);
+  const ledge = new THREE.Mesh(block(THREE, 2.05, .05, .3), wood); ledge.position.set(0, .7, -.06); root.add(ledge);
   const book = new THREE.Group(); book.position.set(0, 1.33, -.05); book.rotation.x = -.18; root.add(book);
   const coverMat = new THREE.MeshStandardMaterial({ color: 0xc2185b, roughness: .45 });
-  const board = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.28, .03), coverMat); board.position.z = -.02; book.add(board);
+  const board = new THREE.Mesh(block(THREE, 2.0, 1.28, .03), coverMat); board.position.z = -.02; book.add(board);
   const spine = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.28, 12), new THREE.MeshStandardMaterial({ color: 0x9d1450, roughness: .4 })); spine.position.z = 0; book.add(spine);
   const tex = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { cv, c: cv.getContext('2d'), t }; };
   /* left page: plain paper under the buttons; right page: the picture */
@@ -43,7 +44,7 @@ export function makeColoring(THREE, { group, camera, sfx, burst, say, player, on
     c.strokeStyle = '#ffd36e'; c.lineWidth = 10; c.strokeRect(24, 24, 464, 618);
     c.fillStyle = '#fff6dc'; c.textAlign = 'center'; c.font = '700 52px "Andika", "Comic Sans MS", sans-serif'; c.fillText('Mon livre', 256, 200); c.fillText('à colorier', 256, 262);
     c.font = '150px serif'; c.fillText('🎄', 256, 470); c.font = '600 30px "Andika", "Comic Sans MS", sans-serif'; c.fillText('20 images de Noël', 256, 590); coverT.t.needsUpdate = true; }
-  const cover = new THREE.Mesh(new THREE.BoxGeometry(.99, 1.28, .025), [coverMat, coverMat, coverMat, coverMat, new THREE.MeshStandardMaterial({ map: coverT.t, roughness: .4 }), coverMat]);
+  const cover = new THREE.Mesh(block(THREE, .99, 1.28, .025), [coverMat, coverMat, coverMat, coverMat, new THREE.MeshStandardMaterial({ map: coverT.t, roughness: .4 }), coverMat]);
   cover.position.set(.5, 0, .016); hinge.add(cover);
   let coverOpen = 0, coverWant = 0;
 

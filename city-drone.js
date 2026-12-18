@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the alley, and what is parked at the end of it.
 
@@ -59,7 +60,7 @@ export function cityDrone(K) {
   function makeDrone(withDash) {
     const parts = {};
     const add = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s)); (parts[mat] ??= []).push(g); };
-    const box = (mat, w, h, d, x, y, z, rx, ry, rz) => add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, rx, ry, rz);
+    const box = (mat, w, h, d, x, y, z, rx, ry, rz) => add(mat, block(THREE, w, h, d), x, y, z, rx, ry, rz);
     const tube = (mat, a, b, r) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length(), g = new THREE.CylinderGeometry(r, r, len, 8).toNonIndexed(); g.applyMatrix4(_m.compose(_p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _q.setFromUnitVectors(UP, d.normalize()), _s)); (parts[mat] ??= []).push(g); };
     /* skids and the pan you put your feet on */
     for (const sx of [-.56, .56]) { tube('frame', [sx, .05, -.95], [sx, .05, .95], .035); tube('frame', [sx, .05, -.95], [sx, .14, -1.08], .035); for (const z of [-.5, .55]) tube('frame', [sx, .05, z], [sx * .7, .4, z], .028); }
@@ -85,7 +86,7 @@ export function cityDrone(K) {
     for (const [k, list] of Object.entries(parts)) { let n = 0; for (const q of list) n += q.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, MAT[k]); if (k === 'glass') m.renderOrder = 5; tilt.add(m); }
     /* eight rotors, two to a motor, turning opposite ways; at speed they are discs */
-    const props = new THREE.InstancedMesh(new THREE.BoxGeometry(RR * 2, .012, .075), MAT.seat, 8), discM = new THREE.MeshBasicMaterial({ map: blurT, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), discs = new THREE.InstancedMesh(new THREE.CircleGeometry(RR, low ? 18 : 28).rotateX(-Math.PI / 2), discM, 8);
+    const props = new THREE.InstancedMesh(block(THREE, RR * 2, .012, .075), MAT.seat, 8), discM = new THREE.MeshBasicMaterial({ map: blurT, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), discs = new THREE.InstancedMesh(new THREE.CircleGeometry(RR, low ? 18 : 28).rotateX(-Math.PI / 2), discM, 8);
     discs.renderOrder = 6; props.frustumCulled = discs.frustumCulled = false; tilt.add(props, discs);
     PODS.forEach(([px, pz], i) => { for (const top of [0, 1]) discs.setMatrixAt(i * 2 + top, _m.makeTranslation(px, top ? .86 : .38, pz)); }); discs.instanceMatrix.needsUpdate = true;
     const D = { g, tilt, props, discM, spin: 0, rpm: 0, screen: null, st: null };
@@ -100,7 +101,7 @@ export function cityDrone(K) {
 
   /* the one on the pad: it stands there for anybody, and stands there again a moment after it is taken */
   const parked = makeDrone(false); parked.g.position.set(PAD.x, .02, PAD.z); parked.g.rotation.y = OUT;
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.set(0, 1.0, 0); hit.name = 'city-drone'; parked.g.add(hit); keys.push(hit);
+  const hit = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.set(0, 1.0, 0); hit.name = 'city-drone'; parked.g.add(hit); keys.push(hit);
   const tagT = tex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 28); g.fillStyle = 'rgba(8,12,22,.92)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#4aa8ff'; g.stroke(); g.fillStyle = '#eaf6ff'; g.font = `700 54px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Monter à bord', w / 2, h / 2 + 3); });
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .275), new THREE.MeshBasicMaterial({ map: tagT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(PAD.x, 2.25, PAD.z - sd * .4); tag.rotation.y = OUT; tag.renderOrder = 8; tag.visible = false; group.add(tag);
   let respawn = 0;
@@ -129,7 +130,7 @@ export function cityDrone(K) {
   /* landed out in the country: a little signpost says how to get back to town */
   const post = new THREE.Group(); post.visible = false; group.add(post);
   { const t = tex(512, 320, (g, w, h) => { g.fillStyle = '#f1ecdc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f7a4e'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#1f7a4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 46px ${SANS}`; g.fillText('Retour en ville ?', w / 2, 70); g.fillStyle = '#1c1c20'; g.font = `600 32px ${SANS}`; g.fillText('Appuie sur X (manette gauche)', w / 2, 140); g.fillText('ou sur 🗺️ au téléphone,', w / 2, 186); g.fillText('puis choisis « La rue ».', w / 2, 232); g.fillStyle = '#7a6a4a'; g.font = `italic 500 24px ${SANS}`; g.fillText('Bonne promenade !', w / 2, 284); });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); { const bk = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: '#f1ecdc', roughness: .8 })); bk.rotation.y = Math.PI; bk.position.z = -.006; m.add(bk); }   /* a plain back in the sign's own colour: nothing reads backwards from behind */ const st = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.1, .08), MAT.frame); st.position.set(0, .5, -.03); post.add(st); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); { const bk = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: '#f1ecdc', roughness: .8 })); bk.rotation.y = Math.PI; bk.position.z = -.006; m.add(bk); }   /* a plain back in the sign's own colour: nothing reads backwards from behind */ const st = new THREE.Mesh(block(THREE, .08, 1.1, .08), MAT.frame); st.position.set(0, .5, -.03); post.add(st); }
   const say = (text, secs = 2.6) => { F.note = text; F.noteT = secs; };
   const board = here => { if (F.on || (K.mayDrive && !K.mayDrive())) return; here = here === true && rest; rest = false; unstand(); click(); if (K.speak) K.speak('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
@@ -209,7 +210,7 @@ export function cityDrone(K) {
   mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Se poser', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } F.auto = !F.auto; say(F.auto ? 'Je te pose en douceur' : 'À toi les commandes', 2); } }; keys.push(mine.screen);
   hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };
   const rp = K.radio ? K.radio.panel(mine.tilt, 0, 1.44, -.76, -.3, .42) : null; if (mine.note) { mine.note.name = 'city-drone-radio'; keys.push(mine.note); mine.note.userData = { hover: 0, label: 'Radio', onSelect: () => { if (F.on && rp) { click(); rp.toggle(); } } }; }
-  const hit2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
+  const hit2 = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
 
   ticks.push((t, dt, hovered) => {
     /* the parked one: back on its pad a moment after it was taken; a slow blue wink so it is found */

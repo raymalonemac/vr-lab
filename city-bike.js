@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the bikes on the stands.
 
@@ -23,9 +24,9 @@ export function cityBike(K) {
   /* your own hands on the grips, while you ride */
   const hands = new THREE.Group(); hands.visible = false; lean.add(hands); { const glove = M('#2a5a8a'), coat = new THREE.MeshStandardMaterial({ color: '#c8452a', roughness: .9 }); glove.metalness = 0; glove.roughness = .8; for (const q of [-1, 1]) { const add = (m, g, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); hands.add(o); return o; }; add(glove, new THREE.SphereGeometry(.046, 18, 12), q * .297, 1.128, -.24).scale.set(.85, .7, 1.25); for (let i = 0; i < 4; i++) { const f = add(glove, new THREE.CapsuleGeometry(.0125, .035, 5, 8), q * (.3 - i * .002), 1.112, -.285 + i * .024); f.rotation.z = q * .5; } const th = add(glove, new THREE.CapsuleGeometry(.013, .04, 5, 8), q * .262, 1.118, -.235); th.rotation.x = 1.3;
       const arm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(q * .3, 1.128, -.185), new THREE.Vector3(q * .33, 1.11, 0), new THREE.Vector3(q * .37, 1.08, .3), new THREE.Vector3(q * .36, 1.16, .7), new THREE.Vector3(q * .3, 1.28, 1.1)]), 24, .036, 12), coat); hands.add(arm); } }
-  { const sd = new THREE.Mesh(new THREE.BoxGeometry(.17, .06, .28), dark); sd.position.set(0, .93, .24); lean.add(sd); const bk = new THREE.Mesh(new THREE.BoxGeometry(.3, .2, .22), M('#8a5a2a')); bk.position.set(0, .96, -.62); lean.add(bk); const cr = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .02, 14), steel); cr.rotation.z = Math.PI / 2; cr.position.set(.05, .38, .02); lean.add(cr); }
+  { const sd = new THREE.Mesh(block(THREE, .17, .06, .28), dark); sd.position.set(0, .93, .24); lean.add(sd); const bk = new THREE.Mesh(block(THREE, .3, .2, .22), M('#8a5a2a')); bk.position.set(0, .96, -.62); lean.add(bk); const cr = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .02, 14), steel); cr.rotation.z = Math.PI / 2; cr.position.set(.05, .38, .02); lean.add(cr); }
   const off = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .04, 16), new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false })); off.position.set(0, 1.13, -.4); off.name = 'bike-off'; lean.add(off); keys.push(off);
-  const grab = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); grab.position.y = .7; grab.name = 'bike-rest'; bike.add(grab); keys.push(grab);
+  const grab = new THREE.Mesh(block(THREE, .9, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); grab.position.y = .7; grab.name = 'bike-rest'; bike.add(grab); keys.push(grab);
   const E = new THREE.Euler(), Q = new THREE.Quaternion();
   /* ---- a way in at every stand ---- */
   const B = { k: .42, on: false, rest: false, x: 0, z: 0, yaw: 0, v: 0, steer: 0, roll: 0, spin: 0, hx: 0, hz: 0, headY: 1.5, quit: false };
@@ -38,7 +39,7 @@ export function cityBike(K) {
     { const y = rig.rotation.y + yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
     B.hx = camera.position.x; B.hz = camera.position.z; B.headY = camera.position.y || 1.5; place(rig);
     if (K.speak) K.speak('En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux.'); };
-  for (const r of racks) { const h = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); h.position.set(r.x, RY + .7, r.z); h.name = 'bike-stand'; group.add(h); keys.push(h);
+  for (const r of racks) { const h = new THREE.Mesh(block(THREE, 3.2, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); h.position.set(r.x, RY + .7, r.z); h.name = 'bike-stand'; group.add(h); keys.push(h);
     h.userData = { hover: 0, label: 'Prendre un vélo', onSelect: () => board(r.x, r.z + r.side * 1.5, r.x < 0 === r.side > 0 ? -Math.PI / 2 : -Math.PI / 2) }; }
   off.userData = { hover: 0, label: 'Descendre du vélo', onSelect: () => { if (B.on) { click(); B.quit = true; } } };
   grab.userData = { hover: 0, label: 'Remonter sur le vélo', onSelect: () => { if (!B.on && B.rest) board(B.x, B.z, B.yaw); } };

@@ -1,3 +1,4 @@
+import { block } from './soft.js';
 /* =========================================================================
    STUDIO — the room dressed as a broadcast set: a lighting grid overhead
    with fixtures and their beams in the haze, an LED ring set into the floor, light bleeding
@@ -62,7 +63,7 @@ export function dressStudio(THREE, K) {
   ];
   const S = 0.29, chord = 0.022;
   let lacings = 0; runs.forEach(([a, b]) => { lacings += Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / S) * 4; });
-  const lace = new THREE.InstancedMesh(new THREE.BoxGeometry(0.012, 0.012, Math.hypot(S, S)), matSteel, lacings);
+  const lace = new THREE.InstancedMesh(block(THREE, 0.012, 0.012, Math.hypot(S, S)), matSteel, lacings);
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
   let li = 0;
   runs.forEach(([a, b]) => {
@@ -70,7 +71,7 @@ export function dressStudio(THREE, K) {
     const mid = new THREE.Vector3((a[0] + b[0]) / 2, H, (a[1] + b[1]) / 2);
     const g = new THREE.Group(); g.position.copy(mid); g.rotation.y = ang; add(g);
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([x, y]) => {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(chord, chord, L), matSteel);
+      const c = new THREE.Mesh(block(THREE, chord, chord, L), matSteel);
       c.position.set(x * S / 2, y * S / 2, 0); g.add(c);
     });
     const n = Math.floor(L / S);

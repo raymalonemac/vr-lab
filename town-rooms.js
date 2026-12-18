@@ -12,6 +12,7 @@
    pictures) take the wall's own normal: 0 on the north wall, PI on the south,
    PI/2 on the west, -PI/2 on the east.
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', P = Math.PI;
 
@@ -195,7 +196,7 @@ const ROOMS = {
       /* the middle table, a train running round it, a tower of blocks */
       put('cyl', 'plain', 3.6, .7, 3.6, 0, .35, -1, '#b04adf'); put('cyl', 'plain', 3.8, .06, 3.8, 0, .73, -1, '#fff'); put('cyl', 'plain', 3.5, .02, 3.5, 0, .765, -1, '#7dff9a'); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; put('box', 'plain', .2, .015, .05, Math.cos(a) * 1.55, .78, -1 + Math.sin(a) * 1.55, '#5a3d27', 0, -a); }
       for (let i = 0; i < 14; i++) { const lv = Math.floor(i / 3); put('box', 'gloss', .22, .22, .22, (i % 3 - 1) * .23 * (1 - lv * .15), .89 + lv * .225, -1 + ((i * 7) % 3 - 1) * .08, C[i % 7], 0, rnd() * .5); } for (let i = 0; i < 5; i++) { put('cone', 'plain', .5, .7, .5, Math.cos(i * 1.4) * .9, 1.13, -1 + Math.sin(i * 1.4) * .9, '#2a8a4a'); put('cyl', 'plain', .08, .2, .08, Math.cos(i * 1.4) * .9, .87, -1 + Math.sin(i * 1.4) * .9, '#5a3d27'); }
-      const train = new THREE.Group(); group.add(train); [['#e84a3a', 0], ['#3ad0ff', .26], ['#f2c230', .5], ['#7dff9a', .74]].forEach(([c, back], i) => { const car = new THREE.Group(); car.userData.back = back; const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .14, .12), new THREE.MeshStandardMaterial({ color: c, roughness: .4 })); b.position.y = .1; car.add(b);
+      const train = new THREE.Group(); group.add(train); [['#e84a3a', 0], ['#3ad0ff', .26], ['#f2c230', .5], ['#7dff9a', .74]].forEach(([c, back], i) => { const car = new THREE.Group(); car.userData.back = back; const b = new THREE.Mesh(block(THREE, .2, .14, .12), new THREE.MeshStandardMaterial({ color: c, roughness: .4 })); b.position.y = .1; car.add(b);
         if (!i) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .1, 8), new THREE.MeshStandardMaterial({ color: '#111' })); f.position.set(.05, .22, 0); car.add(f); } train.add(car); });
       ticks.push(t => train.children.forEach(car => { const a = t * .7 - car.userData.back / 1.55; car.position.set(Math.cos(a) * 1.55, .78, -1 + Math.sin(a) * 1.55); car.rotation.y = -a - P / 2; }));
       at(3.4, 3.4, -.5, () => { put('box', 'plain', .26, .5, .9, 0, .62, 0, '#f1e6d0'); put('sph', 'plain', .26, .36, .4, 0, 1.0, -.5, '#f1e6d0', .5); for (const dz of [-.3, .3]) for (const dx of [-.1, .1]) put('box', 'plain', .07, .5, .07, dx, .3, dz, '#f1e6d0'); for (const dx of [-.16, .16]) put('box', 'plain', .05, .08, 1.5, dx, .04, 0, '#e84a3a', 0, 0, 0); put('box', 'plain', .3, .1, .34, 0, .9, .05, '#e84a3a'); put('box', 'plain', .04, .4, .04, 0, .7, .5, '#8a5a34', -.6); });

@@ -60,6 +60,7 @@ const SEG = [
   [52, 0, 0, 'brake'], [20, 0, 0, 'brake'], ['h', 141, -270, 4, 'home'],      /* the brakes, the turn home */
 ];
 
+import { block } from './soft.js';
 import { softBox, soften } from './soft.js';
 export function cityCoaster(K) {
   const { THREE, group, camera, low, tex, put, at, halo, pool, ticks, keys, click, ENV, C } = K, CO = K.coasterAt || { x: 820, z: -760 }, RY = C.RY;
@@ -121,7 +122,7 @@ export function cityCoaster(K) {
 
   /* ---- the train: five cars, two rows each; you sit front left ---- */
   const carGeo = first => { const P = [], Nn = [], Cc = [], col = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), Sc = new THREE.Vector3(1, 1, 1);
-    const box = (c, w, h, d, x, y, z, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.applyMatrix4(M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, 0, 0)), Sc)); col.set(c); const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); Nn.push(n[i], n[i + 1], n[i + 2]); Cc.push(col.r, col.g, col.b); } };
+    const box = (c, w, h, d, x, y, z, rx = 0) => { const g = block(THREE, w, h, d).toNonIndexed(); g.applyMatrix4(M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, 0, 0)), Sc)); col.set(c); const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); Nn.push(n[i], n[i + 1], n[i + 2]); Cc.push(col.r, col.g, col.b); } };
     box('#16406a', 1.9, .16, 2.3, 0, .2, 0); box('#16406a', 1.9, .5, .12, 0, .5, 1.1); for (const sd of [-1, 1]) box('#1f5a8a', .1, .55, 2.3, sd * .95, .5, 0);
     if (first) { box('#16406a', 1.7, .5, .9, 0, .42, -1.5, .35); box('#7dffd8', 1.2, .08, .5, 0, .72, -1.4, .35); }
     for (const rz of [-.45, .65]) for (const sx of [-.45, .45]) { box('#1c1c20', .7, .12, .6, sx, .48, rz); box('#1c1c20', .7, .9, .12, sx, .95, rz + .34, -.12); box('#f2c81f', .08, .08, .5, sx, .92, rz - .28); box('#f2c81f', .5, .1, .1, sx, .92, rz - .5); }

@@ -13,6 +13,7 @@
    couple of dozen draw calls. Labels and names are invented: no real brands.
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { softBox, soften } from './soft.js';
 import { crowd } from './people/crowd.js';
 import { wallMirror } from './avatar-room.js';
@@ -284,7 +285,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     const WZ = -hd + .28;
     { /* the little speaker on the back bar: press it and the music is off for you alone (again: back on) */
       const sm = new THREE.MeshStandardMaterial({ color: '#141416', roughness: .6 });
-      speaker = new THREE.Mesh(new THREE.BoxGeometry(.26, .36, .2), sm); speaker.position.set(BX1 - .45, 1.24, WZ + .12); group.add(speaker);
+      speaker = new THREE.Mesh(block(THREE, .26, .36, .2), sm); speaker.position.set(BX1 - .45, 1.24, WZ + .12); group.add(speaker);
       const cone = new THREE.Mesh(new THREE.CircleGeometry(.09, 24), new THREE.MeshStandardMaterial({ color: '#2a2a2e', roughness: .9 })); cone.position.set(0, -.04, .101); speaker.add(cone);
       const tw = new THREE.Mesh(new THREE.CircleGeometry(.03, 16), new THREE.MeshStandardMaterial({ color: '#3a3a40' })); tw.position.set(0, .11, .101); speaker.add(tw);
       speakerLed = new THREE.Mesh(new THREE.CircleGeometry(.008, 12), new THREE.MeshBasicMaterial({ color: 0x1f7a4e })); speakerLed.position.set(.09, .15, .102); speaker.add(speakerLed);
@@ -336,7 +337,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
       for (let r = 0; r < 9; r++) { let x = -rnd() * 60; while (x < w) { const sw = 60 + rnd() * 90, sh = h / 9; const v = 62 + rnd() * 44; g.fillStyle = `rgb(${v},${v - 5},${v - 12})`; g.beginPath(); g.roundRect(x + 4, r * sh + 4, sw - 8, sh - 8, 12); g.fill(); x += sw; } }
     });
     const stone = new THREE.MeshStandardMaterial({ map: stoneT, roughness: .95 });
-    const sb = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stone); m.position.set(x, y, z); group.add(m); };
+    const sb = (w, h, d, x, y, z) => { const m = new THREE.Mesh(block(THREE, w, h, d), stone); m.position.set(x, y, z); group.add(m); };
     const X = hw - .45;
     sb(.9, H, 3.6, X, H / 2, FZ);                                  /* the chimney breast */
     sb(.5, 1.5, .7, X - .55, .75, FZ - 1.25); sb(.5, 1.5, .7, X - .55, .75, FZ + 1.25); sb(.5, .5, 3.2, X - .55, 1.75, FZ);
@@ -479,7 +480,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     const frame = (w, h, x, y, z, ry, draw, glow = false, mirror = false) => {
       const t = tex(384, Math.round(384 * h / w), draw);
       const nx = Math.sin(ry), nz = Math.cos(ry);
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .12, h + .12, .05), new THREE.MeshStandardMaterial({ color: '#3a2416', roughness: .5 })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
+      const fr = new THREE.Mesh(block(THREE, w + .12, h + .12, .05), new THREE.MeshStandardMaterial({ color: '#3a2416', roughness: .5 })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
       plane(w, h, glow ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial(mirror ? { map: t, roughness: .2, metalness: .6, envMap: ENV, envMapIntensity: 1.2 } : { map: t, roughness: .8 }), x + nx * .03, y, z + nz * .03, ry);
     };
     const sky = (g, w, h, a, b) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
@@ -520,7 +521,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     g.fillStyle = b.ac; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${b.name.length > 9 ? 40 : 52}px ${SERIF}`; g.fillText(b.name, w / 2, h * .66); g.fillStyle = b.fg; g.font = `italic 24px ${SERIF}`; g.fillText(b.sub.toLowerCase() + ' · brassée ici', w / 2, h * .8); };
   for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -3.55, 2.2, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
+    const fr = new THREE.Mesh(block(THREE, w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
     wallMirror(THREE, renderer, group, { w, h, x: x + nx * .03, y, z: z + nz * .03, ry, low, reach: 3, over: tex(512, 384, mirrorSign(BRANDS[b])) });
   }
   /* neon: glass tubes with their glow, and a halo on the wall behind */
@@ -636,11 +637,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   const seatM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   let mySeat = null, seatClock = 0;
   for (const st of seats) {
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
+    const hit = new THREE.Mesh(block(THREE, .5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
     hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); const at = st.npc ? seats.filter(o => !o.npc).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0] : st; mySeat = at; sitAt({ x: at.x, z: at.z, yaw: at.yaw, drop: at.drop - .15 }); } };   /* six inches higher: the seats sat too low */
     keys.push(hit);
     const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM), lace = new THREE.Mesh(laceGeo(1), laceM); lace.visible = false; lace.rotation.y = rnd() * 6; pint.add(body, top, lace); st.lace = lace;
-    const shell = new THREE.Mesh(shellGeo, shellM); shell.renderOrder = 5; pint.add(shell); const gh = new THREE.Mesh(new THREE.BoxGeometry(.14, .24, .14), seatM); gh.position.y = .1; gh.name = 'pub-glass'; pint.add(gh); keys.push(gh);
+    const shell = new THREE.Mesh(shellGeo, shellM); shell.renderOrder = 5; pint.add(shell); const gh = new THREE.Mesh(block(THREE, .14, .24, .14), seatM); gh.position.y = .1; gh.name = 'pub-glass'; pint.add(gh); keys.push(gh);
     gh.userData = { st, hover: 0, get label() { return st.level > .01 ? 'Boire une gorgée' : 'Le serveur arrive…'; }, onSelect: () => sip(st) };
     pint.rotation.order = 'YXZ'; pint.position.copy(st.pint); pint.visible = false; group.add(pint); st.glass = pint; st.liq = body; st.head = top; st.level = 1; st.sip = -1; setLevel(st);
   }

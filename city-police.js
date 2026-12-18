@@ -8,6 +8,7 @@
 
    K.police.arrest()   starts it;  .busy  while it lasts;  .reset()  puts it all away
    --------------------------------------------------------------------------- */
+import { block } from './soft.js';
 import { crowd } from './people/crowd.js';
 
 /* a patrol car, smooth all round: forward is +x, wheels on y 0 */
@@ -30,15 +31,15 @@ export function policeCar(THREE, ENV, low) {
     paint.add(rbox(.2, .13, .16, .05), WHITE, .92, 1.06, s * .98);                                                                  /* mirrors */
     const pil = (x0, y0, x1, y1, w) => { const L = Math.hypot(x1 - x0, y1 - y0); paint.add(new THREE.CylinderGeometry(w, w, L, 8), WHITE, (x0 + x1) / 2, (y0 + y1) / 2, s * (.8 - ((y0 + y1) / 2 - .96) * .34), s * -.33, 0, Math.atan2(x0 - x1, y1 - y0)); };
     pil(1.12, .98, .42, 1.41, .035); pil(-.28, .98, -.3, 1.46, .04); pil(-1.84, .99, -.95, 1.43, .05);
-    for (const x of [1.0, -.3, -1.12]) dark.add(new THREE.BoxGeometry(.012, .5, .004), '#8a9098', x, .68, s * .9305); for (const x of [.55, -.72]) dark.add(rbox(.2, .035, .03, .015), '#c9ced6', x - .1, .84, s * .94);   /* door lines and handles */
+    for (const x of [1.0, -.3, -1.12]) dark.add(block(THREE, .012, .5, .004), '#8a9098', x, .68, s * .9305); for (const x of [.55, -.72]) dark.add(rbox(.2, .035, .03, .015), '#c9ced6', x - .1, .84, s * .94);   /* door lines and handles */
     for (const x of [FA, BA]) { dark.add(new THREE.TorusGeometry(.265, .085, low ? 8 : 14, low ? 18 : 34), '#141416', x, .345, s * .83); dark.add(new THREE.CylinderGeometry(.25, .25, .15, low ? 18 : 30), '#26282c', x, .345, s * .8, Math.PI / 2); dark.add(new THREE.TorusGeometry(.2, .018, 6, low ? 18 : 30), '#c9ced6', x, .345, s * .885);
       for (let k = 0; k < 5; k++) { const a = k * Math.PI * .4; dark.add(rbox(.2, .045, .03, .015), '#c9ced6', x + Math.cos(a) * .1, .345 + Math.sin(a) * .1, s * .888, 0, 0, a); } dark.add(new THREE.SphereGeometry(.045, 12, 8), '#e8ebee', x, .345, s * .885); }
     lamp.add(rbox(.1, .13, .4, .05), '#fff6dc', 2.32, .72, s * .62); lamp.add(rbox(.07, .12, .42, .04), '#ff2416', -2.41, .82, s * .62); lamp.add(rbox(.04, .05, .14, .02), '#ffb43a', 2.4, .45, s * .7);
   }
-  dark.add(rbox(.06, .17, .78, .05), '#15171b', 2.385, .6, 0); for (let i = 0; i < 4; i++) dark.add(new THREE.BoxGeometry(.02, .012, .74), '#9aa1a9', 2.418, .545 + i * .036, 0);   /* the grille */
+  dark.add(rbox(.06, .17, .78, .05), '#15171b', 2.385, .6, 0); for (let i = 0; i < 4; i++) dark.add(block(THREE, .02, .012, .74), '#9aa1a9', 2.418, .545 + i * .036, 0);   /* the grille */
   for (const s of [-.34, .34]) dark.add(rbox(.07, .42, .06, .025), '#1c1e22', 2.48, .52, s); dark.add(rbox(.06, .06, 1.1, .025), '#1c1e22', 2.49, .62, 0);                                  /* the push bar */
   dark.add(rbox(1.0, .1, 1.5, .04), '#1a1c20', -.02, .24, 0); dark.add(rbox(.3, .05, 1.22, .02), '#1c1e22', -.22, 1.52, 0); dark.add(new THREE.CylinderGeometry(.008, .012, .5, 6), '#1c1e22', -1.5, 1.4, .3, 0, 0, .25);
-  for (const x of [2.425, -2.455]) dark.add(new THREE.BoxGeometry(.012, .12, .32), '#e9edf1', x, x > 0 ? .4 : .55, 0);
+  for (const x of [2.425, -2.455]) dark.add(block(THREE, .012, .12, .32), '#e9edf1', x, x > 0 ? .4 : .55, 0);
   const bar = s => bag().add(rbox(.26, .11, .56, .045), '#ffffff', -.22, 1.595, s * .3).done();
   /* its livery: one sheet for each side */
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; { const g = cv.getContext('2d'); g.clearRect(0, 0, 1024, 256); g.fillStyle = '#123a8c'; g.beginPath(); g.moveTo(0, 176); g.lineTo(1024, 136); g.lineTo(1024, 168); g.lineTo(0, 216); g.fill(); g.fillStyle = '#e9b81f'; g.beginPath(); g.moveTo(0, 222); g.lineTo(1024, 174); g.lineTo(1024, 184); g.lineTo(0, 236); g.fill();
