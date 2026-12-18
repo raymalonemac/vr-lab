@@ -19,7 +19,7 @@ export function traffic(K) {
   const builder = () => { const pos = [], nor = [], col = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     const add = (geo, x, y, z, c, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(M.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
       const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(n[i]); } for (let i = 0; i < p.length / 3; i++) col.push(c[0], c[1], c[2]); };
-    return {
+    return { add,
       box: (w, h, d, x, y, z, c, rz = 0) => add(new THREE.BoxGeometry(w, h, d), x, y, z, c, 0, 0, rz),
       wheel: (r, w, x, z) => { add(new THREE.CylinderGeometry(r, r, w, low ? 10 : 16), x, r, z, TYRE, Math.PI / 2); add(new THREE.CylinderGeometry(r * .58, r * .58, w + .02, low ? 8 : 12), x, r, z, HUB, Math.PI / 2); },
       /* a side profile [[x,y]…] pushed across the width */
@@ -53,13 +53,21 @@ export function traffic(K) {
     for (const x of [3.9, -3.6]) for (const z of [-1, 1]) B.wheel(.5, .32, x, z * 1.08);
     Lm.box(.05, .3, 1.7, 6.03, 2.92, 0, AMBER); for (const z of [-1, 1]) { Lm.box(.05, .16, .3, 6.03, .9, z * .95, HEAD); Lm.box(.05, .16, .22, -6.03, 1.0, z * 1.05, TAIL); }
     return { body: B.done(), lamps: Lm.done(), L: 12, front: 6.05, head: .9 }; };
-  const cycle = () => { const B = builder(), Lm = builder(), FR = [.16, .16, .18], LEG = [.07, .08, .12];
-    for (const x of [.52, -.52]) { B.box(.03, .66, .03, x, .35, 0, TYRE); B.box(.66, .03, .03, x, .35, 0, TYRE); for (let a = 0; a < 8; a++) B.box(.26, .035, .035, x + Math.cos(a * Math.PI / 4 + .39) * .31, .35 + Math.sin(a * Math.PI / 4 + .39) * .31, 0, TYRE, a * Math.PI / 4 + .39 + Math.PI / 2); }
-    B.box(.62, .035, .035, .02, .8, 0, FR, .08); B.box(.66, .035, .035, .12, .58, 0, FR, -.72); B.box(.52, .035, .035, -.28, .6, 0, FR, 1.2); B.box(.5, .03, .03, .46, .62, 0, FR, 1.25); B.box(.04, .04, .46, .4, 1.0, 0, FR); B.box(.24, .05, .12, -.34, .94, 0, DARK);
-    B.box(.3, .62, .36, -.1, 1.32, 0, PAINT, -.55); B.box(.22, .22, .21, .2, 1.68, 0, PAINT); B.box(.16, .16, .17, .23, 1.6, 0, [.7, .52, .42]);                 /* the rider: jacket, helmet, face */
-    for (const z of [-1, 1]) { B.box(.5, .09, .09, .22, 1.28, z * .17, PAINT, -.6); B.box(.46, .13, .13, -.12, .82, z * .1, LEG, z > 0 ? -.5 : -1.0); B.box(.44, .11, .11, .0, .46, z * .1, LEG, z > 0 ? 1.35 : 1.0); }
-    Lm.box(.05, .06, .06, .5, 1.0, 0, HEAD); Lm.box(.05, .06, .06, -.62, .86, 0, TAIL);
-    return { body: B.done(), lamps: Lm.done(), L: 1.8, front: .9, head: 1.0, bike: 1 }; };
+  const cycle = () => { const B = builder(), Lm = builder(), FR = [.16, .16, .18], LEG = [.07, .08, .12], SKIN = [.7, .52, .42], N1 = low ? 8 : 14;
+    const V1 = new THREE.Vector3(), qq = new THREE.Quaternion(), ee = new THREE.Euler(), UP1 = new THREE.Vector3(0, 1, 0);
+    /* a tube or a limb from one point to another, round at both ends; a ball, squashed as needed */
+    const rod = (a, b, r, c, r2 = r) => { V1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = V1.length(), g = r === r2 ? new THREE.CapsuleGeometry(r, L, low ? 3 : 5, N1) : new THREE.CylinderGeometry(r2, r, L, N1); ee.setFromQuaternion(qq.setFromUnitVectors(UP1, V1.normalize())); B.add(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, c, ee.x, ee.y, ee.z); };
+    const ball = (r, x, y, z, c, sx = 1, sy = 1, sz = 1, rz = 0, half = 0) => { const g = new THREE.SphereGeometry(r, N1 + 4, low ? 8 : 12, 0, Math.PI * 2, 0, half || Math.PI); g.scale(sx, sy, sz); B.add(g, x, y, z, c, 0, 0, rz); };
+    for (const x of [.52, -.52]) { B.add(new THREE.TorusGeometry(.32, .018, 8, low ? 20 : 36), x, .35, 0, TYRE); B.add(new THREE.TorusGeometry(.295, .01, 6, low ? 20 : 36), x, .35, 0, HUB); for (let a = 0; a < 6; a++) { const t = a * Math.PI / 6; rod([x - Math.cos(t) * .29, .35 - Math.sin(t) * .29, 0], [x + Math.cos(t) * .29, .35 + Math.sin(t) * .29, 0], .0035, HUB); } rod([x, .35, -.05], [x, .35, .05], .02, HUB); }
+    const SE = [-.3, .86, 0], BB = [-.05, .33, 0], HD = [.36, .84, 0], HL = [.4, .7, 0]; rod(SE, BB, .018, FR); rod([-.28, .8, 0], HD, .018, FR); rod(BB, HL, .021, FR); rod(HD, HL, .022, FR); for (const z of [-.04, .04]) { rod(HL, [.52, .35, z], .012, FR); rod(BB, [-.52, .35, z], .011, FR); rod([-.27, .76, 0], [-.52, .35, z], .01, FR); }
+    rod([.36, .84, 0], [.38, .98, 0], .014, FR); rod([.38, .99, -.22], [.38, .99, .22], .013, FR); ball(.12, -.32, .91, 0, DARK, 1.2, .32, .62); B.add(new THREE.CylinderGeometry(.09, .09, .012, N1).rotateX(Math.PI / 2), BB[0], BB[1], .05, HUB);
+    /* the rider: hips on the saddle, back bent to the bars, a helmet */
+    const HP = [-.28, 1.0, 0], SH = [.06, 1.42, 0]; rod(HP, SH, .135, PAINT); ball(.16, SH[0] - .02, SH[1] - .02, 0, PAINT, .85, .8, 1.25); ball(.15, HP[0], HP[1], 0, LEG, 1, .85, 1.1); rod([.1, 1.5, 0], [.15, 1.6, 0], .05, SKIN);
+    ball(.1, .19, 1.68, 0, SKIN, 1, 1.18, .86); ball(.022, .29, 1.665, 0, SKIN); ball(.125, .175, 1.715, 0, PAINT, 1.2, .95, .95, -.08, Math.PI * .55); for (const z of [-.04, 0, .04]) ball(.02, .15, 1.828, z, DARK, 4, .4, .5);
+    for (const z of [-1, 1]) { rod([.06, 1.4, z * .17], [.2, 1.17, z * .21], .048, PAINT); rod([.2, 1.17, z * .21], [.36, 1.02, z * .19], .038, PAINT); ball(.04, .385, 1.005, z * .19, SKIN);
+      const K1 = z > 0 ? [.14, .92, .1] : [.08, .7, -.1], F1 = z > 0 ? [-.02, .5, .11] : [-.1, .2, -.11]; rod([-.26, .97, z * .08], K1, .072, LEG); rod(K1, F1, .048, LEG); ball(.05, F1[0] + .05, F1[1] - .03, F1[2], DARK, 2, .75, .85); rod([F1[0] + .03, F1[1] - .075, z * .07], [F1[0] + .03, F1[1] - .075, z * .15], .012, HUB); rod([BB[0], BB[1], z * .06], [F1[0] + .03, F1[1] - .075, z * .06], .011, HUB); }
+    Lm.add(new THREE.SphereGeometry(.035, 10, 8), .43, .93, 0, HEAD); Lm.add(new THREE.SphereGeometry(.028, 10, 8), -.42, .78, 0, TAIL);
+    return { body: B.done(), lamps: Lm.done(), L: 1.8, front: .9, head: .93, bike: 1 }; };
   const KINDS = {
     sedan: car({ L: 4.6, W: 1.84, H: 1.44, belt: .92, cab: [-1.78, -1.15, .45, 1.15] }),
     taxi: car({ L: 4.7, W: 1.86, H: 1.46, belt: .94, cab: [-1.8, -1.15, .5, 1.2], taxi: 1 }),
@@ -121,12 +129,14 @@ export function traffic(K) {
 
   /* parked along both curbs, noses the way the traffic runs */
   const cine = (K.shops || []).find(o => o.id === 'cinema'), cineX = cine ? (cine.x0 + cine.x1) / 2 : null;
-  const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x - (K.crossX ?? -5.5)) < 7 || (cineX !== null && side < 0 && Math.abs(x - cineX) < 6);   /* the crosswalk to Pluuume's door and the view across it, and the cinema's doorstep */
+  const HOLD = (K.crossX ?? -5.5) + 16; const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x - (K.crossX ?? -5.5)) < 7 || (cineX !== null && side < 0 && Math.abs(x - cineX) < 6);   /* the crosswalk to Pluuume's door and the view across it, and the cinema's doorstep */
   for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < .3) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
-    parked.push({ kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }); }
+    const pk = { kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }; if (!(side > 0 && Math.abs(pk.x - HOLD) < 5.7)) parked.push(pk); }   /* one place kept for the pink car */
 
   /* ---------------- the meshes: one body and one set of lamps per kind ---------------- */
   const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .55, envMap: ENV, envMapIntensity: 1.1 }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  /* the paint goes on what is white in the shape: not on tyres, hubs, glass or somebody's face */
+  bodyMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nif (color.r + color.g + color.b < 2.96) vColor.rgb = color.rgb;\n#endif'); };
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   const sets = {};
   for (const [kind, G] of Object.entries(KINDS)) { const mv = moving.filter(v => v.kind === kind), pk = parked.filter(p => p.kind === kind); if (!mv.length && !pk.length) continue;
@@ -143,22 +153,26 @@ export function traffic(K) {
 
   /* ---------------- driving ---------------- */
   const A = 2.4, Bk = 4.5;
-  const out = { phase, moving, parked, near: { d: 99, v: 0 }, honk: 0 };
+  const out = { phase, moving, parked, siren: null, near: { d: 99, v: 0 }, honk: 0 };
   ticks.push((t, dt) => { showLights(t); const d = Math.min(dt, .05);
     camera.getWorldPosition(cam); group.worldToLocal(cam); let nd = 99, nv = 0;
     for (const Lr of lanes) { const you = (cam.x - Lr.x0) * Lr.dx + (cam.z - Lr.z0) * Lr.dz, off = Math.abs((cam.x - Lr.x0) * -Lr.dz + (cam.z - Lr.z0) * Lr.dx), inWay = off < 1.5 && cam.y < 2.6;
       for (let k = Lr.v.length - 1; k >= 0; k--) { const v = Lr.v[k], lead = Lr.v[k + 1], nose = v.s + v.L / 2; let gap = 1e3;
         if (lead) gap = lead.s - lead.L / 2 - nose - 1.6;
-        for (const st of Lr.stops) { if (st.s < nose - 1.5) continue; const c = phase(st.i, t)[st.axis], dist = st.s - nose; if (c === 'r' || (c === 'y' && dist > v.v * 1.6)) gap = Math.min(gap, dist); break; }
+        const P0 = out.siren && out.siren.x !== null && Lr.dx ? (out.siren.x - Lr.x0) * Lr.dx : null;   /* the police are coming: along the avenue you stop short of them, or clear off if you are past; nobody comes out of a side street */
+        if (P0 !== null && nose < P0 - 14) gap = Math.min(gap, P0 - 14 - nose);
+        if (P0 === null || nose < P0 - 14) for (const st of Lr.stops) { if (st.s < nose - 1.5) continue; const c = phase(st.i, t)[st.axis], dist = st.s - nose; if (c === 'r' || (out.siren && st.axis === 1) || (c === 'y' && dist > v.v * 1.6)) gap = Math.min(gap, dist); break; }
         if (inWay && you > nose - .5) { const g2 = you - nose - 2.2; if (g2 < gap) { gap = g2; if (g2 < 4 && v.v < .3 && v.kind !== 'bike') out.honk = Math.max(out.honk, 1); } }
-        const target = Math.min(v.v0, Math.sqrt(2 * Bk * .55 * Math.max(0, gap)));
-        v.v += Math.max(-Bk * 1.6 * d, Math.min(A * d, target - v.v)); if (v.v < .02) v.v = 0; v.s += v.v * d;
+        const rush = P0 !== null && nose >= P0 - 14 ? 2 : 1;   /* already level with the place: clear off, quickly */
+        const target = Math.min(v.v0 * rush, Math.sqrt(2 * Bk * .55 * Math.max(0, gap)));
+        v.v += Math.max(-Bk * 1.6 * d, Math.min(A * rush * d, target - v.v)); if (v.v < .02) v.v = 0; v.s += v.v * d;
       }
       /* off the far end: come back at the start, another colour */
       while (Lr.v.length && Lr.v[Lr.v.length - 1].s > Lr.len) { const v = Lr.v.pop(); v.s -= Lr.len; const first = Lr.v[0]; if (first && v.s > first.s - first.L - 8) v.s = first.s - first.L - 8 - rnd() * 20; v.col.set(paintOf(v.kind)); sets[v.kind].body.setColorAt(v.n, v.col); sets[v.kind].body.instanceColor.needsUpdate = true; Lr.v.unshift(v); }
     }
     q.identity(); let n = 0; const gp = carGlow.attributes.position, gc = carGlow.attributes.color;
-    for (const Lr of lanes) { q.setFromAxisAngle(UP, Lr.yaw); for (const v of Lr.v) { const G = KINDS[v.kind], x = Lr.x0 + Lr.dx * v.s, z = Lr.z0 + Lr.dz * v.s, set = sets[v.kind];
+    for (const Lr of lanes) { const aside = out.siren && Lr.dx && Math.abs(Lr.z0) < 2 ? .6 : 0; Lr.off = (Lr.off || 0) + (aside - (Lr.off || 0)) * Math.min(1, d * 1.6);   /* and you keep to the side */
+      q.setFromAxisAngle(UP, Lr.yaw); for (const v of Lr.v) { const G = KINDS[v.kind], x = Lr.x0 + Lr.dx * v.s, z = Lr.z0 + Lr.dz * v.s + (Lr.z0 < 0 ? -1 : 1) * Lr.off, set = sets[v.kind];
       M.compose(P.set(x, RY, z), q, ONE); set.body.setMatrixAt(v.n, M); set.lamps.setMatrixAt(v.n, M);
       const bw = G.bike ? 1.2 : 4.4, bl = G.bike ? 4 : 13; M.compose(P.set(x + Lr.dx * G.front, RY + .02, z + Lr.dz * G.front), q, S3.set(bl, 1, bw)); beams.setMatrixAt(n, M);
       gp.setXYZ(n * 2, x + Lr.dx * (G.front + .05), RY + G.head, z + Lr.dz * (G.front + .05)); gc.setXYZ(n * 2, G.bike ? .35 : .95, G.bike ? .33 : .9, G.bike ? .3 : .75);

@@ -15,7 +15,7 @@ const STATIONS = [['Rock classique', 'https://listen.181fm.com/181-eagle_128k.mp
 export function cityCar(K) {
   const { THREE, group, camera, low, keys, ticks, click, ENV, MATS, solids, C } = K, { RY, RW } = C;
   /* a free place at the south curb, a little east of the crosswalk */
-  let hx = (K.crossX ?? -5.5) + 11; const parked = (K.traffic && K.traffic.parked) || []; for (let x = hx; x < hx + 40; x += 1) if (!parked.some(p => p.z > 0 && Math.abs(p.x - x) < 5.6)) { hx = x; break; }
+  let hx = (K.crossX ?? -5.5) + 16; const parked = (K.traffic && K.traffic.parked) || []; for (let x = hx; x < hx + 40; x += 1) if (!parked.some(p => p.z > 0 && Math.abs(p.x - x) < 5.6) && !(K.C.CX || []).some(c => Math.abs(x - c) < 10) && !(K.spots && K.spots.subway && K.spots.subway.z > 0 && Math.abs(x - K.spots.subway.x - 2.9) < 5.4)) { hx = x; break; }   /* nor in front of the subway stairs, where you would stand in the hedge to get in */
   const HOME = { x: hx, z: 5.45, yaw: -Math.PI / 2 };
   /* ---- the car ---- */
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1);

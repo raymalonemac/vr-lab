@@ -28,6 +28,7 @@ import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { cityCoaster } from './city-coaster.js';
+import { cityPolice } from './city-police.js';
 import { cityCar } from './city-car.js';
 import { cityCoaster2 } from './city-coaster2.js';
 import { cityDino } from './city-dino.js';
@@ -54,7 +55,7 @@ const LOTS = {
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
 const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, heads = () => [], setYaw = null, sitAt = null, standUp = () => {} }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {} }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -315,13 +316,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
   const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
-  const K = { seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, mayDrive, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -334,7 +335,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const ds = parts.drone && parts.drone.pad, cs = parts.car && parts.car.home;
     if (ds && alley) warn(alley.x1 - .35, ds.z - alley.side * 2.4, alley.side > 0 ? -Math.PI * .75 : -Math.PI * .25);   /* against the alley wall, by the machine */
     if (cs) warn(cs.x - 2.6, 6.95, .2); }                                                                    /* on the sidewalk by the pink car */
-  K.flightOn = () => [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride, parts.bike && parts.bike.ride, parts.coaster2 && parts.coaster2.ride].some(f => f && f.on);
+  K.flightOn = () => !!(parts.police && parts.police.busy) || [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride, parts.bike && parts.bike.ride, parts.coaster2 && parts.coaster2.ride].some(f => f && f.on);
   /* ---------------- make the batches and the instances ---------------- */
   const nWall = W.build();
   for (const [key, B] of Object.entries(batches)) {
@@ -343,6 +344,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const lit = key === 'xmas';   /* the decorations glow of themselves, with clear glass between their tubes */
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8, transparent: lit, depthWrite: !lit, toneMapped: !lit })); m.frustumCulled = false; if (lit) m.renderOrder = 4; group.add(m); if (key !== 'ads' && !lit) dayBits.tint.push([m.material, 2.3]);
   }
+  /* what stands on the ground, as footprints [x, z, half width, half depth, …]: whoever walks in the street can go round it (city-police.js) */
+  { const F = []; for (const arr of Object.values(lists)) for (const o of arr) { const e = o.m.elements, hy = (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])) / 2; if (e[13] + hy < .34 || e[13] - hy > 1.75) continue; const hx = (Math.abs(e[0]) + Math.abs(e[4]) + Math.abs(e[8])) / 2, hz = (Math.abs(e[2]) + Math.abs(e[6]) + Math.abs(e[10])) / 2; if (hx < 6 && hz < 6) F.push(e[12], e[14], hx, hz); } K.things = new Float32Array(F); }
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
@@ -396,6 +399,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
     comingBack(from) { if (pinned) return; const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
+    /* the police are having a word: you stay where you are */
+    get stay() { return !!(parts.police && parts.police.busy); }, get noTeleport() { return this.stay; },
     /* whatever is carrying you: the coaster while you ride it, otherwise the drone */
     get flight() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike]) if (q && q.ride && q.ride.on) return q.ride; return parts.drone && parts.drone.flight; },
     _shops: shops, _parts: parts, _walls: nWall,

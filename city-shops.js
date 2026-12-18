@@ -290,7 +290,7 @@ export function shopFronts(K) {
     enter(d); };
   const enter = (d) => { click(); d.want = 1; d.busy = 1;
     const dest = d.S.go, ready = dest && (dest === 'lab' || (K.can && K.can(dest)));
-    setTimeout(() => { if (ready) { if (dest === 'lab') K.leave(); else K.go(dest); } else d.note = 2.2; setTimeout(() => { d.want = 0; d.busy = 0; }, ready ? 900 : 1500); }, 420); };
+    setTimeout(() => { if (ready && !(K.parts.police && K.parts.police.busy)) { if (dest === 'lab') K.leave(); else K.go(dest); } else d.note = 2.2; setTimeout(() => { d.want = 0; d.busy = 0; }, ready ? 900 : 1500); }, 420); };
 
   /* ---- build every shop ---- */
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
