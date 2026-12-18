@@ -35,11 +35,11 @@ export function mount(ctx) {
   [[[['Espresso', '3'], ['Americano', '3.5'], ['Cortado', '4'], ['Cappuccino', '4.5'], ['Latte', '5'], ['Mocha', '5.5'], ['Le Clair de lune', '5']], 'Cafés'], [[['Infusé à froid', '4.5'], ['Latte glacé', '5.5'], ['Chai', '4.5'], ['Matcha', '5.5'], ['Chocolat chaud', '4'], ['Limonade', '4'], ['Lait chaud des petits', '3']], 'Sans café'], [[['Croissant', '3.5'], ['Pain au chocolat', '4'], ['Muffin', '3.5'], ['Biscuit', '2.5'], ['Pain aux bananes', '4'], ['Sandwich au fromage fondant', '7'], ['Soupe du jour', '6']], 'À manger']].forEach(([l, t], i) => { plane(1.5, 1.5, new THREE.MeshBasicMaterial({ map: menu(l, t) }), 1.9 + i * 1.6, 2.45, -hd + .04, 0); });
   for (const x of [-4, -2.2, -.4, 1.4]) pendant(x, BZ + .2, 2.3, '#8a5a2a');
   /* the barista */
-  at(-2.2, BZ - .75, 0, () => { put('box', 'plain', .44, .6, .24, 0, 1.28, 0, '#1d2b2a'); put('box', 'plain', .4, .5, .02, 0, 1.2, .13, '#3a2c22'); put('sph', 'plain', .2, .24, .21, 0, 1.74, 0, '#e0ac69'); put('sph', 'plain', .215, .17, .21, 0, 1.81, -.02, '#2b1d12'); });
+  R.guy(-2.2, BZ - .75, Math.PI, { apron: 1, talk: 0 });
 
   /* ---- tables and chairs ---- */
   const chair = (x, z, ry) => at(x, z, ry, () => { put('box', 'plain', .4, .04, .4, 0, .46, 0, WOOD); put('box', 'plain', .4, .34, .03, 0, .78, .19, WOOD); for (const [dx, dz] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) put('box', 'metal', .03, dz > 0 ? .95 : .46, .03, dx, dz > 0 ? .475 : .23, dz, '#1c1c1e'); R.seat(0, 0, 0, .36); });
-  const person = (x, z, ry, sit = .46) => at(x, z, ry, () => { const c = pick(['#2a2f4a', '#5a1014', '#254a34', '#3a3d42', '#c8b890']); put('box', 'plain', .42, .52, .22, 0, sit + .36, .03, c); put('box', 'plain', .36, .14, .42, 0, sit + .07, -.14, '#1b2a44'); put('sph', 'plain', .2, .23, .21, 0, sit + .78, .02, pick(['#f1c9a5', '#c68642', '#8d5524'])); put('sph', 'plain', .21, .16, .21, 0, sit + .85, .04, pick(['#17120e', '#5a3a1c', '#c9a45a'])); });
+  const person = (x, z, ry, sit = .46) => R.guy(x, z, ry, { sit });
   const table = (x, z, n, who = []) => { put('cyl', 'gloss', .8, .04, .8, x, .74, z, '#3a2a1c'); put('cyl', 'metal', .06, .72, .06, x, .37, z, '#1c1c1e'); put('cyl', 'metal', .46, .03, .46, x, .015, z, '#1c1c1e');
     for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + .4, cx = x + Math.sin(a) * .68, cz = z + Math.cos(a) * .68; if (who.includes(i)) { at(cx, cz, a, () => { put('box', 'plain', .4, .04, .4, 0, .46, 0, WOOD); put('box', 'plain', .4, .34, .03, 0, .78, .19, WOOD); }); person(cx, cz, a); } else chair(cx, cz, a);
       put('cyl', 'plain', .085, .09, .085, x + Math.sin(a) * .22, .805, z + Math.cos(a) * .22, '#f4f1e6'); }

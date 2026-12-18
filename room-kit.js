@@ -1,4 +1,5 @@
 import { roomRadio, muteKey } from './room-radio.js';
+import { crowd, castFor } from './people/crowd.js';   /* real people, not blocks */
 /* ---------------------------------------------------------------------------
    What the rooms behind the street's doors are built with.
 
@@ -70,6 +71,18 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     keys.push(leaf); doors.push(d); const p = new THREE.Vector3(0, 2.5, .3).applyMatrix4(base.matrixWorld.compose(base.position, base.quaternion, base.scale)); halo(p.x, p.y, p.z, '#3dff8a', 'm', .35); return d; };
 
   /* seats: press one and you sit; walk off and you stand */
+  /* ---- the room's people. guy(x, z, ry, {sit: seat height, s: size, hat, apron, hair, talk, walk}): in the furniture's frame, facing its
+     own -z. They come in when somebody does and are put away when the room empties. ---- */
+  const cast = [], used = {}; let folk = null;
+  const hatOn = (p, kind) => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: kind, roughness: .85 }), c = new THREE.Color(kind), top = p.M.h * 1 - p.M.bones[5][1], add = (geo, y, z = 0, sy = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(0, y, z); o.scale.y = sy; g.add(o); return o; };
+    if (p.elf) { add(new THREE.ConeGeometry(.1, .3, 18), top + .07).rotation.x = -.2; } else if (c.r + c.g + c.b > 1.9) { add(new THREE.CylinderGeometry(.098, .092, .1, 24), top - .02); add(new THREE.SphereGeometry(.13, 20, 12), top + .07, 0, .55); } else { add(new THREE.SphereGeometry(.112, 22, 12, 0, 7, 0, 1.6), top - .065, -.004, .8); const v = add(new THREE.CylinderGeometry(.1, .1, .012, 20, 1, false, -1.2, 2.4), top - .055, .062); v.rotation.x = .16; }
+    p.bones[5].add(g); };
+  const guy = (x, z, ry, o = {}) => { const sit = o.sit, w = new THREE.Vector3(x, 0, z).applyMatrix4(frame), f = new THREE.Vector3(-Math.sin(ry), 0, -Math.cos(ry)).transformDirection(frame), kid = (o.s || 1) < .8, white = /^#(f4f1e8|c8c8c8|7a7a7a)$/.test(o.hair || '');
+    if (sit) sitters.push({ x: w.x, y: 0, z: w.z }); const id = o.id || (o.apron ? 'waiter' : white ? (rnd() < .5 ? 'm4' : 'f5') : castFor({ kid, elf: !!(o.hat && o.skin) }, rnd, used)), elf = kid && o.hat && o.skin;
+    cast.push([id, { x: w.x, y: w.y + (o.y || 0), z: w.z, yaw: Math.atan2(f.x, f.z), mode: o.walk ? 'walk' : sit ? 'sit' : 'stand', v: o.walk || 0, seat: sit || .46, scale: kid ? (o.s || 1) * 1.2 : 1, talk: o.talk ?? rnd() < .3, style: Math.floor(rnd() * 4), seed: rnd(), elf, carry: o.carry, noLook: o.noLook, onReady: o.hat ? p => hatOn(p, o.hat) : null }]); };
+  starts.push(() => { if (!cast.length) return; folk ??= crowd({ THREE, parent: group, camera, low }); if (!folk.list.length) for (const [id, o] of cast) folk.add(id, { ...o }); });
+  stops.push(() => { if (folk) folk.clear(); });
+  ticks.push((t, dt) => { if (folk) folk.update(t, Math.min(dt, .1)); });
   const sitters = [];   /* where the room's own people are sitting: press a seat that is taken and you get the free one nearest to it, not somebody's lap */
   const taken = st => sitters.some(p => Math.hypot(p.x - st.x, p.z - st.z) < .34);
   const freeSeat = st => { if (!taken(st)) return st; const free = seats.filter(o => !taken(o)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)); return free[0] || st; };
@@ -106,7 +119,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { radio, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }

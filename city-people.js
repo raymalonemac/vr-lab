@@ -9,12 +9,15 @@
 
    Everybody is the same few shapes drawn as instances (limbs are tapered
    tubes that swing from their top end, heads and hands are balls), so a
-   crowd costs three draw calls.
+   crowd costs three draw calls. That is for the far ones only: whoever is near
+   you is a real person (people/crowd.js), dressed in the same colours.
 
    Come close and they speak: a bubble over the head, a hello, a kind word,
    where to find a place, what a button does (city-talk.js).
    --------------------------------------------------------------------------- */
 import { streetTalk } from './city-talk.js';
+import { crowd, castFor, COLS } from './people/crowd.js';
+import { PHONE } from './lean.js';
 
 export function people(K) {
   const { THREE, group, low, rnd, pick, ticks, camera, shops, spots, C } = K;
@@ -23,10 +26,11 @@ export function people(K) {
   const TOPS = ['#1b1c1f', '#2a2f4a', '#5a1014', '#254a34', '#c8b890', '#3a3d42', '#8a1c1c', '#1f5fae', '#e9e6dc', '#e9a81c', '#6b2a6e', '#2c5a6a', '#b04a2a'], LEGS = ['#1b2a44', '#23395a', '#15171c', '#2e2e32', '#5a4a34', '#3a3028', '#0e0f12'];
 
   /* ---- who is out tonight ---- */
-  const folk = [];
+  const folk = [], used = {};
   const person = (o) => { const s = o.kid ? .62 + rnd() * .1 : .93 + rnd() * .14, coat = !o.kid && rnd() < .3;
     const p = Object.assign({ x: 0, z: 0, y: 0, yaw: 0, s, v: 0, ph: rnd() * 6.28, mode: 'stand', off: 0, sway: rnd() * 6.28, coat, wide: .92 + rnd() * .2,
       skin: pick(SKIN), hair: pick(HAIR), top: pick(TOPS), legs: pick(LEGS), bald: rnd() < .08, long: rnd() < .4 }, o);
+    p.cast = o.apron ? 'waiter' : castFor({ kid: o.kid }, rnd, used); const c = COLS[p.cast]; if (c) { [p.skin, p.top, p.legs, p.hair] = c; p.bald = false; p.coat = false; p.long = /^f|^k[23]/.test(p.cast); } p.style = Math.floor(rnd() * 4);
     folk.push(p); return p; };
   const laneZ = [RW + 2.15, RW + 2.6, RW + 3.05];
   const nWalk = low ? 14 : 30;
@@ -66,9 +70,15 @@ export function people(K) {
   /* ---- posing: every part is root · move to the joint · turn · size ---- */
   const R = new THREE.Matrix4(), L = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), cam = new THREE.Vector3();
   const part = (mesh, idx, px, py, pz, rx, sx, sy, sz, rz = 0) => { L.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, 0, rz)), sc.set(sx, sy, sz)); mesh.setMatrixAt(idx, L.premultiply(R)); };
+  /* the near ones, as real people: the closest few within reach, each lent a body while it is close */
+  const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const lend = t => { if (t < sortAt && sortAt - t < 1) return; sortAt = t + .3; for (const p of folk) p.away = Math.hypot(p.x - cam.x, p.z - cam.z); const L = folk.slice().sort((a, b) => a.away - b.away); L.forEach((p, i) => { const want = i < MAX && p.away < REACH + (p.live ? 3 : 0) && cam.y < 25;
+    if (want && !p.live) p.live = near.add(p.cast, { scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
+  const follow = p => { const l = p.live; l.x = p.x; l.y = p.y; l.z = p.z; l.yaw = p.yaw; l.v = p.v; l.mode = p.mode === 'sit' ? 'sit' : p.v > .05 ? 'walk' : 'stand'; l.seat = p.seat || .47; };
   const pose = (p, i, t) => { const s = p.s, t0 = i * 10, b0 = i * 4, sit = p.mode === 'sit', H = sit ? p.seat + .06 : .9 * s, moving = p.v > .05, w = p.wide;
     const a = moving ? Math.sin(p.ph) * .52 : 0, a2 = moving ? Math.sin(p.ph + Math.PI) * .52 : 0, k1 = moving ? Math.max(0, Math.sin(p.ph - 1.9)) * .95 : 0, k2 = moving ? Math.max(0, Math.sin(p.ph + Math.PI - 1.9)) * .95 : 0;
     const bob = moving ? Math.abs(Math.cos(p.ph)) * .03 * s : 0, sw = moving ? 0 : Math.sin(t * .6 + p.sway) * .02, talk = p.talk ? Math.sin(t * 2.2 + p.sway) : 0;
+    if (p.live) { follow(p); if (p.live.g) { if (!p.hid) { p.hid = true; for (let k = 0; k < 10; k++) tubes.setMatrixAt(t0 + k, zero); for (let k = 0; k < 4; k++) balls.setMatrixAt(b0 + k, zero); } L.compose(v.set(p.x, p.y + .02, p.z), q.identity(), sc.set(.9 * s, 1, .9 * s)); shades.setMatrixAt(i, L); return; } } p.hid = false;
     R.compose(v.set(p.x, p.y + bob, p.z), q.setFromEuler(e.set(0, p.yaw + sw, 0)), sc.set(1, 1, 1));
     const lt = .44 * s, ls = .45 * s, th = .15 * s * w;
     part(tubes, t0, 0, H + .56 * s, 0, .04, .42 * s * w, .6 * s, .25 * s * w);                                            /* chest */
@@ -121,7 +131,7 @@ export function people(K) {
         p.v = Math.min(2.2, dist * 3 + a.v * .5); if (dist > .02) { p.x += dx / dist * Math.min(dist, p.v * d); p.z += dz / dist * Math.min(dist, p.v * d); } p.v = a.v; p.ph += a.v * d * 6.4; p.yaw = a.yaw; p.y = a.y; }
       pose(p, i, t);
     }
-    dogs.forEach(dogPose);
+    lend(t); near.update(t, d); dogs.forEach(dogPose);
     tubes.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true; shades.instanceMatrix.needsUpdate = true;
     if (talk) talk.update(Math.min(dt, .25), cam);
   });

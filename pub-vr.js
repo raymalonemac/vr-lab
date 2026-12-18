@@ -13,6 +13,7 @@
    couple of dozen draw calls. Labels and names are invented: no real brands.
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
+import { crowd } from './people/crowd.js';
 import { radioPlayer } from './radio-wake.js';
 
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
@@ -633,7 +634,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   let mySeat = null, seatClock = 0;
   for (const st of seats) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); hit.position.set(st.x, .62 - st.drop * .55, st.z); group.add(hit);
-    hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - .15 }); } };   /* six inches higher: the seats sat too low */
+    hit.name = 'pub-seat'; hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); const at = st.npc ? seats.filter(o => !o.npc).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0] : st; mySeat = at; sitAt({ x: at.x, z: at.z, yaw: at.yaw, drop: at.drop - .15 }); } };   /* six inches higher: the seats sat too low */
     keys.push(hit);
     const pint = new THREE.Group(); const body = new THREE.Mesh(pintGeo, stoutM), top = new THREE.Mesh(headGeo, creamM), lace = new THREE.Mesh(laceGeo(1), laceM); lace.visible = false; lace.rotation.y = rnd() * 6; pint.add(body, top, lace); st.lace = lace;
     const shell = new THREE.Mesh(shellGeo, shellM); shell.renderOrder = 5; pint.add(shell); const gh = new THREE.Mesh(new THREE.BoxGeometry(.14, .24, .14), seatM); gh.position.y = .1; gh.name = 'pub-glass'; pint.add(gh); keys.push(gh);
@@ -646,18 +647,27 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   const gulp = () => { try { const ac = globalThis.__vrlabAC; if (!ac || ac.state !== 'running') return; const t = ac.currentTime; for (let i = 0; i < 2; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t + i * .26); o.frequency.exponentialRampToValueAtTime(95, t + i * .26 + .12); g.gain.setValueAtTime(0, t + i * .26); g.gain.linearRampToValueAtTime(.06, t + i * .26 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .26 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .26); o.stop(t + i * .26 + .2); } } catch (_) {} };
   function sip(st) { if (st !== mySeat || st.sip >= 0 || st.level <= .01) return; click(); st.sip = 0; st.drank = false; }
   const _mouth = new THREE.Vector3(), _fw = new THREE.Vector3(), _ce = new THREE.Euler();
-  /* the waiter: white shirt, black waistcoat, a tray */
-  const waiter = (() => { const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 }), box = (w, h, d, x, y, z, c, par = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); par.add(m); return m; };
-    const legs = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(sd * .09, .9, 0); box(.14, .9, .16, 0, -.45, 0, '#15151a', p); g.add(p); return p; });
-    box(.42, .58, .24, 0, 1.2, 0, '#f4f1e8'); box(.44, .5, .26, 0, 1.16, 0, '#17171c').scale.set(1, 1, .98); box(.2, .56, .02, 0, 1.2, -.135, '#f4f1e8'); box(.08, .08, .03, 0, 1.44, -.14, '#0e2a1f'); box(.36, .5, .03, 0, .82, -.1, '#0e2a1f');
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.115, 14, 10), M('#e0ac69')); head.position.set(0, 1.64, 0); g.add(head); const hair = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8, 0, 7, 0, 1.5), M('#3a2414')); hair.position.set(0, 1.66, .01); g.add(hair);
-    box(.1, .5, .11, -.27, 1.2, 0, '#f4f1e8'); const arm = new THREE.Group(); arm.position.set(.27, 1.42, 0); box(.1, .3, .11, 0, -.15, 0, '#f4f1e8', arm); box(.1, .1, .3, 0, -.3, -.14, '#f4f1e8', arm); g.add(arm);
-    const tray = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .015, 20), new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: .3, metalness: .8, envMap: ENV })); tray.position.set(.27, 1.14, -.32); g.add(tray);
-    const full = new THREE.Group(), fb = new THREE.Mesh(pintGeo, stoutM), ft = new THREE.Mesh(headGeo, creamM), fs = new THREE.Mesh(glassGeo, shellM); { const yT = topOf(1), r = pr(yT) - .0024; ft.scale.set(r, .014, r); ft.position.y = yT + .003; } full.add(fb, ft, fs); full.position.set(.27, 1.15, -.32); g.add(full);
-    g.visible = false; group.add(g); return { g, legs, full, job: null, x: 0, z: 0 }; })();
-  const HOMEW = { x: BX1 + .9, z: BZ + .5 };
-  const callWaiter = st => { if (waiter.job) return; const dx = st.pint.x - st.x, dz = st.pint.z - st.z, l = Math.hypot(dx, dz) || 1, px = -dz / l, pz = dx / l, a = { x: st.pint.x + px * .62, z: st.pint.z + pz * .62 }, b = { x: st.pint.x - px * .62, z: st.pint.z - pz * .62 }, to = Math.hypot(a.x - HOMEW.x, a.z - HOMEW.z) < Math.hypot(b.x - HOMEW.x, b.z - HOMEW.z) ? a : b;
-    waiter.job = { st, to, ph: 0, t: 0 }; waiter.x = HOMEW.x; waiter.z = HOMEW.z; waiter.g.visible = true; waiter.full.visible = true; };
+  /* the waiter: a real person (people/crowd.js), a tray on his hand; he knows where the furniture is and walks round it */
+  const folk = crowd({ THREE, parent: group, camera, low });
+  /* the regulars: a few seats are theirs (press one and you get the free seat next to it) */
+  { const free = seats.slice(), who = ['m4', 'f4', 'm2', 'f6', 'm3']; for (let i = 0; i < who.length && free.length > 6; i++) { const k = Math.floor(rnd() * free.length), st = free.splice(k, 1)[0]; st.npc = who[i]; const by = free.filter(o => Math.hypot(o.x - st.x, o.z - st.z) < 1.1)[0]; if (by && i + 1 < who.length && i % 2 === 0) { by.npc = who[++i]; by.chat = st.chat = 1; free.splice(free.indexOf(by), 1); } } }
+  const waiter = (() => { const g = new THREE.Group();
+    const tray = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .015, 20), new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: .3, metalness: .8, envMap: ENV })); tray.position.set(.2, 1.13, -.42); g.add(tray);
+    const full = new THREE.Group(), fb = new THREE.Mesh(pintGeo, stoutM), ft = new THREE.Mesh(headGeo, creamM), fs = new THREE.Mesh(glassGeo, shellM); { const yT = topOf(1), r = pr(yT) - .0024; ft.scale.set(r, .014, r); ft.position.y = yT + .003; } full.add(fb, ft, fs); full.position.set(.2, 1.14, -.42); g.add(full);
+    full.visible = false; group.add(g); return { g, full, job: null, x: 0, z: 0, yaw: 0, path: [], body: null }; })();
+  /* the floor plan, in quarter-metre squares: whatever stands between shin and shoulder is in the way, with elbow room */
+  const NS = .25, NW = Math.round(W / NS), ND = Math.round(D / NS), shut = new Uint8Array(NW * ND), cellOf = (x, z) => [Math.max(0, Math.min(NW - 1, Math.floor((x + hw) / NS))), Math.max(0, Math.min(ND - 1, Math.floor((z + hd) / NS)))], midOf = (i, k) => ({ x: (i + .5) * NS - hw, z: (k + .5) * NS - hd });
+  { const bx = new THREE.Box3(), unit = new THREE.Box3(new THREE.Vector3(-.5, -.5, -.5), new THREE.Vector3(.5, .5, .5)), M = .2; for (const [key, L] of Object.entries(lists)) if (!/glow/.test(key)) for (const e of L) { bx.copy(unit).applyMatrix4(e.m); if (bx.max.y < .16 || bx.min.y > 1.5 || bx.max.x - bx.min.x > W - 1 && bx.max.z - bx.min.z > D - 1) continue; const a = cellOf(bx.min.x - M, bx.min.z - M), b = cellOf(bx.max.x + M, bx.max.z + M); for (let i = a[0]; i <= b[0]; i++) for (let k = a[1]; k <= b[1]; k++) { const c = midOf(i, k); if (c.x > bx.min.x - M && c.x < bx.max.x + M && c.z > bx.min.z - M && c.z < bx.max.z + M) shut[k * NW + i] = 1; } }
+    for (let i = 0; i < NW; i++) for (let k = 0; k < ND; k++) if (i < 2 || k < 2 || i > NW - 3 || k > ND - 3) shut[k * NW + i] = 1; }
+  /* every square he can reach from where he waits, and how to get back from each */
+  const flood = (x, z) => { const [i0, k0] = cellOf(x, z), from = new Int32Array(NW * ND).fill(-1), Q = [k0 * NW + i0]; from[Q[0]] = Q[0]; for (let h = 0; h < Q.length; h++) { const c = Q[h], i = c % NW, k = (c / NW) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const ni = i + a, nk = k + b, n = nk * NW + ni; if (ni < 0 || nk < 0 || ni >= NW || nk >= ND || shut[n] || from[n] >= 0 || (a && b && (shut[k * NW + ni] || shut[nk * NW + i]))) continue; from[n] = c; Q.push(n); } } return { from, Q }; };
+  const clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .1); for (let i = 0; i <= n; i++) { const [x, z] = cellOf(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n); if (shut[z * NW + x]) return false; } return true; };
+  const way = (F, n) => { const p = []; for (; F.from[n] !== n; n = F.from[n]) p.push(midOf(n % NW, (n / NW) | 0)); p.push(midOf(n % NW, (n / NW) | 0)); p.reverse(); const out = [p[0]]; for (let i = 0; i < p.length - 1;) { let j = p.length - 1; while (j > i + 1 && !clear(p[i], p[j])) j--; out.push(p[j]); i = j; } return out; };
+  /* where he waits: the open floor nearest the end of the bar that leads to the most seats */
+  const home = (() => { let best = null; for (let i = 0; i < NW; i++) for (let k = 0; k < ND; k++) if (!shut[k * NW + i]) { const c = midOf(i, k), d = Math.hypot(c.x - (BX1 + 1.1), c.z - (BZ + 1.5)); if (!best || d < best.d) best = { ...c, d }; } const F = flood(best.x, best.z); return { x: best.x, z: best.z, F }; })();
+  waiter.x = home.x; waiter.z = home.z; waiter.yaw = 0;
+  const callWaiter = st => { if (waiter.job) return; let best = -1, bd = 9; for (const n of home.F.Q) { const c = midOf(n % NW, (n / NW) | 0), d = Math.hypot(c.x - st.pint.x, c.z - st.pint.z) + (Math.hypot(c.x - st.x, c.z - st.z) < .5 ? 3 : 0); if (d < bd) { bd = d; best = n; } }
+    waiter.job = { st, ph: 0, t: 0, out: way(home.F, best) }; waiter.path = waiter.job.out.slice(1); waiter.full.visible = true; };
   const bub = (() => { const n = 26, P = new Float32Array(n * 3), seedB = []; for (let i = 0; i < n; i++) seedB.push([rnd() * 6.28, .3 + rnd() * .65, rnd(), .5 + rnd()]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#e8d2a0', size: .0035, sizeAttenuation: true, transparent: true, opacity: .8, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; return { m, P, seedB, n }; })();
   function bubbles(t) { const st = mySeat; if (!st || st.level <= .02) { bub.m.visible = false; return; } if (bub.m.parent !== st.glass) st.glass.add(bub.m); bub.m.visible = true; const yT = topOf(st.level); for (let i = 0; i < bub.n; i++) { const [a, rr, ph, sp] = bub.seedB[i], y = .012 + ((t * .02 * sp + ph) % 1) * (yT - .014), r = (pr(y) - .004) * rr; bub.P[i * 3] = Math.cos(a) * r; bub.P[i * 3 + 1] = y; bub.P[i * 3 + 2] = Math.sin(a) * r; } bub.m.geometry.attributes.position.needsUpdate = true; }
   function drinkStep(t, dt) { bubbles(t);
@@ -666,10 +676,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
       if (u > .6 && !st.drank) { st.drank = true; st.level = Math.max(0, st.level - .2); gulp(); } if (u > .6 && u < 1.05) { const from = st.level + .2, f = (u - .6) / .45; setLevel(st, Math.max(0, from - .2 * f)); }
       if (u >= 1.5) { st.sip = -1; st.glass.position.copy(st.pint); st.glass.rotation.set(0, 0, 0); setLevel(st); if (st.level <= .01) { st.wait = 1.4; onPint(); } } }
     if (mySeat && mySeat.wait > 0 && (mySeat.wait -= dt) <= 0) callWaiter(mySeat);
-    const J = waiter.job; if (!J) return; const goal = J.ph === 0 ? J.to : HOMEW, dx = goal.x - waiter.x, dz = goal.z - waiter.z, d = Math.hypot(dx, dz);
-    if (J.ph === 1) { if ((J.t += dt) > 1.1) { J.st.level = 1; setLevel(J.st); waiter.full.visible = false; J.ph = 2; } }
-    else if (d > .06) { const s = Math.min(d, 1.25 * dt); waiter.x += dx / d * s; waiter.z += dz / d * s; waiter.g.rotation.y = Math.atan2(-dx, -dz); const w = Math.sin(t * 7) * .45; waiter.legs[0].rotation.x = w; waiter.legs[1].rotation.x = -w; }
-    else { waiter.legs[0].rotation.x = waiter.legs[1].rotation.x = 0; if (J.ph === 0) { J.ph = 1; J.t = 0; waiter.g.rotation.y = Math.atan2(-(J.st.pint.x - waiter.x), -(J.st.pint.z - waiter.z)); } else { waiter.g.visible = false; waiter.job = null; } }
+    const J = waiter.job, b = waiter.body; let v = 0, want = waiter.yaw;
+    if (waiter.path.length) { const g = waiter.path[0], dx = g.x - waiter.x, dz = g.z - waiter.z, d = Math.hypot(dx, dz); if (d < .05) waiter.path.shift(); else { v = 1.15; const s = Math.min(d, v * dt); waiter.x += dx / d * s; waiter.z += dz / d * s; want = Math.atan2(dx, dz); } }
+    else if (J) { if (J.ph === 0) { J.ph = 1; J.t = 0; } if (J.ph === 1) { want = Math.atan2(J.st.pint.x - waiter.x, J.st.pint.z - waiter.z); if ((J.t += dt) > 1.2) { J.st.level = 1; setLevel(J.st); waiter.full.visible = false; J.ph = 2; waiter.path = J.out.slice(0, -1).reverse(); } } else if (J.ph === 2) waiter.job = null; }
+    else want = Math.atan2(-waiter.x, -waiter.z + 1);
+    { const a = Math.atan2(Math.sin(want - waiter.yaw), Math.cos(want - waiter.yaw)); waiter.yaw += a * Math.min(1, dt * 7); } waiter.g.rotation.y = waiter.yaw + Math.PI; if (b) { b.x = waiter.x; b.z = waiter.z; b.yaw = waiter.yaw; b.v = v; b.mode = v ? 'walk' : 'stand'; }
     waiter.g.position.set(waiter.x, 0, waiter.z); }
   const _head = new THREE.Vector3();
   function seatStep(dt) {
@@ -678,7 +689,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     if (mySeat && Math.hypot(_head.x - mySeat.x, _head.z - mySeat.z) > .55) { mySeat = null; standUp(); }   /* walked or hopped away: on your feet again */
     const others = heads();
     for (const st of seats) {
-      let on = st === mySeat;
+      let on = st === mySeat || !!st.npc;
       if (!on) for (const h of others) if (Math.hypot(h.x - st.x, h.z - st.z) < .32 && (st.drop < .1 || h.y < 1.5)) { on = true; break; }
       st.glass.visible = on;
     }
@@ -711,7 +722,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   /* ---------------- each frame ---------------- */
   function update(t, dt, hovered, ray) {
     lastRay = ray || lastRay;
-    street.update(t, dt); seatStep(dt); drinkStep(t, dt);
+    street.update(t, dt); seatStep(dt); drinkStep(t, dt); folk.update(t, Math.min(dt, .1));
     for (const s of fire) { const k = t * 7 + s.userData.ph, f = .75 + Math.sin(k) * .12 + Math.sin(k * 2.3) * .1; s.scale.set(.5 * f, .8 * f + .08 * Math.sin(k * 1.7), 1); s.position.y = .5 + .1 * f; }
     for (const n of neons) if (n.flicker) { const f = (Math.sin(t * 31) > .93 || Math.sin(t * 2.3) > .985) ? .35 : 1; n.m.material.opacity = f; n.halo.material.opacity = .34 * f; if (n.m.userData.light) n.m.userData.light.intensity = 3.5 * f; }
     if (dust) { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + dt * (.02 + (i % 7) * .004); if (y > 2.6) y = .6; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * .4 + i) * dt * .02); } a.needsUpdate = true; }
@@ -722,8 +733,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
 
   return {
     group, console: keys, update,
-    arm: async () => { music.enter(); street.start(); },
-    allOff: () => { music.leave(); street.stop(); if (mySeat) { mySeat = null; standUp(); } },
+    _waiter: { waiter, seats, callWaiter, shut: (x, z) => { const [i, k] = cellOf(x, z); return !!shut[k * NW + i]; } },
+    arm: async () => { music.enter(); street.start();
+      if (!folk.list.length) { waiter.body = folk.add('waiter', { x: waiter.x, z: waiter.z, yaw: waiter.yaw, carry: -1 }); folk.add('m5', { x: BX0 + 1.7, z: BZ - .85, yaw: 0, talk: 1, seed: .3 });
+        for (const st of seats) if (st.npc) folk.add(st.npc, { x: st.x, z: st.z, yaw: st.yaw + Math.PI, mode: 'sit', seat: Math.max(.4, .84 - st.drop), talk: st.chat, seed: st.x * .37 % 1, lean: .1 }); } },
+    allOff: () => { folk.clear(); waiter.body = null; music.leave(); street.stop(); if (mySeat) { mySeat = null; standUp(); } },
     hud: 'Malone’s · appuie sur un tabouret ou une chaise pour t’asseoir · la porte verte derrière toi pour sortir',
     start: { x: 0, z: hd - 1.5, yaw: 0 },
     floor: { w: W, d: D, margin: .5 },
