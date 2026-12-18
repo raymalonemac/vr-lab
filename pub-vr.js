@@ -1,3 +1,4 @@
+import { adsToday, fit } from './ads.js';
 /* ---------------------------------------------------------------------------
    O'MALONE'S — an Irish pub, four times the floor of the lab (26 m × 26 m).
 
@@ -510,10 +511,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     g.fillStyle = b.fg; g.textAlign = 'center'; g.font = `700 ${b.name.length > 9 ? 26 : 34}px ${SERIF}`; g.fillText(b.name, 128, 196); g.font = `600 15px ${FONT}`; g.fillStyle = b.ac; g.fillText(b.sub, 128, 220); });
   const BADGES = BRANDS.map(badge);
   /* a badge on each tap font */
-  TAPS.forEach((x, i) => { const m = plane(.2, .2, new THREE.MeshStandardMaterial({ map: BADGES[i], transparent: true, roughness: .35, metalness: .3, envMap: ENV }), x, 1.57, BZ + .05 - .08 + .065); m.renderOrder = 3; });
+  const wears = BRANDS.map(() => []), wall = [], tubesOf = [];   /* what carries each ale's badge, its mirror and its neon: a real brand takes them over (ads.js) */
+  TAPS.forEach((x, i) => { const m = plane(.2, .2, new THREE.MeshStandardMaterial({ map: BADGES[i], transparent: true, roughness: .35, metalness: .3, envMap: ENV }), x, 1.57, BZ + .05 - .08 + .065); m.renderOrder = 3; wears[i].push(m.material); });
   /* beer mats: on the bar, the tables, the barrels */
   mats.forEach((arr, b) => { if (!arr.length) return; const im = new THREE.InstancedMesh(new THREE.CircleGeometry(.052, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: BADGES[b], roughness: .9 }), arr.length);
-    arr.forEach(([x, y, z, r], i) => im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, r, 0)), _s.set(1, 1, 1)))); im.frustumCulled = false; group.add(im); });
+    arr.forEach(([x, y, z, r], i) => im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, r, 0)), _s.set(1, 1, 1)))); im.frustumCulled = false; group.add(im); wears[b].push(im.material); });
   /* mirror signs, gilded, the kind breweries used to give pubs */
   const mirrorSign = b => (g, w, h) => { g.clearRect(0, 0, w, h);
     g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .40, h * .38, 0, 0, 7); g.globalAlpha = .6; g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
@@ -522,7 +524,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -3.55, 2.2, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
     const fr = new THREE.Mesh(block(THREE, w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
-    wallMirror(THREE, renderer, group, { w, h, x: x + nx * .03, y, z: z + nz * .03, ry, low, reach: 3, over: tex(512, 384, mirrorSign(BRANDS[b])) });
+    wall[b] = wallMirror(THREE, renderer, group, { w, h, x: x + nx * .03, y, z: z + nz * .03, ry, low, reach: 3, over: tex(512, 384, mirrorSign(BRANDS[b])) });
   }
   /* neon: glass tubes with their glow, and a halo on the wall behind */
   const neons = [];
@@ -547,7 +549,13 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   neon(2.0, .58, Ww2, 2.66, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
   /* the beams run into this wall at x = ±2.6: every sign hangs clear of them, and below them */
   neon(1.6, .5, 1.52, 2.74, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
-  neon(1.6, .45, -1.52, 2.74, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2]));
+  neon(1.6, .45, -1.52, 2.74, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2])); tubesOf.push(neons.at(-3), neons.at(-2), neons.at(-1));
+  /* real brands, with their approval: a beer takes over a tap, its mats, its mirror (and the invented one's neon goes out); an energy drink has a lit poster */
+  adsToday('pub').then(L => { for (const ad of L) { const n = +ad.place.at(-1) - 1;
+    if (ad.place.startsWith('b')) { const t = tex(512, 512, (g, w) => { g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fillStyle = ad.fond || '#ffffff'; g.fill(); g.save(); g.translate(76, 76); fit(g, ad.img, w - 152, w - 152, ''); g.restore(); g.lineWidth = 10; g.strokeStyle = '#c9a24a'; g.beginPath(); g.arc(256, 256, 246, 0, 7); g.stroke(); }); for (const m of wears[n]) m.map = t;
+      const o = wall[n] && wall[n].userData.over; if (o) o.material.map = tex(1024, 768, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.ellipse(w / 2, h / 2, w * .42, h * .42, 0, 0, 7); g.fillStyle = ad.fond || '#ffffff'; g.fill(); g.lineWidth = 12; g.strokeStyle = '#c9a24a'; g.stroke(); g.save(); g.translate(w * .22, h * .22); fit(g, ad.img, w * .56, h * .56, ''); g.restore(); });
+      const k = tubesOf[n]; if (k) { k.m.visible = k.halo.visible = false; k.flicker = false; if (k.m.userData.light) k.m.userData.light.visible = false; } }
+    else { const [w, h, x, y, z, ry] = [[.7, 1.05, 2.92, 2.28, hd - .04, Math.PI], [.6, .9, hw - .04, 2.2, 2.82, -Math.PI / 2]][n], nx = Math.sin(ry), nz = Math.cos(ry), fr = new THREE.Mesh(block(THREE, w + .1, h + .1, .06), new THREE.MeshStandardMaterial({ color: '#15171b', roughness: .35, metalness: .7, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr); plane(w, h, new THREE.MeshBasicMaterial({ map: tex(512, 768, (g, a, b) => fit(g, ad.img, a, b, ad.fond || '#ffffff')), toneMapped: false }), x + nx * .035, y, z + nz * .035, ry).name = 'ad-' + ad.place; } } });
   neon(1.1, .5, 4.1, 2.35, Sw2, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
   neon(1.2, .72, hw - .12, 2.58, -hd + 1.9, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('MUSIQUE', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
   /* a toucan on its branch, our own drawing */

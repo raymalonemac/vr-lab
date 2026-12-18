@@ -1006,5 +1006,5 @@ function makeMuzakOld() {
    see-through ground, for what is written on the glass. */
 export function wallMirror(THREE, renderer, parent, { w, h, x, y, z, ry, low = false, reach = 5, over = null }) {
   const m = makeMirror(THREE, renderer, w, h, low ? .35 : matchMedia('(pointer: coarse)').matches ? .5 : .7, 1, reach); m.name = 'wall-mirror'; m.raycast = () => {}; m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
-  if (over) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: over, transparent: true, depthWrite: false })); o.raycast = () => {}; o.position.set(x + Math.sin(ry) * .006, y, z + Math.cos(ry) * .006); o.rotation.y = ry; o.renderOrder = 1; parent.add(o); }
+  if (over) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: over, transparent: true, depthWrite: false })); o.raycast = () => {}; o.position.set(x + Math.sin(ry) * .006, y, z + Math.cos(ry) * .006); o.rotation.y = ry; o.renderOrder = 1; parent.add(o); m.userData.over = o; }
   return m; }
