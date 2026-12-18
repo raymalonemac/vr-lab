@@ -14,3 +14,6 @@ server/ray-code.txt
 server/mini-ray.txt
 # What players wrote to each other on their phones. Private: never commit it.
 server/messages.jsonl
+# Names, hashed pictures, friends and waiting messages. Private: never commit it.
+server/accounts.json
+server/accounts.json.new

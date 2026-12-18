@@ -147,7 +147,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
         case 'welcome':
           net.id = m.id; net.name = m.name; net.phone = !!m.phone; net.folk = [];
           setStatus('in');
-          fire('welcome', m);
+          fire('welcome', m); net.me = null; net.accounts = m.phone >= 2; if (cred) out({ t: 'acc', k: 'in', ...cred });   /* the line dropped and came back: still you */
           break;
 
         case 'denied':
@@ -204,6 +204,8 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
         case 'folk': net.folk = m.p || []; fire('folk', net.folk); break;
         case 'msg': case 'msgOk': case 'msgNo': fire('text', m); break;
         case 'call': fire('call', m); break;
+        case 'acc': if (m.k === 'me') net.me = m; if (m.k === 'out' || (m.k === 'no' && m.of === 'in')) { net.me = null; cred = null; }
+          if (m.k === 'me' && m.first) { net.name = m.name; setMyName(m.name); if (trying) cred = trying; trying = null; } fire('acc', m); break;
         case 'pong':  break;
       }
     };
@@ -248,6 +250,9 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
   net.sig = (to, d) => out({ t: 'sig', to, d });
   /* the phone: a few words to one person, a call, and who you would rather not hear from */
   net.text = (to, text, k) => out({ t: 'msg', to, text, k });
+  /* a name and a picture: kept in this page's memory for the visit, never written down on the device */
+  let cred = null, trying = null;
+  net.account = (k, o = {}) => { if (k === 'in' || k === 'new') trying = { name: o.name, pic: o.pic }; if (k === 'pic' && cred) cred = { ...cred, pic: o.pic }; if (k === 'out') cred = null; out({ t: 'acc', k, ...o }); };
   net.call = (to, k, o = {}) => out({ t: 'call', to, k, ...o });
   net.block = (id, on) => out({ t: 'block', id, on: !!on });
   net.rename = n => { net.name = String(n).slice(0, 18); setMyName(net.name); out({ t: 'name', name: net.name, ray: rayPassNow() }); };

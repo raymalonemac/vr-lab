@@ -21,6 +21,7 @@ import { connect as tcpConnect } from 'node:net';
 import { execFile } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
+import { accounts, keyOf } from './accounts.js';
 
 const PORT = Number(process.env.PORT || 8787);
 const DEV = process.argv.includes('--dev');
@@ -103,32 +104,66 @@ const lookOf = v => { if (!v || typeof v !== 'object' || Array.isArray(v)) retur
    pass (POST /messages) or here: node relay.js messages [name] */
 const MESSAGES_FILE = join(HERE, 'messages.jsonl'), TEXT_MAX = 300;
 const reachable = c => c.ok && c.inside && !c.held;
-const blocked = (a, b) => (a.blocks && a.blocks.has(b.id)) || (b.blocks && b.blocks.has(a.id));
+const ACC = accounts(join(HERE, 'accounts.json'));   // name + picture: friends, and messages that wait (accounts.js)
+const blocked = (a, b) => (a.acc && b.acc && ACC.blocked(a.acc, b.acc)) || (a.blocks && a.blocks.has(b.id)) || (b.blocks && b.blocks.has(a.id));
 let folkTimer = 0;
 function folk() {                                    // a moment's wait, so ten changes make one packet
   if (folkTimer) return;
   folkTimer = setTimeout(() => { folkTimer = 0;
     const all = [...clients.values()].filter(reachable);
-    for (const c of all) send(c, { t: 'folk', p: all.filter(o => o !== c && !(o.blocks && o.blocks.has(c.id))).map(o => ({ id: o.id, name: o.name, space: o.space, no: c.blocks && c.blocks.has(o.id) ? 1 : undefined })) });
+    for (const c of all) send(c, { t: 'folk', p: all.filter(o => o !== c && !(o.blocks && o.blocks.has(c.id)) && !(c.acc && o.acc && ACC.get(o.acc).blocks.includes(c.acc))).map(o => ({ id: o.id, name: o.name, space: o.space, u: o.acc || undefined, no: (c.blocks && c.blocks.has(o.id)) || (c.acc && o.acc && ACC.get(c.acc).blocks.includes(o.acc)) ? 1 : undefined })) });
   }, 150);
 }
 const textOf = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, TEXT_MAX);
 function writeDown(from, to, text, why) {
   const row = { at: Date.now(), from: from.name, fromIp: from.ip, to: to.name, toIp: to.ip, text };
-  if (why) row.undelivered = why;
+  if (why) Object.assign(row, why);   /* undelivered, or waiting for a friend who is away */
   appendFile(MESSAGES_FILE, JSON.stringify(row) + '\n', { mode: 0o600 }, e => { if (e) log('could not write a message down:', e.message); });
 }
+const onlineAs = u => [...clients.values()].filter(o => o.acc === u && o.ok && !o.held);
 function message(c, m) {
-  const to = clients.get(String(m.to)), text = textOf(m.text);
+  const u = String(m.to).startsWith('u:') ? String(m.to).slice(2) : '', text = textOf(m.text), to = u ? onlineAs(u).find(reachable) : clients.get(String(m.to));
   if (!text) return;
-  const now = Date.now(); c.texts = (c.texts || []).filter(t => now - t < 10000);
-  if (c.texts.length >= 8) return send(c, { t: 'msgNo', k: m.k, why: 'Doucement ! Attends quelques secondes.' });
+  const now = Date.now(), no = why => send(c, { t: 'msgNo', k: m.k, why }); c.texts = (c.texts || []).filter(t => now - t < 10000);
+  if (c.texts.length >= 8) return no('Doucement ! Attends quelques secondes.');
   c.texts.push(now);
-  if (!reachable(c) || !to || !reachable(to)) return send(c, { t: 'msgNo', k: m.k, why: 'Cette personne n’est plus là.' });
-  if (blocked(c, to)) { writeDown(c, to, text, 'blocked'); return send(c, { t: 'msgNo', k: m.k, why: 'Le message n’a pas pu être envoyé.' }); }
-  writeDown(c, to, text);
-  send(to, { t: 'msg', from: c.id, name: c.name, text, at: now });
-  send(c, { t: 'msgOk', k: m.k, at: now });
+  if (!reachable(c)) return no('Cette personne n’est plus là.');
+  const w = u || (to && to.acc) || '';
+  if (to && reachable(to)) {
+    if (blocked(c, to)) { writeDown(c, to, text, { undelivered: 'blocked' }); return no('Le message n’a pas pu être envoyé.'); }
+    writeDown(c, to, text); if (c.acc && w) ACC.note(c.acc, w, text, now);
+    for (const o of w ? onlineAs(w) : [to]) send(o, { t: 'msg', from: c.id, u: c.acc || undefined, name: c.name, text, at: now });
+    return send(c, { t: 'msgOk', k: m.k, at: now });
+  }
+  /* away: it waits, between two friends */
+  if (!w || !ACC.has(w)) return no('Cette personne n’est plus là.');
+  if (!c.acc) return no('Entre avec ton nom et ton image pour écrire à un absent.');
+  if (ACC.blocked(c.acc, w)) { writeDown(c, { name: ACC.get(w).name, ip: '' }, text, { undelivered: 'blocked' }); return no('Le message n’a pas pu être envoyé.'); }
+  if (!ACC.friends(c.acc, w)) return no('Pour écrire à un absent, soyez d’abord amis tous les deux.');
+  if (ACC.waiting(c.acc, w) >= 40) return no('Beaucoup de messages l’attendent déjà. Laisse-lui le temps de lire.');
+  writeDown(c, { name: ACC.get(w).name, ip: '' }, text, { later: 1 }); ACC.note(c.acc, w, text, now);
+  send(c, { t: 'msgOk', k: m.k, at: now, later: 1 });
+}
+/* ---- a name and a picture (accounts.js) ---- */
+const tellMe = u => { for (const o of onlineAs(u)) send(o, { t: 'acc', k: 'me', ...ACC.view(u) }); };
+const named = (c, n) => { if (c.name === n) return; c.name = n; if (c.space) toRoom(c.space, { t: 'renamed', id: c.id, name: n }); };
+/* a name that belongs to an account, without its picture: let in, with a question mark */
+const guest = (c, n) => (!c.acc && ACC.has(keyOf(n)) ? n.replace(/ \?$/, '').slice(0, NAME_MAX - 2) + ' ?' : n);
+function account(c, m) {
+  const now = Date.now(), no = (why, o) => send(c, { t: 'acc', k: 'no', of: m.k, why, ...o }); c.asksN = (c.asksN || []).filter(t => now - t < 60000); if (c.asksN.length >= 60) return no('Doucement ! Attends un peu.'); c.asksN.push(now);
+  const w = typeof m.u === 'string' ? m.u : '', done = r => { if (r.why) return no(r.why); if (r.ok) send(c, { t: 'acc', k: 'ok', of: m.k, say: r.ok }); tellMe(c.acc); if (r.w) tellMe(r.w); folk(); };
+  if (m.k === 'has') return send(c, { t: 'acc', k: 'has', name: String(m.name || '').slice(0, 24), yes: ACC.has(keyOf(m.name)) });
+  if (m.k === 'new' || m.k === 'in') {
+    if (isRay(m.name) && !c.ray) return no('Ce nom est réservé.'); const r = m.k === 'new' ? ACC.make(m.name, m.pic, c.ip) : ACC.enter(m.name, m.pic, c.ip); if (r.why) return no(r.why, { none: r.none });
+    c.acc = r.u; named(c, r.a.name); log(`${r.a.name} ${m.k === 'new' ? 'made an account' : 'is in with their picture'}`); send(c, { t: 'acc', k: 'me', first: 1, made: m.k === 'new' ? 1 : undefined, ...ACC.view(r.u) }); send(c, { t: 'acc', k: 'log', l: ACC.log(r.u) }); return folk();
+  }
+  if (m.k === 'reset') { if (!c.ray) return no('Ray seulement.'); return ACC.reset(m.name) ? send(c, { t: 'acc', k: 'ok', of: 'reset', say: 'Au prochain passage, ' + String(m.name) + ' choisira une nouvelle image.' }) : no('Aucun compte à ce nom.'); }
+  if (!c.acc || !ACC.has(c.acc)) return no('Entre d’abord avec ton nom et ton image.');
+  if (m.k === 'out') { c.acc = null; send(c, { t: 'acc', k: 'out' }); named(c, guest(c, c.name)); return folk(); }
+  if (m.k === 'ask') return done(ACC.ask(c.acc, m.name)); if (m.k === 'yes') return done(ACC.yes(c.acc, w)); if (m.k === 'nope') return done(ACC.no(c.acc, w)); if (m.k === 'del') return done(ACC.del(c.acc, w));
+  if (m.k === 'block') { const r = ACC.block(c.acc, w, !!m.on); if (r.w) for (const o of onlineAs(w)) if (c.call === o.id) endCall(c, 'end'); return done(r); }
+  if (m.k === 'pic') return ACC.repic(c.acc, m.pic) ? send(c, { t: 'acc', k: 'ok', of: 'pic', say: 'C’est ta nouvelle image. Retiens-la bien !' }) : no('Choisis une image.');
+  if (m.k === 'read') return ACC.read(c.acc, w);
 }
 /* a call: ring, yes, no, end, and the handshake ('sig') once both have said yes */
 function endCall(c, why) { const o = c.call && clients.get(c.call); c.call = null; c.callOn = false; if (o && o.call === c.id) { o.call = null; o.callOn = false; send(o, { t: 'call', k: 'end', from: c.id, why }); } }
@@ -828,10 +863,10 @@ function serve() {
         c.name = inv && clean(m.name) === 'someone' ? inv.name : clean(m.name);
         c.look = lookOf(m.look);
         c.ray = rayPassOk(m.ray);
-        if (isRay(c.name) && !c.ray) c.name = 'Ray?';       /* the name Ray needs Ray's code */
+        if (isRay(c.name) && !c.ray) c.name = 'Ray?'; c.name = guest(c, c.name);       /* the name Ray needs Ray's code */
         clearTimeout(c.helloTimer);
         if (inv) { try { Inv.touch(inv.code); } catch (e) { log('could not record the visit:', e.message); } }
-        send(c, { t: 'welcome', id: c.id, name: c.name, phone: 1 });
+        send(c, { t: 'welcome', id: c.id, name: c.name, phone: 2 });
         STATS.joins++;
         const n = [...clients.values()].filter(x => x.ok).length;
         if (n > STATS.peak) { STATS.peak = n; STATS.peakAt = Date.now(); }
@@ -879,9 +914,10 @@ function serve() {
           break;
         }
         case 'name': {
-          c.name = clean(m.name);
+          if (c.acc && keyOf(m.name) !== c.acc) { c.acc = null; send(c, { t: 'acc', k: 'out' }); }   /* somebody else's name: somebody else */
+          c.name = c.acc ? ACC.get(c.acc).name : clean(m.name);
           c.ray = rayPassOk(m.ray);
-          if (isRay(c.name) && !c.ray) c.name = 'Ray?'; toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
+          if (isRay(c.name) && !c.ray) { c.name = 'Ray?'; c.acc = null; } c.name = guest(c, c.name); toRoom(c.space, { t: 'renamed', id: c.id, name: c.name });
           holdRay(c, m.name);
           folk();
           if (c.inside && !c.toldIn) tellIn(c);     /* the first-visit name has come */
@@ -915,6 +951,7 @@ function serve() {
           break;
         }
         case 'msg': message(c, m); break;
+        case 'acc': account(c, m); break;
         case 'call': call(c, m); break;
         case 'block': {
           /* somebody you do not want to hear from: no messages, no calls, and they no longer see you on their phone */
@@ -966,7 +1003,7 @@ function serve() {
   });
 
   const bye = () => {
-    log('shutting down');
+    log('shutting down'); try { ACC.flush(); } catch (e) { log('accounts:', e.message); }
     clearInterval(poseTimer); clearInterval(pingTimer);
     for (const c of [...clients.values()]) drop(c, 'server stopping');
     http.close(() => process.exit(0));
@@ -984,6 +1021,12 @@ function cli() {
   switch (cmd) {
     case 'serve': case undefined: return serve();
 
+    /* accounts: node relay.js accounts | accounts reset <name> | accounts remove <name>. While the relay runs it keeps its own copy, so stop it first to change one (or use the phone: Journal) */
+    case 'accounts': {
+      const what = process.argv[3], name = process.argv.slice(4).join(' ');
+      if (what === 'reset' || what === 'remove') { console.log(ACC[what](name) ? 'fait' : 'aucun compte à ce nom'); ACC.flush(); return; }
+      for (const a of ACC.list()) console.log(a.name, '·', a.friends, 'amis ·', new Date(a.seen).toLocaleString('fr-CA'), a.reset ? '· image à choisir' : ''); return;
+    }
     case 'messages': {
       const { total, messages } = readMessages({ name: arg || '', limit: 1e9 });
       for (const r of messages.slice().reverse()) console.log(new Date(r.at).toLocaleString('fr-CA'), '·', r.from, '→', r.to + (r.undelivered ? ' (non remis)' : ''), ':', r.text);

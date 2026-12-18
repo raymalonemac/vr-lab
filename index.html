@@ -106,6 +106,10 @@
   .namer #t-code { margin-top: 10px; font-size: 15px; letter-spacing: .04em; }
   .namer #t-codemsg { display: block; min-height: 1.2em; margin-top: 6px; font-size: 13px; color: var(--dim); }
   .namer [hidden] { display: none !important; }
+  /* your account's picture, when the name has one */
+  #t-pics { display: block; margin: 14px auto 0; max-width: 460px; } #t-picsay { display: block; margin-bottom: 8px; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  #t-picgrid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; } body #t-picgrid button { padding: 0; min-width: 0; height: 48px; border-radius: 14px; font-size: 27px; line-height: 1; touch-action: manipulation; } #t-picgrid button:active { box-shadow: var(--inset-sm); }
+  #t-pics.ok #t-picgrid { display: none; } #t-pics.ok #t-picsay { color: var(--accent); }
   .namer input:focus { box-shadow: var(--inset); }
   .note { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule);
           font-size: 13px; line-height: 1.5; color: var(--dim); }
@@ -350,6 +354,7 @@
       <input id="t-code" class="masked" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
              spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
       <span id="t-codemsg"></span>
+      <span id="t-pics" hidden><b id="t-picsay"></b><span id="t-picgrid"></span></span>
       <input id="t-raycode" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
              placeholder="Code de Ray" hidden style="margin-top:10px">
     </p>
@@ -428,7 +433,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
-import { makePhone } from './phone.js';
+import { makePhone, PICS } from './phone.js';
 import { photos } from './photos.js';
 import { makePersonSelf } from './people/self.js';
 import { mirrorLive } from './avatar-room.js';
@@ -4281,6 +4286,18 @@ nameEl.addEventListener('change', () => {
   if (company.rename) company.rename(nameEl.value.slice(0, 18));
 });
 
+/* A name that has an account (phone.js, « Moi »): its sixteen pictures come up under the box; touch yours and your friends
+   and messages are back. Without it you still come in, as a visitor. */
+const picsEl = document.getElementById('t-pics'), picSay = document.getElementById('t-picsay'); let askT = 0, askedName = '';
+const sameName = (a, b) => { const k = s => String(s || '').replace(/ \?$/, '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''); return k(a) === k(b); };
+PICS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-label', 'Image ' + (i + 1)); b.addEventListener('click', () => { if (!company.net) return; picSay.textContent = 'Un instant…'; company.net.account('in', { name: nameEl.value.trim(), pic: i }); }); document.getElementById('t-picgrid').append(b); });
+const askPics = () => { clearTimeout(askT); askT = setTimeout(() => { const n = nameEl.value.trim(), me = company.net && company.net.me; if (me && sameName(me.name, n)) return; if (me) company.net.account('out'); picsEl.hidden = true; picsEl.classList.remove('ok'); askedName = n; if (n.length > 1 && company.net && company.net.accounts) company.net.account('has', { name: n }); }, 450); };
+nameEl.addEventListener('input', askPics);
+company.onAcc = m => { if (m.k === 'has') { if (sameName(m.name, nameEl.value) && !(company.net && company.net.me)) { picsEl.hidden = !m.yes; picsEl.classList.remove('ok'); picSay.textContent = 'Ce nom a un compte. C’est toi ? Touche ton image.'; } }
+  else if (m.k === 'me' && m.first) { nameEl.value = m.name; setMyName(m.name); picsEl.hidden = false; picsEl.classList.add('ok'); picSay.textContent = '✓ Te revoilà, ' + m.name + ' !'; }
+  else if (m.k === 'no' && m.of === 'in') picSay.textContent = m.why; else if (m.k === 'out') { picsEl.hidden = true; picsEl.classList.remove('ok'); } };
+if (nameEl.value) setTimeout(askPics, 2500);
+
 /* Your avatar's secret code: typed here, it brings back the avatar you
    saved in the dressing room, on whatever device this is. */
 const codeEl = document.getElementById('t-code'), codeMsg = document.getElementById('t-codemsg');
@@ -4313,7 +4330,7 @@ rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); })
    both code boxes are empty, so whoever picks up the headset is asked again. */
 new MutationObserver(() => {
   if (gate.classList.contains('gone')) return;
-  codeEl.value = ''; rayEl.value = '';
+  codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
   if (globalThis.__rayPass) { globalThis.__rayPass = null; if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
 }).observe(gate, { attributes: true, attributeFilter: ['class'] });

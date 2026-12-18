@@ -174,7 +174,7 @@ export function makeCompany({
       },
 
       sig(m) { if (voice) voice.signal(m); },
-      folk(l) { co.onPhone.folk && co.onPhone.folk(l); }, text(m) { co.onPhone.text && co.onPhone.text(m); }, call(m) { co.onPhone.call && co.onPhone.call(m); },
+      folk(l) { co.onPhone.folk && co.onPhone.folk(l); }, text(m) { co.onPhone.text && co.onPhone.text(m); }, call(m) { co.onPhone.call && co.onPhone.call(m); }, acc(m) { co.onPhone.acc && co.onPhone.acc(m); co.onAcc && co.onAcc(m); },
     },
   });
 
