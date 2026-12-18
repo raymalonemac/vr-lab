@@ -179,7 +179,8 @@
   }
   /* the round keys sit in a row along the top left; the right side is for the drone's ▲ ▼ */
   #btn-home { left: calc(20px + env(safe-area-inset-left, 0px)); }
-  #btn-gyro { left: calc(84px + env(safe-area-inset-left, 0px)); }
+  #btn-home[hidden] { display: none; }   /* put away: it took people to the studio by surprise; the map goes everywhere */
+  #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
   #btn-gyro.on { color: var(--accent); box-shadow: var(--inset-sm); }
   #btn-day[hidden] { display: none; }
   #btn-map, #btn-day {
@@ -188,8 +189,8 @@
     display: grid; place-items: center; font-size: 26px; line-height: 1;
     pointer-events: auto; opacity: .95; touch-action: manipulation;
   }
-  #btn-map { left: calc(148px + env(safe-area-inset-left, 0px)); }
-  #btn-day { left: calc(212px + env(safe-area-inset-left, 0px)); }
+  #btn-map { left: calc(84px + env(safe-area-inset-left, 0px)); }
+  #btn-day { left: calc(148px + env(safe-area-inset-left, 0px)); }
   /* in the drone: two big keys under the right thumb take it up and down */
   #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
                        display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
@@ -246,9 +247,9 @@
     #knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
     #btn-home, #btn-gyro, #btn-map, #btn-day { width: 66px; height: 66px; }
     #btn-map, #btn-day { font-size: 31px; }
-    #btn-gyro { left: calc(96px + env(safe-area-inset-left, 0px)); }
-    #btn-map { left: calc(172px + env(safe-area-inset-left, 0px)); }
-    #btn-day { left: calc(248px + env(safe-area-inset-left, 0px)); }
+    #btn-gyro { left: calc(20px + env(safe-area-inset-left, 0px)); }
+    #btn-map { left: calc(96px + env(safe-area-inset-left, 0px)); }
+    #btn-day { left: calc(172px + env(safe-area-inset-left, 0px)); }
     #places-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
     #places-grid button { height: 112px; font-size: 15px; } #places-grid button i { font-size: 42px; }
     #places h3 { font-size: 24px; }
@@ -378,7 +379,7 @@
   <button id="btn-room" hidden>Revenir au planétarium</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
-  <button id="btn-home">
+  <button id="btn-home" hidden>
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
          stroke-width="1.6" aria-hidden="true">
       <circle cx="12" cy="12" r="7.6"/>
@@ -3697,7 +3698,7 @@ function pickNear(clientX, clientY) {
   const R = bigScreen() ? 58 : 48;
   for (let i = 0; i < AROUND.length; i++) {
     const x = clientX + AROUND[i][0] * R, y = clientY + AROUND[i][1] * R, o = pickAt(x, y);
-    if (pressable(o)) { snapAt.x = x; snapAt.y = y; return o; }
+    if (pressable(o) && !/mute/.test(o.name || '')) {   /* never the music key by accident: it sits beside every door */ snapAt.x = x; snapAt.y = y; return o; }
   }
   pickAt(clientX, clientY);         /* nothing near: leave the ray where the finger is */
   return exact;

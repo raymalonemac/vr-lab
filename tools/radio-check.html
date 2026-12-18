@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Radio check</title><body style="font:14px monospace;background:#111;color:#eee"><h1>Radio check</h1><p>Can each station be read by the page itself (and so played by the game's own sound)?</p><pre id="o"></pre><script type="module">
-const U = ['https://bassdrive.radioca.st/stream/1/', 'https://bassdrive.radioca.st/stream', 'https://listen.181fm.com/181-eagle_128k.mp3', 'https://stream.radioparadise.com/mp3-128', ...['ice2', 'ice4', 'ice6', 'ice1', 'ice5'].map(h => `https://${h}.somafm.com/bossa-128-mp3`)];
-const src = await (await fetch('../room-radio.js', { cache: 'no-store' })).text(), ids = [...new Set([...src.matchAll(/[a-z]+: '([a-z0-9]+)'/g)].map(m => m[1]).concat(['christmas', 'xmasrocks', 'jollysoul']))];
-for (const i of ids) U.push(`https://ice5.somafm.com/${i}-128-mp3`);
-const o = document.getElementById('o'); let n = 0;
-for (const u of U) { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); let m; try { const r = await fetch(u, { signal: c.signal }); const rd = r.body.getReader(); let b = 0; while (b < 24000) { const x = await rd.read(); if (x.done) break; b += x.value.length; } m = `${r.status} ${r.headers.get('content-type')} ${b} bytes OK`; } catch (e) { m = 'NO ' + e.name; } clearTimeout(t); c.abort(); o.textContent += u + '  ' + m + '\n'; n++; }
-o.textContent += 'DONE ' + n;
-</script>

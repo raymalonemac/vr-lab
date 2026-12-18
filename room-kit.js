@@ -63,7 +63,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(1, 2.2, .05), mat); leaf.position.set(.5, 1.1, .04); piv.add(leaf);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.32, .06), new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .6 })); fr.position.set(0, 1.16, -.01); base.add(fr);
     const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .22), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(256, 92, (g, w, h) => { g.fillStyle = '#0c2414'; g.fillRect(0, 0, w, h); g.shadowColor = '#3dff8a'; g.shadowBlur = 16; g.fillStyle = '#5dffa0'; g.font = '900 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE', w / 2, h / 2 + 4, w - 20); }) })); ex.position.set(0, 2.52, .04); base.add(ex);
-    { const mk = muteKey(THREE); mk.position.set(.92, 1.4, .05); base.add(mk); keys.push(mk); }   /* by the door: the music, on or off */
+    { const mk = muteKey(THREE); mk.position.set(1.02, 1.4, .05); base.add(mk); keys.push(mk); }   /* by the door: the music, on or off */
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .22), new THREE.MeshBasicMaterial({ map: tagTex(label), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(0, 2.85, .1); tag.renderOrder = 6; base.add(tag);
     const d = { leaf, piv, mat, tag, hover: 0, open: 0, want: 0, busy: 0 };
     leaf.name = 'room-door'; leaf.userData = { hover: 0, onSelect: () => { if (d.busy) return; d.busy = 1; click(); d.want = 1; setTimeout(() => { go(); setTimeout(() => { d.want = 0; d.busy = 0; }, 900); }, 400); } };
