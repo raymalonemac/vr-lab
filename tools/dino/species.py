@@ -294,3 +294,43 @@ def ptero():
     t = np.repeat(fr, nv + 1); W = {'win1R': np.clip(1.5 - t, 0, 1) * np.clip(t * 2.2, 0, 1), 'chest': 1 - np.clip(t * 2.2, 0, 1), 'win2R': np.clip(1 - np.abs(t - 1.5), 0, 1) * 1., 'win3R': np.clip(t - 1.5, 0, 1)}; sw = sum(W.values()); W = {k_: v_ / sw for k_, v_ in W.items()}; ve = np.abs(noise(V * [3, 1, 12], 4) - .5); col = hexc('#b08a62') * (.6 + .4 * sm(0, .05, ve))[:, None] * (.75 + .5 * noise(V * 5, 4)[:, None]); F = A(F); up = np.tile([0, 1., 0], (len(V), 1))
     for s_, ff in ((1, F[:, ::-1]), (-1, F)): extra(d, (V + [0, .004 * s_, 0], up * s_, ff), None, col * (1 if s_ > 0 else 1.15), rough=.95, weights=W, lods=(0, 1, 2))
     d.throat = (1.0, .8); d.palate = 100; d.head = dict(x=(.75, 2.2), y=(-.3, .5), z=.1, fine=.0065, coarse=.014, c=[1.3, .25, .02], r=.8, warp=1.6); d.meta.update(kind='flyer', mouth=[1.7, .1, 0], len=3.2, legs=[]); return d
+
+# ------------------------------------------------------------------ THE SKELETON in the museum: the brachiosaur's own bones, on the same joints, so that the living one can grow back over them
+def brachio_os():
+    d = brachio(); d.name = 'os'; keep = {'#e6dcc0'}; n_teeth = [e for e in d.extra if e['eye'] is not None and np.ndim(e['eye']) == 0 and e['eye'] == 0 and abs(e['rough'] - .26) < 1e-6]; d.extra = n_teeth; d.eye = None; d.c = c = Clay(); d.tri = (46000, 6000, 1500); d.sheet = 1024; d.jawsoft = .03; d.aosteps = (.05, .12, .25)
+    S = dict(back='#b59c6c', flank='#cbb58a', belly='#d8c59c', mark='#7d6238', mouth='#8a7044', grain=.05, bump=.05, rare=.97, bigh=.1, dust=-9, size=1.6, marks=blots(1.6, .58, -9), folds=[((3, 3, 3), .012, .03), ((9, 2, 2), .006, .04)], where=lambda d, v: .8); d.S = S; coat(d, S); d.lip = .003
+    st = spline(d.trunk, 400); at = lambda x: st[np.abs(st[:, 0] - x).argmin()]
+    # the column: high in the back, in the middle of neck and tail
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(st[:, :2], axis=0), axis=1))]; col = lambda q: (lambda a: (a[0] - (a[0] > 3.2) * 0, a[1] + a[2] * float(np.interp(a[0], [-9, -3.5, -1, 2.4, 3.6, 5], [0, .35, .62, .55, .2, .05])), a))(A([np.interp(q, s, st[:, k]) for k in range(5)])); L_ = s[-1]; Q = np.arange(.25, L_ - .05, .2); P = [col(q) for q in Q]
+    for (x0, y0, a0), (x1, y1, a1) in zip(P, P[1:]): r = lambda a: max(.028, min(.17, a[2] * .22)); c.cone('body', [x0, y0, 0], [x1, y1, 0], r(a0) * .8, r(a1) * .8, .03)
+    q = .5; i = 0
+    while q < L_ - .25:
+        x, y, a = col(q); x2, y2, _ = col(q + .05); t = math.atan2(y2 - y, x2 - x); r = max(.035, min(.2, a[2] * .27)); step = max(.22, min(.46, r * 2.5)); nx, ny = -math.sin(t), math.cos(t); trunk = -3.4 < x < 3.1
+        for e in (-.36, .36): c.ell('body', [x + math.cos(t) * step * e, y + math.sin(t) * step * e, 0], [r * .34, r * 1.22, r * 1.22], .04, rz=t)
+        h = r * (2.6 if trunk else 1.5 if x < 3.4 else .85); lean = -.35 if x < 0 else .1; c.cone('body', [x, y, 0], [x + nx * h + lean * h * .5, y + ny * h, 0], r * .42, r * .3, .05); c.ell('body', [x + nx * h + lean * h * .5, y + ny * h, 0], [r * .5, r * .3, r * .3], .04, rz=t)
+        c.cone('body', [x, y, 0], [x - .05, y + r * .5, r * (2.6 if trunk else 1.9)], r * .36, r * .22, .05)
+        if x < -3.6 and i % 1 == 0: c.cone('body', [x, y, 0], [x - r * .8, y - ny * r * 2.6, 0], r * .3, r * .18, .04)
+        if x > 3.3: c.cone('body', [x, y, r * .6], [x - math.cos(t) * step * 1.5, y - math.sin(t) * step * 1.5 - r * .9, r * 1.15], r * .2, r * .09, .03)
+        q += step; i += 1
+    # ribs
+    for k, x in enumerate(np.linspace(-1.55, 2.75, 11)):
+        a = at(x); x0, y0 = x, a[1] + a[2] * float(np.interp(x, [-1, 2.4], [.62, .55])); R = a[4] * .9; u, w = a[2], a[3] * (.86 if k not in (0, 10) else .6); pts = []
+        for j in range(11): th = j / 10 * 2.75; pts.append(A([x0 - .06 + (j / 10) ** 2 * .42, a[1] + (math.cos(th * .98) * (u * .66 if th < 1.57 else w * .94)), R * math.sin(th) ** .8 + .1 * (j == 0)]))
+        for j in range(10): c.cone('body', pts[j], pts[j + 1], .088 - j * .0035, .088 - (j + 1) * .0035, .03)
+    c.loft('body', [[1.1, 3.75, .22, .07, .07, .3, 2], [1.9, 4.2, .25, .09, .09, .36, 2], [2.75, 4.85, .2, .08, .08, .28, 2]], .05)                       # breastbone
+    # hips, shoulder blades
+    c.ell('body', [-2.55, 5.5, .62], [.95, .42, .09], .12, rz=.1); c.cone('body', [-2.7, 5.3, .2], [-2.7, 5.3, .8], .16, .14, .1); c.cone('body', [-2.2, 5.1, .66], [-1.5, 3.9, .34], .16, .1, .1); c.cone('body', [-2.95, 5.1, .66], [-3.75, 4.0, .3], .13, .085, .1); c.ell('body', [-1.48, 3.88, .3], [.2, .12, .2], .08); c.cone('body', [-2.66, 5.15, .68], [-2.7, 4.75, .95], .2, .2, .1)
+    c.ell('body', [1.95, 6.35, 1.5], [.26, 1.05, .06], .06, rz=.5, rx=-.16); c.cone('body', [2.3, 5.6, 1.42], [2.5, 5.3, 1.12], .2, .22, .1); c.ell('body', [2.75, 5.05, .72], [.3, .34, .08], .08, ry=.5); c.cone('body', [2.5, 5.2, 1.0], [2.72, 4.95, .4], .12, .09, .08); c.cone('body', [1.6, 7.0, 1.3], [1.5, 6.6, 1.2], .06, .07, .06)
+    # legs: long bones with their knuckles, toes
+    for g, (H, K, N, M), r, hd in (('legh', ([-2.7, 4.62, 1.0], [-2.25, 2.55, 1.15], [-2.75, .85, 1.15], [-2.6, .36, 1.15]), .17, 1), ('legf', ([2.5, 5.22, 1.05], [2.3, 2.9, 1.2], [2.55, 1.0, 1.15], [2.62, .36, 1.15]), .145, 0)):
+        H, K, N, M = map(A, (H, K, N, M)); mix = lambda a, b, t: a + (b - a) * t
+        c.cone(g, H, mix(H, K, .5), r * 1.15, r * .82, .08); c.cone(g, mix(H, K, .5), mix(H, K, .97), r * .82, r * 1.05, .08); c.ell(g, H, [r * 1.6, r * 1.3, r * 1.6], .08); c.ell(g, mix(H, K, .96) + [.06, 0, .1], [r * 1.25, r * .95, r * .8], .06); c.ell(g, mix(H, K, .96) + [.06, 0, -.1], [r * 1.25, r * .95, r * .8], .06)
+        for o, q in ((-.1, 1.), (.12, .62)): a, b = mix(K, N, .07) + [0, 0, o], mix(K, N, .95) + [0, 0, o * .9]; c.cone(g, a, mix(a, b, .5), r * .92 * q, r * .6 * q, .05); c.cone(g, mix(a, b, .5), b, r * .6 * q, r * .85 * q, .05)
+        c.ell(g, mix(K, N, .06), [r * 1.35, r * .62, r * 1.5], .06); c.ell(g, N, [r * 1.25, r * .75, r * 1.45], .06)
+        for a in np.linspace(-.95, .95, 5): b = N + [math.cos(a) * .12, -.12, math.sin(a) * .2]; e = A([M[0] + math.cos(a) * .24, .2, M[2] + math.sin(a) * .3]); c.cone(g, b, e, .062, .058, .03); f = e + [math.cos(a) * .17, -.1, math.sin(a) * .15]; c.ell(g, e, [.075, .07, .07], .03); c.cone(g, e, f, .06, .05, .03); c.cone(g, f, f + [math.cos(a) * .12, -.02, math.sin(a) * .1], .05, .02, .02)
+    # the skull: the living head's own outline, thinned, with its windows
+    up = [[6.98, 13.86, 13.56, .15, 2.2], [7.15, 14.0, 13.52, .2, 2.3], [7.4, 14.16, 13.5, .2, 2.3], [7.65, 13.94, 13.48, .18, 2.4], [7.9, 13.78, 13.45, .175, 2.5], [8.12, 13.7, 13.45, .15, 2.4], [8.22, 13.6, 13.46, .08, 2.]]; low = [[7.02, 13.6, 13.42, .17, 2.2], [7.35, 13.47, 13.3, .18, 2.3], [7.75, 13.44, 13.3, .155, 2.4], [8.02, 13.44, 13.31, .125, 2.3], [8.14, 13.45, 13.35, .06, 2]]
+    toc = lambda P_, b: [[x, bo + (t - bo) * b, 0, (t - bo) * (1 - b), (t - bo) * b, w, e] for x, t, bo, w, e in P_]; c.loft('body', toc(up, .4), .03); c.loft('jaw', toc(low, .6), .03, jaw=d.jaw); c.cone('body', [6.6, 13.1, 0], [7.05, 13.72, 0], .09, .1, .05); c.ell('body', [7.1, 13.5, .17], [.07, .12, .05], .05)
+    for p, r_, z in (([7.45, 13.8, .2], [.115, .12, .2], .25), ([7.18, 13.82, .2], [.07, .12, .16], .1), ([7.52, 14.04, .1], [.13, .075, .14], -.5), ([7.72, 13.68, .18], [.085, .08, .12], -.3), ([7.95, 13.62, .16], [.045, .04, .09], -.2)): c.ell('socket', p, r_, .03, op=1, rz=z)
+    c.ell('jawcut', rot2(A([[7.3, 13.39, .18]]), d.jaw[0], d.jaw[1])[0], [.1, .035, .1], .02, op=1); carve(d, .016)
+    d.head = dict(x=(6.95, 8.3), y=(12.9, 14.3), z=.35, fine=.011, coarse=.036, c=[7.6, 13.7, .1], r=1.0, warp=2.2); return d

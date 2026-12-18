@@ -14,6 +14,7 @@
    --------------------------------------------------------------------------- */
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
+import { museumDino } from './museum-dino.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', P = Math.PI;
 
 export function kit(ctx, seed, W, D, H) {
@@ -223,17 +224,17 @@ const ROOMS = {
       for (const [x, z] of [[-2.4, 1.6], [-.6, 3.4], [-2.6, 4]]) { T.round(x, z, .7, '#fff'); for (const s of [-1, 1]) T.chair(x + s * .58, z, s > 0 ? P / 2 : -P / 2, s > 0 ? '#ff7ab8' : '#9fe0cc'); put('cone', 'glass', .14, .18, .14, x, .85, z, '#fff', P); put('sph', 'plain', .12, .1, .12, x, .97, z, pick(FL)); put('sph', 'plain', .1, .09, .1, x, 1.05, z, pick(FL)); } T.guy(-2.4 + .58, 1.6, P / 2, { sit: .46, s: .7, top: '#b04adf' }); T.guy(-2.4 - .58, 1.6, -P / 2, { sit: .46 });
       T.board('PARFUMS', ['Vanille · Fraise · Chocolat', 'Menthe-chocolat · Citron · Bleuet', 'Pêche · Noix de coco · Gomme balloune', 'Érable et noix', 'Coupe glacée 6 · Cornet 3 · Flotteur 5'], 2.6, 1.5, hw, 2, -2.6, -P / 2, '#ff7ab8', '#fff'); T.neon('LA BOULE', '#ff4fd8', 3, -1, 3.05, hd, P); T.neon('Bonbons', '#39e6ff', 2, -hw, 2.8, 3.6, P / 2, SERIF); for (const z of [-3, 0, 3]) T.tube(0, z, 2); T.tune([[523, 659, 784], [494, 622, 740], [440, 554, 659], [392, 494, 587]], 'triangle', 1.4, .012); } },
   /* ------------------------------------------------ CITY MUSEUM ------------------------------------------------ */
-  museum: { W: 16, D: 20, H: 7, seed: 263, door: '#4f4c47', sky: [0xfff6e6, 0x8a8a90, 1.6], hud: 'Musée de la ville · le dinosaure, les planètes, les vitrines · bancs pour s’asseoir · la porte derrière toi ramène à la rue',
+  museum: { W: 16, D: 20, H: 7, seed: 263, door: '#4f4c47', sky: [0xfff6e6, 0x8a8a90, 1.6], hud: 'Musée de la ville · touche le squelette du dinosaure · les planètes, les vitrines · bancs pour s’asseoir · la porte derrière toi ramène à la rue',
     shell: T => ({ floor: T.floor('marble', '#cfc8ba', '#5a5a5a', 3), ceil: '#1c1e26', wall: T.wall('#3a4250', '#2a2f3a') }),
-    make(T) { const { put, at, pool, halo, rnd, pick, hw, hd, H, THREE, group, ticks } = T, BONE = '#e8dcc0';
+    make(T, ctx) { const { put, at, pool, halo, rnd, pick, hw, hd, H, THREE, group, ticks } = T;
       for (const x of [-6.6, 6.6]) for (const z of [-7, -2, 3, 8]) { put('cyl', 'gloss', .7, H, .7, x, H / 2, z, '#d8d0c0'); put('box', 'gloss', 1, .4, 1, x, .2, z, '#b8b0a0'); }
       /* the dinosaur: a long neck, a barrel of ribs, a whip of a tail, on a low stage with ropes round it */
       put('box', 'gloss', 9.6, .3, 3.4, 0, .15, -3, '#2a2f3a'); pool(0, .32, -3, 11, 5, '#fff2dc', .35);
-      at(0, -3, 0, () => { const sp = i => [-3.6 + i * .3, 2.6 + Math.sin(i * .26) * .5 - Math.max(0, i - 16) * .14, 0]; for (let i = 0; i < 26; i++) { const [x, y] = sp(i), s = .2 - Math.max(0, i - 12) * .009; put('sph', 'plain', s * 1.2, s, s, x, y, 0, BONE); if (i > 3 && i < 13) for (const dz of [-1, 1]) { put('cyl', 'plain', .05, 1.2 - Math.abs(i - 8) * .1, .05, x, y - .5, dz * .36, BONE, dz * .55); put('cyl', 'plain', .045, .7, .045, x, y - 1.15 + Math.abs(i - 8) * .06, dz * .5, BONE, -dz * .5); } }
-        for (let i = 0; i < 12; i++) put('sph', 'plain', .2, .17, .17, -3.8 - i * .17, 2.7 + i * .2 + Math.sin(i * .4) * .1, 0, BONE); put('sph', 'plain', .6, .3, .3, -6.1, 5.05, 0, BONE); put('box', 'plain', .5, .08, .22, -6.2, 4.9, 0, BONE); for (let i = 0; i < 6; i++) put('cone', 'plain', .04, .08, .04, -6.4 + i * .08, 4.84, .08, '#fff', P);
-        for (const [x, front] of [[-2.9, 1], [-.4, 0]]) for (const dz of [-1, 1]) { put('cyl', 'plain', .16, 1.3, .16, x, 1.95, dz * .55, BONE, 0, 0, front ? .15 : -.15); put('cyl', 'plain', .13, 1.2, .13, x + (front ? -.1 : .1), .9, dz * .55, BONE); put('box', 'plain', .4, .12, .3, x + (front ? -.2 : .1), .36, dz * .55, BONE); put('sph', 'plain', .26, .26, .26, x, 2.6, dz * .5, BONE); } });
-      for (const [x, z] of [[-4.9, -1.2], [-2.4, -1.2], [0, -1.2], [2.4, -1.2], [4.9, -1.2]]) { put('cyl', 'metal', .06, .95, .06, x, .47, z, '#c9a24a'); put('sph', 'metal', .12, .12, .12, x, .97, z, '#c9a24a'); put('cyl', 'metal', .3, .03, .3, x, .015, z, '#c9a24a'); if (x < 4) put('cyl', 'plain', .04, 2.45, .04, x + 1.22, .82, z, '#7a1418', 0, 0, P / 2); }
-      T.board('DIPLO', ['Sauropode · Jurassique supérieur', '27 m du museau à la queue', 'Il mangeait des feuilles toute la journée.'], 1.2, .9, 0, 1.0, -.9, P, '#1c1e26');
+      /* the bones are a body of their own (museum-dino.js): touch them and they come to life; the ropes are too, so they can sink out of its way */
+      const ropes = new THREE.Group(); group.add(ropes); { const brass = new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: T.ENV, envMapIntensity: 1.3 }), red = new THREE.MeshStandardMaterial({ color: '#7a1418', roughness: .9 }), ad = (g, m, x, y) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, -1.05); o.raycast = () => {}; ropes.add(o); };
+        const post = new THREE.CylinderGeometry(.028, .028, .95, 14), knob = new THREE.SphereGeometry(.06, 18, 12), foot = new THREE.CylinderGeometry(.13, .15, .03, 24), rope = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1.22, -.9, -.45, 0, .45, .9, 1.22].map(x => new THREE.Vector3(x, (x * x / 1.49 - 1) * .17, 0))), 28, .02, 8); for (const x of [-4.9, -2.45, 0, 2.45, 4.9]) { ad(post, brass, x, .47); ad(knob, brass, x, .97); ad(foot, brass, x, .015); if (x < 4) ad(rope, red, x + 1.225, .9); } }
+      T.dino = museumDino({ ...T, renderer: ctx.renderer, ropes });
+      T.board('BRACHIOSAURE', ['Sauropode · Jurassique supérieur', '23 m du museau à la queue', 'On dit que ses os dorment encore. Touche-les…'], 1.5, .9, -5.7, 1.25, -.6, P, '#1c1e26'); put('box', 'gloss', 1.6, .85, .16, -5.7, .42, -.7, '#2a2f3a');
       /* the planets, turning slowly under the ceiling */
       const sun = new THREE.Group(); sun.position.set(0, H - 1.8, 5); group.add(sun); const sm = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd24a', toneMapped: false })); sun.add(sm); halo(0, H - 1.8, 5, '#ffc84a', 'l', 1.2);
       const pl = [[.9, .08, '#b0a090', 4.1], [1.3, .12, '#e8c070', 1.6], [1.75, .13, '#3a8ad8', 1], [2.2, .1, '#d8603a', .53], [3, .32, '#d8b890', .084], [3.9, .27, '#e8d8a0', .034], [4.6, .19, '#9fe0e8', .012], [5.2, .18, '#3a5ad8', .006]].map(([r, s, c, sp], i) => { const pv = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(s, 18, 12), new THREE.MeshStandardMaterial({ color: c, roughness: .7, emissive: c, emissiveIntensity: .25 })); m.position.x = r; pv.add(m);
@@ -247,8 +248,8 @@ const ROOMS = {
       at(-4.4, 6.4, 0, () => { put('cyl', 'gloss', 1.1, .6, 1.1, 0, .3, 0, '#2a2f3a'); put('sph', 'gloss', 1.3, 1.3, 1.3, 0, 1.4, 0, '#2c6a9a'); for (let i = 0; i < 16; i++) { const a = rnd() * 6.3, b = (rnd() - .5) * 2.4; put('sph', 'plain', .3 + rnd() * .3, .04, .2 + rnd() * .3, Math.cos(a) * Math.cos(b) * .64, 1.4 + Math.sin(b) * .64, Math.sin(a) * Math.cos(b) * .64, '#3a8a4a', b, -a); } put('cyl', 'metal', 1.5, .03, 1.5, 0, 1.4, 0, '#c9a24a', .4); });
       at(4.6, 6.2, -.4, () => { put('box', 'gloss', 1.2, .5, 2.6, 0, .25, 0, '#2a2f3a'); put('box', 'plain', .7, .5, 2.1, 0, .75, 0, '#c9a24a'); put('sph', 'plain', .6, .3, .7, 0, 1.0, -.6, '#c9a24a'); for (let i = 0; i < 7; i++) put('box', 'plain', .72, .04, .06, 0, .76 + (i % 2) * .2, -.4 + i * .22, '#1f3f8c'); put('sph', 'plain', .3, .3, .2, 0, 1.06, -.8, '#e0ac69'); for (const dx of [-.14, .14]) put('box', 'plain', .08, .3, .04, dx, 1.0, -.72, '#1f3f8c'); });
       for (let i = 0; i < 5; i++) T.art(-6 + i * 3, 3.6, -hd, 0, 2, 1.4, 180 + i * 30); for (const x of [-5, 5]) put('box', 'plain', 1.2, 3.6, .04, x, 4.6, hd - .1, x < 0 ? '#7a1418' : '#1f3f8c');
-      for (const z of [-7, -3, 1, 5]) for (const x of [-3, 3]) { put('cyl', 'metal', .16, .3, .16, x, H - .3, z, '#111'); put('sph', 'glow', .1, .1, .1, x, H - .46, z, '#fff6e0'); halo(x, H - .5, z, '#fff2dc', 'l', .5); }
-      T.neon('MUSÉE DE LA VILLE', '#ffd98a', 4.6, 0, 5.6, -hd, 0, SERIF); T.guy(1.6, .4, P, { s: .66, top: '#e84a7a' }); T.guy(2.2, .2, P, {}); T.guy(-5.6, 5.6, P / 2, { top: '#2a2f3a', hat: '#2a2f3a' }); T.tune([[131, 196, 262], [147, 220, 294], [123, 185, 247], [110, 165, 220]], 'sine', 5, .02); } },
+      for (const z of [-7, -4.7, 1, 5]) for (const x of [-3, 3]) { put('cyl', 'metal', .16, .3, .16, x, H - .3, z, '#111'); put('sph', 'glow', .1, .1, .1, x, H - .46, z, '#fff6e0'); halo(x, H - .5, z, '#fff2dc', 'l', .5); }
+      T.neon('MUSÉE DE LA VILLE', '#ffd98a', 4.6, 0, 5.6, -hd, 0, SERIF); T.guy(4.5, .5, P, { s: .66, top: '#e84a7a' }); T.guy(5.1, .3, P, {}); T.guy(-5.6, 5.6, P / 2, { top: '#2a2f3a', hat: '#2a2f3a' }); T.tune([[131, 196, 262], [147, 220, 294], [123, 185, 247], [110, 165, 220]], 'sine', 5, .02); } },
 };
 
 export const TOWN = Object.keys(ROOMS);
@@ -256,7 +257,7 @@ export function mountTown(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T);
   T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
   T.R.radio(id);
-  try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
+  try { S.make(T, ctx); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.R.build();
-  return T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } });
+  const api = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.dino) api.dino = T.dino; return api;
 }
