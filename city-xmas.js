@@ -27,7 +27,7 @@ export function xmas(K) {
   /* ---- snow ---- */
   /* the banks stop where people step off the curb: the corners, the crosswalk in the middle of the block, the cinema's doorstep, the bus shelters, the cart, the subway stairs */
   const crossX = K.crossX ?? -5.5, cin = shops.find(o => o.id === 'cinema'), cinX = cin ? (cin.x0 + cin.x1) / 2 : 1e9, cinSide = cin ? cin.side : 0;
-  const gaps = [...(spots.wait || []).map(w => [w.x, w.side, 3.4]), ...(spots.vendor ? [[spots.vendor.x, Math.sign(spots.vendor.z) || -1, 1.7]] : []), ...(spots.subway ? [[spots.subway.x + 2.9, Math.sign(spots.subway.z) || 1, 3]] : [])];
+  const gaps = [...(spots.wait || []).map(w => [w.x, w.side, 3.4]), ...(spots.vendor ? [[spots.vendor.x, Math.sign(spots.vendor.z) || -1, 1.7]] : []), ...(spots.subways || []).map(q => [q.x + q.out * .6, q.side, 3.9])];
   const curbGap = (x, side) => near(x) || Math.abs(x - crossX) < 2.6 || (side === cinSide && Math.abs(x - cinX) < 5) || gaps.some(([gx, gs, r]) => gs === side && Math.abs(x - gx) < r);
   for (const side of [-1, 1]) {
     for (let x = -LEN - 40; x < LEN + 40; x += .95 + rnd() * .4) { if (curbGap(x, side)) continue; const h = .34 + rnd() * .3;
@@ -190,7 +190,7 @@ export function xmas(K) {
   { const s = shops.find(o => o.id === 'pharmacy');   /* Scoops: canes at the door */
     if (s && s.door) for (const d of [-1, 1]) cane(s.door.x + d * 1.42, s.zf - s.side * .5, d > 0 ? 0 : Math.PI); }
   for (const sd of [-1, 1]) for (const d of [-1, 1]) cane(crossX + d * (sd > 0 && d > 0 ? 3.6 : 2.1), sd * (RW + .8), d > 0 ? Math.PI : 0);   /* a pair at each end of the crosswalk, bent over the way across; the one where you arrive stands further along, clear of the warning sign */
-  if (spots.subway) { const cx = spots.subway.x + 2.9, cz = spots.subway.z; for (const dz of [-.92, .92]) garland([cx - 2.2, 1.14, cz + dz], [cx + 2.3, 1.14, cz + dz]); garland([cx + 2.3, 1.14, cz - .8], [cx + 2.3, 1.14, cz + .8]); }
+  for (const q of spots.subways || []) for (const dz of [-1.12, 1.12]) garland([q.x - 2.3, 1.16, q.z + dz], [q.x + 2.3, 1.16, q.z + dz]);
   { const s = shops.find(o => o.id === 'hotel'); if (s && s.door) garland([s.door.x - 1.6, 2.69, s.zf - s.side * 3.49], [s.door.x + 1.6, 2.69, s.zf - s.side * 3.49]); }
 
   /* the canes, drawn all at once */

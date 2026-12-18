@@ -10,7 +10,7 @@ const XMAS = (() => { const q = new URLSearchParams(location.search).get('noel')
 export const STREAMS = {
   diner: 'seventies', pizza: 'illstreet', books: 'folkfwd', records: '7soul', flowers: 'lush', barber: 'sonicuniverse', hotel: 'secretagent', toys: 'poptron', sweets: 'indiepop', museum: 'gsclassic',
   aquarium: 'groovesalad', planet: 'deepspaceone', bowling: 'u80s', choco: 'bossa', pets: 'indiepop', fire: 'bootliquor', luthier: 'folkfwd', serre: 'tikitime', lutins: 'christmas', rink: XMAS ? 'xmasrocks' : 'poptron',
-  sucre: 'thistle', minigolf: 'vaporwaves', atelier: 'fluid', bakery: 'lush', magic: 'synphaera', puppets: 'covers', pool: 'reggae', climb: 'beatblender', trains: 'bootliquor', ludo: 'poptron', prison: 'bootliquor',
+  sucre: 'thistle', minigolf: 'vaporwaves', atelier: 'fluid', bakery: 'lush', magic: 'synphaera', puppets: 'covers', pool: 'reggae', climb: 'beatblender', trains: 'bootliquor', ludo: 'poptron', prison: 'bootliquor', metro: 'beatblender',
   cinema: 'secretagent', cafe: 'bossa', gallery: 'groovesalad', gym: 'thetrip', arcade: 'u80s', flash: 'fluid', cabine: 'poptron',
 };
 let el = null, cur = null, k = 0, muted = false; try { localStorage.removeItem('vrlab.rooms.mute'); } catch (_) {}

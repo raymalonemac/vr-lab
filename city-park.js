@@ -16,6 +16,7 @@
    grain over it; everything else is instances.
    --------------------------------------------------------------------------- */
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
+import { metroGround } from './city-metro.js';
 export function cityPark(K) {
   const { THREE, group, low, put, at, ticks, camera, ENV, GEOS, C, cityRect: IN, view, floorAlso, dayBits, halo } = K, { RY, CX, RW } = C;
   const OUT = 1000, X0 = IN.x0 - OUT, X1 = IN.x1 + OUT, Z0 = IN.z0 - OUT, Z1 = IN.z1 + OUT, SX = X1 - X0, SZ = Z1 - Z0;
@@ -61,6 +62,10 @@ export function cityPark(K) {
   for (const R of ROADS) for (const [x, z] of R) { const k = hk(x, z); if (!hash.has(k)) hash.set(k, []); hash.get(k).push(x, z); }
   const nearRoad = (x, z, d) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = hash.get((Math.floor(x / 24) + i) + ':' + (Math.floor(z / 24) + j)); if (a) for (let k = 0; k < a.length; k += 2) if (Math.hypot(a[k] - x, a[k + 1] - z) < d) return true; } return false; };
   K.nearRoad = nearRoad; K.roads = ROADS;
+  /* the subway's stops out here: a free spot for each, and the land made level under it before anything is laid on it */
+  metroGround(K, { height: heightAt, ok: (x, z) => !inTown(x, z, 26) && lakeK(x, z) > 1.12 && !nearRoad(x, z, 12) && segD(x, z, RIVER) > 24 && segD(x, z, FALL) > 20,
+    flatten: (x, z) => { const h = heightAt(x, z); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (Math.hypot(X0 + i * cx - x, Z0 + j * cz - z) < Math.hypot(cx, cz) + 7) HG[j * (N + 1) + i] = h; } });
+  const byMetro = (x, z, d) => Object.values(K.metroSpots).some(p => Math.hypot(p.x - x, p.z - z) < d);
   const strip = (lines, w, lift, mat, vLen) => { const P = [], U = [], I = []; let n = 0;
     for (const L of lines) for (let i = 0; i < L.length; i++) { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, [x, z] = L[i];
       P.push(x - nx, Y(x - nx, z - nz) + lift, z - nz, x + nx, Y(x + nx, z + nz) + lift, z + nz); U.push(0, i * 4 / vLen, 1, i * 4 / vLen); if (i) I.push(n - 2, n - 1, n, n - 1, n + 1, n); n += 2; }
@@ -121,7 +126,7 @@ export function cityPark(K) {
   const lights = (x, y, z, s) => { const n = low ? 5 : 9, a0 = r() * 6.28, one = r() < .3 ? pk(XCOL) : null; for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = 1.5 + f * 5.6, rad = (h < 5.2 ? 1.7 * (1 - (h - 1.3) / 4.6) : 1.2 * (1 - (h - 4.2) / 3.6)) * s + .06, a = a0 + i * 2.4; XL.push(x + Math.cos(a) * rad, y + h * s, z + Math.sin(a) * rad); xc.set(one || pk(XCOL)); XC.push(xc.r, xc.g, xc.b); } XL.push(x, y + 7.9 * s, z); xc.set('#ffe98a'); XC.push(xc.r, xc.g, xc.b); };
   const tree = (x, z, s, pine) => { const y = Y(x, z) - .1; if (pine && snow) lights(x, y, z, s); if (pine) { put('trunk5', 'plain', .4 * s, 2 * s, .4 * s, x, y + s, z, '#4a3626'); put('pine6', 'plain', 3.4 * s, 4.6 * s, 3.4 * s, x, y + 3.6 * s, z, pk(PINE)); put('pine6', 'plain', 2.4 * s, 3.6 * s, 2.4 * s, x, y + 6 * s, z, snow ? '#e8eef6' : pk(PINE)); }
     else { put('trunk5', 'plain', .5 * s, 3 * s, .5 * s, x, y + 1.5 * s, z, '#5a4430'); put('ico', 'plain', 4.6 * s, 4 * s, 4.6 * s, x, y + 4.6 * s, z, pk(LEAF), 0, r() * 3); if (!snow && r() < .5) put('ico', 'plain', 3 * s, 2.8 * s, 3 * s, x + s, y + 6 * s, z + .6 * s, pk(LEAF), 0, r() * 3); } };
-  const free = (x, z, m = 6) => !inTown(x, z, 26) && lakeK(x, z) > 1.1 && !nearRoad(x, z, m + 4) && Math.hypot(x - CO.x, z - CO.z) > CO.r + 6 && segD(x, z, RIVER) > 16 && segD(x, z, FALL) > 12;
+  const free = (x, z, m = 6) => !byMetro(x, z, 11) && !inTown(x, z, 26) && lakeK(x, z) > 1.1 && !nearRoad(x, z, m + 4) && Math.hypot(x - CO.x, z - CO.z) > CO.r + 6 && segD(x, z, RIVER) > 16 && segD(x, z, FALL) > 12;
   for (let i = 0, n = 0; i < 60000 && n < (low ? 1500 : 3800); i++) { const x = X0 + 10 + r() * (SX - 20), z = Z0 + 10 + r() * (SZ - 20), f = forest(x, z), h = heightAt(x, z); if (r() > (f - .42) * 2.4 || h > 150 || !free(x, z)) continue; tree(x, z, .8 + r() * .9, h > 40 || r() < .45); n++; }
   K.xmasLights = () => { if (!XL.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(XL, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(XC, 3)); const dot = cvT(64, 64, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, w, w); c.fillStyle = q; c.fillRect(0, 0, w, w); });
     const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.5, sizeAttenuation: true, map: dot, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, fog: false })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); };

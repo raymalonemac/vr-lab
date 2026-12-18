@@ -10,6 +10,7 @@
    --------------------------------------------------------------------------- */
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
 
+import { STOPS } from './metro-line.js';
 export function streetThings(K) {
   const { THREE, group, low, tex, rnd, pick, plane, put, at, world, pool, halo, quad, batchTex, ticks, camera, shops, lampAt, spots, C } = K;
   const { RW, HALF, LEN, RY, GF, FL, CX, CH } = C;
@@ -62,20 +63,8 @@ export function streetThings(K) {
   }); (spots.wait ??= []).push({ x, z: side * (RW + 1.6), side }); };
   shelter(-58, -1, 0); shelter(62, 1, 2);
 
-  /* the subway entrance: green railings round a stairwell, two green globes, the sign over the top */
-  { const x = 17.5, side = 1, z = side * (RW + 1.45); take(x, side, 3.2);
-    const stairT = tex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#4a4a48'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 14; i++) { const y = h - (i + 1) * h / 14, k = 1 - i / 15; g.fillStyle = `rgba(150,146,138,${.5 * k})`; g.fillRect(w * .5 * (1 - k) * .5, y, w * (1 - (1 - k) * .5), h / 28); g.fillStyle = `rgba(255,214,120,${.5 * k})`; g.fillRect(w * .5 * (1 - k) * .5, y + h / 28, w * (1 - (1 - k) * .5), 2); }
-      const lg = g.createRadialGradient(w / 2, h * .1, 0, w / 2, h * .1, w * .6); lg.addColorStop(0, 'rgba(255,220,150,.55)'); lg.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = lg; g.fillRect(0, 0, w, h * .6); });
-    const st = plane(1.7, 4.4, new THREE.MeshBasicMaterial({ map: stairT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, .012, z, 0, -Math.PI / 2); st.rotation.z = -Math.PI / 2;
-    at(x, z, 0, () => { for (const dz of [-.92, .92]) { put('box', 'metal', 4.6, .06, .06, 0, 1.05, dz, '#1d4a33'); put('box', 'metal', 4.6, .5, .04, 0, .3, dz, '#1d4a33'); for (let dx = -2.3; dx <= 2.3; dx += .46) put('box', 'metal', .035, 1.05, .035, dx, .52, dz, '#1d4a33'); }
-      put('box', 'metal', .06, .06, 1.9, 2.3, 1.05, 0, '#1d4a33'); put('box', 'metal', .04, .5, 1.9, 2.3, .3, 0, '#1d4a33'); for (let dz = -.92; dz <= .93; dz += .46) put('box', 'metal', .035, 1.05, .035, 2.3, .52, dz, '#1d4a33');
-      for (const dz of [-.92, .92]) { put('cyl', 'metal', .1, 2.7, .1, -2.3, 1.35, dz, '#1d4a33'); put('sph', 'glow', .34, .34, .34, -2.3, 2.85, dz, '#58ff9a'); const w = world(-2.3, 2.85, dz); halo(w.x, w.y, w.z, '#3dff8a', 'm', .8); }
-      put('box', 'metal', .1, .5, 2.0, -2.3, 2.45, 0, '#0c0c0e'); });
-    const sg = tex(512, 128, (g, w, h) => { g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 62px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('MÉTRO', 22, h / 2 + 3);
-      ['#ff6a1a', '#2a6cff', '#19a35a'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(332 + i * 62, h / 2, 26, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText('MQR'[i], 332 + i * 62, h / 2 + 2); }); });
-    const sm = new THREE.MeshBasicMaterial({ map: sg, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); plane(1.9, .46, sm, x - 2.36, 2.45, z, -Math.PI / 2); plane(1.9, .46, sm, x - 2.24, 2.45, z, Math.PI / 2);
-    pool(x - 1.4, z, 4.4, 3, '#ffd9a0', .5); spots.subway = { x: x - 2.9, z }; }
+  /* the subway entrances: their stairs are built in city-metro.js; here, the sidewalk is kept clear for them */
+  spots.subways = STOPS.filter(q => q.town).map(q => { take(q.x, q.z, 3.6); pool(q.x + q.town * 2.6, q.z * (RW + 1.5), 4.4, 3, '#ffd9a0', .5); return { x: q.x, side: q.z, z: q.z * (RW + 1.5), out: q.town }; }); spots.subway = { x: spots.subways[0].x - 2.9, z: spots.subways[0].z };
 
   /* the hot dog cart by the cinema: steel box, striped umbrella, a lit sign, steam off the griddle */
   const steam = [];

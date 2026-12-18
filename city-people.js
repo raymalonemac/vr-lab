@@ -46,7 +46,7 @@ export function people(K) {
   { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, -Math.PI / 2 - .3, { talk: 1 }); stand(s.door.x + 2.4, z + .15, Math.PI / 2 + .2, { talk: 1 }); stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
   { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = 0; i < 4; i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
   for (const id of ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
-  if (spots.subway) stand(spots.subway.x - .6, spots.subway.z + .2, Math.PI / 2);
+  if (spots.subway) stand(spots.subway.x - 2.6, spots.subway.z + 1.5, Math.PI / 2);
 
   /* ---- what they say when you come near ---- */
   let talk = null; try { talk = streetTalk(K, folk); } catch (e) { console.warn('city: talk did not build', e); }
