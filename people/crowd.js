@@ -23,7 +23,7 @@ export const COLS = {'cop1': ['#d19978', '#101d3b', '#101d3b', '#3c2c22'], 'cop2
 const TOPS = ['#8e3b46', '#2f5d8a', '#d9c9a3', '#3f6b4f', '#6d4a7c', '#c9702f', '#34495e', '#b9c4cc', '#a8506b', '#5c7f86', '#8a6a3c', '#e0b84a', '#49525c', '#c05a48', '#7b8f5a', '#e3ddd2', '#33526b'], LEGS = ['#2b3550', '#5b4a38', '#23262c', '#6e7480', '#3c4a3e', '#8c7a5c', '#443246'];
 const LOCKS = ['#2a1c14', '#6a4628', '#15110f', '#a87c48', '#7a3a22', '#4a3222', '#cfae78'], GREY = ['#8c8880', '#d8d4cc', '#6b6762', '#b5aea2'], PLAY = ['#e2508e', '#2fa3b8', '#f0b429', '#58a84c', '#8a5cd0', '#e8653a', '#3b6fd4', '#d8d4ea', '#b23a5c', '#45b89a', '#f07ba8'];
 const hashOf = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-export const lookOf = (id, n) => { if (!n) return null; const h = hashOf(id), P = /^k/.test(id) ? PLAY : TOPS, U = /^(cop|waiter)/.test(id), G = /^(m4|f5|m8)$/.test(id) ? GREY : LOCKS, w = ((h + n * 37) % 100) / 100; return { top: U ? null : P[(h + n * 4) % P.length], legs: U ? null : LEGS[(h + n * 3) % LEGS.length], hair: /^k[23]$/.test(id) ? null : G[(h + n * 2) % G.length], skin: .9 + w * .18, tall: .955 + ((h + n * 53) % 100) / 100 * .09 }; };
+export const lookOf = (id, n) => { if (!n) return null; if (typeof n === 'object') return n;   /* a uniform, given as it is */ const h = hashOf(id), P = /^k/.test(id) ? PLAY : TOPS, U = /^(cop|waiter)/.test(id), G = /^(m4|f5|m8)$/.test(id) ? GREY : LOCKS, w = ((h + n * 37) % 100) / 100; return { top: U ? null : P[(h + n * 4) % P.length], legs: U ? null : LEGS[(h + n * 3) % LEGS.length], hair: /^k[23]$/.test(id) ? null : G[(h + n * 2) % G.length], skin: .9 + w * .18, tall: .955 + ((h + n * 53) % 100) / 100 * .09 }; };
 const JEANS = { m2: -.055, m8: .02, m9: -.02, m10: .035, m11: -.02, f4: .035, f10: .035 };   /* shirt and trousers in one piece: only the shirt changes */
 const out = new Map();   /* who is out, and in which looks */
 const takeLook = id => { const S = out.get(id) || out.set(id, new Set()).get(id); let n = 0; while (S.has(n)) n++; S.add(n); return n; }, giveBack = (id, n) => { const S = out.get(id); if (S) S.delete(n); };
@@ -97,6 +97,7 @@ export function crowd({ THREE, parent, camera, low = false }) {
       else if (st === 1) { arm(B, 1, -.3 + br, .1, 1.62, 1.3); arm(B, -1, -.22 + br, .1, 1.5, 1.3); }                              /* arms folded */
       else if (st === 2) { const sc2 = hold(t, 2.4, s) * .06; arm(B, 1, .04, .06, .28, .15); arm(B, -1, -.45, .02, 1.85 + sc2, .25 + sc2); }          /* looking at a phone */
       else if (st === 3) { arm(B, 1, .42, .42, 1.15, 1.0); arm(B, -1, .05 + wob * .02, .07, .28, .12); }                                   /* a hand at the waist */
+      else if (st === 5) { const w = Math.sin(t * 7 + s) * .02; arm(B, 1, -.72 + w, .05, .72, .5); arm(B, -1, -.5 + w, .05, 1.0, .35); lean += .08; }                                   /* both hands on a hose */
       else if (st === 4) { arm(B, 1, -.16, .04, .5, .85); arm(B, -1, -.2, .04, .55, .85); }                                   /* hands joined in front */
       else { arm(B, 1, .05 + wob * .03 + br, .065, .24, .12); arm(B, -1, .05 - wob * .03 - br, .065, .27, .12); }
       if (p.wave > 0) { p.wave -= dt; arm(B, -1, -.2, 1.5, 1.1 + Math.sin(t * 9) * .35, -.9); } }
