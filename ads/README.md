@@ -13,6 +13,7 @@ Une publicité retirée laisse la place à l’affiche d’origine du VR Lab, ja
 | `guru-panneau.jpg` | les 6 panneaux sur les toits |
 | `guru-rue.jpg` | affiches des trottoirs et abribus |
 | `guru-affiche.jpg` | stations de métro, et au-dessus du piano dans le pub |
+| `guru-canette.jpg` | la canette dans la main gauche de Ray : l’étiquette déroulée, tout le tour |
 | `guinness-nom.png` | robinet, sous-verres et miroir du pub |
 | `guinness-affiche.jpg` | mur de gauche du pub |
 | `guinness-pintes.jpg` | entre le foyer et les fléchettes, dans le pub |
@@ -41,6 +42,7 @@ garde les accords ailleurs.
 | `panneau-1` à `panneau-6` | panneaux sur les toits : 1 casse-croûte, 2 pub, 3 local à louer, 4 librairie, 5 barbier, 6 disquaire | 2048 × 1024 |
 | `affiche-1` à `affiche-5` | affiches des trottoirs et des abribus | 1024 × 2048 |
 | `metro` | affiches des quais, dans toutes les stations (quatre par station) | 1024 × 1424 |
+| `canette` | la canette dans la main gauche de Ray | l’étiquette déroulée, 1024 × 768 |
 | `biere-1` à `biere-3` | une bière : robinet, sous-verres et grand miroir | logo carré, 1024 × 1024, fond transparent |
 | `pub-1` | affiche lumineuse au-dessus du piano | 1024 × 1536 |
 | `pub-2` | affiche lumineuse entre le foyer et les fléchettes | 1024 × 1536 |

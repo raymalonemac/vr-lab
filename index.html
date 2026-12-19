@@ -443,7 +443,8 @@ import { sound } from './sound.js';   /* first: before anything can make a sound
 import { setGrown } from './ads.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
-import { suitUp, suitOff } from './my-person.js';
+import { suitUp, suitOff, readPerson } from './my-person.js';
+import { makeCan } from './held-can.js';
 import { photos } from './photos.js';
 import { makePersonSelf } from './people/self.js';
 import { mirrorLive } from './avatar-room.js';
@@ -4663,6 +4664,8 @@ renderer.setAnimationLoop(now => {
     const src = c.userData.src, gp = src && src.gamepad;
     if (!gp) continue;
     const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
+    /* Ray's can, in his left hand while he is in his suit */
+    if (src.handedness === 'left') { if (!h.can && voixMine()) { h.can = makeCan(THREE, scene.environment); h.can.position.set(.066, -.016, .036); h.can.rotation.y = -.85; h.add(h.can); } if (h.can) { const has = voixMine() && (readPerson() || {}).hat === 'eva_helmet'; h.can.scale.setScalar(has ? 1 : 1e-4); if (has && h.can.visible) { h.curl(.72, .68, 1); continue; } } }
     h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0, thumbDown(gp.buttons) ? 1 : 0);
   }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */

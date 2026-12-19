@@ -14,6 +14,7 @@ import { fitRig, tPose, skinPositions, smoothNormals, encodeImage, writeVRM } fr
 import { addHairSprings, springBoneExtension } from "./lib/springs.js";
 import { skirtSkin } from "./lib/cloth.js";
 import { addEva } from "./eva.js";
+import { holdCan } from "../held-can.js";
 import { addExtras } from "./extras.js";
 
 export const A = new URL("./assets/", import.meta.url).href;
@@ -455,6 +456,7 @@ export async function makePerson(recipeIn, opts = {}) {
   const base = await loadPeople(), entry = (slot, id) => base.index.categories[slot]?.items.find((i) => i.id === id);
   const helmet = entry("hat", recipe?.hat)?.proc === "eva_helmet", pack = !!entry("outfit", recipe?.outfit)?.eva;
   if (helmet || pack) addEva(THREE, vrm, { helmet, pack });
+  if (helmet) holdCan(THREE, vrm);   // Ray's can, in the astronaut's left hand
   // wings, ears, tails, tiaras, hair pieces: named by what is worn (extras.js)
   const extras = [...new Set(["outfit", "top", "bottom", "hat", "hair"].flatMap((s) => entry(s, s === "hair" ? recipe?.hair?.style : recipe?.[s])?.extras ?? []))];
   if (extras.length) addExtras(THREE, vrm, extras, { hair: recipe?.hair?.color || "#3a281d",

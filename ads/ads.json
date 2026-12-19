@@ -5,5 +5,6 @@
   {"actif": true, "nom": "Guinness", "image": "guinness-affiche.jpg", "place": "pub-3", "adultes": true, "note": "image provisoire"},
   {"actif": true, "nom": "GURU", "image": "guru-panneau.jpg", "place": ["panneau-1", "panneau-2", "panneau-3", "panneau-4", "panneau-5", "panneau-6"], "adultes": true, "note": "image provisoire"},
   {"actif": true, "nom": "GURU", "image": "guru-rue.jpg", "place": ["affiche-1", "affiche-2", "affiche-3", "affiche-4", "affiche-5"], "adultes": true, "note": "image provisoire"},
-  {"actif": true, "nom": "GURU", "image": "guru-affiche.jpg", "place": "metro", "adultes": true, "fond": "#2a060c", "note": "image provisoire"}
+  {"actif": true, "nom": "GURU", "image": "guru-affiche.jpg", "place": "metro", "adultes": true, "fond": "#2a060c", "note": "image provisoire"},
+  {"actif": true, "nom": "GURU", "image": "guru-canette.jpg", "place": "canette", "adultes": true, "note": "image provisoire"}
 ]

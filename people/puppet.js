@@ -83,7 +83,13 @@ export function makePuppet(vrm) {
       // the avatar stands at its own height: hands keep their place relative to the head
       const lift = 0;   // the body is sized and lowered to its owner, so the hands are exactly where the real ones are
       const hs = [left, right].map((p) => (p ? p.clone().setY(p.y + lift) : null));
+      const can = root.userData.can, holds = !!(can && can.visible);   // a can in the left hand: the forearm comes up and the hand stays upright
+      if (can && can.userData.held !== holds) { can.userData.held = holds; can.userData.grip(holds); if (!holds && arms[0].H) arms[0].H.quaternion.identity(); }
+      if (holds && !hs[0]) { arms[0].U.getWorldPosition(S); hs[0] = S.clone().add(T.set(Math.cos(yaw) * 0.03 + Math.sin(yaw) * 0.3, -0.2 + Math.sin(t * 1.3) * 0.004, -Math.sin(yaw) * 0.03 + Math.cos(yaw) * 0.3).multiplyScalar(scale)); }
       arm(arms[0], hs[0], scale); arm(arms[1], hs[1], scale);
+      if (holds) { const H = arms[0].H; H.parent.getWorldQuaternion(qp); d.set(1, 0, 0).applyQuaternion(qp); d.y *= 0.4; d.normalize();   // fingers along the forearm, thumb up, palm inwards
+        const up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize(), y = new THREE.Vector3().crossVectors(up, d);
+        H.quaternion.copy(qp.invert()).multiply(q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, y, up))); }
       const em = vrm.expressionManager;
       if (em) { if (t > blinkAt) { blink = t; blinkAt = t + 2 + Math.random() * 4; } em.setValue("blink", blink >= 0 && t - blink < 0.15 ? 1 : 0); }
       vrm.update(dt);
