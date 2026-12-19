@@ -26,7 +26,7 @@ const ROOMS = {
   pharmacie: { W: 12, D: 14, H: 3.6, seed: 503, door: '#1f9a5a', sky: [0xffffff, 0xa8c0b4, 1.7], hud: 'Pharmacie du Quartier · soigne Nounours à la clinique des peluches · mesure-toi près de la porte · la porte derrière toi ramène à la rue',
     shell: T => ({ floor: T.floor('check', '#ffffff', '#dff2e8', 1.4), ceil: '#ffffff', wall: T.wall('#f4fbf7', '#1f9a5a') }),
     make(T) { const { put, at, pool, halo, hw, hd, pick, rnd, THREE, group, ticks } = T, BOX = ['#ffffff', '#3aa0d8', '#1f9a5a', '#f2c230', '#e8552a', '#b98cff', '#ff8ab8', '#dfe8ee'];
-      const med = r => r === 0 ? ['box', .2 + rnd() * .12, .2, .2, pick(BOX)] : rnd() < .35 ? ['cyl', .07 + rnd() * .03, .13 + rnd() * .08, .07, pick(['#e89a3a', '#ffffff', '#3aa05a', '#3a7ad8', '#ff8ab8']), 'gloss'] : ['box', .08 + rnd() * .12, .1 + rnd() * .1, .12, pick(BOX), 'gloss'];
+      const med = r => r === 0 ? ['box', .2 + rnd() * .12, .2, .2, pick(BOX)] : rnd() < .35 ? ['cyl', .07 + rnd() * .03, .13 + rnd() * .08, .07, pick(['#e89a3a', '#ffffff', '#3aa05a', '#3a7ad8', '#ff8ab8']), 'pack'] : ['box', .08 + rnd() * .12, .1 + rnd() * .1, .12, pick(BOX), 'pack'];
       /* behind the counter: the wall of little drawers, and the medicine nobody touches but the pharmacist */
       at(0, -hd + .25, 0, () => { put('box', 'plain', 9.6, 2.9, .4, 0, 1.45, 0, '#e9f4ee'); for (let r = 0; r < 4; r++) for (let i = 0; i < 24; i++) { put('box', 'gloss', .36, .24, .05, -4.6 + i * .4, .22 + r * .28, .22, '#ffffff'); put('sph', 'metal', .04, .04, .04, -4.6 + i * .4, .22 + r * .28, .26, '#1f9a5a'); } });
       T.shelf(-2.5, -hd + .55, P, 4.6, 1.75, 5, med, '#ffffff', .3); T.shelf(2.5, -hd + .55, P, 4.6, 1.75, 5, med, '#ffffff', .3);
