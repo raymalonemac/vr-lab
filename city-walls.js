@@ -16,7 +16,8 @@
    take everything that would be recognised twice (patches, cracks, stains,
    the odd new slab) from one long drawing of the whole avenue.
    --------------------------------------------------------------------------- */
-import { pattern, SHADE } from './photo.js';
+import { photo, SHADE } from './photo.js';
+import { LAY, WALL, relay } from './photo-lay.js';
 import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* a stream of chance from a number: the number is stirred first, so neighbouring numbers give unrelated streams */
@@ -91,36 +92,21 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { try { cv.width = cv.height = 1; } catch (_) {} }, 50); }; return t; };
   const shadeU = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4() }, uShadeOn: { value: 0 } };
   const U = { uNight: { value: 0 }, uWall: { value: new THREE.Color(1, 1, 1) } };
+  const faceU = { uBrickA: { value: photo(THREE, 'course-red', { aniso }) }, uBrickB: { value: photo(THREE, 'course-old', { aniso }) }, uRough: { value: photo(THREE, 'concrete', { aniso, srgb: false, max: 512 }) } };
   const mat = (base, lights, tinted) => { const m = new THREE.MeshBasicMaterial({ map: base, vertexColors: !!tinted, side: THREE.DoubleSide });
-    m.onBeforeCompile = sh => { sh.uniforms.uNight = U.uNight; sh.uniforms.uWall = U.uWall; sh.uniforms.uLights = { value: lights }; Object.assign(sh.uniforms, shadeU);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uvL;\nvarying vec2 vUvL;\nvarying vec3 vShP;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvUvL = uvL;\n\tvShP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uWall;\nuniform sampler2D uLights;\nvarying vec2 vUvL;\nvarying vec3 vShP;\n' + SHADE)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n\tvec4 wLit = texture2D( uLights, vUvL );\n\tdiffuseColor.rgb = diffuseColor.rgb * uWall * ( 1.0 - wLit.a * uNight ) + wLit.rgb * uNight;\n\tfloat shS = sunAt( vShP + vec3( 0.943, 1.054, -0.333 ) );\n\tdiffuseColor.rgb *= mix( vec3( 0.6, 0.66, 0.79 ), vec3( 1.18, 1.12, 1.0 ), shS ) * step( 0.5, uShadeOn ) + step( uShadeOn, 0.5 );'); };
+    m.onBeforeCompile = sh => { sh.uniforms.uNight = U.uNight; sh.uniforms.uWall = U.uWall; sh.uniforms.uLights = { value: lights }; Object.assign(sh.uniforms, faceU); Object.assign(sh.uniforms, shadeU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uvL;\nattribute float aKind;\nvarying float vKind;\nvarying vec2 vUvL;\nvarying vec3 vShP;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvUvL = uvL; vKind = aKind;\n\tvShP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uWall;\nuniform sampler2D uLights;\nvarying vec2 vUvL;\nvarying vec3 vShP;\nvarying float vKind;\n' + SHADE + LAY + WALL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n\tif ( vKind > .5 ) { float wM = 1.0 - smoothstep( .84, .97, sampledDiffuseColor.a ); if ( wM > .01 ) diffuseColor.rgb = mix( diffuseColor.rgb, wallFace( vKind, vShP, diffuseColor.rgb ), wM ); }\n\tvec4 wLit = texture2D( uLights, vUvL );\n\tdiffuseColor.rgb = diffuseColor.rgb * uWall * ( 1.0 - wLit.a * uNight ) + wLit.rgb * uNight;\n\tfloat shS = sunAt( vShP + vec3( 0.943, 1.054, -0.333 ) );\n\tdiffuseColor.rgb *= mix( vec3( 0.6, 0.66, 0.79 ), vec3( 1.18, 1.12, 1.0 ), shS ) * step( 0.5, uShadeOn ) + step( uShadeOn, 0.5 );'); };
     return m; };
 
   /* ---------------- stuff walls are made of ---------------- */
-  const brickCv = {};
-  const brick = u => { const key = Math.round(u * 2); if (brickCv[key]) return brickCv[key];
-    const ch = .075 * u, bw = .215 * u, rows = Math.max(2, 2 * Math.round(96 / ch / 2)), cols = Math.max(2, Math.round(220 / bw)), w = Math.max(8, Math.round(cols * bw)), h = Math.max(8, Math.round(rows * ch)), c = mk(w, h), q = c.getContext('2d'), r = R(77 + key), gap = Math.min(1, ch * .2);
-    q.fillStyle = '#a8a6a2'; q.fillRect(0, 0, w, h);
-    for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) { const v = 212 + Math.floor(r() * 43) - (r() < .07 ? 50 : 0); q.fillStyle = `rgb(${v},${v - Math.floor(r() * 6)},${v - Math.floor(r() * 10)})`; q.fillRect((i + (j % 2) * .5) * w / cols + gap / 2, j * h / rows + gap / 2, w / cols - gap, h / rows - gap); }
-    return brickCv[key] = c; };
-  /* real brick, photographed, shrunk to this drawing's scale a half at a time so that it stays crisp: [picture, metres it covers] */
-  const REAL = [['brick-old', .95], ['brick-red', 1.28], ['brick-rose', 1.35], ['brick-old', .95], ['brick-cream', 1.6]], realCv = {}, real = (name, size, u) => { const key = name + Math.round(size * u); if (key in realCv) return realCv[key]; const im = pattern(name); if (!im) return realCv[key] = null; let c = im, n = im.width, to = Math.max(8, Math.round(size * u)); while (n / 2 > to) { const q = mk(n / 2, n / 2), k = q.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, n / 2, n / 2); c = q; n /= 2; } const q = mk(to, to), k = q.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, to, to); return realCv[key] = q; };
-  const lay = (g, x, y, w, h, c, mode) => { g.save(); g.translate(x, y); g.globalCompositeOperation = mode; g.fillStyle = g.createPattern(c, 'repeat'); g.fillRect(0, 0, w, h); g.restore(); };
-  const wallMat = (g, x, y, w, h, u, m, col, r) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    const pb = m === 'brick' ? REAL[hash(col) % REAL.length] : null, rb = pb && real(pb[0], pb[1], u);
-    if (rb) { g.fillStyle = col; g.fillRect(x, y, w, h); lay(g, x, y, w, h, rb, 'multiply'); g.fillStyle = 'rgba(255,240,220,.05)'; g.fillRect(x, y, w, h); }
-    else if (m === 'brick') { g.fillStyle = g.createPattern(brick(u), 'repeat'); g.fillRect(x, y, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(x, y, w, h); g.globalCompositeOperation = 'source-over'; }
-    else { g.fillStyle = col; g.fillRect(x, y, w, h);
-      if (m === 'stone') { const ch = .42 * u; for (let yy = y, j = 0; yy < y + h; yy += ch, j++) { for (let xx = x - r() * .6 * u; xx < x + w;) { const bl = (.6 + r() * .7) * u, d = r() * .13 - .065; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(0,0,0,${-d})`; g.fillRect(xx + .5, yy + .5, bl - 1, ch - 1); xx += bl; } g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, yy, w, Math.max(1, u * .014)); } }
-      else if (m === 'terracotta') { const th = .3 * u, tw = .46 * u; for (let yy = y, j = 0; yy < y + h; yy += th, j++) for (let xx = x - (j % 2) * tw / 2; xx < x + w; xx += tw) { const d = r() * .08 - .03; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(60,50,40,${-d})`; g.fillRect(xx + .5, yy + .5, tw - 1, th - 1); } g.fillStyle = 'rgba(70,60,50,.12)'; for (let yy = y; yy < y + h; yy += th) g.fillRect(x, yy, w, 1); }
-      else if (m === 'stucco') { for (let i = 0, n = w * h / (u * u) * 5; i < n; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.05)'; g.fillRect(x + r() * w, y + r() * h, 1 + r() * u * .08, 1 + r() * u * .08); } }
-      else if (m === 'concrete') { g.fillStyle = 'rgba(0,0,0,.05)'; for (let yy = y; yy < y + h; yy += .3 * u) g.fillRect(x, yy, w, 1); for (let i = 0, n = w * h / (u * u) * 1.2; i < n; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${.03 + r() * .05})`; g.fillRect(x + r() * w, y + r() * h, u * (.1 + r() * .6), u * (.05 + r() * .25)); } }
-      else if (m === 'panel') { const pw = 1.3 * u, ph = .85 * u; for (let yy = y; yy < y + h; yy += ph) for (let xx = x; xx < x + w; xx += pw) { const d = r() * .12 - .06; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(0,0,0,${-d * 1.6})`; g.fillRect(xx + 1, yy + 1, pw - 2, ph - 2); } }
-      else if (m === 'glass') { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, y, w, h); }
-      const rp = m !== 'glass' && real(m === 'concrete' || m === 'panel' ? 'concrete' : 'plaster', 3, u); if (rp) lay(g, x, y, w, h, rp, 'multiply');
-    } g.restore(); };
+  /* the stuff itself (brick, stone, plaster) is laid by the wall's shader, over the whole house at once, wherever this drawing is a little see-through:
+     painted here it would break at the edge of every window's square. What is drawn on top (windows, trim, signs) closes the gap again. */
+  const KINDS = { brick: 1, stone: 3, concrete: 4, panel: 4, stucco: 5, iron: 5, terracotta: 6, glass: 0 };
+  const wallMat = (g, x, y, w, h, u, m, col) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = col; g.fillRect(x, y, w, h);
+    if (m === 'glass') { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, y, w, h); }
+    else { g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(x, y, w, h); } g.restore(); };
   /* big soft differences of tone: no two stretches of the same wall weather alike */
   const mottle = (g, x, y, w, h, r, n, k = 1) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     for (let i = 0; i < n; i++) { const cx = x + r() * w, cy = y + r() * h, rad = (.12 + r() * .5) * Math.max(w, h) * .5, rg = g.createRadialGradient(cx, cy, 0, cx, cy, rad), d = r() < .55; rg.addColorStop(0, `rgba(${d ? '20,14,10' : '255,246,230'},${(.05 + r() * .09) * k})`); rg.addColorStop(1, `rgba(${d ? '20,14,10' : '255,246,230'},0)`); g.fillStyle = rg; g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
@@ -201,13 +187,12 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
   const atlasB = mk(AW, AH), atlasL = mk(AW, AH), ga = atlasB.getContext('2d'), gla = atlasL.getContext('2d');
   ga.fillStyle = '#8a8884'; ga.fillRect(0, 0, AW, AH);
   STY.forEach((st, s) => { for (let v = 0; v < COLS; v++) { const X = v * CW, Y = s * CHh, r = R(1000 + s * 97 + v * 13), o = { r, u: uc, trim: st.trim, frame: st.kind === 'loft' ? pk(r, ['#17171a', '#2a2a2e', '#f2f0ea']) : st.office ? '#2c2f33' : pk(r, ['#f2efe6', '#f2efe6', '#3a2e26', '#2f4a3c', '#1f1f22']), lit: v > 0, office: st.office };
-    wallMat(ga, X, Y, CW, CHh, uc, st.mat, NEUT[st.mat], r); mottle(ga, X, Y, CW, CHh, r, 3, .6);
+    wallMat(ga, X, Y, CW, CHh, uc, st.mat, NEUT[st.mat]);
     ga.save(); ga.beginPath(); ga.rect(X, Y, CW, CHh); ga.clip(); gla.save(); gla.beginPath(); gla.rect(X, Y, CW, CHh); gla.clip();
     if (st.kind === 'blank') { const q = v % 8;   /* the side of a house: mostly plain, now and then a small window, a vent, a patch laid in other brick */
       if (q === 2) win(ga, null, X + CW * .56, Y + CHh * .3, CW * .24, CHh * .34, 'plain', { ...o, lit: 0, frame: '#3a342e' });
-      else if (q === 4) { ga.fillStyle = 'rgba(90,90,96,.9)'; ga.fillRect(X + CW * .3, Y + CHh * .4, CW * .22, CHh * .12); ga.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 4; i++) ga.fillRect(X + CW * .32, Y + CHh * (.42 + i * .025), CW * .18, 1); }
-      else if (q === 6) { ga.fillStyle = `rgba(${r() < .5 ? '255,240,220' : '40,30,24'},.14)`; ga.fillRect(X + CW * r() * .4, Y + CHh * r() * .4, CW * (.3 + r() * .3), CHh * (.3 + r() * .3)); }
-      else if (q === 7) { ga.fillStyle = 'rgba(40,40,44,.85)'; ga.fillRect(X + CW * (.2 + r() * .5), Y, Math.max(2, CW * .035), CHh); } }
+      else if (q === 5 && v > 8) { ga.fillStyle = 'rgba(90,90,96,.9)'; ga.fillRect(X + CW * .3, Y + CHh * .4, CW * .22, CHh * .12); ga.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 4; i++) ga.fillRect(X + CW * .32, Y + CHh * (.42 + i * .025), CW * .18, 1); }
+    }
     else if (st.kind === 'curtain') { ga.fillStyle = 'rgba(40,52,64,.55)'; ga.fillRect(X, Y + CHh * .83, CW, CHh * .17); win(ga, gla, X + st.win[0] * CW, Y + st.win[1] * CHh, st.win[2] * CW, st.win[3] * CHh, 'curtain', o); ga.fillStyle = 'rgba(236,240,244,.9)'; ga.fillRect(X, Y, Math.max(1, CW * .03), CHh); ga.fillRect(X, Y + CHh * .82, CW, Math.max(1, CHh * .02)); }
     else { if (st.kind === 'ribbon') { ga.fillStyle = 'rgba(0,0,0,.1)'; ga.fillRect(X, Y + CHh * .76, CW, CHh * .03); } if (st.kind === 'deco') { ga.fillStyle = 'rgba(70,56,40,.5)'; ga.fillRect(X + CW * .22, Y + CHh * .82, CW * .56, CHh * .18); ga.fillRect(X + CW * .22, Y, CW * .56, CHh * .08); ga.fillStyle = 'rgba(255,255,255,.2)'; ga.fillRect(X, Y, CW * .09, CHh); ga.fillRect(X + CW * .91, Y, CW * .09, CHh); }
       if (st.kind === 'loft') { ga.fillStyle = 'rgba(255,255,255,.18)'; ga.fillRect(X, Y, CW * .07, CHh); ga.fillRect(X + CW * .93, Y, CW * .07, CHh); ga.fillStyle = 'rgba(0,0,0,.16)'; ga.fillRect(X, Y + CHh * .86, CW, CHh * .04); }
@@ -234,10 +219,10 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
   const DBG = typeof location !== 'undefined' && /[?&]wdbg/.test(location.search) ? (globalThis.__wdbg = { atlasB: atlasB.toDataURL('image/jpeg', .8), atlasL: atlasL.toDataURL('image/png') }) : null;
   const cellMat = mat(T(atlasB), T(atlasL, true), true);
 
-  const P = [], UVa = [], UVb = [], CO = [], IX = []; let nq = 0;
+  const P = [], UVa = [], UVb = [], CO = [], IX = [], KD = []; let nq = 0;
   const lin = hex => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
   const cellUV = (row, col, flip) => { const e = .6 / AW, u0 = col * CW / AW + e, u1 = (col + 1) * CW / AW - e, y0 = row === SHOPROW ? SHOPROW * CHh : row * CHh, hh = row === SHOPROW ? SHh : CHh, v1 = 1 - (y0 + .6) / AH, v0 = 1 - (y0 + hh - .6) / AH; return flip ? [u1, v0, u0, v1] : [u0, v0, u1, v1]; };
-  const quadC = (ax, az, bx, bz, y0, y1, ua, ub, col) => { const i = nq * 4; nq++;
+  const quadC = (ax, az, bx, bz, y0, y1, ua, ub, col, kd = 0) => { const i = nq * 4; nq++; KD.push(kd, kd, kd, kd);
     P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az); UVa.push(ua[0], ua[1], ua[2], ua[1], ua[2], ua[3], ua[0], ua[3]); UVb.push(ub[0], ub[1], ub[2], ub[1], ub[2], ub[3], ub[0], ub[3]);
     for (let k = 0; k < 4; k++) CO.push(col[0], col[1], col[2]); IX.push(i, i + 1, i + 2, i, i + 2, i + 3); };
   /* how the sun falls on a wall that looks toward (nx, nz): the same by moonlight, fainter */
@@ -246,10 +231,10 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
   const look = (seed, tall) => { const r = R(seed * 7919 + 13), sty = tall ? pk(r, [5, 6, 6, 6, 8, 7, 2]) : pk(r, [0, 0, 1, 1, 2, 3, 3, 4, 4, 7, 8, 5]), t = lin(pk(r, TINT[STY[sty].mat])), j = () => .9 + r() * .2; return { sty, tint: [t[0] * j(), t[1] * j(), t[2] * j()], lit: .16 + r() * .34, r }; };
   const lookOf = id => { const sp = SPEC[id] || SPEC.later, sty = KIN[sp.kind] ?? 0, n = lin(NEUT[STY[sty].mat]), w = lin(sp.wall); return { sty, tint: [Math.min(1.6, w[0] / n[0]), Math.min(1.6, w[1] / n[1]), Math.min(1.6, w[2] / n[2])], lit: sp.lit * .8, r: R(hash(id) + 5) }; };
   /* a wall from (x0,z0) to (x1,z1), y0..y1, seen from the side its left-hand normal points to; o.blank: no windows; o.coarse: one sheet window to two (or that many) bays and floors, for what is far off */
-  const face = (x0, z0, x1, z1, y0, y1, L, o = {}) => { const len = Math.hypot(x1 - x0, z1 - z0), k = o.coarse === true ? 2 : o.coarse || 1, nb = Math.max(1, Math.round(len / (BAY * k))), nf = Math.max(1, Math.round((y1 - y0) / (FL * k))), dx = (x1 - x0) / nb, dz = (z1 - z0) / nb, dy = (y1 - y0) / nf, r = L.r, sh = shade(-(z1 - z0) / len, (x1 - x0) / len) * (o.dim || 1);
+  const face = (x0, z0, x1, z1, y0, y1, L, o = {}) => { const len = Math.hypot(x1 - x0, z1 - z0), k = o.coarse === true ? 2 : o.coarse || 1, nb = Math.max(1, Math.round(len / (BAY * k))), nf = Math.max(1, Math.round((y1 - y0) / (FL * k))), dx = (x1 - x0) / nb, dz = (z1 - z0) / nb, dy = (y1 - y0) / nf, r = L.r, sh = shade(-(z1 - z0) / len, (x1 - x0) / len) * (o.dim || 1); const km = STY[L.sty].mat, kd = o.blank ? (km === 'brick' || km === 'glass' || km === 'iron' ? (L.tint[0] * 97 % 1 < .5 ? 1 : 2) : KINDS[km]) : km === 'brick' ? (L.tint[0] * 97 % 1 < .5 ? 1 : 2) : KINDS[km];
     const sty = o.blank ? BLANK : L.sty, col = [L.tint[0] * sh, L.tint[1] * sh, L.tint[2] * sh];
     for (let f = 0; f < nf; f++) for (let b = 0; b < nb; b++) { const flip = r() < .5, lv = !o.blank && r() < L.lit ? 1 + Math.floor(r() * (COLS - 1)) : 0;
-      quadC(x0 + dx * b, z0 + dz * b, x0 + dx * (b + 1), z0 + dz * (b + 1), y0 + dy * f, y0 + dy * (f + 1), cellUV(sty, Math.floor(r() * COLS), flip), cellUV(lv ? sty : BLANK, lv, flip), col); } };
+      quadC(x0 + dx * b, z0 + dz * b, x0 + dx * (b + 1), z0 + dz * (b + 1), y0 + dy * f, y0 + dy * (f + 1), cellUV(sty, Math.floor(r() * COLS), flip), cellUV(lv ? sty : BLANK, lv, flip), col, kd); } };
   const hand = [], deal = R(31337); const nextShop = () => { if (!hand.length) { for (let i = 0; i < COLS; i++) hand.push(i); for (let i = COLS - 1; i > 0; i--) { const j = Math.floor(deal() * (i + 1)); [hand[i], hand[j]] = [hand[j], hand[i]]; } } return hand.pop(); };
   const shopRow = (x0, z0, x1, z1, seed) => { const len = Math.hypot(x1 - x0, z1 - z0), nb = Math.max(1, Math.round(len / BAY)), dx = (x1 - x0) / nb, dz = (z1 - z0) / nb, r = R(seed * 31 + 7), sh = shade(-(z1 - z0) / len, (x1 - x0) / len);
     for (let b = 0; b < nb; b++) { const v = nextShop(), flip = false, t = .8 + r() * .28, c = [t * sh * (.9 + r() * .2), t * sh * (.9 + r() * .2), t * sh * (.9 + r() * .2)];
@@ -323,7 +308,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     const cv = mk(W, H), lv = mk(W * LS, H * LS), g = cv.getContext('2d'), gl = lv.getContext('2d'); gl.scale(lv.width / W, lv.height / H);
     try { paintFront(g, gl, W, H, u, lot, sp, R(hash(lot.id) + 99)); } catch (e) { console.warn('city: front ' + lot.id, e); }
     const xa = lot.side < 0 ? lot.x0 : lot.x1, xb = lot.side < 0 ? lot.x1 : lot.x0, z = lot.zf, geo = new THREE.BufferGeometry(), uv = [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1];
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([xa, GF, z, xb, GF, z, xb, lot.h, z, xa, GF, z, xb, lot.h, z, xa, lot.h, z], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([xa, GF, z, xb, GF, z, xb, lot.h, z, xa, GF, z, xb, lot.h, z, xa, lot.h, z], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(uv, 2)); { const k = sp.mat === 'brick' ? 1 + hash(sp.wall) % 2 : KINDS[sp.mat] || 0; geo.setAttribute('aKind', new THREE.Float32BufferAttribute([k, k, k, k, k, k], 1)); }
     const m = new THREE.Mesh(geo, mat(T(cv), T(lv, true), false)); m.material.color.setScalar(shade(0, -lot.side)); group.add(m); fronts.push(m); return m; };
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
@@ -352,7 +337,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     for (let i = 0; i < 260; i++) { const x = r() * 512, y = r() * 256, rad = 6 + r() * 34, dk = r() < .55, rg = q.createRadialGradient(x, y, 0, x, y, rad); rg.addColorStop(0, grey(dk ? 78 : 176, .16 + r() * .2)); rg.addColorStop(1, grey(dk ? 78 : 176, 0)); q.fillStyle = rg; q.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
     const mt = new THREE.CanvasTexture(m); mt.flipY = false; mt.colorSpace = THREE.NoColorSpace; mt.wrapS = mt.wrapT = THREE.RepeatWrapping; letGo(mt, m, renderer);
     /* (material, metres to one turn of its grain): the grain is laid by where the ground is in the world, so slabs line up with the drawing */
-    return (material, per) => { material.onBeforeCompile = sh => { sh.uniforms.uMacro = { value: mt }; sh.uniforms.uDetail = { value: dt }; sh.uniforms.uPer = { value: 1 / per };
+    return (material, per, how = 'layFree( T, UV )') => { material.onBeforeCompile = sh => { relay(THREE, sh, how); sh.uniforms.uMacro = { value: mt }; sh.uniforms.uDetail = { value: dt }; sh.uniforms.uPer = { value: 1 / per };
       const SNOW = !snow ? '' : `{ float az = abs( vGw.y ), dx = 99.0; ${CX.map(c => `dx = min( dx, abs( vGw.x - ( ${c.toFixed(1)} ) ) );`).join(' ')} float av = step( ${(CH + 1).toFixed(1)}, dx ), road = step( az, ${(RW + .1).toFixed(2)} ) + ( 1.0 - av ) * step( ${(RW + .1).toFixed(2)}, az ) * step( dx, ${CH.toFixed(1)} );
 	float n = texture2D( uMacro, vGw / 23.0 ).r * .55 + texture2D( uMacro, vGw.yx / 7.3 + .3 ).r * .3 + texture2D( uMacro, vGw / 2.1 ).r * .15; n = ( n - .5 ) * 3.4;
 	float lane = road > .5 ? ( az < ${(RW + .1).toFixed(2)} ? max( smoothstep( 4.3, 5.9, az ) * .62, max( ( 1.0 - smoothstep( .1, .75, az ) ) * .34, smoothstep( 1.3, 1.9, az ) * ( 1.0 - smoothstep( 1.9, 2.5, az ) ) * .3 ) ) : smoothstep( 2.6, 4.6, dx ) * .6 ) : max( .2, smoothstep( ${(HALF - 1.1).toFixed(2)}, ${(HALF - .1).toFixed(2)}, az ) * .75 ); lane = max( lane, ( 1.0 - smoothstep( .2, 1.1, abs( az - ${(RW + .5).toFixed(2)} ) ) ) * .8 * av );
@@ -360,11 +345,11 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
 	float c = lane + n * .42, s = smoothstep( .42, .56, c ), wet = smoothstep( .16, .42, c ) * ( 1.0 - s ); vec3 sn = mix( vec3( .50, .51, .54 ), vec3( .80, .84, .90 ), smoothstep( .5, .8, c ) * ( road > .5 ? .75 : 1.0 ) ) * ( .9 + .25 * n ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - wet * .45 ), sn, s * .96 ); snowAt = s; wetAt = wet; }`;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform float uPer;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvGw = ( modelMatrix * vec4( position, 1.0 ) ).xz;\n#ifdef USE_MAP\n\tvMapUv = vGw * uPer;\n#endif\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vGw * uPer;\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform sampler2D uMacro;\nuniform sampler2D uDetail;\nfloat snowAt = 0.0, wetAt = 0.0;')
-        .replace('#include <map_fragment>', `#include <map_fragment>\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\tdiffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0 * texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;\n${SNOW}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( mix( roughnessFactor, .28, wetAt ), .95, snowAt );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = normalize( mix( normal, nonPerturbedNormal, clamp( snowAt * .75 + wetAt * .6, 0.0, 1.0 ) ) );'); };
+        .replace('//mapped', `\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\tdiffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0 * texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;\n${SNOW}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( mix( roughnessFactor, .28, wetAt ), .95, snowAt );').replace('//bumped', '\n\tnormal = normalize( mix( normal, nonPerturbedNormal, clamp( snowAt * .75 + wetAt * .6, 0.0, 1.0 ) ) );'); };
       return material; }; };
 
   let mesh = null;
-  const build = () => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UVa, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(UVb, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(IX), 1));
+  const build = () => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UVa, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(UVb, 2)); geo.setAttribute('aKind', new THREE.Float32BufferAttribute(KD, 1)); geo.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(IX), 1));
     mesh = new THREE.Mesh(geo, cellMat); mesh.frustumCulled = false; group.add(mesh); return nq; };
   const setDay = on => { U.uNight.value = on ? 0 : 1; if (on) U.uWall.value.setRGB(1, 1, 1); else U.uWall.value.setRGB(.2, .215, .29); };
   return { shade(s) { for (const k of Object.keys(shadeU)) shadeU[k] = s[k]; }, face, shopRow, front, look, lookOf, build, setDay, ground, SPEC, get quads() { return nq; } };
