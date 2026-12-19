@@ -217,10 +217,6 @@ const PLACES = {
     'on réveille un volcan.',
     'on souffle une bulle géante.',
     'il y a une machine qui fait des éclairs.' ] },
-  espace: { le: 'le centre spatial', de: 'du centre spatial', au: 'au centre spatial', acts: [
-    'c’est toi qui lances la fusée.',
-    'on s’assoit aux pupitres de contrôle.',
-    'la Terre tourne derrière la grande vitre.' ] },
   horloger: { le: 'l’horloger', de: 'de l’horloger', au: 'chez l’horloger', acts: [
     'toutes les horloges donnent l’heure vraie.',
     'un coucou dort dans sa petite maison.',

@@ -57,7 +57,7 @@ const SHOPS = {
   pharmacie: { n: 'PHARMACIE DU QUARTIER', sub: 'CLINIQUE DES PELUCHES', bg: '#1f9a5a', fg: '#ffffff', f: BLACK, wall: '#f4fbf7', lit: '235,255,245', win: 'shelves', door: ['glass', 190, '#1f9a5a'], go: 'pharmacie', tag: 'La pharmacie', blade: ['✚', '#2aff8a'] },
   sushi: { n: 'SUSHI KOI', sub: 'LE TAPIS QUI TOURNE', bg: '#1c1614', fg: '#ff5a4a', f: BLACK, wall: '#2a1c18', lit: '255,170,110', win: 'booths', door: ['wood', 110, '#1c1a1e'], go: 'sushi', tag: 'Le comptoir à sushis', neon: 1 },
   labo: { n: 'LE LABO', sub: 'LA SCIENCE POUR LES CURIEUX', bg: '#101a38', fg: '#5ab8ff', f: BLACK, wall: '#e8f0ff', lit: '190,220,255', win: 'machines', door: ['glass', 190, '#3a5ad8'], go: 'labo', tag: 'Le labo des curieux', neon: 1 },
-  espace: { n: 'CENTRE SPATIAL', sub: 'FUSÉE · ÉTOILES · DÉCOLLAGE', bg: '#0a1030', fg: '#cfe0ff', f: BLACK, wall: '#16204a', lit: '150,180,255', win: 'machines', door: ['glass', 190, '#16204a'], go: 'espace', tag: 'Le centre spatial', blade: ['FUSÉE', '#5ac8ff'] },
+
   horloger: { n: 'L’Horloger', sub: 'MONTRES · COUCOUS · PENDULES', bg: '#2c1c10', fg: '#ffd08a', f: SCRIPT, wall: '#4a3018', lit: '255,205,140', win: 'shelves', door: ['wood', 105, '#4a3018'], go: 'horloger', tag: 'L’horloger' },
   trampo: { n: 'SAUTE-NUAGES', sub: 'TRAMPOLINES', bg: '#ff5a1f', fg: '#ffffff', f: BLACK, wall: '#2a3a6a', lit: '255,230,200', win: 'gym', door: ['glass', 190, '#ff5a1f'], go: 'trampo', tag: 'Les trampolines' },
   poste: { n: 'BUREAU DE POSTE', sub: 'LETTRES · COLIS · PÈRE NOËL', bg: '#8a1f1a', fg: '#fff3d6', f: SERIF, wall: '#e0d0ae', lit: '255,226,170', win: 'shelves', door: ['red', 110, '#c8201c'], go: 'poste', tag: 'Le bureau de poste' },

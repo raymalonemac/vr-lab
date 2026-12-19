@@ -17,3 +17,6 @@ server/messages.jsonl
 # Names, hashed pictures, friends and waiting messages. Private: never commit it.
 server/accounts.json
 server/accounts.json.new
+
+# Fresh recordings of the spoken lines, before they are made small (voix/).
+server/voix-out/

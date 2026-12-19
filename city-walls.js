@@ -74,7 +74,7 @@ const SPEC = {
   pharmacie: { mat: 'stucco', wall: '#dff0e6', trim: '#ffffff', frame: '#1f9a5a', kind: 'pair', ww: .72, wh: .6, cornice: 'coping', boxes: .3, lit: .4 },
   sushi:    { mat: 'brick', wall: '#4a3a38', trim: '#b3201c', frame: '#1c1614', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', corniceCol: '#b3201c', lit: .5 },
   labo:     { mat: 'glass', wall: '#6a9ac8', trim: '#f2f4f5', frame: '#e8eef4', kind: 'curtain', ww: 1, wh: 1, cornice: 'coping', fins: 1, lit: .45 },
-  espace:   { mat: 'panel', wall: '#2a3454', trim: '#5ac8ff', frame: '#0c1020', kind: 'slit', ww: .3, wh: .74, cornice: 'deco', neon: ['ESPACE', '#5ac8ff'], lit: .5 },
+
   horloger: { mat: 'stone', wall: '#b8a888', trim: '#efe2c4', frame: '#4a3018', kind: 'round', ww: .46, wh: .66, belt: 1, cornice: 'dentil', quoins: 1, lit: .4 },
   trampo:   { mat: 'panel', wall: '#f08a4a', trim: '#2a3a6a', frame: '#22305a', kind: 'square', ww: .66, wh: .5, cornice: 'coping', lit: .4 },
   poste:    { mat: 'stone', wall: '#dccfae', trim: '#f4ecd8', frame: '#6a2a20', kind: 'tall', ww: .44, wh: .74, piers: 1, cornice: 'dentil', belt: 1, lit: .36 },

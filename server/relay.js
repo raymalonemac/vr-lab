@@ -12,7 +12,7 @@
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
 import { createServer, request as httpRequest } from 'node:http';
-import { readFileSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync } from 'node:fs';
 import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -430,6 +430,24 @@ function watchLive() {
   };
   tick(); setInterval(tick, 75000).unref();
 }
+/* ---- the lab's spoken lines, in the real voice ------------------------------
+   voix/lignes.json (on the main branch) lists every fixed line the lab says. Those that have no recording yet, neither
+   in voix/ nor here, are said once by the voice studio on this Mac and kept in server/voix-out/<id>.wav (never
+   committed as they are: they are made small first, then put in voix/<id>.m4a). The id is the text's own hash (voix-lab.js). */
+const lineId = t => { let h = 0x811c9dc5; for (const b of Buffer.from(t, 'utf8')) h = Math.imul(h ^ b, 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
+function makeLines() {
+  const dir = join(HERE, 'voix-out'); let busy = false, quiet = 0;
+  const tick = async () => {
+    if (busy || Date.now() < quiet) return; busy = true;
+    try {
+      const src = await git('show', 'origin/main:voix/lignes.json'), done = await git('ls-tree', '--name-only', 'origin/main', 'voix/'); if (!src || done === null) return;
+      for (const text of JSON.parse(src)) { const id = lineId(text), f = join(dir, id + '.wav'); if (typeof text !== 'string' || text.length > 400 || done.includes(id + '.m4a') || existsSync(f)) continue;
+        const r = await fetch(`http://127.0.0.1:${VOIX_PORT}/say`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://raymalone.com' }, body: JSON.stringify({ voice: 'a13', age: 17, style: 'douce', seed: 1, speed: 1, pitch: 0, take: 0, lang: 'fr', text, stream: false }), signal: AbortSignal.timeout(120000) });
+        if (!r.ok) throw new Error('the studio says ' + r.status); mkdirSync(dir, { recursive: true }); writeFileSync(f, Buffer.from(await r.arrayBuffer())); log('said:', id, text.slice(0, 40)); }
+    } catch (e) { quiet = Date.now() + 15 * 60000; log('the spoken lines:', e.message); } finally { busy = false; }
+  };
+  tick(); setInterval(tick, 60000).unref();
+}
 /* ---- starting again by itself --------------------------------------------
    A running program keeps the code it was started with. So the relay watches its own files: when they have changed and
    the new ones hold together (they parse, and the little command line runs on them), it stops, and launchd (KeepAlive)
@@ -806,6 +824,7 @@ function serve() {
     return homeIPs.some(h => sameNet(h, ip));
   };
   learnHome(); setInterval(learnHome, 10 * 60000).unref();
+  if (!DEV) makeLines();
   if (!DEV || process.env.NOTIFY_IN_DEV) watchLive();   /* a text each time a new version of the site is live */
   const vncWss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024, handleProtocols: () => 'binary' });
   /* Ray's pass rides in the socket's protocol list ("ray.<pass>"), not in the address */
