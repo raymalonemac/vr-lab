@@ -461,6 +461,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     return out;
   };
   const pluWalk = HOME.walker(plu, .75, () => obstacles('plu'));
+  const SALEM = PACK.add(group, { kind: 'cat', scale: .5, fur: .9, joy: 0, x: HOME.cat.position.x, z: HOME.cat.position.z, onReady: () => { for (const o of HOME.cat.userData.old) o.visible = false; } }); let salX = 0, salZ = 0; const salV = new THREE.Vector3();
   HOME.startCat([[-1.4, -1.0], [-4.0, 1.7], [3.6, -1.8], [-4.2, 4.0], [.5, 5.2], [4.0, -5.4], [-5.4, -1.0], [2.6, 3.8], [-.5, -5.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), () => obstacles('cat'));
   PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pickRaw(TICKLE)); }; });
   group.add(plu);
@@ -1853,6 +1854,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     { const live = on(SET().abby); ABBY.hide = !live; show(abby, live); abby.material.visible = false; if (live) { const called = t < abbyUntil; if (called && !abbyHere) { abbyHere = true; abbyWalk.go(new THREE.Vector3(abbyX, 0, Math.min(_c.z - 1.35, -.9))); } if (!called && abbyHere) { abbyHere = false; abbyNext = 2; }
       const ox = abbyFeet.position.x, oz = abbyFeet.position.z, moving = abbyWalk.walking(); if (moving) abbyWalk.step(dt * (called ? 1.7 : .75)); else if (!called && (abbyNext -= dt) < 0) { abbyNext = 9 + Math.random() * 16; abbyWalk.go(pickRaw(ABBY_SPOTS)); }
       ABBY.x = abbyFeet.position.x; ABBY.z = abbyFeet.position.z; const sp = Math.hypot(ABBY.x - ox, ABBY.z - oz) / Math.max(dt, .001), near = Math.hypot(_c.x - ABBY.x, _c.z - ABBY.z); ABBY.v = (ABBY.v || 0) + ((moving ? sp : 0) - (ABBY.v || 0)) * Math.min(1, dt * 8); ABBY.mode = moving ? 'walk' : 'sit'; const want = moving ? Math.atan2(abbyWalk.dir.x, abbyWalk.dir.z) : near < 3.4 ? Math.atan2(_c.x - ABBY.x, _c.z - ABBY.z) : ABBY.yaw; ABBY.yaw += Math.atan2(Math.sin(want - ABBY.yaw), Math.cos(want - ABBY.yaw)) * Math.min(1, dt * (moving ? 6 : 2));
+      { const c = HOME.cat, d = Math.hypot(c.position.x - salX, c.position.z - salZ); salX = c.position.x; salZ = c.position.z; SALEM.x = salX; SALEM.z = salZ; SALEM.y = c.position.y; SALEM.yaw = c.rotation.y; SALEM.hide = !c.visible; const go = d > dt * .08; SALEM.mode = go ? 'walk' : HOME.CAT.sit > .3 ? 'sit' : 'stand'; SALEM.v = go ? .45 : 0; camera.getWorldPosition(salV); group.worldToLocal(salV); SALEM.look = !go && Math.hypot(salV.x - salX, salV.z - salZ) < 4 ? salV : null; }
       abbyGlad = Math.max(0, abbyGlad - dt); ABBY.joy += ((called || abbyGlad > 0 ? 1 : near < 2.5 ? .6 : .25) - ABBY.joy) * Math.min(1, dt * 2); ABBY.pant = called || abbyGlad > 0 || Math.sin(t * .13) > .3; ABBY.look = near < 5 && !moving ? { x: _c.x, y: _c.y, z: _c.z } : null; abby.position.set(ABBY.x, .46, ABBY.z); abby.rotation.y = ABBY.yaw; } PACK.update(t, dt, camera); }
 
     /* the dodos box lid */

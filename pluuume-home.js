@@ -365,6 +365,7 @@ export function makeHome(THREE, o) {
     for (let i = 0; i < 8; i++) { const s = new THREE.Group(); s.position.set(0, i ? .034 : 0, 0); const m = new THREE.Mesh(new THREE.CylinderGeometry(.011, .013, .036, 6), fur); m.position.y = .017; s.add(m); prev.add(s); prev = s; tail.push(s); }
     tailRoot.rotation.x = -.9;
     const hit = new THREE.Mesh(block(THREE, .24, .4, .42), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .2; cat.add(hit);
+    cat.userData.old = [body, chest, headG, ...legs, tailRoot];   /* drawn until the real one has come (pluuume-vr.js) */
     Object.assign(CAT, { body, headG, legs, tail, tailRoot, hit, purr: 0, sit: 0, wantSit: 0 });
   }
   cat.scale.setScalar(1.25);
@@ -752,7 +753,7 @@ export function makeHome(THREE, o) {
 
   return {
     route, walker, statics, ob, picks,
-    jars, setJars, addCoins, mugRack, drawMug, MUGS, fruitBowl, bouquet, cat, startCat,
+    jars, setJars, addCoins, mugRack, drawMug, MUGS, fruitBowl, bouquet, cat, CAT, startCat,
     update, radioAuto, radioOff, radio, paintLights, fireplace
   };
 }
