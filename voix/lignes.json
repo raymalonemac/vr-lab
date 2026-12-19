@@ -2,7 +2,6 @@
  "Bienvenue à bord ! Attache ta ceinture.",
  "Cinq, quatre, trois, deux, un…",
  "Décollage !",
- "Le propulseur se détache. Regarde-le partir !",
  "Moteurs coupés. Tu es en apesanteur.",
  "Regarde, Jupiter ! C’est la plus grosse de toutes les planètes.",
  "Et voici Saturne, avec ses beaux anneaux.",
@@ -80,7 +79,6 @@
  "Le Manoir.",
  "Direct jusqu’à : Le Manoir",
  "Le prochain train va directement à : Le Manoir",
- "Trois satellites, largués ! Ils vont tourner autour de la Terre.",
  {
   "t": "Aquarium",
   "l": "en"
@@ -88,5 +86,7 @@
  {
   "t": "Acuario",
   "l": "es"
- }
+ },
+ "Les deux propulseurs se détachent. Regarde-les partir !",
+ "Les satellites glissent un par un, et ouvrent leurs ailes au soleil !"
 ]
