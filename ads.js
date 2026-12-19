@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
    PAID OR BORROWED SPACE. Real brands, with their written approval, come from
-   one list, ads/ads.json; the picture files lie beside it. See ads/README.md.
+   one list, ads/ads.json; the picture files lie beside it.
 
    An ad shows from its first day to its last, both included, by the visitor's
    own calendar, and never before its picture has arrived: until then, and

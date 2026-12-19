@@ -1,7 +1,7 @@
 // People: realistic Second-Life-style avatars for the VR Lab.
 // A recipe (body sliders, skin, eyes, hair, clothes...) becomes a VRM 1.0 avatar, built right here in the
 // browser from CC0 MakeHuman parts. The fitting code and the parts come from Flemming Funch's
-// VRM Avatar Maker (MIT code, CC0 assets: see LICENSE.vrm-avatar-maker and ASSETS.md); this file is a
+// VRM Avatar Maker (MIT code, CC0 assets: see LICENSE.vrm-avatar-maker and ASSETS.txt); this file is a
 // trimmed, screen-free copy of its editor's build path.
 //
 //   const vrm = await makePerson(recipe)   // three-vrm VRM, standing on y = 0, facing +z

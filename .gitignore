@@ -23,3 +23,12 @@ server/voix-out/
 
 # The public halves of the keys of Ray's own devices. Never commit it.
 server/ray-devices.json
+
+# Notes and skills stay off GitHub, always.
+*.md
+*.MD
+*.skill
+skills/
+.claude/
+CLAUDE*
+AGENTS*
