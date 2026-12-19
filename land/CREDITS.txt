@@ -1,0 +1,6 @@
+Textures of the country (land/), made by tools/land/textures.py
+
+detail.jpg   grass: three.js examples (MIT, © three.js authors); earth: ez-tree (MIT, © 2024 Daniel Greenheck); rock: drawn
+water.jpg    water normals: three.js examples (MIT)
+bark.jpg, leaves.webp   ez-tree (MIT, © 2024 Daniel Greenheck)
+road.jpg     drawn

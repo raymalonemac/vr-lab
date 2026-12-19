@@ -38,4 +38,6 @@ const LOOK = {
   ete: { birch: ['#7aa83c', '#8fb84a', '#6a9a34'], leaves: ['#3f8a36', '#4f9c40', '#62ad4a', '#357a30'], broad: ['#4a9a3c', '#5aa844', '#3f8a36', '#78b048', '#6a9a2c'], map: '#5d9a48', high: '104,128,84', wood: '52,104,52', light: '148,176,84', mid: '86,150,70', soft: '112,166,82', edge: '84,120,62', far: '#5f9a4c', ring: '#6aa052', dots: ['#f2d24a', '#e86aa0', '#f4f1e8', '#c86ae0', '#ff8a3a'], many: 2600, crop: '#c9a84a', hill: [-30, -4, 10] },
   automne: { birch: ['#f2c23a', '#eab02c', '#f6d25a'], leaves: ['#d9601c', '#efa928', '#c2341f', '#e0802a'], broad: ['#d9601c', '#efa928', '#c2341f', '#e8902c', '#b5762a'], map: '#a09048', high: '142,114,72', wood: '182,92,38', light: '206,164,76', mid: '158,134,62', soft: '178,146,74', edge: '136,112,58', far: '#a0843e', ring: '#a8964e', dots: ['#d9601c', '#efa928', '#c2341f', '#f0c24a'], many: 4200, crop: '#b08a3c', hill: [24, -14, -30] },
 };
+/* the country's trees, in the colours of real ones (land-trees.js) */
+export const foliage = () => ({ printemps: ['#86a544', '#93b04e', '#789a3e', '#a5b85c', '#8aa648', '#e6bccd'], automne: ['#b3521d', '#c98a24', '#9a351a', '#c9a234', '#a8641f', '#7f7d34'] })[season()] || ['#5c7a33', '#6a8639', '#50702f', '#768c42', '#63803a'];
 export const look = () => LOOK[season()] || LOOK.ete;

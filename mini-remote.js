@@ -155,12 +155,16 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   /* ---- mouse ---- */
   function ptr(fx, fy, mask) { try { if (rfb && state === 'live') rfb._RFB.messages.pointerEvent(rfb._sock, Math.round(fx), Math.round(fy), mask); } catch (_) {} }
   let view = { x: 0, y: 0, w: W, h: H, fw: W, fh: H }, lastSend = 0, lastMask = 0;
+  let pin = null; const trail = [];
   function mouse(held) {
     const h = ray().intersectObject(screen, false)[0];
     if (!h || !h.uv || state !== 'live') { if (lastMask) { ptr(lastXY[0], lastXY[1], 0); lastMask = 0; } return; }
     const px = h.uv.x * view.w, py = (1 - h.uv.y) * view.h;
     const fx = Math.min(view.fw - 1, Math.max(0, (px - view.x) / view.w * view.fw)), fy = Math.min(view.fh - 1, Math.max(0, (py - view.y) / view.h * view.fh));
     const mask = held ? 1 : 0, now = performance.now();
+    /* a hand that presses shakes: the arrow stays where it was aimed until you clearly drag, so a click is a click */
+    if (mask && !lastMask) { const a = trail.find(q => now - q[2] < 140) || [fx, fy]; pin = [a[0], a[1], fx, fy]; } if (!mask) { if (lastMask && pin) { ptr(pin[0], pin[1], 0); lastXY = [pin[0], pin[1]]; pin = null; lastMask = 0; lastSend = now; return; } pin = null; trail.push([fx, fy, now]); if (trail.length > 12) trail.shift(); }
+    if (pin) { if (Math.hypot(fx - pin[2], fy - pin[3]) > view.fw * .022) pin = null; else { if (mask !== lastMask || now - lastSend > 45) { ptr(pin[0], pin[1], mask); lastSend = now; lastMask = mask; lastXY = [pin[0], pin[1]]; } return; } }
     if (mask !== lastMask || now - lastSend > 45) { ptr(fx, fy, mask); lastSend = now; lastMask = mask; lastXY = [fx, fy]; }
   }
   function wheel(dy) { if (state !== 'live') return; const b = dy < 0 ? 8 : 16; ptr(lastXY[0], lastXY[1], b); ptr(lastXY[0], lastXY[1], 0); }
@@ -228,7 +232,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     open = on;
     if (on) {
       camera.getWorldPosition(_c); camera.getWorldDirection(_n); _n.y = 0; if (_n.lengthSq() < 1e-6) _n.set(0, 0, -1); _n.normalize();
-      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = Math.max(_c.y + .32, 1.45);   /* never so low that the keyboard meets the floor, even sitting down */ g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
+      _p.copy(_c).addScaledVector(_n, 1.7); _p.y = _c.y + .32;   /* never so low that the keyboard meets the floor, even sitting down */ g.parent.worldToLocal(_p); g.position.copy(_p); faceCamera();
       connect();
     } else { drop(); retryAt = retryUntil = 0; drag = null; say('idle'); }
   }

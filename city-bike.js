@@ -55,5 +55,6 @@ export function cityBike(K) {
     if (K.lakeAt && K.lakeAt(nx, nz)) { nx = B.x; nz = B.z; B.v = -B.v * .2; } if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
     B.spin -= Math.hypot(nx - B.x, nz - B.z) * Math.sign(B.v) / .35; B.x = nx; B.z = nz; B.roll += (-B.steer * Math.min(.22, Math.abs(B.v) * .035) - B.roll) * (1 - Math.exp(-dt / .2)); place(rig); return null; };
   ticks.push(() => { if (B.rest && !B.on) { camera.getWorldPosition(V); if (Math.hypot(V.x - B.x, V.z - B.z) > 45) { B.rest = false; bike.visible = false; } } });
-  return { ride: { get on() { return B.on; }, drive, noLift: true, hud: 'Le vélo · manette gauche : pédaler, freiner · manette droite : tourner · W A S D ou le pavé · bouton rouge du guidon : descendre', get state() { return B; } }, reset() { if (B.on) leave(); B.rest = false; bike.visible = false; } };
+  const come = (x, z, yaw) => { if (B.on) return; Object.assign(B, { x, z, yaw, v: 0, steer: 0, roll: 0, rest: true }); bike.visible = true; hands.visible = false; pose(); };
+  return { come, ride: { get on() { return B.on; }, drive, noLift: true, hud: 'Le vélo · manette gauche : pédaler, freiner · manette droite : tourner · W A S D ou le pavé · bouton rouge du guidon : descendre', get state() { return B; } }, reset() { if (B.on) leave(); B.rest = false; bike.visible = false; } };
 }

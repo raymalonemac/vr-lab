@@ -109,7 +109,7 @@ export function cityDrone(K) {
   let respawn = 0;
   /* the one you fly, and the ones seen under other people who are in the air */
   const mine = makeDrone(true); mine.g.visible = false;
-  const others = [0, 1, 2].slice(0, low ? 2 : 3).map(() => { const d = makeDrone(false); d.g.visible = false; d.px = d.pz = 0; d.yaw = 0; return d; });
+  const others = [0, 1, 2].slice(0, low ? 2 : 3).map(() => { const d = makeDrone('clear'); d.g.visible = false; d.px = d.pz = 0; d.yaw = 0; return d; });
   /* its shadow on whatever is under it, and at night the pool of its lamp */
   const shT = tex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(.55, 'rgba(0,0,0,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: shT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 })); shadow.visible = false; shadow.renderOrder = 2; group.add(shadow);
@@ -229,5 +229,7 @@ export function cityDrone(K) {
     for (; n < others.length; n++) others[n].g.visible = false;
   });
   const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
-  return { flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  /* called to somebody: it stands there, ready to be boarded */
+  const come = (x, z, yaw) => { if (F.on) return; unstand(); rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
+  return { come, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }

@@ -311,7 +311,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     const m = new THREE.Mesh(geo, mat(T(cv), T(lv, true), false)); m.material.color.setScalar(shade(0, -lot.side)); group.add(m); fronts.push(m); return m; };
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
-  const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 200, DZ = 16;
+  const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 262, DZ = 16;
   const ground = ({ RW, HALF, CX, CH, crossX }) => { const d = mk(DW, DH), g = d.getContext('2d'), r = R(424242), sx = DW / (DX * 2), sz = DH / (DZ * 2), X = x => (x + DX) * sx, Z = z => (z + DZ) * sz;
     const grey = (v, a = 1) => `rgba(${v},${v},${v},${a})`; g.fillStyle = grey(128); g.fillRect(0, 0, DW, DH);
     const road = (x0, x1, z0, z1) => { g.save(); g.beginPath(); g.rect(X(x0), Z(z0), (x1 - x0) * sx, (z1 - z0) * sz); g.clip();

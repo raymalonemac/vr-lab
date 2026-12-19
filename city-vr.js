@@ -43,7 +43,7 @@ import { cityDino } from './city-dino.js';
 import { cityBike } from './city-bike.js';
 import { cityRadio } from './city-radio.js';
 
-export const CITY = { RW: 6.4, HALF: 11, LEN: 152.5, FAR: 250, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-96.5, -32, 32, 96.5], CH: 5, DEPTH: 16 };
+export const CITY = { RW: 6.4, HALF: 11, LEN: 217, FAR: 325, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-161, -96.5, -32, 32, 96.5, 161], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 /* the shops, west to east, on each side of each block: [id, width m, floors above the shop, wall tile] */
@@ -251,7 +251,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   };
   /* every house has a roof (seen from the air) and is something a flying thing can bump into: [x0, x1, z0, z1, top] */
   const solids = [], ROOF = ['#2b2c30', '#3a3a3e', '#4a4640', '#34363a', '#56544e', '#3f4a44', '#6a6c70', '#44403c'];
-  const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); if (x1 > -150 && x0 < 150 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
+  const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); if (x1 > -240 && x0 < 240 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
   let alley = null;
   /* a named lot on the walkable blocks: a front painted for it alone, plain party walls, and on the block's two ends a wall of windows over small shops */
   const shops = []; let bn = 0;   /* bn: every house its own number, for a look of its own */
@@ -266,20 +266,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     }
     /* the block's two ends look onto the side streets */
     const first = BLOCKS[bi], last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
-    if (bi > 0) { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
-    if (bi < BLOCKS.length - 1) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
+    { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
+    { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
   });
   /* the alley: the two houses' own side walls already come down to the ground (a second wall drawn over them is what used to flicker), and a low back wall closes it */
   if (alley) { const a = alley, zf = a.zf, zb = zf + a.side * a.deep, L = W.look(4242), za = Math.min(zf, zb), zc = Math.max(zf, zb);
     if (a.side > 0) W.face(a.x1, zb, a.x0, zb, 0, a.back, L, { blank: 1 }); else W.face(a.x0, zb, a.x1, zb, 0, a.back, L, { blank: 1 });
     roof(a.x0, a.x1, zb, zf + a.side * DEPTH, a.back, 3); }
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
-  for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = LEN;
-    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 150 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : 150), o = { coarse: far };
+  for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = 169.5;   /* from the street after the last of the named shops */
+    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
       W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
       if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
       { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
-      if (x < 150) roofBits(x0, x1, zf, side, h); x += w; } }
+      if (x < 240) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
     while (z < ZFAR + 30) { const d = 11 + rnd() * 10, fl = 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
@@ -290,12 +290,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* behind the first row, more town, row on row: from above there is no bare ground between the streets */
   { const gaps = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH + 3.5 + DEPTH : -FAR, i < CX.length ? e - CH - 3.5 - DEPTH : FAR]);
     for (const sd of [-1, 1]) for (let row = 0; row < 5; row++) for (const [ga, gb] of gaps) { let x = ga; const za = sd * (HALF + DEPTH * (row + 1) + .2), zb = sd * (HALF + DEPTH * (row + 2) - .2), z0 = Math.min(za, zb), z1 = Math.max(za, zb);
-      while (x < gb - 1) { let w = 11 + rnd() * 12; if (gb - x - w < 9) w = gb - x; const x0 = x, x1 = x + w; x = x1; if (row > 1 && (Math.abs(x0) > 190 || rnd() < .12)) continue;
+      while (x < gb - 1) { let w = 11 + rnd() * 12; if (gb - x - w < 9) w = gb - x; const x0 = x, x1 = x + w; x = x1; if (row > 1 && (Math.abs(x0) > 260 || rnd() < .12)) continue;
         const fl = 3 + Math.floor(rnd() * (row ? 12 : 8)), h = GF + fl * FL, L = W.look(++bn, fl > 11), o = { coarse: row < 2 && Math.abs(x0) < 120 ? 2 : 3 };
         W.face(x0, z1, x1, z1, 0, h, L, o); W.face(x1, z0, x0, z0, 0, h, L, o); W.face(x0, z0, x0, z1, 0, h, L, o); W.face(x1, z1, x1, z0, 0, h, L, o); roof(x0, x1, z0, z1, h, bn); } } }
   /* towers further back, over the roofs: the three sides that can be seen from the avenue */
-  for (let i = 0; i < (low ? 26 : 44); i++) {
-    const x = (rnd() - .5) * 560, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 62); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
+  for (let i = 0; i < (low ? 30 : 56); i++) {
+    const x = (rnd() - .5) * 700, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 62); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
     const w = 16 + rnd() * 22, d = 16 + rnd() * 22, h = 46 + rnd() * rnd() * 190, L = W.look(++bn, true), o = { coarse: 2 };
     if (z < 0) W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o); else W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o);
     W.face(x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h, L, o); W.face(x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h, L, o);

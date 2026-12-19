@@ -12,7 +12,7 @@ export const STOPS = [
   { id: 'kiosque',    n: 'Parc du Kiosque',     sub: 'balançoires et pique-nique',      c: '#2fa89a', x: -150, z: -226, look: [-150, -260] },
   { id: 'pont',       n: 'Le Grand Pont',       sub: 'l’acier vert sur la rivière',     c: '#4f8a70', x: -452, z: -752, look: [-505, -785] },
   { id: 'cascade',    n: 'La Cascade',          sub: 'l’eau qui descend de la montagne', c: '#3a9ad8', x: -782, z: -712, look: [-840, -716] },
-  { id: 'belvedere',  n: 'Le Belvédère',        sub: 'le plus haut sommet',             c: '#8a6ad8', x: -952, z: -881, look: [-900, -700], fix: 1 },
+  { id: 'belvedere',  n: 'Le Belvédère',        sub: 'la ville et les montagnes russes', c: '#8a6ad8', x: 312, z: -1185, look: [327, -1201], fix: 1 },
   { id: 'aquarium',   n: 'Aquarium',            sub: 'poissons et piscine',             c: '#2a7ae0', x: -123, z: -1, town: -1 },
   { id: 'cinema',     n: 'Place du Cinéma',     sub: 'moteur… ça tourne !',             c: '#c8243a', x: -70, z: 1, town: 1 },
   { id: 'moulin',     n: 'Le Moulin',           sub: 'le vent dans les ailes',          c: '#c9a06a', x: -118, z: 600, look: [-140, 620] },

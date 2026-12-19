@@ -2506,6 +2506,10 @@ function rightHand() {
    what you can actually see may catch the pointer. */
 function shownAll(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 
+/* a window opened in the air (the phone, the Mac mini's) takes the press, whatever stands between it and you: an unseen door or key must not steal it */
+const inAir = o => { for (; o; o = o.parent) if (o.name === 'phone-slab' || (toolsOut && ((miniPanel && o === miniPanel.group) || (miniRemote && o === miniRemote.group) || (rayUsers && o === rayUsers.group)))) return true; return false; };
+const firstHit = L => { L = L.filter(h => shownAll(h.object)); return L.find(h => inAir(h.object)) || L[0]; };
+
 function updateHover() {
   let hit = null;
 
@@ -2520,7 +2524,7 @@ function updateHover() {
       ctl.getWorldQuaternion(_rq);
       _rd.set(0, 0, -1).applyQuaternion(_rq);
       hd.ray.set(_ro, _rd);
-      const h = hd.ray.intersectObjects(interactive, false).find(h => shownAll(h.object));
+      const h = firstHit(hd.ray.intersectObjects(interactive, false));
       if (h) hd.hit = h.object;
       /* let the ray land on what it touches instead of running through it */
       /* the line runs all the way: to what it touches, else down to the floor, else far ahead; a dot marks the end */
@@ -2533,7 +2537,7 @@ function updateHover() {
     if (lead.ctl) raycaster.set(lead.ray.ray.origin, lead.ray.ray.direction);
   } else if (mode === 'desktop' && (locked || pointerLive)) {
     raycaster.setFromCamera(locked ? CENTRE : pointerNDC, camera);
-    const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
+    const h = firstHit(raycaster.intersectObjects(interactive, false));
     if (h) hit = h.object;
   }
 
@@ -3755,7 +3759,7 @@ function pickAt(clientX, clientY) {
   _pick.x = (clientX / window.innerWidth) * 2 - 1;
   _pick.y = -(clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(_pick, camera);
-  const h = raycaster.intersectObjects(interactive, false).find(h => shownAll(h.object));
+  const h = firstHit(raycaster.intersectObjects(interactive, false));
   return h ? h.object : null;
 }
 
@@ -4484,9 +4488,12 @@ function reachFriend() { const g = friendGo; if (!g) return; const now = perform
 let toolsOut = false; const rayTools = () => voixMine() && ((room.visible && !inSpace) || (toolsOut && inSpace && mode !== 'gate'));
 const openTool = w => { if (!w) return; if (w.group.parent !== scene) scene.add(w.group); toolsOut = true; if (w.setOpen) w.setOpen(true);
   if (w !== miniRemote && !renderer.xr.isPresenting) { const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); w.group.position.copy(p).addScaledVector(d, 1.9); w.group.lookAt(p.x, w.group.position.y, p.z); } };   /* on a screen: straight ahead, all of it in view */
-const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
+const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
   studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
   radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
+/* a drone, the car or a bicycle comes to him, wherever he is outside; from indoors he goes out to the street first */
+function callRide(k) { if (inJail()) return notYet(); if (flying()) return phone.toast('🛸', 'Termine d’abord ta balade', ''); const come = () => { const K = space && space._K, part = K && K.parts && K.parts[{ drone: 'drone', auto: 'car', velo: 'bike' }[k]]; if (!part || !part.come) return; const h = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; if (d.lengthSq() < .01) d.set(0, 0, -1); d.normalize(); const far = { drone: 3.4, auto: 4.2, velo: 2.2 }[k]; part.come(h.x + d.x * far, h.z + d.z * far, Math.atan2(-d.x, -d.z) + (k === 'drone' ? 0 : Math.PI / 2)); phone.toast('✨', { drone: 'Voilà le drone !', auto: 'Voilà la voiture !', velo: 'Voilà le vélo !' }[k], 'Vise-le et appuie pour monter'); };
+  if (inSpace && spaceId === 'ville') return come(); goPlace('ville'); const t0 = performance.now(), w = setInterval(() => { if (performance.now() - t0 > 20000) return clearInterval(w); if (inSpace && spaceId === 'ville' && space && space._K && veil.to === 0) { clearInterval(w); setTimeout(come, 700); } }, 200); }
 const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
 const phone = makePhone({ tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
@@ -4665,7 +4672,7 @@ renderer.setAnimationLoop(now => {
      space can draw only while it is (the mirror game, the colouring book) */
   const held = mouseHeld || touchHeld || Object.values(hand).some(h => h && h.trig);
   if (inSpace && space) space.update(t, dt, hovered, raycaster, held);
-  starWatch(); phone.update(t, dt, hovered);
+  starWatch(); phone.update(t, dt, hovered, held);
   animatePlinths(t, dt);
   animateExit(dt);
   animateIcons(dt);
