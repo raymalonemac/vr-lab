@@ -246,6 +246,7 @@ text), and/or a push through the free **ntfy** app:
 ```
 node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell>
 node relay.js notify ntfy <a topic name nobody would guess>
+node relay.js notify watch <cell> "Name, Other name"   # a text to somebody else when one of these comes in
 node relay.js notify test          # sends one now on everything that is set
 node relay.js notify               # where texts go
 node relay.js notify off sms       # or: off ntfy, or plain off for all

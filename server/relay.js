@@ -146,7 +146,7 @@ function message(c, m) {
 }
 /* ---- a name and a picture (accounts.js) ---- */
 const tellMe = u => { for (const o of onlineAs(u)) send(o, { t: 'acc', k: 'me', ...ACC.view(u) }); };
-const named = (c, n) => { if (c.name === n) return; c.name = n; if (c.space) toRoom(c.space, { t: 'renamed', id: c.id, name: n }); };
+const named = (c, n) => { if (c.name === n) return; c.name = n; if (c.toldIn) tellWatch(c); if (c.space) toRoom(c.space, { t: 'renamed', id: c.id, name: n }); };
 /* a name that belongs to an account, without its picture: let in, with a question mark */
 const guest = (c, n) => (!c.acc && ACC.has(keyOf(n)) ? n.replace(/ \?$/, '').slice(0, NAME_MAX - 2) + ' ?' : n);
 function account(c, m) {
@@ -347,11 +347,24 @@ const cors = (req, res) => {
    Set on the Mini, kept in server/notify.json (never committed):
      node relay.js notify sms <SID> <token> <from> <to>   (a real text, Twilio)
      node relay.js notify ntfy my-secret-topic           (the free ntfy app)
-     node relay.js notify test | off [sms|ntfy]
+     node relay.js notify watch <cell> "Name, Other name"  (a text to somebody else when one of these comes in)
+     node relay.js notify test | off [sms|ntfy|watch]
    Sent when they really go in, not when the front page opens. One text per visit; the same person back within ten minutes sends none. */
 const NOTIFY_FILE = join(HERE, 'notify.json');
 const notifyCfg = () => { try { return JSON.parse(readFileSync(NOTIFY_FILE, 'utf8')); } catch { return {}; } };
 const lastTold = new Map();
+const e164 = n => { const d = String(n || '').replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : d; };
+/* one text through Twilio, to whoever */
+const sendSMS = (t, to, text) => fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(t.sid)}/Messages.json`, { method: 'POST', headers: { authorization: 'Basic ' + Buffer.from(t.sid + ':' + t.token).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ From: t.from, To: to, Body: text }), signal: AbortSignal.timeout(10000) })
+  .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) { log('could not send the SMS:', `${r.status} ${d.code || ''} ${d.message || ''}`.trim()); return 'sms failed'; } return 'sms sent (' + (d.status || 'queued') + ')'; }).catch(e => { log('could not send the SMS:', e.message); return 'sms failed'; });
+/* Some names have somebody of their own to tell (names and numbers are in notify.json on the Mini, never here).
+   Accents, capitals, spaces and hyphens do not matter. One text per name every ten minutes, whatever the device. */
+const plainName = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function tellWatch(c) {
+  if (DEV && !process.env.NOTIFY_IN_DEV) return; const cfg = notifyCfg(), t = cfg.twilio, n = plainName(c.name); if (!n || !Array.isArray(cfg.watch) || !t || !t.sid) return;
+  for (const w of cfg.watch) { if (!w.to || !(w.names || []).some(x => plainName(x) === n)) continue; const k = 'watch|' + w.to + '|' + n, quiet = (cfg.quietMinutes ?? 10) * 60000; if (Date.now() - (lastTold.get(k) || 0) < quiet) continue; lastTold.set(k, Date.now()); const dev = deviceOf(c.ua);
+    sendSMS(t, w.to, `${c.name} vient d’entrer dans le VR Lab${dev ? ' sur ' + dev : ''}.`).then(r => log('watch:', c.name, r)); }
+}
 function notify(text, { force = false, who = '' } = {}) {
   const cfg = notifyCfg();
   if (!cfg.ntfy && !cfg.twilio) return Promise.resolve('nothing set');
@@ -451,7 +464,7 @@ function renewSelf(stop) {
    next one. */
 function tellIn(c) {
   if (c.toldIn) return;
-  c.toldIn = true;
+  c.toldIn = true; tellWatch(c);
   clearTimeout(c.inTimer);
   if (DEV && !process.env.NOTIFY_IN_DEV) return;
   const others = [...clients.values()].filter(x => x.ok && x !== c).map(x => x.name);
@@ -1167,7 +1180,6 @@ function cli() {
       if (kind === 'sms') {
         /* node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell> */
         const [, , , , sid, token, from, to] = process.argv;
-        const e164 = n => { const d = String(n || '').replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : d; };
         if (!/^AC[0-9a-f]{32}$/i.test(sid || '') || !token || !from || !to) {
           console.log('\n  node relay.js notify sms <Account SID> <Auth Token> <Twilio number> <your cell>');
           console.log('  e.g.  node relay.js notify sms AC0123… 9f8e… 4385551234 5145551234\n');
@@ -1176,6 +1188,12 @@ function cli() {
         saveCfg({ ...cfg, twilio: { sid, token, from: e164(from), to: e164(to) } });
         console.log(`\n  A real text from ${e164(from)} to ${e164(to)} each time somebody comes in. Try it: node relay.js notify test\n`);
         return;
+      }
+      if (kind === 'watch') {
+        const to = e164(val), names = String(process.argv[5] || '').split(',').map(x => x.trim()).filter(Boolean);
+        if (!/^\+\d{11,15}$/.test(to) || !names.length) { console.log('\n  node relay.js notify watch <cell> "Name, Other name"\n'); return; }
+        saveCfg({ ...cfg, watch: [...(cfg.watch || []).filter(w => w.to !== to), { to, names }] });
+        console.log(`\n  A text to ${to} when one of these comes in: ${names.join(', ')}.${cfg.twilio ? '' : '\n  (Set up Twilio first: notify sms)'}\n`); return;
       }
       if (kind === 'off' && val) {
         /* turn off one: ntfy or sms */
@@ -1193,7 +1211,7 @@ function cli() {
         return;
       }
       const to = [cfg.ntfy && 'ntfy topic ' + cfg.ntfy,
-                  cfg.twilio && `SMS ${cfg.twilio.from} → ${cfg.twilio.to}`].filter(Boolean).join(' and ');
+                  cfg.twilio && `SMS ${cfg.twilio.from} → ${cfg.twilio.to}`, ...(cfg.watch || []).map(w => `${w.to} for ${w.names.join(', ')}`)].filter(Boolean).join(' and ');
       console.log(to ? '\n  texts go to: ' + to : '\n  no texts set');
       console.log('\n  node relay.js notify sms <SID> <token> <from> <to> | ntfy <topic> | test | off [sms|ntfy]\n');
       return;
