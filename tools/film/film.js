@@ -1,0 +1,34 @@
+/* ---------------------------------------------------------------------------
+   THE LITTLE FILMS BEHIND THE FRONT PAGE (accueil/*.mp4). Each place is opened
+   in a headless browser whose clock is stepped by hand, one picture at a time,
+   so a slow computer makes a smooth film.
+     python3 -m http.server 8777 &   NODE_PATH=$(npm root -g) node tools/film/film.js [names…]
+   Needs ffmpeg. A scene: { room, season?, night?, from, to, before, go? }
+   from/to: camera x,y,z then what it looks at; before: seconds run first.
+   --------------------------------------------------------------------------- */
+const { chromium } = require('playwright'), { execSync } = require('child_process'), fs = require('fs'), path = require('path');
+const W = 960, H = 540, FPS = 20, SECS = 7, OUT = path.join(__dirname, '../../accueil'); fs.mkdirSync(OUT, { recursive: true });
+const S = {
+  patinoire: { room: 'ville', season: 'noel', night: 1, from: [-238, 2.0, -190, -230, 2.6, -218], to: [-229, 1.7, -192, -231, 2.4, -218], before: 4 },
+  danse: { room: 'roll', from: null, before: 6 },
+  trampoline: { room: 'trampo', from: null, before: 5 },
+  cabine: { room: 'cabine', from: null, before: 4 },
+  espace: { room: 'orbite', from: [0, 1.5, .4, .3, 1.75, -3], to: [0, 1.5, .1, .3, 1.8, -3], before: 2, go: 'LAB.space._ride.jump(99)' },
+  fusee: { room: 'ville', season: 'noel', from: [-1060, 7, 1085, -1180, 40, 930], to: [-1062, 7, 1082, -1180, 90, 930], before: 2, fusee: 1 },
+  dinos: { room: 'ville', season: 'ete', from: null, before: 3, at: 'dino' },
+  aquarium: { room: 'aquarium', from: null, before: 4 }, piscine: { room: 'pool', from: [-3, 2, 5, 0, .6, -5], to: [-1.5, 2.2, 4, .6, .7, -5], before: 6 },
+  trains: { room: 'trains', from: [2.6, 1.75, 2.8, -.2, .9, -2.4], to: [1.4, 1.6, 3.2, -.4, .9, -2.4], before: 4 },
+  arcade: { room: 'arcade', from: null, before: 4 }, planetes: { room: 'planet', from: null, before: 4 },
+};
+(async () => { for (const n of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(S)) { const s = S[n], t0 = Date.now(), dir = '/tmp/film/' + n; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] }); try { const p = await b.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000); p.on('pageerror', e => console.log(n, 'ERR', e.message));
+    await p.addInitScript(([sea, day]) => { try { localStorage.setItem('vrlab.saison', sea); localStorage.setItem('vrlab.ville.light', day); } catch (_) {}
+      const real = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let step = false, now = 0, q = new Map(), id = 1; performance.now = () => step ? now : real();
+      window.requestAnimationFrame = f => { if (!step) return raf(f); q.set(++id, f); return id; }; const caf = window.cancelAnimationFrame.bind(window); window.cancelAnimationFrame = i => { q.delete(i); caf(i); };
+      window.__hold = () => new Promise(ok => raf(() => { now = real(); step = true; setTimeout(ok, 200); })); window.__step = ms => { now += ms; const l = [...q.values()]; q.clear(); for (const f of l) f(now); }; }, [s.season || 'noel', s.night ? '0' : '1']);
+    await p.goto('http://localhost:8777/' + (s.fusee ? '' : '?fusee=0')); await p.waitForFunction(() => window.LAB); await p.evaluate(r => LAB.enterSpace(r), s.room); await p.waitForFunction(r => LAB.inSpace && LAB.spaceId === r, s.room);
+    const look = v => p.evaluate(v => LAB.look(...v), v); if (!s.from) { const q = await p.evaluate(() => LAB.space.start || { x: 0, z: 0, yaw: 0 }), fx = -Math.sin(q.yaw || 0), fz = -Math.cos(q.yaw || 0), y = s.y || 1.65, d = s.d || 0; s.from = [q.x + fx * d, y, q.z + fz * d, q.x + fx * 8, y - .1, q.z + fz * 8]; s.to = [q.x + fx * (d + .8), y, q.z + fz * (d + .8), q.x + fx * 8, y - .1, q.z + fz * 8]; } if (s.from) await look(s.from); await p.waitForTimeout(9000); if (s.go) await p.evaluate(s.go); if (n === 'fusee') await p.evaluate(() => { for (let i = 0; i < 1; i++); });
+    await p.evaluate(() => window.__hold()); for (let i = 0; i < s.before * 10; i++) await p.evaluate(() => window.__step(100));
+    for (let i = 0; i < FPS * SECS; i++) { if (s.from) { const u = i / (FPS * SECS); await look(s.from.map((a, k) => a + ((s.to || s.from)[k] - a) * u)); } const d = await p.evaluate(() => { window.__step(50); return document.getElementById('gl').toDataURL('image/jpeg', .9); }); fs.writeFileSync(`${dir}/${String(i).padStart(4, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64')); if (i === 0) console.log(n, 'first picture'); }
+    /* the end melts into the beginning, so that it can go round */ const F = 14, N = FPS * SECS;
+    execSync(`ffmpeg -v error -y -framerate ${FPS} -i ${dir}/%04d.jpg -filter_complex "[0:v]split[a][b];[a]trim=start_frame=${F}:end_frame=${N},setpts=PTS-STARTPTS[m];[b]trim=end_frame=${F},setpts=PTS-STARTPTS[h];[m][h]xfade=transition=fade:duration=${F / FPS}:offset=${(N - 2 * F) / FPS},format=yuv420p" -c:v libx264 -crf 27 -preset slow -movflags +faststart ${OUT}/${n}.mp4`); execSync(`ffmpeg -v error -y -i ${OUT}/${n}.mp4 -frames:v 1 -vf scale=640:-2 ${OUT}/${n}.jpg`); console.log(n, 'made in', Math.round((Date.now() - t0) / 1000), 's', fs.statSync(`${OUT}/${n}.mp4`).size); } catch (e) { console.log(n, 'failed', e.message.slice(0, 200)); } await b.close(); } })();
