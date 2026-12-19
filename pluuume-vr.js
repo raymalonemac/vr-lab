@@ -461,12 +461,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     return out;
   };
   const pluWalk = HOME.walker(plu, .75, () => obstacles('plu'));
-  const SALEM = PACK.add(group, { kind: 'cat', scale: .5, fur: .9, joy: 0, x: HOME.cat.position.x, z: HOME.cat.position.z, onReady: () => { for (const o of HOME.cat.userData.old) o.visible = false; } }); let salX = 0, salZ = 0; const salV = new THREE.Vector3();
   HOME.startCat([[-1.4, -1.0], [-4.0, 1.7], [3.6, -1.8], [-4.2, 4.0], [.5, 5.2], [4.0, -5.4], [-5.4, -1.0], [2.6, 3.8], [-.5, -5.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), () => obstacles('cat'));
   PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pickRaw(TICKLE)); }; });
   group.add(plu);
   /* Abby herself: a golden retriever who lives in this room. She strolls about and sits down here and there; called, she trots over and sits in front of you */
   const PACK = dogs(THREE, { lite: low || ON_PHONE, env: (() => { const D = envData(THREE, 'room'); return D ? envTexture(THREE, D) : null; })() }), ABBY = PACK.add(group, { x: -2.6, z: 2.4, yaw: .6, mode: 'sit', scale: .96, joy: .5 });
+  const SALEM = PACK.add(group, { kind: 'cat', scale: .5, fur: .9, joy: 0, x: HOME.cat.position.x, z: HOME.cat.position.z, onReady: () => { for (const o of HOME.cat.userData.old) o.visible = false; } }); let salX = 0, salZ = 0; const salV = new THREE.Vector3();
   const abby = new THREE.Mesh(block(THREE, .42, .95, .9), new THREE.MeshBasicMaterial({ visible: false })); abby.position.set(ABBY.x, .46, ABBY.z);
   abby.userData.onSelect = () => { sfx.bark(); ABBY.joy = 1; abbyGlad = 4; burst(abby.position.clone().add(new THREE.Vector3(0, .5, 0)), 30); speak(pickRaw(ABBY_LINES)); };
   group.add(abby); let abbyGlad = 0, abbyNext = 5, abbyHere = false; const abbyPic = {}, abbyFeet = new THREE.Object3D(); abbyFeet.position.set(ABBY.x, 0, ABBY.z); const abbyWalk = HOME.walker(abbyFeet, 1, () => obstacles('abby')), ABBY_SPOTS = [[-2.6, 2.4], [2.2, 2.6], [-3.4, -.6], [3.2, .4], [-1.8, 4.2], [1.4, 4.6], [3.4, -3.2]].map(([x, z]) => new THREE.Vector3(x, 0, z));
