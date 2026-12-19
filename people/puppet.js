@@ -15,7 +15,7 @@ export function makePuppet(vrm) {
   const S = new THREE.Vector3(), T = new THREE.Vector3(), E = new THREE.Vector3(), ax = new THREE.Vector3(), pole = new THREE.Vector3(), fw = new THREE.Vector3();
   const YPI = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), e = new THREE.Euler();
   const legs = ["left", "right"].map((side) => ({ U: raw(side + "UpperLeg"), L: raw(side + "LowerLeg"), F: raw(side + "Foot") }));
-  let yaw = null, blinkAt = 2, blink = -1, t = 0, seated = false, stand = 0;
+  let yaw = null, blinkAt = 2, blink = -1, t = 0, seated = false, stand = 0, mx = 0, mz = 0, lowFor = 0;
 
   // turn `bone` so that its child (at rest `child.position`) points along world direction `w`
   function aim(bone, child, w) {
@@ -48,13 +48,21 @@ export function makePuppet(vrm) {
 
   return {
     vrm, eye,
-    get top() { return eye * root.scale.y + 0.12; },
+    get top() { return root.position.y + eye * root.scale.y + 0.12; },
     /** headPos, headQuat: in the frame of the avatar's parent (camera convention: looks down -z). Hands: world positions or null. */
-    drive(headPos, headQuat, left, right, dt = 0.016) {
+    drive(headPos, headQuat, left, right, dt = 0.016, floor = 0) {
       t += dt;
       // the body is sized to its owner: standing height is the highest the head has been, so the
       // avatar's eyes sit where the real ones are and its hands land exactly on the real hands
-      if (headPos.y > stand && headPos.y < 2.2) stand = stand ? Math.min(headPos.y, stand + dt * 0.6) : headPos.y;
+      // `floor` is the real ground under them (hills). Far above it (a roof, a ride, the air) the ground is taken to be
+      // right under their own feet, so nobody is ever left standing inside a hill or a house.
+      let g = floor, h = headPos.y - g;
+      if (h > 2.35 || h < 0.3) { h = stand || eye; g = headPos.y - h; }
+      if (h > stand) stand = stand ? Math.min(h, stand + dt * 0.6) : h;
+      // lower than they once were, and walking about like that: that is simply how tall they are now, not somebody sitting
+      const moved = Math.hypot(headPos.x - mx, headPos.z - mz);
+      if (stand - h < 0.03) { mx = headPos.x; mz = headPos.z; lowFor = 0; }
+      else if ((lowFor += dt) > 2.5 && moved > 2.2 || (stand - h < 0.22 && lowFor > 6)) stand = Math.max(h, stand - dt * 0.5);
       root.scale.setScalar(Math.max(0.6, Math.min(1.25, stand / eye)));
       const scale = root.scale.y;
       fw.set(0, 0, -1).applyQuaternion(headQuat);
@@ -64,12 +72,17 @@ export function makePuppet(vrm) {
       if (Math.abs(dy) > 0.5) yaw += dy * Math.min(1, dt * 3);
       root.rotation.set(0, yaw, 0);
       // a head well below standing height means they sat down: the body lowers and the knees bend
-      const low = eye * scale - headPos.y, sit = low > 0.24 && low < 0.75;
-      root.position.set(headPos.x - Math.sin(yaw) * 0.09, low > 0 ? -Math.min(low, 0.75) : 0, headPos.z - Math.cos(yaw) * 0.09);
-      if (sit || seated) for (const g of legs) { if (!g.U || !g.L || !g.F) continue;
-        if (sit) { root.updateMatrixWorld(true); aim(g.U, g.L, new THREE.Vector3(Math.sin(yaw), -0.08, Math.cos(yaw))); aim(g.L, g.F, new THREE.Vector3(Math.sin(yaw) * 0.05, -1, Math.cos(yaw) * 0.05)); }
-        else { g.U.quaternion.identity(); g.L.quaternion.identity(); } }
-      seated = sit;
+      // and the feet stay on the floor whatever happens: never below it
+      const low = Math.max(0, eye * scale - h), sit = low > 0.24, thigh = legs[0].L ? legs[0].L.position.length() * scale : 0.4, shin = legs[0].F ? legs[0].F.position.length() * scale : 0.4;
+      const down = Math.min(low, sit ? thigh * 0.98 : 0.24);
+      root.position.set(headPos.x - Math.sin(yaw) * 0.09, g - down, headPos.z - Math.cos(yaw) * 0.09);
+      if (down > 0.012 || seated) for (const L of legs) { if (!L.U || !L.L || !L.F) continue;
+        if (down > 0.012) { root.updateMatrixWorld(true);   // a thigh forward, the shin straight down (seated) or back under (knees bent)
+          const c1 = sit ? Math.max(0.02, 1 - down / thigh) : 1 - down / (thigh + shin), s1 = Math.sqrt(1 - c1 * c1), back = sit ? 0 : -s1 * thigh / shin, c2 = Math.sqrt(Math.max(0, 1 - back * back));
+          aim(L.U, L.L, new THREE.Vector3(Math.sin(yaw) * s1, -c1, Math.cos(yaw) * s1)); aim(L.L, L.F, new THREE.Vector3(Math.sin(yaw) * back, -c2, Math.cos(yaw) * back));
+          L.F.parent.getWorldQuaternion(qp); root.getWorldQuaternion(q); L.F.quaternion.copy(qp.invert()).multiply(q); }   // the sole flat
+        else { L.U.quaternion.identity(); L.L.quaternion.identity(); L.F.quaternion.identity(); } }
+      seated = down > 0.012;
       root.updateMatrixWorld(true);
       if (neck) neck.quaternion.identity();
       if (head) {                                   // the head takes the headset's own turn

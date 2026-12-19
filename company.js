@@ -47,13 +47,14 @@ export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,
   onState = () => {}, onAct = () => {}, onChange = () => {},
   space = () => 'lab',
+  floorAt = () => 0,   /* the height of the ground at (x, z), where there are hills */
   /* for a guest on a phone or a computer: is the finger or button down, and where is it pointing */
   pressing = () => false, aim = null,
 } = {}) {
   const invite = readInvite();
   if (!invite) return DEAD;
 
-  const avatars = makeAvatars({ THREE, parent: scene, theme, low });
+  const avatars = makeAvatars({ THREE, parent: scene, theme, low, floorAt });
 
   const co = {
     live: true,

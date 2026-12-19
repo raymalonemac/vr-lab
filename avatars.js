@@ -119,7 +119,7 @@ export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = 
   return h;
 }
 
-export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
+export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = () => 0 }) {
   const _wr = [new THREE.Vector3(), new THREE.Vector3()];
   const hashId = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const INK = theme.ink ?? 0x262a31;
@@ -386,11 +386,12 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
         b.head.quaternion.slerp(b.hq, kr);
 
         /* the ring sits under them, flat on the floor */
-        b.ring.position.set(b.head.position.x, 0.004, b.head.position.z);
+        const gy = floorAt(b.head.position.x, b.head.position.z) || 0, fy = b.head.position.y - gy > 2.35 ? b.head.position.y - 1.6 : gy;   /* the ground there; on a roof or in the air, what is under their feet */
+        b.ring.position.set(b.head.position.x, fy + 0.004, b.head.position.z);
         /* the body hangs under the head and turns with it, upright */
         _v.set(0, 0, -1).applyQuaternion(b.head.quaternion); _v.y = 0;
         if (_v.lengthSq() > 1e-4) b.torso.rotation.y = Math.atan2(-_v.x, -_v.z);
-        b.torso.position.set(b.head.position.x - _v.x * 0.04, Math.max(0.6, b.head.position.y - 0.14), b.head.position.z - _v.z * 0.04);
+        b.torso.position.set(b.head.position.x - _v.x * 0.04, Math.max(fy + 0.6, b.head.position.y - 0.14), b.head.position.z - _v.z * 0.04);
         b.tag.position.set(b.head.position.x, b.head.position.y + (b.look && (b.look.hat.s || b.look.ears) ? 0.33 : 0.21), b.head.position.z);
         if (b.fig.tick) b.fig.tick(now / 1000);
 
@@ -418,7 +419,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false }) {
           b.head.visible = b.torso.visible = false; b.ring.visible = false;
           const w = b.hands.map((h, i) => h.userData.fade > .3 ? h.localToWorld(_wr[i].set(0, 0, .09)).clone() : null);
           for (const h of b.hands) h.visible = false;
-          b.person.drive(b.head.position, b.head.quaternion, w[0], w[1], dt);
+          b.person.drive(b.head.position, b.head.quaternion, w[0], w[1], dt, gy);
           b.tag.position.y = b.person.top + .1;
         } else
         /* arms reach for the hands */

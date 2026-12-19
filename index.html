@@ -3126,6 +3126,7 @@ let applying = false;            /* a change that came off the wire must not
 const company = makeCompany({
   THREE, scene, camera, controllers, theme: THEME, low: QUALITY.low,
   space: () => (inSpace ? spaceId : 'lab'),
+  floorAt: (x, z) => { const k = inSpace && space && space._K; return k && k.heightAt ? k.heightAt(x, z) : 0; },
   pressing: () => mouseHeld || touchHeld,
 
   /* somebody else changed what the space is doing */

@@ -224,7 +224,7 @@ export function cityDrone(K) {
     if (F.on) { mine.turn(dt); if ((dashT -= dt) <= 0) { dashT = low ? .22 : .12; dash(); } }
     /* other people in the air: a machine under each of them */
     const hs = heads ? heads() : []; let n = 0;
-    for (const h of hs) { if (!h || h.y < 2.7 || n >= others.length) continue; const d = others[n++], mvx = h.x - d.px, mvz = h.z - d.pz; if (!d.g.visible) { d.g.visible = true; d.rpm = .7; } else if (mvx * mvx + mvz * mvz > 1e-5) { let da = Math.atan2(-mvx, -mvz) - d.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); d.yaw += da * Math.min(1, dt * 3); }
+    for (const h of hs) { if (!h || h.y - gh(h.x, h.z) < 2.7 || n >= others.length) continue; const d = others[n++], mvx = h.x - d.px, mvz = h.z - d.pz; if (!d.g.visible) { d.g.visible = true; d.rpm = .7; } else if (mvx * mvx + mvz * mvz > 1e-5) { let da = Math.atan2(-mvx, -mvz) - d.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); d.yaw += da * Math.min(1, dt * 3); }
       d.px = h.x; d.pz = h.z; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
