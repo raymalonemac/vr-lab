@@ -22,6 +22,7 @@ import { cityRoads } from './city-roads.js';
 import { KIND } from './land-trees.js';
 import { PHONE } from './lean.js';
 import { soften } from './soft.js';
+import { cityBirds } from './city-birds.js';
 import { metroGround } from './city-metro.js';
 export function cityPark(K) {
   const { THREE, group, low, put, at, ticks, camera, ENV, GEOS, C, cityRect: IN, view, floorAlso, dayBits, halo } = K, { RY, CX, RW } = C;
@@ -121,12 +122,12 @@ export function cityPark(K) {
   const FC = Math.cos(.3), FS = Math.sin(.3); K.keepOut = [(x, z) => Math.abs(x - BA.x) < 262 && Math.abs(z - BA.z) < 262, (x, z) => { const dx = x - 120, dz = z - 770, u = dx * FC - dz * FS, v = dx * FS + dz * FC; return Math.abs(u) < 27.5 && Math.abs(v + 22) < 2; }];
   K.noBeast = (x, z) => K.keepOut.some(f => f(x, z));
   const HERD = K.herd = [];   /* drawn and led by city-herd.js */
-  const beast = (kind, x, z, ry, s = 1, graze = r() < .5) => { if (!free(x, z, 2) && kind !== 'swan') return;     if (kind === 'swan') return at(x, z, ry, () => { put('lump', 'plain', .5, .3, .8, 0, .12, 0, '#fff'); put('cyl', 'plain', .08, .5, .08, 0, .42, -.3, '#fff', .3); put('lump', 'plain', .14, .12, .2, 0, .66, -.42, snow ? '#3a6a3a' : '#fff'); }, RY + .08);
+  const beast = (kind, x, z, ry, s = 1, graze = r() < .5) => { if (!free(x, z, 2)) return;
     HERD.push({ kind: kind === 'deer' && s > .95 && r() < .6 ? 'stag' : kind, x, z, yaw: ry, s: kind === 'deer' && s < .7 ? .62 : s }); };
   for (let i = 0; i < (low ? 26 : 60); i++) { const x = X0 + 80 + r() * (SX - 160), z = Z0 + 80 + r() * (SZ - 160); if (forest(x, z) > .6 || heightAt(x, z) > 90 || !free(x, z, 10)) continue; const kind = pk(['deer', 'deer', 'deer', 'deer', 'moose', 'rabbit', 'rabbit', 'fox', 'deer']), n = kind === 'deer' ? 4 + Math.floor(r() * 6) : kind === 'rabbit' ? 5 : 1 + Math.floor(r() * 2);
     for (let k = 0; k < n; k++) beast(kind, x + (r() - .5) * 26, z + (r() - .5) * 26, r() * 6.3, kind === 'deer' && k > n * .6 ? .6 : .85 + r() * .3); }
   for (let i = 0, n = 0; i < 400 && n < 19; i++) { const cow = n < 11, a = r() * 6.3, d = Math.sqrt(r()) * 30, x = (cow ? 112 : 166) + Math.cos(a) * d, z = (cow ? 726 : 778) + Math.sin(a) * d; if (nearRoad(x, z, 5) || wet(x, z, 2) || inWood(x, z) || Math.hypot(x - 116, z - 772) < 19 || HERD.some(h => Math.hypot(h.x - x, h.z - z) < 3)) continue; HERD.push({ kind: cow ? 'cow' : 'sheep', x, z, yaw: r() * 6.3, s: n % 5 === 4 ? .62 : .92 + r() * .14 }); n++; }   /* the farm: cows before the barn, sheep beside it, their young */
-  if (!snow) LAKES.forEach(([x, z, rx, rz], i) => { for (let k = 0; k < 5; k++) { const a = r() * 6.3, d = .3 + r() * .5; beast('swan', x + Math.cos(a) * rx * d, z + Math.sin(a) * rz * d, r() * 6.3); } });
+  const BIRDS = cityBirds(K, { lakes: LAKES, water: RY + .08, snow });   /* swans and ducks on the lakes, geese and crows above */
   /* people on the kite hill, and by the pond when it is frozen */
   const KH = [-420, 120], person = (x, z, ry, c) => { (K.kiters ??= []).push([x, z, ry]); };   /* real people: city-herd.js */
   const KITES = []; for (let i = 0; i < 6; i++) { const x = KH[0] + (r() - .5) * 60, z = KH[1] + (r() - .5) * 60; person(x, z, Math.atan2(-1, -.3), pk(['#d8442a', '#2a7ad8', '#f2c230', '#7a5cff', '#2aa87a'])); if (i % 2) person(x + 1, z + .6, 2, '#ff7ad8'); KITES.push([x, Y(x, z) + 1.7, z, pk(['#ff3b30', '#ffd23a', '#3aa0ff', '#ff7ad8', '#34d058']), r() * 6]); }
@@ -142,9 +143,9 @@ export function cityPark(K) {
   for (let i = 0; i < 8; i++) HERD.push({ kind: 'rabbit', x: -150 + 30 * Math.sin(i * 2.4), z: -330 + 24 * Math.cos(i * 1.7), yaw: i, s: 1 });
   const flocks = [0, 1, 2, 3].map(i => ({ x: [-600, 500, 100, -200][i], z: [-200, -500, 600, 900][i], rad: 90 + i * 30, h: 50 + i * 14, sp: .12 + i * .03 }));
   const NPC = [[-650, 300, 140, 46, .25], [600, 380, 190, 70, -.18], [350, -620, 120, 38, .3], [-300, -700, 170, 58, -.22]];   /* small drones over the park: circles that never reach the town */
-  ticks.push((t, dt) => { di = 0;
-    for (const f of flocks) for (let i = 0; i < (low ? 7 : 11); i++) { const a = t * f.sp + i * .21 + Math.sin(i * 7) * .2, R = f.rad + Math.sin(i * 3.3 + t * .3) * 22, x = f.x + Math.cos(a) * R, z = f.z + Math.sin(a) * R, y = RY + f.h + Math.sin(i * 1.9 + t * .5) * 9 + heightAt(f.x, f.z), fl = Math.sin(t * 9 + i) * .7; frame(x, y, z, -a + Math.PI, 0, .3); B(.12, .1, .44, 0, 0, 0, '#2a2a2e'); B(.5, .03, .2, -.28, 0, 0, '#3a3a40', 0, 0, fl); B(.5, .03, .2, .28, 0, 0, '#3a3a40', 0, 0, -fl); }
-    for (let i = 0; i < 9; i++) { const k = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, x0 = ((t * 9 + 600) % 2600) + X0 - 100, x = x0 - k * 3, z = -340 + sd * k * 2.6 + Math.sin(t * .1) * 80, fl = Math.sin(t * 5 + i) * .5; frame(x, RY + 95, z, -Math.PI / 2); B(.2, .16, .8, 0, 0, 0, '#8a7a66'); B(.1, .1, .4, 0, .05, -.55, '#1c1a18'); B(.9, .04, .3, -.5, 0, 0, '#6a5c4c', 0, 0, fl); B(.9, .04, .3, .5, 0, 0, '#6a5c4c', 0, 0, -fl); }   /* geese in a V */
+  ticks.push((t, dt) => { di = 0; BIRDS.begin();
+    for (const f of flocks) for (let i = 0; i < (low ? 7 : 11); i++) { const a = t * f.sp + i * .21 + Math.sin(i * 7) * .2, R = f.rad + Math.sin(i * 3.3 + t * .3) * 22, x = f.x + Math.cos(a) * R, z = f.z + Math.sin(a) * R, y = RY + f.h + Math.sin(i * 1.9 + t * .5) * 9 + heightAt(f.x, f.z), g0 = Math.sin(t * .6 + i * 1.7) > .2; BIRDS.fly('crow', x, y, z, -a, .3, g0 ? .25 : t * 8 + i, 1.15); }
+    for (let i = 0; i < 9; i++) { const k = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, x0 = ((t * 9 + 600) % 2600) + X0 - 100, x = x0 - k * 3, z = -340 + sd * k * 2.6 + Math.sin(t * .1) * 80, y = RY + 60 + Math.sin(t * .4 + i) * .6; BIRDS.fly('goose', x, y, z, Math.PI / 2, 0, t * 5 + i * .7, 1.2); } BIRDS.end(t);   /* geese in a V */
     for (const [x, y, z, c, ph] of KITES) { const kx = x + 14 + Math.sin(t * .7 + ph) * 5, ky = y + 16 + Math.sin(t * 1.1 + ph) * 3, kz = z + 5 + Math.cos(t * .5 + ph) * 6, dx = kx - x, dy = ky - y, dz = kz - z, L = Math.hypot(dx, dy, dz); frame((x + kx) / 2, (y + ky) / 2, (z + kz) / 2, Math.atan2(dx, dz), -Math.asin(dy / L)); B(.02, .02, L, 0, 0, 0, '#f4f1e8'); frame(kx, ky, kz, Math.atan2(dx, dz), -.6, Math.sin(t * 2 + ph) * .3); B(1.1, 1.1, .03, 0, 0, 0, c, 0, 0, .785); for (let k = 1; k < 4; k++) B(.14, .3, .02, Math.sin(t * 4 + k + ph) * .16, -.7 - k * .42, 0, k % 2 ? '#fff' : c); }
     for (const [cxx, czz, R, h, sp] of NPC) { const a = t * sp, x = cxx + Math.cos(a) * R, z = czz + Math.sin(a * 1.0) * R * .8, y = Math.max(Y(x, z) + 14, RY + h + Math.sin(t * .4 + R) * 8); frame(x, y, z, -a + (sp > 0 ? Math.PI : 0), -.14); B(.5, .16, .7, 0, 0, 0, '#f1f1f4'); B(.2, .1, .2, 0, -.1, -.3, '#1c1c20'); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { B(.06, .04, .6, dx * .3, .04, dz * .3, '#2a2c30', 0, dx * dz * .785); B(.56, .01, .56, dx * .52, .1, dz * .52, '#9aa3a8', 0, t * 30); } B(.08, .08, .08, 0, -.02, .36, Math.sin(t * 6) > 0 ? '#ff2a1c' : '#3a0a08'); }
     for (let i = di; i < DN && first; i++) { dyn.setMatrixAt(i, M.makeScale(0, 0, 0)); dyn.setColorAt(i, col.set('#000')); }

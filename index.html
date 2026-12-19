@@ -4253,8 +4253,6 @@ function stand() {              /* inside the ring, where the plaques face you *
 /* The name Ray does not get in without Ray's code (the relay keeps such a visitor out too). */
 try { if (sessionStorage.getItem('vrlab.kicked')) { sessionStorage.removeItem('vrlab.kicked'); document.getElementById('t-gone').textContent = 'Tu as été sorti du VR Lab.'; }
   if (sessionStorage.getItem('vrlab.idle')) { sessionStorage.removeItem('vrlab.idle'); document.getElementById('t-gone').textContent = 'Tu n’as pas bougé pendant 2 minutes, alors tu es sorti du VR Lab. Reviens quand tu veux !'; } } catch (_) {}
-/* Ray comes in with his tablet already open, on the map */
-function rayTablet() { if (!voixMine() || window.vrCarried) return; let n = 0; const t = setInterval(() => { if (++n > 60 || !voixMine()) return clearInterval(t); if (!(mode === 'desktop' || (mode === 'vr' && renderer.xr.isPresenting)) || n < 3) return; clearInterval(t); if (!phone.open) phone.openAt('carte'); }, 300); }
 function rayBlocked() {
   if (!(rayName() && !rayPass())) return false;
   const note = document.getElementById('t-note');
@@ -4264,7 +4262,7 @@ function rayBlocked() {
   return true;
 }
 function enterDesktop(byItself) {
-  if (rayBlocked()) return; rayTablet();
+  if (rayBlocked()) return;
   /* with friends on the line, talking is on from the start (the browser asks once) */
   if (company.live && !company.voiceOn && byItself !== true) company.startVoice();
   mode = 'desktop';
@@ -4332,7 +4330,7 @@ function reportResolution(session, scale, native) {
 
 renderer.xr.addEventListener('sessionstart', () => {
   company.resume && company.resume();
-  mode = 'vr'; rayTablet();
+  mode = 'vr';
   company.enter();
   if (gyro.on) stopGyro();          /* the headset owns the camera now */
   gate.classList.add('gone');
