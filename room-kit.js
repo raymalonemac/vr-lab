@@ -168,7 +168,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   let canvas = null;   /* something to paint on: there a finger draws, and does not turn the view */
   const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
     drawsAt: ray => !!canvas && ray.intersectObject(canvas, false).length > 0,
-    group, console: keys, update,
+    group, console: keys, update, seats,
     arm: async () => { open = true; if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
     allOff: () => { open = false; for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
     hud, start, floor: { w: W, d: D, margin },

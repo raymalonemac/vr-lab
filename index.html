@@ -320,6 +320,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.studio #gate { background: linear-gradient(180deg, rgba(3,6,10,.35), rgba(3,6,10,.78)); }
   /* the places of the lab, one after the other, behind the front page (accueil/, made by tools/film/film.js) */
   .film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; background: #05070c; } .film.on { opacity: 1; }
+  #film-son { position: fixed; z-index: 60; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: rgba(255,255,255,.86); background: rgba(6,10,16,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; } #film-son[hidden] { display: none; } #film-son.off .w, #film-son:not(.off) .x { display: none; }
   body #gate.filmed, body.studio #gate.filmed { background: linear-gradient(90deg, rgba(3,6,10,.3), rgba(3,6,10,0) 60%); }
   @media (min-width: 900px) { #gate.filmed { justify-items: start; padding-left: max(5vw, 34px); } #gate.filmed .card { width: min(460px, 46vw); padding: 30px 32px 24px; } }
   @media (max-height: 520px) { #gate .card { padding: 16px 22px 14px; max-height: calc(100vh - 16px); overflow-y: auto; } #gate .tagline, #gate .eyebrow { display: none; } #gate h1 { font-size: 22px; margin: 0 0 10px; } #gate #t-langs { margin-bottom: 10px; } #gate .note { font-size: 12px; } }
@@ -369,21 +370,26 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 
 <canvas id="gl"></canvas>
 
-<video class="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-<video class="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+<video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+<button id="film-son" type="button" hidden aria-label="Le son" title="Le son"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor" stroke="none"/><path class="w" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M15.6 9.6l5 5M20.6 9.6l-5 5"/></svg></button>
 <script>
-/* all the films, one after the other, melting into each other, round and round; each visit starts with another one. The next is fetched
-   while the present one plays. Nothing is fetched for somebody who is being carried from one place to another. */
-(function () { var V = [].slice.call(document.querySelectorAll('.film')), off = function () { V.forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} }); }; if (window.vrCarried) return off();
-  var L = ['propulseurs', 'quatre', 'rue', 'pluuume', 'musee', 'flash', 'pompiers', 'centre', 'pince', 'montagnes', 'patinoire', 'danse', 'cabine', 'espace', 'planetes'], i = 0, cur = 0, over = false, timer = 0; try { i = (+localStorage.getItem('vrlab.film') || 0) % L.length; localStorage.setItem('vrlab.film', (i + 1) % L.length); } catch (_) {}
-  var gate = function () { return document.getElementById('gate'); }, load = function (v, n) { v.poster = 'accueil/' + n + '.jpg'; v.src = 'accueil/' + n + '.mp4'; v.muted = true; };
-  var show = function () { if (over) return; var v = V[cur], w = V[1 - cur], gone = false; var next = function () { if (gone || over) return; gone = true; clearTimeout(timer); i = (i + 1) % L.length; cur = 1 - cur; show(); };
-    var go = function () { v.classList.add('on'); w.classList.remove('on'); gate().classList.add('filmed'); setTimeout(function () { if (!over && V[1 - cur] === w) load(w, L[(i + 1) % L.length]); if (!over && V[1 - cur] === w) w.preload = 'auto'; }, 1800); };
-    var im = new Image(); im.onload = im.onerror = go; im.src = v.poster; v.ontimeupdate = function () { if (v.duration && v.currentTime > v.duration - 1.2) next(); }; v.onended = next; clearTimeout(timer); timer = setTimeout(next, 16000);
-    var p = v.play(); if (p) p.catch(function () { clearTimeout(timer); timer = setTimeout(next, 7000); }); };   /* a phone saving its battery shows the pictures in turn */
-  /* one still picture first; the films only start once the lab itself is in, so that they never slow it down */
-  V[0].poster = 'accueil/' + L[i] + '.jpg'; V[0].classList.add('on'); var begin = function () { if (over) return; if (document.body.classList.contains('booting')) return setTimeout(begin, 300); load(V[0], L[i]); show(); };
-  addEventListener('DOMContentLoaded', function () { gate().classList.add('filmed'); begin(); new MutationObserver(function () { if (!over && gate().classList.contains('gone')) { over = true; clearTimeout(timer); V.forEach(function (v) { v.classList.remove('on'); }); setTimeout(off, 1200); } }).observe(gate(), { attributes: true, attributeFilter: ['class'] }); }); })();
+/* one film of all the places, picture and sound melting from each into the next, round and round (accueil/collage.mp4, made by
+   tools/film/collage.py, which also writes the list of where each place begins). A visit starts with one place, the next visit with the
+   one after. A browser lets a page make a sound only once it has been touched: the sound rises with the first touch, and the speaker
+   puts it out (kept for next time). Nothing is fetched for somebody who is being carried from one place to another. */
+(function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
+  var C = /*collage*/[['propulseurs', 0.7], ['rue', 7.1], ['serre', 11.9], ['pluuume', 17.5], ['patinoire', 22.3], ['pizza', 27.1], ['montagnes', 31.9], ['musee', 36.9], ['quatre', 42.5], ['pompiers', 47.3], ['danse', 53.1], ['bakery', 58.3], ['centre', 63.1], ['flash', 67.9], ['luthier', 72.7], ['cabine', 77.5], ['espace', 81.9], ['pince', 87.1], ['planetes', 93.5]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
+  try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
+  var gate = function () { return document.getElementById('gate'); }, icon = function () { k.className = v.muted ? 'off' : ''; k.setAttribute('aria-pressed', String(!v.muted)); };
+  var to = function (x, ms, then) { clearInterval(fade); var a = v.volume, t0 = Date.now(); fade = setInterval(function () { var u = Math.min(1, (Date.now() - t0) / ms); try { v.volume = a + (x - a) * u; } catch (_) {} if (u >= 1) { clearInterval(fade); if (then) then(); } }, 40); };
+  var aloud = function () { if (over || !want || !v.muted || !v.getAttribute('src')) return; try { v.volume = 0; } catch (_) {} v.muted = false; var p = v.play(); if (p) p.then(function () { to(LOUD, 1600); icon(); }, function () { v.muted = true; icon(); var q = v.play(); if (q) q.catch(function () {}); }); };
+  var hushed = function () { to(0, 350, function () { v.muted = true; icon(); }); };
+  v.poster = 'accueil/' + C[i][0] + '.jpg'; v.classList.add('on');   /* a still picture first; the film only starts once the lab itself is in, so that it never slows it down */
+  var begin = function () { if (over) return; if (document.body.classList.contains('booting')) return setTimeout(begin, 300); v.onloadedmetadata = function () { try { v.currentTime = C[i][1]; } catch (_) {} }; v.onplaying = function () { k.hidden = over; icon(); }; v.src = 'accueil/collage.mp4'; v.muted = true; var p = v.play(); if (p) p.then(aloud, function () {}); };
+  k.onclick = function (e) { e.stopPropagation(); want = v.muted; try { localStorage.setItem('vrlab.film.son', want ? '1' : '0'); } catch (_) {} if (want) aloud(); else hushed(); };
+  ['pointerup', 'touchend', 'keydown'].forEach(function (n) { addEventListener(n, function (e) { if (k.contains(e.target) || (e.target.closest && e.target.closest('#btn-vr, #btn-desk'))) return; aloud(); }, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (over || !v.getAttribute('src')) return; if (document.hidden) v.pause(); else { var p = v.play(); if (p) p.catch(function () {}); } });
+  addEventListener('DOMContentLoaded', function () { gate().classList.add('filmed'); begin(); new MutationObserver(function () { if (!over && gate().classList.contains('gone')) { over = true; k.hidden = true; v.classList.remove('on'); to(0, 900); setTimeout(off, 1200); } }).observe(gate(), { attributes: true, attributeFilter: ['class'] }); }); })();
 </script>
 <div id="gate">
   <div class="card">

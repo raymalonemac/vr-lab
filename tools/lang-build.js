@@ -9,3 +9,4 @@ const out = fr.filter(s => !/^[\p{L}’' -]+$/u.test(s) || quiz.has(s) || T[0][s
 
 require('child_process').execSync('node ' + JSON.stringify(path.join(__dirname, 'pluuume-voix.mjs')), { stdio: 'inherit' });   /* Pluuume's own sentences */
 require('child_process').execSync('node ' + JSON.stringify(path.join(__dirname, 'quiz-voix.mjs')), { stdio: 'inherit' });
+require('child_process').execSync('node ' + JSON.stringify(path.join(__dirname, 'jeux-voix.mjs')), { stdio: 'inherit' });   /* the rooms' games */

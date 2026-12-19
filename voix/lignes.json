@@ -22497,5 +22497,3953 @@
  {
   "t": "百万",
   "l": "ja"
+ },
+ "La tour de crêpes",
+ {
+  "t": "The pancake tower",
+  "l": "en"
+ },
+ {
+  "t": "La torre de tortitas",
+  "l": "es"
+ },
+ {
+  "t": "煎饼塔",
+  "l": "zh"
+ },
+ {
+  "t": "パンケーキタワー",
+  "l": "ja"
+ },
+ "Pizza sur commande",
+ {
+  "t": "Pizza to order",
+  "l": "en"
+ },
+ {
+  "t": "Pizza a pedido",
+  "l": "es"
+ },
+ {
+  "t": "点单披萨",
+  "l": "zh"
+ },
+ {
+  "t": "注文ピザ",
+  "l": "ja"
+ },
+ "Les livres jumeaux",
+ {
+  "t": "The twin books",
+  "l": "en"
+ },
+ {
+  "t": "Los libros gemelos",
+  "l": "es"
+ },
+ {
+  "t": "双胞胎书",
+  "l": "zh"
+ },
+ {
+  "t": "ふたごの本",
+  "l": "ja"
+ },
+ "Le DJ du quartier",
+ {
+  "t": "The neighbourhood DJ",
+  "l": "en"
+ },
+ {
+  "t": "El DJ del barrio",
+  "l": "es"
+ },
+ {
+  "t": "街区DJ",
+  "l": "zh"
+ },
+ {
+  "t": "街のDJ",
+  "l": "ja"
+ },
+ "Le bouquet",
+ {
+  "t": "The bouquet",
+  "l": "en"
+ },
+ {
+  "t": "El ramo",
+  "l": "es"
+ },
+ {
+  "t": "花束",
+  "l": "zh"
+ },
+ {
+  "t": "花束",
+  "l": "ja"
+ },
+ "À toi les ciseaux",
+ {
+  "t": "You hold the scissors",
+  "l": "en"
+ },
+ {
+  "t": "Tú tienes las tijeras",
+  "l": "es"
+ },
+ {
+  "t": "剪刀交给你",
+  "l": "zh"
+ },
+ {
+  "t": "ハサミはきみに",
+  "l": "ja"
+ },
+ "Le groom de l’ascenseur",
+ {
+  "t": "The lift attendant",
+  "l": "en"
+ },
+ {
+  "t": "El botones del ascensor",
+  "l": "es"
+ },
+ {
+  "t": "电梯小管家",
+  "l": "zh"
+ },
+ {
+  "t": "エレベーター係",
+  "l": "ja"
+ },
+ "La tour d’anneaux",
+ {
+  "t": "The ring tower",
+  "l": "en"
+ },
+ {
+  "t": "La torre de aros",
+  "l": "es"
+ },
+ {
+  "t": "圆环塔",
+  "l": "zh"
+ },
+ {
+  "t": "リングタワー",
+  "l": "ja"
+ },
+ "Le cornet géant",
+ {
+  "t": "The giant cone",
+  "l": "en"
+ },
+ {
+  "t": "El cucurucho gigante",
+  "l": "es"
+ },
+ {
+  "t": "巨型甜筒",
+  "l": "zh"
+ },
+ {
+  "t": "巨大アイス",
+  "l": "ja"
+ },
+ "Les trésors du musée",
+ {
+  "t": "The museum’s treasures",
+  "l": "en"
+ },
+ {
+  "t": "Los tesoros del museo",
+  "l": "es"
+ },
+ {
+  "t": "博物馆宝藏",
+  "l": "zh"
+ },
+ {
+  "t": "博物館の宝物",
+  "l": "ja"
+ },
+ "Le repas des poissons",
+ {
+  "t": "The fishes’ meal",
+  "l": "en"
+ },
+ {
+  "t": "La comida de los peces",
+  "l": "es"
+ },
+ {
+  "t": "喂鱼时间",
+  "l": "zh"
+ },
+ {
+  "t": "魚のごはん",
+  "l": "ja"
+ },
+ "À toi de lancer !",
+ {
+  "t": "Your turn to bowl!",
+  "l": "en"
+ },
+ {
+  "t": "¡Te toca lanzar!",
+  "l": "es"
+ },
+ {
+  "t": "轮到你投球！",
+  "l": "zh"
+ },
+ {
+  "t": "きみの番だ！",
+  "l": "ja"
+ },
+ "La boîte de chocolats",
+ {
+  "t": "The box of chocolates",
+  "l": "en"
+ },
+ {
+  "t": "La caja de bombones",
+  "l": "es"
+ },
+ {
+  "t": "巧克力礼盒",
+  "l": "zh"
+ },
+ {
+  "t": "チョコの箱",
+  "l": "ja"
+ },
+ "Va chercher !",
+ {
+  "t": "Fetch!",
+  "l": "en"
+ },
+ {
+  "t": "¡Busca!",
+  "l": "es"
+ },
+ {
+  "t": "去捡球！",
+  "l": "zh"
+ },
+ {
+  "t": "とっておいで！",
+  "l": "ja"
+ },
+ "Au feu, les pompiers !",
+ {
+  "t": "Fire! Call the firemen!",
+  "l": "en"
+ },
+ {
+  "t": "¡Fuego, bomberos!",
+  "l": "es"
+ },
+ {
+  "t": "着火了，消防员！",
+  "l": "zh"
+ },
+ {
+  "t": "火事だ、消防士！",
+  "l": "ja"
+ },
+ "La mélodie des cloches",
+ {
+  "t": "The melody of the bells",
+  "l": "en"
+ },
+ {
+  "t": "La melodía de las campanas",
+  "l": "es"
+ },
+ {
+  "t": "铃铛旋律",
+  "l": "zh"
+ },
+ {
+  "t": "ベルのメロディー",
+  "l": "ja"
+ },
+ "Le ballet des papillons",
+ {
+  "t": "The butterfly ballet",
+  "l": "en"
+ },
+ {
+  "t": "El ballet de las mariposas",
+  "l": "es"
+ },
+ {
+  "t": "蝴蝶之舞",
+  "l": "zh"
+ },
+ {
+  "t": "ちょうのバレエ",
+  "l": "ja"
+ },
+ "Le tri des cadeaux",
+ {
+  "t": "Sorting the presents",
+  "l": "en"
+ },
+ {
+  "t": "Clasifica los regalos",
+  "l": "es"
+ },
+ {
+  "t": "礼物分类",
+  "l": "zh"
+ },
+ {
+  "t": "プレゼント分け",
+  "l": "ja"
+ },
+ "Tirs au but",
+ {
+  "t": "Penalty shots",
+  "l": "en"
+ },
+ {
+  "t": "Tiros al arco",
+  "l": "es"
+ },
+ {
+  "t": "射门",
+  "l": "zh"
+ },
+ {
+  "t": "シュートゲーム",
+  "l": "ja"
+ },
+ "La tire sur la neige",
+ {
+  "t": "Taffy on the snow",
+  "l": "en"
+ },
+ {
+  "t": "Caramelo sobre la nieve",
+  "l": "es"
+ },
+ {
+  "t": "雪上枫糖",
+  "l": "zh"
+ },
+ {
+  "t": "雪の上のメープル",
+  "l": "ja"
+ },
+ "Le trou des étoiles",
+ {
+  "t": "The hole of the stars",
+  "l": "en"
+ },
+ {
+  "t": "El hoyo de las estrellas",
+  "l": "es"
+ },
+ {
+  "t": "星星球洞",
+  "l": "zh"
+ },
+ {
+  "t": "星のホール",
+  "l": "ja"
+ },
+ "Ta toile",
+ {
+  "t": "Your canvas",
+  "l": "en"
+ },
+ {
+  "t": "Tu lienzo",
+  "l": "es"
+ },
+ {
+  "t": "你的画布",
+  "l": "zh"
+ },
+ {
+  "t": "きみのキャンバス",
+  "l": "ja"
+ },
+ "Le gâteau à étages",
+ {
+  "t": "The layer cake",
+  "l": "en"
+ },
+ {
+  "t": "El pastel de pisos",
+  "l": "es"
+ },
+ {
+  "t": "多层蛋糕",
+  "l": "zh"
+ },
+ {
+  "t": "段重ねケーキ",
+  "l": "ja"
+ },
+ "Le tour des gobelets",
+ {
+  "t": "The trick of the cups",
+  "l": "en"
+ },
+ {
+  "t": "El truco de los vasos",
+  "l": "es"
+ },
+ {
+  "t": "杯子魔术",
+  "l": "zh"
+ },
+ {
+  "t": "カップのマジック",
+  "l": "ja"
+ },
+ "La danse des pantins",
+ {
+  "t": "The puppets’ dance",
+  "l": "en"
+ },
+ {
+  "t": "El baile de los títeres",
+  "l": "es"
+ },
+ {
+  "t": "木偶之舞",
+  "l": "zh"
+ },
+ {
+  "t": "あやつり人形のダンス",
+  "l": "ja"
+ },
+ "La pêche aux canards",
+ {
+  "t": "Duck fishing",
+  "l": "en"
+ },
+ {
+  "t": "La pesca de patos",
+  "l": "es"
+ },
+ {
+  "t": "钓小鸭",
+  "l": "zh"
+ },
+ {
+  "t": "アヒルつり",
+  "l": "ja"
+ },
+ "Jusqu’au sommet",
+ {
+  "t": "To the top",
+  "l": "en"
+ },
+ {
+  "t": "Hasta la cima",
+  "l": "es"
+ },
+ {
+  "t": "登顶",
+  "l": "zh"
+ },
+ {
+  "t": "てっぺんまで",
+  "l": "ja"
+ },
+ "Compose ton train",
+ {
+  "t": "Make your train",
+  "l": "en"
+ },
+ {
+  "t": "Arma tu tren",
+  "l": "es"
+ },
+ {
+  "t": "组装你的火车",
+  "l": "zh"
+ },
+ {
+  "t": "列車をつなごう",
+  "l": "ja"
+ },
+ "Puissance 4",
+ {
+  "t": "Four in a row",
+  "l": "en"
+ },
+ {
+  "t": "Cuatro en raya",
+  "l": "es"
+ },
+ {
+  "t": "四子棋",
+  "l": "zh"
+ },
+ {
+  "t": "四目ならべ",
+  "l": "ja"
+ },
+ "La trousse de secours",
+ {
+  "t": "The first-aid kit",
+  "l": "en"
+ },
+ {
+  "t": "El botiquín",
+  "l": "es"
+ },
+ {
+  "t": "急救包",
+  "l": "zh"
+ },
+ {
+  "t": "救急箱",
+  "l": "ja"
+ },
+ "Le plateau du chef",
+ {
+  "t": "The chef’s platter",
+  "l": "en"
+ },
+ {
+  "t": "La bandeja del chef",
+  "l": "es"
+ },
+ {
+  "t": "主厨拼盘",
+  "l": "zh"
+ },
+ {
+  "t": "シェフの盛り合わせ",
+  "l": "ja"
+ },
+ "Le chimiste des couleurs",
+ {
+  "t": "The colour chemist",
+  "l": "en"
+ },
+ {
+  "t": "El químico de los colores",
+  "l": "es"
+ },
+ {
+  "t": "色彩化学家",
+  "l": "zh"
+ },
+ {
+  "t": "色の化学者",
+  "l": "ja"
+ },
+ "Quelle heure est-il ?",
+ {
+  "t": "What time is it?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué hora es?",
+  "l": "es"
+ },
+ {
+  "t": "现在几点？",
+  "l": "zh"
+ },
+ {
+  "t": "いま何時？",
+  "l": "ja"
+ },
+ "Le tri du courrier",
+ {
+  "t": "Sorting the mail",
+  "l": "en"
+ },
+ {
+  "t": "Clasifica el correo",
+  "l": "es"
+ },
+ {
+  "t": "分拣邮件",
+  "l": "zh"
+ },
+ {
+  "t": "郵便の仕分け",
+  "l": "ja"
+ },
+ "Présente la météo",
+ {
+  "t": "Present the weather",
+  "l": "en"
+ },
+ {
+  "t": "Presenta el tiempo",
+  "l": "es"
+ },
+ {
+  "t": "播报天气",
+  "l": "zh"
+ },
+ {
+  "t": "天気予報をしよう",
+  "l": "ja"
+ },
+ "Le rythme du cœur",
+ {
+  "t": "The heart’s rhythm",
+  "l": "en"
+ },
+ {
+  "t": "El ritmo del corazón",
+  "l": "es"
+ },
+ {
+  "t": "心跳节奏",
+  "l": "zh"
+ },
+ {
+  "t": "心臓のリズム",
+  "l": "ja"
+ },
+ "Le café du client",
+ {
+  "t": "The customer’s coffee",
+  "l": "en"
+ },
+ {
+  "t": "El café del cliente",
+  "l": "es"
+ },
+ {
+  "t": "客人的咖啡",
+  "l": "zh"
+ },
+ {
+  "t": "お客さんのコーヒー",
+  "l": "ja"
+ },
+ "Les tableaux jumeaux",
+ {
+  "t": "The twin paintings",
+  "l": "en"
+ },
+ {
+  "t": "Los cuadros gemelos",
+  "l": "es"
+ },
+ {
+  "t": "双胞胎画",
+  "l": "zh"
+ },
+ {
+  "t": "ふたごの絵",
+  "l": "ja"
+ },
+ "Le coup de marteau",
+ {
+  "t": "The hammer blow",
+  "l": "en"
+ },
+ {
+  "t": "El golpe de martillo",
+  "l": "es"
+ },
+ {
+  "t": "大力锤",
+  "l": "zh"
+ },
+ {
+  "t": "ハンマーゲーム",
+  "l": "ja"
+ },
+ "La pluie de maïs soufflé",
+ {
+  "t": "The popcorn rain",
+  "l": "en"
+ },
+ {
+  "t": "La lluvia de palomitas",
+  "l": "es"
+ },
+ {
+  "t": "爆米花雨",
+  "l": "zh"
+ },
+ {
+  "t": "ポップコーンの雨",
+  "l": "ja"
+ },
+ "Le fer à cheval",
+ {
+  "t": "The horseshoe",
+  "l": "en"
+ },
+ {
+  "t": "La herradura",
+  "l": "es"
+ },
+ {
+  "t": "马蹄铁",
+  "l": "zh"
+ },
+ {
+  "t": "蹄鉄なげ",
+  "l": "ja"
+ },
+ "Le panier du potager",
+ {
+  "t": "The garden basket",
+  "l": "en"
+ },
+ {
+  "t": "La cesta del huerto",
+  "l": "es"
+ },
+ {
+  "t": "菜园篮子",
+  "l": "zh"
+ },
+ {
+  "t": "畑のかご",
+  "l": "ja"
+ },
+ "Appuie au bon moment pour empiler",
+ {
+  "t": "Press at the right moment to stack",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa en el momento justo para apilar",
+  "l": "es"
+ },
+ {
+  "t": "看准时机按下叠放",
+  "l": "zh"
+ },
+ {
+  "t": "タイミングよく押して重ねよう",
+  "l": "ja"
+ },
+ "Empiler",
+ {
+  "t": "Stack",
+  "l": "en"
+ },
+ {
+  "t": "Apilar",
+  "l": "es"
+ },
+ {
+  "t": "叠上",
+  "l": "zh"
+ },
+ {
+  "t": "重ねる",
+  "l": "ja"
+ },
+ "Poser",
+ {
+  "t": "Poner",
+  "l": "es"
+ },
+ {
+  "t": "放下",
+  "l": "zh"
+ },
+ {
+  "t": "置く",
+  "l": "ja"
+ },
+ "Une boule !",
+ {
+  "t": "One scoop!",
+  "l": "en"
+ },
+ {
+  "t": "¡Una bola!",
+  "l": "es"
+ },
+ {
+  "t": "来一球！",
+  "l": "zh"
+ },
+ {
+  "t": "もう一玉！",
+  "l": "ja"
+ },
+ "Prépare ceci :",
+ {
+  "t": "Prepare this:",
+  "l": "en"
+ },
+ {
+  "t": "Prepara esto:",
+  "l": "es"
+ },
+ {
+  "t": "请准备：",
+  "l": "zh"
+ },
+ {
+  "t": "これを用意して：",
+  "l": "ja"
+ },
+ "Une pizza avec :",
+ {
+  "t": "A pizza with:",
+  "l": "en"
+ },
+ {
+  "t": "Una pizza con:",
+  "l": "es"
+ },
+ {
+  "t": "披萨配料：",
+  "l": "zh"
+ },
+ {
+  "t": "ピザの具：",
+  "l": "ja"
+ },
+ "Un bouquet avec :",
+ {
+  "t": "A bouquet with:",
+  "l": "en"
+ },
+ {
+  "t": "Un ramo con:",
+  "l": "es"
+ },
+ {
+  "t": "花束要有：",
+  "l": "zh"
+ },
+ {
+  "t": "花束に入れる花：",
+  "l": "ja"
+ },
+ "Remplis la boîte :",
+ {
+  "t": "Fill the box:",
+  "l": "en"
+ },
+ {
+  "t": "Llena la caja:",
+  "l": "es"
+ },
+ {
+  "t": "装满盒子：",
+  "l": "zh"
+ },
+ {
+  "t": "箱につめよう：",
+  "l": "ja"
+ },
+ "Un gâteau, de bas en haut :",
+ {
+  "t": "A cake, from bottom to top:",
+  "l": "en"
+ },
+ {
+  "t": "Un pastel, de abajo arriba:",
+  "l": "es"
+ },
+ {
+  "t": "蛋糕，从下到上：",
+  "l": "zh"
+ },
+ {
+  "t": "ケーキ、下から順に：",
+  "l": "ja"
+ },
+ "Accroche les wagons :",
+ {
+  "t": "Hook up the cars:",
+  "l": "en"
+ },
+ {
+  "t": "Engancha los vagones:",
+  "l": "es"
+ },
+ {
+  "t": "挂上车厢：",
+  "l": "zh"
+ },
+ {
+  "t": "車両をつなごう：",
+  "l": "ja"
+ },
+ "Prépare le plateau :",
+ {
+  "t": "Prepare the platter:",
+  "l": "en"
+ },
+ {
+  "t": "Prepara la bandeja:",
+  "l": "es"
+ },
+ {
+  "t": "准备拼盘：",
+  "l": "zh"
+ },
+ {
+  "t": "盛り合わせを作ろう：",
+  "l": "ja"
+ },
+ "Dans la tasse, de bas en haut :",
+ {
+  "t": "In the cup, from bottom to top:",
+  "l": "en"
+ },
+ {
+  "t": "En la taza, de abajo arriba:",
+  "l": "es"
+ },
+ {
+  "t": "杯中，从下到上：",
+  "l": "zh"
+ },
+ {
+  "t": "カップに、下から順に：",
+  "l": "ja"
+ },
+ "Appuie dans l’ordre demandé",
+ {
+  "t": "Press in the order asked",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa en el orden pedido",
+  "l": "es"
+ },
+ {
+  "t": "按要求的顺序点按",
+  "l": "zh"
+ },
+ {
+  "t": "順番どおりに押そう",
+  "l": "ja"
+ },
+ "Tomate",
+ {
+  "t": "Tomato",
+  "l": "en"
+ },
+ {
+  "t": "Tomate",
+  "l": "es"
+ },
+ {
+  "t": "番茄",
+  "l": "zh"
+ },
+ {
+  "t": "トマト",
+  "l": "ja"
+ },
+ "Champignon",
+ {
+  "t": "Mushroom",
+  "l": "en"
+ },
+ {
+  "t": "Champiñón",
+  "l": "es"
+ },
+ {
+  "t": "蘑菇",
+  "l": "zh"
+ },
+ {
+  "t": "きのこ",
+  "l": "ja"
+ },
+ "Olive",
+ {
+  "t": "Olive",
+  "l": "en"
+ },
+ {
+  "t": "Aceituna",
+  "l": "es"
+ },
+ {
+  "t": "橄榄",
+  "l": "zh"
+ },
+ {
+  "t": "オリーブ",
+  "l": "ja"
+ },
+ "Basilic",
+ {
+  "t": "Basil",
+  "l": "en"
+ },
+ {
+  "t": "Albahaca",
+  "l": "es"
+ },
+ {
+  "t": "罗勒",
+  "l": "zh"
+ },
+ {
+  "t": "バジル",
+  "l": "ja"
+ },
+ "Fromage",
+ {
+  "t": "Cheese",
+  "l": "en"
+ },
+ {
+  "t": "Queso",
+  "l": "es"
+ },
+ {
+  "t": "奶酪",
+  "l": "zh"
+ },
+ {
+  "t": "チーズ",
+  "l": "ja"
+ },
+ "Rose",
+ {
+  "t": "Rose",
+  "l": "en"
+ },
+ {
+  "t": "Rosa",
+  "l": "es"
+ },
+ {
+  "t": "玫瑰",
+  "l": "zh"
+ },
+ {
+  "t": "バラ",
+  "l": "ja"
+ },
+ "Tulipe",
+ {
+  "t": "Tulip",
+  "l": "en"
+ },
+ {
+  "t": "Tulipán",
+  "l": "es"
+ },
+ {
+  "t": "郁金香",
+  "l": "zh"
+ },
+ {
+  "t": "チューリップ",
+  "l": "ja"
+ },
+ "Marguerite",
+ {
+  "t": "Daisy",
+  "l": "en"
+ },
+ {
+  "t": "Margarita",
+  "l": "es"
+ },
+ {
+  "t": "雏菊",
+  "l": "zh"
+ },
+ {
+  "t": "デイジー",
+  "l": "ja"
+ },
+ "Iris",
+ {
+  "t": "Iris",
+  "l": "en"
+ },
+ {
+  "t": "Iris",
+  "l": "es"
+ },
+ {
+  "t": "鸢尾花",
+  "l": "zh"
+ },
+ {
+  "t": "アイリス",
+  "l": "ja"
+ },
+ "Bleuet",
+ {
+  "t": "Cornflower",
+  "l": "en"
+ },
+ {
+  "t": "Aciano",
+  "l": "es"
+ },
+ {
+  "t": "矢车菊",
+  "l": "zh"
+ },
+ {
+  "t": "ヤグルマギク",
+  "l": "ja"
+ },
+ "Noir",
+ {
+  "t": "Dark",
+  "l": "en"
+ },
+ {
+  "t": "Negro",
+  "l": "es"
+ },
+ {
+  "t": "黑巧",
+  "l": "zh"
+ },
+ {
+  "t": "ダーク",
+  "l": "ja"
+ },
+ "Lait",
+ {
+  "t": "Milk",
+  "l": "en"
+ },
+ {
+  "t": "Leche",
+  "l": "es"
+ },
+ {
+  "t": "ミルク",
+  "l": "ja"
+ },
+ "Blanc",
+ {
+  "t": "White",
+  "l": "en"
+ },
+ {
+  "t": "Blanco",
+  "l": "es"
+ },
+ {
+  "t": "ホワイト",
+  "l": "ja"
+ },
+ "Fraise",
+ {
+  "t": "Strawberry",
+  "l": "en"
+ },
+ {
+  "t": "Fresa",
+  "l": "es"
+ },
+ {
+  "t": "草莓",
+  "l": "zh"
+ },
+ {
+  "t": "いちご",
+  "l": "ja"
+ },
+ "Pistache",
+ {
+  "t": "Pistachio",
+  "l": "en"
+ },
+ {
+  "t": "Pistacho",
+  "l": "es"
+ },
+ {
+  "t": "开心果",
+  "l": "zh"
+ },
+ {
+  "t": "ピスタチオ",
+  "l": "ja"
+ },
+ "Vanille",
+ {
+  "t": "Vanilla",
+  "l": "en"
+ },
+ {
+  "t": "Vainilla",
+  "l": "es"
+ },
+ {
+  "t": "香草",
+  "l": "zh"
+ },
+ {
+  "t": "バニラ",
+  "l": "ja"
+ },
+ "Chocolat",
+ {
+  "t": "Chocolate",
+  "l": "en"
+ },
+ {
+  "t": "Chocolate",
+  "l": "es"
+ },
+ {
+  "t": "チョコ",
+  "l": "ja"
+ },
+ "Crème",
+ {
+  "t": "Cream",
+  "l": "en"
+ },
+ {
+  "t": "Crema",
+  "l": "es"
+ },
+ {
+  "t": "奶油",
+  "l": "zh"
+ },
+ {
+  "t": "クリーム",
+  "l": "ja"
+ },
+ "Rouge",
+ {
+  "t": "Red",
+  "l": "en"
+ },
+ {
+  "t": "Rojo",
+  "l": "es"
+ },
+ "Bleu",
+ {
+  "t": "Blue",
+  "l": "en"
+ },
+ {
+  "t": "Azul",
+  "l": "es"
+ },
+ "Vert",
+ {
+  "t": "Green",
+  "l": "en"
+ },
+ {
+  "t": "Verde",
+  "l": "es"
+ },
+ {
+  "t": "绿色",
+  "l": "zh"
+ },
+ {
+  "t": "緑",
+  "l": "ja"
+ },
+ "Jaune",
+ {
+  "t": "Yellow",
+  "l": "en"
+ },
+ {
+  "t": "Amarillo",
+  "l": "es"
+ },
+ {
+  "t": "黄",
+  "l": "ja"
+ },
+ "Violet",
+ {
+  "t": "Purple",
+  "l": "en"
+ },
+ {
+  "t": "Violeta",
+  "l": "es"
+ },
+ {
+  "t": "紫",
+  "l": "ja"
+ },
+ "Saumon",
+ {
+  "t": "Salmon",
+  "l": "en"
+ },
+ {
+  "t": "Salmón",
+  "l": "es"
+ },
+ {
+  "t": "三文鱼",
+  "l": "zh"
+ },
+ {
+  "t": "サーモン",
+  "l": "ja"
+ },
+ "Thon",
+ {
+  "t": "Tuna",
+  "l": "en"
+ },
+ {
+  "t": "Atún",
+  "l": "es"
+ },
+ {
+  "t": "金枪鱼",
+  "l": "zh"
+ },
+ {
+  "t": "まぐろ",
+  "l": "ja"
+ },
+ "Crevette",
+ {
+  "t": "Shrimp",
+  "l": "en"
+ },
+ {
+  "t": "Gamba",
+  "l": "es"
+ },
+ {
+  "t": "虾",
+  "l": "zh"
+ },
+ {
+  "t": "えび",
+  "l": "ja"
+ },
+ "Omelette",
+ {
+  "t": "Omelette",
+  "l": "en"
+ },
+ {
+  "t": "Tortilla",
+  "l": "es"
+ },
+ {
+  "t": "玉子",
+  "l": "zh"
+ },
+ {
+  "t": "たまご",
+  "l": "ja"
+ },
+ "Maki",
+ {
+  "t": "Maki",
+  "l": "en"
+ },
+ {
+  "t": "Maki",
+  "l": "es"
+ },
+ {
+  "t": "寿司卷",
+  "l": "zh"
+ },
+ {
+  "t": "巻きずし",
+  "l": "ja"
+ },
+ "Café",
+ {
+  "t": "Coffee",
+  "l": "en"
+ },
+ {
+  "t": "Café",
+  "l": "es"
+ },
+ {
+  "t": "咖啡",
+  "l": "zh"
+ },
+ {
+  "t": "コーヒー",
+  "l": "ja"
+ },
+ "Mousse",
+ {
+  "t": "Foam",
+  "l": "en"
+ },
+ {
+  "t": "Espuma",
+  "l": "es"
+ },
+ {
+  "t": "奶泡",
+  "l": "zh"
+ },
+ {
+  "t": "フォーム",
+  "l": "ja"
+ },
+ "Caramel",
+ {
+  "t": "Caramel",
+  "l": "en"
+ },
+ {
+  "t": "Caramelo",
+  "l": "es"
+ },
+ {
+  "t": "焦糖",
+  "l": "zh"
+ },
+ {
+  "t": "キャラメル",
+  "l": "ja"
+ },
+ "Cacao",
+ {
+  "t": "Cocoa",
+  "l": "en"
+ },
+ {
+  "t": "Cacao",
+  "l": "es"
+ },
+ {
+  "t": "可可",
+  "l": "zh"
+ },
+ {
+  "t": "ココア",
+  "l": "ja"
+ },
+ "Écoute, puis répète",
+ {
+  "t": "Listen, then repeat",
+  "l": "en"
+ },
+ {
+  "t": "Escucha y repite",
+  "l": "es"
+ },
+ {
+  "t": "先听，再重复",
+  "l": "zh"
+ },
+ {
+  "t": "聞いて、まねしてね",
+  "l": "ja"
+ },
+ "Regarde danser, puis refais",
+ {
+  "t": "Watch the dance, then do it",
+  "l": "en"
+ },
+ {
+  "t": "Mira el baile y repítelo",
+  "l": "es"
+ },
+ {
+  "t": "看舞步，再跟着做",
+  "l": "zh"
+ },
+ {
+  "t": "ダンスを見て、まねしてね",
+  "l": "ja"
+ },
+ "Appuie pour commencer",
+ {
+  "t": "Press to start",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa para empezar",
+  "l": "es"
+ },
+ {
+  "t": "点按开始",
+  "l": "zh"
+ },
+ {
+  "t": "押してスタート",
+  "l": "ja"
+ },
+ "Appuie pour recommencer",
+ {
+  "t": "Press to play again",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa para jugar otra vez",
+  "l": "es"
+ },
+ {
+  "t": "点按再玩一次",
+  "l": "zh"
+ },
+ {
+  "t": "押してもう一度",
+  "l": "ja"
+ },
+ "Commencer",
+ {
+  "t": "Start",
+  "l": "en"
+ },
+ {
+  "t": "Empezar",
+  "l": "es"
+ },
+ {
+  "t": "开始",
+  "l": "zh"
+ },
+ {
+  "t": "スタート",
+  "l": "ja"
+ },
+ "À toi !",
+ {
+  "t": "Your turn!",
+  "l": "en"
+ },
+ {
+  "t": "¡Te toca!",
+  "l": "es"
+ },
+ {
+  "t": "到你了！",
+  "l": "zh"
+ },
+ {
+  "t": "きみの番！",
+  "l": "ja"
+ },
+ "Presque ! On recommence.",
+ {
+  "t": "Almost! Let’s start again.",
+  "l": "en"
+ },
+ {
+  "t": "¡Casi! Empezamos de nuevo.",
+  "l": "es"
+ },
+ {
+  "t": "差一点！重新来。",
+  "l": "zh"
+ },
+ {
+  "t": "おしい！もう一度。",
+  "l": "ja"
+ },
+ "Presque !",
+ {
+  "t": "Almost!",
+  "l": "en"
+ },
+ {
+  "t": "¡Casi!",
+  "l": "es"
+ },
+ {
+  "t": "差一点！",
+  "l": "zh"
+ },
+ {
+  "t": "おしい！",
+  "l": "ja"
+ },
+ "Saute",
+ {
+  "t": "Jump",
+  "l": "en"
+ },
+ {
+  "t": "Salta",
+  "l": "es"
+ },
+ {
+  "t": "跳",
+  "l": "zh"
+ },
+ {
+  "t": "ジャンプ",
+  "l": "ja"
+ },
+ "Tourne",
+ {
+  "t": "Turn",
+  "l": "en"
+ },
+ {
+  "t": "Gira",
+  "l": "es"
+ },
+ {
+  "t": "转圈",
+  "l": "zh"
+ },
+ {
+  "t": "まわる",
+  "l": "ja"
+ },
+ "Salue",
+ {
+  "t": "Bow",
+  "l": "en"
+ },
+ {
+  "t": "Saluda",
+  "l": "es"
+ },
+ {
+  "t": "鞠躬",
+  "l": "zh"
+ },
+ {
+  "t": "おじぎ",
+  "l": "ja"
+ },
+ "Balance",
+ {
+  "t": "Sway",
+  "l": "en"
+ },
+ {
+  "t": "Balancea",
+  "l": "es"
+ },
+ {
+  "t": "摇摆",
+  "l": "zh"
+ },
+ {
+  "t": "ゆらゆら",
+  "l": "ja"
+ },
+ "Trouve les paires",
+ {
+  "t": "Find the pairs",
+  "l": "en"
+ },
+ {
+  "t": "Encuentra las parejas",
+  "l": "es"
+ },
+ {
+  "t": "找出成对的牌",
+  "l": "zh"
+ },
+ {
+  "t": "ペアを見つけよう",
+  "l": "ja"
+ },
+ "Toutes les paires !",
+ {
+  "t": "All the pairs!",
+  "l": "en"
+ },
+ {
+  "t": "¡Todas las parejas!",
+  "l": "es"
+ },
+ {
+  "t": "全部配对！",
+  "l": "zh"
+ },
+ {
+  "t": "ぜんぶそろった！",
+  "l": "ja"
+ },
+ "Arrête l’aiguille dans le vert",
+ {
+  "t": "Stop the needle in the green",
+  "l": "en"
+ },
+ {
+  "t": "Para la aguja en lo verde",
+  "l": "es"
+ },
+ {
+  "t": "让指针停在绿色区",
+  "l": "zh"
+ },
+ {
+  "t": "針を緑で止めよう",
+  "l": "ja"
+ },
+ "Maintenant !",
+ {
+  "t": "Now!",
+  "l": "en"
+ },
+ {
+  "t": "¡Ahora!",
+  "l": "es"
+ },
+ {
+  "t": "就是现在！",
+  "l": "zh"
+ },
+ {
+  "t": "いまだ！",
+  "l": "ja"
+ },
+ "Parfait !",
+ {
+  "t": "Perfect!",
+  "l": "en"
+ },
+ {
+  "t": "¡Perfecto!",
+  "l": "es"
+ },
+ {
+  "t": "完美！",
+  "l": "zh"
+ },
+ {
+  "t": "かんぺき！",
+  "l": "ja"
+ },
+ "Retire le sirop quand il est prêt",
+ {
+  "t": "Take the syrup off when it is ready",
+  "l": "en"
+ },
+ {
+  "t": "Retira el sirope cuando esté listo",
+  "l": "es"
+ },
+ {
+  "t": "糖浆好了就关火",
+  "l": "zh"
+ },
+ {
+  "t": "シロップができたら火からおろそう",
+  "l": "ja"
+ },
+ "Verser !",
+ {
+  "t": "Pour!",
+  "l": "en"
+ },
+ {
+  "t": "¡Verter!",
+  "l": "es"
+ },
+ {
+  "t": "倒！",
+  "l": "zh"
+ },
+ {
+  "t": "そそぐ！",
+  "l": "ja"
+ },
+ "Une tire parfaite !",
+ {
+  "t": "Perfect taffy!",
+  "l": "en"
+ },
+ {
+  "t": "¡Un caramelo perfecto!",
+  "l": "es"
+ },
+ {
+  "t": "完美的枫糖！",
+  "l": "zh"
+ },
+ {
+  "t": "かんぺきなメープル！",
+  "l": "ja"
+ },
+ "Appuie au bon battement",
+ {
+  "t": "Press on the right beat",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa en el latido justo",
+  "l": "es"
+ },
+ {
+  "t": "跟着心跳按下",
+  "l": "zh"
+ },
+ {
+  "t": "鼓動に合わせて押そう",
+  "l": "ja"
+ },
+ "Boum !",
+ {
+  "t": "Boom!",
+  "l": "en"
+ },
+ {
+  "t": "¡Bum!",
+  "l": "es"
+ },
+ {
+  "t": "怦！",
+  "l": "zh"
+ },
+ {
+  "t": "ドクン！",
+  "l": "ja"
+ },
+ "Le cœur est content !",
+ {
+  "t": "The heart is happy!",
+  "l": "en"
+ },
+ {
+  "t": "¡El corazón está contento!",
+  "l": "es"
+ },
+ {
+  "t": "心脏很开心！",
+  "l": "zh"
+ },
+ {
+  "t": "心臓がよろこんでる！",
+  "l": "ja"
+ },
+ "Frappe au bon moment",
+ {
+  "t": "Strike at the right moment",
+  "l": "en"
+ },
+ {
+  "t": "Golpea en el momento justo",
+  "l": "es"
+ },
+ {
+  "t": "看准时机敲下",
+  "l": "zh"
+ },
+ {
+  "t": "タイミングよくたたこう",
+  "l": "ja"
+ },
+ "Frapper !",
+ {
+  "t": "Strike!",
+  "l": "en"
+ },
+ {
+  "t": "¡Golpear!",
+  "l": "es"
+ },
+ {
+  "t": "敲！",
+  "l": "zh"
+ },
+ {
+  "t": "たたく！",
+  "l": "ja"
+ },
+ "Ding ! Quelle force !",
+ {
+  "t": "Ding! What strength!",
+  "l": "en"
+ },
+ {
+  "t": "¡Ding! ¡Qué fuerza!",
+  "l": "es"
+ },
+ {
+  "t": "叮！好大的力气！",
+  "l": "zh"
+ },
+ {
+  "t": "チーン！すごい力！",
+  "l": "ja"
+ },
+ "Attrape doucement la bonne couleur",
+ {
+  "t": "Gently catch the right colour",
+  "l": "en"
+ },
+ {
+  "t": "Atrapa con cuidado el color correcto",
+  "l": "es"
+ },
+ {
+  "t": "轻轻抓住正确的颜色",
+  "l": "zh"
+ },
+ {
+  "t": "正しい色をそっとつかまえよう",
+  "l": "ja"
+ },
+ "Les papillons bleus !",
+ {
+  "t": "The blue butterflies!",
+  "l": "en"
+ },
+ {
+  "t": "¡Las mariposas azules!",
+  "l": "es"
+ },
+ {
+  "t": "蓝色蝴蝶！",
+  "l": "zh"
+ },
+ {
+  "t": "青いちょう！",
+  "l": "ja"
+ },
+ "Les papillons orange !",
+ {
+  "t": "The orange butterflies!",
+  "l": "en"
+ },
+ {
+  "t": "¡Las mariposas naranjas!",
+  "l": "es"
+ },
+ {
+  "t": "橙色蝴蝶！",
+  "l": "zh"
+ },
+ {
+  "t": "オレンジのちょう！",
+  "l": "ja"
+ },
+ "Les papillons roses !",
+ {
+  "t": "The pink butterflies!",
+  "l": "en"
+ },
+ {
+  "t": "¡Las mariposas rosas!",
+  "l": "es"
+ },
+ {
+  "t": "粉色蝴蝶！",
+  "l": "zh"
+ },
+ {
+  "t": "ピンクのちょう！",
+  "l": "ja"
+ },
+ "Pêche les canards de la bonne couleur",
+ {
+  "t": "Fish the ducks of the right colour",
+  "l": "en"
+ },
+ {
+  "t": "Pesca los patos del color correcto",
+  "l": "es"
+ },
+ {
+  "t": "钓起正确颜色的小鸭",
+  "l": "zh"
+ },
+ {
+  "t": "正しい色のアヒルをつろう",
+  "l": "ja"
+ },
+ "Les canards jaunes !",
+ {
+  "t": "The yellow ducks!",
+  "l": "en"
+ },
+ {
+  "t": "¡Los patos amarillos!",
+  "l": "es"
+ },
+ {
+  "t": "黄色小鸭！",
+  "l": "zh"
+ },
+ {
+  "t": "黄色いアヒル！",
+  "l": "ja"
+ },
+ "Les canards roses !",
+ {
+  "t": "The pink ducks!",
+  "l": "en"
+ },
+ {
+  "t": "¡Los patos rosas!",
+  "l": "es"
+ },
+ {
+  "t": "粉色小鸭！",
+  "l": "zh"
+ },
+ {
+  "t": "ピンクのアヒル！",
+  "l": "ja"
+ },
+ "Les canards bleus !",
+ {
+  "t": "The blue ducks!",
+  "l": "en"
+ },
+ {
+  "t": "¡Los patos azules!",
+  "l": "es"
+ },
+ {
+  "t": "蓝色小鸭！",
+  "l": "zh"
+ },
+ {
+  "t": "青いアヒル！",
+  "l": "ja"
+ },
+ "Attrape le maïs soufflé",
+ {
+  "t": "Catch the popcorn",
+  "l": "en"
+ },
+ {
+  "t": "Atrapa las palomitas",
+  "l": "es"
+ },
+ {
+  "t": "接住爆米花",
+  "l": "zh"
+ },
+ {
+  "t": "ポップコーンをつかまえよう",
+  "l": "ja"
+ },
+ "À quel étage est la chambre ?",
+ {
+  "t": "Which floor is the room on?",
+  "l": "en"
+ },
+ {
+  "t": "¿En qué piso está la habitación?",
+  "l": "es"
+ },
+ {
+  "t": "房间在几楼？",
+  "l": "zh"
+ },
+ {
+  "t": "部屋は何階？",
+  "l": "ja"
+ },
+ "Chaque jouet dans le bon sac",
+ {
+  "t": "Each toy in the right bag",
+  "l": "en"
+ },
+ {
+  "t": "Cada juguete en su saco",
+  "l": "es"
+ },
+ {
+  "t": "把玩具放进对的袋子",
+  "l": "zh"
+ },
+ {
+  "t": "おもちゃを正しい袋へ",
+  "l": "ja"
+ },
+ "Peluches",
+ {
+  "t": "Soft toys",
+  "l": "en"
+ },
+ {
+  "t": "Peluches",
+  "l": "es"
+ },
+ {
+  "t": "毛绒玩具",
+  "l": "zh"
+ },
+ {
+  "t": "ぬいぐるみ",
+  "l": "ja"
+ },
+ "Musique",
+ {
+  "t": "Music",
+  "l": "en"
+ },
+ {
+  "t": "Música",
+  "l": "es"
+ },
+ {
+  "t": "音乐",
+  "l": "zh"
+ },
+ {
+  "t": "音楽",
+  "l": "ja"
+ },
+ "Dehors",
+ {
+  "t": "Outdoors",
+  "l": "en"
+ },
+ {
+  "t": "Al aire libre",
+  "l": "es"
+ },
+ {
+  "t": "户外",
+  "l": "zh"
+ },
+ {
+  "t": "外あそび",
+  "l": "ja"
+ },
+ "Ourson",
+ {
+  "t": "Teddy bear",
+  "l": "en"
+ },
+ {
+  "t": "Osito",
+  "l": "es"
+ },
+ {
+  "t": "小熊",
+  "l": "zh"
+ },
+ {
+  "t": "くまさん",
+  "l": "ja"
+ },
+ "Lapin",
+ {
+  "t": "Rabbit",
+  "l": "en"
+ },
+ {
+  "t": "Conejo",
+  "l": "es"
+ },
+ {
+  "t": "兔子",
+  "l": "zh"
+ },
+ "Panda",
+ {
+  "t": "Panda",
+  "l": "en"
+ },
+ {
+  "t": "Panda",
+  "l": "es"
+ },
+ {
+  "t": "熊猫",
+  "l": "zh"
+ },
+ {
+  "t": "パンダ",
+  "l": "ja"
+ },
+ "Renard",
+ {
+  "t": "Fox",
+  "l": "en"
+ },
+ {
+  "t": "Zorro",
+  "l": "es"
+ },
+ {
+  "t": "狐狸",
+  "l": "zh"
+ },
+ {
+  "t": "きつね",
+  "l": "ja"
+ },
+ "Guitare",
+ {
+  "t": "Guitar",
+  "l": "en"
+ },
+ {
+  "t": "Guitarra",
+  "l": "es"
+ },
+ {
+  "t": "吉他",
+  "l": "zh"
+ },
+ {
+  "t": "ギター",
+  "l": "ja"
+ },
+ "Tambour",
+ {
+  "t": "Drum",
+  "l": "en"
+ },
+ {
+  "t": "Tambor",
+  "l": "es"
+ },
+ {
+  "t": "鼓",
+  "l": "zh"
+ },
+ {
+  "t": "たいこ",
+  "l": "ja"
+ },
+ "Trompette",
+ {
+  "t": "Trumpet",
+  "l": "en"
+ },
+ {
+  "t": "Trompeta",
+  "l": "es"
+ },
+ {
+  "t": "小号",
+  "l": "zh"
+ },
+ {
+  "t": "トランペット",
+  "l": "ja"
+ },
+ "Violon",
+ {
+  "t": "Violin",
+  "l": "en"
+ },
+ {
+  "t": "Violín",
+  "l": "es"
+ },
+ {
+  "t": "小提琴",
+  "l": "zh"
+ },
+ {
+  "t": "バイオリン",
+  "l": "ja"
+ },
+ "Luge",
+ {
+  "t": "Sled",
+  "l": "en"
+ },
+ {
+  "t": "Trineo",
+  "l": "es"
+ },
+ "Ballon",
+ {
+  "t": "Ball",
+  "l": "en"
+ },
+ {
+  "t": "Balón",
+  "l": "es"
+ },
+ {
+  "t": "球",
+  "l": "zh"
+ },
+ {
+  "t": "ボール",
+  "l": "ja"
+ },
+ "Vélo",
+ {
+  "t": "Bike",
+  "l": "en"
+ },
+ {
+  "t": "Bici",
+  "l": "es"
+ },
+ {
+  "t": "自転車",
+  "l": "ja"
+ },
+ "Cerf-volant",
+ {
+  "t": "Kite",
+  "l": "en"
+ },
+ {
+  "t": "Cometa",
+  "l": "es"
+ },
+ {
+  "t": "风筝",
+  "l": "zh"
+ },
+ {
+  "t": "たこ",
+  "l": "ja"
+ },
+ "De quoi a-t-il besoin ?",
+ {
+  "t": "What does he need?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué necesita?",
+  "l": "es"
+ },
+ {
+  "t": "他需要什么？",
+  "l": "zh"
+ },
+ {
+  "t": "何がひつよう？",
+  "l": "ja"
+ },
+ "Un pansement",
+ {
+  "t": "A bandage",
+  "l": "en"
+ },
+ {
+  "t": "Una tirita",
+  "l": "es"
+ },
+ {
+  "t": "创可贴",
+  "l": "zh"
+ },
+ {
+  "t": "ばんそうこう",
+  "l": "ja"
+ },
+ "Du repos",
+ {
+  "t": "Some rest",
+  "l": "en"
+ },
+ {
+  "t": "Descanso",
+  "l": "es"
+ },
+ {
+  "t": "休息",
+  "l": "zh"
+ },
+ {
+  "t": "休けい",
+  "l": "ja"
+ },
+ "Boire de l’eau",
+ {
+  "t": "Drink water",
+  "l": "en"
+ },
+ {
+  "t": "Beber agua",
+  "l": "es"
+ },
+ {
+  "t": "喝水",
+  "l": "zh"
+ },
+ {
+  "t": "水を飲む",
+  "l": "ja"
+ },
+ "Petite coupure au doigt",
+ {
+  "t": "Small cut on the finger",
+  "l": "en"
+ },
+ {
+  "t": "Corte pequeño en el dedo",
+  "l": "es"
+ },
+ {
+  "t": "手指小伤口",
+  "l": "zh"
+ },
+ {
+  "t": "指の小さな切り傷",
+  "l": "ja"
+ },
+ "Genou écorché",
+ {
+  "t": "Scraped knee",
+  "l": "en"
+ },
+ {
+  "t": "Rodilla raspada",
+  "l": "es"
+ },
+ {
+  "t": "膝盖擦伤",
+  "l": "zh"
+ },
+ {
+  "t": "すりむいたひざ",
+  "l": "ja"
+ },
+ "Ampoule au talon",
+ {
+  "t": "Blister on the heel",
+  "l": "en"
+ },
+ {
+  "t": "Ampolla en el talón",
+  "l": "es"
+ },
+ {
+  "t": "脚跟水泡",
+  "l": "zh"
+ },
+ {
+  "t": "かかとのくつずれ",
+  "l": "ja"
+ },
+ "Il bâille tout le temps",
+ {
+  "t": "He yawns all the time",
+  "l": "en"
+ },
+ {
+  "t": "Bosteza todo el tiempo",
+  "l": "es"
+ },
+ {
+  "t": "他一直打哈欠",
+  "l": "zh"
+ },
+ {
+  "t": "あくびばかりしている",
+  "l": "ja"
+ },
+ "Il a un gros rhume",
+ {
+  "t": "He has a bad cold",
+  "l": "en"
+ },
+ {
+  "t": "Está muy resfriado",
+  "l": "es"
+ },
+ {
+  "t": "他得了重感冒",
+  "l": "zh"
+ },
+ {
+  "t": "ひどいかぜをひいた",
+  "l": "ja"
+ },
+ "Il est tout fatigué",
+ {
+  "t": "He is very tired",
+  "l": "en"
+ },
+ {
+  "t": "Está muy cansado",
+  "l": "es"
+ },
+ {
+  "t": "他很累",
+  "l": "zh"
+ },
+ {
+  "t": "とてもつかれている",
+  "l": "ja"
+ },
+ "Il a couru au soleil",
+ {
+  "t": "He ran in the sun",
+  "l": "en"
+ },
+ {
+  "t": "Corrió bajo el sol",
+  "l": "es"
+ },
+ {
+  "t": "他在太阳下跑步",
+  "l": "zh"
+ },
+ {
+  "t": "日なたを走った",
+  "l": "ja"
+ },
+ "Il a la bouche sèche",
+ {
+  "t": "His mouth is dry",
+  "l": "en"
+ },
+ {
+  "t": "Tiene la boca seca",
+  "l": "es"
+ },
+ {
+  "t": "他口干",
+  "l": "zh"
+ },
+ {
+  "t": "口がかわいている",
+  "l": "ja"
+ },
+ "Il a fait du sport",
+ {
+  "t": "He played sports",
+  "l": "en"
+ },
+ {
+  "t": "Hizo deporte",
+  "l": "es"
+ },
+ {
+  "t": "他做了运动",
+  "l": "zh"
+ },
+ {
+  "t": "スポーツをした",
+  "l": "ja"
+ },
+ "Par où part ce colis ?",
+ {
+  "t": "How does this parcel travel?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cómo viaja este paquete?",
+  "l": "es"
+ },
+ {
+  "t": "这个包裹怎么寄？",
+  "l": "zh"
+ },
+ {
+  "t": "この荷物はどう送る？",
+  "l": "ja"
+ },
+ "Par avion",
+ {
+  "t": "By plane",
+  "l": "en"
+ },
+ {
+  "t": "En avión",
+  "l": "es"
+ },
+ {
+  "t": "飞机",
+  "l": "zh"
+ },
+ {
+  "t": "飛行機で",
+  "l": "ja"
+ },
+ "Par camion",
+ {
+  "t": "By truck",
+  "l": "en"
+ },
+ {
+  "t": "En camión",
+  "l": "es"
+ },
+ {
+  "t": "卡车",
+  "l": "zh"
+ },
+ {
+  "t": "トラックで",
+  "l": "ja"
+ },
+ "À pied",
+ {
+  "t": "On foot",
+  "l": "en"
+ },
+ {
+  "t": "A pie",
+  "l": "es"
+ },
+ {
+  "t": "步行",
+  "l": "zh"
+ },
+ {
+  "t": "歩いて",
+  "l": "ja"
+ },
+ "Pour Paris",
+ {
+  "t": "To Paris",
+  "l": "en"
+ },
+ {
+  "t": "Para París",
+  "l": "es"
+ },
+ {
+  "t": "寄往巴黎",
+  "l": "zh"
+ },
+ {
+  "t": "パリへ",
+  "l": "ja"
+ },
+ "Pour Tokyo",
+ {
+  "t": "To Tokyo",
+  "l": "en"
+ },
+ {
+  "t": "Para Tokio",
+  "l": "es"
+ },
+ {
+  "t": "寄往东京",
+  "l": "zh"
+ },
+ {
+  "t": "東京へ",
+  "l": "ja"
+ },
+ "Pour l’Australie",
+ {
+  "t": "To Australia",
+  "l": "en"
+ },
+ {
+  "t": "Para Australia",
+  "l": "es"
+ },
+ {
+  "t": "寄往澳大利亚",
+  "l": "zh"
+ },
+ {
+  "t": "オーストラリアへ",
+  "l": "ja"
+ },
+ "Pour le Brésil",
+ {
+  "t": "To Brazil",
+  "l": "en"
+ },
+ {
+  "t": "Para Brasil",
+  "l": "es"
+ },
+ {
+  "t": "寄往巴西",
+  "l": "zh"
+ },
+ {
+  "t": "ブラジルへ",
+  "l": "ja"
+ },
+ "Pour Québec",
+ {
+  "t": "To Quebec City",
+  "l": "en"
+ },
+ {
+  "t": "Para Quebec",
+  "l": "es"
+ },
+ {
+  "t": "寄往魁北克城",
+  "l": "zh"
+ },
+ {
+  "t": "ケベックへ",
+  "l": "ja"
+ },
+ "Pour Montréal",
+ {
+  "t": "To Montreal",
+  "l": "en"
+ },
+ {
+  "t": "Para Montreal",
+  "l": "es"
+ },
+ {
+  "t": "寄往蒙特利尔",
+  "l": "zh"
+ },
+ {
+  "t": "モントリオールへ",
+  "l": "ja"
+ },
+ "Pour Sherbrooke",
+ {
+  "t": "To Sherbrooke",
+  "l": "en"
+ },
+ {
+  "t": "Para Sherbrooke",
+  "l": "es"
+ },
+ {
+  "t": "寄往舍布鲁克",
+  "l": "zh"
+ },
+ {
+  "t": "シャーブルックへ",
+  "l": "ja"
+ },
+ "Pour le voisin d’en face",
+ {
+  "t": "To the neighbour across the street",
+  "l": "en"
+ },
+ {
+  "t": "Para el vecino de enfrente",
+  "l": "es"
+ },
+ {
+  "t": "给对面的邻居",
+  "l": "zh"
+ },
+ {
+  "t": "向かいのご近所さんへ",
+  "l": "ja"
+ },
+ "Pour la boulangerie d’à côté",
+ {
+  "t": "To the bakery next door",
+  "l": "en"
+ },
+ {
+  "t": "Para la panadería de al lado",
+  "l": "es"
+ },
+ {
+  "t": "给隔壁面包店",
+  "l": "zh"
+ },
+ {
+  "t": "となりのパン屋さんへ",
+  "l": "ja"
+ },
+ "Pour l’école du coin",
+ {
+  "t": "To the school on the corner",
+  "l": "en"
+ },
+ {
+  "t": "Para la escuela de la esquina",
+  "l": "es"
+ },
+ {
+  "t": "给街角的学校",
+  "l": "zh"
+ },
+ {
+  "t": "近くの学校へ",
+  "l": "ja"
+ },
+ "Quel temps fait-il ?",
+ {
+  "t": "What is the weather?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué tiempo hace?",
+  "l": "es"
+ },
+ {
+  "t": "天气怎么样？",
+  "l": "zh"
+ },
+ {
+  "t": "どんな天気？",
+  "l": "ja"
+ },
+ "Soleil",
+ {
+  "t": "Sun",
+  "l": "en"
+ },
+ {
+  "t": "Sol",
+  "l": "es"
+ },
+ {
+  "t": "晴天",
+  "l": "zh"
+ },
+ {
+  "t": "晴れ",
+  "l": "ja"
+ },
+ "Pluie",
+ {
+  "t": "Rain",
+  "l": "en"
+ },
+ {
+  "t": "Lluvia",
+  "l": "es"
+ },
+ {
+  "t": "下雨",
+  "l": "zh"
+ },
+ {
+  "t": "雨",
+  "l": "ja"
+ },
+ "Neige",
+ {
+  "t": "Snow",
+  "l": "en"
+ },
+ {
+  "t": "Nieve",
+  "l": "es"
+ },
+ {
+  "t": "下雪",
+  "l": "zh"
+ },
+ {
+  "t": "雪",
+  "l": "ja"
+ },
+ "On sort les lunettes",
+ {
+  "t": "We take out our sunglasses",
+  "l": "en"
+ },
+ {
+  "t": "Sacamos las gafas de sol",
+  "l": "es"
+ },
+ {
+  "t": "戴上太阳镜",
+  "l": "zh"
+ },
+ {
+  "t": "サングラスを出す",
+  "l": "ja"
+ },
+ "On va à la plage",
+ {
+  "t": "We go to the beach",
+  "l": "en"
+ },
+ {
+  "t": "Vamos a la playa",
+  "l": "es"
+ },
+ {
+  "t": "去海滩",
+  "l": "zh"
+ },
+ {
+  "t": "海へ行く",
+  "l": "ja"
+ },
+ "On mange une glace",
+ {
+  "t": "We eat ice cream",
+  "l": "en"
+ },
+ {
+  "t": "Comemos un helado",
+  "l": "es"
+ },
+ {
+  "t": "吃冰淇淋",
+  "l": "zh"
+ },
+ {
+  "t": "アイスを食べる",
+  "l": "ja"
+ },
+ "On ouvre le parapluie",
+ {
+  "t": "We open the umbrella",
+  "l": "en"
+ },
+ {
+  "t": "Abrimos el paraguas",
+  "l": "es"
+ },
+ {
+  "t": "撑开雨伞",
+  "l": "zh"
+ },
+ {
+  "t": "かさをさす",
+  "l": "ja"
+ },
+ "On saute dans les flaques",
+ {
+  "t": "We jump in puddles",
+  "l": "en"
+ },
+ {
+  "t": "Saltamos en los charcos",
+  "l": "es"
+ },
+ {
+  "t": "踩水坑",
+  "l": "zh"
+ },
+ {
+  "t": "水たまりでジャンプ",
+  "l": "ja"
+ },
+ "Les escargots sont contents",
+ {
+  "t": "The snails are happy",
+  "l": "en"
+ },
+ {
+  "t": "Los caracoles están contentos",
+  "l": "es"
+ },
+ {
+  "t": "蜗牛很开心",
+  "l": "zh"
+ },
+ {
+  "t": "かたつむりがうれしそう",
+  "l": "ja"
+ },
+ "On fait un bonhomme",
+ {
+  "t": "We build a snowman",
+  "l": "en"
+ },
+ {
+  "t": "Hacemos un muñeco",
+  "l": "es"
+ },
+ {
+  "t": "堆雪人",
+  "l": "zh"
+ },
+ {
+  "t": "雪だるまを作る",
+  "l": "ja"
+ },
+ "On sort la luge",
+ {
+  "t": "We take out the sled",
+  "l": "en"
+ },
+ {
+  "t": "Sacamos el trineo",
+  "l": "es"
+ },
+ {
+  "t": "拿出雪橇",
+  "l": "zh"
+ },
+ {
+  "t": "そりを出す",
+  "l": "ja"
+ },
+ "On met sa tuque",
+ {
+  "t": "We put on our winter hats",
+  "l": "en"
+ },
+ {
+  "t": "Nos ponemos el gorro",
+  "l": "es"
+ },
+ {
+  "t": "戴上毛线帽",
+  "l": "zh"
+ },
+ {
+  "t": "ニット帽をかぶる",
+  "l": "ja"
+ },
+ "Fruit ou légume du jardin ?",
+ {
+  "t": "Fruit or garden vegetable?",
+  "l": "en"
+ },
+ {
+  "t": "¿Fruta o verdura del huerto?",
+  "l": "es"
+ },
+ {
+  "t": "水果还是蔬菜？",
+  "l": "zh"
+ },
+ {
+  "t": "くだもの？やさい？",
+  "l": "ja"
+ },
+ "Fruits",
+ {
+  "t": "Fruit",
+  "l": "en"
+ },
+ {
+  "t": "Frutas",
+  "l": "es"
+ },
+ {
+  "t": "水果",
+  "l": "zh"
+ },
+ {
+  "t": "くだもの",
+  "l": "ja"
+ },
+ "Légumes",
+ {
+  "t": "Vegetables",
+  "l": "en"
+ },
+ {
+  "t": "Verduras",
+  "l": "es"
+ },
+ {
+  "t": "蔬菜",
+  "l": "zh"
+ },
+ {
+  "t": "やさい",
+  "l": "ja"
+ },
+ "Pomme",
+ {
+  "t": "Apple",
+  "l": "en"
+ },
+ {
+  "t": "Manzana",
+  "l": "es"
+ },
+ "Poire",
+ {
+  "t": "Pear",
+  "l": "en"
+ },
+ {
+  "t": "Pera",
+  "l": "es"
+ },
+ {
+  "t": "梨",
+  "l": "zh"
+ },
+ {
+  "t": "なし",
+  "l": "ja"
+ },
+ "Cerises",
+ {
+  "t": "Cherries",
+  "l": "en"
+ },
+ {
+  "t": "Cerezas",
+  "l": "es"
+ },
+ {
+  "t": "樱桃",
+  "l": "zh"
+ },
+ {
+  "t": "さくらんぼ",
+  "l": "ja"
+ },
+ "Raisin",
+ {
+  "t": "Grapes",
+  "l": "en"
+ },
+ {
+  "t": "Uvas",
+  "l": "es"
+ },
+ {
+  "t": "葡萄",
+  "l": "zh"
+ },
+ {
+  "t": "ぶどう",
+  "l": "ja"
+ },
+ "Carotte",
+ {
+  "t": "Carrot",
+  "l": "en"
+ },
+ {
+  "t": "Zanahoria",
+  "l": "es"
+ },
+ {
+  "t": "胡萝卜",
+  "l": "zh"
+ },
+ {
+  "t": "にんじん",
+  "l": "ja"
+ },
+ "Brocoli",
+ {
+  "t": "Broccoli",
+  "l": "en"
+ },
+ {
+  "t": "Brócoli",
+  "l": "es"
+ },
+ {
+  "t": "西兰花",
+  "l": "zh"
+ },
+ {
+  "t": "ブロッコリー",
+  "l": "ja"
+ },
+ "Oignon",
+ {
+  "t": "Onion",
+  "l": "en"
+ },
+ {
+  "t": "Cebolla",
+  "l": "es"
+ },
+ {
+  "t": "洋葱",
+  "l": "zh"
+ },
+ {
+  "t": "玉ねぎ",
+  "l": "ja"
+ },
+ "Patate",
+ {
+  "t": "Potato",
+  "l": "en"
+ },
+ {
+  "t": "Patata",
+  "l": "es"
+ },
+ {
+  "t": "土豆",
+  "l": "zh"
+ },
+ {
+  "t": "じゃがいも",
+  "l": "ja"
+ },
+ "Laitue",
+ {
+  "t": "Lettuce",
+  "l": "en"
+ },
+ {
+  "t": "Lechuga",
+  "l": "es"
+ },
+ {
+  "t": "生菜",
+  "l": "zh"
+ },
+ {
+  "t": "レタス",
+  "l": "ja"
+ },
+ "Déjoue le gardien",
+ {
+  "t": "Beat the goalie",
+  "l": "en"
+ },
+ {
+  "t": "Supera al portero",
+  "l": "es"
+ },
+ {
+  "t": "骗过守门员",
+  "l": "zh"
+ },
+ {
+  "t": "キーパーをだまそう",
+  "l": "ja"
+ },
+ "Arrêt du gardien !",
+ {
+  "t": "Saved by the goalie!",
+  "l": "en"
+ },
+ {
+  "t": "¡Parada del portero!",
+  "l": "es"
+ },
+ {
+  "t": "守门员扑住了！",
+  "l": "zh"
+ },
+ {
+  "t": "キーパーが止めた！",
+  "l": "ja"
+ },
+ "BUT !",
+ {
+  "t": "GOAL!",
+  "l": "en"
+ },
+ {
+  "t": "¡GOL!",
+  "l": "es"
+ },
+ {
+  "t": "进球！",
+  "l": "zh"
+ },
+ {
+  "t": "ゴール！",
+  "l": "ja"
+ },
+ "Vise les flammes et arrose",
+ {
+  "t": "Aim at the flames and spray",
+  "l": "en"
+ },
+ {
+  "t": "Apunta a las llamas y riega",
+  "l": "es"
+ },
+ {
+  "t": "瞄准火焰喷水",
+  "l": "zh"
+ },
+ {
+  "t": "炎をねらって水をかけよう",
+  "l": "ja"
+ },
+ "Feu éteint ! Bravo, pompier !",
+ {
+  "t": "Fire out! Well done, firefighter!",
+  "l": "en"
+ },
+ {
+  "t": "¡Fuego apagado! ¡Bravo, bombero!",
+  "l": "es"
+ },
+ {
+  "t": "火灭了！消防员真棒！",
+  "l": "zh"
+ },
+ {
+  "t": "火が消えた！さすが消防士！",
+  "l": "ja"
+ },
+ "Lance le fer sur un piquet",
+ {
+  "t": "Throw the horseshoe onto a stake",
+  "l": "en"
+ },
+ {
+  "t": "Lanza la herradura a una estaca",
+  "l": "es"
+ },
+ {
+  "t": "把马蹄铁套上木桩",
+  "l": "zh"
+ },
+ {
+  "t": "蹄鉄をくいに投げよう",
+  "l": "ja"
+ },
+ "Suis bien la balle…",
+ {
+  "t": "Follow the ball closely…",
+  "l": "en"
+ },
+ {
+  "t": "Sigue bien la bola…",
+  "l": "es"
+ },
+ {
+  "t": "盯紧小球……",
+  "l": "zh"
+ },
+ {
+  "t": "ボールをよく見て…",
+  "l": "ja"
+ },
+ "Où est la balle ?",
+ {
+  "t": "Where is the ball?",
+  "l": "en"
+ },
+ {
+  "t": "¿Dónde está la bola?",
+  "l": "es"
+ },
+ {
+  "t": "球在哪里？",
+  "l": "zh"
+ },
+ {
+  "t": "ボールはどこ？",
+  "l": "ja"
+ },
+ "Bien vu !",
+ {
+  "t": "Well spotted!",
+  "l": "en"
+ },
+ {
+  "t": "¡Buen ojo!",
+  "l": "es"
+ },
+ {
+  "t": "好眼力！",
+  "l": "zh"
+ },
+ {
+  "t": "大当たり！",
+  "l": "ja"
+ },
+ "Elle était là !",
+ {
+  "t": "It was there!",
+  "l": "en"
+ },
+ {
+  "t": "¡Estaba ahí!",
+  "l": "es"
+ },
+ {
+  "t": "原来在那里！",
+  "l": "zh"
+ },
+ {
+  "t": "ここだった！",
+  "l": "ja"
+ },
+ "Vise et frappe la balle",
+ {
+  "t": "Aim and hit the ball",
+  "l": "en"
+ },
+ {
+  "t": "Apunta y golpea la bola",
+  "l": "es"
+ },
+ {
+  "t": "瞄准击球",
+  "l": "zh"
+ },
+ {
+  "t": "ねらってボールを打とう",
+  "l": "ja"
+ },
+ "Trou d’un coup !",
+ {
+  "t": "Hole in one!",
+  "l": "en"
+ },
+ {
+  "t": "¡Hoyo en uno!",
+  "l": "es"
+ },
+ {
+  "t": "一杆进洞！",
+  "l": "zh"
+ },
+ {
+  "t": "ホールインワン！",
+  "l": "ja"
+ },
+ "Aligne quatre jetons rouges",
+ {
+  "t": "Line up four red discs",
+  "l": "en"
+ },
+ {
+  "t": "Alinea cuatro fichas rojas",
+  "l": "es"
+ },
+ {
+  "t": "连成四个红棋",
+  "l": "zh"
+ },
+ {
+  "t": "赤を四つならべよう",
+  "l": "ja"
+ },
+ "Quatre en ligne ! Gagné !",
+ {
+  "t": "Four in a row! You win!",
+  "l": "en"
+ },
+ {
+  "t": "¡Cuatro en línea! ¡Ganaste!",
+  "l": "es"
+ },
+ {
+  "t": "四子连线！你赢了！",
+  "l": "zh"
+ },
+ {
+  "t": "四つそろった！勝ち！",
+  "l": "ja"
+ },
+ "La maison gagne. Revanche ?",
+ {
+  "t": "The house wins. Rematch?",
+  "l": "en"
+ },
+ {
+  "t": "Gana la casa. ¿Revancha?",
+  "l": "es"
+ },
+ {
+  "t": "电脑赢了。再来一局？",
+  "l": "zh"
+ },
+ {
+  "t": "お店の勝ち。もう一回？",
+  "l": "ja"
+ },
+ "Égalité !",
+ {
+  "t": "A draw!",
+  "l": "en"
+ },
+ {
+  "t": "¡Empate!",
+  "l": "es"
+ },
+ {
+  "t": "平局！",
+  "l": "zh"
+ },
+ {
+  "t": "引き分け！",
+  "l": "ja"
+ },
+ "Choisis une couleur et peins",
+ {
+  "t": "Choose a colour and paint",
+  "l": "en"
+ },
+ {
+  "t": "Elige un color y pinta",
+  "l": "es"
+ },
+ {
+  "t": "选颜色来画画",
+  "l": "zh"
+ },
+ {
+  "t": "色をえらんでかこう",
+  "l": "ja"
+ },
+ "Garde appuyé pour dessiner",
+ {
+  "t": "Keep pressing to draw",
+  "l": "en"
+ },
+ {
+  "t": "Mantén pulsado para dibujar",
+  "l": "es"
+ },
+ {
+  "t": "按住不放来画",
+  "l": "zh"
+ },
+ {
+  "t": "押したままかこう",
+  "l": "ja"
+ },
+ "Gros",
+ {
+  "t": "Thick",
+  "l": "en"
+ },
+ {
+  "t": "Grueso",
+  "l": "es"
+ },
+ {
+  "t": "粗",
+  "l": "zh"
+ },
+ {
+  "t": "太い",
+  "l": "ja"
+ },
+ "Moyen",
+ {
+  "t": "Medium",
+  "l": "en"
+ },
+ {
+  "t": "Medio",
+  "l": "es"
+ },
+ {
+  "t": "中",
+  "l": "zh"
+ },
+ {
+  "t": "ふつう",
+  "l": "ja"
+ },
+ "Fin",
+ {
+  "t": "Thin",
+  "l": "en"
+ },
+ {
+  "t": "Fino",
+  "l": "es"
+ },
+ {
+  "t": "细",
+  "l": "zh"
+ },
+ {
+  "t": "細い",
+  "l": "ja"
+ },
+ "Effacer",
+ {
+  "t": "Erase",
+  "l": "en"
+ },
+ {
+  "t": "Borrar",
+  "l": "es"
+ },
+ {
+  "t": "清除",
+  "l": "zh"
+ },
+ {
+  "t": "消す",
+  "l": "ja"
+ },
+ "L’aiguille courte : les heures. La longue : les minutes.",
+ {
+  "t": "The short hand: hours. The long one: minutes.",
+  "l": "en"
+ },
+ {
+  "t": "La aguja corta: las horas. La larga: los minutos.",
+  "l": "es"
+ },
+ {
+  "t": "短针是小时，长针是分钟。",
+  "l": "zh"
+ },
+ {
+  "t": "短い針は時、長い針は分。",
+  "l": "ja"
+ },
+ "C’est l’heure !",
+ {
+  "t": "That’s the time!",
+  "l": "en"
+ },
+ {
+  "t": "¡Esa es la hora!",
+  "l": "es"
+ },
+ {
+  "t": "时间正确！",
+  "l": "zh"
+ },
+ {
+  "t": "ぴったり！",
+  "l": "ja"
+ },
+ "Pas encore. Regarde les deux aiguilles.",
+ {
+  "t": "Not yet. Look at both hands.",
+  "l": "en"
+ },
+ {
+  "t": "Todavía no. Mira las dos agujas.",
+  "l": "es"
+ },
+ {
+  "t": "还不对，看看两根指针。",
+  "l": "zh"
+ },
+ {
+  "t": "まだだよ。二本の針を見て。",
+  "l": "ja"
+ },
+ "Lance la balle au chien",
+ {
+  "t": "Throw the ball for the dog",
+  "l": "en"
+ },
+ {
+  "t": "Lánzale la pelota al perro",
+  "l": "es"
+ },
+ {
+  "t": "把球扔给小狗",
+  "l": "zh"
+ },
+ {
+  "t": "犬にボールを投げよう",
+  "l": "ja"
+ },
+ "Appuie sur le plancher",
+ {
+  "t": "Press on the floor",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa en el suelo",
+  "l": "es"
+ },
+ {
+  "t": "点按地板",
+  "l": "zh"
+ },
+ {
+  "t": "床を押してね",
+  "l": "ja"
+ },
+ "Bon chien !",
+ {
+  "t": "Good dog!",
+  "l": "en"
+ },
+ {
+  "t": "¡Buen perro!",
+  "l": "es"
+ },
+ {
+  "t": "好狗狗！",
+  "l": "zh"
+ },
+ {
+  "t": "いい子だ！",
+  "l": "ja"
+ },
+ "Nourris les poissons",
+ {
+  "t": "Feed the fish",
+  "l": "en"
+ },
+ {
+  "t": "Alimenta a los peces",
+  "l": "es"
+ },
+ {
+  "t": "喂喂小鱼",
+  "l": "zh"
+ },
+ {
+  "t": "魚にエサをあげよう",
+  "l": "ja"
+ },
+ "Appuie sur l’aquarium",
+ {
+  "t": "Press on the tank",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa en el acuario",
+  "l": "es"
+ },
+ {
+  "t": "点按鱼缸",
+  "l": "zh"
+ },
+ {
+  "t": "水そうを押してね",
+  "l": "ja"
+ },
+ "Fais la même couleur",
+ {
+  "t": "Make the same colour",
+  "l": "en"
+ },
+ {
+  "t": "Haz el mismo color",
+  "l": "es"
+ },
+ {
+  "t": "调出相同的颜色",
+  "l": "zh"
+ },
+ {
+  "t": "同じ色を作ろう",
+  "l": "ja"
+ },
+ "Encres : cyan, magenta, jaune, blanc",
+ {
+  "t": "Inks: cyan, magenta, yellow, white",
+  "l": "en"
+ },
+ {
+  "t": "Tintas: cian, magenta, amarillo, blanco",
+  "l": "es"
+ },
+ {
+  "t": "墨水：青、品红、黄、白",
+  "l": "zh"
+ },
+ {
+  "t": "インク：シアン、マゼンタ、黄、白",
+  "l": "ja"
+ },
+ "Cyan",
+ {
+  "t": "Cyan",
+  "l": "en"
+ },
+ {
+  "t": "Cian",
+  "l": "es"
+ },
+ {
+  "t": "青",
+  "l": "zh"
+ },
+ {
+  "t": "シアン",
+  "l": "ja"
+ },
+ "Magenta",
+ {
+  "t": "Magenta",
+  "l": "en"
+ },
+ {
+  "t": "Magenta",
+  "l": "es"
+ },
+ {
+  "t": "品红",
+  "l": "zh"
+ },
+ {
+  "t": "マゼンタ",
+  "l": "ja"
+ },
+ "Même couleur ! Ça mousse !",
+ {
+  "t": "Same colour! It foams!",
+  "l": "en"
+ },
+ {
+  "t": "¡Mismo color! ¡Hace espuma!",
+  "l": "es"
+ },
+ {
+  "t": "颜色一样！冒泡了！",
+  "l": "zh"
+ },
+ {
+  "t": "同じ色！あわが出た！",
+  "l": "ja"
+ },
+ "Vider",
+ {
+  "t": "Empty",
+  "l": "en"
+ },
+ {
+  "t": "Vaciar",
+  "l": "es"
+ },
+ {
+  "t": "倒空",
+  "l": "zh"
+ },
+ {
+  "t": "からにする",
+  "l": "ja"
+ },
+ "À imiter",
+ {
+  "t": "To match",
+  "l": "en"
+ },
+ {
+  "t": "Para imitar",
+  "l": "es"
+ },
+ {
+  "t": "目标颜色",
+  "l": "zh"
+ },
+ {
+  "t": "お手本",
+  "l": "ja"
+ },
+ "Repousse !",
+ {
+  "t": "Grow back!",
+  "l": "en"
+ },
+ {
+  "t": "¡Que crezca!",
+  "l": "es"
+ },
+ {
+  "t": "长回来！",
+  "l": "zh"
+ },
+ {
+  "t": "のびろ！",
+  "l": "ja"
+ },
+ "Boule à zéro",
+ {
+  "t": "Shave it all",
+  "l": "en"
+ },
+ {
+  "t": "Al cero",
+  "l": "es"
+ },
+ {
+  "t": "剃光头",
+  "l": "zh"
+ },
+ {
+  "t": "丸坊主",
+  "l": "ja"
+ },
+ "Appuie sur les cheveux pour couper",
+ {
+  "t": "Press on the hair to cut",
+  "l": "en"
+ },
+ {
+  "t": "Pulsa el pelo para cortar",
+  "l": "es"
+ },
+ {
+  "t": "点按头发来剪",
+  "l": "zh"
+ },
+ {
+  "t": "髪を押して切ろう",
+  "l": "ja"
+ },
+ "Choisis une couleur",
+ {
+  "t": "Choose a colour",
+  "l": "en"
+ },
+ {
+  "t": "Elige un color",
+  "l": "es"
+ },
+ {
+  "t": "选一种颜色",
+  "l": "zh"
+ },
+ {
+  "t": "色をえらぼう",
+  "l": "ja"
+ },
+ "Grimpe ! Appuie sur la prise qui brille",
+ {
+  "t": "Climb! Press the hold that shines",
+  "l": "en"
+ },
+ {
+  "t": "¡Escala! Pulsa la presa que brilla",
+  "l": "es"
+ },
+ {
+  "t": "向上爬！点按发光的岩点",
+  "l": "zh"
+ },
+ {
+  "t": "のぼれ！光るホールドを押そう",
+  "l": "ja"
+ },
+ "Vise la piste et lance la boule",
+ {
+  "t": "Aim at the lane and roll the ball",
+  "l": "en"
+ },
+ {
+  "t": "Apunta a la pista y lanza la bola",
+  "l": "es"
+ },
+ {
+  "t": "瞄准球道投球",
+  "l": "zh"
+ },
+ {
+  "t": "レーンをねらって投げよう",
+  "l": "ja"
+ },
+ "ABAT !",
+ {
+  "t": "STRIKE!",
+  "l": "en"
+ },
+ {
+  "t": "¡PLENO!",
+  "l": "es"
+ },
+ {
+  "t": "全中！",
+  "l": "zh"
+ },
+ {
+  "t": "ストライク！",
+  "l": "ja"
+ },
+ "Réserve !",
+ {
+  "t": "Spare!",
+  "l": "en"
+ },
+ {
+  "t": "¡Semipleno!",
+  "l": "es"
+ },
+ {
+  "t": "补中！",
+  "l": "zh"
+ },
+ {
+  "t": "スペア！",
+  "l": "ja"
  }
 ]
