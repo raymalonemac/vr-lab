@@ -84,7 +84,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     p.bones[5].add(g); };
   const guy = (x, z, ry, o = {}) => { const sit = o.sit, w = new THREE.Vector3(x, 0, z).applyMatrix4(frame), f = new THREE.Vector3(-Math.sin(ry), 0, -Math.cos(ry)).transformDirection(frame), kid = (o.s || 1) < .8, white = /^#(f4f1e8|c8c8c8|7a7a7a)$/.test(o.hair || '');
     if (sit) sitters.push({ x: w.x, y: 0, z: w.z }); const id = o.id || (o.apron ? 'waiter' : white ? (rnd() < .5 ? 'm4' : 'f5') : castFor({ kid, elf: !!(o.hat && o.skin) }, rnd, used)), elf = kid && o.hat && o.skin;
-    cast.push([id, { x: w.x, y: w.y + (o.y || 0), z: w.z, yaw: Math.atan2(f.x, f.z), mode: o.walk ? 'walk' : sit ? 'sit' : 'stand', v: o.walk || 0, seat: sit || .46, scale: kid ? (o.s || 1) * 1.2 : 1, talk: o.talk ?? rnd() < .3, style: Math.floor(rnd() * 4), seed: rnd(), elf, carry: o.carry, noLook: o.noLook, onReady: o.hat ? p => hatOn(p, o.hat) : null }]); };
+    cast.push([id, { x: w.x, y: w.y + (o.y || 0), z: w.z, yaw: Math.atan2(f.x, f.z), mode: o.walk ? 'walk' : sit ? 'sit' : 'stand', v: o.walk || 0, seat: sit || .46, scale: kid ? (o.s || 1) * 1.2 : 1, talk: o.talk ?? rnd() < .3, style: Math.floor(rnd() * 4), seed: rnd(), elf, carry: o.carry, noLook: o.noLook, onReady: p => { if (o.hat) hatOn(p, o.hat); if (o.onReady) o.onReady(p); } }]); };
   starts.push(() => { if (!cast.length) return; folk ??= crowd({ THREE, parent: group, camera, low }); if (!folk.list.length) for (const [id, o] of cast) folk.add(id, { ...o }); });
   stops.push(() => { if (folk) folk.clear(); });
   ticks.push((t, dt) => { if (folk) folk.update(t, Math.min(dt, .1)); });

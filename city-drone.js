@@ -138,7 +138,7 @@ export function cityDrone(K) {
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
     if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { const y = rig.rotation.y + OUT - e.y; K.setYaw(y); rig.rotation.y = y; }
     if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { const y = rig.rotation.y + dy; K.setYaw(y); rig.rotation.y = y; } }
-    Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
+    Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, w: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
     mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
   /* the rig rides the machine: your head stays where it was over the seat when you got in, lean as you like */
   const place = rig => { const sx = F.x + Math.sin(F.yaw) * SEAT.z, sz = F.z + Math.cos(F.yaw) * SEAT.z, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
@@ -162,7 +162,9 @@ export function cityDrone(K) {
     if (outNow) { outNow = false; let x = F.x, z = F.z; find: for (let r = 0; r < 420; r += r < 30 ? 2 : 6) for (let i = 0; i < (r ? 20 : 1); i++) { const a = i / 10 * Math.PI; x = F.x + Math.cos(a) * r; z = F.z + Math.sin(a) * r; if (!under(x, z, 2) && !wet(x, z)) break find; }
       F.x = x; F.z = z; F.y = gh(x, z); mine.g.position.set(x, F.y + .02, z); shadow.visible = false; leave(); post.visible = false; const sd2 = under(x + 1.9, z, .4) ? -1.9 : 1.9; return { ok: false, x: x + sd2, z }; }
     let s = inp.s || 0, f = inp.f || 0, lift = inp.lift || 0; const up = F.t > 1.5;   /* the rotors need a moment */
-    if (typeof inp.yaw === 'number') F.yaw = inp.yaw; else if (inp.turn && up) { const d = -inp.turn * TURN * dt; F.yaw += d; rig.rotation.y += d; }
+    /* turning builds up and dies away: a small push turns gently, letting go glides to a stop */
+    if (typeof inp.yaw === 'number') { const d = Math.atan2(Math.sin(inp.yaw - F.yaw), Math.cos(inp.yaw - F.yaw)), e = d * (1 - Math.exp(-dt / .16)); F.yaw += e; F.w = e / Math.max(dt, .001); }
+    else { const q = up ? inp.turn || 0 : 0; F.w = (F.w || 0) + (-Math.sign(q) * Math.abs(q) ** 1.6 * TURN - (F.w || 0)) * (1 - Math.exp(-dt / (q ? .34 : .26))); if (!q && Math.abs(F.w) < .004) F.w = 0; const d = F.w * dt; F.yaw += d; rig.rotation.y += d; }
     const ground = under(F.x, F.z), agl = F.y - Math.max(ground, gh(F.x, F.z));
     if (F.auto) { s = f = 0; lift = -1; if (ground > 0) { let bx = 0, bz = 0, best = 1e9; for (const b of solids) if (F.x > b[0] - .3 && F.x < b[1] + .3 && F.z > b[2] - .3 && F.z < b[3] + .3) for (const [d, ex, ez] of [[F.x - b[0], -1, 0], [b[1] - F.x, 1, 0], [F.z - b[2], 0, -1], [b[3] - F.z, 0, 1]]) if (d < best) { best = d; bx = ex; bz = ez; }
         const c = Math.cos(F.yaw), sn = Math.sin(F.yaw); s = (bx * c - bz * sn) * .5; f = -(bx * sn + bz * c) * .5; lift = agl < 3 ? .4 : 0; } }   /* over a roof: off its nearest edge first, then down */
@@ -184,8 +186,8 @@ export function cityDrone(K) {
     const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .05 : water ? B + 1.3 : B + .02;   /* it can set down on a roof now */ if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); }
     F.x = nx; F.y = ny; F.z = nz;
     /* it leans into what it is doing, and never sits quite still in the air */
-    const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .25);
-    F.pitch += (Math.max(-.3, Math.min(.3, -fa * .03 - (F.vx * -sn + F.vz * -c) * .012)) * air + Math.sin(F.t * 1.7) * .006 * air - F.pitch) * kt; F.roll += (Math.max(-.3, Math.min(.3, -sa * .03 - (F.vx * c - F.vz * sn) * .012)) * air + Math.sin(F.t * 1.3 + 1) * .006 * air - F.roll) * kt;
+    const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .38), bank = Math.max(-.16, Math.min(.16, (F.w || 0) * .12)) * air;
+    F.pitch += (Math.max(-.3, Math.min(.3, -fa * .03 - (F.vx * -sn + F.vz * -c) * .012)) * air + Math.sin(F.t * 1.7) * .006 * air - F.pitch) * kt; F.roll += (Math.max(-.3, Math.min(.3, -sa * .03 - (F.vx * c - F.vz * sn) * .012)) * air + Math.sin(F.t * 1.3 + 1) * .006 * air + bank - F.roll) * kt;
     const sp = Math.hypot(F.vx, F.vz), want = !up ? F.t / 1.5 * .42 : .5 + Math.max(0, F.vy) / VLIFT * .3 + sp / VMAX * .2 - Math.max(0, -F.vy) / VLIFT * .1; mine.rpm += (want - mine.rpm) * (1 - Math.exp(-dt / .3)); sound.set(mine.rpm);
     place(rig);
     const sy = g2 > 0 ? g2 : RY + .02 + B, h = Math.max(0, F.y - Math.max(g2, B)), w = 3.2 + h * .06; shadow.position.set(F.x, sy + .03, F.z); shadow.scale.set(w, 1, w); shadow.material.opacity = Math.max(.12, .85 - h * .02);
@@ -227,8 +229,8 @@ export function cityDrone(K) {
     if (F.on) { mine.turn(dt); if ((dashT -= dt) <= 0) { dashT = low ? .22 : .12; dash(); } }
     /* other people in the air: a machine under each of them */
     const hs = heads ? heads() : []; let n = 0;
-    for (const h of hs) { if (!h || h.y - gh(h.x, h.z) < 2.7 || n >= others.length) continue; const d = others[n++], mvx = h.x - d.px, mvz = h.z - d.pz; if (!d.g.visible) { d.g.visible = true; d.rpm = .7; } else if (mvx * mvx + mvz * mvz > 1e-5) { let da = Math.atan2(-mvx, -mvz) - d.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); d.yaw += da * Math.min(1, dt * 3); }
-      d.px = h.x; d.pz = h.z; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
+    for (const h of hs) { if (!h || (h.ride ? h.ride.k !== 'drone' : h.said || h.y - gh(h.x, h.z) < 2.7) || n >= others.length) continue; const d = others[n++], mvx = h.x - d.px, mvz = h.z - d.pz; if (!d.g.visible) { d.g.visible = true; d.rpm = .7; } else if (mvx * mvx + mvz * mvz > 1e-5) { let da = Math.atan2(-mvx, -mvz) - d.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); d.yaw += da * Math.min(1, dt * 3); }
+      d.px = h.x; d.pz = h.z; if (h.ride) d.yaw = h.ride.yaw; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
   const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };

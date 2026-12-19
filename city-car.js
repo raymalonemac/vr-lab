@@ -46,7 +46,8 @@ export function cityCar(K) {
   /* ---- state ---- */
   const D = { on: false, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, hx: 0, hz: 0, headY: 1.2, door: 1, pitch: 0, roll: 0, st: 0, radio: false, away: 0, steer: 0 }, xr = () => !!(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting);
   const hAt = (x, z) => (K.townRect && x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1) || !K.heightAt ? 0 : K.heightAt(x, z) + .02, inTown = (x, z) => !K.townRect || (x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1);
-  const pose = () => { car.position.set(D.x, RY + hAt(D.x, D.z), D.z); car.rotation.y = D.yaw; tilt.rotation.set(D.pitch, 0, D.roll); hinge.rotation.y = -D.door * 1.15; };
+  const high = () => D.on && typeof D.y === 'number' ? D.y : hAt(D.x, D.z);
+  const pose = () => { car.position.set(D.x, RY + high(), D.z); car.rotation.y = D.yaw; tilt.rotation.set(D.pitch, 0, D.roll); hinge.rotation.y = -D.door * 1.15; };
   pose();
   /* ---- out in the country, a little sign where you get out ---- */
   const post = new THREE.Group(); post.visible = false; group.add(post);
@@ -96,8 +97,8 @@ export function cityCar(K) {
   draw();
   /* ---- getting in and out ---- */
   const place = rig => { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), lx = -.42, lz = .3, sx = D.x + lx * c + lz * s, sz = D.z - lx * s + lz * c, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
-    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + hAt(D.x, D.z) + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
-  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.door = 0; D.away = 0;
+    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + high() + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
+  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
     { const y = rig.rotation.y + D.yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
    
     D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.speak) K.speak('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
@@ -130,25 +131,27 @@ export function cityCar(K) {
   const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent;
     if (wantOut) { wantOut = false; return leave(); }
     /* the stick that drives also steers, and a thumb pushed forward always leans a little: nothing sideways counts until it is meant */
-    const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), sIn = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0);
+    const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), raw = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0), sIn = Math.sign(raw) * Math.min(1, Math.abs(raw)) ** 1.5;   /* a small push, a small turn */
     const thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), vmax = inTown(D.x, D.z) ? 12 : road ? 50 : 22;   /* gently in town (about 45 km/h); out on the country roads it can run */
     if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
     if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt); if (D.v < -6) D.v = -6;
-    D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .16 : .07))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), dpsi = -Math.tan(ang) * D.v / 2.8 * dt; D.yaw += dpsi;
+    D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .24 : .14))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), want = -Math.tan(ang) * D.v / 2.8, most = 6.5 / Math.max(4, Math.abs(D.v));   /* it never turns harder than it can hold the road, and eases into the turn and out of it */
+    D.w = (D.w || 0) + (Math.max(-most, Math.min(most, want)) - (D.w || 0)) * (1 - Math.exp(-dt / .2)); if (!st && Math.abs(D.w) < .002) D.w = 0; const dpsi = D.w * dt; D.yaw += dpsi;
     if (xr()) rig.rotation.y += dpsi; else if (K.setYaw) { const y = rig.rotation.y + dpsi; K.setYaw(y); rig.rotation.y = y; }
     let nx = D.x - Math.sin(D.yaw) * D.v * dt, nz = D.z - Math.cos(D.yaw) * D.v * dt;
     for (const b of solids) { const x0 = b[0] - 1.3, x1 = b[1] + 1.3, z0 = b[2] - 1.3, z1 = b[3] + 1.3; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; D.v = -Math.sign(D.v) * Math.min(1.4, Math.abs(D.v) * .2); }
     { const o = soft(D, nx, nz, dt); nx = o[0]; nz = o[1]; }
     if (K.lakeAt && K.lakeAt(nx, nz)) { nx = D.x; nz = D.z; D.v = -D.v * .2; }
     if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
-    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hf = hAt(D.x - s * 1.4, D.z - c * 1.4), hb = hAt(D.x + s * 1.4, D.z + c * 1.4), hl = hAt(D.x - c * .9, D.z + s * .9), hr = hAt(D.x + c * .9, D.z - s * .9), k = 1 - Math.exp(-dt / .3);
-    D.pitch += (Math.atan2(hf - hb, 2.8) - D.pitch) * k; D.roll += (Math.max(-.07, Math.min(.07, Math.atan2(hr - hl, 1.8) * .35)) - D.steer * Math.min(.03, Math.abs(D.v) * .002) - D.roll) * k;
+    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hf = hAt(D.x - s * 2.2, D.z - c * 2.2), hb = hAt(D.x + s * 2.2, D.z + c * 2.2), hl = hAt(D.x - c * .9, D.z + s * .9), hr = hAt(D.x + c * .9, D.z - s * .9), k = 1 - Math.exp(-dt / .5), hm = hAt(D.x, D.z), hy = Math.max((hf + hb + hl + hr) / 4, hm);   /* the springs: bumps are swallowed, the ground is followed */
+    if (typeof D.y !== 'number') D.y = hy; D.y += (hy - D.y) * (1 - Math.exp(-dt / .16)); D.y = Math.max(hm - .06, Math.min(hm + .35, D.y));
+    D.pitch += (Math.atan2(hf - hb, 4.4) - D.pitch) * k; D.roll += (Math.max(-.07, Math.min(.07, Math.atan2(hr - hl, 1.8) * .35)) - D.steer * Math.min(.03, Math.abs(D.v) * .002) - D.roll) * k;
     place(rig); return null; };
   let acc = 0;
   ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (D.on) { if ((acc += dt) > .2) { acc = 0; draw(); gps(); } return; }
     /* left far from anyone for a while, it goes home */
     /* it stays where it was left, so you can get back in and drive home */ });
   const come = (x, z, yaw) => { if (D.on) return; Object.assign(D, { x, z, yaw, v: 0, pitch: 0, roll: 0, door: 1 }); post.visible = false; pose(); draw(); gps(); };
-  return { come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
+  return { model: () => { const c = car.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; const dead = []; c.traverse(o => { if (o.name === 'pink-car') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return c; }, come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
     reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); post.visible = false; gps(); }, board, home: HOME, get spot() { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw), x = HOME.x + 2.3 * c, z = HOME.z - 2.3 * s;   /* on the sidewalk beside it */ return { x, z, yaw: Math.atan2(x - HOME.x, z - HOME.z) }; } };
 }

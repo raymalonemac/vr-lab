@@ -205,6 +205,38 @@ const PLACES = {
     'il y a un jeu d’échecs géant.',
     'le puissance 4 est plus grand que toi.',
     'les murs sont couverts de jeux de société.' ] },
+  pharmacie: { le: 'la pharmacie', de: 'de la pharmacie', au: 'à la pharmacie', acts: [
+    'Nounours a besoin d’un docteur.',
+    'on peut se mesurer près de la porte.',
+    'la pharmacienne répond à toutes les questions.' ] },
+  sushi: { le: 'le comptoir à sushis', de: 'du comptoir à sushis', au: 'au comptoir à sushis', acts: [
+    'les petites assiettes passent devant toi sur un tapis roulant.',
+    'on commande un bol de nouilles bien chaud.',
+    'des carpes nagent près de la porte.' ] },
+  labo: { le: 'le labo', de: 'du labo', au: 'au labo', acts: [
+    'on réveille un volcan.',
+    'on souffle une bulle géante.',
+    'il y a une machine qui fait des éclairs.' ] },
+  espace: { le: 'le centre spatial', de: 'du centre spatial', au: 'au centre spatial', acts: [
+    'c’est toi qui lances la fusée.',
+    'on s’assoit aux pupitres de contrôle.',
+    'la Terre tourne derrière la grande vitre.' ] },
+  horloger: { le: 'l’horloger', de: 'de l’horloger', au: 'chez l’horloger', acts: [
+    'toutes les horloges donnent l’heure vraie.',
+    'un coucou dort dans sa petite maison.',
+    'on voit tourner les grands engrenages.' ] },
+  trampo: { le: 'la salle de trampolines', de: 'de la salle de trampolines', au: 'à la salle de trampolines', acts: [
+    'les sauteurs montent jusqu’aux nuages.',
+    'un canon lance des ballons dans les paniers.',
+    'il y a une piscine de cubes en mousse.' ] },
+  poste: { le: 'le bureau de poste', de: 'du bureau de poste', au: 'au bureau de poste', acts: [
+    'on peut écrire au père Noël.',
+    'les lettres voyagent dans un tube de verre.',
+    'regarde les timbres de la ville au mur.' ] },
+  tele: { le: 'le studio de télé', de: 'du studio de télé', au: 'au studio de télé', acts: [
+    'tu peux changer la météo.',
+    'on s’assoit au pupitre des nouvelles.',
+    'les caméras tournent pour vrai.' ] },
   pub: { le: 'le pub', de: 'du pub', au: 'au pub' },
 };
 /* lots that lead nowhere yet, good for saying « next to… »; by the lot's own id */

@@ -228,7 +228,9 @@
   /* in anything you ride: the way out, always in sight */
   #btn-out { position: fixed; z-index: 12; border: 0; font-family: inherit; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 13px 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; pointer-events: auto; touch-action: manipulation; }
   body #btn-out, body.studio #btn-out { background: rgba(24,104,66,.86); box-shadow: inset 0 0 0 1.5px rgba(190,255,215,.75); }
-  #btn-out[hidden], body.phone-up #btn-out { display: none; }
+  #btn-out[hidden], body.phone-up #btn-out, #btn-view[hidden], body.phone-up #btn-view { display: none; }
+  #btn-view { position: fixed; z-index: 12; border: 0; font-family: inherit; left: calc(50% + 74px); top: calc(14px + env(safe-area-inset-top, 0px)); padding: 13px 22px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; white-space: nowrap; pointer-events: auto; touch-action: manipulation; }
+  body #btn-view, body.studio #btn-view { background: rgba(18,64,138,.86); box-shadow: inset 0 0 0 1.5px rgba(160,205,255,.75); }
   body.bare #btn-room { pointer-events: none; }
   /* the password on a phone: the whole screen is the pad */
   #word { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; gap: 8px; background: #0b0a0c; touch-action: manipulation; -webkit-user-select: none; user-select: none;
@@ -392,6 +394,7 @@
 <div id="idle" hidden role="status"><b>Tu es toujours là ?</b><span></span></div>
 <div id="turn"><div><i>📱</i>Tourne ton appareil à l’horizontale<br>pour entrer dans la ville.</div></div>
 <button id="btn-out" hidden>Sortir</button>
+<button id="btn-view" hidden>Vue arrière</button>
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -479,6 +482,7 @@ import { mount as mountMetro } from './metro-vr.js';
 import { mount as mountPrison } from './prison-vr.js';
 import { mount as mountGym } from './gym-vr.js';
 import { mountTown, TOWN } from './town-rooms.js';
+import { mountTown3, TOWN3 } from './town-rooms3.js';
 import { mountTown2, TOWN2 } from './town-rooms2.js';             /* and twenty more */               /* ten more places on the avenue */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
@@ -2967,6 +2971,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
+  ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
   manoir:  () => mountManor  (streetRoom()),
@@ -3141,6 +3146,8 @@ const company = makeCompany({
   world: () => (voixMine() ? myWorld() : null),
   floorAt: (x, z) => { const k = inSpace && space && space._K; return k && k.heightAt ? k.heightAt(x, z) : 0; },
   pressing: () => mouseHeld || touchHeld,
+  seatAt: () => (inSpace && spaceId === 'ville' && space && space.seatAt) || null,
+  riding: () => (inSpace && spaceId === 'ville' && space && space.riding) || null,
 
   /* somebody else changed what the space is doing */
   onState(state, from, key) {
@@ -3319,7 +3326,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = ['manoir', ...TOWN, ...TOWN2, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', ...TOWN, ...TOWN2, ...TOWN3, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -3602,6 +3609,7 @@ function pollXR(dt) {
       const x = src.handedness === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (src.handedness === 'left' && !x) latch.mic = false;
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
+      if (src.handedness === 'right') { const a = !!(bt[4] && bt[4].pressed); if (a && !latch.view) { latch.view = true; swapView(); } else if (!a) latch.view = false; }
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
@@ -3859,9 +3867,13 @@ let wasFlying = false, faceCount = -1, faceOf = null;
 let cleanT = 0;
 /* out of whatever you ride, at once: the Sortir key on a screen, Backspace at a desk, B or Y on the controllers, the tablet, or the screen in front of you */
 const getOut = () => { if (!flying() || !space.getOut) return false; clickSound(); return space.getOut(); };
+/* an aeroplane or the helicopter from behind, the easy way to land: the key beside Sortir, V at a desk, A on the right controller, or the key on the dash */
+const swapView = () => !!(flying() && space.swapView && space.swapView()); const btnView = document.getElementById('btn-view'); btnView.addEventListener('click', e => { e.stopPropagation(); swapView(); btnView.blur(); }); let viewWas = -1;
 const btnOut = document.getElementById('btn-out'); btnOut.addEventListener('click', e => { e.stopPropagation(); getOut(); btnOut.blur(); });
+addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) swapView(); });
 addEventListener('keydown', e => { if (e.code === 'Backspace' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) getOut(); });
 function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (btnOut.hidden === so) btnOut.hidden = !so;
+  { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
   if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); if (fl && padShown && !space.flight.noLift) cleanT = setTimeout(() => document.body.classList.add('clean'), 4000); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
@@ -4441,10 +4453,11 @@ const placesMap = (() => {
   const ROWS = [[['🐠', 'Aquarium', 'aquarium'], ['🐶', 'Animalerie', 'pets'], ['🚒', 'Pompiers', 'fire'], ['🪐', 'Planétarium', 'planet'], ['🏋️', 'Gym', 'gym'], ['🥖', 'Boulangerie', 'bakery'], ['🧸', 'Jouets', 'toys'], ['🎬', 'Cinéma', 'cinema'], ['🍔', 'Casse-croûte', 'diner'], ['🦥', 'Pluuume', 'pluuume']],
                 [['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum'], ['🎁', 'Lutins', 'lutins'], ['🍫', 'Chocolat', 'choco'], ['🦋', 'Jardin', 'serre'], ['🎻', 'Luthier', 'luthier']],
                 [['🏊', 'Piscine', 'pool'], ['🧗', 'Escalade', 'climb'], ['⛸️', 'Patinoire', 'rink'], ['🎳', 'Quilles', 'bowling'], ['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🍁', 'Cabane à sucre', 'sucre'], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Malone’s', 'pub']],
-                [['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🎩', 'Magie', 'magic'], ['💐', 'Fleurs', 'flowers'], ['🎭', 'Marionnettes', 'puppets'], ['🎲', 'Ludothèque', 'ludo'], ['🚂', 'Trains', 'trains'], ['🎨', 'Atelier', 'atelier'], ['⛳', 'Mini-golf', 'minigolf']]];
+                [['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🎩', 'Magie', 'magic'], ['💐', 'Fleurs', 'flowers'], ['🎭', 'Marionnettes', 'puppets'], ['🎲', 'Ludothèque', 'ludo'], ['🚂', 'Trains', 'trains'], ['🎨', 'Atelier', 'atelier'], ['⛳', 'Mini-golf', 'minigolf']],
+                [['💊', 'Pharmacie', 'pharmacie'], ['🚀', 'Centre spatial', 'espace'], ['🧪', 'Le labo', 'labo'], ['🤸', 'Trampolines', 'trampo'], ['🍣', 'Sushi', 'sushi'], ['🕰️', 'Horloger', 'horloger'], ['📮', 'Poste', 'poste'], ['📺', 'Télé', 'tele']]];
   /* out in the country: you are set down on the spot (city-vr.js, spotOf) */
   const COUNTRY = [['✈️', 'Aéroport', 'aeroport'], ['⛵', 'Embarcadère', 'quai'], ['🎯', 'Anneaux', 'anneaux'], ['🔭', 'Belvédère', 'belvedere'], ['👻', 'Manoir', 'manoir']];
-  const CW = 1500, CH = 1150, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const CW = 1500, CH = 1334, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 60; m.visible = false; m.name = 'places-map'; m.userData.hover = 0; scene.add(m); interactive.push(m);
   let hits = [];
@@ -4452,7 +4465,7 @@ const placesMap = (() => {
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#eaf6ff'; c.font = '700 46px ' + UI_FACE; c.fillText('Où veux-tu aller ?', CW / 2, 58);
     c.fillStyle = '#23262c'; c.fillRect(30, 468, CW - 60, 100); c.fillStyle = '#c9a227'; c.fillRect(30, 515, CW - 60, 6);
     const here = inSpace ? spaceId : 'lab', TH = 172;
-    ROWS.forEach((row, r) => row.forEach(([icon, name, to], i) => { const tw = (CW - 62) / row.length, x = 36 + i * tw, y = [100, 284, 580, 764][r], on = to && (to === 'lab' || SPACES[to]), cur = to === here;
+    ROWS.forEach((row, r) => row.forEach(([icon, name, to], i) => { const tw = (CW - 62) / row.length, x = 36 + i * tw, y = [100, 284, 580, 764, 948][r], on = to && (to === 'lab' || SPACES[to]), cur = to === here;
       c.beginPath(); c.roundRect(x, y, tw - 10, TH, 18); c.fillStyle = cur ? '#1f6f5a' : on ? 'rgba(127,212,255,0.16)' : 'rgba(255,255,255,0.05)'; c.fill(); c.lineWidth = 3; c.strokeStyle = cur ? '#7dffc8' : on ? '#7fd4ff' : '#3a4250'; c.stroke();
       c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 70); c.font = '600 22px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 140, tw - 18); c.globalAlpha = 1;
       if (on) hits.push({ x, y, w: tw - 10, h: TH, to }); }));
@@ -4461,7 +4474,7 @@ const placesMap = (() => {
     if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
       const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
     c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 34);
-    COUNTRY.forEach(([icon, name, to], i) => { const tw = (CW - 62) / COUNTRY.length, x = 36 + i * tw, y = 952; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 56, y + 62); c.font = '650 30px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 70) / 2, y + 62, tw - 120); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
+    COUNTRY.forEach(([icon, name, to], i) => { const tw = (CW - 62) / COUNTRY.length, x = 36 + i * tw, y = 1136; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 56, y + 62); c.font = '650 30px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 70) / 2, y + 62, tw - 120); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
   const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };

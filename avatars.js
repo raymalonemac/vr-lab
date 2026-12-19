@@ -46,6 +46,7 @@ function loadHands() {
   return handGLB;
 }
 const FINGERS = ['index', 'middle', 'ring', 'pinky'];
+import { rideOf } from './city-riders.js';
 import { buildFigure, defaultLook, normalizeLook, EMOJIS } from './avatar-look.js';
 export const HANDTUNE = { f: -1, t: 1 };
 export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = {}) {
@@ -337,7 +338,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     },
     lookOf: id => people.get(id)?.look,
     lookRef: id => people.get(id)?.lookRef,
-    heads: () => [...people.values()].filter(b => b.g.visible).map(b => b.head.position),
+    heads: () => [...people.entries()].filter(([, b]) => b.g.visible).map(([id, b]) => { const p = b.head.position; p.id = id; p.ride = b.ride; p.said = b.said; return p; }),
     _state: id => { const b = people.get(id); return b && { busy: !!b.busy, key: (b.personKey || '').length, person: !!b.person, step: b.step }; },
 
     /* a packet of bodies */
@@ -353,6 +354,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
         b.curl = [Math.floor(k / 1000) % 10 / 9, Math.floor(k / 100) % 10 / 9, Math.floor(k / 10) % 10 / 9, k % 10 / 9];
         /* the thumbs ride above: 10000s digit = 1 + left folded ×2 + right folded; 0 = an older page */
         const tb = Math.floor(k / 10000) % 10;
+        /* and above those, what they are riding (city-riders.js); 100000s digit: 1 = a page new enough to say */
+        b.said = Math.floor(k / 100000) % 10 > 0; b.ride = b.said ? rideOf(Math.floor(k / 1000000)) : null;
         b.thumbs = tb ? [(tb - 1) >> 1 & 1, (tb - 1) & 1] : null;
         b.fresh = true;
       }
@@ -419,7 +422,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
           b.head.visible = b.torso.visible = false; b.ring.visible = false;
           const w = b.hands.map((h, i) => h.userData.fade > .3 ? h.localToWorld(_wr[i].set(0, 0, .09)).clone() : null);
           for (const h of b.hands) h.visible = false;
-          b.person.drive(b.head.position, b.head.quaternion, w[0], w[1], dt, gy);
+          b.person.drive(b.head.position, b.head.quaternion, w[0], w[1], dt, b.ride ? b.head.position.y - (b.ride.k === 'velo' ? 1.5 : 1.12) : gy);
           b.tag.position.y = b.person.top + .1;
         } else
         /* arms reach for the hands */

@@ -27,6 +27,7 @@ import { connect, readInvite, myName, setMyName } from './net.js';
 import { loadLook } from './avatar-room.js';
 import { readPerson } from './my-person.js';
 import { makeAvatars } from './avatars.js';
+import { rideCode } from './city-riders.js';
 export { makeHand } from './avatars.js';
 import { makeVoice } from './voice.js';
 
@@ -46,7 +47,7 @@ const withPerson = L => { const p = readPerson(), w = worldOf(); return { ...L, 
 
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,
-  onState = () => {}, onAct = () => {}, onChange = () => {},
+  riding = null, seatAt = null, onState = () => {}, onAct = () => {}, onChange = () => {},
   space = () => 'lab',
   world = () => null,
   floorAt = () => 0,   /* the height of the ground at (x, z), where there are hills */
@@ -253,7 +254,8 @@ export function makeCompany({
         hands.r = fake(0.24 - fakeReach * 0.12, -0.46 - sw + fakeReach * 0.26, -0.12 - fakeReach * 0.38, fakeReach);
       }
       if (fakeReach !== undefined && !controllers.some(c => c.userData.handedness && c.visible)) code = Math.round(fakeReach * 9) * 10;
-      net.pose(read(camera), hands.l, hands.r, code);
+      const hp = read(camera), at = seatAt && seatAt(); if (at) { const d = [0, 1, 2].map(i => at[i] - hp[i]); for (const q of [hp, hands.l, hands.r]) if (q) for (let i = 0; i < 3; i++) q[i] += d[i]; }   /* looking from behind their own aeroplane, the others still see them in its seat */
+      net.pose(hp, hands.l, hands.r, code + 100000 + (riding ? rideCode(riding()) : 0) * 1000000);
     }
 
     /* on a phone the microphone is only open while somebody is there, or on the line */

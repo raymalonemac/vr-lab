@@ -34,6 +34,7 @@ import { softBox, soften } from './soft.js';
 import { cityForest } from './city-forest.js';
 import { citySky } from './city-sky.js';
 import { cityScenery } from './city-scenery.js';
+import { cityRiders } from './city-riders.js';
 import { cityCraft } from './city-craft.js';
 import { cityHoops } from './city-hoops.js';
 import { cityManor } from './city-manor.js';
@@ -50,18 +51,22 @@ export const CITY = { RW: 6.4, HALF: 11, LEN: 217, FAR: 325, RY: -0.14, GF: 4.8,
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 /* the shops, west to east, on each side of each block: [id, width m, floors above the shop, wall tile] */
-const BLOCKS = [-152.5, -88, -23.5, 40.5, 105];
+const BLOCKS = [-152.5, -88, -23.5, 40.5, 105, -193.5, 169.5];
 const LOTS = {
   N: [[['aquarium', 14, 4, 0], ['pets', 10, 3, 0], ['fire', 12.5, 2, 0], ['planet', 11, 5, 0]],
       [['gym', 13, 5, 4], ['bakery', 10, 4, 0], ['laundry', 10.5, 6, 1], ['cinema', 14, 2, 5]],
       [['diner', 10, 3, 0], ['school', 16, 3, 0], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
       [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]],
-      [['lutins', 11, 4, 0], ['choco', 10, 5, 0], ['serre', 13.5, 3, 0], ['luthier', 13, 4, 0]]],
+      [['lutins', 11, 4, 0], ['choco', 10, 5, 0], ['serre', 13.5, 3, 0], ['luthier', 13, 4, 0]],
+      [['espace', 13, 4, 0], ['labo', 11, 5, 0]],
+      [['pharmacie', 12, 4, 0], ['tele', 12, 6, 0]]],
   S: [[['pool', 14, 3, 0], ['climb', 11, 6, 0], ['rink', 12.5, 3, 0], ['bowling', 10, 4, 0]],
       [['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['sucre', 11, 5, 1], ['barber', 13.5, 4, 0]],
       [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['clothes', 11, 8, 2], ['coffee', 12, 5, 1]],
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['magic', 8, 5, 1], ['alley', 4, 0, 0], ['flowers', 11, 6, 5]],   /* 'alley': a gap between two houses, and what hides at the end of it (city-drone.js) */
-      [['puppets', 9.5, 3, 0], ['ludo', 9, 5, 0], ['trains', 10, 4, 0], ['atelier', 9, 4, 0], ['minigolf', 10, 3, 0]]],
+      [['puppets', 9.5, 3, 0], ['ludo', 9, 5, 0], ['trains', 10, 4, 0], ['atelier', 9, 4, 0], ['minigolf', 10, 3, 0]],
+      [['trampo', 13, 3, 0], ['poste', 11, 3, 0]],
+      [['horloger', 11, 4, 0], ['sushi', 12, 4, 0]]],
 };
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
 const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
@@ -269,15 +274,15 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     }
     /* the block's two ends look onto the side streets */
     const first = BLOCKS[bi], last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
-    { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
-    { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
+    if (bi !== 5) { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
+    if (bi !== 6) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
   });
   /* the alley: the two houses' own side walls already come down to the ground (a second wall drawn over them is what used to flicker), and a low back wall closes it */
   if (alley) { const a = alley, zf = a.zf, zb = zf + a.side * a.deep, L = W.look(4242), za = Math.min(zf, zb), zc = Math.max(zf, zb);
     if (a.side > 0) W.face(a.x1, zb, a.x0, zb, 0, a.back, L, { blank: 1 }); else W.face(a.x0, zb, a.x1, zb, 0, a.back, L, { blank: 1 });
     roof(a.x0, a.x1, zb, zf + a.side * DEPTH, a.back, 3); }
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
-  for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = 169.5;   /* from the street after the last of the named shops */
+  for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = dir < 0 || side < 0 ? 193.5 : 192.5;   /* from the street after the last of the named shops */
     while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
       W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
       if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
@@ -336,7 +341,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['hoops', cityHoops], ['manor', cityManor], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -411,7 +416,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */
-    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, getOut() { for (const k of ['coaster', 'coaster2', 'car', 'bike', 'craft', 'drone']) { const q = parts[k], f = q && (q.ride || q.flight); if (!f || !f.on) continue; if (q.out) q.out(); else f.state.quit = true; return true; } return false; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.craft, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
+    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, get view() { return (parts.craft && parts.craft.view) || 0; }, swapView() { return !!(parts.craft && parts.craft.swap && parts.craft.swap()); }, get seatAt() { return parts.craft && parts.craft.seatAt; }, get riding() { const one = (q, k, s) => q && q.on ? { k, yaw: s.yaw, roll: s.roll } : null, p = parts; return one(p.craft && p.craft.ride, p.craft && p.craft.ride && p.craft.ride.state.k, (p.craft && p.craft.ride && p.craft.ride.state) || {}) || one(p.drone && p.drone.flight, 'drone', (p.drone && p.drone.flight && p.drone.flight.state) || {}) || one(p.car && p.car.ride, 'auto', (p.car && p.car.ride && p.car.ride.state) || {}) || one(p.bike && p.bike.ride, 'velo', (p.bike && p.bike.ride && p.bike.ride.state) || {}); }, getOut() { for (const k of ['coaster', 'coaster2', 'car', 'bike', 'craft', 'drone']) { const q = parts[k], f = q && (q.ride || q.flight); if (!f || !f.on) continue; if (q.out) q.out(); else f.state.quit = true; return true; } return false; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.craft, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
     /* places out in the country that the map can take you to */
     spotOf(k) { const c = parts.craft, p = { manoir: () => parts.manor && parts.manor.spot, aeroport: () => K.airport && { x: K.airport.x + 6, z: K.airport.z + 24, yaw: 0 }, quai: () => c && c.docks && c.docks[2] && { x: c.docks[2].hx, z: c.docks[2].hz, yaw: c.docks[2].yaw }, anneaux: () => parts.hoops && parts.hoops.at && { x: parts.hoops.at.x + 4, z: parts.hoops.at.z + 4.5, yaw: .72 }, belvedere: () => { const s = K.metroSpots && K.metroSpots.belvedere; return s && { x: 336, z: -1169, yaw: -2.87 }; } }[k]; return p ? p() : null; },
     comingBack(from) { if (pinned) return; if (from === 'manoir') { backAt = this.spotOf('manoir'); setTimeout(() => { backAt = null; }, 4000); return; } const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
