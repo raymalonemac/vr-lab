@@ -8,6 +8,8 @@
    clearing in the middle with something in it: a spring, a bronze moose, a
    lookout. They are built when somebody comes near.
    --------------------------------------------------------------------------- */
+import { photo as photoT } from './photo.js';
+import { groundStuff } from './photo-lay.js';
 import { look, foliage } from './season.js';
 import { bag } from './mesh-bag.js';
 import { outdoorKit } from './outdoors.js';
@@ -40,7 +42,7 @@ export function cityForest(K) {
 
   /* ---------------- the woods ---------------- */
   const gravel = tex(128, 128, (g, w, h) => { g.fillStyle = snow ? '#c6beb2' : '#9a7e58'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { g.fillStyle = r() < .5 ? 'rgba(70,52,34,.28)' : 'rgba(255,246,228,.3)'; g.beginPath(); g.arc(r() * w, r() * h, .6 + r() * 1.8, 0, 7); g.fill(); } const e = g.createLinearGradient(0, 0, w, 0), k = snow ? '240,245,251' : look().edge; e.addColorStop(0, `rgba(${k},1)`); e.addColorStop(.2, `rgba(${k},0)`); e.addColorStop(.8, `rgba(${k},0)`); e.addColorStop(1, `rgba(${k},1)`); g.fillStyle = e; g.fillRect(0, 0, w, h); }, 1, 1);
-  const trailM = new THREE.MeshStandardMaterial({ map: gravel, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const trailM = groundStuff(THREE, new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), photoT(THREE, 'litter'), { tint: snow ? '#a59c90' : '#7d6a52', mean: [.14, .121, .104], per: 2.1 });
   const WHAT = {
     spring(b, w, spin, root) { const x0 = w.x, z0 = w.z, y0 = Y(x0, z0); b.at(x0, y0, z0, 0, () => { for (let i = 0; i < 15; i++) { const a = i / 15 * P * 2, R = .62 + (i % 4) * .12; b.add('stone', kit.rock(R, i * 1.7), ['#8c877c', '#7a766e', '#9a9386'][i % 3], Math.cos(a) * 3.3, .2, Math.sin(a) * 3.3, 0, i); if (snow && i % 2) b.add('plain', b.ball(R * .6, 14), SNOW, Math.cos(a) * 3.3, R * .62 + .16, Math.sin(a) * 3.3, 0, 0, 0, [1, .25, 1]); } for (const [x, y, z, R] of [[0, .5, -1.5, 1.25], [.9, .4, -1.9, .95], [-.95, .4, -1.8, 1.0], [.1, 1.5, -1.75, .78]]) b.add('stone', kit.rock(R, x * 3 + R), '#837e74', x, y, z); });
       const wm = new THREE.MeshStandardMaterial({ color: '#3f93b4', roughness: .07, metalness: .3, envMap: K.ENV, envMapIntensity: 1.6, transparent: true, opacity: .9 }), pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40).rotateX(-P / 2), wm); pool.position.set(x0, y0 + .28, z0); root.add(pool); const N = lite ? 260 : 620, pos = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const pt = new THREE.Points(g, new THREE.PointsMaterial({ color: '#eaf8ff', size: .06, transparent: true, opacity: .8, depthWrite: false })); pt.frustumCulled = false; root.add(pt); const sd = Float32Array.from({ length: N }, r);

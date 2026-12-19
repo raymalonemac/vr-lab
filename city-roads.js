@@ -7,6 +7,8 @@
    water: the great green steel bridge, or stone arches.
    Reads the land's own plan (city-land.js): ROADS, LV (heights), BRIDGES.
    --------------------------------------------------------------------------- */
+import { photo as photoT } from './photo.js';
+import { LAY } from './photo-lay.js';
 import { snowy, festive } from './season.js';
 import { bag } from './mesh-bag.js';
 import { PHONE } from './lean.js';
@@ -18,8 +20,8 @@ export function cityRoads(K, W) {
   const near = [], SEE = low ? 260 : PHONE ? 320 : 620, side = (R, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; };
 
   /* ---------------- the asphalt ---------------- */
-  const M = new THREE.MeshStandardMaterial({ roughness: .9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); M.onBeforeCompile = sh => { sh.uniforms.uRoad = { value: roadT }; sh.uniforms.uDet = { value: detT }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aR; varying vec3 vR; varying vec3 vLp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vLp = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR, vLp; uniform sampler2D uRoad, uDet;').replace('#include <color_fragment>', `vec3 rd = texture2D( uRoad, vR.xy ).rgb; float gr = texture2D( uDet, vLp.xz / 1.7 ).g, big = texture2D( uDet, vLp.xz / 41. ).g, sh0 = rd.g; vec3 asph = vec3( .2, .2, .212 ) * ( .28 + rd.r * 1.55 ) * ( .78 + .44 * gr ) * ( .88 + .24 * big ), grav = vec3( .37, .335, .28 ) * ( .35 + rd.r * .5 + gr * .75 ); vec3 c = mix( asph, grav, sh0 );
+  const M = new THREE.MeshStandardMaterial({ roughness: .9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); M.onBeforeCompile = sh => { sh.uniforms.uRoad = { value: roadT }; sh.uniforms.uDet = { value: detT }; sh.uniforms.uAs = { value: photoT(THREE, 'asphalt') }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aR; varying vec3 vR; varying vec3 vLp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vLp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR, vLp; uniform sampler2D uRoad, uDet, uAs;\n' + LAY).replace('#include <color_fragment>', `vec3 rd = texture2D( uRoad, vR.xy ).rgb; float gr = layFree( uDet, vLp.xz / 1.7 ).g, big = layM( vLp.xz / 17. ), sh0 = rd.g; vec3 asph = layFree( uAs, vLp.xz / 2.9 ).rgb * 1.02 * ( .9 + .2 * layM( vLp.xz / 9. ) ) * ( .28 + rd.r * 1.55 ) * ( .78 + .44 * gr ) * ( .88 + .24 * big ), grav = vec3( .37, .335, .28 ) * ( .35 + rd.r * .5 + gr * .75 ); vec3 c = mix( asph, grav, sh0 );
       c = mix( c, abs( vR.x - .5 ) < .1 ? vec3( .72, .5, .06 ) : vec3( .74, .74, .7 ), rd.b * ( 1. - vR.z ) * ( .7 + .3 * gr ) );
       ${snow ? 'float tr = min( abs( abs( vR.x - .5 ) - .096 ), abs( abs( vR.x - .5 ) - .25 ) ); float sn = clamp( smoothstep( .02, .06, tr + ( gr - .5 ) * .04 ) * .55 + smoothstep( .3, .36, abs( vR.x - .5 ) ) , 0., 1. ); c = mix( c * 1.25, vec3( .82, .87, .94 ) * ( .9 + .12 * gr ), sn * .9 );' : ''} diffuseColor.rgb = c;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = .78 + .2 * gr;'); }; M.customProgramCacheKey = () => 'road' + snow;
   const tiles = new Map(), TZ = 240, tile = (x, z) => { const k = Math.floor(x / TZ) + ':' + Math.floor(z / TZ); if (!tiles.has(k)) tiles.set(k, { P: [], R: [], I: [], x: (Math.floor(x / TZ) + .5) * TZ, z: (Math.floor(z / TZ) + .5) * TZ }); return tiles.get(k); }, COL = [[-5.6, -.22], [-3.95, .045], [0, .085], [3.95, .045], [5.6, -.22]];

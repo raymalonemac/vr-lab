@@ -3,3 +3,4 @@ The pictures in this folder are in the public domain (CC0 1.0). No credit is nee
 Materials, by ambientCG (https://ambientcg.com): Asphalt015, PavingStones002, Snow010A, Bricks005, Bricks020, Bricks019, Bricks023, Bricks013,
 Concrete015, PaintedPlaster017, WoodFloor007, WoodFloor008, WoodFloor010, WoodFloor014, Marble012, Carpet016, Rock023, Grass001, Bark012.
 Sky, by Poly Haven (https://polyhaven.com): Kloofendal 48d Partly Cloudy (Pure Sky).
+Ground015, Gravel003 (ambientCG, CC0). env-room.png: "lythwood_room" (Poly Haven, CC0).

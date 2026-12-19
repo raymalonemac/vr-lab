@@ -39,5 +39,5 @@ const LOOK = {
   automne: { birch: ['#f2c23a', '#eab02c', '#f6d25a'], leaves: ['#d9601c', '#efa928', '#c2341f', '#e0802a'], broad: ['#d9601c', '#efa928', '#c2341f', '#e8902c', '#b5762a'], map: '#a09048', high: '142,114,72', wood: '182,92,38', light: '206,164,76', mid: '158,134,62', soft: '178,146,74', edge: '136,112,58', far: '#a0843e', ring: '#a8964e', dots: ['#d9601c', '#efa928', '#c2341f', '#f0c24a'], many: 4200, crop: '#b08a3c', hill: [24, -14, -30] },
 };
 /* the country's trees, in the colours of real ones (land-trees.js) */
-export const foliage = () => ({ printemps: ['#86a544', '#93b04e', '#789a3e', '#a5b85c', '#8aa648', '#e6bccd'], automne: ['#b3521d', '#c98a24', '#9a351a', '#c9a234', '#a8641f', '#7f7d34'] })[season()] || ['#5c7a33', '#6a8639', '#50702f', '#768c42', '#63803a'];
+export const foliage = () => ({ printemps: ['#6f873e', '#7a9147', '#647f38', '#8a9a52', '#728941', '#dcb4c4'], automne: ['#b3521d', '#c98a24', '#9a351a', '#c9a234', '#a8641f', '#7f7d34'] })[season()] || ['#4c6230', '#576b36', '#43582c', '#62713d', '#516634'];
 export const look = () => LOOK[season()] || LOOK.ete;
