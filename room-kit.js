@@ -1,6 +1,8 @@
 import { block } from './soft.js';
 import { roomRadio, muteKey } from './room-radio.js';
 import { softBox, soften } from './soft.js';
+import { envData, envTexture } from './photo.js';
+import { plaster } from './photo-room.js';
 import { wallMirror } from './avatar-room.js';
 import { crowd, castFor } from './people/crowd.js';   /* real people, not blocks */
 /* ---------------------------------------------------------------------------
@@ -25,10 +27,10 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };
   const basic = (map, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }, o));
   const lit = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: .8 }, o));
-  const ENV = (() => { const t = tex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a3530'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#2a2622'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const ENV = (() => { const D = envData(THREE, 'room'); if (D) return envTexture(THREE, D);   /* the light of a real room, lamps and window */ const t = tex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a3530'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#2a2622'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 26; i++) { const x = rnd() * w, y = h * (.15 + rnd() * .35), r = 4 + rnd() * 9, rg = g.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,236,200,1)'); rg.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = rg; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); } }); t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
   const MATS = {
-    plain: new THREE.MeshStandardMaterial({ roughness: .8 }),
+    plain: new THREE.MeshStandardMaterial({ roughness: .72, envMap: ENV, envMapIntensity: .35 }),
     gloss: new THREE.MeshStandardMaterial({ roughness: .28, metalness: .1, envMap: ENV, envMapIntensity: .7 }),
     metal: new THREE.MeshStandardMaterial({ roughness: .3, metalness: .9, envMap: ENV, envMapIntensity: 1.3 }),
     glass: new THREE.MeshStandardMaterial({ roughness: .05, metalness: .3, transparent: true, opacity: .35, envMap: ENV, envMapIntensity: 1.6 }),
@@ -52,8 +54,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   /* floor, ceiling and four walls, facing in. Each takes a material (see lit/basic) */
   let W = 10, D = 10, H = 3.5;
   const shell = (w, d, h, { floor, ceil, wall, walls = {} }) => { W = w; D = d; H = h;
-    plane(w, d, floor, 0, 0, 0, 0, -Math.PI / 2); plane(w, d, ceil, 0, h, 0, 0, Math.PI / 2);
-    const m = k => walls[k] || wall;
+    plane(w, d, floor, 0, 0, 0, 0, -Math.PI / 2); plane(w, d, plaster(THREE, ceil, w, d, ENV), 0, h, 0, 0, Math.PI / 2);
+    const m = k => plaster(THREE, walls[k] || wall, k === 'n' || k === 's' ? w : d, h, ENV);
     if (m('n')) plane(w, h, m('n'), 0, h / 2, -d / 2, 0); if (m('s')) plane(w, h, m('s'), 0, h / 2, d / 2, Math.PI);
     if (m('w')) plane(d, h, m('w'), -w / 2, h / 2, 0, Math.PI / 2); if (m('e')) plane(d, h, m('e'), w / 2, h / 2, 0, -Math.PI / 2); };
 
@@ -98,7 +100,12 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); const at = freeSeat(st); mySeat = at; sitAt({ x: at.x, z: at.z, yaw: at.yaw, drop: at.drop - at.y }); } }; keys.push(hit); seats.push(st); return st; };
 
   /* turn the lists into meshes: call once, when everything has been put */
-  const build = () => {
+  /* what stands on the floor takes the light from it: one soft dark patch under each thing, by its own shape and its height off the ground */
+  const grounded = () => { const L = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); for (const [k, l] of Object.entries(lists)) { if (/glow|glass/.test(k)) continue; for (const { m } of l) { a.setFromMatrixColumn(m, 0); b.setFromMatrixColumn(m, 1); c.setFromMatrixColumn(m, 2); const y = m.elements[13], hy = (Math.abs(a.y) + Math.abs(b.y) + Math.abs(c.y)) / 2, lo = y - hy; if (lo < -.2 || lo > .85 || hy < .03 || Math.abs(m.elements[12]) > W / 2 + .3 || Math.abs(m.elements[14]) > D / 2 + .3) continue;
+        const ax = [a, b, c].map(v => [Math.hypot(v.x, v.z), v.x, v.z]).sort((p, q) => q[0] - p[0]), w = ax[0][0], yaw = Math.atan2(-ax[0][2], ax[0][1]), d = Math.abs(ax[1][1] * Math.sin(yaw) + ax[1][2] * Math.cos(yaw)); if (w < .09 || d < .03 || w > 9) continue; L.push([m.elements[12], m.elements[14], w, d, yaw, Math.max(0, lo), w * d * Math.exp(-Math.max(0, lo) / .4)]); } }
+    L.sort((p, q) => q[6] - p[6]); L.length = Math.min(L.length, low ? 160 : 520); if (!L.length) return; const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, vertexShader: 'varying vec2 vP; varying vec2 vH; varying vec2 vK; void main() { vH = vec2( length( instanceMatrix[0].xyz ), length( instanceMatrix[2].xyz ) ) * .5; vP = position.xz * 2. * vH; vK = instanceColor.rg; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1. ); }', fragmentShader: 'varying vec2 vP; varying vec2 vH; varying vec2 vK; void main() { vec2 q = abs( vP ) - vH + vK.g * 1.7; float d = length( max( q, 0. ) ) + min( max( q.x, q.y ), 0. ); gl_FragColor = vec4( 0., 0., 0., vK.r * ( 1. - smoothstep( -vK.g * .7, vK.g * 1.5, d ) ) ); }' });
+    const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mt, L.length), cc = new THREE.Color(), E0 = new THREE.Euler(), Q0 = new THREE.Quaternion(), M0 = new THREE.Matrix4(); L.forEach(([x, z, w, d, yaw, lo], i) => { const sp = .05 + lo * .42 + Math.min(.12, Math.min(w, d) * .12); M0.compose(a.set(x, .009 + (i % 13) * .00012, z), Q0.setFromEuler(E0.set(0, yaw, 0)), b.set(w + sp * 3.4, 1, d + sp * 3.4)); im.setMatrixAt(i, M0); im.setColorAt(i, cc.setRGB(.52 * Math.exp(-lo / .55), sp, 0)); }); im.frustumCulled = false; im.renderOrder = 1; im.raycast = () => {}; group.add(im); };
+  const build = () => { grounded();
     for (const [key, arr] of Object.entries(lists)) { const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
       arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im); }
     const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });

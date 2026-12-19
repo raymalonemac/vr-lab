@@ -313,6 +313,10 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
   const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 262, DZ = 16;
+  /* paving slabs of a metre and a half: a straight joint 12 mm wide, its worn edges, each slab its own shade, now and then a newer one */
+  const SLAB = `{ vec2 q = vGw / 1.5, id = floor( q ), f = q - id, e = min( f, 1.0 - f ) * 1.5; vec2 a = fwidth( vGw ); vec2 j = ( 1.0 - smoothstep( vec2( .005 ), vec2( .008 ) + a, e ) ) * min( vec2( 1.0 ), .016 / ( a + .004 ) ); float jo = max( j.x, j.y ), h = layH( id + 11.0 );
+	diffuseColor.rgb *= ( h > .95 ? 1.16 : h < .04 ? .86 : .95 + .10 * layH( id + 4.0 ) ) * ( 1.0 - .10 * ( 1.0 - smoothstep( .0, .07, min( e.x, e.y ) ) ) ); diffuseColor.rgb *= 1.0 - .62 * jo;
+	vec2 b = ( 1.0 - smoothstep( vec2( .006 ), vec2( .018 ) + a, e ) ) * min( vec2( 1.0 ), .02 / ( a + .004 ) ) * sign( f - .5 ); slN = vec3( b.x, 0.0, b.y ) * .45; }`;
   const ground = ({ snow = false, RW, HALF, CX, CH, crossX }) => { const d = mk(DW, DH), g = d.getContext('2d'), r = R(424242), sx = DW / (DX * 2), sz = DH / (DZ * 2), X = x => (x + DX) * sx, Z = z => (z + DZ) * sz;
     const grey = (v, a = 1) => `rgba(${v},${v},${v},${a})`; g.fillStyle = grey(128); g.fillRect(0, 0, DW, DH);
     const road = (x0, x1, z0, z1) => { g.save(); g.beginPath(); g.rect(X(x0), Z(z0), (x1 - x0) * sx, (z1 - z0) * sz); g.clip();
@@ -344,8 +348,8 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
 	lane *= mix( .25, 1.0, smoothstep( 1.8, 2.8, abs( vGw.x - ( ${(crossX === undefined ? 9999 : crossX).toFixed(2)} ) ) ) ); lane *= az > 30.0 ? 1.3 : 1.0;
 	float c = lane + n * .42, s = smoothstep( .42, .56, c ), wet = smoothstep( .16, .42, c ) * ( 1.0 - s ); vec3 sn = mix( vec3( .50, .51, .54 ), vec3( .80, .84, .90 ), smoothstep( .5, .8, c ) * ( road > .5 ? .75 : 1.0 ) ) * ( .9 + .25 * n ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - wet * .45 ), sn, s * .96 ); snowAt = s; wetAt = wet; }`;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform float uPer;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvGw = ( modelMatrix * vec4( position, 1.0 ) ).xz;\n#ifdef USE_MAP\n\tvMapUv = vGw * uPer;\n#endif\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vGw * uPer;\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform sampler2D uMacro;\nuniform sampler2D uDetail;\nfloat snowAt = 0.0, wetAt = 0.0;')
-        .replace('//mapped', `\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\tdiffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0 * texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;\n${SNOW}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( mix( roughnessFactor, .28, wetAt ), .95, snowAt );').replace('//bumped', '\n\tnormal = normalize( mix( normal, nonPerturbedNormal, clamp( snowAt * .75 + wetAt * .6, 0.0, 1.0 ) ) );'); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform sampler2D uMacro;\nuniform sampler2D uDetail;\nfloat snowAt = 0.0, wetAt = 0.0; vec3 slN = vec3( 0.0 );')
+        .replace('//mapped', `\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\t${/Slabs/.test(how) ? SLAB : 'diffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0;'}\n\tdiffuseColor.rgb *= texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;\n${SNOW}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( mix( roughnessFactor, .28, wetAt ), .95, snowAt );').replace('//bumped', '\n\tnormal = normalize( normal + ( viewMatrix * vec4( slN, 0.0 ) ).xyz );\n\tnormal = normalize( mix( normal, nonPerturbedNormal, clamp( snowAt * .75 + wetAt * .6, 0.0, 1.0 ) ) );'); };
       return material; }; };
 
   let mesh = null;

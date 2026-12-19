@@ -12,6 +12,7 @@
    pictures) take the wall's own normal: 0 on the north wall, PI on the south,
    PI/2 on the west, -PI/2 on the east.
    --------------------------------------------------------------------------- */
+import { realFloor } from './photo-room.js';
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
 import { museumDino } from './museum-dino.js';
@@ -20,12 +21,7 @@ const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Geor
 export function kit(ctx, seed, W, D, H) {
   const R = roomKit(ctx, seed), { THREE, group, tex, plane, basic, lit, put, at, pool, halo, rnd, pick } = R, hw = W / 2, hd = D / 2;
   const noise = (g, S, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${rnd() * a})`; g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 8, 2 + rnd() * 4); } };
-  const floor = (kind, c1, c2 = '#000', per = 2) => lit(tex(256, 256, (g, S) => { g.fillStyle = c1; g.fillRect(0, 0, S, S);
-    if (kind === 'check') { g.fillStyle = c2; g.fillRect(0, 0, S / 2, S / 2); g.fillRect(S / 2, S / 2, S / 2, S / 2); }
-    else if (kind === 'wood') for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(0,0,0,${.04 + rnd() * .1})`; g.fillRect(i * 64, 0, 64, S); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(i * 64, 0, 2, S); g.fillRect(i * 64, (i * 97) % S, 64, 2); }
-    else if (kind === 'tile') { g.strokeStyle = c2; g.lineWidth = 4; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.strokeRect(x * S / 2, y * S / 2, S / 2, S / 2); }
-    else if (kind === 'marble') { g.strokeStyle = c2; for (let i = 0; i < 14; i++) { g.globalAlpha = .15 + rnd() * .3; g.lineWidth = 1 + rnd() * 2; g.beginPath(); let x = rnd() * S, y = 0; g.moveTo(x, y); while (y < S) { x += (rnd() - .5) * 60; y += 20 + rnd() * 30; g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(0, 0, S, S); }
-    noise(g, S, 500, .05); }, W / per, D / per), { roughness: kind === 'marble' || kind === 'check' ? .25 : .7, envMap: R.ENV, envMapIntensity: .35 });
+  const floor = (kind, c1, c2 = '#000', per = 2) => realFloor(THREE, { kind, c1, c2, per, w: W, d: D, ENV: R.ENV, aniso: R.aniso || 4 });   /* photographed wood, stone and tile (photo-room.js) */
   const wall = (c, band = null, stripe = null) => lit(tex(256, 256, (g, S) => { g.fillStyle = c; g.fillRect(0, 0, S, S); if (stripe) { g.fillStyle = stripe; for (let x = 0; x < S; x += 64) g.fillRect(x, 0, 32, S); } if (band) { g.fillStyle = band; g.fillRect(0, S * .7, S, S * .3); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, S * .7, S, 4); } noise(g, S, 300, .04); }, 4, 1));
   const pend = (x, z, y = 2.3, c = '#222', glow = '#ffd9a0') => { put('cyl', 'plain', .012, H - y, .012, x, (H + y) / 2, z, '#111'); put('cone', 'metal', .46, .28, .46, x, y, z, c); put('sph', 'glow', .1, .1, .1, x, y - .1, z, glow); halo(x, y - .12, z, glow, 'l', .4); pool(x, .012, z, 2.8, 2.8, glow, .3); };
   const tube = (x, z, len = 1.4, along = 0) => { put('box', 'glow', along ? .2 : len, .04, along ? len : .2, x, H - .05, z, '#f4f8ff'); pool(x, .012, z, 4, 4, '#eef4ff', .14); };

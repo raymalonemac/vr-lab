@@ -20,6 +20,8 @@ vec4 layFree( sampler2D t, vec2 uv ) { float k = layN( uv * .83 ) * .7 + layN( u
   vec4 a = textureGrad( t, uv + oa, dx, dy ), b = textureGrad( t, uv + ob, dx, dy ); return mix( a, b, smoothstep( .2, .8, f - .12 * dot( a.rgb - b.rgb, vec3( 1. ) ) ) ); }
 /* n: pieces across and down the picture; st: how far each row slides (0 for a grid) */
 vec4 layCells( sampler2D t, vec2 uv, vec2 n, float st ) { vec2 dx = dFdx( uv ), dy = dFdy( uv ), q = uv * n; q.x += st * layH( vec2( floor( q.y ), 17. ) ) * 7.; vec2 c = floor( q ), f = q - c, r = floor( layH2( c ) * n ); return textureGrad( t, ( r + f ) / n, dx, dy ); }
+/* the inside of a paving slab only: the joints are drawn, so that they run straight from one end of the street to the other */
+vec4 laySlabs( sampler2D t, vec2 uv, float n ) { vec2 dx = dFdx( uv ), dy = dFdy( uv ), q = uv * n, c = floor( q ), r = floor( layH2( c ) * n ); return textureGrad( t, ( r + .07 + .87 * ( q - c ) ) / n, dx * .87, dy * .87 ); }
 vec4 layCourses( sampler2D t, vec2 uv, float n ) { vec2 dx = dFdx( uv ), dy = dFdy( uv ); float q = uv.y * n, c = floor( q ), r = floor( layH( vec2( c, 5. ) ) * n ); return textureGrad( t, vec2( uv.x + layH( vec2( c, 29. ) ) * 7., ( r + q - c ) / n ), dx, dy ); }
 `;
 /* make a standard material's own pictures lie that way: how = 'layFree( T, UV )' … */

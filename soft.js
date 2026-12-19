@@ -8,7 +8,9 @@
      const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }) };  soften(Object.values(MATS));
    Any other shape drawn with a softened material is left exactly as it was.
    --------------------------------------------------------------------------- */
-export function softBox(THREE, { pill = 0 } = {}) {
+import { GRAIN_V, GRAIN_F, LIGHT, grainT } from './photo-room.js';
+let TH = null;   /* the grain of wood and the like (photo-room.js), given by whoever makes the first box */
+export function softBox(THREE, { pill = 0 } = {}) { TH ??= THREE;
   const P = [], N = [], B = [], U = [], I = [], w = 2 + (pill ? .49 : .26), axes = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
   const vert = (sg, n, a) => { U.push(.5 + .5 * (a === 0 ? -sg[0] * sg[2] : a === 1 ? sg[0] : sg[2] * sg[0]), .5 + .5 * (a === 1 ? -sg[1] * sg[2] : sg[1])); const l = Math.hypot(...n); P.push(sg[0] * .5, sg[1] * .5, sg[2] * .5); N.push(n[0] / l, n[1] / l, n[2] / l); B.push(n[0] / l, n[1] / l, n[2] / l, w); return P.length / 3 - 1; };
   const tri = (a, b, c) => { const p = i => [P[i * 3] + N[i * 3] * .2, P[i * 3 + 1] + N[i * 3 + 1] * .2, P[i * 3 + 2] + N[i * 3 + 2] * .2], A = p(a), C = p(b), D = p(c), u = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], m = N[a * 3] + N[b * 3] + N[c * 3], m2 = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1], m3 = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2]; if (x[0] * m + x[1] * m2 + x[2] * m3 >= 0) I.push(a, b, c); else I.push(a, c, b); };
@@ -30,6 +32,7 @@ vec3 softSize() {
 export function soften(mats) { for (const m of mats) { if (!m || m.userData.soft) continue; m.userData.soft = true; const was = m.onBeforeCompile, key = String(was);
   m.onBeforeCompile = function (s, r) { was.call(this, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (aBox.w > 1.5) objectNormal = normal * softSize();')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (aBox.w > 1.5) { vec3 sz = max(softSize(), vec3(1e-5)); float f = aBox.w - 2., rr = f * min(sz.x, min(sz.y, sz.z)); if (f < .4) rr = min(rr, .06); transformed = position + (aBox.xyz - sign(position)) * rr / sz; }'); };
+  if (m.isMeshStandardMaterial && !m.transparent && !LIGHT && !m.map) { const base = m.onBeforeCompile; m.onBeforeCompile = function (s, r) { base.call(this, s, r); const T3 = TH; if (!T3) return; s.uniforms.uGrain = { value: grainT(T3) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GRAIN_V[0]).replace('#include <project_vertex>', GRAIN_V[1] + '\n#include <project_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GRAIN_F[0] + '\nfloat grR = 0.;').replace('#include <color_fragment>', '#include <color_fragment>\n' + GRAIN_F[1]).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + grR, .04, 1. );'); }; }
   m.customProgramCacheKey = () => 'soft|' + key; } return mats; }
 
 /* one box of its own, w × h × d, its edges rounded: in place of new THREE.BoxGeometry. A list of six materials works as it does there. */

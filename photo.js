@@ -11,7 +11,7 @@ import { PHONE } from './lean.js';
 const url = n => new URL('./photo/' + n, import.meta.url).href, pics = new Map();
 const load = n => { let p = pics.get(n); if (!p) { const i = new Image(); p = { i, ok: false }; p.then_ = new Promise(r => { i.onload = () => { p.ok = true; r(i); }; i.onerror = () => r(null); }); i.src = url(n); pics.set(n, p); } return p; };
 /* the few small pictures the painted walls need before they can be drawn: waited for, but never longer than this */
-const CORE = ['brick-red', 'brick-rose', 'brick-cream', 'brick-old', 'plaster', 'concrete'].map(n => load(n + '-p.jpg').then_), ENVP = load('env-day.png').then_;
+const CORE = [], ENVP = Promise.all(['env-day.png', 'env-room.png'].map(n => load(n).then_));
 await Promise.race([Promise.all([...CORE, ENVP]), new Promise(r => setTimeout(r, 3500))]);
 export const pattern = n => { const p = pics.get(n + '-p.jpg'); return p && p.ok ? p.i : null; };
 export function photo(THREE, name, { srgb = true, rx = 1, ry = rx, aniso = 4, max = 0 } = {}) {

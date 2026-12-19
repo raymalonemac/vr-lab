@@ -17,6 +17,7 @@
    (?noel=1 or ?noel=0 in the address forces it on or off).
    --------------------------------------------------------------------------- */
 import { snowy, festive } from './season.js';
+import { PHONE } from './lean.js';
 export function xmas(K) {
   const { tex, rnd, pick, put, at, pool, halo, quad, batchTex, shops, lampAt, spots, C } = K, { RW, HALF, LEN, RY, GF, CX, CH } = C;
   if (!snowy()) return {}; const noel = festive();
@@ -29,17 +30,22 @@ export function xmas(K) {
   const crossX = K.crossX ?? -5.5, cin = shops.find(o => o.id === 'cinema'), cinX = cin ? (cin.x0 + cin.x1) / 2 : 1e9, cinSide = cin ? cin.side : 0;
   const gaps = [...(spots.wait || []).map(w => [w.x, w.side, 3.4]), ...(spots.vendor ? [[spots.vendor.x, Math.sign(spots.vendor.z) || -1, 1.7]] : []), ...(spots.subways || []).map(q => [q.x + q.out * .6, q.side, 3.9])];
   const curbGap = (x, side) => near(x) || Math.abs(x - crossX) < 2.6 || (side === cinSide && Math.abs(x - cinX) < 5) || gaps.some(([gx, gs, r]) => gs === side && Math.abs(x - gx) < r);
-  for (const side of [-1, 1]) {
-    for (let x = -LEN - 40; x < LEN + 40; x += .95 + rnd() * .4) { if (curbGap(x, side)) continue; const h = .34 + rnd() * .3;
-      lump(x, .06, side * (RW + .42 + rnd() * .12), 1.5 + rnd() * .7, h, .8 + rnd() * .35); if (rnd() < .5) lump(x + .3, RY + .04, side * (RW - .3 - rnd() * .2), 1.3 + rnd(), .16 + rnd() * .12, .6 + rnd() * .3, pick(SLUSH)); }   /* the bank the shovels made, and what the plough left in the gutter */
-    for (const cx of CX) for (const sx of [-1, 1]) { const x = cx + sx * (CH + 2.6), z = side * (HALF - 1.0); for (let i = 0; i < 6; i++) lump(x + (rnd() - .5) * 1.2, .1 + (i < 2 ? .3 : 0), z + (rnd() - .5) * .9, 1.3 + rnd() * .8, .6 + rnd() * .6, 1.2 + rnd() * .7); }   /* the corner piles */
-  }
+  /* one long bank along each curb, as a plough and shovels leave it: lower here, higher there, rounded, its ends trodden down */
+  const { THREE, group } = K, BP = [], BI = [], soft = v => v - Math.floor(v), hN = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); }, nz2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), c = v * v * (3 - 2 * v); return (hN(i, j) * (1 - a) + hN(i + 1, j) * a) * (1 - c) + (hN(i, j + 1) * (1 - a) + hN(i + 1, j + 1) * a) * c; }, rough = (x, z) => (nz2(x * 1.3, z * 1.3) - .5) * .55 + (nz2(x * 3.7, z * 3.7) - .5) * .3 + (nz2(x * 9, z * 9) - .5) * .14, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const FINE = K.low || PHONE, grid = (n, m, at3) => { const o = BP.length / 3; for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) BP.push(...at3(j / n, i / m)); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const p = o + j * (m + 1) + i, q = p + m + 1; BI.push(p, q, p + 1, p + 1, q, q + 1); } };
+  /* prof(v, x) → [z from the foot, height]; dir turns the faces outward */
+  const ridge = (x0, x1, z, dir, wide, tall, wall) => { const L = x1 - x0; if (L < .7) return; const n = Math.max(3, Math.ceil(L / (FINE ? .5 : .2))), m = FINE ? 6 : 12, flip = dir > 0; grid(n, m, (u, v0) => { const v = flip ? 1 - v0 : v0, x = x0 + L * u, end = sm(0, .9, x - x0) * sm(0, .9, x1 - x), w = wide * (.72 + .5 * nz2(x * .9 + 7, z)) * (.35 + .65 * end), t = tall * (.62 + .75 * nz2(x * .55 + 3, z * 2)) * end, s = wall ? Math.pow(1 - v, 1.7) : Math.pow(Math.sin(Math.PI * v), 1.25), zz = wall ? v * w : (v - .5) * w; return [x + rough(x * 2, v * 3 + z) * .05, -.03 + s * t * (1 + rough(x, v * 2 + z) * .6), z + dir * zz]; }); };
+  const runs = (a, b, stop, fn) => { let s = null; for (let x = a; x <= b; x += .25) { if (!stop(x)) { if (s === null) s = x; } else if (s !== null) { fn(s, x - .25); s = null; } } if (s !== null) fn(s, b); };
+  const heap = (x, z, r, h) => grid(FINE ? 9 : 18, FINE ? 16 : 34, (u, v) => { const a = v * Math.PI * 2, k = r * u * (1 + .22 * (nz2(Math.cos(a) * 1.6 + x, Math.sin(a) * 1.6 + z) - .5) * 2), px = x + Math.cos(a) * k, pz = z - Math.sin(a) * k; return [px, -.03 + h * Math.pow(Math.cos(Math.min(1, u) * Math.PI / 2), 1.4) * (1 + rough(px, pz) * .7), pz]; });
+  for (const side of [-1, 1]) { runs(-LEN - 40, LEN + 40, x => curbGap(x, side), (a, b) => ridge(a, b, side * (RW + .48), side, 1.05, .34, 0));
+    for (const cx of CX) for (const sx of [-1, 1]) heap(cx + sx * (CH + 2.7), side * (HALF - 1.0), 1.15 + rnd() * .35, .55 + rnd() * .3); }   /* the corner piles */
   for (const s of shops) { const xc = (s.x0 + s.x1) / 2, doors = s.id === 'cinema' ? [s.x0 + s.w * .29, s.x0 + s.w * .71] : [s.door ? s.door.x : xc];
-    for (let x = s.x0 + .4; x < s.x1 - .3; x += .9 + rnd() * .5) if (!doors.some(dx => Math.abs(x - dx) < 1.5)) lump(x, .03, s.zf - s.side * (.22 + rnd() * .1), 1.2 + rnd() * .6, .2 + rnd() * .22, .46 + rnd() * .2);   /* drifted against the wall, the doorways kept clear */
+    runs(s.x0 + .1, s.x1 - .1, x => doors.some(dx => Math.abs(x - dx) < 1.35), (a, b) => ridge(a, b, s.zf - s.side * .02, -s.side, .5, .2, 1));   /* drifted against the wall, the doorways kept clear */
     put('box', 'snow', s.w - .1, .08, .36, xc, GF + .25, s.zf - s.side * .14, SNOW); put('box', 'snow', s.w - .1, .1, .34, xc, s.h + .54, s.zf + s.side * .15, SNOW);                                   /* on the ledge over the shop, and along the roof */
     if (s.S && s.S.awn) put('box', 'snow', s.w - .7, .06, 1.2, xc, 3.56, s.zf - s.side * .62, SNOW, -s.side * .42);
     if (s.id === 'cinema') { put('box', 'snow', 9.3, .12, 3, xc, 5.16, s.zf - s.side * 1.45, SNOW); for (let i = 0; i < 8; i++) lump(xc - 4 + i * 1.1 + rnd() * .4, 5.2, s.zf - s.side * (2.4 + rnd() * .3), 1 + rnd() * .5, .3, .7); }
     if (s.door && noel) quad('xmas', ...sheet(2, s.door.x, 2.78, s.zf - s.side * .1, .62, .62, 0, -s.side)); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); g.setIndex(BI); g.computeVertexNormals(); const m = new THREE.Mesh(g, K.MATS.snow); m.name = 'banks'; m.raycast = () => {}; group.add(m); }
   /* (the thin snow and slush on the ground are in the ground itself now: city-walls.js) */
   /* slush on the road: thick in the parking lanes, thinning to streaks between the wheel tracks */
   let lay = 0;   /* each patch of slush lies a hair above the one before it, so where two overlap they do not flicker */
@@ -87,7 +93,7 @@ export function xmas(K) {
   /* ================= what people stand by their doors =================
      The lit plastic kind (a bulb inside, so they glow of themselves after dark), felt trees, and pine garland.
      Every figure is built facing +z, then stood where it goes and turned to the street. */
-  const { THREE, GEOS, MATS, ENV, world, ticks, group, dayBits, low } = K;
+  const { GEOS, MATS, ENV, world, ticks, dayBits, low } = K;
   const INK = '#0b0b0d', RED = '#d3222b', GOLD = '#c9a13a';
   /* plastic with a lamp in it: it adds its own colour as light, strongly by night, hardly at all by day */
   const innerU = { value: .5 };
