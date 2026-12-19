@@ -416,6 +416,36 @@ function watchLive() {
   };
   tick(); setInterval(tick, 75000).unref();
 }
+/* ---- starting again by itself --------------------------------------------
+   A running program keeps the code it was started with. So the relay watches its own files: when they have changed and
+   the new ones hold together (they parse, and the little command line runs on them), it stops, and launchd (KeepAlive)
+   starts it again with the new code, in about a second. It waits for the lab to be empty, half an hour at most; the
+   pages reconnect by themselves. New code that does not hold together is left alone and said so in the log: the old
+   relay goes on working. If the folder has not followed the main branch by itself, it is brought forward first, and
+   only if that is a plain step forward. */
+const SELF = ['relay.js', 'accounts.js', 'invites.js'];
+function renewSelf(stop) {
+  const run = (...args) => new Promise(res => execFile(process.execPath, args, { cwd: HERE, timeout: 20000 }, (e, out, err) => res(e ? String(err || e.message).split('\n').filter(Boolean).slice(0, 3).join(' ') : null)));
+  const print = () => { const h = createHash('sha1'); for (const f of SELF) h.update(readFileSync(join(HERE, f))); return h.digest('hex'); };
+  const mine = print(), EVERY = +process.env.RENEW_MS || 30000; let saw = mine, bad = null, ready = 0, behind = 0, busy = false;
+  const tick = async () => {
+    if (busy) return; busy = true;
+    try {
+      const now = print();
+      if (now === mine) { ready = 0;
+        if (!DEV) { const d = await git('diff', '--name-only', 'HEAD', 'origin/main', '--', ...SELF.map(f => 'server/' + f)); if (!d || !d.trim()) behind = 0; else if (++behind === 6) { const r = await git('merge', '--ff-only', 'origin/main'); log(r === null ? 'the relay’s files are behind and could not be brought forward' : 'the relay’s files are brought forward'); } }
+        return; }
+      if (now !== saw) { saw = now; return; }               /* still being written: look again next time */
+      if (now === bad) return;
+      if (!ready) { for (const f of SELF) { const e = await run('--check', join(HERE, f)); if (e) { bad = now; log('new relay code does not parse, staying as I am:', f, e); return; } }
+        const e = await run(join(HERE, 'relay.js'), 'list'); if (e) { bad = now; log('new relay code does not run, staying as I am:', e); return; } ready = Date.now(); log('new relay code is here: starting again as soon as the lab is empty'); }
+      if ([...clients.values()].some(c => c.ok) && Date.now() - ready < (+process.env.RENEW_WAIT || 30 * 60000)) return;
+      log('starting again with the new code'); stop();
+    } catch (e) { log('watching my own files:', e.message); } finally { busy = false; }
+  };
+  setInterval(tick, EVERY).unref();
+}
+
 /* The arrival text, once per visit. The quiet ten minutes are per person
    (name and address together), so one anonymous visitor never silences the
    next one. */
@@ -1011,6 +1041,7 @@ function serve() {
   };
   process.on('SIGINT', bye);
   process.on('SIGTERM', bye);
+  if (!DEV || process.env.RENEW_MS) renewSelf(bye);
 
   return { http, wss, stop: bye, clients, rooms };
 }

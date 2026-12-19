@@ -123,7 +123,7 @@ export function people(K) {
         p.off += (Math.max(-1, Math.min(1, push)) * .8 - p.off * .5) * d * 1.6;
         const tz = p.side * Math.max(RW + 1.5, Math.min(HALF - 1.15, p.lz + p.off * p.side * 0)) + p.off;
         p.v += Math.max(-4 * d, Math.min(1.8 * d, want - p.v)); p.x += p.dir * p.v * d; p.z += (Math.max(p.side > 0 ? RW + 1.45 : -HALF + 1.1, Math.min(p.side > 0 ? HALF - 1.1 : -RW - 1.45, tz)) - p.z) * Math.min(1, d * 3);
-        p.ph += p.v * d * 4.3 / p.s; p.yaw = (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2) - p.off * .25 * p.dir * 0;
+        p.ph += p.v * d * 4.3 / p.s; { const vz = (p.z - (p.z0 ?? p.z)) / Math.max(d, .001); p.z0 = p.z; p.drift = (p.drift || 0) + (Math.max(-.7, Math.min(.7, vz)) - (p.drift || 0)) * Math.min(1, d * 5); p.yaw = Math.atan2(p.dir * Math.max(.6, p.v), p.drift); }   /* they face the way they are really going */
         if (Math.abs(p.x) > END) { p.dir = p.x > 0 ? -1 : 1; p.lz = pick(laneZ); }                                             /* far enough: turn back */
         const inRoad = CX.some(cx => Math.abs(p.x - cx) < CH + .05); p.y += ((inRoad ? RY : 0) - p.y) * Math.min(1, d * 9);      /* down the curb and up again */
         if (p.dog) p.dog.ph += p.v * d * 9;

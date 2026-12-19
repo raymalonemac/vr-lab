@@ -1,3 +1,4 @@
+import { ghost } from './ghost.js';
 import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the alley, and what is parked at the end of it.
@@ -139,13 +140,13 @@ export function cityDrone(K) {
     if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { const y = rig.rotation.y + OUT - e.y; K.setYaw(y); rig.rotation.y = y; }
     if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { const y = rig.rotation.y + dy; K.setYaw(y); rig.rotation.y = y; } }
     Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, w: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
-    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
+    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; ghost(THREE, mine.g, true); say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
   /* the rig rides the machine: your head stays where it was over the seat when you got in, lean as you like */
   const place = rig => { const sx = F.x + Math.sin(F.yaw) * SEAT.z, sz = F.z + Math.cos(F.yaw) * SEAT.z, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
     rig.position.set(sx - (F.hx * cr + F.hz * sr), F.y + SEAT.y - F.headY, sz - (-F.hx * sr + F.hz * cr));
     mine.g.position.set(F.x, F.y, F.z); mine.g.rotation.y = F.yaw; mine.tilt.rotation.set(F.pitch, 0, F.roll); };
   let rest = false;   /* landed and left: it waits there until you have walked well away */
-  const leave = () => { if (K.radio) K.radio.off(); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
+  const leave = () => { if (K.radio) K.radio.off(); ghost(THREE, mine.g, false); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); const rig = camera.parent; rig.position.y = 0;
     const h = camera.getWorldPosition(_p), T = K.townRect, away = T && (h.x < T.x0 || h.x > T.x1 || h.z < T.z0 || h.z > T.z1), inAlley = h.x > A.x0 + .4 && h.x < A.x1 - .4 && (h.z - A.zf) * sd > 0 && (h.z - A.zf) * sd < A.deep - .6, ok = away || inAlley || (Math.abs(h.x) < C.LEN - .6 && Math.abs(h.z) < C.HALF - .6);
     if (away) { post.position.set(h.x + 1.2, RY + gh(h.x + 1.2, h.z - 1.6), h.z - 1.6); post.rotation.y = Math.atan2(h.x - post.position.x, h.z - post.position.z); post.visible = true; }
     return ok ? { ok: true } : { ok: false, x: Math.max(-C.LEN + 1.5, Math.min(C.LEN - 1.5, h.x)), z: Math.max(-C.HALF + 1.2, Math.min(C.HALF - 1.2, h.z)) }; };
@@ -155,7 +156,7 @@ export function cityDrone(K) {
   const unstand = () => { if (!stand) return; const i = floorAlso.indexOf(stand.rect); if (i >= 0) floorAlso.splice(i, 1); stand = null; };
   K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); stand.y -= 2.2 * dt; if (stand.y <= 0) { unstand(); return 0; } return stand.y; };
   const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; if (!b) return leave();
-    unstand(); if (K.radio) K.radio.off(); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
+    unstand(); if (K.radio) K.radio.off(); ghost(THREE, mine.g, false); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
   const drive = (inp, dt) => { if (!F.on) return null; dt = Math.min(dt, .1); F.t += dt; const rig = camera.parent;
     if (roofOut) { roofOut = false; return leaveRoof(); }
     /* out, at once and wherever it is: set down on the nearest clear ground, you beside it */
@@ -233,7 +234,7 @@ export function cityDrone(K) {
       d.px = h.x; d.pz = h.z; if (h.ride) d.yaw = h.ride.yaw; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
-  const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
+  const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
   return { come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };

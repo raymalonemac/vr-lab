@@ -10,6 +10,7 @@
    thing on opening and on waking, compares the page's own date with the server's and starts again if a newer one is up.
    It never throws anybody out: not once you are in, not while a name is being typed (only a page left asleep for half an
    hour starts over from inside). A name already given is carried across, once. One restart per version, so it cannot loop. */
+window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrlab.resume') || 'null'); sessionStorage.removeItem('vrlab.resume'); if (c && Date.now() - c.at < 40000) { window.vrCarried = c; globalThis.__carryCred = c.cred || null; if (c.pass) globalThis.__rayPass = c.pass; sessionStorage.setItem('vrlab.carry', c.name || ''); } } catch (_) {}
 (() => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   let away = 0, asking = false; const LONG = 30 * 60000, box = () => document.getElementById('t-name');
@@ -18,6 +19,9 @@
     try { const r = await fetch('./index.html?now=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined }), there = Date.parse(r.headers.get('last-modified') || ''), here = Date.parse(document.lastModified), KEY = 'vrlab.fresh';
       if (r.ok && there > here + 2000 && !busy(slept) && sessionStorage.getItem(KEY) !== String(there)) { sessionStorage.setItem(KEY, String(there)); const n = box() && box().value; if (n) sessionStorage.setItem('vrlab.carry', n); location.reload(); } } catch (_) {}
     asking = false; };
+  /* while you are in: only looked at, every three minutes. The page itself picks the moment (renewAt, further down) */
+  setInterval(async () => { if (window.vrNewer || document.hidden || !(window.vrInside && window.vrInside())) return;
+    try { const r = await fetch('./index.html?now=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), there = Date.parse(r.headers.get('last-modified') || ''); if (r.ok && there > Date.parse(document.lastModified) + 2000 && sessionStorage.getItem('vrlab.fresh') !== String(there)) { window.vrNewer = there; window.vrTell && window.vrTell(); } } catch (_) {} }, 180000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else freshen(away ? Date.now() - away : 0); });
   addEventListener('pageshow', e => { if (e.persisted) freshen(LONG); });
   freshen(0);
@@ -2874,13 +2878,24 @@ const myHands = () => { const all = [0, 1].map(i => renderer.xr.getController(i)
    room, and back); the dressing room's door returns where you came from */
 let cameFrom = null;
 let viaStreet = false;   /* you walked in from the street: the way out of any place (Pluuume, Bassliner…) is back to its door on the street */
+/* A newer version while you are in. On a screen, the next door you go through takes you to it: the dark between two places
+   lasts a little longer, and you come out where you were going, still yourself. In a headset the browser would have to leave
+   VR for it, so there it waits until you take the headset off. What is carried lives a few seconds and is wiped on arrival. */
+function renewAt(id) {
+  if (!window.vrNewer || mode !== 'desktop' || presenting() || id === 'pub' || (company.onPhone && company.onPhone.busy && company.onPhone.busy())) return false;
+  const P = globalThis.__rayPass, go = () => { try { sessionStorage.setItem('vrlab.fresh', String(window.vrNewer)); sessionStorage.setItem('vrlab.resume', JSON.stringify({ at: Date.now(), to: id, from: inSpace ? spaceId : 'lab', street: viaStreet, name: myName(), pass: P && P.exp > Date.now() ? P : null, cred: company.net && company.net.cred ? company.net.cred() : null })); } catch (_) { return; } location.reload(); };
+  window.vrNewerAt = id; fadeTo(1, go); setTimeout(go, 1500); return true;
+}
+window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au VR Lab !', mode === 'vr' ? 'Tu le verras à ta prochaine visite' : 'Ça s’installe à la prochaine porte'); };
 function hopTo(id) {
   if (inJail()) return notYet();
+  if (renewAt(id)) return;
   if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
   const from = spaceId; let back = null;
   if (from === 'ville') { viaStreet = true; streetDoor = id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine') streetDoor = id;
   fadeTo(1, () => {
     finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : null;   /* a door on the street leads back to the street */
+    if (id === 'ville' && !built.ville) built.ville = SPACES.ville();
     if ((from === 'cabine' || id === 'ville') && built[id] && built[id].comingBack) built[id].comingBack(id === 'ville' && back ? back : from);
     enterSpace(id);
   });
@@ -2936,7 +2951,7 @@ const notYet = () => { clickSound(); const n = Math.ceil((jail.until - Date.now(
 let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro'); }, goUp = id => { const v = built.ville || (built.ville = SPACES.ville()); v.arriveAt(v.surface(id)); hopTo('ville'); };
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
-const landDowntown = () => { if (voixMine()) return;   /* Ray always starts in his studio */
+const landDowntown = () => { if (voixMine() || window.vrCarried) return;   /* Ray always starts in his studio */
   if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
 /* sitting: a standing visitor comes down by the seat's drop; one already sitting in a real chair is set at the eye height the seat is meant for, not lower still */
@@ -4199,7 +4214,7 @@ function enterDesktop() {
   /* A phone has no cursor to capture, and asking for one there throws. */
   if (TOUCH) { showPad();   /* sideways: where the browser allows it, the screen is locked that way (Android); elsewhere the turn screen asks */
     try { const d = document.documentElement; if (d.requestFullscreen && screen.orientation && screen.orientation.lock) d.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch (_) {} }
-  else canvas.requestPointerLock();
+  else if (!window.vrCarried) canvas.requestPointerLock();
 }
 
 /* =========================================================================
@@ -4785,6 +4800,10 @@ function idleTick() {
 }
 setInterval(idleTick, 500);
 
+/* the page has just started again by itself, between two places: the same person, going where they were going */
+if (window.vrCarried) { const c = window.vrCarried; globalThis.__carryCred = null; if (c.pass) { setGrown(true); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); }
+  veil.v = veil.to = 1; fade.material.opacity = 1; fade.visible = true; enterDesktop(); if (document.pointerLockElement) document.exitPointerLock();
+  setTimeout(() => { window.vrCarried = null; if (inSpace) return; if (!SPACES[c.to]) return fadeTo(0); viaStreet = !!c.street || c.from === 'ville'; if (viaStreet) streetDoor = c.to; if (c.to === 'ville') { viaStreet = false; const v = built.ville || (built.ville = SPACES.ville()); if (v.comingBack) v.comingBack(c.from); } enterSpace(c.to); }, 120); }
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
 window.LAB = { _call: k => callRide(k), changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,

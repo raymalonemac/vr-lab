@@ -437,3 +437,10 @@ cd .. && python3 -m http.server 8777         # serve the room
 Then open `http://localhost:8777/#join=...`, with the host in the link set to
 `127.0.0.1:8787`. On a loopback address the page uses `ws://` instead of
 `wss://`, because there is no certificate and none is needed.
+
+## It starts itself again
+
+`relay.js` watches its own files. When new code arrives it checks that it parses and runs, waits for the lab to be
+empty (half an hour at most), then stops; launchd's `KeepAlive` starts it again with the new code and the pages
+reconnect by themselves. Broken new code is refused and said so in the log. `launchctl kickstart -k
+gui/$(id -u)/com.raymalone.vrlab-relay` still works, and is needed once, to bring in this very feature.

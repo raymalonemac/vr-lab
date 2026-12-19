@@ -251,7 +251,8 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
   /* the phone: a few words to one person, a call, and who you would rather not hear from */
   net.text = (to, text, k) => out({ t: 'msg', to, text, k });
   /* a name and a picture: kept in this page's memory for the visit, never written down on the device */
-  let cred = null, trying = null;
+  let cred = globalThis.__carryCred || null, trying = null;
+  net.cred = () => cred;   /* for the page that is about to start again by itself, and only for that */
   net.account = (k, o = {}) => { if (k === 'in' || k === 'new') trying = { name: o.name, pic: o.pic }; if (k === 'pic' && cred) cred = { ...cred, pic: o.pic }; if (k === 'out') cred = null; out({ t: 'acc', k, ...o }); };
   net.call = (to, k, o = {}) => out({ t: 'call', to, k, ...o });
   net.block = (id, on) => out({ t: 'block', id, on: !!on });

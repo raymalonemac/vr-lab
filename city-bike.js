@@ -1,3 +1,4 @@
+import { ghost } from './ghost.js';
 import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the bikes on the stands.
@@ -37,13 +38,13 @@ export function cityBike(K) {
   const V = new THREE.Vector3();
   const board = (x, z, yaw) => { if (B.on || (K.flightOn && K.flightOn())) return; click(); const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); Object.assign(B, { on: true, rest: false, x, z, yaw, v: 0, steer: 0, roll: 0, quit: false }); bike.visible = true;
     { const y = rig.rotation.y + yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
-    B.hx = camera.position.x; B.hz = camera.position.z; B.headY = camera.position.y || 1.5; place(rig);
+    ghost(THREE, bike, true); B.hx = camera.position.x; B.hz = camera.position.z; B.headY = camera.position.y || 1.5; place(rig);
     if (K.speak) K.speak('En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux.'); };
   for (const r of racks) { const h = new THREE.Mesh(block(THREE, 3.2, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); h.position.set(r.x, RY + .7, r.z); h.name = 'bike-stand'; group.add(h); keys.push(h);
     h.userData = { hover: 0, label: 'Prendre un vélo', onSelect: () => board(r.x, r.z + r.side * 1.5, r.x < 0 === r.side > 0 ? -Math.PI / 2 : -Math.PI / 2) }; }
   off.userData = { hover: 0, label: 'Descendre du vélo', onSelect: () => { if (B.on) { click(); B.quit = true; } } };
   grab.userData = { hover: 0, label: 'Remonter sur le vélo', onSelect: () => { if (!B.on && B.rest) board(B.x, B.z, B.yaw); } };
-  const leave = () => { B.on = false; hands.visible = false; B.rest = true; B.v = 0; B.roll = 0; camera.parent.position.y = 0; pose(); const c = Math.cos(B.yaw), s = Math.sin(B.yaw); return { ok: false, x: B.x + .9 * c, z: B.z - .9 * s }; };
+  const leave = () => { ghost(THREE, bike, false); B.on = false; hands.visible = false; B.rest = true; B.v = 0; B.roll = 0; camera.parent.position.y = 0; pose(); const c = Math.cos(B.yaw), s = Math.sin(B.yaw); return { ok: false, x: B.x + .9 * c, z: B.z - .9 * s }; };
   const drive = (inp, dt) => { if (!B.on) return null; dt = Math.min(dt, .1); const rig = camera.parent; if (B.quit) { B.quit = false; return leave(); }
     const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), sIn = wide(inp.s || 0) + wide(inp.turn || 0), thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), vmax = inTown(B.x, B.z) || (K.nearRoad && K.nearRoad(B.x, B.z, 6)) ? 8 : 5;
     if (thr > .05) B.v += (B.v < 0 ? 8 : 3.6) * thr * dt; else if (thr < -.05) B.v += (B.v > 0 ? 9 : 1.5) * thr * dt; else B.v -= Math.sign(B.v) * Math.min(Math.abs(B.v), 1.2 * dt); if (B.v > vmax) B.v = Math.max(vmax, B.v - 6 * dt); if (B.v < -1.5) B.v = -1.5;
@@ -56,5 +57,5 @@ export function cityBike(K) {
     B.spin -= Math.hypot(nx - B.x, nz - B.z) * Math.sign(B.v) / .35; B.x = nx; B.z = nz; B.roll += (-B.steer * Math.min(.22, Math.abs(B.v) * .035) - B.roll) * (1 - Math.exp(-dt / .2)); place(rig); return null; };
   ticks.push(() => { if (B.rest && !B.on) { camera.getWorldPosition(V); if (Math.hypot(V.x - B.x, V.z - B.z) > 45) { B.rest = false; bike.visible = false; } } });
   const come = (x, z, yaw) => { if (B.on) return; Object.assign(B, { x, z, yaw, v: 0, steer: 0, roll: 0, rest: true }); bike.visible = true; hands.visible = false; pose(); };
-  return { model: () => { const b = bike.clone(true); b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.visible = true; const dead = []; b.traverse(o => { if (o.name === 'bike-rest' || o.name === 'bike-off') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return b; }, come, ride: { get on() { return B.on; }, drive, noLift: true, hud: 'Le vélo · manette gauche : pédaler, freiner · manette droite : tourner · W A S D ou le pavé · bouton rouge du guidon : descendre', get state() { return B; } }, reset() { if (B.on) leave(); B.rest = false; bike.visible = false; } };
+  return { model: () => { ghost(THREE, bike, false); const b = bike.clone(true); if (B.on) ghost(THREE, bike, true); b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.visible = true; const dead = []; b.traverse(o => { if (o.name === 'bike-rest' || o.name === 'bike-off') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return b; }, come, ride: { get on() { return B.on; }, drive, noLift: true, hud: 'Le vélo · manette gauche : pédaler, freiner · manette droite : tourner · W A S D ou le pavé · bouton rouge du guidon : descendre', get state() { return B; } }, reset() { if (B.on) leave(); B.rest = false; bike.visible = false; } };
 }

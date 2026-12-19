@@ -9,6 +9,7 @@
    radio (real stations) and lets you out. Left alone far away, it finds its
    way back to its parking place.
    --------------------------------------------------------------------------- */
+import { ghost } from './ghost.js';
 import { block } from './soft.js';
 import { bodyKit } from './cars.js';
 import { PHONE } from './lean.js';
@@ -101,14 +102,14 @@ export function cityCar(K) {
   const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
     { const y = rig.rotation.y + D.yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
    
-    D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.speak) K.speak('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
+    ghost(THREE, tilt, true); D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.speak) K.speak('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
   /* left in a lane in town, it tucks itself in at the nearest curb so nobody is held up */
   const curb = () => { const T = K.traffic, CXs = (K.C && K.C.CX) || [], CH = (K.C && K.C.CH) || 5, taken = (x, z, ax) => T && T.parked.some(p => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 5.6);
     let cx = null; for (const x of CXs) if (Math.abs(D.x - x) < CH + 1) cx = x;
     if (cx !== null && Math.abs(D.z) > 12) { const sd = D.x >= cx ? 1 : -1; D.x = cx + sd * (CH - .9); D.yaw = sd > 0 ? 0 : Math.PI; }                     /* a cross street: against its kerb, facing the way that side runs */
     else if (Math.abs(D.z) < 6.6) { const sd = D.z >= 0 ? 1 : -1; let x = D.x; if (cx !== null) x = cx + (D.x >= cx ? 1 : -1) * (CH + 9); for (let k = 0; k < 40 && (taken(x, sd * 5.45) || CXs.some(c => Math.abs(x - c) < CH + 7)); k++) x += (k % 2 ? -1 : 1) * (k + 1) * 1.4; D.x = x; D.z = sd * 5.45; D.yaw = sd > 0 ? -Math.PI / 2 : Math.PI / 2; }
     D.pitch = D.roll = 0; };
-  const leave = () => { post.visible = false; const town = inTown(D.x, D.z); if (town) curb(); if (!inTown(D.x, D.z)) { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), px = D.x - 3.2 * c - 1.6 * s, pz = D.z + 3.2 * s - 1.6 * c; post.position.set(px, RY + hAt(px, pz), pz); post.rotation.y = Math.atan2(D.x - 1.9 * c - px, D.z + 1.9 * s - pz); post.visible = true; }
+  const leave = () => { ghost(THREE, tilt, false); post.visible = false; const town = inTown(D.x, D.z); if (town) curb(); if (!inTown(D.x, D.z)) { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), px = D.x - 3.2 * c - 1.6 * s, pz = D.z + 3.2 * s - 1.6 * c; post.position.set(px, RY + hAt(px, pz), pz); post.rotation.y = Math.atan2(D.x - 1.9 * c - px, D.z + 1.9 * s - pz); post.visible = true; }
     D.on = false; D.v = 0; D.door = 1; RD.off(); const rig = camera.parent; rig.position.y = 0; pose(); draw(); const c = Math.cos(D.yaw), s = Math.sin(D.yaw), k = town ? -2.2 : 1.9; return { ok: false, x: D.x - k * c + .2 * s, z: D.z + k * s + .2 * c }; };   /* in town you step out on the sidewalk side */
   let lastRay = null, wantOut = false;
   hit.userData = { hover: 0, label: 'Monter · la voiture rose', onSelect: () => { if (!D.on) board(); } };
@@ -152,6 +153,6 @@ export function cityCar(K) {
     /* left far from anyone for a while, it goes home */
     /* it stays where it was left, so you can get back in and drive home */ });
   const come = (x, z, yaw) => { if (D.on) return; Object.assign(D, { x, z, yaw, v: 0, pitch: 0, roll: 0, door: 1 }); post.visible = false; pose(); draw(); gps(); };
-  return { model: () => { const c = car.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; const dead = []; c.traverse(o => { if (o.name === 'pink-car') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return c; }, come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
+  return { model: () => { ghost(THREE, tilt, false); const c = car.clone(true); if (D.on) ghost(THREE, tilt, true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; const dead = []; c.traverse(o => { if (o.name === 'pink-car') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return c; }, come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
     reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); post.visible = false; gps(); }, board, home: HOME, get spot() { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw), x = HOME.x + 2.3 * c, z = HOME.z - 2.3 * s;   /* on the sidewalk beside it */ return { x, z, yaw: Math.atan2(x - HOME.x, z - HOME.z) }; } };
 }
