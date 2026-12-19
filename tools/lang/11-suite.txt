@@ -124,3 +124,9 @@ stout sec ¦ dry stout ¦ stout seca ¦ 干世涛 ¦ ドライスタウト
 blonde crémeuse ¦ cream ale ¦ rubia cremosa ¦ 奶油艾尔 ¦ クリームエール
 brassée ici ¦ brewed here ¦ hecha aquí ¦ 本店酿造 ¦ 自家醸造
 On pose sa main. ¦ Put your hand. ¦ Pon la mano. ¦ 放上手。 ¦ 手をおいて。
+LES PROPULSEURS REVIENNENT ¦ THE BOOSTERS ARE COMING BACK ¦ LOS PROPULSORES VUELVEN ¦ 助推器返回中 ¦ ブースターが帰ってくる
+LA FUSÉE MONTE ¦ THE ROCKET IS CLIMBING ¦ EL COHETE SUBE ¦ 火箭上升中 ¦ ロケット上昇中
+REGARDE LA TOUR ¦ WATCH THE TOWER ¦ MIRA LA TORRE ¦ 看发射塔 ¦ 塔を見て
+ATTRAPÉE ! ¦ CAUGHT! ¦ ¡ATRAPADO! ¦ 接住了！ ¦ キャッチ！
+PROCHAIN DÉCOLLAGE ¦ NEXT LIFT-OFF ¦ PRÓXIMO DESPEGUE ¦ 下次发射 ¦ つぎの発射
+DÉCOLLAGE ¦ LIFT-OFF ¦ DESPEGUE ¦ 发射 ¦ 発射
