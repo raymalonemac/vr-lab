@@ -22,8 +22,10 @@ export const hush = () => { turn++; try { src && src.stop(); } catch (_) {} src 
 export function ready(lines) { const ac = context(); if (ac) ids().then(s => { for (const l of lines) { const i = idOf(tr(l)); if (s.has(i)) read(ac, i).catch(() => {}); } }); }
 /* French lines are named by their words; the others by their language and their words (2: said by Annette's sister of that language) */
 const idOf = t => lineId(lang() === 'fr' ? t : lang() + '2|' + t);
-export function say(fr) { hush(); const t = tr(fr), me = turn, ac = context(), id = idOf(t);
-  (async () => { if (!ac || !(await ids()).has(id)) throw 0; const b = await read(ac, id); if (me !== turn) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.25; s.connect(g).connect(ac.destination); s.onended = () => { if (src === s) src = null; }; s.start(); src = s; })().catch(() => { if (me === turn) browser(t); });
+/* is a line being said at this moment? Engines and the like go down while it is */
+export const speaking = () => !!src || !!(globalThis.speechSynthesis && speechSynthesis.speaking);
+export function say(fr, loud = 1) { hush(); const t = tr(fr), me = turn, ac = context(), id = idOf(t);
+  (async () => { if (!ac || !(await ids()).has(id)) throw 0; const b = await read(ac, id); if (me !== turn) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.25 * loud; s.connect(g); if (loud > 1) { const c = ac.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 12; c.attack.value = .002; g.connect(c).connect(ac.destination); } else g.connect(ac.destination); s.onended = () => { if (src === s) src = null; }; s.start(); src = s; })().catch(() => { if (me === turn) browser(t); });
   return true; }
 
 /* several sentences one after the other, in the language of the moment (they are already in it): Pluuume's game in another language than French */

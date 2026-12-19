@@ -19,7 +19,7 @@ import { note } from './town-rooms2.js';
 import { button, later } from './town-rooms3.js';
 import { earthMaps, skyPlanets } from './planet-space.js';
 import { makeProps } from './pluuume-props.js';
-import { say, hush, ready } from './voix-lab.js';
+import { say, hush, ready, speaking } from './voix-lab.js';
 import { bag } from './mesh-bag.js';
 import { PHONE } from './lean.js';
 import { snowy } from './season.js';
@@ -108,8 +108,8 @@ export function mount(ctx) {
   const lampP = new THREE.PointLight(0xfff0dc, 0, 3, 1.2); lampP.position.set(.35, 2, -.9); group.add(lampP);
 
   /* ---- sound ---- */
-  let sn = null; const roar = (v, air) => { const A = R.audio(); if (!A) return; const { ac } = A; if (!sn) { const n = ac.sampleRate * 3, B = ac.createBuffer(1, n, ac.sampleRate), d = B.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = l * .97 + w * .03; d[i] = l * 5 + w * .12; } const s = ac.createBufferSource(); s.buffer = B; s.loop = true; const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; s.connect(f).connect(g).connect(A.out); s.start(); sn = { f, g }; } sn.g.gain.setTargetAtTime(v, ac.currentTime, .4); sn.f.frequency.setTargetAtTime(air, ac.currentTime, .5); };
-  const speak = say;   /* the voice made in the studio (voix-lab.js) */
+  let sn = null; const roar = (v, air) => { const A = R.audio(); if (!A) return; const { ac } = A; if (!sn) { const n = ac.sampleRate * 3, B = ac.createBuffer(1, n, ac.sampleRate), d = B.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = l * .97 + w * .03; d[i] = l * 5 + w * .12; } const s = ac.createBufferSource(); s.buffer = B; s.loop = true; const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; s.connect(f).connect(g).connect(A.out); s.start(); sn = { f, g }; } const low = speaking(); sn.g.gain.setTargetAtTime(v * (low ? .07 : .32), ac.currentTime, low ? .10 : .6);   /* the engines never cover Pluuume */ sn.f.frequency.setTargetAtTime(air, ac.currentTime, .5); };
+  const speak = w => say(w, 1.7);   /* the voice made in the studio (voix-lab.js) */
 
   /* ---- the flight ---- */
   let clock = 0, said = 0, on = false, kept = null, word = ''; const still = () => { if (sn) try { const A = R.audio(), g = sn.g.gain; g.cancelScheduledValues(A.ac.currentTime); g.setValueAtTime(0, A.ac.currentTime); } catch (_) {} }, restart = () => { clock = 0; said = 0; still(); hush(); }, jump = to => { clock = to; still(); hush(); said = SAY.filter(s => s[0] < to).length; };
