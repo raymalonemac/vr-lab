@@ -157,7 +157,9 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.color.setScalar(1 + d.hover * .7); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }
     if (mySeat && !adrift() && (seatClock += dt) > .25) { seatClock = 0; camera.getWorldPosition(_h); group.worldToLocal(_h); if (Math.hypot(_h.x - mySeat.x, _h.z - mySeat.z) > .6) { mySeat = null; standUp(); } }
   };
+  let canvas = null;   /* something to paint on: there a finger draws, and does not turn the view */
   const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
+    drawsAt: ray => !!canvas && ray.intersectObject(canvas, false).length > 0,
     group, console: keys, update,
     arm: async () => { if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
     allOff: () => { for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
@@ -165,7 +167,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, chair, bloom, build, audio, api, click, aniso };
 }
