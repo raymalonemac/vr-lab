@@ -17,6 +17,7 @@ import { block } from './soft.js';
    The page (index.html) hands over the sticks, the keys and the thumb pad
    while `flight.on` is true: flight.drive({ s, f, lift, turn, yaw }, dt).
    --------------------------------------------------------------------------- */
+import { dials } from './gauges.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", monospace';
 
 export function cityDrone(K) {
@@ -96,7 +97,7 @@ export function cityDrone(K) {
     D.turn = dt => { D.spin += dt * D.rpm * 70; const blur = Math.min(1, Math.max(0, (D.rpm - .12) * 3)); discM.opacity = blur * .9; props.visible = blur < .98; if (!props.visible) return;
       PODS.forEach(([px, pz], i) => { for (const top of [0, 1]) { const a = D.spin * ((i + top) % 2 ? 1 : -1) + i; props.setMatrixAt(i * 2 + top, _m.compose(_p.set(px, top ? .86 : .38, pz), _q.setFromAxisAngle(UP, a), _s)); } }); props.instanceMatrix.needsUpdate = true; };
     D.turn(0);
-    if (withDash) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    if (withDash) { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
       const sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, opacity: .62 })); sc.renderOrder = 6; sc.position.set(0, 1.115, -.6); sc.rotation.x = -.55; tilt.add(sc); D.screen = sc; D.cv = cv; D.tx = t;
       const nt = tex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.beginPath(); g.roundRect(6, 6, w - 12, w - 12, 26); g.fillStyle = '#12060e'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#ff9ad0'; g.stroke(); g.fillStyle = '#ff9ad0'; g.font = '800 84px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', w / 2, w / 2 + 4); }), nb = new THREE.Mesh(new THREE.PlaneGeometry(.11, .11), new THREE.MeshBasicMaterial({ map: nt, transparent: true, toneMapped: false })); nb.position.set(-.33, 1.115, -.6); nb.rotation.x = -.55; tilt.add(nb); D.note = nb; }
     group.add(g); return D;
@@ -201,19 +202,16 @@ export function cityDrone(K) {
     if (g2 === 0 && F.y < B + .4) { const hx = camera.position.x - F.hx, hz = camera.position.z - F.hz; if (hx * hx + hz * hz > .8) return leave(); }
     return null; };
   /* the screen in front of you: how high, how fast, which way; press it to be brought down (or to get out, on the ground) */
-  let dashT = 0;
+  let dashT = 0; const D0 = { y: null, t: 0, v: 0 };
   const dash = force => { if (!mine.cv) return; const g = mine.cv.getContext('2d'), w = 512, h = 256, gnd = under(F.x, F.z), agl = Math.max(0, F.y - top(F.x, F.z)), sp = Math.hypot(F.vx, F.vz) * 3.6, onGround = agl < .3;
-    g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h);
-    /* the horizon */
-    g.save(); g.beginPath(); g.arc(92, 104, 74, 0, 7); g.clip(); g.translate(92, 104); g.rotate(-F.roll * 2.2); const off = F.pitch * 220; g.fillStyle = '#2a7ad8'; g.fillRect(-120, -160 + off, 240, 160); g.fillStyle = '#7a5230'; g.fillRect(-120, off, 240, 160); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(-120, off); g.lineTo(120, off); g.stroke(); g.restore();
-    g.strokeStyle = '#ffd23a'; g.lineWidth = 5; g.beginPath(); g.moveTo(52, 104); g.lineTo(78, 104); g.moveTo(106, 104); g.lineTo(132, 104); g.stroke(); g.strokeStyle = '#4a5a6a'; g.lineWidth = 4; g.beginPath(); g.arc(92, 104, 74, 0, 7); g.stroke();
-    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#7fd4ff'; g.font = `600 20px ${SANS}`; g.fillText('ALTITUDE', 190, 30); g.fillText('VITESSE', 356, 30); g.fillStyle = '#eaf6ff'; g.font = `700 52px ${MONO}`; g.fillText(String(Math.round(agl)).padStart(2, ' ') + ' m', 186, 76); g.fillText(String(Math.round(sp)).padStart(2, ' '), 352, 76); g.font = `600 20px ${SANS}`; g.fillText('km/h', 438, 84);
+    g.setTransform(2, 0, 0, 2, 0, 0); const I = dials(g); I.panel(w, h, '#1b222b', '#080b10'); I.horizon(92, 88, 80, F.pitch * 1.2, F.roll * 1.4); I.alti(252, 72, 64, agl); I.dial(390, 72, 64, { max: 100, step: 20, v: sp, unit: 'km/h', name: 'VITESSE' });
+    { const n = performance.now(); if (D0.y === null) D0.y = F.y; const v = (F.y - D0.y) / Math.max(.03, (n - D0.t) / 1000); D0.y = F.y; D0.t = n; D0.v += (Math.max(-12, Math.min(12, v)) - D0.v) * .4; for (let i = 0; i < 4; i++) { const x = 472 + (i % 2) * 20, y = 24 + (i >> 1) * 58, a = mine.rpm * (1 + (i % 2 ? -1 : 1) * F.roll * .8 + (i > 1 ? 1 : -1) * F.pitch * .8); g.fillStyle = '#0a0e13'; g.fillRect(x, y, 14, 48); g.fillStyle = a > 1.1 ? '#ffb02e' : '#3ddc6a'; const k = Math.max(0, Math.min(1, a * .72)) * 44; g.fillRect(x + 2, y + 46 - k, 10, k); } I.txt((D0.v >= 0 ? '▲ ' : '▼ ') + Math.abs(D0.v).toFixed(1).replace('.', ',') + ' m/s', 92, 190, 22, D0.v < -3 ? '#ffb02e' : '#8fe0ff', 700, 170); }
     /* heading tape */
-    const hd = ((-F.yaw * 180 / Math.PI) % 360 + 360) % 360, names = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']; g.fillStyle = '#0c141e'; g.fillRect(186, 112, 306, 40); g.save(); g.beginPath(); g.rect(186, 112, 306, 40); g.clip(); g.font = `700 22px ${SANS}`; g.textAlign = 'center';
-    for (let a = -180; a <= 540; a += 45) { const x = 339 + (a - hd) * 2.2; if (x < 170 || x > 510) continue; g.fillStyle = a % 90 ? '#7f93a8' : '#eaf6ff'; g.fillText(names[((a / 45) % 8 + 8) % 8], x, 133); } g.restore(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(339, 110); g.lineTo(331, 98); g.lineTo(347, 98); g.closePath(); g.fill();
+    const hd = ((-F.yaw * 180 / Math.PI) % 360 + 360) % 360, names = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']; g.fillStyle = '#0c141e'; g.fillRect(186, 144, 306, 32); g.save(); g.beginPath(); g.rect(186, 144, 306, 32); g.clip(); g.font = `700 22px ${SANS}`; g.textAlign = 'center';
+    for (let a = -180; a <= 540; a += 45) { const x = 339 + (a - hd) * 2.2; if (x < 170 || x > 510) continue; g.fillStyle = a % 90 ? '#7f93a8' : '#eaf6ff'; g.fillText(names[((a / 45) % 8 + 8) % 8], x, 161); } g.restore(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(339, 152); g.lineTo(332, 141); g.lineTo(346, 141); g.closePath(); g.fill();
     /* the key */
-    g.beginPath(); g.roundRect(186, 166, 306, 72, 16); g.fillStyle = '#1f7a4e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#eaf6ff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText('SORTIR', 339, 204);
-    g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche pour sortir', 92, 214, 176);
+    I.key(186, 184, 306, 60, 'SORTIR');
+    g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche pour sortir', 92, 224, 168);
     mine.tx.needsUpdate = true; };
   mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } outNow = true; } }; keys.push(mine.screen);
   hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };

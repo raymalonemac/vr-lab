@@ -13,6 +13,7 @@ import { ghost } from './ghost.js';
 import { block } from './soft.js';
 import { bodyKit } from './cars.js';
 import { PHONE } from './lean.js';
+import { dials } from './gauges.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", monospace';
 
 export function cityCar(K) {
@@ -37,12 +38,22 @@ export function cityCar(K) {
     for (const sx of [-.64, .64]) { B.add(new THREE.SphereGeometry(.13, 18, 12).scale(1, 1, .5), RGB('#fff6d0'), sx, .76, -2.2); B.add(new THREE.TorusGeometry(.135, .02, 8, 26), SIL, sx, .76, -2.215); B.add(rbox(.34, .12, .07, .05), RGB('#ff2a2a'), sx, .8, 2.235); } B.add(rbox(.5, .14, .02, .02), RGB('#f4f1e8'), 0, .58, 2.262);
     for (const [sx, sz] of [[-1, -1.4], [1, -1.4], [-1, 1.4], [1, 1.4]]) { const w = bag(); wheel(w, 0, 0, .36, 1, RGB('#f4f1e8')); const g = w.done(), c = g.attributes.color, p = g.attributes.position, n = g.attributes.normal; g.rotateY(sx > 0 ? H2 : -H2); g.translate(sx * .83, 0, sz); extra.push(g); B.add(new THREE.TorusGeometry(.225, .022, 6, 26), RGB('#fbf8f0'), sx * .905, .36, sz, 0, H2); }
     B.add(new THREE.TorusGeometry(.17, .02, 10, 34), CR, -.42, 1.05, -.36, -.5); B.add(rbox(.3, .04, .03, .015), SIL, -.42, 1.05, -.36, -.5); B.add(rod([-.42, 1.05, -.36], [-.42, .92, -.6], .025), DK); B.add(rod([0, .5, -.12], [0, .76, -.08], .018), SIL); B.add(new THREE.SphereGeometry(.045, 14, 10), CR, 0, .78, -.08); for (const sx of [.88]) B.add(rbox(.12, .1, .18, .045), PK2, sx + .1, 1.16, -.6);
-    for (const sx of [-.932, .932]) B.add(rbox(.012, .03, 1.5, .006), SIL, sx, .62, .1); return B.done(); })(), paint)); for (const g of extra) tilt.add(new THREE.Mesh(g, paint));
+    for (const sx of [-.932, .932]) B.add(rbox(.012, .03, 1.5, .006), SIL, sx, .62, .1);
+    /* the small things: sills, seams, lamps, pipes, pedals, belts, knobs, a bonnet bird */
+    for (const e of [-1, 1]) { B.add(rbox(.02, .05, 1.7, .01), SIL, e * .925, .34, .0); B.add(rod([e * .5, .3, 2.1], [e * .5, .3, 2.34], .038), SIL); B.add(new THREE.CylinderGeometry(.028, .028, .02, 14), BLK, e * .5, .3, 2.385, Math.PI / 2); B.add(rbox(.16, .07, .04, .03), RGB('#ffb02a'), e * .78, .6, -2.2); B.add(rbox(.05, .05, .12, .02), RGB('#ffb02a'), e * .94, .74, -1.78); B.add(rbox(.018, .018, 1.0, .006), SIL, e * .36, 1.015, -1.6); B.add(rbox(.14, .05, .05, .02), RGB('#ffffff'), e * .34, .78, 2.262); B.add(rod([e * .3, .98, -1.02], [e * .12, 1.2, -.84], .008), BLK); B.add(rod([e * .02, 1.2, -.84], [e * .4, 1.26, -.8], .007), BLK);
+      const sx = e * .42; B.add(rod([sx + e * .25, 1.2, .56], [sx - e * .1, .7, .34], .012), DK); B.add(rbox(.06, .05, .05, .015), RGB('#d8201c'), sx - e * .25, .68, .3); for (let i = -2; i <= 2; i++) { B.add(rbox(.012, .44, .012, .004), PK2, sx + i * .09, .96, .515, -.14); B.add(rbox(.012, .012, .5, .004), PK2, sx + i * .09, .668, .27); } B.add(rbox(.4, .012, .5, .006), DK, sx, .485, -.22); }
+    for (const [x, w] of [[-.54, .07], [-.42, .09], [-.3, .05]]) { B.add(rbox(w, .1, .02, .01), SIL, x, .56, -.6, -.5); B.add(rod([x, .6, -.62], [x, .74, -.72], .008), DK); }
+    for (let i = 0; i < 4; i++) { B.add(new THREE.CylinderGeometry(.018, .02, .025, 16), SIL, .52 + i * .08, 1.06, -.482, Math.PI / 2); } B.add(rbox(.34, .1, .02, .02), PK2, .58, .96, -.49); B.add(rbox(.1, .016, .03, .008), SIL, .58, .985, -.474); for (const x of [-.74, 0, .74]) { B.add(new THREE.TorusGeometry(.04, .01, 8, 20), SIL, x, 1.08, -.48); for (let i = -1; i <= 1; i++) B.add(rbox(.07, .005, .012, .002), BLK, x, 1.08 + i * .02, -.482); }
+    B.add(rbox(.3, .1, .06, .04), DK, 0, 1.6, -.66); B.add(rod([0, 1.64, -.63], [0, 1.6, -.65], .012), SIL); B.add(rod([0, 1.0, -2.0], [0, 1.06, -2.06], .014), SIL); B.add(new THREE.SphereGeometry(.03, 14, 10).scale(1, .8, 1.8), SIL, 0, 1.0, -1.98); B.add(new THREE.TorusGeometry(.06, .012, 8, 24), SIL, -.936, .86, 1.62, 0, H2); B.add(rbox(.5, .006, .012, .002), DK, 0, 1.045, 1.5); for (const e of [-1, 1]) B.add(rbox(.006, .006, 1.0, .002), DK, e * .7, 1.02, 1.7); return B.done(); })(), paint)); for (const g of extra) tilt.add(new THREE.Mesh(g, paint));
   const glass = new THREE.Mesh(block(THREE, 1.5, .56, .02), MATS.glass); glass.position.set(0, 1.36, -.75); glass.rotation.x = .42; glass.renderOrder = 5; tilt.add(glass);
   const hinge = new THREE.Group(); hinge.position.set(-.9, 0, -.78); tilt.add(hinge); hinge.add(new THREE.Mesh((() => { const { bag, rbox } = KIT, B = bag(), H2 = Math.PI / 2; B.add(rbox(1.88, .52, .09, .04), PK, .015, .87, .93, 0, H2); B.add(rbox(1.6, .38, .05, .05), CR, .07, .88, .93, 0, H2); B.add(rbox(.18, .035, .04, .015), SIL, -.045, 1.0, 1.5, 0, H2); B.add(rbox(.12, .1, .18, .045), PK2, -.08, 1.16, .18); return B.done(); })(), paint));
   /* the screen in the dash */
   const CW = 512, CH = 256, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); screen.position.set(.2, 1.26, -.56); screen.rotation.x = -.2; screen.name = 'car-dash'; tilt.add(screen);
+  /* behind the wheel: speed and engine, two round dials under one hood */
+  const nc = document.createElement('canvas'); nc.width = 768; nc.height = 384; const ntx = new THREE.CanvasTexture(nc); ntx.colorSpace = THREE.SRGBColorSpace; const nest = new THREE.Mesh(new THREE.PlaneGeometry(.42, .21), new THREE.MeshBasicMaterial({ map: ntx, transparent: true, toneMapped: false })); nest.position.set(-.42, 1.25, -.56); nest.rotation.x = -.25; nest.name = 'car-dials'; tilt.add(nest); let trip = 0, rev = 0;
+  const needles = () => { const g = nc.getContext('2d'), I = dials(g), v = Math.abs(D.v) * 3.6, gear = D.v < -.3 ? 'R' : v < 1 ? 'N' : String(Math.min(5, 1 + Math.floor(v / 26))), want = D.on ? 8 + (v < 1 ? 0 : 12 + (v % 26) / 26 * 34) : 0; rev += (want - rev) * .35; trip += Math.abs(D.v) * .12; g.clearRect(0, 0, 768, 384); g.beginPath(); g.roundRect(4, 4, 760, 376, 90); const q = g.createLinearGradient(0, 0, 0, 384); q.addColorStop(0, '#ff9ccc'); q.addColorStop(1, '#c8407e'); g.fillStyle = q; g.fill();
+    I.dial(194, 192, 168, { max: 160, step: 20, v, unit: 'km/h', name: 'VITESSE' }); I.dial(574, 192, 168, { max: 70, step: 10, v: rev, unit: '×100 tr/min', name: 'MOTEUR', red: 60 }); g.fillStyle = '#14060e'; g.beginPath(); g.roundRect(346, 132, 76, 92, 16); g.fill(); I.txt(gear, 384, 180, 66, '#ffd9ec', 800); I.txt((trip / 1000).toFixed(1).replace('.', ',') + ' km', 384, 254, 24, '#fff', 700, 90); for (const [e, x] of [[-1, 350], [1, 418]]) { const on = D.on && e * -D.steer > .25 && Math.floor(performance.now() / 380) % 2; g.fillStyle = on ? '#4bff7a' : 'rgba(0,0,0,.3)'; g.beginPath(); g.moveTo(x + e * 20, 92); g.lineTo(x, 74); g.lineTo(x, 110); g.fill(); } ntx.needsUpdate = true; };
   const hit = new THREE.Mesh(block(THREE, 2.2, 1.5, 4.5), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.y = .9; hit.name = 'pink-car'; car.add(hit); keys.push(hit);
   /* ---- state ---- */
   const D = { on: false, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, hx: 0, hz: 0, headY: 1.2, door: 1, pitch: 0, roll: 0, st: 0, radio: false, away: 0, steer: 0 }, xr = () => !!(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting);
@@ -149,7 +160,8 @@ export function cityCar(K) {
     D.pitch += (Math.atan2(hf - hb, 4.4) - D.pitch) * k; D.roll += (Math.max(-.07, Math.min(.07, Math.atan2(hr - hl, 1.8) * .35)) - D.steer * Math.min(.03, Math.abs(D.v) * .002) - D.roll) * k;
     place(rig); return null; };
   let acc = 0;
-  ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (D.on) { if ((acc += dt) > .2) { acc = 0; draw(); gps(); } return; }
+  let acc2 = 0; needles();
+  ticks.push((t, dt, hovered, ray) => { lastRay = ray; if (D.on) { if ((acc += dt) > .2) { acc = 0; draw(); gps(); } if ((acc2 += dt) > .08) { acc2 = 0; needles(); } return; }
     /* left far from anyone for a while, it goes home */
     /* it stays where it was left, so you can get back in and drive home */ });
   const come = (x, z, yaw) => { if (D.on) return; Object.assign(D, { x, z, yaw, v: 0, pitch: 0, roll: 0, door: 1 }); post.visible = false; pose(); draw(); gps(); };
