@@ -80,5 +80,13 @@
  "Le Manoir.",
  "Direct jusqu’à : Le Manoir",
  "Le prochain train va directement à : Le Manoir",
- "Trois satellites, largués ! Ils vont tourner autour de la Terre."
+ "Trois satellites, largués ! Ils vont tourner autour de la Terre.",
+ {
+  "t": "Aquarium",
+  "l": "en"
+ },
+ {
+  "t": "Acuario",
+  "l": "es"
+ }
 ]

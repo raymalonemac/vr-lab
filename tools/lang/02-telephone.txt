@@ -1,0 +1,171 @@
+Moi ¦ Me ¦ Yo ¦ 我 ¦ わたし
+Toi ¦ You ¦ Tú ¦ 你 ¦ きみ
+Tout ¦ All ¦ Todo ¦ 全部 ¦ 全体
+Amis ¦ Friends ¦ Amigos ¦ 朋友 ¦ 友だち
+Messages ¦ Messages ¦ Mensajes ¦ 消息 ¦ メッセージ
+Photo ¦ Photo ¦ Foto ¦ 拍照 ¦ 写真
+Mes photos ¦ My photos ¦ Mis fotos ¦ 我的照片 ¦ わたしの写真
+Aller à… ¦ Go to… ¦ Ir a… ¦ 去… ¦ 行く…
+Carte ¦ Map ¦ Mapa ¦ 地图 ¦ 地図
+Jour ¦ Day ¦ Día ¦ 白天 ¦ 昼
+Saison ¦ Season ¦ Estación ¦ 季节 ¦ 季節
+Couper le son ¦ Sound off ¦ Silenciar ¦ 静音 ¦ 音を消す
+Remettre le son ¦ Sound on ¦ Activar sonido ¦ 开声音 ¦ 音を出す
+Journal ¦ Log ¦ Registro ¦ 记录 ¦ 記録
+Quitter ¦ Leave ¦ Salir ¦ 离开 ¦ やめる
+Écran du mini ¦ Mini’s screen ¦ Pantalla del mini ¦ Mini 屏幕 ¦ miniの画面
+Visiteurs ¦ Visitors ¦ Visitantes ¦ 访客 ¦ 来た人
+Studio de voix ¦ Voice studio ¦ Estudio de voz ¦ 语音工作室 ¦ 声のスタジオ
+Studio ¦ Studio ¦ Estudio ¦ 工作室 ¦ スタジオ
+Métro ¦ Metro ¦ Metro ¦ 地铁 ¦ 地下鉄
+Pub ¦ Pub ¦ Pub ¦ 酒吧 ¦ パブ
+Véhicules ¦ Vehicles ¦ Vehículos ¦ 交通工具 ¦ 乗り物
+Projets ¦ Projects ¦ Proyectos ¦ 作品 ¦ 作品
+Mettre la nuit ¦ Make it night ¦ Poner de noche ¦ 变成夜晚 ¦ 夜にする
+Mettre le jour ¦ Make it day ¦ Poner de día ¦ 变成白天 ¦ 昼にする
+Noël ¦ Christmas ¦ Navidad ¦ 圣诞 ¦ クリスマス
+Hiver ¦ Winter ¦ Invierno ¦ 冬天 ¦ 冬
+Printemps ¦ Spring ¦ Primavera ¦ 春天 ¦ 春
+Été ¦ Summer ¦ Verano ¦ 夏天 ¦ 夏
+Automne ¦ Autumn ¦ Otoño ¦ 秋天 ¦ 秋
+Comme dehors ¦ As outside ¦ Como afuera ¦ 和现实一样 ¦ 外と同じ
+Va voir dehors ! ¦ Go and look outside! ¦ ¡Ve a mirar afuera! ¦ 去外面看看！ ¦ 外を見てみて！
+Salut ! ¦ Hi! ¦ ¡Hola! ¦ 嗨！ ¦ やあ！
+Où es-tu ? ¦ Where are you? ¦ ¿Dónde estás? ¦ 你在哪儿？ ¦ どこにいる？
+J’arrive ! ¦ I’m coming! ¦ ¡Ya voy! ¦ 我来了！ ¦ 今行くね！
+Viens ! ¦ Come! ¦ ¡Ven! ¦ 过来！ ¦ おいで！
+Merci ! ¦ Thanks! ¦ ¡Gracias! ¦ 谢谢！ ¦ ありがとう！
+# amis en ville ¦ # friends in town ¦ # amigos en la ciudad ¦ 城里有 # 位朋友 ¦ 街に友だち#人
+# ami en ville ¦ # friend in town ¦ # amigo en la ciudad ¦ 城里有 # 位朋友 ¦ 街に友だち#人
+Personne d’autre pour l’instant ¦ Nobody else for now ¦ Nadie más por ahora ¦ 暂时没有别人 ¦ 今はほかに誰もいないよ
+Appels et messages : bientôt ¦ Calls and messages: soon ¦ Llamadas y mensajes: pronto ¦ 通话和消息：即将推出 ¦ 電話とメッセージ：もうすぐ
+Pas de réseau ¦ No network ¦ Sin red ¦ 没有网络 ¦ ネットなし
+Pas de réseau. ¦ No network. ¦ Sin red. ¦ 没有网络。 ¦ ネットがないよ。
+● En direct · drum and bass, sans publicité ¦ ● Live · drum and bass, no ads ¦ ● En vivo · drum and bass, sin anuncios ¦ ● 直播 · 鼓打贝斯，无广告 ¦ ● ライブ · ドラムンベース、広告なし
+Drum and bass, sans publicité ¦ Drum and bass, no ads ¦ Drum and bass, sin anuncios ¦ 鼓打贝斯，无广告 ¦ ドラムンベース、広告なし
+Faire venir… ¦ Call up… ¦ Hacer venir… ¦ 叫来… ¦ 呼ぶ…
+Drone ¦ Drone ¦ Dron ¦ 无人机 ¦ ドローン
+Hélicoptère ¦ Helicopter ¦ Helicóptero ¦ 直升机 ¦ ヘリコプター
+Avion ¦ Plane ¦ Avión ¦ 飞机 ¦ 飛行機
+Biplan ¦ Biplane ¦ Biplano ¦ 双翼机 ¦ 複葉機
+Voiture ¦ Car ¦ Coche ¦ 汽车 ¦ 車
+Vélo ¦ Bike ¦ Bici ¦ 自行车 ¦ 自転車
+Canot ¦ Canoe ¦ Canoa ¦ 独木舟 ¦ カヌー
+Pédalo-cygne ¦ Swan boat ¦ Cisne a pedales ¦ 天鹅船 ¦ スワンボート
+Voilier ¦ Sailboat ¦ Velero ¦ 帆船 ¦ ヨット
+Bateau à moteur ¦ Motorboat ¦ Lancha ¦ 快艇 ¦ モーターボート
+Motomarine ¦ Jet ski ¦ Moto de agua ¦ 水上摩托 ¦ 水上バイク
+Sortir de mon véhicule ¦ Get out of my vehicle ¦ Bajar de mi vehículo ¦ 下车 ¦ 乗り物をおりる
+Il arrive devant toi. Un bateau vient sur l’eau la plus proche, ou t’attend à son quai. ¦ It arrives in front of you. A boat comes to the nearest water, or waits at its dock. ¦ Llega delante de ti. Un barco llega al agua más cercana o te espera en su muelle. ¦ 它会来到你面前。船会出现在最近的水面，或者在码头等你。 ¦ 目の前に来るよ。船はいちばん近い水辺か、船着き場で待っているよ。
+Bientôt ¦ Soon ¦ Pronto ¦ 即将推出 ¦ もうすぐ
+Le serveur des amis doit être redémarré pour les appels et les messages. ¦ The friends server must be restarted for calls and messages. ¦ Hay que reiniciar el servidor de amigos para llamadas y mensajes. ¦ 需要重启好友服务器才能通话和发消息。 ¦ 電話とメッセージにはサーバーの再起動がいるよ。
+Les appels et les messages reviendront avec la connexion. ¦ Calls and messages will be back with the connection. ¦ Las llamadas y mensajes volverán con la conexión. ¦ 恢复连接后就能通话和发消息。 ¦ つながれば電話とメッセージが使えるよ。
+＋  Ajouter un ami ¦ ＋  Add a friend ¦ ＋  Añadir un amigo ¦ ＋  加好友 ¦ ＋  友だちを追加
+Ajoute un ami par son nom : il recevra ta demande. ¦ Add a friend by name: they will get your request. ¦ Añade un amigo por su nombre: recibirá tu solicitud. ¦ 用名字添加朋友，他会收到你的请求。 ¦ 名前で友だちを追加すると、お願いが届くよ。
+Dès que quelqu’un arrive, tu le vois ici. ¦ As soon as someone arrives, you’ll see them here. ¦ En cuanto llegue alguien, lo verás aquí. ¦ 有人来了就会显示在这里。 ¦ 誰か来たら、ここに出るよ。
+Créer mon compte pour garder mes amis ¦ Create my account to keep my friends ¦ Crear mi cuenta para guardar mis amigos ¦ 创建账号，保留朋友 ¦ アカウントを作って友だちを残す
+veut être ton ami ¦ wants to be your friend ¦ quiere ser tu amigo ¦ 想和你做朋友 ¦ 友だちになりたいって
+Accepter ¦ Accept ¦ Aceptar ¦ 同意 ¦ いいよ
+Non merci ¦ No thanks ¦ No, gracias ¦ 不用了 ¦ やめておく
+Voir ¦ See ¦ Ver ¦ 查看 ¦ 見る
+Rejoindre ¦ Join ¦ Unirse ¦ 去找他 ¦ 会いに行く
+Débloquer ¦ Unblock ¦ Desbloquear ¦ 解除屏蔽 ¦ ブロック解除
+Absent pour l’instant ¦ Away for now ¦ Ausente por ahora ¦ 现在不在 ¦ 今はいないよ
+absent ¦ away ¦ ausente ¦ 不在 ¦ るす
+bloqué ¦ blocked ¦ bloqueado ¦ 已屏蔽 ¦ ブロック中
+💬  Écrire ¦ 💬  Write ¦ 💬  Escribir ¦ 💬  发消息 ¦ 💬  書く
+Retirer ¦ Remove ¦ Quitar ¦ 删除 ¦ はずす
+🚫  Bloquer ¦ 🚫  Block ¦ 🚫  Bloquear ¦ 🚫  屏蔽 ¦ 🚫  ブロック
+Bloquer ¦ Block ¦ Bloquear ¦ 屏蔽 ¦ ブロック
+Annuler ¦ Cancel ¦ Cancelar ¦ 取消 ¦ キャンセル
+Retirer {} ? ¦ Remove {}? ¦ ¿Quitar a {}? ¦ 删除{}？ ¦ {}をはずす？
+Bloquer {} ? ¦ Block {}? ¦ ¿Bloquear a {}? ¦ 屏蔽{}？ ¦ {}をブロックする？
+Vous ne serez plus amis, ni l’un ni l’autre. ¦ You won’t be friends any more, either of you. ¦ Ya no serán amigos, ninguno de los dos. ¦ 你们将不再是好友。 ¦ おたがいに友だちではなくなるよ。
+Vous pourrez vous redemander plus tard. ¦ You can ask each other again later. ¦ Podrán volver a pedírselo más tarde. ¦ 以后还可以重新添加。 ¦ あとでまたお願いできるよ。
+Plus de messages ni d’appels de cette personne, ¦ No more messages or calls from this person, ¦ No más mensajes ni llamadas de esta persona, ¦ 不会再收到这个人的消息和来电， ¦ この人からのメッセージも電話も来なくなって、
+et elle ne te voit plus dans ses amis. ¦ and they no longer see you among their friends. ¦ y ya no te verá entre sus amigos. ¦ 他的好友里也看不到你了。 ¦ 友だちリストにもきみが出なくなるよ。
+Si quelqu’un te dérange, dis-le aussi à un adulte. ¦ If someone bothers you, tell an adult too. ¦ Si alguien te molesta, díselo también a un adulto. ¦ 如果有人打扰你，也要告诉大人。 ¦ いやなことがあったら、大人にも話してね。
+Ton compte t’attend : réessaie dans un instant. ¦ Your account is waiting: try again in a moment. ¦ Tu cuenta te espera: prueba en un momento. ¦ 你的账号在等你，请稍后再试。 ¦ アカウントは待っているよ。少ししてからもう一度。
+Le serveur des amis doit être redémarré pour ouvrir les comptes. ¦ The friends server must be restarted to open accounts. ¦ Hay que reiniciar el servidor de amigos para abrir cuentas. ¦ 需要重启好友服务器才能使用账号。 ¦ アカウントにはサーバーの再起動がいるよ。
+# amis ¦ # friends ¦ # amigos ¦ # 位朋友 ¦ 友だち#人
+# ami ¦ # friend ¦ # amigo ¦ # 位朋友 ¦ 友だち#人
+👥  Mes amis ¦ 👥  My friends ¦ 👥  Mis amigos ¦ 👥  我的朋友 ¦ 👥  友だち
+Changer d’image ¦ Change picture ¦ Cambiar imagen ¦ 换图片 ¦ 絵を変える
+Sortir du compte ¦ Sign out ¦ Cerrar sesión ¦ 退出账号 ¦ ログアウト
+À ta prochaine visite, écris ton nom et touche ton image : tes amis et tes messages seront là. ¦ Next time, type your name and tap your picture: your friends and messages will be there. ¦ La próxima vez, escribe tu nombre y toca tu imagen: tus amigos y mensajes estarán ahí. ¦ 下次来时，输入名字并点你的图片，朋友和消息都在。 ¦ 次に来たら、名前を書いて自分の絵をタップしてね。友だちもメッセージもあるよ。
+Ton nom et une image secrète. ¦ Your name and a secret picture. ¦ Tu nombre y una imagen secreta. ¦ 你的名字和一张秘密图片。 ¦ 名前と、ひみつの絵。
+Avec un compte, tu gardes tes amis, et leurs messages t’attendent quand tu n’es pas là. ¦ With an account you keep your friends, and their messages wait for you while you’re away. ¦ Con una cuenta conservas a tus amigos, y sus mensajes te esperan cuando no estás. ¦ 有了账号就能保留朋友，你不在时消息也会等你。 ¦ アカウントがあれば友だちが残って、いない間のメッセージも待っているよ。
+Créer mon compte ¦ Create my account ¦ Crear mi cuenta ¦ 创建账号 ¦ アカウントを作る
+J’ai déjà un compte ¦ I already have an account ¦ Ya tengo una cuenta ¦ 我已有账号 ¦ もう持ってる
+N’utilise pas ton nom de famille. ¦ Don’t use your last name. ¦ No uses tu apellido. ¦ 不要使用你的姓氏。 ¦ みょうじは使わないでね。
+Choisis ton nom ¦ Choose your name ¦ Elige tu nombre ¦ 选一个名字 ¦ 名前を決めてね
+Quel est ton nom ? ¦ What’s your name? ¦ ¿Cómo te llamas? ¦ 你叫什么名字？ ¦ 名前は？
+Un nom facile à retenir, mais pas ton nom de famille. ¦ A name that’s easy to remember, but not your last name. ¦ Un nombre fácil de recordar, pero no tu apellido. ¦ 一个好记的名字，但不要用姓氏。 ¦ 覚えやすい名前にしてね。みょうじはダメだよ。
+Le nom de ton compte. ¦ The name of your account. ¦ El nombre de tu cuenta. ¦ 你的账号名字。 ¦ アカウントの名前。
+Ajouter un ami ¦ Add a friend ¦ Añadir un amigo ¦ 加好友 ¦ 友だちを追加
+Écris le nom de son compte. Il devra accepter. ¦ Type their account name. They will have to accept. ¦ Escribe el nombre de su cuenta. Tendrá que aceptar. ¦ 输入对方的账号名字，对方需要同意。 ¦ 相手のアカウント名を書いてね。OKしてもらえたら友だちだよ。
+Touche ton image, {} ¦ Tap your picture, {} ¦ Toca tu imagen, {} ¦ {}，点你的图片 ¦ {}、自分の絵をタップしてね
+Choisis ton image secrète ¦ Choose your secret picture ¦ Elige tu imagen secreta ¦ 选一张秘密图片 ¦ ひみつの絵を選んでね
+Trois erreurs, et il faut attendre un peu. ¦ Three mistakes and you have to wait a little. ¦ Tres errores y hay que esperar un poco. ¦ 错三次就要等一会儿。 ¦ 3回まちがえると、少し待つよ。
+Retiens-la bien et ne la montre à personne. ¦ Remember it well and show it to nobody. ¦ Recuérdala bien y no se la enseñes a nadie. ¦ 记住它，不要给别人看。 ¦ よく覚えて、誰にも見せないでね。
+C’est celle-là ! ¦ That’s the one! ¦ ¡Es esta! ¦ 就是这张！ ¦ これにする！
+Tout effacer ¦ Erase all ¦ Borrar todo ¦ 全部删除 ¦ 全部消す
+Sûr ? Touche encore ¦ Sure? Tap again ¦ ¿Seguro? Toca otra vez ¦ 确定？再点一次 ¦ ほんとに？もう一度
+Choisis un ami pour lui écrire. ¦ Choose a friend to write to. ¦ Elige un amigo para escribirle. ¦ 选一位朋友发消息。 ¦ メッセージを送る友だちを選んでね。
+Aucun message ¦ No messages ¦ Ningún mensaje ¦ 没有消息 ¦ メッセージなし
+Aucun message. ¦ No messages. ¦ Ningún mensaje. ¦ 没有消息。 ¦ メッセージはないよ。
+Voir les amis ¦ See friends ¦ Ver amigos ¦ 查看朋友 ¦ 友だちを見る
+Écris un premier mot à {} ¦ Write a first word to {} ¦ Escribe algo a {} ¦ 给{}写第一句话吧 ¦ {}に最初のひとことを書こう
+Écrire un message… ¦ Write a message… ¦ Escribe un mensaje… ¦ 写消息… ¦ メッセージを書く…
+{} le lira en revenant… ¦ {} will read it when they’re back… ¦ {} lo leerá al volver… ¦ {}回来后会看到… ¦ {}が戻ったら読むよ…
+Les messages sont gardés et peuvent être relus par le responsable : reste gentil. ¦ Messages are kept and can be read by the person in charge: be kind. ¦ Los mensajes se guardan y el responsable puede leerlos: sé amable. ¦ 消息会被保存，管理员可以查看：请友善。 ¦ メッセージは残って、管理する人が読むことがあるよ。やさしくね。
+La carte se dessine. ¦ The map is being drawn. ¦ El mapa se está dibujando. ¦ 正在绘制地图。 ¦ 地図をかいているよ。
+# amis sur la carte ¦ # friends on the map ¦ # amigos en el mapa ¦ 地图上有 # 位朋友 ¦ 地図に友だち#人
+# ami sur la carte ¦ # friend on the map ¦ # amigo en el mapa ¦ 地图上有 # 位朋友 ¦ 地図に友だち#人
+Tu es le point vert ¦ You are the green dot ¦ Eres el punto verde ¦ 绿点就是你 ¦ 緑の点がきみ
+Touche l’endroit où tu veux aller ¦ Tap where you want to go ¦ Toca adonde quieres ir ¦ 点你想去的地方 ¦ 行きたい所をタップ
+⚡ Y aller ¦ ⚡ Go there ¦ ⚡ Ir allí ¦ ⚡ 去那里 ¦ ⚡ 行く
+Aucune photo ¦ No photos ¦ Ninguna foto ¦ 没有照片 ¦ 写真なし
+Prends-toi en photo, ou garde un beau coin de la ville. ¦ Take a picture of yourself, or keep a lovely spot of the city. ¦ Hazte una foto o guarda un rincón bonito de la ciudad. ¦ 给自己拍一张，或者留下城市的美景。 ¦ 自分をとったり、街のすてきな場所を残したりしよう。
+À la sortie, tu pourras les enregistrer. ¦ You can save them when you leave. ¦ Al salir podrás guardarlas. ¦ 离开时可以保存。 ¦ 出るときに保存できるよ。
+Ça sonne… ¦ Ringing… ¦ Sonando… ¦ 正在响铃… ¦ 呼び出し中…
+t’appelle ¦ is calling you ¦ te llama ¦ 来电 ¦ から電話
+Connexion… ¦ Connecting… ¦ Conectando… ¦ 连接中… ¦ 接続中…
+En ligne ¦ On the line ¦ En línea ¦ 通话中 ¦ 通話中
+Répondre ¦ Answer ¦ Contestar ¦ 接听 ¦ 出る
+Raccrocher ¦ Hang up ¦ Colgar ¦ 挂断 ¦ 切る
+Touche pour écrire… ¦ Tap to write… ¦ Toca para escribir… ¦ 点按输入… ¦ タップして書く…
+Envoyer ¦ Send ¦ Enviar ¦ 发送 ¦ 送る
+Espace ¦ Space ¦ Espacio ¦ 空格 ¦ スペース
+Bienvenue, {} ! Retiens bien ton image. ¦ Welcome, {}! Remember your picture. ¦ ¡Bienvenido, {}! Recuerda tu imagen. ¦ 欢迎，{}！记住你的图片。 ¦ ようこそ、{}！絵を忘れないでね。
+{} est bloqué. ¦ {} is blocked. ¦ {} está bloqueado. ¦ 已屏蔽{}。 ¦ {}をブロックしたよ。
+{} est débloqué. ¦ {} is unblocked. ¦ {} está desbloqueado. ¦ 已解除屏蔽{}。 ¦ {}のブロックをやめたよ。
+Tu es déjà en ligne. ¦ You’re already on a call. ¦ Ya estás en una llamada. ¦ 你正在通话。 ¦ もう電話中だよ。
+Pas de micro : tu entends, mais on ne t’entend pas. ¦ No microphone: you can hear, but nobody hears you. ¦ Sin micrófono: oyes, pero no te oyen. ¦ 没有麦克风：你能听见，别人听不见你。 ¦ マイクなし：聞こえるけど、声は届かないよ。
+Déjà en ligne avec quelqu’un. ¦ Already on a call with someone. ¦ Ya está en otra llamada. ¦ 对方正在通话。 ¦ ほかの人と話し中だよ。
+Cette personne n’est plus là. ¦ This person is no longer here. ¦ Esta persona ya no está. ¦ 这个人已经不在了。 ¦ その人はもういないよ。
+Pas de réponse pour l’instant. ¦ No answer for now. ¦ Sin respuesta por ahora. ¦ 暂时没人接。 ¦ 今は出ないみたい。
+Attends un peu avant de rappeler. ¦ Wait a little before calling again. ¦ Espera un poco antes de volver a llamar. ¦ 稍等一会儿再打。 ¦ 少し待ってからかけ直してね。
+La connexion n’a pas marché. ¦ The connection didn’t work. ¦ La conexión falló. ¦ 连接失败。 ¦ つながらなかったよ。
+Appel terminé. ¦ Call ended. ¦ Llamada terminada. ¦ 通话结束。 ¦ 電話が終わったよ。
+Appel annulé. ¦ Call cancelled. ¦ Llamada cancelada. ¦ 通话已取消。 ¦ 電話をやめたよ。
+Un ami ¦ A friend ¦ Un amigo ¦ 一位朋友 ¦ 友だち
+La photo n’a pas marché. ¦ The photo didn’t work. ¦ La foto no salió. ¦ 拍照失败。 ¦ 写真がとれなかったよ。
+Photo gardée ¦ Photo kept ¦ Foto guardada ¦ 照片已保存 ¦ 写真を残したよ
+Choisis un nom d’au moins deux lettres. ¦ Choose a name of at least two letters. ¦ Elige un nombre de al menos dos letras. ¦ 名字至少要两个字母。 ¦ 名前は2文字以上にしてね。
+Choisis une image. ¦ Choose a picture. ¦ Elige una imagen. ¦ 选一张图片。 ¦ 絵を選んでね。
+Ce nom est déjà pris. Choisis-en un autre. ¦ This name is taken. Choose another. ¦ Ese nombre ya está en uso. Elige otro. ¦ 这个名字已被使用，请换一个。 ¦ その名前はもう使われているよ。別のにしてね。
+Aucun compte à ce nom. ¦ No account with that name. ¦ No hay cuenta con ese nombre. ¦ 没有这个名字的账号。 ¦ その名前のアカウントはないよ。
+Choisis ton image. ¦ Choose your picture. ¦ Elige tu imagen. ¦ 选你的图片。 ¦ 自分の絵を選んでね。
+Ce n’est pas la bonne image. ¦ That’s not the right picture. ¦ Esa no es la imagen correcta. ¦ 图片不对。 ¦ その絵じゃないよ。
+Trop d’essais. Réessaie dans dix minutes. ¦ Too many tries. Try again in ten minutes. ¦ Demasiados intentos. Prueba en diez minutos. ¦ 尝试太多次，请十分钟后再试。 ¦ まちがえすぎたよ。10分後にもう一度。
+Trop d’essais. Réessaie demain, ou demande à Ray. ¦ Too many tries. Try tomorrow, or ask Ray. ¦ Demasiados intentos. Prueba mañana o pregunta a Ray. ¦ 尝试太多次，请明天再试，或问 Ray。 ¦ まちがえすぎたよ。明日ためすか、Rayに聞いてね。
+Personne n’a ce nom. Vérifie comment il s’écrit. ¦ Nobody has that name. Check the spelling. ¦ Nadie tiene ese nombre. Revisa cómo se escribe. ¦ 没有人叫这个名字，请检查拼写。 ¦ その名前の人はいないよ。つづりを確かめてね。
+Ça, c’est toi ! ¦ That’s you! ¦ ¡Ese eres tú! ¦ 那就是你自己！ ¦ それはきみだよ！
+{} est déjà ton ami. ¦ {} is already your friend. ¦ {} ya es tu amigo. ¦ {}已经是你的朋友了。 ¦ {}はもう友だちだよ。
+Demande envoyée à {}. ¦ Request sent to {}. ¦ Solicitud enviada a {}. ¦ 已向{}发送请求。 ¦ {}にお願いを送ったよ。
+{} n’est plus dans tes amis. ¦ {} is no longer your friend. ¦ {} ya no está entre tus amigos. ¦ {}不再是你的好友。 ¦ {}は友だちではなくなったよ。
+C’est ta nouvelle image. Retiens-la bien ! ¦ That’s your new picture. Remember it! ¦ Es tu nueva imagen. ¡Recuérdala! ¦ 这是你的新图片，记住哦！ ¦ 新しい絵だよ。忘れないでね！
+Le message n’a pas pu être envoyé. ¦ The message could not be sent. ¦ No se pudo enviar el mensaje. ¦ 消息发送失败。 ¦ メッセージを送れなかったよ。
+Pour écrire à un absent, soyez d’abord amis tous les deux. ¦ To write to someone who’s away, you must both be friends first. ¦ Para escribir a un ausente, primero deben ser amigos. ¦ 要给不在的人留言，先互加好友。 ¦ いない人に書くには、先に友だちになってね。
+Doucement ! Attends un peu. ¦ Easy! Wait a little. ¦ ¡Despacio! Espera un poco. ¦ 慢一点！等一会儿。 ¦ ゆっくり！少し待ってね。

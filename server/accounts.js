@@ -67,8 +67,10 @@ export function accounts(file) {
     waiting: (u, w) => get(w).log.filter(m => m.w === u && m.fresh && !m.mine).length,
     read(u, w) { const a = get(u); let n = 0; for (const m of a.log) if (m.w === w && m.fresh) { m.fresh = 0; n++; } if (n) save(); },
     wipe(u) { const a = get(u); if (a) { a.log = []; save(); } },
+    /* the language everything is shown in */
+    lang(u, l) { const a = get(u); if (a && /^(fr|en|es|zh|ja)$/.test(l) && a.lang !== l) { a.lang = l; save(); } },
     /* everything the phone shows about you */
-    view(u) { const a = get(u), who = l => l.map(w => ({ u: w, name: (get(w) || {}).name || '?' })); return { u, name: a.name, friends: who(a.friends), asks: who(a.asks), blocks: who(a.blocks) }; },
+    view(u) { const a = get(u), who = l => l.map(w => ({ u: w, name: (get(w) || {}).name || '?' })); return { u, name: a.name, lang: a.lang, friends: who(a.friends), asks: who(a.asks), blocks: who(a.blocks) }; },
     log: u => get(u).log.map(m => ({ w: m.w, name: (get(m.w) || {}).name || '?', mine: m.mine, text: m.text, at: m.at, fresh: m.fresh })),
   };
 }

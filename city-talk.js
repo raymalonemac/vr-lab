@@ -16,10 +16,11 @@
    pointer.
    --------------------------------------------------------------------------- */
 
+import { tr, wrapWords, lang } from './lang.js';
 /* ---- joining parts ---- */
 const cap = s => (s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s);
 const join = (a, b) => (!a ? cap(b) : /[?!.…]\s$/.test(a) ? a + cap(b) : a + b);
-const cross = (as, bs, f = join) => { const out = []; for (const a of as) for (const b of bs) out.push(f(a, b)); return out; };
+const cross = (as, bs, f = join) => { const out = []; for (const a of as) for (const b of bs) out.push(f(tr(a), tr(b))); return out; };
 
 /* ---- the places, by where their door leads: the name on its own, after « de », after « à »; what awaits inside ---- */
 const PLACES = {
@@ -373,23 +374,32 @@ const RUMOUR = {
 };
 const SAW = ['J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure.', 'Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout !', 'Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone.', 'Moi, un jour, je piloterai le drone. Si je le trouve !', 'Cette voiture rose… J’aimerais bien l’essayer, pas toi ?', 'J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial !'];
 
+/* the sentences that place a shop, in the other languages: {} the place, {2} the other one (its name, and what awaits inside, come from lang/) */
+const ELSE = {
+  en: { in: ['Go and have a look: {}! ', 'You should visit {}: ', 'My tip of the day? Try {}: ', 'Don’t miss {}: '], by: ['{} is right next to {2}.', 'Looking for {}? It’s the door next to {2}.', '{} and {2} are neighbours.'], over: ['{} is across from {2}.', 'Looking for {}? Look across from {2}.'], same: ['{} is on this side of the street.', 'To reach {}, no need to cross.'], far: ['{} is on the other side of the street.', 'To reach {}, you have to cross the street.'] },
+  es: { in: ['Pásate por {}: ', 'Deberías visitar {}: ', '¿Mi consejo del día? Prueba {}: ', 'No te pierdas {}: '], by: ['{} está justo al lado de {2}.', '¿Buscas {}? Es la puerta junto a {2}.', '{} y {2} son vecinos.'], over: ['{} está enfrente de {2}.', '¿Buscas {}? Mira enfrente de {2}.'], same: ['{} está en esta acera.', 'Para ir a {}, no hace falta cruzar.'], far: ['{} está en la acera de enfrente.', 'Para ir a {}, hay que cruzar la calle.'] },
+  zh: { in: ['去{}看看吧：', '你应该去{}：', '今天的推荐？{}：', '别错过{}：'], by: ['{}就在{2}旁边。', '在找{}吗？就在{2}隔壁。', '{}和{2}是邻居。'], over: ['{}在{2}对面。', '在找{}吗？看看{2}对面。'], same: ['{}就在这边的人行道上。', '去{}不用过马路。'], far: ['{}在马路对面。', '去{}要过马路。'] },
+  ja: { in: ['{}に行ってみて：', '{}がおすすめだよ：', '今日のおすすめは{}：', '{}を見のがさないで：'], by: ['{}は{2}のとなりだよ。', '{}をさがしてる？{2}のとなりのドアだよ。', '{}と{2}はおとなりさん。'], over: ['{}は{2}の向かいだよ。', '{}をさがしてる？{2}の向かいを見て。'], same: ['{}はこちら側の歩道にあるよ。', '{}へは道をわたらなくていいよ。'], far: ['{}は道の向こう側だよ。', '{}へは道をわたってね。'] },
+};
+const put = (f, P, N) => cap(f.replace('{2}', N ? tr(N.le) : '').replace('{}', tr(P.le)));
 /* Every line there is, sorted by kind. shops: the street's lots ({ id, x0, x1, side, door, S: { go } }); season: Christmas lines too. */
 import { festive, isDay as dayOf } from './season.js';
 export function phraseBook(shops = [], { season = false } = {}) {
   const book = { helloDay: cross(GREET_DAY, [...WISH, ...WISH_DAY], (a, b) => a + ' ' + b), helloNight: cross(GREET_NIGHT, [...WISH, ...WISH_NIGHT], (a, b) => a + ' ' + b),
     kind: cross(KIND_OPEN, KIND), invite: [], where: [], side: { '-1': [], '1': [] }, games: cross(GAME_ASK, GAME_REC), tips: cross(TIP_OPEN, TIP),
     warm: cross(WARM, WARM_TAIL, (a, b) => a + b), street: cross(LOOK_OPEN, LOOK), xmas: season ? cross(NOEL_OPEN, NOEL) : [], rumour: {} };
-  for (const k in RUMOUR) book.rumour[k] = [...cross(RUMOUR_OPEN, RUMOUR[k], (a, b) => /que $/.test(a) && /^[aeiouyéêh]/i.test(b) && !/^(h|y)/i.test(b) ? a.slice(0, -2) + '’' + b : join(a, b)), ...SAW.filter(t => ({ drone: /drone/, car: /voiture rose/, bike: /vélo/, dino: /dinosaure/ })[k].test(t))];
+  for (const k in RUMOUR) book.rumour[k] = [...cross(RUMOUR_OPEN, RUMOUR[k], (a, b) => lang() === 'fr' && /que $/.test(a) && /^[aeiouyéêh]/i.test(b) && !/^(h|y)/i.test(b) ? a.slice(0, -2) + '’' + b : join(a, b)), ...SAW.filter(t => ({ drone: /drone/, car: /voiture rose/, bike: /vélo/, dino: /dinosaure/ })[k].test(t)).map(tr)];
+  const E = ELSE[lang()]; const INV = E ? E.in.map(f => [f]) : INVITE, inv = (f, P, a) => (E ? put(f[0], P) + tr(a) : f(P.au) + a), BY = E ? E.by.map(f => (P, N) => put(f, P, N)) : NEXT_TO, OVER = E ? E.over.map(f => (P, N) => put(f, P, N)) : ACROSS, SAME = E ? E.same.map(f => P => put(f, P)) : SAME_SIDE, FAR_ = E ? E.far.map(f => P => put(f, P)) : OTHER_SIDE;
   const named = s => (s && ((s.S && PLACES[s.S.go]) || LANDMARKS[s.id])) || null;
   const rows = { '-1': [], '1': [] }; for (const s of shops) rows[s.side < 0 ? -1 : 1].push(s); for (const k of [-1, 1]) rows[k].sort((a, b) => a.x0 - b.x0);
   const seen = new Set();
   for (const k of [-1, 1]) rows[k].forEach((s, i) => { const P = s.S && PLACES[s.S.go]; if (!P || !P.acts || seen.has(P)) return; seen.add(P);
-    for (const f of INVITE) for (const a of P.acts) book.invite.push(f(P.au) + a);
+    for (const f of INV) for (const a of P.acts) book.invite.push(inv(f, P, a));
     /* the doors touching this one, and the lot straight across the avenue */
     const L = rows[k][i - 1], R = rows[k][i + 1];
-    for (const o of [L && Math.abs(L.x1 - s.x0) < .6 ? L : null, R && Math.abs(R.x0 - s.x1) < .6 ? R : null]) { const N = named(o); if (N && N !== P) for (const f of NEXT_TO) book.where.push(f(P, N)); }
-    const dx = s.door ? s.door.x : (s.x0 + s.x1) / 2, A = named(rows[-k].find(o => dx >= o.x0 && dx < o.x1)); if (A && A !== P) for (const f of ACROSS) book.where.push(f(P, A));
-    for (const f of SAME_SIDE) book.side[k].push(f(P)); for (const f of OTHER_SIDE) book.side[-k].push(f(P)); });
+    for (const o of [L && Math.abs(L.x1 - s.x0) < .6 ? L : null, R && Math.abs(R.x0 - s.x1) < .6 ? R : null]) { const N = named(o); if (N && N !== P) for (const f of BY) book.where.push(f(P, N)); }
+    const dx = s.door ? s.door.x : (s.x0 + s.x1) / 2, A = named(rows[-k].find(o => dx >= o.x0 && dx < o.x1)); if (A && A !== P) for (const f of OVER) book.where.push(f(P, A));
+    for (const f of SAME) book.side[k].push(f(P)); for (const f of FAR_) book.side[-k].push(f(P)); });
   const all = new Set(); for (const v of [book.helloDay, book.helloNight, book.kind, book.invite, book.where, book.side['-1'], book.side['1'], book.games, book.tips, book.warm, book.street, book.xmas, ...Object.values(book.rumour)]) for (const s of v) all.add(s);
   /* Pluuume's own bag, so the best game comes up more than its share */
   book.pluuume = [...book.invite, ...book.where, ...book.games].filter(s => s.includes('Pluuume'));
@@ -423,8 +433,7 @@ export function streetTalk(K, folk) {
 
   /* the planes: a white rounded balloon with a little tail, its foot on the speaker's head */
   const CW = 768, CH = 448, PW = 1.2, PH = PW * CH / CW, PAD = 30, TAIL = 44, INK = '#1b1f2a';
-  const wrap = (g, text, maxW) => { const words = text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '), lines = []; let cur = '';
-    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && g.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; };
+  const wrap = (g, text, maxW) => wrapWords(t => g.measureText(t).width, text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), maxW);
   const draw = (b, text) => { if (b.text === text) return; b.text = text; const g = b.g; g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
     for (const f of [42, 38, 34, 30, 27]) { fs = f; g.font = `700 ${fs}px ${FONT}`; lines = wrap(g, text, CW - 2 * (PAD + 12)); if (lines.length * fs * 1.24 + 2 * PAD + TAIL + 10 <= CH) break; }
     const lh = fs * 1.24; let tw = 0; for (const l of lines) tw = Math.max(tw, g.measureText(l).width);

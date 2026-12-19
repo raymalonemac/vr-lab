@@ -9,14 +9,17 @@
      say(text)   one line at a time: a new one stops the last
      hush()
    --------------------------------------------------------------------------- */
+import { tr, lang, code } from './lang.js';
 export const lineId = t => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(t)) h = Math.imul(h ^ b, 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
 const here = new URL('./voix/', import.meta.url), kept = new Map(); let src = null, turn = 0, list = null;
 const ids = () => list || (list = fetch(new URL('ids.json', here)).then(r => r.ok ? r.json() : []).then(a => new Set(a)).catch(() => { list = null; return new Set(); }));
 const context = () => { try { const a = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()); if (a.state !== 'running') a.resume().catch(() => {}); return a; } catch (_) { return null; } };
 const read = async (ac, id) => { if (!kept.has(id)) kept.set(id, fetch(new URL(id + '.m4a', here)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(e => { kept.delete(id); throw e; })); return kept.get(id); };
-const browser = t => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(t), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; S.speak(u); return true; } catch (_) { return false; } };
+const browser = t => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(t), c = code(), v = S.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === c.slice(0, 2)); u.lang = c; u.voice = v.find(v => v.lang.replace('_', '-') === c) || v[0] || null; u.rate = .95; S.speak(u); return true; } catch (_) { return false; } };
 export const hush = () => { turn++; try { src && src.stop(); } catch (_) {} src = null; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (_) {} };
-export function ready(lines) { const ac = context(); if (ac) ids().then(s => { for (const t of lines) if (s.has(lineId(t))) read(ac, lineId(t)).catch(() => {}); }); }
-export function say(t) { hush(); const me = turn, ac = context(), id = lineId(t);
+export function ready(lines) { const ac = context(); if (ac) ids().then(s => { for (const l of lines) { const i = idOf(tr(l)); if (s.has(i)) read(ac, i).catch(() => {}); } }); }
+/* French lines are named by their words; the others by their language and their words */
+const idOf = t => lineId(lang() === 'fr' ? t : lang() + '|' + t);
+export function say(fr) { hush(); const t = tr(fr), me = turn, ac = context(), id = idOf(t);
   (async () => { if (!ac || !(await ids()).has(id)) throw 0; const b = await read(ac, id); if (me !== turn) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.25; s.connect(g).connect(ac.destination); s.onended = () => { if (src === s) src = null; }; s.start(); src = s; })().catch(() => { if (me === turn) browser(t); });
   return true; }

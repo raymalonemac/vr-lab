@@ -1,0 +1,213 @@
+// the front page, the phone, the map, what the bars at the bottom say
+Le VR Lab ¦ The VR Lab ¦ El VR Lab ¦ VR Lab ¦ VRラボ
+Langue ¦ Language ¦ Idioma ¦ 语言 ¦ 言語
+Le VR Lab — une ville pour ce que je fabrique ¦ The VR Lab — a city for the things I make ¦ El VR Lab — una ciudad para lo que creo ¦ VR Lab——装满我作品的城市 ¦ VRラボ — ぼくの作品でできた街
+— une ville pour ce que je fabrique ¦ — a city for the things I make ¦ — una ciudad para lo que creo ¦ ——装满我作品的城市 ¦ — ぼくの作品でできた街
+Entre : tu arrives au centre-ville. Derrière chaque porte, un endroit à visiter, un jeu, ou le studio où mes projets t’entourent, chacun dans sa fenêtre. ¦ Come in: you arrive downtown. Behind every door there is a place to visit, a game, or the studio where my projects surround you, each in its own window. ¦ Entra: llegas al centro. Detrás de cada puerta hay un lugar que visitar, un juego, o el estudio donde mis proyectos te rodean, cada uno en su ventana. ¦ 进来吧：你会来到市中心。每扇门后都有一个可以参观的地方、一个游戏，或者我的工作室，那里我的作品环绕着你，每个都有自己的窗口。 ¦ 入ってみて：着くのは街の中心。どのドアの向こうにも、行ってみたい場所やゲーム、ぼくの作品が窓ごとに並ぶスタジオが待っているよ。
+Ton nom, pour la salle ¦ Your name ¦ Tu nombre ¦ 你的名字 ¦ きみの名前
+Code de Ray ¦ Ray’s code ¦ Código de Ray ¦ Ray 的密码 ¦ Rayのコード
+Entrer en VR ¦ Enter in VR ¦ Entrar en VR ¦ 进入 VR ¦ VRで入る
+Visiter ici, sans casque ¦ Visit here, no headset ¦ Visitar aquí, sin casco ¦ 不戴头显，在这里参观 ¦ ヘッドセットなしで見る
+Aucun casque ici ¦ No headset here ¦ No hay casco aquí ¦ 没有头显 ¦ ヘッドセットなし
+Casque détecté. Mets-le, puis appuie sur Entrer en VR. ¦ Headset found. Put it on, then press Enter in VR. ¦ Casco detectado. Póntelo y pulsa Entrar en VR. ¦ 已检测到头显。戴上它，然后按“进入 VR”。 ¦ ヘッドセットが見つかったよ。かぶって「VRで入る」を押してね。
+Appuie sur la gâchette n’importe où pour entrer. ¦ Press the trigger anywhere to go in. ¦ Aprieta el gatillo en cualquier parte para entrar. ¦ 在任意位置扣动扳机即可进入。 ¦ どこでもトリガーを引けば入れるよ。
+Autorise le micro pour que tes amis t’entendent, puis appuie encore pour entrer. ¦ Allow the microphone so your friends can hear you, then press again to go in. ¦ Permite el micrófono para que tus amigos te oigan y pulsa otra vez para entrar. ¦ 请允许使用麦克风，让朋友听见你，然后再按一次进入。 ¦ 友だちに声が届くようにマイクを許可して、もう一度押すと入れるよ。
+Touche la case au-dessus pour écrire ton nom, puis appuie ailleurs pour entrer. ¦ Touch the box above to type your name, then press anywhere else to go in. ¦ Toca la casilla de arriba para escribir tu nombre y pulsa en otro lugar para entrar. ¦ 点上面的框输入名字，然后点其他地方进入。 ¦ 上のらんに名前を書いて、ほかの場所を押すと入れるよ。
+Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris. ¦ This page found no VR headset, so Enter in VR is off. Open the same address in a headset’s browser, or visit here with keyboard and mouse. ¦ No se encontró ningún casco de VR. Abre esta misma dirección en el navegador de un casco, o visita aquí con teclado y ratón. ¦ 没有找到 VR 头显。请在头显的浏览器里打开同一网址，或者在这里用键盘和鼠标参观。 ¦ VRヘッドセットが見つからなかったよ。ヘッドセットのブラウザで同じアドレスを開くか、ここでキーボードとマウスで見てね。
+pour marcher ¦ to walk ¦ para caminar ¦ 行走 ¦ 歩く
+la souris pour regarder ¦ mouse to look ¦ ratón para mirar ¦ 移动鼠标看四周 ¦ マウスで見回す
+Maj pour aller plus vite ¦ Shift to hurry ¦ Mayús para ir más rápido ¦ 按 Shift 加速 ¦ Shiftで速く
+Échap libère le curseur ¦ Esc frees the cursor ¦ Esc libera el cursor ¦ 按 Esc 释放光标 ¦ Escでカーソルを出す
+Entrer depuis ce téléphone ¦ Enter on this phone ¦ Entrar con este teléfono ¦ 用这部手机进入 ¦ このスマホで入る
+Entrer avec le téléphone ¦ Enter on this phone ¦ Entrar con el teléfono ¦ 用手机进入 ¦ スマホで入る
+Entrer ici ¦ Enter here ¦ Entrar aquí ¦ 从这里进入 ¦ ここから入る
+Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche une fenêtre pour l’ouvrir. ¦ No headset here, so it opens on this screen. Drag to look around, walk with the pad in the corner, and tap a window to open it. ¦ No hay casco, así que se abre en esta pantalla. Arrastra para mirar, camina con el mando de la esquina y toca una ventana para abrirla. ¦ 没有头显，所以就在这个屏幕上打开。拖动可以看四周，用角落的摇杆行走，点窗口即可打开。 ¦ ヘッドセットがないので、この画面で開くよ。ドラッグで見回して、すみのパッドで歩いて、窓をタップすると開くよ。
+Glisse pour regarder ¦ Drag to look ¦ Arrastra para mirar ¦ 拖动看四周 ¦ ドラッグで見回す
+appuie pour avancer ¦ hold to go ¦ mantén para avanzar ¦ 按住前进 ¦ 押すと進む
+touche une fenêtre ¦ tap a window ¦ toca una ventana ¦ 点一个窗口 ¦ 窓をタップ
+tourne le téléphone pour voir plus large ¦ turn the phone sideways for a wider view ¦ gira el teléfono para ver más ¦ 把手机横过来看得更宽 ¦ スマホを横にすると広く見えるよ
+Revenir au centre de la salle ¦ Back to the middle of the room ¦ Volver al centro de la sala ¦ 回到房间中央 ¦ 部屋のまん中にもどる
+Regarder en tournant le téléphone ¦ Look by turning the phone ¦ Mirar girando el teléfono ¦ 转动手机看四周 ¦ スマホを動かして見る
+Tourne-toi pour regarder ¦ Turn to look around ¦ Gira para mirar ¦ 转身看四周 ¦ 体を回して見る
+Ce téléphone ne signale aucun mouvement ¦ This phone reports no movement ¦ Este teléfono no detecta movimiento ¦ 这部手机没有报告动作 ¦ このスマホは動きを感じないみたい
+Le casque a refusé la session ¦ The headset refused to start ¦ El casco rechazó la sesión ¦ 头显拒绝启动 ¦ ヘッドセットが始められなかったよ
+Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie. ¦ The browser could not start VR. Close any other VR tab and try again. ¦ El navegador no pudo iniciar la VR. Cierra otras pestañas de VR e inténtalo de nuevo. ¦ 浏览器无法启动 VR。请关闭其他 VR 标签页后重试。 ¦ ブラウザがVRを始められなかったよ。ほかのVRタブを閉じて、もう一度ためしてね。
+Fermer ¦ Close ¦ Cerrar ¦ 关闭 ¦ 閉じる
+Ouvrir l’app ¦ Open the app ¦ Abrir la app ¦ 打开应用 ¦ アプリを開く
+Entrer ¦ Enter ¦ Entrar ¦ 进入 ¦ 入る
+Sortir ¦ Exit ¦ Salir ¦ 离开 ¦ 出る
+SORTIR ¦ EXIT ¦ SALIR ¦ 离开 ¦ 出る
+SORTIE ¦ EXIT ¦ SALIDA ¦ 出口 ¦ 出口
+JOUER ¦ PLAY ¦ JUGAR ¦ 开始 ¦ あそぶ
+Jouer ¦ Play ¦ Jugar ¦ 玩 ¦ あそぶ
+LA RUE ¦ THE STREET ¦ LA CALLE ¦ 街道 ¦ 通り
+La rue ¦ The street ¦ La calle ¦ 街道 ¦ 通り
+Sortir · la rue ¦ Exit · the street ¦ Salir · la calle ¦ 离开 · 街道 ¦ 出る · 通りへ
+vise la porte et appuie ¦ aim at the door and press ¦ apunta a la puerta y pulsa ¦ 对准门按一下 ¦ ドアをねらって押す
+Une salle pleine de choses que j’ai faites. ¦ A room full of things I made. ¦ Una sala llena de cosas que hice. ¦ 一个装满我作品的房间。 ¦ ぼくが作ったものでいっぱいの部屋。
+Chaque écran sur ces murs est une vraie application que j’ai construite : synthés, séquenceurs, un vocodeur, des jeux, des jeux pour apprendre et de petits outils. Vise un écran pour lire ce que c’est. App l’ouvre dans ton navigateur. VR te fait entrer dedans, pour celles qui ont une salle à elles. ¦ Every screen on these walls is a working app I built: synths, sequencers, a vocoder, games, learning games and small tools. Aim at a screen to read about it. App opens it in your browser. VR takes you inside, for those that have a room of their own. ¦ Cada pantalla de estas paredes es una aplicación real que construí: sintetizadores, secuenciadores, un vocoder, juegos, juegos para aprender y pequeñas herramientas. Apunta a una pantalla para leer qué es. App la abre en tu navegador. VR te lleva dentro, si tiene su propia sala. ¦ 墙上的每块屏幕都是我做的真实应用：合成器、音序器、声码器、游戏、学习游戏和小工具。对准屏幕可以看介绍。“App”在浏览器里打开它。“VR”带你走进有专属房间的作品。 ¦ 壁の画面は、どれもぼくが作った本物のアプリ。シンセ、シーケンサー、ボコーダー、ゲーム、学べるゲーム、小さな道具。画面をねらうと説明が読めるよ。「App」でブラウザで開き、「VR」で中に入れるよ。
+CONÇU PAR RAY MALONE ¦ DESIGNED BY RAY MALONE ¦ DISEÑADO POR RAY MALONE ¦ RAY MALONE 设计 ¦ デザイン RAY MALONE
+Cela quitte la salle ¦ This leaves the room ¦ Esto sale de la sala ¦ 这会离开房间 ¦ 部屋を出ます
+Rester ici ¦ Stay here ¦ Quedarse aquí ¦ 留在这里 ¦ ここにいる
+Ouvrir ¦ Open ¦ Abrir ¦ 打开 ¦ 開く
+Fichiers en attente ¦ Files waiting ¦ Archivos en espera ¦ 等待中的文件 ¦ 待っているファイル
+Choisir un fichier MIDI ¦ Choose a MIDI file ¦ Elegir un archivo MIDI ¦ 选择 MIDI 文件 ¦ MIDIファイルを選ぶ
+touche pour ouvrir le lecteur Bassdrive ¦ tap to open the Bassdrive player ¦ toca para abrir el reproductor Bassdrive ¦ 点按打开 Bassdrive 播放器 ¦ タップでBassdriveを開く
+recherche de la station… ¦ looking for the station… ¦ buscando la emisora… ¦ 正在搜索电台… ¦ 局をさがしています…
+démarre à ton premier appui ¦ starts at your first press ¦ empieza con tu primer toque ¦ 第一次点按后开始 ¦ 最初に押すと始まるよ
+chargement… ¦ loading… ¦ cargando… ¦ 加载中… ¦ 読み込み中…
+RADIO INDISPONIBLE ¦ RADIO UNAVAILABLE ¦ RADIO NO DISPONIBLE ¦ 电台不可用 ¦ ラジオは使えません
+● EN DIRECT  RADIO DRUM & BASS ¦ ● LIVE  DRUM & BASS RADIO ¦ ● EN VIVO  RADIO DRUM & BASS ¦ ● 直播  鼓打贝斯电台 ¦ ● LIVE  ドラムンベース
+RECHERCHE… ¦ SEARCHING… ¦ BUSCANDO… ¦ 搜索中… ¦ さがし中…
+RADIO DRUM & BASS ¦ DRUM & BASS RADIO ¦ RADIO DRUM & BASS ¦ 鼓打贝斯电台 ¦ ドラムンベース
+Le mot de passe ? ¦ The password? ¦ ¿La contraseña? ¦ 暗号是？ ¦ 合言葉は？
+Dis-moi… tu comptes conduire la voiture ou piloter le drone, après ça ? ¦ Tell me… are you planning to drive the car or fly the drone after this? ¦ Dime… ¿piensas conducir el coche o pilotar el dron después de esto? ¦ 说说看……喝完之后你打算开车或者开无人机吗？ ¦ ねえ…このあと車やドローンを運転するつもり？
+Oui ¦ Yes ¦ Sí ¦ 是 ¦ はい
+Non ¦ No ¦ No ¦ 不 ¦ いいえ
+Pas question ! ¦ No way! ¦ ¡Ni hablar! ¦ 绝对不行！ ¦ ぜったいダメ！
+On ne conduit jamais après avoir bu. Rentre à pied, sinon la police va s’en mêler ! ¦ Never drive after drinking. Walk home, or the police will step in! ¦ Nunca se conduce después de beber. ¡Vuelve a pie o vendrá la policía! ¦ 喝酒后绝不能开车。走路回去吧，不然警察会来！ ¦ 飲んだら乗らない。歩いて帰らないと、おまわりさんが来るよ！
+D’accord ¦ All right ¦ De acuerdo ¦ 好的 ¦ わかった
+Non, je marche ¦ No, I’ll walk ¦ No, voy a pie ¦ 不，我走路 ¦ ううん、歩くよ
+Excellente décision. Bonne promenade ! ¦ Excellent choice. Enjoy your walk! ¦ Excelente decisión. ¡Buen paseo! ¦ 好决定。散步愉快！ ¦ えらい！いいお散歩を！
+Pas si vite ! ¦ Not so fast! ¦ ¡No tan rápido! ¦ 别急！ ¦ ちょっと待って！
+{} au poste, et tu seras libre. ¦ {} at the station and you’ll be free. ¦ {} en la comisaría y quedarás libre. ¦ 在警局待{}，你就自由了。 ¦ 警察署で{}、そしたら自由だよ。
+Un instant, le monde se dessine… ¦ One moment, the world is being drawn… ¦ Un momento, el mundo se está dibujando… ¦ 请稍等，世界正在绘制… ¦ ちょっと待ってね、世界をかいているよ…
+Le lab ne laisse entrer personne pour le moment. ¦ The lab isn’t letting anyone in right now. ¦ El lab no deja entrar a nadie por ahora. ¦ 现在实验室不接待访客。 ¦ 今は誰も入れません。
+Je cherche le lab… ¦ Looking for the lab… ¦ Buscando el lab… ¦ 正在寻找实验室… ¦ ラボをさがしています…
+Le lab ne répond pas. Nouvel essai… ¦ The lab isn’t answering. Trying again… ¦ El lab no responde. Probando de nuevo… ¦ 实验室没有回应，正在重试… ¦ ラボの返事がないよ。もう一度…
+Personne dans le lab pour le moment. Entre et attends, ou reviens plus tard. ¦ Nobody is in the lab right now. Go in and wait, or come back later. ¦ No hay nadie en el lab ahora. Entra y espera, o vuelve más tarde. ¦ 现在实验室里没有人。可以进去等，或者稍后再来。 ¦ 今ラボには誰もいないよ。入って待つか、またあとで来てね。
+{} dans le lab. ¦ {} in the lab. ¦ {} en el lab. ¦ {}在实验室里。 ¦ {}がラボにいるよ。
+Ta tablette (X) ¦ Your tablet (X) ¦ Tu tableta (X) ¦ 你的平板 (X) ¦ タブレット (X)
+Ouvrir ta tablette ¦ Open your tablet ¦ Abrir tu tableta ¦ 打开平板 ¦ タブレットを開く
+Ton téléphone (X) ¦ Your phone (X) ¦ Tu teléfono (X) ¦ 你的手机 (X) ¦ スマホ (X)
+Ouvrir ton téléphone ¦ Open your phone ¦ Abrir tu teléfono ¦ 打开手机 ¦ スマホを開く
+La cabine d’essayage ¦ The fitting room ¦ El probador ¦ 试衣间 ¦ 試着室
+Vue arrière ¦ Rear view ¦ Vista trasera ¦ 后方视角 ¦ 後ろから見る
+Vue pilote ¦ Pilot view ¦ Vista del piloto ¦ 驾驶视角 ¦ 操縦席から見る
+Tu es toujours là ? ¦ Are you still there? ¦ ¿Sigues ahí? ¦ 你还在吗？ ¦ まだいる？
+Touche l’écran pour rester. ¦ Touch the screen to stay. ¦ Toca la pantalla para quedarte. ¦ 点一下屏幕留下。 ¦ 画面をさわると続けられるよ。
+Bouge un peu pour rester. ¦ Move a little to stay. ¦ Muévete un poco para quedarte. ¦ 动一动就能留下。 ¦ 少し動くと続けられるよ。
+Touche l’écran pour rester. Sortie dans # s. ¦ Touch the screen to stay. Leaving in # s. ¦ Toca la pantalla para quedarte. Salida en # s. ¦ 点一下屏幕留下。# 秒后离开。 ¦ 画面をさわってね。あと#秒で退出。
+Bouge un peu pour rester. Sortie dans # s. ¦ Move a little to stay. Leaving in # s. ¦ Muévete un poco para quedarte. Salida en # s. ¦ 动一动留下。# 秒后离开。 ¦ 少し動いてね。あと#秒で退出。
+Tourne ton appareil à l’horizontale ¦ Turn your device sideways ¦ Gira tu dispositivo en horizontal ¦ 请把设备横过来 ¦ 横向きにしてね
+pour entrer dans la ville. ¦ to enter the city. ¦ para entrar en la ciudad. ¦ 进入城市。 ¦ 街に入れるよ。
+Tu as été sorti du VR Lab. ¦ You have been shown out of the VR Lab. ¦ Te han sacado del VR Lab. ¦ 你已被请出 VR Lab。 ¦ VRラボから退出になりました。
+Tu n’as pas bougé pendant 2 minutes, alors tu es sorti du VR Lab. Reviens quand tu veux ! ¦ You didn’t move for 2 minutes, so you left the VR Lab. Come back any time! ¦ No te moviste en 2 minutos, así que saliste del VR Lab. ¡Vuelve cuando quieras! ¦ 你有 2 分钟没动，所以离开了 VR Lab。随时欢迎回来！ ¦ 2分間動かなかったので退出したよ。いつでも戻ってきてね！
+Le nom Ray demande le code de Ray. ¦ The name Ray needs Ray’s code. ¦ El nombre Ray necesita el código de Ray. ¦ 名字“Ray”需要 Ray 的密码。 ¦ 「Ray」にはRayのコードがいるよ。
+Un instant… ¦ One moment… ¦ Un momento… ¦ 请稍等… ¦ ちょっと待って…
+Ce nom a un compte. C’est toi ? Touche ton image. ¦ This name has an account. Is it you? Tap your picture. ¦ Este nombre tiene cuenta. ¿Eres tú? Toca tu imagen. ¦ 这个名字有账号。是你吗？点你的图片。 ¦ この名前にはアカウントがあるよ。きみなら、自分の絵をタップしてね。
+✓ Te revoilà, {} ! ¦ ✓ Welcome back, {}! ¦ ✓ ¡Hola de nuevo, {}! ¦ ✓ 欢迎回来，{}！ ¦ ✓ おかえり、{}！
+Te revoilà, {} ! ¦ Welcome back, {}! ¦ ¡Hola de nuevo, {}! ¦ 欢迎回来，{}！ ¦ おかえり、{}！
+Bonjour Ray. Appuie sur la gâchette pour entrer. ¦ Hello Ray. Press the trigger to go in. ¦ Hola Ray. Aprieta el gatillo para entrar. ¦ 你好 Ray。扣动扳机进入。 ¦ こんにちはRay。トリガーを引いて入ってね。
+Mauvais code ¦ Wrong code ¦ Código incorrecto ¦ 密码错误 ¦ コードがちがうよ
+Le relais ne répond pas ¦ The relay isn’t answering ¦ El servidor no responde ¦ 服务器没有回应 ¦ サーバーの返事がないよ
+micro fermé ¦ mic off ¦ micro apagado ¦ 麦克风关 ¦ マイクOFF
+micro ouvert ¦ mic on ¦ micro abierto ¦ 麦克风开 ¦ マイクON
+M pour parler ¦ M to talk ¦ M para hablar ¦ 按 M 说话 ¦ Mで話す
+Où veux-tu aller ? ¦ Where do you want to go? ¦ ¿Adónde quieres ir? ¦ 你想去哪儿？ ¦ どこへ行く？
+🏙️  La rue ¦ 🏙️  The street ¦ 🏙️  La calle ¦ 🏙️  街道 ¦ 🏙️  通り
+🚇  Métro ¦ 🚇  Metro ¦ 🚇  Metro ¦ 🚇  地铁 ¦ 🚇  地下鉄
+🚗  Voiture ¦ 🚗  Car ¦ 🚗  Coche ¦ 🚗  汽车 ¦ 🚗  車
+🚁  Drone ¦ 🚁  Drone ¦ 🚁  Dron ¦ 🚁  无人机 ¦ 🚁  ドローン
+Choisis un endroit ¦ Choose a place ¦ Elige un lugar ¦ 选一个地方 ¦ 場所を選んでね
+Aquarium ¦ Aquarium ¦ Acuario ¦ 水族馆 ¦ 水族館
+Animalerie ¦ Pet shop ¦ Mascotas ¦ 宠物店 ¦ ペット屋
+Pompiers ¦ Firefighters ¦ Bomberos ¦ 消防 ¦ 消防署
+Planétarium ¦ Planetarium ¦ Planetario ¦ 天文馆 ¦ プラネタリウム
+Gym ¦ Gym ¦ Gimnasio ¦ 健身房 ¦ ジム
+Boulangerie ¦ Bakery ¦ Panadería ¦ 面包店 ¦ パン屋
+Jouets ¦ Toys ¦ Juguetes ¦ 玩具店 ¦ おもちゃ
+Cinéma ¦ Cinema ¦ Cine ¦ 电影院 ¦ 映画館
+Casse-croûte ¦ Diner ¦ Cafetería ¦ 快餐店 ¦ ダイナー
+Arcade ¦ Arcade ¦ Arcade ¦ 游戏厅 ¦ ゲーセン
+Galerie ¦ Gallery ¦ Galería ¦ 画廊 ¦ ギャラリー
+Hôtel ¦ Hotel ¦ Hotel ¦ 酒店 ¦ ホテル
+Livres ¦ Books ¦ Libros ¦ 书店 ¦ 本屋
+Musée ¦ Museum ¦ Museo ¦ 博物馆 ¦ 博物館
+Lutins ¦ Elves ¦ Duendes ¦ 小精灵 ¦ 妖精
+Chocolat ¦ Chocolate ¦ Chocolate ¦ 巧克力 ¦ チョコ
+Jardin ¦ Garden ¦ Jardín ¦ 花园 ¦ 庭園
+Luthier ¦ Violin maker ¦ Luthier ¦ 乐器店 ¦ 楽器屋
+Piscine ¦ Pool ¦ Piscina ¦ 游泳池 ¦ プール
+Escalade ¦ Climbing ¦ Escalada ¦ 攀岩 ¦ クライミング
+Patinoire ¦ Ice rink ¦ Pista de hielo ¦ 溜冰场 ¦ スケート場
+Quilles ¦ Bowling ¦ Bolos ¦ 保龄球 ¦ ボウリング
+Danse ¦ Dance ¦ Baile ¦ 舞蹈 ¦ ダンス
+Pizza ¦ Pizza ¦ Pizza ¦ 披萨 ¦ ピザ
+PIZZA ¦ PIZZA ¦ PIZZA ¦ 披萨 ¦ ピザ
+Cabane à sucre ¦ Sugar shack ¦ Cabaña de azúcar ¦ 枫糖小屋 ¦ メープル小屋
+Barbier ¦ Barber ¦ Barbero ¦ 理发店 ¦ 床屋
+Avatar ¦ Avatar ¦ Avatar ¦ 形象 ¦ アバター
+AVATAR ¦ AVATAR ¦ AVATAR ¦ 形象 ¦ アバター
+Café ¦ Café ¦ Café ¦ 咖啡馆 ¦ カフェ
+Disques ¦ Records ¦ Discos ¦ 唱片店 ¦ レコード
+Glaces ¦ Ice cream ¦ Helados ¦ 冰淇淋 ¦ アイス
+Magie ¦ Magic ¦ Magia ¦ 魔术 ¦ マジック
+Fleurs ¦ Flowers ¦ Flores ¦ 花店 ¦ 花屋
+Marionnettes ¦ Puppets ¦ Marionetas ¦ 木偶剧 ¦ 人形劇
+Ludothèque ¦ Game library ¦ Ludoteca ¦ 桌游馆 ¦ ゲーム館
+Trains ¦ Trains ¦ Trenes ¦ 火车 ¦ 鉄道模型
+Atelier ¦ Art studio ¦ Taller ¦ 画室 ¦ アトリエ
+Mini-golf ¦ Mini golf ¦ Minigolf ¦ 迷你高尔夫 ¦ ミニゴルフ
+Pharmacie ¦ Pharmacy ¦ Farmacia ¦ 药店 ¦ 薬局
+Le labo ¦ The lab ¦ El laboratorio ¦ 实验室 ¦ 実験室
+Trampolines ¦ Trampolines ¦ Trampolines ¦ 蹦床 ¦ トランポリン
+Sushi ¦ Sushi ¦ Sushi ¦ 寿司 ¦ すし
+Horloger ¦ Clockmaker ¦ Relojero ¦ 钟表店 ¦ 時計屋
+Poste ¦ Post office ¦ Correos ¦ 邮局 ¦ 郵便局
+Télé ¦ TV ¦ Tele ¦ 电视台 ¦ テレビ局
+Aéroport ¦ Airport ¦ Aeropuerto ¦ 机场 ¦ 空港
+Embarcadère ¦ Boat dock ¦ Embarcadero ¦ 码头 ¦ 船着き場
+Anneaux ¦ Rings ¦ Aros ¦ 圆环 ¦ リング
+Belvédère ¦ Lookout ¦ Mirador ¦ 观景台 ¦ 展望台
+Manoir ¦ Manor ¦ Mansión ¦ 鬼屋 ¦ おばけ屋敷
+Fusées ¦ Rockets ¦ Cohetes ¦ 火箭 ¦ ロケット
+Hôpital ¦ Hospital ¦ Hospital ¦ 医院 ¦ 病院
+Caserne ¦ Fire station ¦ Bomberos ¦ 消防站 ¦ 消防署
+Chantier ¦ Building site ¦ Obra ¦ 工地 ¦ 工事現場
+Montagnes russes ¦ Roller coaster ¦ Montaña rusa ¦ 过山车 ¦ ジェットコースター
+Base spatiale ¦ Space base ¦ Base espacial ¦ 航天基地 ¦ 宇宙基地
+Grand parc ¦ Great park ¦ Gran parque ¦ 大公园 ¦ 大公園
+En ville ¦ In town ¦ En la ciudad ¦ 在城里 ¦ 街にいる
+Se change ¦ Getting changed ¦ Cambiándose ¦ 正在换装 ¦ 着がえ中
+Dans le métro ¦ In the metro ¦ En el metro ¦ 在地铁里 ¦ 地下鉄にいる
+Au manoir hanté ¦ At the haunted manor ¦ En la mansión embrujada ¦ 在鬼屋 ¦ おばけ屋敷にいる
+Dans l’espace ¦ In space ¦ En el espacio ¦ 在太空 ¦ 宇宙にいる
+En prison ¦ In jail ¦ En la cárcel ¦ 在警局 ¦ ろうやにいる
+Tu es en prison. Attends la fin de ta peine ! ¦ You’re in jail. Wait until your time is up! ¦ Estás en la cárcel. ¡Espera a cumplir tu tiempo! ¦ 你在拘留室，等时间到吧！ ¦ ろうやの中だよ。時間まで待ってね！
+Attends un instant. ¦ Wait a moment. ¦ Espera un momento. ¦ 等一下。 ¦ ちょっと待ってね。
+Termine d’abord ta balade. ¦ Finish your ride first. ¦ Termina primero tu paseo. ¦ 先结束你的行程。 ¦ 先に乗り物をおりてね。
+{} est en prison. Pas de visite ! ¦ {} is in jail. No visits! ¦ {} está en la cárcel. ¡Sin visitas! ¦ {}在拘留室，不能探望！ ¦ {}はろうやにいるよ。面会はできないよ！
+Le pub a un mot de passe : entre par sa porte. ¦ The pub has a password: use its door. ¦ El pub tiene contraseña: entra por su puerta. ¦ 酒吧有暗号：请从门口进。 ¦ パブには合言葉があるよ。入口から入ってね。
+Cet endroit est fermé. ¦ This place is closed. ¦ Este lugar está cerrado. ¦ 这个地方关门了。 ¦ ここは閉まっているよ。
+Je ne trouve pas cet endroit. ¦ I can’t find that place. ¦ No encuentro ese lugar. ¦ 找不到这个地方。 ¦ その場所が見つからないよ。
+Tu es déjà au studio ¦ You’re already in the studio ¦ Ya estás en el estudio ¦ 你已经在工作室了 ¦ もうスタジオにいるよ
+Avance avec W A S D, du côté où tu regardes ¦ Move with W A S D, the way you look ¦ Avanza con W A S D, hacia donde miras ¦ 用 W A S D 朝你看的方向前进 ¦ W A S Dで見ている方へ進む
+arrête-toi pour voir le bouton de retour ¦ stop to see the way back ¦ detente para ver el botón de regreso ¦ 停下来就能看到返回按钮 ¦ 止まると戻るボタンが出るよ
+Le pavé fait avancer ¦ The pad moves you ¦ El mando avanza ¦ 摇杆前进 ¦ パッドで進む
+▲ ▼ montent et descendent ¦ ▲ ▼ go up and down ¦ ▲ ▼ suben y bajan ¦ ▲ ▼ 上升下降 ¦ ▲ ▼で上下
+Sortir, en haut, pour descendre ¦ Exit, at the top, to get off ¦ Salir, arriba, para bajar ¦ 按上方“离开”下来 ¦ 上の「出る」でおりる
+Espace monte ¦ Space goes up ¦ Espacio sube ¦ 空格上升 ¦ スペースで上へ
+C descend ¦ C goes down ¦ C baja ¦ C 下降 ¦ Cで下へ
+Retour arrière : sortir ¦ Backspace: exit ¦ Retroceso: salir ¦ 退格键：离开 ¦ Backspaceで出る
+Du nouveau au VR Lab ! ¦ Something new in the VR Lab! ¦ ¡Novedades en el VR Lab! ¦ VR Lab 有新内容！ ¦ VRラボに新しいものが！
+Enlève le casque et reviens pour le voir ¦ Take the headset off and come back to see it ¦ Quítate el casco y vuelve para verlo ¦ 摘下头显再进来就能看到 ¦ ヘッドセットを外してまた来てね
+Touche ici pour le voir tout de suite ¦ Tap here to see it now ¦ Toca aquí para verlo ya ¦ 点这里马上看 ¦ ここをタップしてすぐ見よう
+Tes photos ¦ Your photos ¦ Tus fotos ¦ 你的照片 ¦ きみの写真
+Enregistrer les photos ¦ Save the photos ¦ Guardar las fotos ¦ 保存照片 ¦ 写真を保存
+Sortir sans les garder ¦ Leave without keeping them ¦ Salir sin guardarlas ¦ 不保存就离开 ¦ 保存しないで出る
+la porte derrière toi ramène à la rue ¦ the door behind you leads back to the street ¦ la puerta detrás de ti vuelve a la calle ¦ 身后的门通往街道 ¦ 後ろのドアから通りへ
+la porte du fond ramène à la rue ¦ the door at the back leads to the street ¦ la puerta del fondo vuelve a la calle ¦ 后面的门通往街道 ¦ 奥のドアから通りへ
+la porte derrière toi ramène dehors ¦ the door behind you leads outside ¦ la puerta detrás de ti lleva afuera ¦ 身后的门通往外面 ¦ 後ろのドアから外へ
+la porte derrière toi ramène à la base ¦ the door behind you leads back to the base ¦ la puerta detrás de ti vuelve a la base ¦ 身后的门回到基地 ¦ 後ろのドアから基地へ
+la porte verte pour sortir ¦ the green door is the way out ¦ la puerta verde para salir ¦ 绿色的门是出口 ¦ 緑のドアが出口
+la porte verte derrière toi pour sortir ¦ the green door behind you is the way out ¦ la puerta verde detrás de ti para salir ¦ 身后绿色的门是出口 ¦ 後ろの緑のドアが出口
+pour sortir ¦ to leave ¦ para salir ¦ 离开 ¦ 出るには
+Centre-ville ¦ Downtown ¦ Centro ¦ 市中心 ¦ 街の中心
+vise une porte et appuie pour entrer ¦ aim at a door and press to go in ¦ apunta a una puerta y pulsa para entrar ¦ 对准一扇门按一下进入 ¦ ドアをねらって押すと入れるよ
+Y (manette gauche ou clavier) : jour / nuit ¦ Y (left controller or keyboard): day / night ¦ Y (mando izquierdo o teclado): día / noche ¦ Y（左手柄或键盘）：白天/夜晚 ¦ Y（左コントローラーかキーボード）：昼と夜
+IMPORTANT ¦ IMPORTANT ¦ IMPORTANTE ¦ 重要 ¦ たいせつ
+Si tu as mal au cœur ¦ If you feel sick ¦ Si te mareas ¦ 如果玩的时候 ¦ 気持ちが悪くなったら
+durant le jeu, ¦ while playing, ¦ durante el juego, ¦ 觉得头晕恶心， ¦ ゲームを
+arrête tout de suite ¦ stop right away ¦ para enseguida ¦ 马上停下来 ¦ すぐにやめて
+et parle à un parent. ¦ and tell a parent. ¦ y habla con un adulto. ¦ 告诉爸爸妈妈。 ¦ 大人に言ってね。

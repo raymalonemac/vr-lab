@@ -164,6 +164,7 @@ function account(c, m) {
   if (m.k === 'ask') return done(ACC.ask(c.acc, m.name)); if (m.k === 'yes') return done(ACC.yes(c.acc, w)); if (m.k === 'nope') return done(ACC.no(c.acc, w)); if (m.k === 'del') return done(ACC.del(c.acc, w));
   if (m.k === 'block') { const r = ACC.block(c.acc, w, !!m.on); if (r.w) for (const o of onlineAs(w)) if (c.call === o.id) endCall(c, 'end'); return done(r); }
   if (m.k === 'pic') return ACC.repic(c.acc, m.pic) ? send(c, { t: 'acc', k: 'ok', of: 'pic', say: 'C’est ta nouvelle image. Retiens-la bien !' }) : no('Choisis une image.');
+  if (m.k === 'lang') return ACC.lang(c.acc, m.l);
   if (m.k === 'read') return ACC.read(c.acc, w);
   if (m.k === 'wipe') { if (!c.ray) return no('Ray seulement.'); ACC.wipe(c.acc); return send(c, { t: 'acc', k: 'log', l: [] }); }   /* his own conversations; the others keep theirs */
 }
@@ -460,8 +461,8 @@ function makeLines() {
     if (busy || Date.now() < quiet) return; busy = true;
     try {
       const src = await git('show', 'origin/main:voix/lignes.json'), done = await git('ls-tree', '--name-only', 'origin/main', 'voix/'); if (!src || done === null) return;
-      for (const text of JSON.parse(src)) { const id = lineId(text), f = join(dir, id + '.wav'); if (typeof text !== 'string' || text.length > 400 || done.includes(id + '.m4a') || existsSync(f)) continue;
-        const r = await fetch(`http://127.0.0.1:${VOIX_PORT}/say`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://raymalone.com' }, body: JSON.stringify({ voice: 'a13', age: 17, style: 'douce', seed: 1, speed: 1, pitch: 0, take: 0, lang: 'fr', text, stream: false }), signal: AbortSignal.timeout(120000) });
+      for (const it of JSON.parse(src)) { const text = typeof it === 'string' ? it : it.t, l = typeof it === 'string' ? 'fr' : it.l === 'es' ? 'es' : 'en', id = lineId(l === 'fr' ? text : l + '|' + text), f = join(dir, id + '.wav'); if (typeof text !== 'string' || text.length > 400 || done.includes(id + '.m4a') || existsSync(f)) continue;
+        const r = await fetch(`http://127.0.0.1:${VOIX_PORT}/say`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://raymalone.com' }, body: JSON.stringify({ voice: 'a13', age: 17, style: 'douce', seed: 1, speed: 1, pitch: 0, take: 0, lang: l, text, stream: false }), signal: AbortSignal.timeout(120000) });
         if (!r.ok) throw new Error('the studio says ' + r.status); mkdirSync(dir, { recursive: true }); writeFileSync(f, Buffer.from(await r.arrayBuffer())); log('said:', id, text.slice(0, 40)); }
     } catch (e) { quiet = Date.now() + 15 * 60000; log('the spoken lines:', e.message); } finally { busy = false; }
   };

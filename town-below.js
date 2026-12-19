@@ -45,7 +45,7 @@ export function townBelow(THREE, { snow = false, lite = false } = {}) {
     /* the roller coaster, 149 m high */
     { const c = bytes(D.coaster), L = []; for (let i = 0; i < c.length; i += 3) L.push(new THREE.Vector3(c[i] / 10, c[i + 1] / 10, c[i + 2] / 10)); const G = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L, true), L.length * 2, 1.7, 6, true); gone.push(G); const red = new THREE.Mesh(G, mat('void main() { done( vec3( .86, .07, .03 ) * ( .6 + .6 * max( 0., vN.y ) ), 1. ); }')); red.frustumCulled = false; red.renderOrder = -12; inner.add(red);
       const legs = L.filter((p, i) => i % 3 === 0 && p.y - hAt(p.x, p.z) > 5); inst(new THREE.CylinderGeometry(1, 1, 1, 5), mat('void main() { done( vec3( .62, .64, .68 ) * ( .6 + .5 * max( 0., vN.x ) ), 1. ); }'), legs.length * 2, (I, i) => { const p = legs[i >> 1], s = i & 1 ? 1 : -1, y = hAt(p.x, p.z), h = p.y - y, lean = s * h * .12; V.set(p.x + lean / 2, y + h / 2, p.z); M4.compose(V, Q.setFromEuler(E.set(0, 0, Math.atan2(lean, h))), S.set(.55, Math.hypot(h, lean), .55)); I.setMatrixAt(i, M4); }, -12); }
-    inner.position.set(-B.x, -y0, -B.z); g.rotation.y = Math.atan2(-B.x, B.z); { const w = new THREE.Group(); g.remove(inner); w.add(inner); g.add(w); } ready = true;
+    inner.position.set(-B.x, -y0, -B.z); g.rotation.y = Math.atan2(-B.x, B.z); { const w = new THREE.Group(); g.remove(inner); w.add(inner); g.add(w); } API.turn = g.rotation.y; ready = true;
   }).catch(e => console.warn('town below:', e));
-  return { g, get ready() { return ready; }, U, free() { dead = true; gone.forEach(o => o.dispose()); } };
+  const API = { turn: 0, g, get ready() { return ready; }, U, free() { dead = true; gone.forEach(o => o.dispose()); } }; return API;
 }

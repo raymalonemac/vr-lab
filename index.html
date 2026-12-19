@@ -339,6 +339,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
   #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
   #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
+  #t-langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; } body #t-langs button { padding: 9px 15px; min-height: 42px; border-radius: 21px; font-size: 15px; font-weight: 600; color: #cfe3f5; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); } body #t-langs button[aria-pressed=true] { color: #04121c; background: var(--accent); box-shadow: none; }
   /* in a headset: no choice to make, the whole card is the way in */
   #gate.auto { cursor: pointer; }
   #gate.auto #btn-desk { display: none; }
@@ -363,6 +364,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
     <p id="t-gone" role="status"></p>
     <h1 id="t-title"></h1>
     <p class="tagline" id="t-tagline"></p>
+    <div id="t-langs" data-own role="group" aria-label="Langue"></div>
     <p class="namer">
       <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
              spellcheck="false" enterkeyhint="done">
@@ -455,8 +457,9 @@ for (const k of ['fillText', 'strokeText', 'measureText']) { const was = CanvasR
 </script>
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
+import { tr, wrapWords, LANGS, lang, pick as pickLang, onLang } from './lang.js';   /* then the words */
 import { setGrown } from './ads.js';
-import { letIn, enrol, stepOut } from './ray-key.js';
+import { letIn, enrol, stepOut, mine as hisDevice } from './ray-key.js';
 import { rich as winterRich } from './winter-look.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
@@ -2892,7 +2895,8 @@ let viaStreet = false;   /* you walked in from the street: the way out of any pl
    VR for it, so there it waits until you take the headset off. What is carried lives a few seconds and is wiped on arrival. */
 function renewAt(id, here) {
   if (!window.vrNewer && window.vrLook) window.vrLook(); if (!window.vrNewer || mode !== 'desktop' || presenting() || id === 'pub' || (company.onPhone && company.onPhone.busy && company.onPhone.busy())) return false;
-  const P = globalThis.__rayPass, go = () => { try { sessionStorage.setItem('vrlab.fresh', String(window.vrNewer)); sessionStorage.setItem('vrlab.resume', JSON.stringify({ at: Date.now(), to: id, from: inSpace ? spaceId : 'lab', here: here || undefined, street: viaStreet, name: myName(), pass: P && P.exp > Date.now() ? P : null, cred: company.net && company.net.cred ? company.net.cred() : null })); } catch (_) { return; } location.reload(); };
+  return carryOn(id, here); }
+function carryOn(id, here) { const P = globalThis.__rayPass, go = () => { try { if (window.vrNewer) sessionStorage.setItem('vrlab.fresh', String(window.vrNewer)); sessionStorage.setItem('vrlab.resume', JSON.stringify({ at: Date.now(), to: id, from: inSpace ? spaceId : 'lab', here: here || undefined, street: viaStreet, name: myName(), pass: P && P.exp > Date.now() ? P : null, cred: company.net && company.net.cred ? company.net.cred() : null })); } catch (_) { return; } location.reload(); };
   window.vrNewerAt = id; fadeTo(1, go); setTimeout(go, 1500); return true;
 }
 window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au VR Lab !', mode === 'vr' ? 'Enlève le casque et reviens pour le voir' : 'Touche ici pour le voir tout de suite', () => { if (!inSpace || flying()) return; const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); renewAt(spaceId, { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); }); };
@@ -2939,7 +2943,7 @@ function talkTo(title, text, options) {
     for (const [t, f] of options) { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', () => { clickSound(); talkEnd(); if (f) f(); }); row.append(b); } el.hidden = false; return; }
   const g = talkBoard = new THREE.Group(); g.userData.keys = [];
   const sheet = (w, h, pw, ph, draw) => { const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; draw(cv.getContext('2d'), pw, ph); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); };
-  const lines = (c, s, w) => { const out = []; let l = ''; for (const x of s.split(' ')) { if (l && c.measureText(l + ' ' + x).width > w) { out.push(l); l = x; } else l = l ? l + ' ' + x : x; } out.push(l); return out; };
+  const lines = (c, s, w) => wrapWords(t => c.measureText(t).width, tr(s), w);
   const face = sheet(1.2, .66, 1200, 660, (c, w, h) => { c.beginPath(); c.roundRect(5, 5, w - 10, h - 10, 44); c.fillStyle = 'rgba(14,12,10,.96)'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#e0b25a'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f1cf7e'; c.font = '700 64px ' + UI_FACE; c.fillText(title, w / 2, 84, w - 90); c.fillStyle = '#f6f1e6'; c.font = '500 46px ' + UI_FACE; const L = lines(c, text, w - 130); L.forEach((l, i) => c.fillText(l, w / 2, 184 + i * 60)); });
   face.renderOrder = 30; g.add(face); const n = options.length, bw = n > 1 ? .52 : .6;
   options.forEach(([t, f], i) => { const b = sheet(bw, .14, 780, 210, (c, w, h) => { c.beginPath(); c.roundRect(5, 5, w - 10, h - 10, 60); c.fillStyle = '#3a2c12'; c.fill(); c.lineWidth = 7; c.strokeStyle = '#e0b25a'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff6e0'; c.font = '700 70px ' + UI_FACE; c.fillText(t, w / 2, h / 2 + 3, w - 60); });
@@ -4382,6 +4386,8 @@ document.getElementById('t-tagline').textContent = T('tagline');
 
 /* Your name, for the other people in the room. Typed fresh on every visit:
    the box starts empty, so the arrival text names who is here now. */
+const langsEl = document.getElementById('t-langs'), showLangs = () => { for (const b of langsEl.children) b.setAttribute('aria-pressed', b.dataset.l === lang()); };
+for (const [l, name] of LANGS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.l = l; b.lang = l; b.textContent = name; b.addEventListener('click', e => { e.stopPropagation(); if (l === lang()) return; try { localStorage.setItem('vrlab.lang', l); sessionStorage.setItem('vrlab.carry', document.getElementById('t-name').value); } catch (_) {} if (company.net && company.net.me) { company.net.account('lang', { l }); pickLang(l); } else { stepOut(); location.reload(); } }); langsEl.append(b); } showLangs(); onLang(showLangs);   /* five languages: everything you read and hear */
 const nameEl = document.getElementById('t-name');
 nameEl.placeholder = T('yourName');
 document.body.classList.remove('booting');   /* the words are in: show the card */
@@ -4404,7 +4410,7 @@ PICS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'b
 const askPics = () => { clearTimeout(askT); askT = setTimeout(() => { const n = nameEl.value.trim(), me = company.net && company.net.me; if (me && sameName(me.name, n)) return; if (me) company.net.account('out'); picsEl.hidden = true; picsEl.classList.remove('ok'); askedName = n; if (n.length > 1 && company.net && company.net.accounts) company.net.account('has', { name: n }); }, 450); };
 nameEl.addEventListener('input', askPics);
 company.onAcc = m => { if (m.k === 'has') { if (sameName(m.name, nameEl.value) && !(company.net && company.net.me)) { picsEl.hidden = !m.yes; picsEl.classList.remove('ok'); picSay.textContent = 'Ce nom a un compte. C’est toi ? Touche ton image.'; } }
-  else if (m.k === 'me' && m.first) { nameEl.value = m.name; setMyName(m.name); picsEl.hidden = false; picsEl.classList.add('ok'); picSay.textContent = '✓ Te revoilà, ' + m.name + ' !'; }
+  else if (m.k === 'me' && m.first) { if (m.lang) pickLang(m.lang); else if (company.net) company.net.account('lang', { l: lang() }); nameEl.value = m.name; setMyName(m.name); picsEl.hidden = false; picsEl.classList.add('ok'); picSay.textContent = '✓ Te revoilà, ' + m.name + ' !'; }
   else if (m.k === 'no' && m.of === 'in') picSay.textContent = m.why; else if (m.k === 'out') { picsEl.hidden = true; picsEl.classList.remove('ok'); } };
 if (nameEl.value) setTimeout(askPics, 2500);
 
@@ -4447,8 +4453,9 @@ new MutationObserver(() => {
 /* his pass, however it came: by the code, or by the device itself (ray-key.js) */
 const rayIs = j => { globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
   rayEl.hidden = true; if (company.rename) company.rename(nameEl.value.slice(0, 18)); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); };   /* Ray is always in his astronaut suit */
-if (!window.vrCarried) letIn().then(j => { if (!j || mode !== 'gate') return; if (j.away) return; if (nameEl.value && !rayName()) return; nameEl.value = 'Ray'; setMyName('Ray'); rayIs(j); rayShow();
-  let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) document.getElementById('t-note').textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 150); });
+if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; rayEl.hidden = true;
+  const j = await letIn(); if (mode !== 'gate' || !rayName()) return; if (!j || !j.pass) { note.textContent = j && j.away ? 'Tu n’es pas sur ton réseau : écris ton code.' : 'Écris ton code.'; return rayShow(); } rayIs(j); rayShow();
+  let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) note.textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 60); });
 rayEl.addEventListener('change', async () => {
   const code = rayEl.value.trim();
   if (!code) return;
@@ -4586,6 +4593,7 @@ const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️',
 const phone = makePhone({ carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: dayOf, toggle: () => { if (ruled(true)) return dayOf(); if (inSpace && space && space.toggleDay) return space.toggleDay(); const d = !dayOf(); keepDay(d); return d; } },
+  relang: l => { try { localStorage.setItem('vrlab.lang', l); } catch (_) {} if (mode !== 'desktop' || presenting() || flying() || inJail()) return pickLang(l); const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); phone.show(false); carryOn(inSpace ? spaceId : 'ville', { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); },   /* every sign is drawn again in the new language */
   mute: sound, isRay: () => voixMine(), pass: rayPass, body: { drive: (dt, f) => ownBody(last + (f ? .001 : 0), dt || .016, true), film: fn => { ownBody(last + .002, .05, true); fn(); } }, sound: phoneSound, quit: () => exitRoom(), host: () => (company.net && company.net.host) || 'vrlab.raymalone.com', me: () => myName(), low: QUALITY.low, lite: PHONE_LITE, flying });
 onRefused(() => phone.toast('⭐', 'Ray est là', 'C’est lui qui choisit la saison et l’heure.'));
 /* the pictures, offered on the way out (and at the next visit, if the page was shut in a hurry) */
