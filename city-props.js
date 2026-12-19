@@ -21,6 +21,8 @@ export function streetThings(K) {
   const clear = (x, m = 6) => !CX.some(cx => Math.abs(x - cx) < CH + m);
   const IRON = '#2b2e33', STEEL = '#8d9399';
   const shop = id => shops.find(s => s.id === id);
+  /* the modelled things (city-street.js): where each stands, and the ground it takes (city-vr.js: K.things) */
+  const ST = K.stands = {}, stand = (kind, x, y, z, ry, c, hx = .3, hz = hx) => { const w = world(x, y, z); (ST[kind] ??= []).push([w.x, w.y, w.z, ry, c]); (K.standing ??= []).push(w.x, w.z, hx, hz); };
   const taken = [];   /* stretches of curb already used: [x, side, half-length] */
   const free = (x, side, r = 1.2) => clear(x) && !taken.some(([tx, ts, tr]) => ts === side && Math.abs(tx - x) < tr + r);
   const take = (x, side, r) => taken.push([x, side, r]);
@@ -74,11 +76,10 @@ export function streetThings(K) {
   /* the hot dog cart by the cinema: steel box, striped umbrella, a lit sign, steam off the griddle */
   const steam = [];
   { const x = 5.2, side = -1, z = side * (RW + 1.3); take(x, side, 2);
-    at(x, z, 0, () => { put('box', 'metal', 1.6, .8, .8, 0, .85, 0, '#c8cdd2'); put('box', 'metal', 1.7, .05, .9, 0, 1.27, 0, '#9aa0a6'); for (const dx of [-.55, .55]) put('cyl', 'plain', .5, .08, .5, dx, .25, .42, '#151515', Math.PI / 2);
-      put('cyl', 'metal', .05, 1.5, .05, 0, 2.0, 0, STEEL); for (let i = 0; i < 8; i++) at(0, 0, i * Math.PI / 4, () => put('box', 'plain', .9, .03, 1.15, 0, 2.6, .56, i % 2 ? '#f2c230' : '#c0281f', .3));
-      put('box', 'glow', 1.2, .26, .03, 0, 1.52, -.42, '#ffd75a'); put('box', 'plain', .5, .22, .34, -.45, 1.4, 0, '#7a1418'); put('cyl', 'plain', .09, .22, .09, .5, 1.4, .1, '#f2c230'); put('cyl', 'plain', .09, .22, .09, .64, 1.4, .1, '#c0281f'); });
+    at(x, z, 0, () => { stand('cart', 0, 0, 0, 0, 0, .9, .5);
+      });
     const ht = tex(256, 64, (g, w, h) => { g.fillStyle = '#ffd75a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HOT-DOGS', w / 2, h / 2 + 3); });
-    plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, 1.52, z + .44, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
+    plane(1.2, .26, new THREE.MeshBasicMaterial({ map: ht, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), x, 1.06, z + .425, 0); pool(x, z, 4, 4, '#ffd9a0', .45); halo(x, 1.6, z + .5, '#ffd75a', 'm', .35);
     steam.push([x - .4, 1.35, z, .35, .5]); spots.vendor = { x: x + .1, z: z - .75, yaw: 0 }; (spots.queue ??= []).push({ x: x - .2, z: z + 1.2, yaw: Math.PI }, { x: x + .7, z: z + 1.7, yaw: Math.PI }); }
 
   /* the sidewalk shed over the shop being fitted out: posts, a deck, hoarding, work lights; cones and a steam stack in the road */
@@ -86,7 +87,7 @@ export function streetThings(K) {
     for (let x = x0; x <= x1 + .01; x += (x1 - x0) / 5) { for (const z of [zi, zo]) { put('box', 'metal', .07, 3, .07, x, 1.5, z, STEEL); put('box', 'metal', .22, .04, .22, x, .02, z, STEEL); } put('box', 'metal', .05, .05, 2.95, x, 2.2, zc, STEEL, .0); put('sph', 'glow', .12, .12, .12, x, 2.82, zc, '#ffe9c0'); halo(x, 2.8, zc, '#ffe2b0', 'm', .4); }
     put('box', 'plain', x1 - x0 + .5, .1, 3.3, (x0 + x1) / 2, 3.05, zc, '#3a3226'); put('box', 'plain', x1 - x0 + .5, 1.1, .05, (x0 + x1) / 2, 3.65, zo, '#1f4a36'); put('box', 'plain', x1 - x0 + .5, .12, .06, (x0 + x1) / 2, 3.65, zo - s.side * .01, '#e9e6dc');
     for (const z of [zi, zo]) put('box', 'metal', x1 - x0, .05, .05, (x0 + x1) / 2, 2.2, z, STEEL); pool((x0 + x1) / 2, zc, x1 - x0, 4, '#ffe2b0', .4);
-    const rz = s.side * (RW - 1); for (let i = 0; i < 5; i++) { const cx = s.x0 + 2 + i * 1.5; put('cone', 'plain', .3, .56, .3, cx, RY + .28, rz, '#ff6a1a'); put('cyl', 'plain', .2, .09, .2, cx, RY + .36, rz, '#f1eee6'); put('box', 'plain', .36, .03, .36, cx, RY + .015, rz, '#ff6a1a'); }
+    const rz = s.side * (RW - 1); for (let i = 0; i < 5; i++) { const cx = s.x0 + 2 + i * 1.5; stand('cone', cx, RY, rz, i, 0, .18); }
     const sx = s.x0 + 5; for (let i = 0; i < 6; i++) put('cyl', 'plain', .34, .5, .34, sx, RY + .25 + i * .5, rz - s.side * .2, i % 2 ? '#f1eee6' : '#ff6a1a'); steam.push([sx, RY + 3.1, rz - s.side * .2, .5]); take((x0 + x1) / 2, s.side, (x1 - x0) / 2 + .5); } }
 
   /* a skip and a heap of rubbish bags outside the shuttered shop */
@@ -127,26 +128,24 @@ export function streetThings(K) {
   /* ---- along every curb: trees, hydrants, meters, bins, boxes, benches, bikes ---- */
   for (const [x, side] of lampAt) take(x, side, .6);
   for (const [x, side] of lampAt) { const tx = x + 11; if (Math.abs(tx) < LEN + 24 && free(tx, side, 1.4)) tree(tx, side); }
-  const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ for (let i = 0; i < 3; i++) put('box', 'plain', 1.7, .04, .12, 0, .46, -.16 + i * .15, '#6a4a30'); for (let i = 0; i < 2; i++) put('box', 'plain', 1.7, .12, .04, 0, .68 + i * .18, .2, '#6a4a30');
-    for (const dx of [-.75, .75]) { put('box', 'metal', .05, .46, .44, dx, .23, 0, IRON); put('box', 'metal', .05, .5, .05, dx, .7, .2, IRON); }
+  const bench = (x, side) => { take(x, side, 1.2); at(x, side * (RW + .95), side > 0 ? Math.PI : 0, () => {   /* at the curb, its back to the road */ stand('bench', 0, 0, 0, side > 0 ? Math.PI : 0, 0, .9, .3);
     if ((spots.bench || []).length % 2) for (const dx of [-.4, .4]) K.seat(dx, 0, .38, .8); else K.seat(side > 0 ? -.4 : .4, 0, .38, .9);   /* every other bench has somebody at one end (city-people.js): the other end is yours */ }); (spots.bench ??= []).push({ x, z: side * (RW + .95), side }); };
   const racks = [];   /* where the bike stands are: a bike can be taken from any of them (city-bike.js) */
-  const bikeRack = (x, side) => { racks.push({ x, side, z: side * (RW + .9) }); take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; put('cyl', 'metal', .05, .85, .05, -.3, .42, dz, STEEL); put('cyl', 'metal', .05, .85, .05, .3, .42, dz, STEEL); put('cyl', 'metal', .05, .6, .05, 0, .85, dz, STEEL, 0, 0, Math.PI / 2);
-      if (i !== 1 || rnd() < .5) { const c = pick(['#b3201c', '#1f6ab3', '#e9e6dc', '#19a35a', '#f2c230']), bz = dz + .16; for (const dx of [-.52, .52]) { put('cyl', 'plain', .68, .035, .68, dx, .34, bz, '#0e0e10', Math.PI / 2); put('cyl', 'metal', .5, .04, .5, dx, .34, bz, '#3a3d42', Math.PI / 2); }
-        put('box', 'metal', .62, .035, .035, .0, .78, bz, c); put('box', 'metal', .66, .035, .035, .1, .56, bz, c, 0, 0, -.75); put('box', 'metal', .5, .035, .035, -.3, .58, bz, c, 0, 0, 1.2); put('box', 'metal', .5, .03, .03, .48, .62, bz, c, 0, 0, 1.25); put('box', 'plain', .24, .05, .1, -.34, .92, bz, '#111'); put('box', 'metal', .04, .04, .46, .42, .98, bz, '#222'); } } }); };
+  const bikeRack = (x, side) => { racks.push({ x, side, z: side * (RW + .9) }); take(x, side, 1.6); at(x, side * (RW + .9), Math.PI / 2, () => { for (let i = 0; i < 3; i++) { const dz = -1 + i; stand('hoop', 0, 0, dz, 0, 0, .06, .4);
+      if (i !== 1 || rnd() < .5) stand('bike', 0, 0, dz + .17, rnd() < .5 ? 0 : Math.PI, pick(['#b3201c', '#1f6ab3', '#d8d4c8', '#19804a', '#d9a81c', '#22262b']), .25, .85); } }); };
   for (const side of [-1, 1]) {
     for (const x0 of [-76, -30 * side - 14, 12, 57, 78]) { const x = [0, 3, -3, 5, -5].map(d => x0 + d).find(x => free(x, side, 1.3)); if (x != null) bench(x, side); }
     { let last = -999; for (let x = -146 + (side > 0 ? 7 : 0); x < 148; x += 6.5) if (x - last > 34 && free(x, side, 1.8)) { bikeRack(x, side); last = x; } }   /* a stand every block or so, wherever the curb is clear */
     for (let x = -84; x < LEN; x += 6) { const z = side * (RW + .38);
-      if (free(x, side, .3) && Math.abs(x) < LEN) at(x, z, 0, () => { put('cyl', 'metal', .05, 1.1, .05, 0, .55, 0, '#4a4f55'); put('box', 'metal', .13, .24, .1, 0, 1.22, 0, '#2b2e33'); put('box', 'glow', .07, .05, .005, 0, 1.26, -side * .052, '#7dff9a'); }); }
+      if (free(x, side, .3) && Math.abs(x) < LEN) stand('meter', x, 0, z, 0, 0, .08); }
     for (let x = -80; x < LEN; x += 36) { const hx = x + 3; if (free(hx, side, .5)) { take(hx, side, .5); (spots.hydrants ??= []).push([hx, side * (RW + .55), side]); } }
-    for (let x = -72; x < LEN; x += 23) { const bx = x + (side > 0 ? 4 : 9); if (free(bx, side, .6)) { take(bx, side, .6); at(bx, side * (RW + .7), 0, () => { put('cyl', 'plain', .56, .9, .56, 0, .45, 0, '#1d3a2c'); put('cyl', 'metal', .6, .06, .6, 0, .92, 0, '#17181b'); put('sph', 'plain', .44, .16, .44, 0, .93, 0, '#0c0c0e'); }); } }
+    for (let x = -72; x < LEN; x += 23) { const bx = x + (side > 0 ? 4 : 9); if (free(bx, side, .6)) { take(bx, side, .6); stand('bin', bx, 0, side * (RW + .7), 0, 0, .3); } }
     for (const cx of CX) { const x = cx - side * (CH + 3); if (free(x, side, 1, 0) || true) { take(x, side, 1.5); at(x, side * (RW + .75), 0, () => {
-      put('box', 'plain', .52, .8, .5, -.9, .8, 0, '#1f3f8c'); put('cyl', 'plain', .5, .52, .5, -.9, 1.2, 0, '#1f3f8c', 0, 0, Math.PI / 2); for (const [dx, dz] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) put('box', 'metal', .05, .4, .05, -.9 + dx, .2, dz, '#17306a');
-      ['#b3201c', '#f2c230', '#1f6ab3', '#19a35a'].forEach((c, i) => { put('box', 'plain', .42, .95, .4, -.2 + i * .46, .5, 0, c); put('box', 'glass', .34, .36, .02, -.2 + i * .46, .72, -side * .2, '#cfd8dc'); }); }); } }
+      stand('letters', -.9, 0, 0, side > 0 ? Math.PI : 0, 0, .28);
+      ['#b3201c', '#e0a91c', '#1f5ea3', '#19804a'].forEach((c, i) => stand('papers', -.2 + i * .46, 0, 0, 0, c, .22)); }); } }
   }
   /* planters by the café and the gallery, boards on the sidewalk */
-  for (const id of ['coffee', 'gallery', 'flowers', 'hotel']) { const s = shop(id); if (!s || !s.door) continue; for (const dx of [-1.5, 1.5]) at(s.door.x + dx, s.zf - s.side * .55, 0, () => { put('box', 'plain', .7, .6, .7, 0, .3, 0, id === 'gallery' ? '#e6e4de' : '#4a4640'); put('sph', 'plain', .8, .7, .8, 0, .9, 0, '#1f4a2a'); if (id === 'flowers') for (let i = 0; i < 9; i++) put('sph', 'plain', .14, .14, .14, (rnd() - .5) * .6, 1.1 + rnd() * .2, (rnd() - .5) * .6, pick(['#e84a7a', '#f2c230', '#f1eee6', '#b04adf'])); }); }
+  for (const id of ['coffee', 'gallery', 'flowers', 'hotel']) { const s = shop(id); if (!s || !s.door) continue; for (const dx of [-1.5, 1.5]) at(s.door.x + dx, s.zf - s.side * .55, 0, () => { stand('bush', 0, 0, 0, dx, id === 'gallery' ? '#d9d6cc' : '#57524a', .38); if (id === 'flowers') for (let i = 0; i < 9; i++) put('sph', 'plain', .14, .14, .14, (rnd() - .5) * .5, 1.3 + rnd() * .08, (rnd() - .5) * .5, pick(['#e84a7a', '#f2c230', '#f1eee6', '#b04adf'])); }); }
   /* manholes, and the steam that rises from them */
   for (const [x, z] of [[-9, -1.7], [14, 1.6], [-46, 1.8], [50, -1.6], [-22, 3.9], [70, 1.7]]) { put('cyl', 'metal', .78, .02, .78, x, RY + .012, z, '#232427'); put('cyl', 'plain', .9, .012, .9, x, RY + .007, z, '#2e2f33'); }
   steam.push([-9, RY + .1, -1.7, .6], [50, RY + .1, -1.6, .6], [-46, RY + .1, 1.8, .5]);

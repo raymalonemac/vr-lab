@@ -32,6 +32,7 @@ import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { softBox, soften } from './soft.js';
 import { cityForest } from './city-forest.js';
+import { cityStreet } from './city-street.js';
 import { citySky } from './city-sky.js';
 import { cityScenery } from './city-scenery.js';
 import { cityBase } from './city-base.js';
@@ -341,7 +342,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['street', cityStreet], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -368,7 +369,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8, transparent: lit, depthWrite: !lit, toneMapped: !lit })); m.frustumCulled = false; if (lit) m.renderOrder = 4; group.add(m); if (key !== 'ads' && !lit) dayBits.tint.push([m.material, 2.3]);
   }
   /* what stands on the ground, as footprints [x, z, half width, half depth, …]: whoever walks in the street can go round it (city-police.js) */
-  { const F = []; for (const arr of Object.values(lists)) for (const o of arr) { const e = o.m.elements, hy = (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])) / 2; if (e[13] + hy < .34 || e[13] - hy > 1.75) continue; const hx = (Math.abs(e[0]) + Math.abs(e[4]) + Math.abs(e[8])) / 2, hz = (Math.abs(e[2]) + Math.abs(e[6]) + Math.abs(e[10])) / 2; if (hx < 6 && hz < 6) F.push(e[12], e[14], hx, hz); } K.things = new Float32Array(F); }
+  { const F = []; for (const arr of Object.values(lists)) for (const o of arr) { const e = o.m.elements, hy = (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])) / 2; if (e[13] + hy < .34 || e[13] - hy > 1.75) continue; const hx = (Math.abs(e[0]) + Math.abs(e[4]) + Math.abs(e[8])) / 2, hz = (Math.abs(e[2]) + Math.abs(e[6]) + Math.abs(e[10])) / 2; if (hx < 6 && hz < 6) F.push(e[12], e[14], hx, hz); } F.push(...(K.standing || [])); K.things = new Float32Array(F); }
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(shape === 'box' && mat === 'paint' ? GEOS.flat : GEOS[shape], MATS[mat], arr.length);
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });

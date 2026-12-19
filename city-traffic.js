@@ -61,8 +61,8 @@ export function traffic(K) {
   const mast = (i, axis, px, pz, ax, az, d, fx, fz) => {
     put('cone', 'metal', .3, 7, .3, px, 3.5, pz, '#3f444b'); put('cyl', 'metal', .5, .5, .5, px, .25, pz, '#3f444b'); put('box', 'metal', ax ? d + .9 : .14, .14, az ? d + .9 : .14, px + ax * (d + .9) / 2, 6.75, pz + az * (d + .9) / 2, '#3f444b');
     for (const [dd, y] of [[d, 6.1], [.0, 3.5]]) { const hx = px + ax * dd + (dd ? 0 : fx * .34), hz = pz + az * dd + (dd ? 0 : fz * .34);
-      put('box', 'metal', fx ? .3 : .38, 1.12, fz ? .3 : .38, hx, y, hz, '#131416'); put('box', 'metal', fx ? .04 : .62, 1.36, fz ? .04 : .62, hx - fx * .16, y, hz - fz * .16, '#0c0c0e');
-      ['r', 'y', 'g'].forEach((k, n) => lamps.push({ i, axis, k, x: hx + fx * .16, y: y + .34 - n * .34, z: hz + fz * .16 })); heads.push({ i, axis, x: hx + fx * .3, y, z: hz + fz * .3 }); }
+      ((K.stands ??= {}).light ??= []).push([hx, y, hz, Math.atan2(-fz, fx), '#17191c']);
+      ['r', 'y', 'g'].forEach((k, n) => lamps.push({ i, axis, k, x: hx + fx * .115, y: y + .34 - n * .34, z: hz + fz * .115 })); heads.push({ i, axis, x: hx + fx * .3, y, z: hz + fz * .3 }); }
     /* the walk / don't-walk boxes on the post: one for each way you can cross from this corner */
     peds.push({ i, axis: 0, x: px + .27 * (px > CX[i] ? 1 : -1), y: 2.7, z: pz }, { i, axis: 1, x: px, y: 2.7, z: pz + .27 * (pz > 0 ? -1 : 1) });
   };
