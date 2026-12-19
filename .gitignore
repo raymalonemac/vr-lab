@@ -3,3 +3,12 @@ server/invites.json
 server/node_modules/
 server/*.log
 .DS_Store
+
+# Notes and skills stay off GitHub, always.
+*.md
+*.MD
+*.skill
+skills/
+.claude/
+CLAUDE*
+AGENTS*
