@@ -199,3 +199,5 @@ touche ▶ pour écouter ¦ touch ▶ to listen ¦ toca ▶ para escuchar ¦ 点
 invitée ¦ guest ¦ invitado ¦ 访客 ¦ ゲスト
 au hasard ¦ random ¦ al azar ¦ 随机 ¦ おまかせ
 Vert ¦ Green ¦ Verde ¦ 绿色 ¦ みどり
+🚪 Sortie · la rue ¦ 🚪 Exit · the street ¦ 🚪 Salida · la calle ¦ 🚪 出口 · 街道 ¦ 🚪 出口 · 通り
+qui joue ? ¦ who plays? ¦ ¿quién juega? ¦ 谁来玩？ ¦ だれが遊ぶ？

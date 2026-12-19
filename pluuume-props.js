@@ -147,7 +147,7 @@ export function makeProps(THREE) {
 const garlandPts = garlandCurve.getSpacedPoints(119).map((p, i) => { const a = (i % 3 - 1) * 1.25 + (Math.random() - .5) * .5; return p.clone().add(rail.position).add(new THREE.Vector3(Math.sin(a) * .105, Math.cos(a) * .105, 0)); });
 
     /* the guitar on the wall above the railing */
-    const guitar = new THREE.Group(); guitar.position.set(W / 2 - .02, 1.65, -4.2); guitar.rotation.y = -Math.PI / 2; g.add(guitar);
+    const guitar = new THREE.Group(); guitar.position.set(W / 2 - .02, 1.75, -2.6); guitar.rotation.y = -Math.PI / 2; g.add(guitar);
     const bodyShape = new THREE.Shape();
     bodyShape.absellipse(0, -.12, .2, .2, 0, Math.PI * 2);
     const upper = new THREE.Shape(); upper.absellipse(0, .14, .15, .15, 0, Math.PI * 2);

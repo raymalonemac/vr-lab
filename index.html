@@ -2994,7 +2994,7 @@ const SPACES = {
                                  act: (a, v) => company.act(a, v),
                                } }),
   pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url), renderer, ownHands: myHands, isRay: () => voixMine(),
-                               goCabine: () => hopTo('cabine'),
+                               goCabine: () => hopTo('cabine'), goStreet: () => { if (SPACES.ville) hopTo('ville'); },
                                standAt: st => fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }),
                                /* the others in the space: who plays, who watches */
                                net: {

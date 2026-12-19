@@ -110,7 +110,7 @@ const INK = '#5b2a86';
 import { makeMirror } from './avatar-room.js';
 import { makePersonSelf } from './people/self.js';
 
-export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, ownHands = () => [null, null], isRay = () => false }) {
+export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, goStreet = null, ownHands = () => [null, null], isRay = () => false }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -507,19 +507,24 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const DOOR_KEYS = [];
   const self = renderer ? makePersonSelf(THREE, { parent: group, camera, low, ownHands, isRay }) : null;
   {
-    const door = new THREE.Group(); door.position.set(DOORX, 0, DOORZ); door.rotation.y = -Math.PI / 2; group.add(door);
+const aDoor = (dz, dcol, words, go) => {
+    const door = new THREE.Group(); door.position.set(DOORX, 0, dz); door.rotation.y = -Math.PI / 2; group.add(door);
     const trimM = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .45 });
     for (const [x, y, w, h] of [[-.58, 1.13, .1, 2.3], [.58, 1.13, .1, 2.3], [0, 2.32, 1.26, .12]]) { const b = new THREE.Mesh(block(THREE, w, h, .1), trimM); b.position.set(x, y, 0); door.add(b); }
-    const leaf = new THREE.Mesh(block(THREE, 1.06, 2.2, .05), new THREE.MeshStandardMaterial({ color: 0xe86a92, roughness: .45 })); leaf.position.set(0, 1.1, -.01); door.add(leaf);
+    const leaf = new THREE.Mesh(block(THREE, 1.06, 2.2, .05), new THREE.MeshStandardMaterial({ color: dcol, roughness: .45 })); leaf.position.set(0, 1.1, -.01); door.add(leaf);
     const knobD = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .7, roughness: .3 })); knobD.position.set(.4, 1.05, .05); door.add(knobD);
     const sign = canvasTex(640, 200);
     (c => { c.fillStyle = '#fff8ef'; c.beginPath(); c.roundRect(6, 6, 628, 188, 40); c.fill(); c.lineWidth = 6; c.strokeStyle = '#d4b06a'; c.stroke();
-      c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 64; const say = '👗 Cabine d’essayage'; do c.font = `800 ${fs}px ${FONT}`; while (c.measureText(say).width > 548 && (fs -= 2) > 20); c.fillText(say, 320, 106);   /* as big as fits inside the frame, whatever the device's letters */ })(sign.ctx); sign.tex.needsUpdate = true;
+      c.fillStyle = '#5a3b2a'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 64; const say = words; do c.font = `800 ${fs}px ${FONT}`; while (c.measureText(say).width > 548 && (fs -= 2) > 20); c.fillText(say, 320, 106);   /* as big as fits inside the frame, whatever the device's letters */ })(sign.ctx); sign.tex.needsUpdate = true;
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .34), new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true, toneMapped: false })); sm.position.set(0, 2.62, .06); door.add(sm);
     /* the whole door is the button */
     const hit = new THREE.Mesh(block(THREE, 1.2, 2.3, .12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(0, 1.13, .06); door.add(hit);
-    hit.userData.onSelect = () => { sfx.tap && sfx.tap(); if (goCabine) goCabine(); };
+    hit.userData.onSelect = () => { sfx.tap && sfx.tap(); go(); };
     DOOR_KEYS.push(hit);
+    return door; };
+    aDoor(DOORZ, 0xe86a92, '👗 Cabine d’essayage', () => goCabine && goCabine());
+    /* and the way out, always there: a green door beside it, back to the street */
+    { const out = aDoor(DOORZ + 1.75, 0x2f8f5b, '🚪 Sortie · la rue', () => goStreet && goStreet()); const pane = new THREE.Mesh(block(THREE, .62, .7, .02), new THREE.MeshBasicMaterial({ color: 0xffe9b8, toneMapped: false })); pane.position.set(0, 1.62, .02); out.add(pane); for (const [w, h] of [[.03, .7], [.62, .03]]) { const b = new THREE.Mesh(block(THREE, w, h, .03), new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .5 })); b.position.set(0, 1.62, .03); out.add(b); } }
     /* a tall mirror between the door and the guitar: walk past and see yourself */
     if (renderer) {
       const mg = new THREE.Group(); mg.position.set(ROOMP.W / 2 - .78, 0, -ROOMP.D / 2 + .1); group.add(mg);   /* on the back wall, in the corner by the door */
@@ -774,11 +779,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     boxWant = 0;
   }
 
-  function startWho() {
+  function startWho(ask = false) {
     load(); clearStage();
     state = 'who';
     const names = Object.keys(DB.players).sort((a, b) => (DB.players[b].last || 0) - (DB.players[a].last || 0)).slice(0, 6);
     if (!names.length) { usePlayer(''); return menu(true); }
+    if (!ask) { usePlayer(DB.current && DB.players[DB.current] ? DB.current : names[0]); return menu(true); }   /* the games are there at once, for whoever played last; another child opens 👤 */
     paintBoard((c) => {
       title(c, 'Qui joue avec Pluuume ?', 170, 84);
       c.font = `400 50px ${FONT}`; c.fillStyle = '#8a4fb5';
@@ -805,7 +811,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     });
     setPresents([...GAMES.map(([id, name, emoji, col]) => ({ big: emoji, small: name, col, go: () => startGame(id) })),
                  { big: '🎨', small: 'colorier', col: '#ff9ec4', go: startColoring },
-                 { big: '🎲', small: 'au hasard', go: () => startGame(pick(GAMES)[0]) }]);
+                 { big: '🎲', small: 'au hasard', go: () => startGame(pick(GAMES)[0]) },
+                 ...(Object.keys(DB.players).length ? [{ big: '👤', small: 'qui joue ?', col: '#7be0a8', go: () => startWho(true) }] : [])]);
     HOME.setJars(DB.players);
     seenMenu = true;
     if (hello) say(NAME ? BAG.next('greet') : 'Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer !');
@@ -1941,12 +1948,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const quitX = new THREE.Group(); quitX.position.z = .082; quit.add(quitX);
   [1, -1].forEach(k => { const bar = new THREE.Mesh(block(THREE, .11, .022, .012), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); bar.rotation.z = k * Math.PI / 4; quitX.add(bar); });
   show(quitBall, false);
-  let quitHover = 0;
+  let quitHover = 0, declined = null;
   function quitGame() {
     if (!game) return;
     sfx.tap(); burst(quit.position, 25);
     pvStop();
-    const was = !watching;
+    const was = !watching; if (watching) declined = lead;   /* she closed it: that friend's games do not come back by themselves */
     watching = false; lead = null;
     menu(false);
     if (was && together()) { net.act('plu:end', 1); net.share(); }
@@ -1960,7 +1967,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   /* she starts in the corner by the light lectern, facing the tree in the
      far corner */
   let back = false, backSpot = false, seenMenu = false;
-  const START = { x: 6.55, z: 6.55 };
+  const START = { x: 2.3, z: 2.3 };   /* on the rug, the presents in front of her */
   START.yaw = Math.atan2(START.x - TREE.group.position.x, START.z - TREE.group.position.z);
   const api = {
     group,
@@ -1992,7 +1999,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       /* the radio waits for its play button, like the lab's */
     },
     allOff: () => {
-      pvStop();
+      pvStop(); if (game && !watching && together()) net.act('plu:end', 1); watching = false; lead = null; clearStage(); state = 'who'; game = null; R = null;   /* nothing of a game stays behind */
       quietReferrer(false);
       HOME.radioOff(); COLOR.close();
     },
@@ -2006,9 +2013,10 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       return false;
     },
     snapshot: () => ({ q: where(), by: net ? net.me() : null }),
-    apply(st) { if (st && st.q && st.by) watch(st.q, st.by); },
+    /* arriving: her own games first, never somebody else's, nor what is left of one */
+    apply() {},
     follow(what, v, from) {
-      if (what === 'plu:q') watch(v, from);
+      if (what === 'plu:q') { if (from !== net.me() && net.sees(from) && (watching ? from === lead : state === 'menu' && from !== declined)) watch(v, from); }
       else if (what === 'plu:end') { if (watching && from === lead) { watching = false; lead = null; menu(false); } }
       else if (what === 'plu:pick') {
         if (!watching || from !== lead) return;
