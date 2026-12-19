@@ -38,8 +38,7 @@ export function mount(ctx) {
   const taken = new Set(); for (let i = 0; i < 16; i++) taken.add(Math.floor(rnd() * 120));
   let n = 0;
   for (let r = 0; r < 10; r++) for (let c = 0; c < 12; c++, n++) { const x = (c < 6 ? -4.55 + c * .68 : 1.15 + (c - 6) * .68) + (r % 2 ? .0 : 0), z = -4.6 + r * 1.34;
-    at(x, z, 0, () => { put('box', 'plain', .56, .14, .5, 0, .46, .02, VELVET); put('box', 'plain', .56, .72, .13, 0, .82, .3, VELVET, -.14); put('box', 'gloss', .07, .26, .5, -.31, .56, .04, '#2a1a12'); put('box', 'metal', .06, .4, .4, 0, .2, .06, '#1a1a1c');
-      if (c === 5 || c === 11) put('box', 'gloss', .07, .26, .5, .31, .56, .04, '#2a1a12');
+    at(x, z, 0, () => { put('theatreseat', 'prop', 1, 1, 1, 0, 0, 0, VELVET);
       if (taken.has(n)) R.guy(0, .02, 0, { sit: .52, talk: 0, noLook: 1 });
       else R.seat(0, .05, 0, .36); }); }
   for (const x of [-.55, .55, -5.2, 5.2]) for (let z = -5; z < 9; z += 1.34) { put('box', 'glow', .05, .02, .12, x, .012, z, '#ffb060'); }   /* little lights along the aisles */
