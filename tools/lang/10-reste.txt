@@ -1,0 +1,32 @@
+Chaque écran sur ces murs est une vraie application que j’ai construite : synthés, séquenceurs, un vocodeur, des jeux, des jeux pour apprendre et de petits outils. Vise un écran pour lire ce que c’est. App l’ouvre dans ton navigateur. VR te fait entrer dedans, pour celles qui ont une salle à elles. ¦ Every screen on these walls is a working app I built: synths, sequencers, a vocoder, games, learning games and small tools. Point at a screen to read about it. App opens it in your browser. VR steps inside it, for the ones that have a room of their own. ¦ Cada pantalla en estas paredes es una aplicación real que construí: sintes, secuenciadores, un vocoder, juegos, juegos para aprender y pequeñas herramientas. Apunta a una pantalla para leer qué es. App la abre en tu navegador. VR te hace entrar, en las que tienen su propia sala. ¦ 墙上的每块屏幕都是我做的真实应用：合成器、音序器、声码器、游戏、学习游戏和小工具。对准屏幕可阅读介绍。App 在浏览器中打开。VR 带你走进有自己房间的作品。 ¦ この壁の画面はどれも私が作った本物のアプリです。シンセ、シーケンサー、ボコーダー、ゲーム、学習ゲーム、小さな道具。画面をねらうと説明が読めます。Appはブラウザーで開き、VRは部屋のある作品の中に入れます。
+synapse accords ¦ synapse chords ¦ synapse acordes ¦ synapse 和弦 ¦ synapse コード
+roboslam vocodeur ¦ roboslam vocoder ¦ roboslam vocoder ¦ roboslam 声码器 ¦ roboslam ボコーダー
+leeloo modale ¦ leeloo modal ¦ leeloo modal ¦ leeloo 模态 ¦ leeloo モーダル
+shimmers résonateur ¦ shimmers resonator ¦ shimmers resonador ¦ shimmers 共鸣器 ¦ shimmers レゾネーター
+billes hasard ¦ billes chance ¦ billes azar ¦ billes 随机 ¦ billes ランダム
+nébule granulaire ¦ nébule granular ¦ nébule granular ¦ nébule 颗粒 ¦ nébule グラニュラー
+terra éditeur ¦ terra editor ¦ terra editor ¦ terra 编辑器 ¦ terra エディター
+chat famille ¦ family chat ¦ chat familiar ¦ 家庭聊天 ¦ 家族チャット
+pluuume magie ¦ pluuume magic ¦ pluuume magia ¦ pluuume 魔法 ¦ pluuume まほう
+Retourner l’appareil ¦ Flip the camera ¦ Girar la cámara ¦ 翻转相机 ¦ カメラを切りかえる
+Rapprocher ¦ Zoom in ¦ Acercar ¦ 拉近 ¦ 近づける
+Éloigner ¦ Zoom out ¦ Alejar ¦ 拉远 ¦ 遠ざける
+Prendre la photo ¦ Take the photo ¦ Tomar la foto ¦ 拍照 ¦ 写真をとる
+#⅓ TOURS ¦ #⅓ RPM ¦ #⅓ RPM ¦ #⅓ 转 ¦ #⅓回転
+calcul ¦ maths ¦ cálculo ¦ 算术 ¦ 計算
+mots ¦ words ¦ palabras ¦ 词语 ¦ ことば
+coloriage ¦ colouring ¦ colorear ¦ 涂色 ¦ ぬり絵
+magie ¦ magic ¦ magia ¦ 魔法 ¦ まほう
+Pattes & Plumes ¦ Paws & Feathers ¦ Patas y Plumas ¦ 爪与羽 ¦ 肉球と羽
+Cacao & Cie ¦ Cocoa & Co. ¦ Cacao y Cía. ¦ 可可公司 ¦ カカオ商会
+Cordes & Cuivres ¦ Strings & Brass ¦ Cuerdas y Metales ¦ 弦与铜 ¦ 弦と金管
+Chez Ti-Paul ¦ Ti-Paul’s ¦ Lo de Ti-Paul ¦ Ti-Paul 家 ¦ Ti-Paulの店
+ouvert tard, comme toi ¦ open late, like you ¦ abierto hasta tarde, como tú ¦ 开到很晚，像你一样 ¦ 夜ふかしさんへ
+
+RADIO VILLE # ¦ CITY RADIO # ¦ RADIO CIUDAD # ¦ 城市电台 # ¦ シティラジオ #
+nouvelle expo ¦ new show ¦ nueva exposición ¦ 新展览 ¦ 新しい展示
+#e RUE ¦ STREET # ¦ CALLE # ¦ 第 # 街 ¦ #丁目
+❄  JOYEUX NOËL  ❄ ¦ ❄  MERRY CHRISTMAS  ❄ ¦ ❄  FELIZ NAVIDAD  ❄ ¦ ❄  圣诞快乐  ❄ ¦ ❄  メリークリスマス  ❄
+❄  JOYEUSES FÊTES  ❄ ¦ ❄  HAPPY HOLIDAYS  ❄ ¦ ❄  FELICES FIESTAS  ❄ ¦ ❄  节日快乐  ❄ ¦ ❄  ハッピーホリデー  ❄
+BRIOCHES ¦ BRIOCHES ¦ BOLLOS ¦ 面包 ¦ ブリオッシュ
+BIÈRES · STOUT · WHISKEY ¦ BEERS · STOUT · WHISKEY ¦ CERVEZAS · STOUT · WHISKEY ¦ 啤酒 · 黑啤 · 威士忌 ¦ ビール · スタウト · ウイスキー

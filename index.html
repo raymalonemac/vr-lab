@@ -768,19 +768,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 /* Lays out text inside a width and returns where the next line would go. */
 function wrapText(ctx, text, x, y, maxW, lineH) {
-  const words = String(text).split(/\s+/);
-  let line = '';
-  for (const word of words) {
-    const test = line ? line + ' ' + word : word;
-    if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line, x, y);
-      y += lineH;
-      line = word;
-    } else {
-      line = test;
-    }
-  }
-  if (line) { ctx.fillText(line, x, y); y += lineH; }
+  for (const l of wrapWords(t => ctx.measureText(t).width, tr(String(text)), maxW)) { ctx.fillText(l, x, y); y += lineH; }
   return y;
 }
 
@@ -2155,10 +2143,7 @@ if (aboutWall) {
     try { ctx.letterSpacing = '0px'; } catch (_) {}
     ctx.font = '400 52px ' + UI_FACE; ctx.fillStyle = '#cfdbe9';
     /* centred wrap */
-    const words = T('aboutBody').split(/\s+/), max = w * 0.74, lines = [];
-    let line = '';
-    words.forEach(wd => { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > max && line) { lines.push(line); line = wd; } else line = t; });
-    if (line) lines.push(line);
+    const lines = wrapWords(t => ctx.measureText(t).width, tr(T('aboutBody')), w * 0.74);
     lines.forEach((l, k) => ctx.fillText(l, w / 2, 470 + k * 74));
     try { ctx.letterSpacing = '10px'; } catch (_) {}
     ctx.font = '500 34px ' + UI_MONO; ctx.fillStyle = '#7f8ea2';
