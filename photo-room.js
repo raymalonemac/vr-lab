@@ -42,5 +42,9 @@ export const GRAIN_V = ['varying vec3 vMp; varying vec3 vMn; varying float vBig;
  vMp = gp; }`];
 export const GRAIN_F = ['varying vec3 vMp; varying vec3 vMn; varying float vBig; uniform sampler2D uGrain;', `{ vec2 gu = vMn.y > max( vMn.x, vMn.z ) ? vMp.xz : vMn.z > vMn.x ? vMp.xy : vMp.zy * vec2( 1., 1. ); vec3 gc = diffuseColor.rgb; float mx = max( gc.r, max( gc.g, gc.b ) ), mn = min( gc.r, min( gc.g, gc.b ) ), sat = ( mx - mn ) / max( mx, 1e-4 ), hu = ( gc.g - gc.b ) / max( mx - mn, 1e-4 );
  float wd = step( gc.g, gc.r ) * step( gc.b, gc.g + .002 ) * smoothstep( .10, .22, hu ) * ( 1. - smoothstep( .62, .78, hu ) ) * smoothstep( .35, .55, sat ) * ( 1. - smoothstep( .32, .5, mx ) ) * smoothstep( .22, .5, vBig );
- float g1 = texture2D( uGrain, gu * vec2( .55, 1.5 ) ).r * 2. - 1., g2 = texture2D( uGrain, gu.yx * vec2( 1.9, 2.3 ) + .37 ).r * 2. - 1.; diffuseColor.rgb *= 1. + wd * g1 * .62 + ( 1. - wd ) * g2 * .07; grR = wd * g1 * -.12 + ( 1. - wd ) * g2 * .06; }`];
+ float g1 = texture2D( uGrain, gu * vec2( .55, 1.5 ) ).r * 2. - 1., g2 = texture2D( uGrain, gu.yx * vec2( 1.9, 2.3 ) + .37 ).r * 2. - 1.; diffuseColor.rgb *= 1. + wd * g1 * .62 + ( 1. - wd ) * g2 * .07; grR = wd * g1 * -.12 + ( 1. - wd ) * g2 * .06;
+#ifdef WEAVE
+ { vec2 wv = gu * 190.; float fa = 1. - smoothstep( .25, 1.1, max( fwidth( wv.x ), fwidth( wv.y ) ) ), th = sin( wv.x * 3.1416 ) * sin( wv.y * 3.1416 ); diffuseColor.rgb = gc * ( .90 + g2 * .16 + g1 * .10 ) * ( 1. + th * .28 * fa ); grR = 0.; }
+#endif
+ }`];
 export const grainT = THREE => pic(THREE, 'grain', { srgb: false, max: 512 });

@@ -15,6 +15,8 @@ import { crowd, castFor } from './people/crowd.js';   /* real people, not blocks
    to the street, seats you can press to sit on, and the space API the lab
    expects (group, console, update, arm, allOff, start, floor, hud).
    --------------------------------------------------------------------------- */
+/* one leaf: from its stalk at 0,0,0 it rises and bows over, toward +z; folded a little along its middle */
+export function frond(THREE, n = 10) { const P = [], I = [], U = []; for (let i = 0; i <= n; i++) { const u = i / n, a = u * 1.75, y = Math.sin(a) * .62, z = (1 - Math.cos(a)) * .62 + u * .12, w = u < .22 ? .012 : .15 * Math.pow(Math.sin(Math.PI * Math.pow((u - .22) / .78, .72)), .85) + .002; for (let k = -2; k <= 2; k++) { const v = k / 2; P.push(v * w, y + Math.abs(v) * w * .35 * Math.cos(a) + Math.sin(u * 19) * .006 * Math.abs(v), z - Math.abs(v) * w * .35 * Math.sin(a)); U.push(v * .5 + .5, u); } } for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }
 export function roomKit({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, sitAt = null, standUp = () => {} }, seed = 7) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [], starts = [], stops = [];
@@ -35,15 +37,19 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     metal: new THREE.MeshStandardMaterial({ roughness: .3, metalness: .9, envMap: ENV, envMapIntensity: 1.3 }),
     glass: new THREE.MeshStandardMaterial({ roughness: .05, metalness: .3, transparent: true, opacity: .35, envMap: ENV, envMapIntensity: 1.6 }),
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
-  };
+    cloth: new THREE.MeshStandardMaterial({ roughness: .95, envMap: ENV, envMapIntensity: .3 }),   /* anything woven: rugs, cushions, curtains */
+    leaf: new THREE.MeshStandardMaterial({ roughness: .48, envMap: ENV, envMapIntensity: .5, side: THREE.DoubleSide }),
+  }; MATS.cloth.userData.weave = 1;
   soften(Object.values(MATS));   /* soft.js: nothing blocky */
-  const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 14 : 28), sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16) };
+  const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 14 : 28), sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16), pot: new THREE.LatheGeometry([[0, 0], [.31, 0], [.35, .03], [.45, .80], [.5, .82], [.5, 1], [.45, 1], [.43, .88], [0, .88]].map(q => new THREE.Vector2(...q)), low ? 16 : 32), frond: frond(THREE, low ? 6 : 12) };
   const lists = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   /* Two faces in exactly the same place flicker. So every piece is a hair bigger than the one put before it (a tenth of a
      millimetre a side, twenty-nine sizes in turn): laid flush, the later one always wins, and nobody can see the difference. */
   let nth = 0; const hair = s => nth * Math.min(.0002, Math.abs(s) * .002);
   const put = (shape, mat, sx, sy, sz, x, y, z, color = '#ffffff', rx = 0, ry = 0, rz = 0) => { nth = (nth + 1) % 29; sx += hair(sx); sy += hair(sy); sz += hair(sz); _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(frame); (lists[mat + '|' + shape] ??= []).push({ m: _m.clone(), c: new THREE.Color(color) }); };
+  /* a plant in its pot: long leaves from one heart, each bowing its own way */
+  const greenery = (x, z, s = 1, pot = '#b0643a', n = 0) => { put('pot', 'plain', .46 * s, .44 * s, .46 * s, x, 0, z, pot); put('cyl', 'plain', .4 * s, .03, .4 * s, x, .39 * s, z, '#2a1d14'); const N = n || (low ? 12 : 24), G = [['#2c5a2a', '#356a30', '#25502a'], ['#3f6a34', '#4c7a3c', '#33592c'], ['#1f4a34', '#2a5c3e', '#1a4030']][Math.floor(rnd() * 3)]; for (let i = 0; i < N; i++) { const a = i * 2.4 + rnd() * .5, k = i / N, up = 1.5 - k * .75 + rnd() * .2, L = s * (.75 + rnd() * .45); put('frond', 'leaf', L * (1 + rnd() * .5), L * up, L * (.55 + k * .75), x + Math.sin(a) * .05 * s, .38 * s, z + Math.cos(a) * .05 * s, pick(G), 0, a); } };
   const at = (x, z, ry, fn, y = 0) => { const keep = frame; frame = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1)).premultiply(keep); fn(); frame = keep; };
   const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(frame);
   const pools = [], halos = { s: [], m: [], l: [] };
@@ -131,7 +137,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, build, audio, api, click, aniso };
 }
