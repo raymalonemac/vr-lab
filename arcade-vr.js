@@ -9,6 +9,8 @@
    --------------------------------------------------------------------------- */
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
+import { roomRadio } from './room-radio.js';
+import { arcadePlay } from './arcade-play.js';
 const BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 
 export function mount(ctx) {
@@ -91,11 +93,13 @@ export function mount(ctx) {
   sign('PRIX', '#ffe14a', 3.2, 0, 3.35, -hd + .05, 0); sign('PALAIS DES PIXELS', '#ff4fd8', 4.4, 0, 3.2, hd - .05, Math.PI); sign('RETRO//ARCADE', '#39e6ff', 4.6, -hw + .05, 3.28, -3.96, Math.PI / 2); sign('7 JEUX ORIGINAUX', '#ffe14a', 2.6, -hw + .05, 2.66, -3.96, Math.PI / 2); sign('INSÈRE UNE PIÈCE', '#6dff7a', 3, hw - .05, 3.2, -3, -Math.PI / 2); sign('FLIPPERS', '#ff7a3a', 2.4, hw - .05, 3.2, 4.5, -Math.PI / 2); sign('JETONS', '#b98cff', 2, -5.2, 2.2, -hd + .05, 0);
   R.exitDoor(0, hd - .04, Math.PI, { color: '#2a1740' });
   R.build();
+  /* a press on one of them, and its game plays on a giant screen, all round you (arcade-play.js) */
+  const big = arcadePlay(R, { renderer: ctx.renderer, camera: ctx.camera, low, touch: ctx.touch, onPlay: on => { if (on) roomRadio.stop(); else roomRadio.start('arcade'); } }); ticks.push(big.update); R.stops.push(() => big.stop());
   /* the seven RETRO//ARCADE machines: a name over each screen, and a press on any of them opens the games */
   { const hitM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), live = ctx.retro && ctx.retro.live;
     for (const b of retroBits) { const t = tex(256, 72, (g, w, h) => { g.fillStyle = '#07060c'; g.fillRect(0, 0, w, h); g.font = `900 40px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = b.c; g.shadowBlur = 14; g.fillStyle = b.c; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(b.name.toUpperCase(), w / 2, h / 2 + 2, w - 16); });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.matrixAutoUpdate = false; m.matrix.copy(b.m); group.add(m);
-      const k = new THREE.Mesh(block(THREE, .86, 1.9, 1.1), hitM); k.position.copy(b.p); k.rotation.y = b.ry; k.name = 'retro-' + b.name; k.userData = { hover: 0, label: 'Jouer · ' + b.name, onSelect: () => { R.click(); if (live && ctx.open) ctx.open(live); } }; group.add(k); R.keys.push(k); } }
+      const k = new THREE.Mesh(block(THREE, .86, 1.9, 1.1), hitM); k.position.copy(b.p); k.rotation.y = b.ry; k.name = 'retro-' + b.name; k.userData = { hover: 0, label: 'Jouer · ' + b.name, onSelect: () => { R.click(); big.play(b.name); } }; group.add(k); R.keys.push(k); } }
   /* the screens: one instanced mesh per game */
   for (const G of games) { if (!G.m.length) continue; const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: G.t, toneMapped: false }), G.m.length); G.m.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; group.add(im); }
   let turn = 0, acc = 0; ticks.push((t, dt) => { if ((acc += dt) < .04) return; acc = 0; const i = turn++ % 4; draws[i](games[i].g, t, games[i].s); games[i].t.needsUpdate = true; });
@@ -103,7 +107,8 @@ export function mount(ctx) {
   let live = false, next = 0; R.starts.push(() => { live = true; R.audio(); }); R.stops.push(() => { live = false; });
   const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
   R.radio('arcade');
-  ticks.push((t, dt) => { if (!live) return; const a = R.audio(); if (!a || (next -= dt) > 0) return; next = .12 + rnd() * .5; const { ac, out } = a, now = ac.currentTime, n = 1 + Math.floor(rnd() * 4), g = ac.createGain(), o = ac.createOscillator(); o.type = pick(['square', 'triangle', 'square']);
+  ticks.push((t, dt) => { if (!live || big.on) return; const a = R.audio(); if (!a || (next -= dt) > 0) return; next = .12 + rnd() * .5; const { ac, out } = a, now = ac.currentTime, n = 1 + Math.floor(rnd() * 4), g = ac.createGain(), o = ac.createOscillator(); o.type = pick(['square', 'triangle', 'square']);
     const base = Math.floor(rnd() * 6); for (let i = 0; i < n; i++) o.frequency.setValueAtTime(SCALE[(base + i * (rnd() < .5 ? 1 : 2)) % 10] * (rnd() < .2 ? 2 : 1), now + i * .07); g.gain.setValueAtTime(.012 + rnd() * .012, now); g.gain.exponentialRampToValueAtTime(.0005, now + n * .07 + .12); o.connect(g).connect(out); o.start(now); o.stop(now + n * .07 + .15); });
-  return R.api({ hud: 'Palais des Pixels · les sept bornes RETRO//ARCADE, à gauche, ouvrent les vrais jeux : vise-en une et appuie · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
+  const A = R.api({ hud: 'Palais des Pixels · les sept bornes RETRO//ARCADE, à gauche : vise-en une et appuie, son jeu s’ouvre sur l’écran géant · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.6, yaw: 0 } });
+  Object.defineProperties(A, { sticks: { get: () => big.sticks }, noTeleport: { get: () => big.sticks }, big: { value: big } }); return A;
 }

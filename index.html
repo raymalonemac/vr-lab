@@ -2963,7 +2963,7 @@ const SPACES = {
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
-  arcade:  () => mountArcade ({ ...streetRoom(), retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
+  arcade:  () => mountArcade ({ ...streetRoom(), touch: TOUCH, retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
   cafe:    () => mountCafe   (streetRoom()),
   gallery: () => mountGallery(streetRoom()),
@@ -3591,6 +3591,8 @@ function pollXR(dt) {
       walk(dead(sx), dead(sy), dt); const x = bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (!x) latch.mic = false;
     } else if (drifting()) {
       if (Math.abs(sx) > 0.72) { if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; } } else if (Math.abs(sx) < 0.4) latch.snap = false;
+    } else if (inSpace && space && space.sticks) {   /* a game has the sticks; X is still the phone */
+      const x = src.handedness === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (src.handedness === 'left' && !x) latch.mic = false;
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
