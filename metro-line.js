@@ -13,12 +13,14 @@ export const STOPS = [
   { id: 'pont',       n: 'Le Grand Pont',       sub: 'l’acier vert sur la rivière',     c: '#4f8a70', x: -452, z: -752, look: [-505, -785] },
   { id: 'cascade',    n: 'La Cascade',          sub: 'l’eau qui descend de la montagne', c: '#3a9ad8', x: -782, z: -712, look: [-840, -716] },
   { id: 'belvedere',  n: 'Le Belvédère',        sub: 'la ville et les montagnes russes', c: '#8a6ad8', x: 312, z: -1185, look: [327, -1201], fix: 1 },
+  { id: 'aeroport',   n: 'L’Aéroport',          sub: 'petites ailes et hélices',        c: '#2f8fd0', x: -852, z: 152, look: [-925, 152] },
   { id: 'aquarium',   n: 'Aquarium',            sub: 'poissons et piscine',             c: '#2a7ae0', x: -123, z: -1, town: -1 },
   { id: 'cinema',     n: 'Place du Cinéma',     sub: 'moteur… ça tourne !',             c: '#c8243a', x: -70, z: 1, town: 1 },
   { id: 'moulin',     n: 'Le Moulin',           sub: 'le vent dans les ailes',          c: '#c9a06a', x: -118, z: 600, look: [-140, 620] },
   { id: 'ferme',      n: 'La Ferme',            sub: 'vaches, foin et grange rouge',    c: '#b8342a', x: 152, z: 740, look: [120, 770] },
   { id: 'phare',      n: 'Lac du Phare',        sub: 'le quai et la lumière',           c: '#1f5a9a', x: 796, z: 716, look: [500, 700] },
   { id: 'glace',      n: 'Le Pic Blanc',        sub: 'glace et grand vent',             c: '#6ac8e8', x: 1000, z: 950, look: [500, 700], fix: 1 },
+  { id: 'manoir',     n: 'Le Manoir',           sub: 'frissons garantis, sortie aussi', c: '#7a4ab0', x: 748, z: 1088, look: [720, 1120], fix: 1 },
 ];
 export const stopAt = id => Math.max(0, STOPS.findIndex(s => s.id === id));
 export const LINE = { name: 'Ligne Boréale', color: '#ff7a1a' };

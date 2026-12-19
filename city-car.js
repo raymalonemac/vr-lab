@@ -149,6 +149,6 @@ export function cityCar(K) {
     /* left far from anyone for a while, it goes home */
     /* it stays where it was left, so you can get back in and drive home */ });
   const come = (x, z, yaw) => { if (D.on) return; Object.assign(D, { x, z, yaw, v: 0, pitch: 0, roll: 0, door: 1 }); post.visible = false; pose(); draw(); gps(); };
-  return { come, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
+  return { come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
     reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); post.visible = false; gps(); }, board, home: HOME, get spot() { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw), x = HOME.x + 2.3 * c, z = HOME.z - 2.3 * s;   /* on the sidewalk beside it */ return { x, z, yaw: Math.atan2(x - HOME.x, z - HOME.z) }; } };
 }

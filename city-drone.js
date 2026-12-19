@@ -151,13 +151,16 @@ export function cityDrone(K) {
     return ok ? { ok: true } : { ok: false, x: Math.max(-C.LEN + 1.5, Math.min(C.LEN - 1.5, h.x)), z: Math.max(-C.HALF + 1.2, Math.min(C.HALF - 1.2, h.z)) }; };
   /* one step of flight. inp: s (right), f (forward), lift (up), turn (to the right), each -1..1; yaw: where you look, when the page steers by looking (mouse, touch) */
   /* out on a roof: you stand up there, may walk about on it, and stepping off the edge floats you slowly down to the street */
-  let stand = null, roofOut = false; const floorAlso = K.floorAlso || [];
+  let stand = null, roofOut = false, outNow = false; const floorAlso = K.floorAlso || [];
   const unstand = () => { if (!stand) return; const i = floorAlso.indexOf(stand.rect); if (i >= 0) floorAlso.splice(i, 1); stand = null; };
   K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); stand.y -= 2.2 * dt; if (stand.y <= 0) { unstand(); return 0; } return stand.y; };
   const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; if (!b) return leave();
     unstand(); if (K.radio) K.radio.off(); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
   const drive = (inp, dt) => { if (!F.on) return null; dt = Math.min(dt, .1); F.t += dt; const rig = camera.parent;
     if (roofOut) { roofOut = false; return leaveRoof(); }
+    /* out, at once and wherever it is: set down on the nearest clear ground, you beside it */
+    if (outNow) { outNow = false; let x = F.x, z = F.z; find: for (let r = 0; r < 420; r += r < 30 ? 2 : 6) for (let i = 0; i < (r ? 20 : 1); i++) { const a = i / 10 * Math.PI; x = F.x + Math.cos(a) * r; z = F.z + Math.sin(a) * r; if (!under(x, z, 2) && !wet(x, z)) break find; }
+      F.x = x; F.z = z; F.y = gh(x, z); mine.g.position.set(x, F.y + .02, z); shadow.visible = false; leave(); post.visible = false; const sd2 = under(x + 1.9, z, .4) ? -1.9 : 1.9; return { ok: false, x: x + sd2, z }; }
     let s = inp.s || 0, f = inp.f || 0, lift = inp.lift || 0; const up = F.t > 1.5;   /* the rotors need a moment */
     if (typeof inp.yaw === 'number') F.yaw = inp.yaw; else if (inp.turn && up) { const d = -inp.turn * TURN * dt; F.yaw += d; rig.rotation.y += d; }
     const ground = under(F.x, F.z), agl = F.y - Math.max(ground, gh(F.x, F.z));
@@ -206,10 +209,10 @@ export function cityDrone(K) {
     const hd = ((-F.yaw * 180 / Math.PI) % 360 + 360) % 360, names = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']; g.fillStyle = '#0c141e'; g.fillRect(186, 112, 306, 40); g.save(); g.beginPath(); g.rect(186, 112, 306, 40); g.clip(); g.font = `700 22px ${SANS}`; g.textAlign = 'center';
     for (let a = -180; a <= 540; a += 45) { const x = 339 + (a - hd) * 2.2; if (x < 170 || x > 510) continue; g.fillStyle = a % 90 ? '#7f93a8' : '#eaf6ff'; g.fillText(names[((a / 45) % 8 + 8) % 8], x, 133); } g.restore(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(339, 110); g.lineTo(331, 98); g.lineTo(347, 98); g.closePath(); g.fill();
     /* the key */
-    g.beginPath(); g.roundRect(186, 166, 306, 72, 16); g.fillStyle = F.auto ? '#2f8f55' : onGround ? '#12408a' : '#b3421c'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#eaf6ff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText(F.auto ? 'DESCENTE…' : onGround ? 'SORTIR' : '⤓  SE POSER', 339, 204);
-    g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche l’écran pour te poser', 92, 214, 176);
+    g.beginPath(); g.roundRect(186, 166, 306, 72, 16); g.fillStyle = '#1f7a4e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#eaf6ff'; g.stroke(); g.fillStyle = '#fff'; g.font = `800 34px ${SANS}`; g.textAlign = 'center'; g.fillText('SORTIR', 339, 204);
+    g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche pour sortir', 92, 214, 176);
     mine.tx.needsUpdate = true; };
-  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Se poser', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } F.auto = !F.auto; say(F.auto ? 'Je te pose en douceur' : 'À toi les commandes', 2); } }; keys.push(mine.screen);
+  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } outNow = true; } }; keys.push(mine.screen);
   hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };
   const rp = K.radio ? K.radio.panel(mine.tilt, 0, 1.44, -.76, -.3, .42) : null; if (mine.note) { mine.note.name = 'city-drone-radio'; keys.push(mine.note); mine.note.userData = { hover: 0, label: 'Radio', onSelect: () => { if (F.on && rp) { click(); rp.toggle(); } } }; }
   const hit2 = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
@@ -230,6 +233,6 @@ export function cityDrone(K) {
   });
   const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
-  const come = (x, z, yaw) => { if (F.on) return; unstand(); rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
-  return { come, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
+  return { come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }

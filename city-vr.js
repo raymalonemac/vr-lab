@@ -36,6 +36,7 @@ import { citySky } from './city-sky.js';
 import { cityScenery } from './city-scenery.js';
 import { cityCraft } from './city-craft.js';
 import { cityHoops } from './city-hoops.js';
+import { cityManor } from './city-manor.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityMetro } from './city-metro.js';
 import { cityPolice } from './city-police.js';
@@ -335,7 +336,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = txt => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; u.volume = 1; S.speak(u); return true; } catch (_) { return false; } };
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['hoops', cityHoops], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['hoops', cityHoops], ['manor', cityManor], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
@@ -410,8 +411,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */
-    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.craft, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
-    comingBack(from) { if (pinned) return; const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
+    get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, getOut() { for (const k of ['coaster', 'coaster2', 'car', 'bike', 'craft', 'drone']) { const q = parts[k], f = q && (q.ride || q.flight); if (!f || !f.on) continue; if (q.out) q.out(); else f.state.quit = true; return true; } return false; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.craft, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
+    /* places out in the country that the map can take you to */
+    spotOf(k) { const c = parts.craft, p = { manoir: () => parts.manor && parts.manor.spot, aeroport: () => K.airport && { x: K.airport.x + 6, z: K.airport.z + 24, yaw: 0 }, quai: () => c && c.docks && c.docks[2] && { x: c.docks[2].hx, z: c.docks[2].hz, yaw: c.docks[2].yaw }, anneaux: () => parts.hoops && parts.hoops.at && { x: parts.hoops.at.x + 4, z: parts.hoops.at.z + 4.5, yaw: .72 }, belvedere: () => { const s = K.metroSpots && K.metroSpots.belvedere; return s && { x: 336, z: -1169, yaw: -2.87 }; } }[k]; return p ? p() : null; },
+    comingBack(from) { if (pinned) return; if (from === 'manoir') { backAt = this.spotOf('manoir'); setTimeout(() => { backAt = null; }, 4000); return; } const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
     /* the police are having a word: you stay where you are */
     get stay() { return !!(parts.police && parts.police.busy); }, get noTeleport() { return this.stay; },

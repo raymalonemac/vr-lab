@@ -225,6 +225,10 @@
               white-space: nowrap; pointer-events: auto; touch-action: manipulation; color: #f2f6ff; }
   body.studio #btn-room { background: rgba(16,26,52,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1.5px rgba(159,192,255,.75); }
   #btn-room[hidden] { display: none; }
+  /* in anything you ride: the way out, always in sight */
+  #btn-out { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 13px 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; pointer-events: auto; touch-action: manipulation; }
+  body #btn-out, body.studio #btn-out { background: rgba(24,104,66,.86); box-shadow: inset 0 0 0 1.5px rgba(190,255,215,.75); }
+  #btn-out[hidden], body.phone-up #btn-out { display: none; }
   body.bare #btn-room { pointer-events: none; }
   /* the password on a phone: the whole screen is the pad */
   #word { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; gap: 8px; background: #0b0a0c; touch-action: manipulation; -webkit-user-select: none; user-select: none;
@@ -399,6 +403,7 @@
     </svg>
   </button>
   <button id="btn-room" hidden>Revenir au planétarium</button>
+  <button id="btn-out" hidden>Sortir</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
   <button id="btn-home" hidden>
@@ -465,6 +470,7 @@ import { dressStudio } from './studio.js';
 import { makeMiniPanel } from './mini-panel.js';
 import { makeRayUsers } from './ray-users.js';       /* who is here and where, for Ray, with a key to join them */
 import { makeMiniRemote } from './mini-remote.js';   /* the Mac mini's screen, for Ray, from home only */   /* the Mac mini's status page, for Ray */
+import { mount as mountManor } from './manor-vr.js';
 import { mount as mountArcade } from './arcade-vr.js';           /* behind the street's doors */
 import { mount as mountCinema } from './cinema-vr.js';
 import { mount as mountCafe } from './cafe-vr.js';
@@ -2963,6 +2969,7 @@ const SPACES = {
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
+  manoir:  () => mountManor  (streetRoom()),
   arcade:  () => mountArcade ({ ...streetRoom(), touch: TOUCH, retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
   cafe:    () => mountCafe   (streetRoom()),
@@ -3312,7 +3319,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = [...TOWN, ...TOWN2, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', ...TOWN, ...TOWN2, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -3594,6 +3601,7 @@ function pollXR(dt) {
     } else if (inSpace && space && space.sticks) {   /* a game has the sticks; X is still the phone */
       const x = src.handedness === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (src.handedness === 'left' && !x) latch.mic = false;
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
+      { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
@@ -3846,10 +3854,17 @@ addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && !/INPUT
 const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
-let wasFlying = false;
+let wasFlying = false, faceCount = -1, faceOf = null;
 /* in the drone nothing is drawn over the view on a phone: the pad and the arrows show for four seconds, then go; they still answer where they were */
 let cleanT = 0;
-function flyWatch() { const fl = flying(); if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); if (fl && padShown && !space.flight.noLift) cleanT = setTimeout(() => document.body.classList.add('clean'), 4000); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+/* out of whatever you ride, at once: the Sortir key on a screen, Backspace at a desk, B or Y on the controllers, the tablet, or the screen in front of you */
+const getOut = () => { if (!flying() || !space.getOut) return false; clickSound(); return space.getOut(); };
+const btnOut = document.getElementById('btn-out'); btnOut.addEventListener('click', e => { e.stopPropagation(); getOut(); btnOut.blur(); });
+addEventListener('keydown', e => { if (e.code === 'Backspace' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) getOut(); });
+function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (btnOut.hidden === so) btnOut.hidden = !so;
+  /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
+  if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
+  if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); if (fl && padShown && !space.flight.noLift) cleanT = setTimeout(() => document.body.classList.add('clean'), 4000); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 /* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
@@ -3859,6 +3874,7 @@ function openPlaces() {
     b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; placesMap.go(to); }); grid.append(b); };
   tile('🏙️', 'La rue', 'ville', true); if (voixMine()) { tile('🚁', 'Drone', 'drone', false); tile('🚗', 'Voiture', 'car', false); }
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
+  for (const [icon, name, to] of placesMap.country) tile(icon, name, 'pays:' + to, false);
   placesEl.hidden = false;
 }
 document.getElementById('places-close').addEventListener('click', () => { clickSound(); placesEl.hidden = true; });
@@ -4426,7 +4442,9 @@ const placesMap = (() => {
                 [['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum'], ['🎁', 'Lutins', 'lutins'], ['🍫', 'Chocolat', 'choco'], ['🦋', 'Jardin', 'serre'], ['🎻', 'Luthier', 'luthier']],
                 [['🏊', 'Piscine', 'pool'], ['🧗', 'Escalade', 'climb'], ['⛸️', 'Patinoire', 'rink'], ['🎳', 'Quilles', 'bowling'], ['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🍁', 'Cabane à sucre', 'sucre'], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Malone’s', 'pub']],
                 [['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🎩', 'Magie', 'magic'], ['💐', 'Fleurs', 'flowers'], ['🎭', 'Marionnettes', 'puppets'], ['🎲', 'Ludothèque', 'ludo'], ['🚂', 'Trains', 'trains'], ['🎨', 'Atelier', 'atelier'], ['⛳', 'Mini-golf', 'minigolf']]];
-  const CW = 1500, CH = 1010, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  /* out in the country: you are set down on the spot (city-vr.js, spotOf) */
+  const COUNTRY = [['✈️', 'Aéroport', 'aeroport'], ['⛵', 'Embarcadère', 'quai'], ['🎯', 'Anneaux', 'anneaux'], ['🔭', 'Belvédère', 'belvedere'], ['👻', 'Manoir', 'manoir']];
+  const CW = 1500, CH = 1150, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 60; m.visible = false; m.name = 'places-map'; m.userData.hover = 0; scene.add(m); interactive.push(m);
   let hits = [];
@@ -4442,20 +4460,22 @@ const placesMap = (() => {
     { const mx = bx + bw + 24, mw = 224; c.beginPath(); c.roundRect(mx, 480, mw, 76, 22); c.fillStyle = here === 'metro' ? '#1f6f5a' : '#5a2a08'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff9a4a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚇  Métro', mx + mw / 2, 520); hits.push({ x: mx, y: 480, w: mw, h: 76, to: 'metro' }); }
     if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
       const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
-    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 36); tx.needsUpdate = true; };
+    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 34);
+    COUNTRY.forEach(([icon, name, to], i) => { const tw = (CW - 62) / COUNTRY.length, x = 36 + i * tw, y = 952; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 56, y + 62); c.font = '650 30px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 70) / 2, y + 62, tw - 120); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
   const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
+  const goCountry = k => { if (!SPACES.ville) return; const v = built.ville || (built.ville = SPACES.ville()), st = v.spotOf && v.spotOf(k); if (!st) return; if (inSpace && spaceId === 'ville') return fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(st); fadeTo(0); }); v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
   const go = to => { if (inJail()) return notYet(); if (staying() && spaceId === 'ville') return;   /* the police are having a word */
     if (flying() && space.stopRides) { space.stopRides(); rig.quaternion.identity(); rig.position.y = 0; fly.s = fly.f = fly.lift = fly.turn = fly.touch = 0; }   /* the map works from the coaster, the car and the drone: the ride ends, and off you go */
-    if (to === 'drone') return goDrone(); if (to === 'car') return goDrone('carSpot'); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
+    if (String(to).startsWith('pays:')) return goCountry(to.slice(5)); if (to === 'drone') return goDrone(); if (to === 'car') return goDrone('carSpot'); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
     if (to === 'ville' && inSpace && spaceId === 'ville' && !flying()) { fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(space.start); fadeTo(0); }); return; }   /* already out there (in the country, say): back to where you arrive */
     if (!SPACES[to] || (inSpace && spaceId === to)) return; if (inSpace) hopTo(to); else enterSpace(to); };
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
   const _mp = new THREE.Vector3(), _mf = new THREE.Vector3(), follow = () => { if (!m.visible || !flying()) return; camera.getWorldPosition(_mp); camera.getWorldDirection(_mf); m.position.copy(_mp).addScaledVector(_mf, 1.9); camera.getWorldQuaternion(m.quaternion); };   /* on a ride the board rides with you */
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); go(k.to); };
-  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, go, follow,
+  return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, country: COUNTRY, go, follow,
     /* for the phone: the board as a picture, and what lies under a point of it */
     paint: () => { draw(); return cv; }, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
 })();
@@ -4463,7 +4483,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.meta
 /* =========================================================================
    THE PHONE (phone.js): what it needs to know of the lab
    ========================================================================= */
-const PLACE = { lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
+const PLACE = { lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
 for (const row of placesMap.rows) for (const [, name, to] of row) if (to && !PLACE[to]) PLACE[to] = name;
 const placeName = id => /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
 /* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
@@ -4490,11 +4510,11 @@ function reachFriend() { const g = friendGo; if (!g) return; const now = perform
 let toolsOut = false; const rayTools = () => voixMine() && ((room.visible && !inSpace) || (toolsOut && inSpace && mode !== 'gate'));
 const openTool = w => { if (!w) return; if (w.group.parent !== scene) scene.add(w.group); toolsOut = true; if (w.setOpen) w.setOpen(true);
   if (w !== miniRemote && !renderer.xr.isPresenting) { const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); w.group.position.copy(p).addScaledVector(d, 1.9); w.group.lookAt(p.x, w.group.position.y, p.z); } };   /* on a screen: straight ahead, all of it in view */
-const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
+const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), riding: () => flying(), out: () => getOut(), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
   studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
   radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
 /* a drone, the car or a bicycle comes to him, wherever he is outside; from indoors he goes out to the street first */
-function callRide(k) { if (inJail()) return notYet(); if (flying()) return phone.toast('🛸', 'Termine d’abord ta balade', ''); const come = () => { const K = space && space._K, old = { drone: 'drone', auto: 'car', velo: 'bike' }[k], part = K && K.parts && K.parts[old || 'craft']; if (!part || !part.come) return; const h = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; if (d.lengthSq() < .01) d.set(0, 0, -1); d.normalize(); const far = { drone: 3.4, auto: 4.2, velo: 2.2, avion: 7, biplan: 6.5, helico: 6 }[k] || 0; if (!old) { const r = part.come(k, h.x + d.x * far, h.z + d.z * far, Math.atan2(-d.x, -d.z)); if (!r) return; if (r.go) return fadeTo(1, () => { teleportTo(new THREE.Vector3(r.go[0], 0, r.go[1])); fadeTo(0); phone.toast('⚓', 'À l’embarcadère', 'Choisis ton bateau et appuie dessus'); }); return phone.toast('✨', 'C’est prêt !', 'Vise-le et appuie pour monter'); } part.come(h.x + d.x * far, h.z + d.z * far, Math.atan2(-d.x, -d.z) + (k === 'drone' ? 0 : Math.PI / 2)); phone.toast('✨', { drone: 'Voilà le drone !', auto: 'Voilà la voiture !', velo: 'Voilà le vélo !' }[k], 'Vise-le et appuie pour monter'); };
+function callRide(k) { if (inJail()) return notYet(); if (flying()) { if (!getOut()) return; const t0 = performance.now(), w = setInterval(() => { if (performance.now() - t0 > 6000) return clearInterval(w); if (!flying() && veil.to === 0 && veil.v === 0) { clearInterval(w); callRide(k); } }, 150); return; } const come = () => { const K = space && space._K, old = { drone: 'drone', auto: 'car', velo: 'bike' }[k], part = K && K.parts && K.parts[old || 'craft']; if (!part || !part.come) return; const h = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; if (d.lengthSq() < .01) d.set(0, 0, -1); d.normalize(); const far = { drone: 3.4, auto: 4.2, velo: 2.2, avion: 7, biplan: 6.5, helico: 6 }[k] || 0; if (!old) { const r = part.come(k, h.x + d.x * far, h.z + d.z * far, Math.atan2(-d.x, -d.z)); if (!r) return; if (r.go) return fadeTo(1, () => { teleportTo(new THREE.Vector3(r.go[0], 0, r.go[1])); fadeTo(0); phone.toast('⚓', 'À l’embarcadère', 'Choisis ton bateau et appuie dessus'); }); return phone.toast('✨', 'C’est prêt !', 'Vise-le et appuie pour monter'); } part.come(h.x + d.x * far, h.z + d.z * far, Math.atan2(-d.x, -d.z) + (k === 'drone' ? 0 : Math.PI / 2)); phone.toast('✨', { drone: 'Voilà le drone !', auto: 'Voilà la voiture !', velo: 'Voilà le vélo !' }[k], 'Vise-le et appuie pour monter'); };
   if (inSpace && spaceId === 'ville') return come(); goPlace('ville'); const t0 = performance.now(), w = setInterval(() => { if (performance.now() - t0 > 20000) return clearInterval(w); if (inSpace && spaceId === 'ville' && space && space._K && veil.to === 0) { clearInterval(w); setTimeout(come, 700); } }, 200); }
 const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
 const phone = makePhone({ tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
@@ -4517,7 +4537,7 @@ function hudText() {
   if (!el) return;
   if (drifting()) { el.textContent = 'Avance avec W A S D, du côté où tu regardes · arrête-toi pour voir le bouton de retour'; return; }
   if (flying() && space.flight.hud) { el.textContent = space.flight.hud; return; }
-  if (flying()) { el.textContent = touch ? 'Le pavé fait avancer · ▲ ▼ montent et descendent · pose-toi au sol pour sortir' : 'Drone · W A S D · Espace monte · C descend · pose-toi au sol pour sortir'; return; }
+  if (flying()) { el.textContent = touch ? 'Le pavé fait avancer · ▲ ▼ montent et descendent · Sortir, en haut, pour descendre' : 'Drone · W A S D · Espace monte · C descend · Retour arrière : sortir'; return; }
   if (inSpace) {
     el.textContent = ((space && space.hud) || T(spaceId === 'roll' ? 'hudRoad' : 'hudSpace')) + companyLine();
     return;
@@ -4754,7 +4774,7 @@ setInterval(idleTick, 500);
 
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
-window.LAB = { changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { _call: k => callRide(k), changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                IDLE, goDown, goUp, bar, jail, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
