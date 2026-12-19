@@ -226,7 +226,7 @@
   body.studio #btn-room { background: rgba(16,26,52,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1.5px rgba(159,192,255,.75); }
   #btn-room[hidden] { display: none; }
   /* in anything you ride: the way out, always in sight */
-  #btn-out { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 13px 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; pointer-events: auto; touch-action: manipulation; }
+  #btn-out { position: fixed; z-index: 12; border: 0; font-family: inherit; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 13px 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; pointer-events: auto; touch-action: manipulation; }
   body #btn-out, body.studio #btn-out { background: rgba(24,104,66,.86); box-shadow: inset 0 0 0 1.5px rgba(190,255,215,.75); }
   #btn-out[hidden], body.phone-up #btn-out { display: none; }
   body.bare #btn-room { pointer-events: none; }
@@ -391,6 +391,7 @@
 <div id="talk" hidden><div><h3 id="talk-title"></h3><p id="talk-text"></p><div id="talk-row"></div></div></div>
 <div id="idle" hidden role="status"><b>Tu es toujours là ?</b><span></span></div>
 <div id="turn"><div><i>📱</i>Tourne ton appareil à l’horizontale<br>pour entrer dans la ville.</div></div>
+<button id="btn-out" hidden>Sortir</button>
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -403,7 +404,6 @@
     </svg>
   </button>
   <button id="btn-room" hidden>Revenir au planétarium</button>
-  <button id="btn-out" hidden>Sortir</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
   <button id="btn-home" hidden>
