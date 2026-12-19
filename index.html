@@ -264,6 +264,8 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
           background: rgba(8,12,20,.9); box-shadow: inset 0 0 0 1.5px rgba(159,192,255,.6), 0 20px 60px rgba(0,0,0,.6); color: #f2f6ff; }
   #idle b { display: block; font-size: 25px; margin-bottom: 8px; } #idle span { font-size: 17px; color: #c9d6ee; }
   #idle[hidden] { display: none; }
+  /* the front page says nothing but what is needed: a line shows only when something is asked or went wrong */
+  #gate .eyebrow[hidden], #gate h1[hidden], #gate .tagline[hidden], #gate #t-note:not(.say) { display: none !important; } #gate #t-note { margin: 14px 0 0; padding: 0; border: 0; } #gate .row { margin-bottom: 0; }
   #t-gone { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--accent-2); } #t-gone:empty { display: none; }
   /* the places, as a sheet of big tiles: a finger wants buttons, not a board hung in the air */
   #places { position: fixed; inset: 0; z-index: 8; background: #070b14; }
@@ -313,9 +315,9 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   }
   html:has(body.studio), body.studio { background: #05080c; }
   body.studio #gate { background: linear-gradient(180deg, rgba(3,6,10,.35), rgba(3,6,10,.78)); }
-  /* a different place of the lab behind the front page at each visit (accueil/, made by tools/film/film.js) */
-  #film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; background: #05070c; } #film.on { opacity: 1; }
-  #gate.filmed { background: linear-gradient(90deg, rgba(3,6,10,.55), rgba(3,6,10,.12) 60%, rgba(3,6,10,.05)); }
+  /* the places of the lab, one after the other, behind the front page (accueil/, made by tools/film/film.js) */
+  .film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; background: #05070c; } .film.on { opacity: 1; }
+  body #gate.filmed, body.studio #gate.filmed { background: linear-gradient(90deg, rgba(3,6,10,.3), rgba(3,6,10,0) 60%); }
   @media (min-width: 900px) { #gate.filmed { justify-items: start; padding-left: max(5vw, 34px); } #gate.filmed .card { width: min(460px, 46vw); padding: 30px 32px 24px; } }
   @media (max-height: 520px) { #gate .card { padding: 16px 22px 14px; max-height: calc(100vh - 16px); overflow-y: auto; } #gate .tagline, #gate .eyebrow { display: none; } #gate h1 { font-size: 22px; margin: 0 0 10px; } #gate #t-langs { margin-bottom: 10px; } #gate .note { font-size: 12px; } }
   body.studio .card { background: rgba(10,15,22,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
@@ -344,7 +346,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
   #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
   #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
-  #t-langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; } body #t-langs button { padding: 9px 15px; min-height: 42px; border-radius: 21px; font-size: 15px; font-weight: 600; color: #cfe3f5; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); } body #t-langs button[aria-pressed=true] { color: #04121c; background: var(--accent); box-shadow: none; }
+  #t-langs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; } body #t-langs button { flex: 1 0 auto; padding: 9px 10px; min-height: 42px; border-radius: 21px; font-size: 14px; font-weight: 600; color: #cfe3f5; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); } body #t-langs button[aria-pressed=true] { color: #04121c; background: var(--accent); box-shadow: none; }
   /* in a headset: no choice to make, the whole card is the way in */
   #gate.auto { cursor: pointer; }
   #gate.auto #btn-desk { display: none; }
@@ -363,20 +365,26 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 
 <canvas id="gl"></canvas>
 
-<video id="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+<video class="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+<video class="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <script>
-/* which place this time: they come in a shuffled round, so none comes back before all have been seen. Nothing is fetched for somebody who is being carried from one place to another. */
-(function () { var v = document.getElementById('film'); if (window.vrCarried) return v.remove(); var L = ['patinoire', 'danse', 'espace', 'cabine', 'piscine', 'trains', 'aquarium', 'arcade', 'planetes'], q = []; try { q = JSON.parse(localStorage.getItem('vrlab.films') || '[]').filter(function (n) { return L.indexOf(n) >= 0; }); } catch (_) {}
-  if (!q.length) { q = L.slice(); for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = q[i]; q[i] = q[j]; q[j] = t; } } var n = q.shift(); try { localStorage.setItem('vrlab.films', JSON.stringify(q)); } catch (_) {}
-  v.poster = 'accueil/' + n + '.jpg'; v.src = 'accueil/' + n + '.mp4'; v.muted = true; var show = function () { v.classList.add('on'); document.getElementById('gate').classList.add('filmed'); }; var im = new Image(); im.onload = show; im.src = v.poster; document.addEventListener('DOMContentLoaded', function () { var p = v.play(); if (p) p.catch(function () {}); });   /* a phone saving its battery shows the picture */
-  addEventListener('DOMContentLoaded', function () { new MutationObserver(function () { var g = document.getElementById('gate'); if (g.classList.contains('gone') && v) { v.classList.remove('on'); setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} }, 1200); } }).observe(document.getElementById('gate'), { attributes: true, attributeFilter: ['class'] }); }); })();
+/* all the films, one after the other, melting into each other, round and round; each visit starts with another one. The next is fetched
+   while the present one plays. Nothing is fetched for somebody who is being carried from one place to another. */
+(function () { var V = [].slice.call(document.querySelectorAll('.film')), off = function () { V.forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} }); }; if (window.vrCarried) return off();
+  var L = ['patinoire', 'danse', 'espace', 'cabine', 'piscine', 'trains', 'aquarium', 'arcade', 'planetes', 'trampoline'], i = 0, cur = 0, over = false, timer = 0; try { i = (+localStorage.getItem('vrlab.film') || 0) % L.length; localStorage.setItem('vrlab.film', (i + 1) % L.length); } catch (_) {}
+  var gate = function () { return document.getElementById('gate'); }, load = function (v, n) { v.poster = 'accueil/' + n + '.jpg'; v.src = 'accueil/' + n + '.mp4'; v.muted = true; };
+  var show = function () { if (over) return; var v = V[cur], w = V[1 - cur], gone = false; var next = function () { if (gone || over) return; gone = true; clearTimeout(timer); i = (i + 1) % L.length; cur = 1 - cur; show(); };
+    var go = function () { v.classList.add('on'); w.classList.remove('on'); gate().classList.add('filmed'); setTimeout(function () { if (!over && V[1 - cur] === w) load(w, L[(i + 1) % L.length]); if (!over && V[1 - cur] === w) w.preload = 'auto'; }, 1800); };
+    var im = new Image(); im.onload = im.onerror = go; im.src = v.poster; v.ontimeupdate = function () { if (v.duration && v.currentTime > v.duration - 1.2) next(); }; v.onended = next; clearTimeout(timer); timer = setTimeout(next, 16000);
+    var p = v.play(); if (p) p.catch(function () { clearTimeout(timer); timer = setTimeout(next, 7000); }); };   /* a phone saving its battery shows the pictures in turn */
+  load(V[0], L[i]); addEventListener('DOMContentLoaded', function () { show(); new MutationObserver(function () { if (!over && gate().classList.contains('gone')) { over = true; clearTimeout(timer); V.forEach(function (v) { v.classList.remove('on'); }); setTimeout(off, 1200); } }).observe(gate(), { attributes: true, attributeFilter: ['class'] }); }); })();
 </script>
 <div id="gate">
   <div class="card">
-    <p class="eyebrow" id="t-eyebrow"></p>
+    <p class="eyebrow" id="t-eyebrow" hidden></p>
     <p id="t-gone" role="status"></p>
-    <h1 id="t-title"></h1>
-    <p class="tagline" id="t-tagline"></p>
+    <h1 id="t-title" hidden></h1>
+    <p class="tagline" id="t-tagline" hidden></p>
     <div id="t-langs" data-own role="group" aria-label="Langue"></div>
     <p class="namer">
       <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
@@ -393,7 +401,6 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
       <button class="ghost" id="btn-desk"></button>
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
-    <p class="who" id="t-who"></p>
     <p class="note" id="t-note"></p>
   </div>
 </div>
@@ -4234,7 +4241,7 @@ function rayTablet() { if (!voixMine() || window.vrCarried) return; let n = 0; c
 function rayBlocked() {
   if (!(rayName() && !rayPass())) return false;
   const note = document.getElementById('t-note');
-  note.textContent = 'Le nom Ray demande le code de Ray.';
+  note.textContent = 'Le nom Ray demande le code de Ray.'; note.classList.add('say');
   const box = document.getElementById('t-raycode');
   box.hidden = false; try { box.focus(); } catch (_) {}
   return true;
@@ -4467,7 +4474,7 @@ new MutationObserver(() => {
 /* his pass, however it came: by the code, or by the device itself (ray-key.js) */
 const rayIs = j => { globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
   rayEl.hidden = true; if (company.rename) company.rename(nameEl.value.slice(0, 18)); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); };   /* Ray is always in his astronaut suit */
-if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; rayEl.hidden = true;
+if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; note.classList.add('say'); rayEl.hidden = true;
   const j = await letIn(); if (mode !== 'gate' || !rayName()) return; if (!j || !j.pass) { note.textContent = j && j.away ? 'Tu n’es pas sur ton réseau : écris ton code.' : 'Écris ton code.'; return rayShow(); } rayIs(j); rayShow();
   let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) note.textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 60); });
 /* he has just left: one press brings him back, in a headset straight into VR. And his name typed on his own device is enough. */
@@ -4668,7 +4675,7 @@ btnHome.addEventListener('click', () => {
   const ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false));
   btnVR.textContent = ok ? T('enterVR') : T('noVR');
   btnVR.disabled = !ok;
-  if (!ok) { btnVR.hidden = true; btnVR.style.display = 'none'; btnDesk.classList.remove('ghost'); btnDesk.textContent = TOUCH ? 'Entrer avec le téléphone' : 'Entrer ici'; }   /* no headset: one big button to go in on this screen */
+  if (!ok) { btnVR.hidden = true; btnVR.style.display = 'none'; btnDesk.classList.remove('ghost'); btnDesk.textContent = 'Entrer'; }   /* no headset: one big button to go in on this screen */
   if (ok) btnVR.addEventListener('click', enterVR);
   document.getElementById('t-note').textContent =
     ok ? T('noteVR') : (TOUCH ? T('noteTouch') : T('noteNoVR'));
@@ -4699,7 +4706,7 @@ btnHome.addEventListener('click', () => {
         let state = 'prompt';
         try { state = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (_) {}
         if (state !== 'granted') {
-          document.getElementById('t-note').textContent = T('noteMic');
+          document.getElementById('t-note').textContent = T('noteMic'); document.getElementById('t-note').classList.add('say');
           await company.startVoice();
           document.getElementById('t-note').textContent = T('noteAuto');
           return;

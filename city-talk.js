@@ -20,7 +20,9 @@ import { tr, wrapWords, lang } from './lang.js';
 /* ---- joining parts ---- */
 const cap = s => (s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s);
 const join = (a, b) => (!a ? cap(b) : /[?!.…]\s$/.test(a) ? a + cap(b) : a + b);
-const cross = (as, bs, f = join) => { const out = []; for (const a of as) for (const b of bs) out.push(f(tr(a), tr(b))); return out; };
+/* in another language, a piece nobody has translated is left out rather than said in French */
+const ours = l => lang() === 'fr' ? l : l.filter(s => !s || /^(Ho ho|Psst)/.test(s) || tr(s) !== s);
+const cross = (as, bs, f = join) => { const out = []; as = ours(as); bs = ours(bs); for (const a of as) for (const b of bs) out.push(f(tr(a), tr(b))); return out; };
 
 /* ---- the places, by where their door leads: the name on its own, after « de », after « à »; what awaits inside ---- */
 const PLACES = {
@@ -388,13 +390,13 @@ export function phraseBook(shops = [], { season = false } = {}) {
   const book = { helloDay: cross(GREET_DAY, [...WISH, ...WISH_DAY], (a, b) => a + ' ' + b), helloNight: cross(GREET_NIGHT, [...WISH, ...WISH_NIGHT], (a, b) => a + ' ' + b),
     kind: cross(KIND_OPEN, KIND), invite: [], where: [], side: { '-1': [], '1': [] }, games: cross(GAME_ASK, GAME_REC), tips: cross(TIP_OPEN, TIP),
     warm: cross(WARM, WARM_TAIL, (a, b) => a + b), street: cross(LOOK_OPEN, LOOK), xmas: season ? cross(NOEL_OPEN, NOEL) : [], rumour: {} };
-  for (const k in RUMOUR) book.rumour[k] = [...cross(RUMOUR_OPEN, RUMOUR[k], (a, b) => lang() === 'fr' && /que $/.test(a) && /^[aeiouyéêh]/i.test(b) && !/^(h|y)/i.test(b) ? a.slice(0, -2) + '’' + b : join(a, b)), ...SAW.filter(t => ({ drone: /drone/, car: /voiture rose/, bike: /vélo/, dino: /dinosaure/ })[k].test(t)).map(tr)];
+  for (const k in RUMOUR) book.rumour[k] = [...cross(RUMOUR_OPEN, RUMOUR[k], (a, b) => lang() === 'fr' && /que $/.test(a) && /^[aeiouyéêh]/i.test(b) && !/^(h|y)/i.test(b) ? a.slice(0, -2) + '’' + b : join(a, b)), ...ours(SAW).filter(t => ({ drone: /drone/, car: /voiture rose/, bike: /vélo/, dino: /dinosaure/ })[k].test(t)).map(tr)];
   const E = ELSE[lang()]; const INV = E ? E.in.map(f => [f]) : INVITE, inv = (f, P, a) => (E ? put(f[0], P) + tr(a) : f(P.au) + a), BY = E ? E.by.map(f => (P, N) => put(f, P, N)) : NEXT_TO, OVER = E ? E.over.map(f => (P, N) => put(f, P, N)) : ACROSS, SAME = E ? E.same.map(f => P => put(f, P)) : SAME_SIDE, FAR_ = E ? E.far.map(f => P => put(f, P)) : OTHER_SIDE;
   const named = s => (s && ((s.S && PLACES[s.S.go]) || LANDMARKS[s.id])) || null;
   const rows = { '-1': [], '1': [] }; for (const s of shops) rows[s.side < 0 ? -1 : 1].push(s); for (const k of [-1, 1]) rows[k].sort((a, b) => a.x0 - b.x0);
   const seen = new Set();
   for (const k of [-1, 1]) rows[k].forEach((s, i) => { const P = s.S && PLACES[s.S.go]; if (!P || !P.acts || seen.has(P)) return; seen.add(P);
-    for (const f of INV) for (const a of P.acts) book.invite.push(inv(f, P, a));
+    for (const f of INV) for (const a of ours(P.acts)) book.invite.push(inv(f, P, a));
     /* the doors touching this one, and the lot straight across the avenue */
     const L = rows[k][i - 1], R = rows[k][i + 1];
     for (const o of [L && Math.abs(L.x1 - s.x0) < .6 ? L : null, R && Math.abs(R.x0 - s.x1) < .6 ? R : null]) { const N = named(o); if (N && N !== P) for (const f of BY) book.where.push(f(P, N)); }
@@ -429,7 +431,7 @@ export function streetTalk(K, folk) {
     for (let tries = 0; tries < 5; tries++) {
       const key = kind === 'rumour' ? tell() : kind === 'hello' ? (isDay() ? 'helloDay' : 'helloNight') : kind === 'where' ? (Math.random() < .5 ? 'where' : side > 0 ? 'side1' : 'side-1') : kind;
       s = bags[key](); if (s && !lately.includes(s)) break; if (!s) kind = 'hello'; }
-    if (!s) s = 'Bonjour !'; lately.push(s); if (lately.length > 40) lately.shift(); return s; };
+    if (!s) s = tr('Bonjour !'); lately.push(s); if (lately.length > 40) lately.shift(); return s; };
 
   /* the planes: a white rounded balloon with a little tail, its foot on the speaker's head */
   const CW = 768, CH = 448, PW = 1.2, PH = PW * CH / CW, PAD = 30, TAIL = 44, INK = '#1b1f2a';

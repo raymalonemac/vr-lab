@@ -1,0 +1,255 @@
+// what the people of the street say
+La Magie de Pluuume ¦ Pluuume’s Magic ¦ La Magia de Pluuume ¦ Pluuume 的魔法 ¦ Pluuumeのまほう
+le club FlashMath ¦ the FlashMath club ¦ el club FlashMath ¦ FlashMath 俱乐部 ¦ FlashMathクラブ
+l’arcade du Palais des Pixels ¦ the Pixel Palace arcade ¦ el arcade del Palacio de Píxeles ¦ 像素宫游戏厅 ¦ ピクセル宮殿
+le musée ¦ the museum ¦ el museo ¦ 博物馆 ¦ 博物館
+le magasin de jouets ¦ the toy shop ¦ la juguetería ¦ 玩具店 ¦ おもちゃ屋
+le cinéma ¦ the cinema ¦ el cine ¦ 电影院 ¦ 映画館
+l’école de danse ¦ the dance school ¦ la escuela de baile ¦ 舞蹈学校 ¦ ダンス教室
+le Gas Station Music Studio ¦ the Gas Station Music Studio ¦ el Gas Station Music Studio ¦ Gas Station 音乐工作室 ¦ Gas Station音楽スタジオ
+la boutique La Cabine ¦ the Fitting Room shop ¦ la tienda El Probador ¦ 试衣间服装店 ¦ 試着室の店
+le café ¦ the café ¦ el café ¦ 咖啡馆 ¦ カフェ
+la galerie d’art ¦ the art gallery ¦ la galería de arte ¦ 画廊 ¦ ギャラリー
+le gym ¦ the gym ¦ el gimnasio ¦ 健身房 ¦ ジム
+le casse-croûte ¦ the diner ¦ la cafetería ¦ 快餐店 ¦ ダイナー
+la pizzeria ¦ the pizzeria ¦ la pizzería ¦ 披萨店 ¦ ピザ屋
+la librairie ¦ the bookshop ¦ la librería ¦ 书店 ¦ 本屋
+le disquaire ¦ the record shop ¦ la tienda de discos ¦ 唱片店 ¦ レコード屋
+le fleuriste ¦ the florist ¦ la floristería ¦ 花店 ¦ 花屋
+le barbier ¦ the barber ¦ la barbería ¦ 理发店 ¦ 床屋
+l’hôtel ¦ the hotel ¦ el hotel ¦ 酒店 ¦ ホテル
+le glacier ¦ the ice cream shop ¦ la heladería ¦ 冰淇淋店 ¦ アイス屋
+l’aquarium ¦ the aquarium ¦ el acuario ¦ 水族馆 ¦ 水族館
+le planétarium ¦ the planetarium ¦ el planetario ¦ 天文馆 ¦ プラネタリウム
+la salle de quilles ¦ the bowling alley ¦ la bolera ¦ 保龄球馆 ¦ ボウリング場
+la chocolaterie ¦ the chocolate shop ¦ la chocolatería ¦ 巧克力店 ¦ チョコレート屋
+l’animalerie ¦ the pet shop ¦ la tienda de mascotas ¦ 宠物店 ¦ ペット屋
+la caserne de pompiers ¦ the fire station ¦ el parque de bomberos ¦ 消防站 ¦ 消防署
+le luthier ¦ the violin maker ¦ la lutería ¦ 乐器店 ¦ 楽器屋
+le jardin d’hiver ¦ the winter garden ¦ el jardín de invierno ¦ 冬日花园 ¦ 冬の庭園
+l’atelier des lutins ¦ the elves’ workshop ¦ el taller de los duendes ¦ 小精灵工坊 ¦ 妖精の工房
+la patinoire ¦ the ice rink ¦ la pista de hielo ¦ 溜冰场 ¦ スケート場
+la cabane à sucre ¦ the sugar shack ¦ la cabaña de azúcar ¦ 枫糖小屋 ¦ メープル小屋
+le mini-golf ¦ the mini golf ¦ el minigolf ¦ 迷你高尔夫 ¦ ミニゴルフ
+l’atelier d’art ¦ the art studio ¦ el taller de arte ¦ 艺术工作室 ¦ アトリエ
+la boulangerie ¦ the bakery ¦ la panadería ¦ 面包店 ¦ パン屋
+le magasin de magie ¦ the magic shop ¦ la tienda de magia ¦ 魔术店 ¦ マジックの店
+le théâtre de marionnettes ¦ the puppet theatre ¦ el teatro de marionetas ¦ 木偶剧场 ¦ 人形劇場
+la piscine ¦ the pool ¦ la piscina ¦ 游泳池 ¦ プール
+la salle d’escalade ¦ the climbing gym ¦ la sala de escalada ¦ 攀岩馆 ¦ クライミングジム
+le club des trains ¦ the train club ¦ el club de los trenes ¦ 火车俱乐部 ¦ 鉄道クラブ
+la ludothèque ¦ the game library ¦ la ludoteca ¦ 桌游馆 ¦ ゲーム館
+la pharmacie ¦ the pharmacy ¦ la farmacia ¦ 药店 ¦ 薬局
+le comptoir à sushis ¦ the sushi bar ¦ la barra de sushi ¦ 寿司店 ¦ すし屋
+le labo ¦ the lab of the curious ¦ el laboratorio ¦ 实验室 ¦ 実験室
+l’horloger ¦ the clockmaker ¦ la relojería ¦ 钟表店 ¦ 時計屋
+la salle de trampolines ¦ the trampoline hall ¦ la sala de trampolines ¦ 蹦床馆 ¦ トランポリン場
+le bureau de poste ¦ the post office ¦ la oficina de correos ¦ 邮局 ¦ 郵便局
+le studio de télé ¦ the TV studio ¦ el estudio de televisión ¦ 电视台 ¦ テレビスタジオ
+le pub ¦ the pub ¦ el pub ¦ 酒吧 ¦ パブ
+le local à louer ¦ the shop for rent ¦ el local en alquiler ¦ 待租店铺 ¦ 貸し店舗
+le chantier ¦ the building site ¦ la obra ¦ 工地 ¦ 工事現場
+le rideau de fer ¦ the closed shutter ¦ la persiana cerrada ¦ 卷帘门 ¦ シャッターの店
+c’est le jeu le plus complet de la ville. ¦ it’s the biggest game in town. ¦ es el juego más completo de la ciudad. ¦ 那是城里最丰富的游戏。 ¦ 街でいちばんもりだくさんのゲームだよ。
+Pluuume le paresseux t’y attend avec sa baguette magique. ¦ Pluuume the sloth is waiting with his magic wand. ¦ Pluuume el perezoso te espera con su varita mágica. ¦ 树懒 Pluuume 拿着魔杖在等你。 ¦ ナマケモノのPluuumeが魔法のつえを持って待ってるよ。
+il y a onze jeux pour apprendre en s’amusant. ¦ there are eleven games to learn and have fun. ¦ hay once juegos para aprender divirtiéndose. ¦ 有十一个边玩边学的游戏。 ¦ 楽しく学べるゲームが11個あるよ。
+tu peux y colorier tout un livre. ¦ you can colour a whole book there. ¦ puedes colorear un libro entero. ¦ 你可以给整本书涂色。 ¦ ぬり絵の本がまるごと楽しめるよ。
+un petit train y fait le tour du sapin. ¦ a little train goes round the Christmas tree. ¦ un trenecito da vueltas al árbol de Navidad. ¦ 小火车绕着圣诞树跑。 ¦ 小さな汽車がツリーのまわりを走ってるよ。
+Abby et Salem le chat noir t’y attendent. ¦ Abby and Salem the black cat are waiting for you. ¦ Abby y Salem, el gato negro, te esperan. ¦ Abby 和黑猫 Salem 在等你。 ¦ Abbyと黒ねこのSalemが待ってるよ。
+tu y défies le chrono avec les multiplications et les divisions. ¦ you race the clock with times tables and divisions. ¦ desafías al reloj con multiplicaciones y divisiones. ¦ 用乘法和除法挑战时间。 ¦ かけ算とわり算でタイムに挑戦だよ。
+Fredja l’ourson t’y encourage à chaque carte. ¦ Fredja the bear cub cheers you on with every card. ¦ Fredja el osito te anima en cada carta. ¦ 小熊 Fredja 每张卡片都为你加油。 ¦ 子ぐまのFredjaが応援してくれるよ。
+douze cartes, un chrono, et des étoiles à gagner. ¦ twelve cards, a clock, and stars to win. ¦ doce cartas, un cronómetro y estrellas por ganar. ¦ 十二张卡片、计时，还能赢星星。 ¦ 12枚のカードと時計、そして星をゲット。
+tu peux y battre ton meilleur temps. ¦ you can beat your best time. ¦ puedes batir tu mejor tiempo. ¦ 你可以打破自己的最好成绩。 ¦ 自己のベストタイムをこえよう。
+les bornes y brillent de toutes les couleurs. ¦ the machines shine in every colour. ¦ las máquinas brillan de todos los colores. ¦ 街机闪着各种颜色。 ¦ ゲーム機が色とりどりに光ってるよ。
+c’est un vrai palais de pixels. ¦ it’s a real palace of pixels. ¦ es un verdadero palacio de píxeles. ¦ 真正的像素宫殿。 ¦ 本物のピクセルの宮殿だよ。
+il y a un dinosaure immense. ¦ there’s a huge dinosaur. ¦ hay un dinosaurio inmenso. ¦ 有一只巨大的恐龙。 ¦ とても大きな恐竜がいるよ。
+tu y verras les planètes de tout près. ¦ you’ll see the planets up close. ¦ verás los planetas de cerca. ¦ 你能近距离看行星。 ¦ 惑星をすぐ近くで見られるよ。
+les vitrines sont pleines de merveilles. ¦ the cases are full of wonders. ¦ las vitrinas están llenas de maravillas. ¦ 展柜里满是奇珍。 ¦ ショーケースはふしぎでいっぱい。
+un petit train y fait le tour du magasin. ¦ a little train goes all round the shop. ¦ un trenecito recorre toda la tienda. ¦ 小火车绕着店里跑。 ¦ 小さな汽車がお店を一周してるよ。
+il y a un ours en peluche géant. ¦ there’s a giant teddy bear. ¦ hay un oso de peluche gigante. ¦ 有一只巨型泰迪熊。 ¦ 大きなテディベアがいるよ。
+les étagères débordent de jouets. ¦ the shelves are bursting with toys. ¦ los estantes están repletos de juguetes. ¦ 架子上堆满了玩具。 ¦ たなはおもちゃであふれてるよ。
+on s’assoit dans un fauteuil de velours et le film commence. ¦ you sit in a velvet seat and the film begins. ¦ te sientas en una butaca de terciopelo y empieza la película. ¦ 坐上丝绒座椅，电影就开始。 ¦ ベルベットの席にすわると映画がはじまるよ。
+il y a toujours un film sur le grand écran. ¦ there’s always a film on the big screen. ¦ siempre hay una película en la gran pantalla. ¦ 大银幕上总有电影。 ¦ 大きなスクリーンでいつも映画をやってるよ。
+il y a même un comptoir à friandises. ¦ there’s even a candy counter. ¦ hasta hay un mostrador de golosinas. ¦ 还有糖果柜台。 ¦ お菓子のカウンターもあるよ。
+derrière la porte, il y a Bassliner 303, une machine à musique. ¦ behind the door is Bassliner 303, a music machine. ¦ tras la puerta está Bassliner 303, una máquina de música. ¦ 门后是音乐机器 Bassliner 303。 ¦ ドアの向こうに音楽マシンBassliner 303があるよ。
+tu y fabriques une ligne de basse qui fait danser. ¦ you make a bass line that gets people dancing. ¦ creas una línea de bajo que hace bailar. ¦ 你能做出让人跳舞的低音线。 ¦ みんなが踊るベースラインを作れるよ。
+c’est la fête, avec des lumières partout. ¦ it’s a party, with lights everywhere. ¦ es una fiesta, con luces por todas partes. ¦ 那里是派对，到处是灯光。 ¦ パーティーだよ、光がいっぱい。
+c’est le lab, là où tous les projets sont accrochés aux murs. ¦ it’s the lab, where all the projects hang on the walls. ¦ es el lab, con todos los proyectos en las paredes. ¦ 那是实验室，墙上挂着所有作品。 ¦ ラボだよ。作品がぜんぶ壁にかざってある。
+c’est la pièce où tout a commencé. ¦ it’s the room where it all began. ¦ es la sala donde todo empezó. ¦ 一切从那里开始。 ¦ すべてがはじまった部屋だよ。
+tu peux y changer de tenue autant que tu veux. ¦ you can change outfits as much as you like. ¦ puedes cambiarte de ropa cuanto quieras. ¦ 你想换多少套衣服都行。 ¦ 好きなだけ着がえられるよ。
+il y a des robes, des costumes et des coiffures. ¦ there are dresses, costumes and hairstyles. ¦ hay vestidos, disfraces y peinados. ¦ 有裙子、戏服和发型。 ¦ ドレスも衣装も髪型もあるよ。
+il y a un grand miroir pour t’admirer. ¦ there’s a big mirror to admire yourself. ¦ hay un gran espejo para admirarte. ¦ 有面大镜子可以照。 ¦ 大きな鏡があるよ。
+on s’y assoit sur un canapé bien moelleux. ¦ you sit on a nice soft sofa. ¦ te sientas en un sofá muy blandito. ¦ 可以坐在软软的沙发上。 ¦ ふかふかのソファーにすわれるよ。
+la vitrine est pleine de pâtisseries. ¦ the counter is full of pastries. ¦ la vitrina está llena de pasteles. ¦ 柜子里满是糕点。 ¦ ケースはケーキでいっぱい。
+chaque tableau est unique. ¦ every painting is one of a kind. ¦ cada cuadro es único. ¦ 每幅画都独一无二。 ¦ どの絵も世界にひとつだけ。
+il y a des sculptures étonnantes. ¦ there are amazing sculptures. ¦ hay esculturas asombrosas. ¦ 有令人惊叹的雕塑。 ¦ びっくりする彫刻があるよ。
+les tapis de course tournent tout seuls. ¦ the treadmills run by themselves. ¦ las cintas de correr giran solas. ¦ 跑步机会自己转。 ¦ ランニングマシンがひとりでに動いてるよ。
+il y a un sac de frappe qui se balance. ¦ there’s a swinging punching bag. ¦ hay un saco de boxeo que se balancea. ¦ 有个摇晃的沙袋。 ¦ ゆれるサンドバッグがあるよ。
+on s’assoit sur une banquette comme dans les films. ¦ you sit in a booth, like in the movies. ¦ te sientas en un banco como en las películas. ¦ 像电影里一样坐卡座。 ¦ 映画みたいなボックス席だよ。
+il est ouvert jour et nuit. ¦ it’s open day and night. ¦ está abierto día y noche. ¦ 日夜营业。 ¦ 昼も夜も開いてるよ。
+le grand four est tout au fond. ¦ the big oven is at the very back. ¦ el gran horno está al fondo. ¦ 大烤炉在最里面。 ¦ 大きなかまどが奥にあるよ。
+on y vend la pizza à la pointe. ¦ they sell pizza by the slice. ¦ venden pizza por porción. ¦ 那里单片卖披萨。 ¦ ピザをひと切れから買えるよ。
+il y a des fauteuils au fond pour lire tranquillement. ¦ there are armchairs at the back to read in peace. ¦ hay sillones al fondo para leer tranquilo. ¦ 里面有扶手椅可以安静看书。 ¦ 奥に静かに読めるいすがあるよ。
+Salem le chat dort sur le comptoir. ¦ Salem the cat sleeps on the counter. ¦ Salem el gato duerme en el mostrador. ¦ 黑猫 Salem 睡在柜台上。 ¦ ねこのSalemがカウンターでねてるよ。
+la platine tourne au fond du magasin. ¦ the turntable spins at the back. ¦ el tocadiscos gira al fondo. ¦ 唱机在店里面转着。 ¦ 奥でレコードが回ってるよ。
+c’est le paradis des amoureux de musique. ¦ it’s heaven for music lovers. ¦ es el paraíso de los amantes de la música. ¦ 那是音乐迷的天堂。 ¦ 音楽好きの天国だよ。
+il y a des fleurs partout. ¦ there are flowers everywhere. ¦ hay flores por todas partes. ¦ 到处都是花。 ¦ どこも花でいっぱい。
+les bouquets sont magnifiques. ¦ the bouquets are beautiful. ¦ los ramos son preciosos. ¦ 花束非常漂亮。 ¦ 花束がとてもきれいだよ。
+tu peux t’asseoir dans un grand fauteuil de barbier. ¦ you can sit in a big barber’s chair. ¦ puedes sentarte en un gran sillón de barbero. ¦ 你可以坐大大的理发椅。 ¦ 大きな床屋のいすにすわれるよ。
+on en ressort toujours de bonne humeur. ¦ everyone comes out in a good mood. ¦ siempre se sale de buen humor. ¦ 出来的人心情都很好。 ¦ みんなごきげんで出てくるよ。
+le hall est immense. ¦ the lobby is huge. ¦ el vestíbulo es enorme. ¦ 大堂非常大。 ¦ ロビーがとても広いよ。
+l’ascenseur fait semblant de monter, c’est rigolo. ¦ the lift pretends to go up, it’s funny. ¦ el ascensor finge que sube, es divertido. ¦ 电梯假装上升，真好玩。 ¦ エレベーターが上がるふりをするんだ、おもしろいよ。
+il y a des glaces et des bonbons. ¦ there are ice creams and sweets. ¦ hay helados y caramelos. ¦ 有冰淇淋和糖果。 ¦ アイスとお菓子があるよ。
+c’est tout rose et ça donne faim. ¦ it’s all pink and makes you hungry. ¦ es todo rosa y da hambre. ¦ 粉粉的，看了就饿。 ¦ ぜんぶピンクで、おなかがすいちゃう。
+un requin passe au-dessus de ta tête dans le tunnel de verre. ¦ a shark swims over your head in the glass tunnel. ¦ un tiburón pasa sobre tu cabeza en el túnel de cristal. ¦ 玻璃隧道里鲨鱼从你头顶游过。 ¦ ガラスのトンネルでサメが頭の上を通るよ。
+les méduses montent et descendent dans leurs grands tubes. ¦ the jellyfish drift up and down in their tall tubes. ¦ las medusas suben y bajan en sus grandes tubos. ¦ 水母在高高的管子里上下漂。 ¦ 大きな筒の中でクラゲがふわふわしてるよ。
+les huit planètes tournent autour du Soleil. ¦ the eight planets go round the Sun. ¦ los ocho planetas giran alrededor del Sol. ¦ 八大行星绕着太阳转。 ¦ 8つの惑星が太陽のまわりを回ってるよ。
+Saturne a ses anneaux, tu verras ! ¦ Saturn has its rings, you’ll see! ¦ ¡Saturno tiene sus anillos, ya verás! ¦ 你会看到土星的光环！ ¦ 土星には輪があるよ、見てね！
+les boules roulent toutes seules et font des abats. ¦ the balls roll by themselves and make strikes. ¦ las bolas ruedan solas y hacen plenos. ¦ 球会自己滚出全中。 ¦ ボールがひとりでに転がってストライク！
+tout brille en rose et en bleu. ¦ everything glows pink and blue. ¦ todo brilla en rosa y azul. ¦ 一切闪着粉色和蓝色。 ¦ ピンクと青に光ってるよ。
+une fontaine de chocolat coule au milieu. ¦ a chocolate fountain flows in the middle. ¦ una fuente de chocolate corre en el centro. ¦ 中间有巧克力喷泉。 ¦ まん中にチョコの噴水があるよ。
+ça sent bon le cacao jusque dans la rue. ¦ you can smell the cocoa from the street. ¦ huele a cacao hasta en la calle. ¦ 街上都能闻到可可香。 ¦ 通りまでカカオのいい香り。
+les chiots et les chatons jouent derrière la vitre. ¦ puppies and kittens play behind the glass. ¦ cachorros y gatitos juegan tras el cristal. ¦ 小狗小猫在玻璃后面玩。 ¦ 子犬と子ねこがガラスの向こうで遊んでるよ。
+il y a un perroquet rouge sur son perchoir. ¦ there’s a red parrot on its perch. ¦ hay un loro rojo en su percha. ¦ 架子上有只红鹦鹉。 ¦ 赤いオウムがいるよ。
+il y a un vrai gros camion rouge avec sa grande échelle. ¦ there’s a big red truck with its tall ladder. ¦ hay un gran camión rojo con su escalera. ¦ 有辆带云梯的大红车。 ¦ はしごつきの大きな赤い車があるよ。
+tu peux faire sonner la cloche. ¦ you can ring the bell. ¦ puedes tocar la campana. ¦ 你可以敲钟。 ¦ かねを鳴らせるよ。
+chaque instrument joue une note quand tu le vises. ¦ every instrument plays a note when you press it. ¦ cada instrumento toca una nota si lo apuntas. ¦ 对准乐器就会响。 ¦ ねらうと楽器が鳴るよ。
+des papillons volent partout autour de toi. ¦ butterflies fly all around you. ¦ las mariposas vuelan a tu alrededor. ¦ 蝴蝶在你身边飞舞。 ¦ ちょうちょがまわりを飛んでるよ。
+une cascade coule tout au fond. ¦ a waterfall flows at the back. ¦ una cascada cae al fondo. ¦ 最里面有瀑布。 ¦ 奥に滝があるよ。
+les lutins emballent les cadeaux sur le tapis roulant. ¦ the elves wrap the presents on the conveyor. ¦ los duendes envuelven regalos en la cinta. ¦ 小精灵在传送带上包礼物。 ¦ 妖精がプレゼントを包んでるよ。
+ton nom est sur la liste des enfants sages. ¦ your name is on the nice list. ¦ tu nombre está en la lista de los niños buenos. ¦ 你的名字在好孩子名单上。 ¦ きみの名前がいい子リストにあるよ。
+les patineurs tournent sur la glace. ¦ the skaters glide round the ice. ¦ los patinadores giran en el hielo. ¦ 溜冰的人在冰上转圈。 ¦ みんな氷の上をすべってるよ。
+on s’assoit dans les gradins avec un chocolat chaud. ¦ you sit in the stands with a hot chocolate. ¦ te sientas en las gradas con un chocolate caliente. ¦ 坐在看台上喝热巧克力。 ¦ 観客席でココアを飲めるよ。
+la tire d’érable coule sur la neige. ¦ hot maple taffy is poured on the snow. ¦ el caramelo de arce cae sobre la nieve. ¦ 热枫糖浇在雪上。 ¦ メープルキャンディーを雪にたらすよ。
+vise le violon : il joue un petit reel. ¦ aim at the fiddle: it plays a little reel. ¦ apunta al violín: toca una melodía. ¦ 对准小提琴，它会演奏。 ¦ バイオリンをねらうと鳴るよ。
+tout brille dans le noir. ¦ everything glows in the dark. ¦ todo brilla en la oscuridad. ¦ 一切在黑暗中发光。 ¦ ぜんぶ暗やみで光るよ。
+il y a un moulin, un volcan et une boucle. ¦ there’s a windmill, a volcano and a loop. ¦ hay un molino, un volcán y un rizo. ¦ 有风车、火山和回环。 ¦ 風車と火山とループがあるよ。
+le tour du potier tourne tout le temps. ¦ the potter’s wheel never stops. ¦ el torno del alfarero nunca para. ¦ 陶轮一直在转。 ¦ ろくろがずっと回ってるよ。
+il y a des chevalets et plein de couleurs. ¦ there are easels and lots of colours. ¦ hay caballetes y muchos colores. ¦ 有画架和好多颜色。 ¦ イーゼルと絵の具がいっぱい。
+les croissants sortent du four. ¦ the croissants are just out of the oven. ¦ los cruasanes salen del horno. ¦ 牛角包刚出炉。 ¦ クロワッサンが焼きたてだよ。
+ça sent le pain chaud. ¦ it smells of warm bread. ¦ huele a pan caliente. ¦ 有热面包的香味。 ¦ 焼きたてパンの香り。
+un lapin sort du chapeau quand tu le vises. ¦ a rabbit pops out of the hat when you aim at it. ¦ un conejo sale del sombrero si lo apuntas. ¦ 对准帽子就会跳出兔子。 ¦ ぼうしをねらうとうさぎが出るよ。
+la boule de cristal fait des étincelles. ¦ the crystal ball sparkles. ¦ la bola de cristal echa chispas. ¦ 水晶球会闪火花。 ¦ 水晶玉がキラキラするよ。
+Guignolet et le Loup jouent leur histoire. ¦ the puppet and the Wolf act out their story. ¦ el títere y el Lobo cuentan su historia. ¦ 木偶和大灰狼在演故事。 ¦ 人形とオオカミがお話をしてるよ。
+ça finit toujours par un goûter. ¦ it always ends with a snack. ¦ siempre acaba con una merienda. ¦ 结尾总是吃点心。 ¦ 最後はいつもおやつだよ。
+une grande glissade tourne jusqu’au bassin. ¦ a big slide winds down to the water. ¦ un gran tobogán gira hasta el agua. ¦ 大滑梯一直转到水里。 ¦ 大きなすべり台が水まで続くよ。
+il y a des chaises longues pour se reposer. ¦ there are deckchairs to rest on. ¦ hay tumbonas para descansar. ¦ 有躺椅可以休息。 ¦ 休めるいすがあるよ。
+les grimpeurs montent jusqu’au plafond. ¦ the climbers go right up to the ceiling. ¦ los escaladores suben hasta el techo. ¦ 攀岩的人爬到天花板。 ¦ 天井まで登ってるよ。
+le mur est plein de prises de toutes les couleurs. ¦ the wall is full of colourful holds. ¦ la pared está llena de presas de colores. ¦ 墙上满是彩色岩点。 ¦ 壁は色とりどりの石でいっぱい。
+trois petits trains tournent dans un village miniature. ¦ three little trains run through a tiny village. ¦ tres trenecitos recorren un pueblo en miniatura. ¦ 三列小火车在迷你村庄里跑。 ¦ ちいさな村を3つの汽車が走ってるよ。
+il y a un tunnel sous la montagne et un pont. ¦ there’s a tunnel under the mountain and a bridge. ¦ hay un túnel bajo la montaña y un puente. ¦ 有山洞隧道和桥。 ¦ 山のトンネルと橋があるよ。
+il y a un jeu d’échecs géant. ¦ there’s a giant chess set. ¦ hay un ajedrez gigante. ¦ 有巨型国际象棋。 ¦ 巨大なチェスがあるよ。
+les murs sont couverts de jeux de société. ¦ the walls are covered in board games. ¦ las paredes están llenas de juegos de mesa. ¦ 墙上全是桌游。 ¦ 壁いちめんボードゲームだよ。
+Nounours a besoin d’un docteur. ¦ Teddy needs a doctor. ¦ Osito necesita un doctor. ¦ 小熊需要医生。 ¦ くまちゃんにお医者さんが必要だよ。
+on peut se mesurer près de la porte. ¦ you can measure yourself by the door. ¦ puedes medirte junto a la puerta. ¦ 门边可以量身高。 ¦ ドアのそばで身長をはかれるよ。
+les petites assiettes passent devant toi sur un tapis roulant. ¦ little plates go by on a moving belt. ¦ los platitos pasan ante ti en una cinta. ¦ 小盘子从你面前转过。 ¦ 小さなお皿が目の前を回るよ。
+des carpes nagent près de la porte. ¦ koi swim near the door. ¦ unas carpas nadan junto a la puerta. ¦ 门边有锦鲤。 ¦ 入口でこいが泳いでるよ。
+on réveille un volcan. ¦ you wake up a volcano. ¦ se despierta un volcán. ¦ 可以唤醒火山。 ¦ 火山を起こせるよ。
+on souffle une bulle géante. ¦ you blow a giant bubble. ¦ se sopla una burbuja gigante. ¦ 可以吹巨型泡泡。 ¦ 大きなシャボン玉を作れるよ。
+toutes les horloges donnent l’heure vraie. ¦ every clock tells the real time. ¦ todos los relojes dan la hora real. ¦ 所有的钟都显示真实时间。 ¦ どの時計も本当の時間だよ。
+un coucou dort dans sa petite maison. ¦ a cuckoo sleeps in its little house. ¦ un cucú duerme en su casita. ¦ 布谷鸟睡在小屋里。 ¦ はとが小さな家でねてるよ。
+les sauteurs montent jusqu’aux nuages. ¦ the jumpers go up to the clouds. ¦ los saltadores llegan a las nubes. ¦ 大家跳到云那么高。 ¦ 雲までジャンプしてるよ。
+il y a une piscine de cubes en mousse. ¦ there’s a foam pit. ¦ hay una piscina de cubos de espuma. ¦ 有海绵池。 ¦ スポンジのプールがあるよ。
+on peut écrire au père Noël. ¦ you can write to Santa. ¦ puedes escribir a Papá Noel. ¦ 可以给圣诞老人写信。 ¦ サンタさんに手紙が書けるよ。
+les lettres voyagent dans un tube de verre. ¦ the letters travel through a glass tube. ¦ las cartas viajan por un tubo de cristal. ¦ 信件在玻璃管里旅行。 ¦ 手紙がガラスの管を旅するよ。
+tu peux changer la météo. ¦ you can change the weather. ¦ puedes cambiar el tiempo. ¦ 你可以改变天气。 ¦ 天気を変えられるよ。
+on s’assoit au pupitre des nouvelles. ¦ you sit at the news desk. ¦ te sientas en la mesa de noticias. ¦ 可以坐在新闻台前。 ¦ ニュースの席にすわれるよ。
+Bonjour ! ¦ Hello! ¦ ¡Hola! ¦ 你好！ ¦ こんにちは！
+Salut ! ¦ Hi! ¦ ¡Hola, hola! ¦ 嗨！ ¦ やあ！
+Coucou ! ¦ Hey there! ¦ ¡Hola, hola! ¦ 哈喽！ ¦ ハーイ！
+Salut toi ! ¦ Hi, you! ¦ ¡Hola, tú! ¦ 嗨，你好！ ¦ やあ、きみ！
+Oh, bonjour ! ¦ Oh, hello! ¦ ¡Oh, hola! ¦ 哦，你好！ ¦ あ、こんにちは！
+Bonsoir ! ¦ Good evening! ¦ ¡Buenas noches! ¦ 晚上好！ ¦ こんばんは！
+Oh, bonsoir ! ¦ Oh, good evening! ¦ ¡Oh, buenas noches! ¦ 哦，晚上好！ ¦ あ、こんばんは！
+Allô ! ¦ Hello there! ¦ ¡Qué tal! ¦ 你好呀！ ¦ どうも！
+Bienvenue en ville ! ¦ Welcome to town! ¦ ¡Bienvenido a la ciudad! ¦ 欢迎进城！ ¦ 街へようこそ！
+Ça fait plaisir de te voir ! ¦ Nice to see you! ¦ ¡Qué gusto verte! ¦ 很高兴见到你！ ¦ 会えてうれしいよ！
+Belle promenade à toi ! ¦ Have a lovely walk! ¦ ¡Que tengas un lindo paseo! ¦ 散步愉快！ ¦ いいお散歩を！
+Amuse-toi bien ! ¦ Have fun! ¦ ¡Diviértete! ¦ 玩得开心！ ¦ 楽しんでね！
+Fais comme chez toi ! ¦ Make yourself at home! ¦ ¡Estás en tu casa! ¦ 就当自己家一样！ ¦ 自分の家みたいにしてね！
+Tu vas adorer le quartier ! ¦ You’ll love the neighbourhood! ¦ ¡Te va a encantar el barrio! ¦ 你会爱上这里的！ ¦ この街、きっと好きになるよ！
+Ici, tout le monde est gentil ! ¦ Everyone is kind here! ¦ ¡Aquí todos son amables! ¦ 这里人人都友善！ ¦ ここの人はみんなやさしいよ！
+Il y a plein de choses à voir par ici ! ¦ There’s so much to see around here! ¦ ¡Hay mucho que ver por aquí! ¦ 这里有好多可看的！ ¦ 見るものがいっぱいだよ！
+Comment ça va ? ¦ How are you? ¦ ¿Cómo estás? ¦ 你好吗？ ¦ 元気？
+Quelle belle journée ! ¦ What a beautiful day! ¦ ¡Qué día tan bonito! ¦ 天气真好！ ¦ いい天気だね！
+Passe une belle journée ! ¦ Have a lovely day! ¦ ¡Que tengas un buen día! ¦ 祝你今天愉快！ ¦ よい一日を！
+Quelle belle soirée ! ¦ What a beautiful evening! ¦ ¡Qué noche tan bonita! ¦ 多美的夜晚！ ¦ すてきな夜だね！
+Regarde toutes ces étoiles ! ¦ Look at all those stars! ¦ ¡Mira cuántas estrellas! ¦ 看那么多星星！ ¦ 見て、星がいっぱい！
+Tu sais quoi ? ¦ You know what? ¦ ¿Sabes qué? ¦ 你知道吗？ ¦ ねえ、知ってる？
+Vraiment, ¦ Really, ¦ De verdad, ¦ 真的， ¦ ほんとうに、
+Entre nous, ¦ Between us, ¦ Entre nosotros, ¦ 悄悄说， ¦ ここだけの話、
+tu as un sourire qui fait du bien. ¦ your smile does people good. ¦ tu sonrisa alegra a la gente. ¦ 你的笑容很温暖。 ¦ きみの笑顔は元気をくれるよ。
+ton avatar est vraiment réussi. ¦ your avatar looks great. ¦ tu avatar quedó genial. ¦ 你的形象真棒。 ¦ きみのアバター、すてきだね。
+tu as beaucoup de style. ¦ you have lots of style. ¦ tienes mucho estilo. ¦ 你很有风格。 ¦ おしゃれだね。
+tu illumines toute la rue. ¦ you light up the whole street. ¦ iluminas toda la calle. ¦ 你照亮了整条街。 ¦ きみがいると通りが明るいよ。
+tu es capable de grandes choses. ¦ you can do great things. ¦ eres capaz de grandes cosas. ¦ 你能做大事。 ¦ きみはすごいことができるよ。
+tu apprends vite, c’est certain. ¦ you learn fast, that’s for sure. ¦ aprendes rápido, seguro. ¦ 你学得真快。 ¦ おぼえるのが早いね。
+ta bonne humeur est contagieuse. ¦ your good mood is catching. ¦ tu buen humor se contagia. ¦ 你的好心情会传染。 ¦ きみのごきげんはうつるよ。
+bravo pour ta curiosité. ¦ well done for being so curious. ¦ bravo por tu curiosidad. ¦ 你的好奇心真棒。 ¦ いろいろ知りたがるのはすてきだね。
+tu comptes beaucoup. ¦ you matter a lot. ¦ eres muy importante. ¦ 你很重要。 ¦ きみは大切な人だよ。
+tu as plus de courage que tu ne le crois. ¦ you’re braver than you think. ¦ eres más valiente de lo que crees. ¦ 你比自己想的更勇敢。 ¦ 思ってるより勇気があるよ。
+ton imagination est un trésor. ¦ your imagination is a treasure. ¦ tu imaginación es un tesoro. ¦ 你的想象力是宝藏。 ¦ きみの想像力は宝物だよ。
+tu vas faire des merveilles. ¦ you’ll do wonders. ¦ harás maravillas. ¦ 你会创造奇迹。 ¦ きっとすごいことをするよ。
+Tu aimes jouer ? ¦ Do you like to play? ¦ ¿Te gusta jugar? ¦ 你喜欢玩吗？ ¦ 遊ぶの好き？
+Tu cherches un jeu ? ¦ Looking for a game? ¦ ¿Buscas un juego? ¦ 在找游戏吗？ ¦ ゲームをさがしてる？
+Besoin d’une idée ? ¦ Need an idea? ¦ ¿Necesitas una idea? ¦ 需要点子吗？ ¦ 何しようかな？
+Première visite ? ¦ First visit? ¦ ¿Primera visita? ¦ 第一次来吗？ ¦ はじめて来た？
+La Magie de Pluuume est le jeu le plus complet de la ville. ¦ Pluuume’s Magic is the biggest game in town. ¦ La Magia de Pluuume es el juego más completo de la ciudad. ¦ Pluuume 的魔法是城里最丰富的游戏。 ¦ Pluuumeのまほうは街でいちばんのゲームだよ。
+Commence par La Magie de Pluuume, tu ne le regretteras pas. ¦ Start with Pluuume’s Magic, you won’t regret it. ¦ Empieza por La Magia de Pluuume, no te arrepentirás. ¦ 先玩 Pluuume 的魔法，不会后悔。 ¦ まずはPluuumeのまほうがおすすめ。
+Au club FlashMath, tu défies le chrono. ¦ At the FlashMath club, you race the clock. ¦ En el club FlashMath desafías al reloj. ¦ 在 FlashMath 俱乐部挑战时间。 ¦ FlashMathクラブでタイムに挑戦。
+À La Cabine, tu habilles ton avatar comme tu veux. ¦ At the Fitting Room, you dress your avatar as you like. ¦ En El Probador vistes tu avatar como quieras. ¦ 在试衣间随意打扮你的形象。 ¦ 試着室でアバターを好きに着がえよう。
+L’arcade du Palais des Pixels brille de mille feux. ¦ The Pixel Palace arcade is all lit up. ¦ El Palacio de Píxeles brilla con mil luces. ¦ 像素宫闪闪发光。 ¦ ピクセル宮殿がキラキラしてるよ。
+Au magasin de jouets, un train tourne sans s’arrêter. ¦ At the toy shop, a train goes round and round. ¦ En la juguetería, un tren no deja de girar. ¦ 玩具店里小火车一直在跑。 ¦ おもちゃ屋で汽車がぐるぐる走ってるよ。
+Astuce : ¦ Tip: ¦ Truco: ¦ 小窍门： ¦ ヒント：
+Le savais-tu ? ¦ Did you know? ¦ ¿Lo sabías? ¦ 你知道吗？ ¦ 知ってた？
+Bon à savoir : ¦ Good to know: ¦ Bueno saberlo: ¦ 记住哦： ¦ おぼえておこう：
+Psst… ¦ Psst… ¦ Psst… ¦ 嘘…… ¦ しーっ…
+le bouton X de la manette gauche sort ton téléphone. ¦ the X button on the left controller takes out your phone. ¦ el botón X del mando izquierdo saca tu teléfono. ¦ 左手柄的 X 键会拿出手机。 ¦ 左コントローラーのXでスマホが出るよ。
+sur la carte, tu vises un endroit, tu appuies, et tu y es tout de suite. ¦ on the map, aim at a place, press, and you’re there. ¦ en el mapa, apunta a un lugar, pulsa y ya estás allí. ¦ 在地图上点一个地方就能马上到。 ¦ 地図で場所を押すとすぐ行けるよ。
+la carte de tous les endroits est dans ton téléphone. ¦ the map of every place is in your phone. ¦ el mapa de todos los lugares está en tu teléfono. ¦ 手机里有所有地方的地图。 ¦ ぜんぶの場所の地図がスマホにあるよ。
+ton téléphone change le jour en nuit, et la nuit en jour. ¦ your phone turns day into night, and night into day. ¦ tu teléfono cambia el día en noche y la noche en día. ¦ 手机能切换白天和黑夜。 ¦ スマホで昼と夜を変えられるよ。
+ton téléphone prend des photos, et même des égoportraits. ¦ your phone takes photos, even selfies. ¦ tu teléfono saca fotos, hasta selfis. ¦ 手机能拍照，还能自拍。 ¦ スマホで写真も自撮りもできるよ。
+pour entrer quelque part, tu vises la porte et tu appuies sur la gâchette. ¦ to go in somewhere, aim at the door and pull the trigger. ¦ para entrar, apunta a la puerta y aprieta el gatillo. ¦ 想进门就对准门扣扳机。 ¦ 入る時はドアをねらってトリガーを引いてね。
+les voitures s’arrêtent quand tu traverses. ¦ the cars stop when you cross. ¦ los coches paran cuando cruzas. ¦ 你过马路时车会停。 ¦ 道をわたると車は止まるよ。
+sur un téléphone, tu touches une porte pour entrer. ¦ on a phone, touch a door to go in. ¦ en un teléfono, toca una puerta para entrar. ¦ 用手机时点门就能进。 ¦ スマホではドアをタッチして入るよ。
+Prends bien soin de toi. ¦ Take good care of yourself. ¦ Cuídate mucho. ¦ 好好照顾自己。 ¦ 体に気をつけてね。
+N’oublie pas de sourire à quelqu’un aujourd’hui. ¦ Don’t forget to smile at someone today. ¦ No olvides sonreírle a alguien hoy. ¦ 今天别忘了对人微笑。 ¦ 今日だれかに笑いかけてね。
+Un sourire, ça ne coûte rien et ça fait du bien. ¦ A smile costs nothing and feels good. ¦ Una sonrisa no cuesta nada y hace bien. ¦ 微笑不花钱，却让人开心。 ¦ 笑顔はタダで、みんなうれしいよ。
+La gentillesse, c’est contagieux. ¦ Kindness is catching. ¦ La amabilidad se contagia. ¦ 善意会传染。 ¦ やさしさはうつるよ。
+Les erreurs, ça aide à grandir. ¦ Mistakes help you grow. ¦ Los errores ayudan a crecer. ¦ 错误帮助你成长。 ¦ まちがいは成長のもと。
+Un pas après l’autre, on va loin. ¦ One step at a time, you go far. ¦ Paso a paso se llega lejos. ¦ 一步一步，能走很远。 ¦ 一歩ずつで遠くまで行けるよ。
+On est mieux ensemble. ¦ We’re better together. ¦ Juntos estamos mejor. ¦ 在一起更好。 ¦ いっしょがいいね。
+Reviens nous voir quand tu veux. ¦ Come back whenever you like. ¦ Vuelve cuando quieras. ¦ 随时回来看我们。 ¦ いつでもまた来てね。
+À bientôt ! ¦ See you soon! ¦ ¡Hasta pronto! ¦ 回头见！ ¦ またね！
+Et amuse-toi bien ! ¦ And have fun! ¦ ¡Y diviértete! ¦ 玩得开心！ ¦ 楽しんでね！
+Regarde : ¦ Look: ¦ Mira: ¦ 看： ¦ 見て：
+Tu as vu ? ¦ Did you see? ¦ ¿Has visto? ¦ 看到了吗？ ¦ 見た？
+les taxis jaunes n’arrêtent jamais de passer. ¦ the yellow cabs never stop going by. ¦ los taxis amarillos no paran de pasar. ¦ 黄色出租车来来往往。 ¦ 黄色いタクシーがいつも通るよ。
+les pigeons s’envolent quand on s’approche. ¦ the pigeons fly off when you come near. ¦ las palomas vuelan cuando te acercas. ¦ 一靠近鸽子就飞了。 ¦ 近づくとハトが飛ぶよ。
+l’enseigne du cinéma clignote sans arrêt. ¦ the cinema sign never stops flashing. ¦ el letrero del cine no para de parpadear. ¦ 电影院的招牌一直闪。 ¦ 映画館の看板がずっとチカチカ。
+un chien doré promène son maître. ¦ a golden dog is walking its owner. ¦ un perro dorado pasea a su dueño. ¦ 一只金毛在遛主人。 ¦ 金色の犬が飼い主を散歩させてるよ。
+chaque porte cache un endroit différent. ¦ every door hides a different place. ¦ cada puerta esconde un lugar distinto. ¦ 每扇门后都是不同的地方。 ¦ どのドアもちがう場所につながってるよ。
+la rue continue aussi loin que tu regardes. ¦ the street goes on as far as you can see. ¦ la calle sigue hasta donde alcanza la vista. ¦ 街道一眼望不到头。 ¦ 通りはずっと続いてるよ。
+Joyeux Noël ! ¦ Merry Christmas! ¦ ¡Feliz Navidad! ¦ 圣诞快乐！ ¦ メリークリスマス！
+Joyeuses fêtes ! ¦ Happy holidays! ¦ ¡Felices fiestas! ¦ 节日快乐！ ¦ ハッピーホリデー！
+Ho ho ho ! ¦ Ho ho ho! ¦ ¡Jo, jo, jo! ¦ 呵呵呵！ ¦ ホーホーホー！
+La neige rend la rue toute douce. ¦ The snow makes the street so soft. ¦ La nieve pone la calle muy suave. ¦ 雪让街道变得柔软。 ¦ 雪で通りがふんわりしてるね。
+Il y a un grand sapin illuminé au coin de la rue. ¦ There’s a big lit-up tree on the corner. ¦ Hay un gran árbol iluminado en la esquina. ¦ 街角有棵亮闪闪的大圣诞树。 ¦ 角に光る大きなツリーがあるよ。
+Les lumières de Noël brillent de toutes les couleurs. ¦ The Christmas lights shine in every colour. ¦ Las luces de Navidad brillan de todos los colores. ¦ 圣诞灯五颜六色。 ¦ クリスマスの明かりが色とりどり。
+Le père Noël est chez Pluuume, va vite le voir. ¦ Santa is at Pluuume’s, go and see him. ¦ Papá Noel está con Pluuume, ve a verlo. ¦ 圣诞老人在 Pluuume 家，快去看。 ¦ サンタさんがPluuumeのところにいるよ。
+N’oublie pas ta tuque et tes mitaines. ¦ Don’t forget your hat and mittens. ¦ No olvides el gorro y los guantes. ¦ 别忘了帽子和手套。 ¦ ぼうしと手ぶくろを忘れないでね。
+As-tu écrit ta lettre au père Noël ? ¦ Have you written to Santa? ¦ ¿Ya escribiste a Papá Noel? ¦ 给圣诞老人写信了吗？ ¦ サンタさんに手紙書いた？
+Ça donne envie d’un bon chocolat chaud. ¦ It makes you want a nice hot chocolate. ¦ Dan ganas de un chocolate caliente. ¦ 好想喝杯热巧克力。 ¦ ココアが飲みたくなるね。
+On raconte que ¦ They say ¦ Cuentan que ¦ 听说 ¦ うわさでは、
+Il paraît que ¦ I hear ¦ Parece que ¦ 据说 ¦ 聞いた話だと、
+Tu as entendu la rumeur ? ¦ Have you heard the rumour? ¦ ¿Has oído el rumor? ¦ 听过传闻吗？ ¦ うわさ聞いた？
+il y a un drone caché quelque part, et qu’on peut le piloter. ¦ there’s a drone hidden somewhere, and you can fly it. ¦ hay un dron escondido y se puede pilotar. ¦ 某处藏着一架可以开的无人机。 ¦ どこかに乗れるドローンがかくれてるって。
+depuis un drone, la ville est encore plus belle. ¦ the city is even prettier from a drone. ¦ desde un dron la ciudad es aún más bella. ¦ 从无人机上看城市更美。 ¦ ドローンから見る街はもっときれいだって。
+la voiture rose n’attend qu’un conducteur. ¦ the pink car is just waiting for a driver. ¦ el coche rosa solo espera un conductor. ¦ 粉色汽车只等司机。 ¦ ピンクの車が運転手を待ってるって。
+on peut partir en balade avec la voiture rose. ¦ you can go for a drive in the pink car. ¦ se puede pasear en el coche rosa. ¦ 可以开粉色汽车兜风。 ¦ ピンクの車でドライブできるって。
+on peut prendre un vélo et pédaler dans toute la ville. ¦ you can take a bike and ride all over town. ¦ se puede tomar una bici y recorrer la ciudad. ¦ 可以骑自行车逛全城。 ¦ 自転車で街じゅう走れるって。
+le meilleur moyen de visiter, c’est à vélo. ¦ the best way to look around is by bike. ¦ la mejor forma de visitar es en bici. ¦ 骑车游览最好。 ¦ 見てまわるなら自転車がいちばんだって。
+des dinosaures très gentils vivent à l’extérieur de la ville. ¦ very friendly dinosaurs live outside the city. ¦ unos dinosaurios muy amables viven fuera de la ciudad. ¦ 城外住着很友善的恐龙。 ¦ 街の外にやさしい恐竜がいるって。
+un long cou dépasse des arbres, là-bas, en dehors de la ville. ¦ a long neck sticks out above the trees, out of town. ¦ un cuello largo asoma entre los árboles, fuera de la ciudad. ¦ 城外树上伸出一条长脖子。 ¦ 街の外の木の上に長い首が見えるって。
+J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure. ¦ I saw a dinosaur yesterday, out of town! It smiled at me, I swear. ¦ ¡Ayer vi un dinosaurio fuera de la ciudad! Me sonrió, te lo juro. ¦ 昨天我在城外看到恐龙！它对我笑了，真的。 ¦ きのう街の外で恐竜を見たよ！笑ってくれたんだ、ほんとに。
+J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial ! ¦ I rode round the city this morning. Try it, it’s great! ¦ Esta mañana recorrí la ciudad en bici. ¡Pruébalo, es genial! ¦ 今早我骑车绕城一圈。试试吧，太棒了！ ¦ 今朝自転車で街を一周したよ。やってみて、最高！
