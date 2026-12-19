@@ -108,7 +108,7 @@ export function cityCoaster(K) {
   /* the landing square, the button, how to ride */
   put('box', 'paint', 9, .02, 9, PAD.x, RY + .05, PAD.z, '#f2c81f'); put('box', 'paint', 8, .024, 8, PAD.x, RY + .055, PAD.z, '#2c2d31'); put('box', 'paint', 4.6, .028, .7, PAD.x, RY + .06, PAD.z, '#f2c81f'); put('box', 'paint', .7, .028, 4.6, PAD.x, RY + .062, PAD.z, '#f2c81f');
   for (const [dx, dz] of [[-4.2, -4.2], [4.2, -4.2], [-4.2, 4.2], [4.2, 4.2]]) { put('cyl', 'glow', .2, .1, .2, PAD.x + dx, RY + .08, PAD.z + dz, '#4aa8ff'); halo(PAD.x + dx, RY + .2, PAD.z + dz, '#3a98ff', 'm', .5); }
-  K.coasterPts = k.P.filter((_, i) => i % 3 === 0).map(p => [CO.x + p[0], CO.z + p[2]]); K.coasterPad = PAD;   /* for whoever shares the clearing */
+  K.coasterXYZ = k.P.filter((_, i) => i % 6 === 0).map(p => [CO.x + p[0], RY + p[1], CO.z + p[2]]); K.coasterPts = k.P.filter((_, i) => i % 3 === 0).map(p => [CO.x + p[0], CO.z + p[2]]); K.coasterPad = PAD;   /* for whoever shares the clearing */
   const BT = { x: PAD.x - 7, z: PAD.z - 2 }; put('cyl', 'metal', .3, 1.1, .3, BT.x, RY + .55, BT.z, '#2a3a5a');
   const btn = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .16, 24), new THREE.MeshBasicMaterial({ color: '#2aff7a', toneMapped: false })); btn.position.set(BT.x, RY + 1.2, BT.z); btn.rotation.x = .5; btn.name = 'coaster-go'; group.add(btn); keys.push(btn); halo(BT.x, RY + 1.3, BT.z, '#2aff7a', 'm', .8);
   { const t = tex(768, 512, (g, w, h) => { g.fillStyle = '#f1ecdc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#16406a'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#16406a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 58px ${BLACK}`; g.fillText('TONNERRE BORÉAL', w / 2, 70, w - 60);

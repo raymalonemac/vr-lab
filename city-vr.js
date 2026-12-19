@@ -258,7 +258,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   };
   /* every house has a roof (seen from the air) and is something a flying thing can bump into: [x0, x1, z0, z1, top] */
   const solids = [], ROOF = ['#2b2c30', '#3a3a3e', '#4a4640', '#34363a', '#56544e', '#3f4a44', '#6a6c70', '#44403c'];
-  const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); if (x1 > -240 && x0 < 240 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
+  const allRoofs = [];
+  const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); allRoofs.push([x0, x1, z0, z1, h]); if (x1 > -240 && x0 < 240 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
   let alley = null;
   /* a named lot on the walkable blocks: a front painted for it alone, plain party walls, and on the block's two ends a wall of windows over small shops */
   const shops = []; let bn = 0;   /* bn: every house its own number, for a look of its own */
@@ -334,7 +335,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
   const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
-  const K = { seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { allRoofs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
