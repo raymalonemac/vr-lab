@@ -18,8 +18,8 @@ const read = async (ac, id) => { if (!kept.has(id)) kept.set(id, fetch(new URL(i
 const browser = t => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(t), c = code(), v = S.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === c.slice(0, 2)); u.lang = c; u.voice = v.find(v => v.lang.replace('_', '-') === c) || v[0] || null; u.rate = .95; S.speak(u); return true; } catch (_) { return false; } };
 export const hush = () => { turn++; try { src && src.stop(); } catch (_) {} src = null; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (_) {} };
 export function ready(lines) { const ac = context(); if (ac) ids().then(s => { for (const l of lines) { const i = idOf(tr(l)); if (s.has(i)) read(ac, i).catch(() => {}); } }); }
-/* French lines are named by their words; the others by their language and their words */
-const idOf = t => lineId(lang() === 'fr' ? t : lang() + '|' + t);
+/* French lines are named by their words; the others by their language and their words (2: said by Annette's sister of that language) */
+const idOf = t => lineId(lang() === 'fr' ? t : lang() + '2|' + t);
 export function say(fr) { hush(); const t = tr(fr), me = turn, ac = context(), id = idOf(t);
   (async () => { if (!ac || !(await ids()).has(id)) throw 0; const b = await read(ac, id); if (me !== turn) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.25; s.connect(g).connect(ac.destination); s.onended = () => { if (src === s) src = null; }; s.start(); src = s; })().catch(() => { if (me === turn) browser(t); });
   return true; }
