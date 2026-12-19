@@ -38,7 +38,7 @@ export function xmas(K) {
   const runs = (a, b, stop, fn) => { let s = null; for (let x = a; x <= b; x += .25) { if (!stop(x)) { if (s === null) s = x; } else if (s !== null) { fn(s, x - .25); s = null; } } if (s !== null) fn(s, b); };
   const heap = (x, z, r, h) => grid(FINE ? 9 : 18, FINE ? 16 : 34, (u, v) => { const a = v * Math.PI * 2, k = r * u * (1 + .22 * (nz2(Math.cos(a) * 1.6 + x, Math.sin(a) * 1.6 + z) - .5) * 2), px = x + Math.cos(a) * k, pz = z - Math.sin(a) * k; return [px, -.03 + h * Math.pow(Math.cos(Math.min(1, u) * Math.PI / 2), 1.4) * (1 + rough(px, pz) * .7), pz]; });
   for (const side of [-1, 1]) { runs(-LEN - 40, LEN + 40, x => curbGap(x, side), (a, b) => ridge(a, b, side * (RW + .48), side, 1.05, .34, 0));
-    for (const cx of CX) for (const sx of [-1, 1]) heap(cx + sx * (CH + 2.7), side * (HALF - 1.0), 1.15 + rnd() * .35, .55 + rnd() * .3); }   /* the corner piles */
+    for (const cx of CX) for (const sx of [-1, 1]) heap(cx + sx * (CH + 2.7), side * (HALF - 1.0), 1.3 + rnd() * .4, .30 + rnd() * .18); }   /* the corner piles */
   for (const s of shops) { const xc = (s.x0 + s.x1) / 2, doors = s.id === 'cinema' ? [s.x0 + s.w * .29, s.x0 + s.w * .71] : [s.door ? s.door.x : xc];
     runs(s.x0 + .1, s.x1 - .1, x => doors.some(dx => Math.abs(x - dx) < 1.35), (a, b) => ridge(a, b, s.zf - s.side * .02, -s.side, .5, .2, 1));   /* drifted against the wall, the doorways kept clear */
     put('box', 'snow', s.w - .1, .08, .36, xc, GF + .25, s.zf - s.side * .14, SNOW); put('box', 'snow', s.w - .1, .1, .34, xc, s.h + .54, s.zf + s.side * .15, SNOW);                                   /* on the ledge over the shop, and along the roof */

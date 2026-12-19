@@ -1,3 +1,6 @@
+import { snowy as icy } from './season.js';
+import { pigeonFlock } from './pigeons.js';
+const hash1 = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 import { adsToday, fit, onGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — what stands on the sidewalks, and the pigeons.
@@ -160,17 +163,16 @@ export function streetThings(K) {
   /* ---- pigeons: they peck about the sidewalk, sit on the lamps and ledges, and fly off when you walk into them ---- */
   { const N = low ? 12 : 24, perches = [], homes = [];
     for (const [x, side] of lampAt) if (Math.abs(x) < LEN) perches.push([x, 9.08, side * (RW + .55 - .9 - rnd() * 1.2)]);
-    for (const s of shops) for (let i = 0; i < 2; i++) perches.push([s.x0 + 1 + rnd() * (s.w - 2), GF + .23, s.zf - s.side * .22]);
+    for (const s of shops) for (let i = 0; i < 2; i++) perches.push([s.x0 + 1 + rnd() * (s.w - 2), GF + (icy() ? .292 : .23), s.zf - s.side * .22]);
     for (const b of spots.bench || []) homes.push([b.x + 1.6, b.z]); homes.push([6.5, -(RW + 2.4)], [-3, RW + 1.6], [-16, -(RW + 1.8)], [26, RW + 2], [-40, RW + 1.6]);
-    const body = new THREE.InstancedMesh(new THREE.SphereGeometry(.5, 8, 6), new THREE.MeshStandardMaterial({ roughness: .7 }), N * 2), flat = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .8 }), N * 3);
-    body.frustumCulled = flat.frustumCulled = false; group.add(body, flat);
+    const dry = z => Math.sign(z || 1) * Math.max(RW + 1.35, Math.min(HALF - .75, Math.abs(z)));   /* never in the snow bank, nor through the wall */
+    const flock = pigeonFlock(THREE, group, N, { env: K.ENV }), TONES = ['#ffffff', '#ffffff', '#e8e6e2', '#c9c2bb', '#a8a4a6', '#f4efe8'];
     const birds = [], col = new THREE.Color();
     for (let i = 0; i < N; i++) { const ground = i < N * .6, h = pick(homes), p = pick(perches), b = { mode: ground ? 'ground' : 'perch', x: ground ? h[0] + (rnd() - .5) * 2 : p[0], y: ground ? 0 : p[1], z: ground ? h[1] + (rnd() - .5) * 1.6 : p[2], yaw: rnd() * 6.28, t: rnd() * 5, home: h, bob: rnd() * 9, tx: 0, tz: 0, walk: 0 };
-      birds.push(b); const g0 = .34 + rnd() * .3; body.setColorAt(i * 2, col.setRGB(g0, g0, g0 * 1.06)); body.setColorAt(i * 2 + 1, col.setRGB(g0 * .55, g0 * .7, g0 * .68)); for (let k = 0; k < 3; k++) flat.setColorAt(i * 3 + k, col.setRGB(g0 * .6, g0 * .6, g0 * .66)); }
-    const M = new THREE.Matrix4(), L = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), cam = new THREE.Vector3();
-    const part = (mesh, idx, px, py, pz, sx, sy, sz, rx = 0, rz = 0) => { L.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, 0, rz)), sc.set(sx, sy, sz)); mesh.setMatrixAt(idx, L.premultiply(M)); };
-    const fly = (b, x, y, z, then) => { b.mode = 'fly'; b.sx = b.x; b.sy = b.y; b.sz = b.z; b.ex = x; b.ey = y; b.ez = z; b.then = then; b.t = 0; b.dur = Math.max(1.1, Math.hypot(x - b.x, y - b.y, z - b.z) / 7); b.yaw = Math.atan2(x - b.x, z - b.z); };
-    ticks.push((t, dt) => { camera.getWorldPosition(cam); group.worldToLocal(cam);
+      birds.push(b); }
+    const cam = new THREE.Vector3(); let toned = false;
+    const fly = (b, x, y, z, then) => { b.mode = 'fly'; if (then === 'ground') z = dry(z); b.sx = b.x; b.sy = b.y; b.sz = b.z; b.ex = x; b.ey = y; b.ez = z; b.then = then; b.t = 0; b.dur = Math.max(1.1, Math.hypot(x - b.x, y - b.y, z - b.z) / 7); b.yaw = Math.atan2(x - b.x, z - b.z); };
+    ticks.push((t, dt) => { camera.getWorldPosition(cam); group.worldToLocal(cam); if (!flock.ready) return;
       birds.forEach((b, i) => { b.t += dt; let pitch = 0, flap = 0, bob = 0;
         if (b.mode === 'ground') { if (Math.hypot(cam.x - b.x, cam.z - b.z) < 2.3) { const p = pick(perches); fly(b, p[0], p[1], p[2], 'perch'); }
           else if (b.walk > 0) { b.walk -= dt; b.x += Math.sin(b.yaw) * dt * .28; b.z += Math.cos(b.yaw) * dt * .28; bob = Math.sin(t * 16 + b.bob) * .02; }
@@ -179,15 +181,12 @@ export function streetThings(K) {
         } else if (b.mode === 'perch') { if (b.t > 14 + (i % 7) * 5) { if (rnd() < .5) { const h = pick(homes); b.home = h; fly(b, h[0] + (rnd() - .5) * 2, 0, h[1] + (rnd() - .5) * 1.4, 'ground'); } else { const p = pick(perches); fly(b, p[0], p[1], p[2], 'perch'); } } }
         else { const k = Math.min(1, b.t / b.dur), s = k * k * (3 - 2 * k); b.x = b.sx + (b.ex - b.sx) * s; b.z = b.sz + (b.ez - b.sz) * s; b.y = b.sy + (b.ey - b.sy) * s + Math.sin(k * Math.PI) * (1.2 + Math.abs(b.ey - b.sy) * .15); flap = Math.sin(t * 34 + b.bob); pitch = -.25;
           if (k >= 1) { b.mode = b.then; b.t = -rnd() * 3; b.y = b.ey; b.walk = 0; } }
-        M.compose(v.set(b.x, b.y, b.z), q.setFromEuler(e.set(0, b.yaw, 0)), sc.set(1, 1, 1));
-        const fl = b.mode === 'fly';
-        part(body, i * 2, 0, .1, 0, .13, .12, .25, fl ? -.2 : -.35 + pitch * .5); part(body, i * 2 + 1, 0, fl ? .13 : .2 - pitch * .13 + bob, fl ? .15 : .1 + pitch * .06, .075, .075, .085);
-        part(flat, i * 3, 0, fl ? .1 : .08, -.17, .075, .014, .13, fl ? 0 : .35);
-        if (fl) { part(flat, i * 3 + 1, -.19, .12, .02, .3, .012, .15, 0, -flap * .9); part(flat, i * 3 + 2, .19, .12, .02, .3, .012, .15, 0, flap * .9); }
-        else { part(flat, i * 3 + 1, -.066, .11, -.02, .02, .08, .2, -.3); part(flat, i * 3 + 2, .066, .11, -.02, .02, .08, .2, -.3); }
+        if (b.mode === 'ground') b.z = dry(b.z);
+        /* feet on whatever it stands on: the sidewalk, the top of a lamp, a ledge. Walking, the head waits, then catches up */
+        const fl = b.mode === 'fly'; if (fl && b.ready !== false) { const k = Math.min(1, b.t / b.dur); b.flap = k > .9 ? .9 + Math.sin(t * 22 + b.bob) * .3 : .25 + Math.sin(t * 46 + b.bob) * .95; } else b.flap = null; const on = !fl && b.mode === 'ground' && b.walk > 0; b.step = (b.step || 0) + (on ? dt * 3.1 : 0); const st = b.step * 2 % 1, want = pitch > 0 ? Math.max(0, Math.sin((b.t + 1.1) / .7 * Math.PI * 3)) * .9 + .1 : 0; b.pk = (b.pk || 0) + (want - (b.pk || 0)) * Math.min(1, dt * 16);
+        flock.set(i, { x: b.x, y: b.y + (b.mode === 'ground' ? .004 : 0), z: b.z, yaw: b.yaw, pitch: fl ? (b.t / b.dur > .82 ? -.75 : b.t / b.dur < .15 ? -.5 : -.12) : 0, flap: b.flap, peck: b.pk, step: b.step, walk: on ? 1 : 0, bob: on ? (st < .7 ? .012 - st / .7 * .024 : -.012 + (st - .7) / .3 * .024) : 0, turn: on || b.pk > .1 ? 0 : (hash1(Math.floor(t * 1.1 + i * 3.7) + i * 17) - .5) * 1.9, hide: Math.hypot(cam.x - b.x, cam.z - b.z) > 90 });
       });
-      body.instanceMatrix.needsUpdate = true; flat.instanceMatrix.needsUpdate = true; });
-    if (body.instanceColor) body.instanceColor.needsUpdate = true; if (flat.instanceColor) flat.instanceColor.needsUpdate = true;
+      if (flock.ready && !toned) { toned = true; for (let i = 0; i < N; i++) flock.tone(i, TONES[i % TONES.length]); } flock.done(); });
   }
   return { racks };
 }
