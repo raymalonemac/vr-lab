@@ -1,0 +1,85 @@
+manette : conduire · gâchette : tirer · B : turbo ¦ stick: drive · trigger: fire · B: turbo ¦ mando: conducir · gatillo: disparar · B: turbo ¦ 摇杆：驾驶 · 扳机：射击 · B：加速 ¦ スティック：運転 · トリガー：うつ · B：ターボ
+manette : voler · gâchette : tirer · B : bombe ¦ stick: fly · trigger: fire · B: bomb ¦ mando: volar · gatillo: disparar · B: bomba ¦ 摇杆：飞行 · 扳机：射击 · B：炸弹 ¦ スティック：飛ぶ · トリガー：うつ · B：爆弾
+gauche, droite : tourner · haut : avancer · gâchette : tirer · bas : bouclier ¦ left, right: turn · up: forward · trigger: fire · down: shield ¦ izquierda, derecha: girar · arriba: avanzar · gatillo: disparar · abajo: escudo ¦ 左右：转向 · 上：前进 · 扳机：射击 · 下：护盾 ¦ 左右：回る · 上：進む · トリガー：うつ · 下：シールド
+gauche, droite : bouger · gâchette : tirer ¦ left, right: move · trigger: fire ¦ izquierda, derecha: mover · gatillo: disparar ¦ 左右：移动 · 扳机：射击 ¦ 左右：動く · トリガー：うつ
+manette : conduire · gâchette : tirer ¦ stick: drive · trigger: fire ¦ mando: conducir · gatillo: disparar ¦ 摇杆：驾驶 · 扳机：射击 ¦ スティック：運転 · トリガー：うつ
+haut, bas : changer · gauche, droite : bouger · gâchette : garder ¦ up, down: change · left, right: move · trigger: keep ¦ arriba, abajo: cambiar · izquierda, derecha: mover · gatillo: guardar ¦ 上下：更改 · 左右：移动 · 扳机：确定 ¦ 上下：変える · 左右：動く · トリガー：決定
+Avec ce code, tu retrouves ton avatar sur n’importe quel appareil. ¦ With this code, you find your avatar on any device. ¦ Con este código recuperas tu avatar en cualquier aparato. ¦ 用这个密码可在任何设备找回你的形象。 ¦ このコードがあれば、どの端末でもアバターを呼び出せるよ。
+Âge ¦ Age ¦ Edad ¦ 年龄 ¦ 年れい
+La Magie de Pluuume · entre jouer ! ¦ Pluuume’s Magic · come in and play! ¦ La Magia de Pluuume · ¡entra a jugar! ¦ Pluuume 的魔法 · 进来玩！ ¦ Pluuumeのまほう · 遊びにきて！
+et ¦ and ¦ y ¦ 和 ¦ と
+C’est parti ! ¦ Let’s go! ¦ ¡Vamos! ¦ 开始！ ¦ スタート！
+Pas celle-là… ¦ Not that one… ¦ Esa no… ¦ 不是这个…… ¦ それじゃないよ…
+Nouvelles œuvres  ·  R. Malone  ·  tout l’hiver ¦ New works  ·  R. Malone  ·  all winter ¦ Obras nuevas  ·  R. Malone  ·  todo el invierno ¦ 新作  ·  R. Malone  ·  整个冬天 ¦ 新作  ·  R. Malone  ·  冬のあいだ
+Les capteurs de mouvement du téléphone n’ont rien renvoyé : regarder autour reste sur le glissement. Les navigateurs ne signalent le mouvement qu’en HTTPS. ¦ The phone’s motion sensors sent nothing, so looking around stays on the drag. ¦ Los sensores de movimiento no respondieron: para mirar, sigue deslizando. ¦ 手机的动作传感器没有反应，请继续滑动来环顾。 ¦ スマホの動きセンサーが反応しないので、スライドで見まわしてね。
+L’accès au mouvement a été refusé : regarder autour reste sur le glissement. Autorise le mouvement pour ce site dans les réglages du navigateur pour réessayer. ¦ Motion access was refused, so looking around stays on the drag. Allow motion for this site in your browser’s settings to try again. ¦ Se rechazó el acceso al movimiento: sigue deslizando. Permite el movimiento en los ajustes del navegador para reintentar. ¦ 动作权限被拒绝，请继续滑动。可在浏览器设置中允许后重试。 ¦ 動きの許可がないのでスライドで見てね。ブラウザーの設定で許可すると使えるよ。
+Glisse pour regarder · tiens un orbe pour le jouer · console en bas · la perle rouge pour sortir ¦ Drag to look · hold an orb to play it · console below · the red pearl to leave ¦ Desliza para mirar · mantén una esfera para tocarla · consola abajo · la perla roja para salir ¦ 滑动环顾 · 按住光球演奏 · 控制台在下方 · 红珠离开 ¦ スライドで見る · 玉をおさえて演奏 · コンソールは下 · 赤い玉で出る
+Glisse pour regarder · GÉNÉRER tire une nouvelle ligne · les curseurs remodèlent celle que tu as · la perle rouge pour sortir ¦ Drag to look · GENERATE makes a new line · the sliders reshape the one you have · the red pearl to leave ¦ Desliza para mirar · GENERAR crea una línea nueva · los deslizadores cambian la que tienes · la perla roja para salir ¦ 滑动环顾 · “生成”做出新旋律 · 滑块调整现有旋律 · 红珠离开 ¦ スライドで見る · 「作る」で新しいライン · スライダーで調整 · 赤い玉で出る
+Ton ¦ Key ¦ Tono ¦ 调 ¦ キー
+Écart ¦ Spread ¦ Amplitud ¦ 间距 ¦ 広がり
+Mélange ¦ Mix ¦ Mezcla ¦ 混合 ¦ ミックス
+Étape ¦ Step ¦ Paso ¦ 步 ¦ ステップ
+Durée ¦ Length ¦ Duración ¦ 时长 ¦ 長さ
+Réverbe ¦ Reverb ¦ Reverb ¦ 混响 ¦ リバーブ
+Délai ¦ Delay ¦ Delay ¦ 延迟 ¦ ディレイ
+la boucle est vide · active Tisser et joue des accords ¦ the loop is empty · turn on Weave and play chords ¦ el bucle está vacío · activa Tejer y toca acordes ¦ 循环是空的 · 打开“编织”并弹和弦 ¦ ループは空だよ · 「織る」をつけてコードを弾こう
+tissage · chaque accord lâché rejoint la boucle ¦ weaving · each chord you release joins the loop ¦ tejiendo · cada acorde que sueltas entra en el bucle ¦ 编织中 · 松开的和弦会加入循环 ¦ 織り中 · はなしたコードがループに入るよ
+TISSAGE · LÂCHE UN ACCORD ET IL REJOINT LA BOUCLE ¦ WEAVING · RELEASE A CHORD AND IT JOINS THE LOOP ¦ TEJIENDO · SUELTA UN ACORDE Y ENTRA EN EL BUCLE ¦ 编织中 · 松开和弦即加入循环 ¦ 織り中 · コードをはなすとループに入る
+UNE ÉTAPE EST CHOISIE · JOUE UN ACCORD POUR L’Y METTRE, OU RETOUCHE L’ÉTAPE ¦ A STEP IS CHOSEN · PLAY A CHORD TO PUT IT THERE, OR TOUCH THE STEP AGAIN ¦ PASO ELEGIDO · TOCA UN ACORDE PARA PONERLO, O TOCA EL PASO OTRA VEZ ¦ 已选一步 · 弹和弦放入，或再点该步 ¦ ステップ選択中 · コードを弾いて入れるか、もう一度タッチ
+TIENS UN ORBE POUR LE JOUER · GLISSE POUR LE PLIER ¦ HOLD AN ORB TO PLAY IT · DRAG TO BEND IT ¦ MANTÉN UNA ESFERA PARA TOCARLA · DESLIZA PARA DOBLARLA ¦ 按住光球演奏 · 滑动变音 ¦ 玉をおさえて演奏 · ずらして変化
+VR · bientôt ¦ VR · soon ¦ VR · pronto ¦ VR · 即将 ¦ VR · もうすぐ
+Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt. ¦ A page in VR cannot show another site, so opening a project closes the room. The browser’s back button brings you straight back. ¦ Una página en VR no puede mostrar otro sitio: abrir un proyecto cierra la sala. El botón atrás te trae de vuelta. ¦ VR 页面无法显示其他网站，打开作品会关闭房间。浏览器返回键可马上回来。 ¦ VR中は別のサイトを見せられないので、作品を開くと部屋が閉じるよ。「戻る」ですぐ帰れるよ。
+Une session en casque n’a pas de fenêtre où mettre une boîte de dialogue : ce que tu as demandé là-dedans attend ici. Un navigateur ne lance un téléchargement que sur une vraie pression — celle-ci. ¦ A headset has no window for a dialog, so what you asked for in there is waiting here. Press to download. ¦ En el visor no hay ventana de diálogo: lo que pediste te espera aquí. Pulsa para descargar. ¦ 头显中没有对话框，你要的文件在这里等你。按下即可下载。 ¦ ヘッドセットではダイアログを出せないので、ここで待ってるよ。押してダウンロードしてね。
+La saison changera quand tu seras à pied. ¦ The season will change when you’re on foot. ¦ La estación cambiará cuando estés a pie. ¦ 你下来走路时季节就会变。 ¦ 歩いている時に季節が変わるよ。
+Ton ami a changé d’endroit ¦ Your friend has moved ¦ Tu amigo cambió de lugar ¦ 你的朋友换地方了 ¦ 友だちが移動したよ
+Regarde dans Amis. ¦ Look in Friends. ¦ Mira en Amigos. ¦ 看看“好友”。 ¦ 「友だち」を見てね。
+À l’embarcadère ¦ At the dock ¦ En el embarcadero ¦ 在码头 ¦ 船着き場
+Choisis ton bateau et appuie dessus ¦ Choose your boat and press it ¦ Elige tu barco y púlsalo ¦ 选一艘船按下 ¦ 船をえらんで押してね
+C’est prêt ! ¦ Ready! ¦ ¡Listo! ¦ 好了！ ¦ 準備OK！
+Voilà le drone ! ¦ Here’s the drone! ¦ ¡Aquí está el dron! ¦ 无人机来了！ ¦ ドローンだよ！
+Voilà la voiture ! ¦ Here’s the car! ¦ ¡Aquí está el coche! ¦ 汽车来了！ ¦ 車だよ！
+Voilà le vélo ! ¦ Here’s the bike! ¦ ¡Aquí está la bici! ¦ 自行车来了！ ¦ 自転車だよ！
+Tu y es déjà ¦ You’re already there ¦ Ya estás ahí ¦ 你已经在那里了 ¦ もうそこにいるよ
+Descends d’abord ¦ Get off first ¦ Baja primero ¦ 先下来 ¦ 先におりてね
+Puis touche la carte ¦ Then touch the map ¦ Luego toca el mapa ¦ 再点地图 ¦ それから地図をタッチ
+Ray est là ¦ Ray is here ¦ Ray está aquí ¦ Ray 在这里 ¦ Rayがいるよ
+C’est lui qui choisit la saison et l’heure. ¦ He chooses the season and the time. ¦ Él elige la estación y la hora. ¦ 由他选择季节和时间。 ¦ 季節と時間は彼が決めるよ。
+Photo prise dans VR Lab ¦ Photo taken in VR Lab ¦ Foto tomada en VR Lab ¦ 摄于 VR Lab ¦ VR Labで撮影
+Effacer les photos ¦ Delete the photos ¦ Borrar las fotos ¦ 删除照片 ¦ 写真を消す
+Drone · W A S D · Espace monte · C descend · Retour arrière : sortir ¦ Drone · W A S D · Space up · C down · Backspace: leave ¦ Dron · W A S D · Espacio sube · C baja · Retroceso: salir ¦ 无人机 · W A S D · 空格上升 · C 下降 · 退格离开 ¦ ドローン · W A S D · スペースで上 · Cで下 · Backspaceで出る
+Attention, départ ! ¦ Mind the doors! ¦ ¡Atención, salimos! ¦ 注意，开车了！ ¦ 発車します！
+Train dans {} ¦ Train in {} ¦ Tren en {} ¦ 列车还有 {} ¦ 電車まで{}
+Peau et yeux ¦ Skin and eyes ¦ Piel y ojos ¦ 皮肤和眼睛 ¦ 肌と目
+Enfants : robes et costumes ¦ Children: dresses and costumes ¦ Niños: vestidos y disfraces ¦ 儿童：裙子和服装 ¦ 子ども：ドレスと衣装
+Absent : tu peux lui écrire ¦ Away: you can write ¦ Ausente: puedes escribirle ¦ 不在：可以留言 ¦ いないよ：メッセージは送れるよ
+{} n’est plus là. ¦ {} has left. ¦ {} ya no está. ¦ {}已经离开。 ¦ {}はもういないよ。
+Image oubliée ¦ Forgotten picture ¦ Imagen olvidada ¦ 忘记图片 ¦ 絵を忘れた
+Au moins deux lettres. ¦ At least two letters. ¦ Al menos dos letras. ¦ 至少两个字母。 ¦ 2文字以上にしてね。
+{} ! Retiens bien ton image. ¦ {}! Remember your picture. ¦ ¡{}! Recuerda bien tu imagen. ¦ {}！记住你的图片。 ¦ {}！絵をおぼえておいてね。
+Te revoilà, {} ¦ Welcome back, {} ¦ Has vuelto, {} ¦ 欢迎回来，{} ¦ おかえり、{}
+✓ Te revoilà, {} ¦ ✓ Welcome back, {} ¦ ✓ Has vuelto, {} ¦ ✓ 欢迎回来，{} ¦ ✓ おかえり、{}
+{} messages t’attendaient ¦ {} messages were waiting ¦ {} mensajes te esperaban ¦ 有 {} 条消息在等你 ¦ メッセージが{}件あるよ
+Un message t’attendait ¦ A message was waiting ¦ Un mensaje te esperaba ¦ 有一条消息在等你 ¦ メッセージが1件あるよ
+Touche pour lire ¦ Touch to read ¦ Toca para leer ¦ 点击阅读 ¦ タッチして読む
+{} amis sur la carte ¦ {} friends on the map ¦ {} amigos en el mapa ¦ 地图上有 {} 位朋友 ¦ 地図に友だち{}人
+{} ami sur la carte ¦ {} friend on the map ¦ {} amigo en el mapa ¦ 地图上有 {} 位朋友 ¦ 地図に友だち{}人
+Le relais du Mac mini doit être redémarré pour tenir le journal. ¦ The Mac mini relay must restart to keep the log. ¦ El relé del Mac mini debe reiniciarse para llevar el registro. ¦ Mac mini 中继需重启才能记录。 ¦ 記録にはMac miniの中継の再起動が必要です。
+Le journal est effacé. ¦ The log is erased. ¦ El registro está borrado. ¦ 记录已删除。 ¦ 記録を消したよ。
+Le Mac mini n’est pas encore à jour. Réessaie dans quelques minutes. ¦ The Mac mini is not up to date yet. Try again in a few minutes. ¦ El Mac mini aún no está al día. Prueba en unos minutos. ¦ Mac mini 尚未更新，请几分钟后再试。 ¦ Mac miniがまだ更新中。数分後にもう一度。
+Le nom ¦ The name ¦ El nombre ¦ 名字 ¦ 名前
+Fil de progression ¦ Progression thread ¦ Hilo de progresión ¦ 和弦进行线 ¦ 進行の糸
+Voix : micro ou fichier ¦ Voice: mic or file ¦ Voz: micro o archivo ¦ 人声：麦克风或文件 ¦ 声：マイクかファイル
+Entrée micro ¦ Mic input ¦ Entrada de micro ¦ 麦克风输入 ¦ マイク入力
+Boucles déjà vu ¦ Déjà vu loops ¦ Bucles déjà vu ¦ 似曾相识循环 ¦ デジャヴ・ループ
+Apprend ton style ¦ Learns your style ¦ Aprende tu estilo ¦ 学习你的风格 ¦ 好みを学ぶ
+Préréglages ¦ Presets ¦ Presets ¦ 预设 ¦ プリセット
+Tracé ¦ Tracing ¦ Trazado ¦ 描画 ¦ なぞり書き
+Voix ¦ Voice ¦ Voz ¦ 语音 ¦ 声
+Maths + mots ¦ Maths + words ¦ Mates + palabras ¦ 数学 + 词语 ¦ 算数＋ことば
+Gammes ¦ Scales ¦ Escalas ¦ 音阶 ¦ 音階
+Horloge MIDI ¦ MIDI clock ¦ Reloj MIDI ¦ MIDI 时钟 ¦ MIDIクロック
+Noël · classique ¦ Christmas · classical ¦ Navidad · clásica ¦ 圣诞 · 古典 ¦ クリスマス · クラシック
+Noël · pop ¦ Christmas · pop ¦ Navidad · pop ¦ 圣诞 · 流行 ¦ クリスマス · ポップ
+Sandwich au fromage fondant · # ¦ Grilled cheese · # ¦ Sándwich de queso · # ¦ 芝士三明治 · # ¦ チーズサンド · #
+Rasage à la serviette chaude · # ¦ Hot towel shave · # ¦ Afeitado con toalla · # ¦ 热毛巾剃须 · # ¦ 蒸しタオルひげそり · #
+{} est en prison. Pas de visite ! ¦ {} is in jail. No visits! ¦ {} está en la cárcel. ¡Sin visitas! ¦ {}在坐牢，不能探望！ ¦ {}はろうやにいるよ。面会はダメ！
