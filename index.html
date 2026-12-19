@@ -487,6 +487,7 @@ import { mount as mountPrison } from './prison-vr.js';
 import { mount as mountGym } from './gym-vr.js';
 import { mountTown, TOWN } from './town-rooms.js';
 import { mount as mountTrampo } from './trampo-vr.js';
+import { mount as mountOrbite } from './orbite-vr.js';   /* the ride to orbit, from the starbase */
 import { mountTown3, TOWN3 } from './town-rooms3.js';
 import { mountTown2, TOWN2 } from './town-rooms2.js';             /* and twenty more */               /* ten more places on the avenue */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
@@ -2988,6 +2989,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
+  orbite:  () => mountOrbite(streetRoom()),
   trampo:  () => mountTrampo({ ...streetRoom(), touch: TOUCH }),
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
@@ -3344,7 +3346,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = ['manoir', ...TOWN, ...TOWN2, ...TOWN3, 'trampo', 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, 'trampo', 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -4516,7 +4518,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.meta
 /* =========================================================================
    THE PHONE (phone.js): what it needs to know of the lab
    ========================================================================= */
-const PLACE = { lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
+const PLACE = { lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', orbite: 'Dans l’espace', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
 for (const row of placesMap.rows) for (const [, name, to] of row) if (to && !PLACE[to]) PLACE[to] = name;
 const placeName = id => /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
 /* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
