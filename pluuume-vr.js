@@ -27,6 +27,7 @@
    and 25 %. Same save: the app and this room share the GitHub Pages origin,
    so her name, stars and baubles are the ones she has in the app. */
 
+import { familyThings } from './pluuume-family.js';
 import { block, softBox, soften } from './soft.js';
 import { dogs } from './beasts.js';
 import { PHONE as ON_PHONE } from './lean.js';
@@ -525,6 +526,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   /* No TV: a roaring fireplace with a stone chimney breast, and the board
      hung above the mantel in a gold frame like a big painting. The jars, the
      mugs and the fruit bowl stand on the mantel. */
+  /* from home: the knitted dog by the hearth, the bear on the door, the painting (pluuume-family.js) */
+  familyThings(THREE, { lite: low || ON_PHONE, env: (() => { const D = envData(THREE, 'room'); return D ? envTexture(THREE, D) : null; })() }).then(F => { F.dog.position.set(TVX + 1.22, .08, TVZ + .46); F.dog.rotation.y = -.95; F.dog.scale.setScalar(1.1); group.add(F.dog); const d = new THREE.Group(); d.position.set(DOORX, 0, DOORZ); d.rotation.y = -Math.PI / 2; F.bear.position.set(0, 1.17, .085); d.add(F.bear); group.add(d); F.painting.position.set(ROOMP.W / 2 - .05, 1.8, 3.3); F.painting.rotation.y = -Math.PI / 2; F.painting.scale.setScalar(1.15); group.add(F.painting); }).catch(e => console.warn('family', e));
   const FIRE = HOME.fireplace(ROOMP.H); FIRE.group.position.set(TVX, 0, TVZ - .05); group.add(FIRE.group);
   const BOARD_Y = 2.35;
   boardMesh.position.set(TVX, BOARD_Y, TVZ + .19);

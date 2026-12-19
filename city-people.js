@@ -19,6 +19,8 @@ import { dogs as makePack } from './beasts.js';
 import { streetTalk } from './city-talk.js';
 import { crowd, castFor, COLS, lookOf } from './people/crowd.js';
 import { PHONE } from './lean.js';
+import { snowy } from './season.js';
+import { wrapOf } from './city-rink.js';
 
 export function people(K) {
   const { THREE, group, low, rnd, pick, ticks, camera, shops, spots, C } = K;
@@ -31,7 +33,7 @@ export function people(K) {
   const person = (o) => { const s = o.kid ? .62 + rnd() * .1 : .93 + rnd() * .14, coat = !o.kid && rnd() < .3;
     const p = Object.assign({ x: 0, z: 0, y: 0, yaw: 0, s, v: 0, ph: rnd() * 6.28, mode: 'stand', off: 0, sway: rnd() * 6.28, coat, wide: .92 + rnd() * .2,
       skin: pick(SKIN), hair: pick(HAIR), top: pick(TOPS), legs: pick(LEGS), bald: rnd() < .08, long: rnd() < .4 }, o);
-    p.cast = o.apron ? 'waiter' : castFor({ kid: o.kid }, rnd, used); const c = COLS[p.cast]; if (c) { [p.skin, p.top, p.legs, p.hair] = c; p.bald = false; p.coat = false; p.long = /^f|^k[235]/.test(p.cast); p.look = seen[p.cast] = (seen[p.cast] ?? -1) + 1; const L = lookOf(p.cast, p.look); if (L) { p.hair = L.hair || p.hair; if (L.top) { const one = c[1] === c[2]; p.top = L.top; p.legs = one ? L.top : L.legs; } } } p.style = Math.floor(rnd() * 4);
+    p.cast = o.apron ? 'waiter' : castFor({ kid: o.kid }, rnd, used); const c = COLS[p.cast]; if (c) { [p.skin, p.top, p.legs, p.hair] = c; p.bald = false; p.coat = false; p.long = /^f|^k[235]/.test(p.cast); p.look = seen[p.cast] = (seen[p.cast] ?? -1) + 1; const L = lookOf(p.cast, p.look); if (L) { p.hair = L.hair || p.hair; if (L.top) { const one = c[1] === c[2]; p.top = L.top; p.legs = one ? L.top : L.legs; } } } p.style = Math.floor(rnd() * 4); if (snowy() && p.cast !== 'waiter' && c) { p.wrap = wrapOf(folk.length + 7, p.cast); p.top = p.wrap.coat; p.legs = p.wrap.legs; if (p.wrap.hat) p.hair = p.wrap.hat; }   /* a coat, a hat and a scarf, in the snow */
     folk.push(p); return p; };
   const laneZ = [RW + 2.15, RW + 2.6, RW + 3.05];
   const nWalk = low ? 14 : 30;
@@ -74,7 +76,7 @@ export function people(K) {
   /* the near ones, as real people: the closest few within reach, each lent a body while it is close */
   const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const lend = t => { if (t < sortAt && sortAt - t < 1) return; sortAt = t + .3; for (const p of folk) p.away = Math.hypot(p.x - cam.x, p.z - cam.z); const L = folk.slice().sort((a, b) => a.away - b.away); L.forEach((p, i) => { const want = i < MAX && p.away < REACH + (p.live ? 3 : 0) && cam.y < 25;
-    if (want && !p.live) p.live = near.add(p.cast, { look: p.look, scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
+    if (want && !p.live) p.live = near.add(p.cast, { look: p.look, wrap: p.wrap, mode: p.mode === 'sit' ? 'sit' : 'stand', scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
   const follow = p => { const l = p.live; l.x = p.x; l.y = p.y; l.z = p.z; l.yaw = p.yaw; l.v = p.v; l.mode = p.mode === 'sit' ? 'sit' : p.v > .05 ? 'walk' : 'stand'; l.seat = p.seat || .47; };
   const pose = (p, i, t) => { const s = p.s, t0 = i * 10, b0 = i * 4, sit = p.mode === 'sit', H = sit ? p.seat + .06 : .9 * s, moving = p.v > .05, w = p.wide;
     const a = moving ? Math.sin(p.ph) * .52 : 0, a2 = moving ? Math.sin(p.ph + Math.PI) * .52 : 0, k1 = moving ? Math.max(0, Math.sin(p.ph - 1.9)) * .95 : 0, k2 = moving ? Math.max(0, Math.sin(p.ph + Math.PI - 1.9)) * .95 : 0;
