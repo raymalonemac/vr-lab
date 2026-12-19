@@ -8,6 +8,7 @@
      hospital  across the road from the station, ambulances, a helicopter pad;
                its door leads inside (town-rooms3.js, 'hopital')
    --------------------------------------------------------------------------- */
+import { carSkin } from './car-skin.js';
 import { bag } from './mesh-bag.js';
 import { block } from './soft.js';
 import { crowd } from './people/crowd.js';
@@ -15,7 +16,7 @@ import { PHONE } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, Arial, sans-serif', cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export function cityWorks(K) {
   const { THREE, group, camera, ticks, keys, click, C, low, solids } = K, lite = low || PHONE, RY = C.RY, Y = (x, z) => RY + .02 + K.heightAt(x, z), tex = (w, h, f) => { const t = K.tex(w, h, f); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o }), mats = { plain: std({ roughness: .85, envMapIntensity: .2 }), metal: std({ roughness: .4, metalness: .7, envMapIntensity: .9 }), paint: std({ roughness: .25, metalness: .2, envMapIntensity: .9 }), dark: std({ roughness: .7, envMapIntensity: .25 }), glass: std({ roughness: .06, metalness: .5, envMapIntensity: 1.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
+  const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o }), mats = { plain: std({ roughness: .85, envMapIntensity: .2 }), metal: std({ roughness: .4, metalness: .7, envMapIntensity: .9 }), paint: carSkin(std({}), { dirt: .6 }), dark: std({ roughness: .7, envMapIntensity: .25 }), glass: std({ roughness: .06, metalness: .5, envMapIntensity: 1.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
   const far = [], hp = new THREE.Vector3(), site = (o, x, z, r) => { o.visible = false; far.push({ o, x, z, r }); group.add(o); return o; };
   const sign = (par, text, sub, w, h, x, y, z, ry, bg, fg) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${H * (sub ? .46 : .62)}px ${BLACK}`; g.fillText(text, W / 2, H * (sub ? .4 : .54), W - 60); if (sub) { g.font = `600 ${H * .2}px ${SANS}`; g.fillText(sub, W / 2, H * .8, W - 60); } }) })); m.position.set(x, y, z); m.rotation.y = ry; par.add(m); return m; };
   /* a drive from a forecourt down to the road, lying on the land */

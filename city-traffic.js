@@ -11,6 +11,8 @@
    glows. Headlight beams on the road and the glow round the lamps are one
    mesh each for the whole street.
    --------------------------------------------------------------------------- */
+import { carSkin } from './car-skin.js';
+import { snowy } from './season.js';
 import { block } from './soft.js';
 import { vehicles } from './cars.js';
 import { PHONE } from './lean.js';
@@ -109,6 +111,7 @@ export function traffic(K) {
   const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: ENV, envMapIntensity: 1.1 }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   /* the paint goes on what is white in the shape: not on tyres, hubs, glass or somebody's face */
   bodyMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nif (color.r + color.g + color.b < 2.96) vColor.rgb = color.rgb;\n#endif'); };
+  carSkin(bodyMat, { salt: snowy() });
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), WHITE = new THREE.Color(1, 1, 1);
   const sets = {};
   for (const [kind, G] of Object.entries(KINDS)) { const mv = moving.filter(v => v.kind === kind), pk = parked.filter(p => p.kind === kind); if (!mv.length && !pk.length) continue;

@@ -161,10 +161,13 @@ export function streetThings(K) {
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; }); }
 
   /* ---- pigeons: they peck about the sidewalk, sit on the lamps and ledges, and fly off when you walk into them ---- */
-  { const N = low ? 12 : 24, perches = [], homes = [];
+  { const N = low ? 14 : 30, perches = [], homes = [];
     for (const [x, side] of lampAt) if (Math.abs(x) < LEN) perches.push([x, 9.08, side * (RW + .55 - .9 - rnd() * 1.2)]);
     for (const s of shops) for (let i = 0; i < 2; i++) perches.push([s.x0 + 1 + rnd() * (s.w - 2), GF + (icy() ? .292 : .23), s.zf - s.side * .22]);
     for (const b of spots.bench || []) homes.push([b.x + 1.6, b.z]); homes.push([6.5, -(RW + 2.4)], [-3, RW + 1.6], [-16, -(RW + 1.8)], [26, RW + 2], [-40, RW + 1.6]);
+    for (let x = -LEN + 4; x < LEN; x += 7) for (const sd of [-1, 1]) if (!CX.some(cx => Math.abs(x - cx) < CH + 2)) homes.push([x, sd * (RW + 2.1)]);
+    /* they keep company: three little flocks, each settling somewhere on the sidewalk not far from you; when you have walked on, they turn up again further along */
+    const spots3 = [null, null, null], choose = (k, far) => { const L = homes.map(h => [h, Math.hypot(h[0] - cam.x, h[1] - cam.z)]).filter(([h, d]) => d > (far ? 9 : 4.5) && d < 26 && !spots3.some((s, j) => j !== k && s && Math.hypot(s[0] - h[0], s[1] - h[1]) < 6)); return L.length ? pick(L)[0] : null; };
     const dry = z => Math.sign(z || 1) * Math.max(RW + 1.35, Math.min(HALF - .75, Math.abs(z)));   /* never in the snow bank, nor through the wall */
     const flock = pigeonFlock(THREE, group, N, { env: K.ENV }), TONES = ['#ffffff', '#ffffff', '#e8e6e2', '#c9c2bb', '#a8a4a6', '#f4efe8'];
     const birds = [], col = new THREE.Color();
@@ -173,12 +176,13 @@ export function streetThings(K) {
     const cam = new THREE.Vector3(); let toned = false;
     const fly = (b, x, y, z, then) => { b.mode = 'fly'; if (then === 'ground') z = dry(z); b.sx = b.x; b.sy = b.y; b.sz = b.z; b.ex = x; b.ey = y; b.ez = z; b.then = then; b.t = 0; b.dur = Math.max(1.1, Math.hypot(x - b.x, y - b.y, z - b.z) / 7); b.yaw = Math.atan2(x - b.x, z - b.z); };
     ticks.push((t, dt) => { camera.getWorldPosition(cam); group.worldToLocal(cam); if (!flock.ready) return;
+      if (cam.y < 60) for (let k = 0; k < 3; k++) { const s = spots3[k]; if (!s || Math.hypot(s[0] - cam.x, s[1] - cam.z) > 34) { const h = spots3[k] = choose(k, !!s); if (h) birds.forEach((b, i) => { if (i % 4 === 3 || i % 3 !== k) return; if (Math.hypot(b.x - cam.x, b.z - cam.z) < 26) return; b.mode = 'ground'; b.home = h; b.x = h[0] + (rnd() - .5) * 3; b.z = dry(h[1] + (rnd() - .5) * 1.8); b.y = 0; b.walk = 0; b.t = -rnd() * 3; }); } }
       birds.forEach((b, i) => { b.t += dt; let pitch = 0, flap = 0, bob = 0;
-        if (b.mode === 'ground') { if (Math.hypot(cam.x - b.x, cam.z - b.z) < 2.3) { const p = pick(perches); fly(b, p[0], p[1], p[2], 'perch'); }
+        if (b.mode === 'ground') { if (cam.y < 6 && Math.hypot(cam.x - b.x, cam.z - b.z) < 1.5) { const h = rnd() < .65 && choose(i % 3, true); if (h) { b.home = h; fly(b, h[0] + (rnd() - .5) * 2.4, 0, h[1] + (rnd() - .5) * 1.4, 'ground'); } else { const L = perches.filter(p => Math.hypot(p[0] - cam.x, p[2] - cam.z) < 30), p = pick(L.length ? L : perches); fly(b, p[0], p[1], p[2], 'perch'); } }
           else if (b.walk > 0) { b.walk -= dt; b.x += Math.sin(b.yaw) * dt * .28; b.z += Math.cos(b.yaw) * dt * .28; bob = Math.sin(t * 16 + b.bob) * .02; }
           else if (b.t > 0) { if (rnd() < .6) { const tx = b.home[0] + (rnd() - .5) * 3, tz = b.home[1] + (rnd() - .5) * 2; b.yaw = Math.atan2(tx - b.x, tz - b.z); b.walk = .5 + rnd() * 1.4; b.t = -b.walk - rnd() * 2; } else b.t = -1.2 - rnd() * 2; }
           if (b.walk <= 0 && b.t < -.4 && b.t > -1.1) pitch = .9;   /* a peck at the ground */
-        } else if (b.mode === 'perch') { if (b.t > 14 + (i % 7) * 5) { if (rnd() < .5) { const h = pick(homes); b.home = h; fly(b, h[0] + (rnd() - .5) * 2, 0, h[1] + (rnd() - .5) * 1.4, 'ground'); } else { const p = pick(perches); fly(b, p[0], p[1], p[2], 'perch'); } } }
+        } else if (b.mode === 'perch') { if (b.t > 14 + (i % 7) * 5) { if (rnd() < .7) { const h = spots3[i % 3] || pick(homes); b.home = h; fly(b, h[0] + (rnd() - .5) * 2, 0, h[1] + (rnd() - .5) * 1.4, 'ground'); } else { const p = pick(perches); fly(b, p[0], p[1], p[2], 'perch'); } } }
         else { const k = Math.min(1, b.t / b.dur), s = k * k * (3 - 2 * k); b.x = b.sx + (b.ex - b.sx) * s; b.z = b.sz + (b.ez - b.sz) * s; b.y = b.sy + (b.ey - b.sy) * s + Math.sin(k * Math.PI) * (1.2 + Math.abs(b.ey - b.sy) * .15); flap = Math.sin(t * 34 + b.bob); pitch = -.25;
           if (k >= 1) { b.mode = b.then; b.t = -rnd() * 3; b.y = b.ey; b.walk = 0; } }
         if (b.mode === 'ground') b.z = dry(b.z);

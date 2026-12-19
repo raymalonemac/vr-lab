@@ -143,6 +143,9 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #stick, #pad > button, #btn-avatar { transition: opacity .25s ease; }
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
   body.clean:not(.phone-up) #stick, body.clean #pad > button, body.clean #btn-up, body.clean #btn-down, body.clean #btn-home, body.clean #btn-gyro, body.clean #btn-phone, body.clean #btn-sound, body.clean #btn-avatar, body.clean #hud { opacity: 0 !important; transition: opacity .6s ease; }
+  #btn-out, #btn-view, #btn-up, #btn-down, #btn-phone, #btn-sound { transition: opacity .25s ease; }
+  body.bare:not(.phone-up) #btn-out, body.bare:not(.phone-up) #btn-view, body.bare:not(.phone-up) #btn-up, body.bare:not(.phone-up) #btn-down, body.bare:not(.phone-up) #btn-phone, body.bare:not(.phone-up) #btn-sound { opacity: 0 !important; transition-duration: .12s; }
+  body.bare #btn-out, body.bare #btn-view { pointer-events: none; }
   body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
@@ -345,6 +348,8 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 </style>
 </head>
 <body>
+<div id="monde" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#000;color:#e9f2ff;font:500 clamp(18px,4.6vw,30px)/1.3 'Avenir Next','Helvetica Neue',Arial,sans-serif;text-align:center;padding:24px">Un instant, le monde se dessine…</div>
+<script>if (window.vrCarried) { var mondeEl = document.getElementById('monde'); mondeEl.hidden = false; mondeEl.style.display = 'flex'; setTimeout(function () { mondeEl.style.display = 'none'; }, 30000); }</script>
 <script>
 /* before anything is drawn: the house look is the dark studio one, so the page starts dark (no flash of the old light card), and the card stays hidden until its words are in. If the page never gets that far, it shows anyway after a few seconds. */
 (function () { var st = new URLSearchParams(location.search).get('style'); if (!st) { document.body.classList.add('studio'); document.body.style.setProperty('--accent', '#19d3ff'); document.body.style.setProperty('--accent-2', '#0a6cff'); document.documentElement.style.background = '#05060a'; }
@@ -3076,8 +3081,12 @@ camera.add(fade);
    takes a bigger step. */
 const FADE_S = 0.32;
 const veil = { v: 0, to: 0, then: null };
+/* on the dark while a place is being built: so that nobody thinks it has stopped */
+const waitSign = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = c.getContext('2d'); g.font = '500 54px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e9f2ff'; g.fillText('Un instant, le monde se dessine…', 512, 80, 1000); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 160 / 1024), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1001; m.visible = false; m.raycast = () => {}; m.position.z = -1.2; camera.add(m); return m; })();
+const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12); waitSign.visible = k > 0; if (!k) return; waitSign.material.opacity = k; if (!renderer.xr.isPresenting) { const h = 2 * Math.tan(camera.fov * Math.PI / 360) * 1.2, w = h * camera.aspect; waitSign.scale.setScalar(Math.min(w * .84, .95)); } else waitSign.scale.setScalar(.8); };
 function fadeTo(v, then) { veil.to = v; veil.then = then || null; fade.visible = true; }
 function stepFade(dt) {
+  showSign();
   if (veil.v === veil.to) {
     if (veil.then) { const f = veil.then; veil.then = null; f(); }
     if (veil.v === 0) fade.visible = false;
@@ -3085,7 +3094,7 @@ function stepFade(dt) {
   }
   const step = Math.max(dt, 1 / 120) / FADE_S;
   veil.v += Math.sign(veil.to - veil.v) * Math.min(step, Math.abs(veil.to - veil.v));
-  fade.material.opacity = veil.v;
+  fade.material.opacity = veil.v; showSign();
 }
 
 function showLab(on) {
@@ -3337,7 +3346,7 @@ function grabEnd() {
    and the front page should show the lab spinning behind it, not the game */
 function leaveSpaceNow() {
   if (!inSpace || !space) return;
-  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false;
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; waitSign.visible = false;
   finishLeave(space, true);
 }
 function leaveSpace() {
@@ -3883,7 +3892,7 @@ const btnUp = document.getElementById('btn-up'), btnDown = document.getElementBy
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
 let wasFlying = false, faceCount = -1, faceOf = null;
-/* in the drone nothing is drawn over the view on a phone: the pad and the arrows show for four seconds, then go; they still answer where they were */
+/* flying on a phone: while a finger is down nothing is drawn over the view (body.bare), Sortir included; lift it and everything is back */
 let cleanT = 0;
 /* out of whatever you ride, at once: the Sortir key on a screen, Backspace at a desk, B or Y on the controllers, the tablet, or the screen in front of you */
 const getOut = () => { if (!flying() || !space.getOut) return false; clickSound(); return space.getOut(); };
@@ -3896,7 +3905,7 @@ function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (bt
   { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
-  if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); if (fl && padShown && !space.flight.noLift) cleanT = setTimeout(() => document.body.classList.add('clean'), 4000); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+  if (fl === wasFlying) return; wasFlying = fl; clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 /* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
@@ -4822,7 +4831,7 @@ setInterval(idleTick, 500);
 
 /* the page has just started again by itself, between two places: the same person, going where they were going */
 if (window.vrCarried) { const c = window.vrCarried; globalThis.__carryCred = null; if (c.pass) { setGrown(true); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); }
-  veil.v = veil.to = 1; fade.material.opacity = 1; fade.visible = true; enterDesktop(); if (document.pointerLockElement) document.exitPointerLock();
+  veil.v = veil.to = 1; fade.material.opacity = 1; fade.visible = true; showSign(); enterDesktop(); requestAnimationFrame(() => requestAnimationFrame(() => { const m = document.getElementById('monde'); if (m) m.style.display = 'none'; })); if (document.pointerLockElement) document.exitPointerLock();
   setTimeout(() => { window.vrCarried = null; if (inSpace) return; if (!SPACES[c.to]) return fadeTo(0); viaStreet = !!c.street || c.from === 'ville'; if (viaStreet) streetDoor = c.to; if (c.to === 'ville') { viaStreet = false; const v = built.ville || (built.ville = SPACES.ville()); if (c.here && v.arriveAt) v.arriveAt(c.here); else if (v.comingBack) v.comingBack(c.from); } enterSpace(c.to); }, 120); }
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 

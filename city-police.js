@@ -8,6 +8,7 @@
 
    K.police.arrest()   starts it;  .busy  while it lasts;  .reset()  puts it all away
    --------------------------------------------------------------------------- */
+import { carSkin } from './car-skin.js';
 import { block } from './soft.js';
 import { crowd } from './people/crowd.js';
 
@@ -47,7 +48,7 @@ export function policeCar(THREE, ENV, low) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const G = { paint: paint.done(), dark: dark.done(), glass: glass.done(), lamp: lamp.done(), L: bar(-1), R: bar(1), side: new THREE.PlaneGeometry(1.96, .49) };
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: ENV, ...o });
-  const mat = { paint: std({ roughness: .28, metalness: .25, envMapIntensity: .9 }), dark: std({ roughness: .45, metalness: .4, envMapIntensity: .6 }), glass: std({ roughness: .06, metalness: .6, envMapIntensity: 1.3 }), lamp: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), side: new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }) };
+  const mat = { paint: carSkin(std({}), { dirt: .5 }), dark: std({ roughness: .45, metalness: .4, envMapIntensity: .6 }), glass: std({ roughness: .06, metalness: .6, envMapIntensity: 1.3 }), lamp: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), side: new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }) };
   return () => { const g = new THREE.Group(), red = new THREE.MeshBasicMaterial({ color: '#ff1c1c', toneMapped: false }), blue = new THREE.MeshBasicMaterial({ color: '#2a5cff', toneMapped: false });
     for (const k of ['paint', 'dark', 'glass', 'lamp']) g.add(new THREE.Mesh(G[k], mat[k])); g.add(new THREE.Mesh(G.L, red), new THREE.Mesh(G.R, blue)); for (const s of [-1, 1]) { const d = new THREE.Mesh(G.side, mat.side); d.position.set(0, .66, s * .934); if (s < 0) d.rotation.y = Math.PI; g.add(d); }
     return { g, red, blue }; };

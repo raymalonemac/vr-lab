@@ -9,6 +9,7 @@
    radio (real stations) and lets you out. Left alone far away, it finds its
    way back to its parking place.
    --------------------------------------------------------------------------- */
+import { carSkin } from './car-skin.js';
 import { ghost } from './ghost.js';
 import { block } from './soft.js';
 import { bodyKit } from './cars.js';
@@ -25,7 +26,7 @@ export function cityCar(K) {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1);
   const build = fn => { const P = [], Nn = [], Cc = [], col = new THREE.Color(); const add = (g, c, x, y, z, rx = 0, ry = 0, rz = 0) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S1)); col.set(c); const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); Nn.push(n[i], n[i + 1], n[i + 2]); Cc.push(col.r, col.g, col.b); } };
     fn((c, w, h, d, x, y, z, rx, ry, rz) => add(block(THREE, w, h, d), c, x, y, z, rx, ry, rz), add); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); return g; };
-  const PINK = '#ff5fb0', PINK2 = '#ff8cc8', CREAM = '#fff1e0', paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .35, envMap: ENV, envMapIntensity: 1 });
+  const PINK = '#ff5fb0', PINK2 = '#ff8cc8', CREAM = '#fff1e0', paint = carSkin(new THREE.MeshStandardMaterial({ vertexColors: true, envMap: ENV }), { dirt: .25 });
   const extra = [], car = new THREE.Group(), tilt = new THREE.Group(); car.add(tilt); group.add(car);
   const KIT = bodyKit(THREE, { lite: low || PHONE }), RGB = c => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; }, PK = RGB(PINK), PK2 = RGB(PINK2), CR = RGB(CREAM), SIL = RGB('#c9ced6'), BLK = RGB('#1c1c20'), DK = RGB('#2a2a2e');
   tilt.add(new THREE.Mesh((() => { const { bag, ext, rbox, rod, wheel } = KIT, B = bag(), H2 = Math.PI / 2;   /* forward is -z; the driver sits on the left (-x). ext and rod are drawn nose to +x, then turned */

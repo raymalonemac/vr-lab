@@ -1,3 +1,4 @@
+import { SALLES, punch, salleU, SALLE } from './windows.js';
 import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the shop fronts and their doors.
@@ -195,7 +196,7 @@ export function shopFronts(K) {
     for (const [a, b] of panes) { g.save(); g.beginPath(); g.rect(a, wy, b - a, wh); g.clip();
       try { (WIN[S.win] || WIN.shelves)(g, a, wy, b - a, wh, S); } catch (e) { room(g, a, wy, b - a, wh, S.lit); }
       const sh = g.createLinearGradient(a, wy, a + (b - a) * .7, wy + wh); sh.addColorStop(0, 'rgba(160,190,255,.16)'); sh.addColorStop(.35, 'rgba(160,190,255,.02)'); sh.addColorStop(.6, 'rgba(255,255,255,.07)'); sh.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = sh; g.fillRect(a, wy, b - a, wh);
-      g.restore(); g.strokeStyle = '#0c0c0e'; g.lineWidth = 5; g.strokeRect(a, wy, b - a, wh); if (b - a > 300) { g.lineWidth = 3; g.beginPath(); g.moveTo((a + b) / 2, wy); g.lineTo((a + b) / 2, wy + wh); g.stroke(); } }
+      if (S.go in SALLES) punch(g, a, wy, b - a, wh); g.restore(); g.strokeStyle = '#0c0c0e'; g.lineWidth = 5; g.strokeRect(a, wy, b - a, wh); if (b - a > 300) { g.lineWidth = 3; g.beginPath(); g.moveTo((a + b) / 2, wy); g.lineTo((a + b) / 2, wy + wh); g.stroke(); } }
     g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, wy + wh + 6, Wc, H - wy - wh - 6);   /* the stall riser */
     /* the doorway: a transom light, and the dark the door hangs in */
     g.fillStyle = '#050506'; g.fillRect(d0, wy, d1 - d0, H - wy); if (!S.dark) { const tg = g.createLinearGradient(0, wy, 0, wy + 110); tg.addColorStop(0, `rgba(${S.lit},.95)`); tg.addColorStop(1, `rgba(${S.lit},.55)`); g.fillStyle = tg; g.fillRect(d0 + 8, wy + 8, d1 - d0 - 16, 104); }
@@ -301,11 +302,18 @@ export function shopFronts(K) {
     const dest = d.S.go, ready = dest && (dest === 'lab' || (K.can && K.can(dest)));
     setTimeout(() => { if (ready && !(K.parts.police && K.parts.police.busy)) { if (dest === 'lab') K.leave(); else K.go(dest); } else d.note = 2.2; setTimeout(() => { d.want = 0; d.busy = 0; }, ready ? 900 : 1500); }, 420); };
 
+  /* the glass of a front shows the room behind the door (windows.js) */
+  const seeThrough = (m, go, s) => { const [cell, w, d, h] = SALLES[go], was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); Object.assign(sh.uniforms, salleU(THREE), { uRoom: { value: new THREE.Vector4(cell, w, d, h) }, uMid: { value: new THREE.Vector2((s.x0 + s.x1) / 2, s.w) } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSw = ( modelMatrix * vec4( position, 1. ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw; uniform vec4 uRoom; uniform vec2 uMid;\n' + SALLE).replace('#include <color_fragment>', `#include <color_fragment>
+      { float gl = ( 1. - smoothstep( .62, .92, texture2D( map, vMapUv ).a ) ) * uSalOn; if ( gl > .01 ) { vec3 R, I; salleFrame( vSw, vMapUv, R, I ); vec3 v = normalize( vSw - cameraPosition ); float k = min( 1., uRoom.y * .94 / uMid.y ); vec3 d = normalize( vec3( dot( v, R ) * k, v.y, dot( v, I ) ) ); float a = ( vMapUv.x - .5 ) * uMid.y * k; diffuseColor.rgb = mix( diffuseColor.rgb, salle( uRoom.x, vec2( a, vSw.y ), d, vec3( uRoom.y * .5, uRoom.w, uRoom.z ) ), gl ); } }`); }; m.customProgramCacheKey = () => 'salle'; };
+  if (Object.keys(SALLES).length) ticks.push(() => { salleU(THREE).uSalNight.value = K.isDay && !K.isDay() ? 1 : 0; });
+
   /* ---- build every shop ---- */
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
     const Wc = s.w * 100, pw = Math.min(2048, Math.round(Wc * PX)), ph = Math.round(480 * PX); let dx = Wc / 2;
     const t = tex(pw, ph, g => { g.scale(pw / Wc, ph / 480); try { dx = (s.id === 'school' ? paintSchool : s.id === 'cinema' ? paintCinema : paintFront)(g, Wc, s, S); } catch (e) { console.warn('city: shop ' + s.id, e); } });
-    const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); if (K.dayLift) K.dayLift(front.material); else K.dayBits.tint.push([front.material, 1.5]);
+    const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); front.material.transparent = false; if (K.dayLift) K.dayLift(front.material); else K.dayBits.tint.push([front.material, 1.5]);
     const wx = c => s.side < 0 ? s.x0 + c / 100 : s.x1 - c / 100;
     addDoor(s, S, wx(dx), S.door[1]); if (s.id === 'cinema') addDoor(s, S, wx(Wc * .71), S.door[1]);
     if (!S.dark) pool(xc, s.zf - s.side * 2.3, s.w * 1.05, 6.4, `rgb(${S.lit})`, .3);
