@@ -39,6 +39,7 @@ import { cityWorks } from './city-works.js';
 import { cityRiders } from './city-riders.js';
 import { cityCraft } from './city-craft.js';
 import { cityHoops } from './city-hoops.js';
+import { cityMap } from './city-map.js';
 import { cityManor } from './city-manor.js';
 import { cityCoaster } from './city-coaster.js';
 import { cityMetro } from './city-metro.js';
@@ -413,6 +414,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
     allOff: () => { live = false; rise(); unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
+    map(names) { return this._map ??= cityMap(K, { spotOf: k => this.spotOf(k), names }); },
     toggleDay() { if (ruled(true)) return day; setDay(!day); keepDay(day); click(); return day; },
     syncDay() { if (dayOf() !== day) { setDay(dayOf()); fogFor(day); } },   /* Ray changed it, or came, or went */
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },

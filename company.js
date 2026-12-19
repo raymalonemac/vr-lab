@@ -66,6 +66,7 @@ export function makeCompany({
     status: 'connecting',
     get peers() { return net ? near() : 0; },
     names: () => avatars.names(),
+    spots: () => avatars.spots(),
     voiceOn: false,
     muted: false,
     get _voice() { return voice; },

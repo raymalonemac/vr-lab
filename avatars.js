@@ -342,6 +342,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     _state: id => { const b = people.get(id); return b && { busy: !!b.busy, key: (b.personKey || '').length, person: !!b.person, step: b.step }; },
 
     /* a packet of bodies */
+    /* where everybody stands, for the map */
+    spots() { const L = []; for (const [id, b] of people) { if (!b.hp) continue; const e = new THREE.Euler().setFromQuaternion(b.hq, 'YXZ'); L.push({ id, name: b.name, x: b.hp.x, z: b.hp.z, yaw: e.y }); } return L; },
     poses(list) {
       for (const p of list) {
         const b = people.get(p.id);

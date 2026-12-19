@@ -980,6 +980,12 @@ function serve() {
           toRoom(c.space, { t: 'look', id: c.id, look: L }, c.id);
           break;
         }
+        case 'where': {
+          // The map: where the people out in the town are standing, to the metre. Only for somebody who sees them anyway.
+          if (!reachable(c) || Date.now() - (c.askedWhere || 0) < 900) break; c.askedWhere = Date.now();
+          send(c, { t: 'where', p: [...clients.values()].filter(o => o !== c && reachable(o) && o.space === 'ville' && o.pose && o.pose.h && !blocked(c, o)).map(o => ({ id: o.id, x: Math.round(o.pose.h[0]), z: Math.round(o.pose.h[2]) })) });
+          break;
+        }
         case 'msg': message(c, m); break;
         case 'acc': account(c, m); break;
         case 'call': call(c, m); break;

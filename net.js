@@ -201,6 +201,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
         case 'sig':   fire('sig', m); break;
         case 'full':  fire('full', m.space); break;
         case 'kicked': net.shut = true; try { sessionStorage.setItem('vrlab.kicked', '1'); } catch (_) {} location.href = location.pathname; break;   /* shown the door: back to the front page */
+        case 'where': net.where = m.p || []; break;   /* who stands where in town, for the map */
         case 'folk': net.folk = m.p || []; fire('folk', net.folk); break;
         case 'msg': case 'msgOk': case 'msgNo': fire('text', m); break;
         case 'call': fire('call', m); break;
@@ -249,6 +250,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
   net.act = (a, v) => out({ t: 'act', a, v });
   net.sig = (to, d) => out({ t: 'sig', to, d });
   /* the phone: a few words to one person, a call, and who you would rather not hear from */
+  net.askWhere = () => out({ t: 'where' });
   net.text = (to, text, k) => out({ t: 'msg', to, text, k });
   /* a name and a picture: kept in this page's memory for the visit, never written down on the device */
   let cred = globalThis.__carryCred || null, trying = null;
