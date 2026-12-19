@@ -80,7 +80,7 @@
  "Direct jusqu’à : Le Manoir",
  "Le prochain train va directement à : Le Manoir",
  "Les deux propulseurs se détachent. Regarde-les partir !",
- "Les satellites glissent un par un, et ouvrent leurs ailes au soleil !",
+ "Un petit satellite s’en va, et ouvre ses ailes au soleil !",
  {
   "t": "Welcome aboard! Fasten your seat belt.",
   "l": "en"
@@ -1378,19 +1378,9471 @@
   "l": "ja"
  },
  {
-  "t": "The satellites slide out one by one, and open their wings to the sun!",
+  "t": "A little satellite sets off, and opens its wings to the sun!",
   "l": "en"
  },
  {
-  "t": "Los satélites salen uno por uno y abren sus alas al sol.",
+  "t": "Un pequeño satélite se va y abre sus alas al sol.",
   "l": "es"
  },
  {
-  "t": "卫星一颗接一颗滑出，向着太阳张开翅膀！",
+  "t": "一颗小卫星出发了，向着太阳张开翅膀！",
   "l": "zh"
  },
  {
-  "t": "人工衛星がひとつずつすべり出て、太陽に羽を広げるよ！",
+  "t": "小さな人工衛星が旅立って、太陽に羽を広げるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "Hello! Who is playing with me today? Open the present with your name!",
+  "l": "en"
+ },
+ {
+  "t": "Hello! I'm Pluuume, your magic friend. Open a present to play!",
+  "l": "en"
+ },
+ {
+  "t": "Hello! This is my voice.",
+  "l": "en"
+ },
+ {
+  "t": "Here are the settings. Touch a bauble to change one.",
+  "l": "en"
+ },
+ {
+  "t": "Touch a name to delete it.",
+  "l": "en"
+ },
+ {
+  "t": "There are no players yet.",
+  "l": "en"
+ },
+ {
+  "t": "Welcome back!",
+  "l": "en"
+ },
+ {
+  "t": "A cookie for Santa!",
+  "l": "en"
+ },
+ {
+  "t": "A little snowman!",
+  "l": "en"
+ },
+ {
+  "t": "A magic reindeer!",
+  "l": "en"
+ },
+ {
+  "t": "A Christmas song!",
+  "l": "en"
+ },
+ {
+  "t": "A soft little bear!",
+  "l": "en"
+ },
+ {
+  "t": "A peppermint sweet!",
+  "l": "en"
+ },
+ {
+  "t": "A shooting star!",
+  "l": "en"
+ },
+ {
+  "t": "A funny sock!",
+  "l": "en"
+ },
+ {
+  "t": "A little bell that rings!",
+  "l": "en"
+ },
+ {
+  "t": "A pretty pink ribbon!",
+  "l": "en"
+ },
+ {
+  "t": "A snowy owl!",
+  "l": "en"
+ },
+ {
+  "t": "A hot chocolate!",
+  "l": "en"
+ },
+ {
+  "t": "Oranges and an apple! Yum!",
+  "l": "en"
+ },
+ {
+  "t": "How many oranges? One, two, three, four!",
+  "l": "en"
+ },
+ {
+  "t": "One red apple and four oranges.",
+  "l": "en"
+ },
+ {
+  "t": "What a pretty bouquet! Roses, gerberas and little red lights.",
+  "l": "en"
+ },
+ {
+  "t": "Smell the flowers! Mmm…",
+  "l": "en"
+ },
+ {
+  "t": "There is a white rose and a peach rose. Can you see them?",
+  "l": "en"
+ },
+ {
+  "t": "Meow! It's Salem!",
+  "l": "en"
+ },
+ {
+  "t": "Salem is purring…",
+  "l": "en"
+ },
+ {
+  "t": "Meow! Salem loves cuddles.",
+  "l": "en"
+ },
+ {
+  "t": "Salem the black cat says hello!",
+  "l": "en"
+ },
+ {
+  "t": "It's cosy by the fire!",
+  "l": "en"
+ },
+ {
+  "t": "Crackle, crackle goes the fire.",
+  "l": "en"
+ },
+ {
+  "t": "Careful, it's hot!",
+  "l": "en"
+ },
+ {
+  "t": "Pluuume is skiing!",
+  "l": "en"
+ },
+ {
+  "t": "A snowman!",
+  "l": "en"
+ },
+ {
+  "t": "Abby's sled!",
+  "l": "en"
+ },
+ {
+  "t": "Page cleared. Let's start again!",
+  "l": "en"
+ },
+ {
+  "t": "Touch the bin again to clear this page.",
+  "l": "en"
+ },
+ {
+  "t": "Here is your colouring book! Choose a colour, then press to colour. The bucket fills a shape in one go.",
+  "l": "en"
+ },
+ {
+  "t": "Magnificent!",
+  "l": "en"
+ },
+ {
+  "t": "pink",
+  "l": "en"
+ },
+ {
+  "t": "pale pink",
+  "l": "en"
+ },
+ {
+  "t": "red",
+  "l": "en"
+ },
+ {
+  "t": "orange",
+  "l": "en"
+ },
+ {
+  "t": "yellow",
+  "l": "en"
+ },
+ {
+  "t": "light green",
+  "l": "en"
+ },
+ {
+  "t": "fir green",
+  "l": "en"
+ },
+ {
+  "t": "turquoise",
+  "l": "en"
+ },
+ {
+  "t": "blue",
+  "l": "en"
+ },
+ {
+  "t": "purple",
+  "l": "en"
+ },
+ {
+  "t": "brown",
+  "l": "en"
+ },
+ {
+  "t": "white",
+  "l": "en"
+ },
+ {
+  "t": "black",
+  "l": "en"
+ },
+ {
+  "t": "gold",
+  "l": "en"
+ },
+ {
+  "t": "silver",
+  "l": "en"
+ },
+ {
+  "t": "rainbow",
+  "l": "en"
+ },
+ {
+  "t": "pink glitter",
+  "l": "en"
+ },
+ {
+  "t": "blue glitter",
+  "l": "en"
+ },
+ {
+  "t": "fill",
+  "l": "en"
+ },
+ {
+  "t": "big brush",
+  "l": "en"
+ },
+ {
+  "t": "fine pencil",
+  "l": "en"
+ },
+ {
+  "t": "eraser",
+  "l": "en"
+ },
+ {
+  "t": "The Christmas tree",
+  "l": "en"
+ },
+ {
+  "t": "The snowman",
+  "l": "en"
+ },
+ {
+  "t": "The present",
+  "l": "en"
+ },
+ {
+  "t": "The stars",
+  "l": "en"
+ },
+ {
+  "t": "The little bells",
+  "l": "en"
+ },
+ {
+  "t": "The candy cane",
+  "l": "en"
+ },
+ {
+  "t": "The stocking",
+  "l": "en"
+ },
+ {
+  "t": "The bauble",
+  "l": "en"
+ },
+ {
+  "t": "The gingerbread man",
+  "l": "en"
+ },
+ {
+  "t": "The reindeer",
+  "l": "en"
+ },
+ {
+  "t": "Santa Claus",
+  "l": "en"
+ },
+ {
+  "t": "The snowy house",
+  "l": "en"
+ },
+ {
+  "t": "The candles",
+  "l": "en"
+ },
+ {
+  "t": "The snowflake",
+  "l": "en"
+ },
+ {
+  "t": "The mittens",
+  "l": "en"
+ },
+ {
+  "t": "The wreath",
+  "l": "en"
+ },
+ {
+  "t": "The penguin",
+  "l": "en"
+ },
+ {
+  "t": "The polar bear mug",
+  "l": "en"
+ },
+ {
+  "t": "Salem the cat",
+  "l": "en"
+ },
+ {
+  "t": "Everybody on the sled!",
+  "l": "en"
+ },
+ {
+  "t": "Skating on the lake!",
+  "l": "en"
+ },
+ {
+  "t": "Abby plays hockey!",
+  "l": "en"
+ },
+ {
+  "t": "Snowball fight!",
+  "l": "en"
+ },
+ {
+  "t": "Salem on a snowboard!",
+  "l": "en"
+ },
+ {
+  "t": "Pluuume's ski jump!",
+  "l": "en"
+ },
+ {
+  "t": "Well done!",
+  "l": "en"
+ },
+ {
+  "t": "Yes! That's exactly right!",
+  "l": "en"
+ },
+ {
+  "t": "You found it!",
+  "l": "en"
+ },
+ {
+  "t": "Great job!",
+  "l": "en"
+ },
+ {
+  "t": "Now that's magic!",
+  "l": "en"
+ },
+ {
+  "t": "The elves are dancing with joy!",
+  "l": "en"
+ },
+ {
+  "t": "Your head is full of stars!",
+  "l": "en"
+ },
+ {
+  "t": "I knew you would find it!",
+  "l": "en"
+ },
+ {
+  "t": "Wow, so quick!",
+  "l": "en"
+ },
+ {
+  "t": "High five!",
+  "l": "en"
+ },
+ {
+  "t": "Hooray!",
+  "l": "en"
+ },
+ {
+  "t": "Another one! Nothing can stop you!",
+  "l": "en"
+ },
+ {
+  "t": "What a streak!",
+  "l": "en"
+ },
+ {
+  "t": "You are on fire!",
+  "l": "en"
+ },
+ {
+  "t": "One star after another!",
+  "l": "en"
+ },
+ {
+  "t": "You kept trying, and you did it!",
+  "l": "en"
+ },
+ {
+  "t": "Bravo for not giving up!",
+  "l": "en"
+ },
+ {
+  "t": "There it is! You got it!",
+  "l": "en"
+ },
+ {
+  "t": "Trying again is how we learn!",
+  "l": "en"
+ },
+ {
+  "t": "Almost! Try again.",
+  "l": "en"
+ },
+ {
+  "t": "Not quite. Take your time.",
+  "l": "en"
+ },
+ {
+  "t": "Oops! You can do it.",
+  "l": "en"
+ },
+ {
+  "t": "That's all right, look again.",
+  "l": "en"
+ },
+ {
+  "t": "Mistakes help us grow. One more try!",
+  "l": "en"
+ },
+ {
+  "t": "Look, something is glowing!",
+  "l": "en"
+ },
+ {
+  "t": "I'm lighting the way for you.",
+  "l": "en"
+ },
+ {
+  "t": "Follow the light!",
+  "l": "en"
+ },
+ {
+  "t": "Bravo! A perfect round!",
+  "l": "en"
+ },
+ {
+  "t": "Amazing! You got everything!",
+  "l": "en"
+ },
+ {
+  "t": "Santa must have seen that!",
+  "l": "en"
+ },
+ {
+  "t": "Lovely round!",
+  "l": "en"
+ },
+ {
+  "t": "Good work, the tree is proud of you!",
+  "l": "en"
+ },
+ {
+  "t": "You finished the round, bravo!",
+  "l": "en"
+ },
+ {
+  "t": "You tried hard, and that counts!",
+  "l": "en"
+ },
+ {
+  "t": "You have reached the next level!",
+  "l": "en"
+ },
+ {
+  "t": "Now it gets a little harder. You are ready!",
+  "l": "en"
+ },
+ {
+  "t": "Let's go a little more gently.",
+  "l": "en"
+ },
+ {
+  "t": "A little practice, and you'll be back up in no time.",
+  "l": "en"
+ },
+ {
+  "t": "Hello! I'm so happy to see you!",
+  "l": "en"
+ },
+ {
+  "t": "You are back! Shall we play?",
+  "l": "en"
+ },
+ {
+  "t": "Open a present, I'm curious!",
+  "l": "en"
+ },
+ {
+  "t": "The tree was waiting for you.",
+  "l": "en"
+ },
+ {
+  "t": "Hee hee, that tickles!",
+  "l": "en"
+ },
+ {
+  "t": "I'm a sloth. I do everything slowly.",
+  "l": "en"
+ },
+ {
+  "t": "Oh! You woke me up!",
+  "l": "en"
+ },
+ {
+  "t": "My wand is full of stars.",
+  "l": "en"
+ },
+ {
+  "t": "Do you want a hug?",
+  "l": "en"
+ },
+ {
+  "t": "Woof! Abby says hello!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is wagging her tail!",
+  "l": "en"
+ },
+ {
+  "t": "Woof! Abby is proud of you!",
+  "l": "en"
+ },
+ {
+  "t": "Abby would like a biscuit.",
+  "l": "en"
+ },
+ {
+  "t": "How many are left?",
+  "l": "en"
+ },
+ {
+  "t": "Look in the snow globe! Catch all the letters like this one:",
+  "l": "en"
+ },
+ {
+  "t": "Careful, that is another letter. Look at the board!",
+  "l": "en"
+ },
+ {
+  "t": "Listen to the word, then put the pieces on the little train, in order!",
+  "l": "en"
+ },
+ {
+  "t": "Write this word. Put the letters on the train, in order!",
+  "l": "en"
+ },
+ {
+  "t": "Which letter is missing? Put it on the train!",
+  "l": "en"
+ },
+ {
+  "t": "Trace it in the frost on the window. Start at the green dot and follow the arrow!",
+  "l": "en"
+ },
+ {
+  "t": "Trace the letter. Start at the green dot!",
+  "l": "en"
+ },
+ {
+  "t": "Like in a mirror! Choose your colour, then press and draw the other half. Go over the little dots!",
+  "l": "en"
+ },
+ {
+  "t": "Woof! Thank you, you found my present!",
+  "l": "en"
+ },
+ {
+  "t": "How many slices are pink?",
+  "l": "en"
+ },
+ {
+  "t": "Oops, that is too many! Touch a slice to take it off.",
+  "l": "en"
+ },
+ {
+  "t": "Listen, and write this number:",
+  "l": "en"
+ },
+ {
+  "t": "Almost! Listen again:",
+  "l": "en"
+ },
+ {
+  "t": "Look at your new bauble on the tree!",
+  "l": "en"
+ },
+ {
+  "t": "sleeps until Christmas!",
+  "l": "en"
+ },
+ {
+  "t": "It is Christmas!",
+  "l": "en"
+ },
+ {
+  "t": "coins in the jar!",
+  "l": "en"
+ },
+ {
+  "t": "What a pretty mug!",
+  "l": "en"
+ },
+ {
+  "t": "How many slices is the cake cut into?",
+  "l": "en"
+ },
+ {
+  "t": "How many pieces is the chocolate bar cut into?",
+  "l": "en"
+ },
+ {
+  "t": "Colour one half!",
+  "l": "en"
+ },
+ {
+  "t": "Colour one third!",
+  "l": "en"
+ },
+ {
+  "t": "Colour one quarter!",
+  "l": "en"
+ },
+ {
+  "t": "Which cake shows one half? One slice out of two.",
+  "l": "en"
+ },
+ {
+  "t": "Which cake shows one third? One slice out of three.",
+  "l": "en"
+ },
+ {
+  "t": "Which cake shows one quarter? One slice out of four.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the mugs around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many mugs did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the mugs! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the presents around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many presents did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the presents! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the Christmas trees around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many Christmas trees did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the Christmas trees! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the stars around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many stars did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the stars! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the cookies around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many cookies did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the cookies! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the reindeer around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many reindeer did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the reindeer! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the bells around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many bells did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the bells! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the sweets around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many sweets did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the sweets! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the snowflakes around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many snowflakes did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the snowflakes! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the socks around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many socks did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the socks! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "Find all the snowmen around you, and touch them. We count together!",
+  "l": "en"
+ },
+ {
+  "t": "How many snowmen did you put in the box?",
+  "l": "en"
+ },
+ {
+  "t": "Look at the snowmen! They are coming together.",
+  "l": "en"
+ },
+ {
+  "t": "That makes zero!",
+  "l": "en"
+ },
+ {
+  "t": "That makes one!",
+  "l": "en"
+ },
+ {
+  "t": "That makes two!",
+  "l": "en"
+ },
+ {
+  "t": "That makes three!",
+  "l": "en"
+ },
+ {
+  "t": "That makes four!",
+  "l": "en"
+ },
+ {
+  "t": "That makes five!",
+  "l": "en"
+ },
+ {
+  "t": "That makes six!",
+  "l": "en"
+ },
+ {
+  "t": "That makes seven!",
+  "l": "en"
+ },
+ {
+  "t": "That makes eight!",
+  "l": "en"
+ },
+ {
+  "t": "That makes nine!",
+  "l": "en"
+ },
+ {
+  "t": "That makes ten!",
+  "l": "en"
+ },
+ {
+  "t": "That makes eleven!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twelve!",
+  "l": "en"
+ },
+ {
+  "t": "That makes thirteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes fourteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes fifteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes sixteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes seventeen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes eighteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes nineteen!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-one!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-two!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-three!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-four!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-five!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-six!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-seven!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-eight!",
+  "l": "en"
+ },
+ {
+  "t": "That makes twenty-nine!",
+  "l": "en"
+ },
+ {
+  "t": "That makes thirty!",
+  "l": "en"
+ },
+ {
+  "t": "There are three. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are four. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are five. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are six. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are seven. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are eight. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are nine. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are ten. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are eleven. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are twelve. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are thirteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are fourteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are fifteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are sixteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are seventeen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are eighteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are nineteen. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "There are twenty. Oh! Here comes Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate one!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate two!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate three!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate four!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate five!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate six!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate seven!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate eight!",
+  "l": "en"
+ },
+ {
+  "t": "Yum! Abby ate nine!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the one bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "One bone is still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the two bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Two bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the three bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Three bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the four bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Four bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the five bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Five bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the six bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Six bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the seven bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Seven bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "Abby is hungry! With your magic finger, guide her through the maze: pick up the eight bones, then go to the present!",
+  "l": "en"
+ },
+ {
+  "t": "Eight bones are still missing for Abby!",
+  "l": "en"
+ },
+ {
+  "t": "You won one star!",
+  "l": "en"
+ },
+ {
+  "t": "You won two stars!",
+  "l": "en"
+ },
+ {
+  "t": "You won three stars!",
+  "l": "en"
+ },
+ {
+  "t": "Zero.",
+  "l": "en"
+ },
+ {
+  "t": "One.",
+  "l": "en"
+ },
+ {
+  "t": "Two.",
+  "l": "en"
+ },
+ {
+  "t": "Three.",
+  "l": "en"
+ },
+ {
+  "t": "Four.",
+  "l": "en"
+ },
+ {
+  "t": "Five.",
+  "l": "en"
+ },
+ {
+  "t": "Six.",
+  "l": "en"
+ },
+ {
+  "t": "Seven.",
+  "l": "en"
+ },
+ {
+  "t": "Eight.",
+  "l": "en"
+ },
+ {
+  "t": "Nine.",
+  "l": "en"
+ },
+ {
+  "t": "Ten.",
+  "l": "en"
+ },
+ {
+  "t": "Eleven.",
+  "l": "en"
+ },
+ {
+  "t": "Twelve.",
+  "l": "en"
+ },
+ {
+  "t": "Thirteen.",
+  "l": "en"
+ },
+ {
+  "t": "Fourteen.",
+  "l": "en"
+ },
+ {
+  "t": "Fifteen.",
+  "l": "en"
+ },
+ {
+  "t": "Sixteen.",
+  "l": "en"
+ },
+ {
+  "t": "Seventeen.",
+  "l": "en"
+ },
+ {
+  "t": "Eighteen.",
+  "l": "en"
+ },
+ {
+  "t": "Nineteen.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Twenty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Thirty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Forty.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Forty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Fifty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Sixty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-one.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-two.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-three.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-four.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-five.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-six.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Seventy-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-one.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-two.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-three.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-four.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-five.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-six.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Eighty-nine.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-one.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-two.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-three.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-four.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-five.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-six.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-seven.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-eight.",
+  "l": "en"
+ },
+ {
+  "t": "Ninety-nine.",
+  "l": "en"
+ },
+ {
+  "t": "One hundred.",
+  "l": "en"
+ },
+ {
+  "t": "One hundred",
+  "l": "en"
+ },
+ {
+  "t": "Two hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Two hundred",
+  "l": "en"
+ },
+ {
+  "t": "Three hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Three hundred",
+  "l": "en"
+ },
+ {
+  "t": "Four hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Four hundred",
+  "l": "en"
+ },
+ {
+  "t": "Five hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Five hundred",
+  "l": "en"
+ },
+ {
+  "t": "Six hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Six hundred",
+  "l": "en"
+ },
+ {
+  "t": "Seven hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Seven hundred",
+  "l": "en"
+ },
+ {
+  "t": "Eight hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Eight hundred",
+  "l": "en"
+ },
+ {
+  "t": "Nine hundred.",
+  "l": "en"
+ },
+ {
+  "t": "Nine hundred",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is one plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is two plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is three plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is four plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus eleven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus twelve?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus thirteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus fourteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is five plus fifteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus eleven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus twelve?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus thirteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is six plus fourteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus eleven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus twelve?",
+  "l": "en"
+ },
+ {
+  "t": "How much is seven plus thirteen?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus eleven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eight plus twelve?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is nine plus eleven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is ten plus ten?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is eleven plus nine?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is twelve plus eight?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is thirteen plus seven?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus five?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fourteen plus six?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fifteen plus one?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fifteen plus two?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fifteen plus three?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fifteen plus four?",
+  "l": "en"
+ },
+ {
+  "t": "How much is fifteen plus five?",
+  "l": "en"
+ },
+ {
+  "t": "candy",
+  "l": "en"
+ },
+ {
+  "t": "rabbit",
+  "l": "en"
+ },
+ {
+  "t": "cookie",
+  "l": "en"
+ },
+ {
+  "t": "present",
+  "l": "en"
+ },
+ {
+  "t": "reindeer",
+  "l": "en"
+ },
+ {
+  "t": "mitten",
+  "l": "en"
+ },
+ {
+  "t": "snowman",
+  "l": "en"
+ },
+ {
+  "t": "candle",
+  "l": "en"
+ },
+ {
+  "t": "penguin",
+  "l": "en"
+ },
+ {
+  "t": "tiger",
+  "l": "en"
+ },
+ {
+  "t": "robot",
+  "l": "en"
+ },
+ {
+  "t": "apple",
+  "l": "en"
+ },
+ {
+  "t": "banana",
+  "l": "en"
+ },
+ {
+  "t": "butterfly",
+  "l": "en"
+ },
+ {
+  "t": "chocolate",
+  "l": "en"
+ },
+ {
+  "t": "dinosaur",
+  "l": "en"
+ },
+ {
+  "t": "elephant",
+  "l": "en"
+ },
+ {
+  "t": "gingerbread",
+  "l": "en"
+ },
+ {
+  "t": "umbrella",
+  "l": "en"
+ },
+ {
+  "t": "strawberry",
+  "l": "en"
+ },
+ {
+  "t": "moon",
+  "l": "en"
+ },
+ {
+  "t": "bear",
+  "l": "en"
+ },
+ {
+  "t": "king",
+  "l": "en"
+ },
+ {
+  "t": "milk",
+  "l": "en"
+ },
+ {
+  "t": "bowl",
+  "l": "en"
+ },
+ {
+  "t": "boot",
+  "l": "en"
+ },
+ {
+  "t": "bread",
+  "l": "en"
+ },
+ {
+  "t": "tree",
+  "l": "en"
+ },
+ {
+  "t": "snow",
+  "l": "en"
+ },
+ {
+  "t": "star",
+  "l": "en"
+ },
+ {
+  "t": "bell",
+  "l": "en"
+ },
+ {
+  "t": "cake",
+  "l": "en"
+ },
+ {
+  "t": "duck",
+  "l": "en"
+ },
+ {
+  "t": "biscuit",
+  "l": "en"
+ },
+ {
+  "t": "dragon",
+  "l": "en"
+ },
+ {
+  "t": "rocket",
+  "l": "en"
+ },
+ {
+  "t": "pumpkin",
+  "l": "en"
+ },
+ {
+  "t": "ball",
+  "l": "en"
+ },
+ {
+  "t": "dog",
+  "l": "en"
+ },
+ {
+  "t": "pig",
+  "l": "en"
+ },
+ {
+  "t": "queen",
+  "l": "en"
+ },
+ {
+  "t": "nose",
+  "l": "en"
+ },
+ {
+  "t": "angel",
+  "l": "en"
+ },
+ {
+  "t": "elf",
+  "l": "en"
+ },
+ {
+  "t": "ice",
+  "l": "en"
+ },
+ {
+  "t": "lemon",
+  "l": "en"
+ },
+ {
+  "t": "a",
+  "l": "en"
+ },
+ {
+  "t": "b",
+  "l": "en"
+ },
+ {
+  "t": "c",
+  "l": "en"
+ },
+ {
+  "t": "d",
+  "l": "en"
+ },
+ {
+  "t": "e",
+  "l": "en"
+ },
+ {
+  "t": "i",
+  "l": "en"
+ },
+ {
+  "t": "l",
+  "l": "en"
+ },
+ {
+  "t": "m",
+  "l": "en"
+ },
+ {
+  "t": "n",
+  "l": "en"
+ },
+ {
+  "t": "o",
+  "l": "en"
+ },
+ {
+  "t": "p",
+  "l": "en"
+ },
+ {
+  "t": "q",
+  "l": "en"
+ },
+ {
+  "t": "s",
+  "l": "en"
+ },
+ {
+  "t": "t",
+  "l": "en"
+ },
+ {
+  "t": "u",
+  "l": "en"
+ },
+ {
+  "t": "¡Hola! ¿Quién juega conmigo hoy? ¡Abre el regalo con tu nombre!",
+  "l": "es"
+ },
+ {
+  "t": "¡Hola! Soy Pluuume, tu amigo mágico. ¡Abre un regalo para jugar!",
+  "l": "es"
+ },
+ {
+  "t": "¡Hola! Esta es mi voz.",
+  "l": "es"
+ },
+ {
+  "t": "Estos son los ajustes. Toca una bola para cambiar.",
+  "l": "es"
+ },
+ {
+  "t": "Toca un nombre para borrarlo.",
+  "l": "es"
+ },
+ {
+  "t": "Todavía no hay jugadores.",
+  "l": "es"
+ },
+ {
+  "t": "¡Has vuelto!",
+  "l": "es"
+ },
+ {
+  "t": "¡Una galleta para Papá Noel!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un muñequito de nieve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un reno mágico!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un villancico!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un osito suave!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un caramelo de menta!",
+  "l": "es"
+ },
+ {
+  "t": "¡Una estrella fugaz!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un calcetín divertido!",
+  "l": "es"
+ },
+ {
+  "t": "¡Una campanita que suena!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un bonito lazo rosa!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un búho de las nieves!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un chocolate caliente!",
+  "l": "es"
+ },
+ {
+  "t": "¡Naranjas y una manzana! ¡Ñam!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas naranjas? ¡Una, dos, tres, cuatro!",
+  "l": "es"
+ },
+ {
+  "t": "Una manzana roja y cuatro naranjas.",
+  "l": "es"
+ },
+ {
+  "t": "¡Qué ramo tan bonito! Rosas, gerberas y lucecitas rojas.",
+  "l": "es"
+ },
+ {
+  "t": "¡Huele las flores! Mmm…",
+  "l": "es"
+ },
+ {
+  "t": "Hay una rosa blanca y una rosa melocotón. ¿Las ves?",
+  "l": "es"
+ },
+ {
+  "t": "¡Miau! ¡Es Salem!",
+  "l": "es"
+ },
+ {
+  "t": "Salem ronronea…",
+  "l": "es"
+ },
+ {
+  "t": "¡Miau! A Salem le gustan los mimos.",
+  "l": "es"
+ },
+ {
+  "t": "¡Salem, el gato negro, te saluda!",
+  "l": "es"
+ },
+ {
+  "t": "¡Qué bien se está junto al fuego!",
+  "l": "es"
+ },
+ {
+  "t": "Crac, crac, hace el fuego.",
+  "l": "es"
+ },
+ {
+  "t": "¡Cuidado, quema!",
+  "l": "es"
+ },
+ {
+  "t": "¡Pluuume está esquiando!",
+  "l": "es"
+ },
+ {
+  "t": "¡Un muñeco de nieve!",
+  "l": "es"
+ },
+ {
+  "t": "¡El trineo de Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Página borrada. ¡Empezamos otra vez!",
+  "l": "es"
+ },
+ {
+  "t": "Toca otra vez la papelera para borrar esta página.",
+  "l": "es"
+ },
+ {
+  "t": "¡Este es tu libro para colorear! Elige un color y pulsa para pintar. El cubo rellena una forma de golpe.",
+  "l": "es"
+ },
+ {
+  "t": "¡Magnífico!",
+  "l": "es"
+ },
+ {
+  "t": "rosa",
+  "l": "es"
+ },
+ {
+  "t": "rosa claro",
+  "l": "es"
+ },
+ {
+  "t": "rojo",
+  "l": "es"
+ },
+ {
+  "t": "naranja",
+  "l": "es"
+ },
+ {
+  "t": "amarillo",
+  "l": "es"
+ },
+ {
+  "t": "verde claro",
+  "l": "es"
+ },
+ {
+  "t": "verde pino",
+  "l": "es"
+ },
+ {
+  "t": "turquesa",
+  "l": "es"
+ },
+ {
+  "t": "azul",
+  "l": "es"
+ },
+ {
+  "t": "violeta",
+  "l": "es"
+ },
+ {
+  "t": "marrón",
+  "l": "es"
+ },
+ {
+  "t": "blanco",
+  "l": "es"
+ },
+ {
+  "t": "negro",
+  "l": "es"
+ },
+ {
+  "t": "oro",
+  "l": "es"
+ },
+ {
+  "t": "plata",
+  "l": "es"
+ },
+ {
+  "t": "arcoíris",
+  "l": "es"
+ },
+ {
+  "t": "purpurina rosa",
+  "l": "es"
+ },
+ {
+  "t": "purpurina azul",
+  "l": "es"
+ },
+ {
+  "t": "rellenar",
+  "l": "es"
+ },
+ {
+  "t": "pincel grande",
+  "l": "es"
+ },
+ {
+  "t": "lápiz fino",
+  "l": "es"
+ },
+ {
+  "t": "goma",
+  "l": "es"
+ },
+ {
+  "t": "El árbol",
+  "l": "es"
+ },
+ {
+  "t": "El muñeco de nieve",
+  "l": "es"
+ },
+ {
+  "t": "El regalo",
+  "l": "es"
+ },
+ {
+  "t": "Las estrellas",
+  "l": "es"
+ },
+ {
+  "t": "Las campanitas",
+  "l": "es"
+ },
+ {
+  "t": "El bastón de caramelo",
+  "l": "es"
+ },
+ {
+  "t": "El calcetín",
+  "l": "es"
+ },
+ {
+  "t": "La bola de Navidad",
+  "l": "es"
+ },
+ {
+  "t": "El muñeco de jengibre",
+  "l": "es"
+ },
+ {
+  "t": "El reno",
+  "l": "es"
+ },
+ {
+  "t": "Papá Noel",
+  "l": "es"
+ },
+ {
+  "t": "La casa nevada",
+  "l": "es"
+ },
+ {
+  "t": "Las velas",
+  "l": "es"
+ },
+ {
+  "t": "El copo de nieve",
+  "l": "es"
+ },
+ {
+  "t": "Las manoplas",
+  "l": "es"
+ },
+ {
+  "t": "La corona",
+  "l": "es"
+ },
+ {
+  "t": "El pingüino",
+  "l": "es"
+ },
+ {
+  "t": "La taza del oso polar",
+  "l": "es"
+ },
+ {
+  "t": "Salem el gato",
+  "l": "es"
+ },
+ {
+  "t": "¡Todos al trineo!",
+  "l": "es"
+ },
+ {
+  "t": "¡Patinaje en el lago!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby juega al hockey!",
+  "l": "es"
+ },
+ {
+  "t": "¡Guerra de bolas de nieve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Salem en snowboard!",
+  "l": "es"
+ },
+ {
+  "t": "¡El salto de esquí de Pluuume!",
+  "l": "es"
+ },
+ {
+  "t": "¡Muy bien!",
+  "l": "es"
+ },
+ {
+  "t": "¡Sí! ¡Eso es exactamente!",
+  "l": "es"
+ },
+ {
+  "t": "¡Lo encontraste!",
+  "l": "es"
+ },
+ {
+  "t": "¡Buen trabajo!",
+  "l": "es"
+ },
+ {
+  "t": "¡Eso sí que es magia!",
+  "l": "es"
+ },
+ {
+  "t": "¡Los duendes bailan de alegría!",
+  "l": "es"
+ },
+ {
+  "t": "¡Tienes la cabeza llena de estrellas!",
+  "l": "es"
+ },
+ {
+  "t": "¡Sabía que lo encontrarías!",
+  "l": "es"
+ },
+ {
+  "t": "¡Guau, qué rapidez!",
+  "l": "es"
+ },
+ {
+  "t": "¡Choca esos cinco!",
+  "l": "es"
+ },
+ {
+  "t": "¡Hurra!",
+  "l": "es"
+ },
+ {
+  "t": "¡Otra más! ¡Nada te detiene!",
+  "l": "es"
+ },
+ {
+  "t": "¡Qué racha!",
+  "l": "es"
+ },
+ {
+  "t": "¡Estás en racha!",
+  "l": "es"
+ },
+ {
+  "t": "¡Una estrella tras otra!",
+  "l": "es"
+ },
+ {
+  "t": "¡Seguiste intentando y lo lograste!",
+  "l": "es"
+ },
+ {
+  "t": "¡Bravo por no rendirte!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ahí está! ¡Lo tienes!",
+  "l": "es"
+ },
+ {
+  "t": "¡Intentarlo otra vez es como se aprende!",
+  "l": "es"
+ },
+ {
+  "t": "¡Casi! Prueba otra vez.",
+  "l": "es"
+ },
+ {
+  "t": "No del todo. Tómate tu tiempo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Uy! Tú puedes.",
+  "l": "es"
+ },
+ {
+  "t": "No pasa nada, mira otra vez.",
+  "l": "es"
+ },
+ {
+  "t": "Los errores nos ayudan a crecer. ¡Otra vez!",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira, algo brilla!",
+  "l": "es"
+ },
+ {
+  "t": "Te ilumino el camino.",
+  "l": "es"
+ },
+ {
+  "t": "¡Sigue la luz!",
+  "l": "es"
+ },
+ {
+  "t": "¡Bravo! ¡Una ronda perfecta!",
+  "l": "es"
+ },
+ {
+  "t": "¡Increíble! ¡Lo acertaste todo!",
+  "l": "es"
+ },
+ {
+  "t": "¡Papá Noel seguro que lo vio!",
+  "l": "es"
+ },
+ {
+  "t": "¡Qué buena ronda!",
+  "l": "es"
+ },
+ {
+  "t": "¡Buen trabajo, el árbol está orgulloso!",
+  "l": "es"
+ },
+ {
+  "t": "¡Terminaste la ronda, bravo!",
+  "l": "es"
+ },
+ {
+  "t": "¡Te esforzaste, y eso cuenta!",
+  "l": "es"
+ },
+ {
+  "t": "¡Has subido de nivel!",
+  "l": "es"
+ },
+ {
+  "t": "Ahora es un poco más difícil. ¡Estás listo!",
+  "l": "es"
+ },
+ {
+  "t": "Vamos un poco más suave.",
+  "l": "es"
+ },
+ {
+  "t": "Un poco de práctica y volverás a subir.",
+  "l": "es"
+ },
+ {
+  "t": "¡Hola! ¡Qué alegría verte!",
+  "l": "es"
+ },
+ {
+  "t": "¡Has vuelto! ¿Jugamos?",
+  "l": "es"
+ },
+ {
+  "t": "¡Abre un regalo, tengo curiosidad!",
+  "l": "es"
+ },
+ {
+  "t": "El árbol te estaba esperando.",
+  "l": "es"
+ },
+ {
+  "t": "¡Ji, ji, me haces cosquillas!",
+  "l": "es"
+ },
+ {
+  "t": "Soy un perezoso. Lo hago todo despacio.",
+  "l": "es"
+ },
+ {
+  "t": "¡Oh! ¡Me despertaste!",
+  "l": "es"
+ },
+ {
+  "t": "Mi varita está llena de estrellas.",
+  "l": "es"
+ },
+ {
+  "t": "¿Quieres un abrazo?",
+  "l": "es"
+ },
+ {
+  "t": "¡Guau! ¡Abby te saluda!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby mueve la cola!",
+  "l": "es"
+ },
+ {
+  "t": "¡Guau! ¡Abby está orgullosa de ti!",
+  "l": "es"
+ },
+ {
+  "t": "Abby quiere una galleta.",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos quedan?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira en la bola de nieve! Atrapa todas las letras como esta:",
+  "l": "es"
+ },
+ {
+  "t": "Cuidado, esa es otra letra. ¡Mira el tablero!",
+  "l": "es"
+ },
+ {
+  "t": "Escucha la palabra y pon las sílabas en el trenecito, en orden.",
+  "l": "es"
+ },
+ {
+  "t": "Escribe esta palabra. Pon las letras en el tren, en orden.",
+  "l": "es"
+ },
+ {
+  "t": "¿Qué letra falta? ¡Ponla en el tren!",
+  "l": "es"
+ },
+ {
+  "t": "Trázalo en la escarcha de la ventana. Empieza en el punto verde y sigue la flecha.",
+  "l": "es"
+ },
+ {
+  "t": "Traza la letra. ¡Empieza en el punto verde!",
+  "l": "es"
+ },
+ {
+  "t": "¡Como en un espejo! Elige tu color, pulsa y dibuja la otra mitad. Pasa por los puntitos.",
+  "l": "es"
+ },
+ {
+  "t": "¡Guau! ¡Gracias, encontraste mi regalo!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas partes son rosas?",
+  "l": "es"
+ },
+ {
+  "t": "¡Uy, son demasiadas! Toca una parte para quitarla.",
+  "l": "es"
+ },
+ {
+  "t": "Escucha y escribe este número:",
+  "l": "es"
+ },
+ {
+  "t": "¡Casi! Escucha otra vez:",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira tu nueva bola en el árbol!",
+  "l": "es"
+ },
+ {
+  "t": "noches para Navidad.",
+  "l": "es"
+ },
+ {
+  "t": "¡Es Navidad!",
+  "l": "es"
+ },
+ {
+  "t": "monedas en el frasco.",
+  "l": "es"
+ },
+ {
+  "t": "¡Qué taza tan bonita!",
+  "l": "es"
+ },
+ {
+  "t": "¿En cuántas partes está cortado el pastel?",
+  "l": "es"
+ },
+ {
+  "t": "¿En cuántas partes está cortada la tableta de chocolate?",
+  "l": "es"
+ },
+ {
+  "t": "¡Colorea la mitad!",
+  "l": "es"
+ },
+ {
+  "t": "¡Colorea un tercio!",
+  "l": "es"
+ },
+ {
+  "t": "¡Colorea un cuarto!",
+  "l": "es"
+ },
+ {
+  "t": "¿Qué pastel muestra la mitad? Una parte de dos.",
+  "l": "es"
+ },
+ {
+  "t": "¿Qué pastel muestra un tercio? Una parte de tres.",
+  "l": "es"
+ },
+ {
+  "t": "¿Qué pastel muestra un cuarto? Una parte de cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todas las tazas a tu alrededor y tócalas. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas tazas pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira las tazas! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los regalos a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos regalos pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los regalos! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los árboles a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos árboles pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los árboles! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todas las estrellas a tu alrededor y tócalas. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas estrellas pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira las estrellas! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todas las galletas a tu alrededor y tócalas. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas galletas pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira las galletas! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los renos a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos renos pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los renos! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todas las campanas a tu alrededor y tócalas. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántas campanas pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira las campanas! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los caramelos a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos caramelos pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los caramelos! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los copos a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos copos pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los copos! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los calcetines a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos calcetines pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los calcetines! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "Encuentra todos los muñecos de nieve a tu alrededor y tócalos. ¡Contamos juntos!",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuántos muñecos de nieve pusiste en la caja?",
+  "l": "es"
+ },
+ {
+  "t": "¡Mira los muñecos de nieve! Se juntan.",
+  "l": "es"
+ },
+ {
+  "t": "¡Son cero!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son uno!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son dos!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son tres!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son cuatro!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son cinco!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son seis!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son siete!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son ocho!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son nueve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son diez!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son once!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son doce!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son trece!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son catorce!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son quince!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son dieciséis!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son diecisiete!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son dieciocho!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son diecinueve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veinte!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintiuno!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintidós!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintitrés!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veinticuatro!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veinticinco!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintiséis!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintisiete!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintiocho!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son veintinueve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Son treinta!",
+  "l": "es"
+ },
+ {
+  "t": "Hay tres. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay cuatro. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay cinco. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay seis. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay siete. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay ocho. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay nueve. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay diez. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay once. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay doce. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay trece. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay catorce. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay quince. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay dieciséis. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay diecisiete. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay dieciocho. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay diecinueve. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "Hay veinte. ¡Oh! ¡Aquí viene Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió uno!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió dos!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió tres!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió cuatro!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió cinco!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió seis!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió siete!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió ocho!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ñam! ¡Abby se comió nueve!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los uno huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía falta un hueso para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los dos huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan dos huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los tres huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan tres huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los cuatro huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan cuatro huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los cinco huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan cinco huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los seis huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan seis huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los siete huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan siete huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Abby tiene hambre! Con tu dedo mágico, guíala por el laberinto: recoge los ocho huesos y luego ve al regalo.",
+  "l": "es"
+ },
+ {
+  "t": "¡Todavía faltan ocho huesos para Abby!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ganaste una estrella!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ganaste dos estrellas!",
+  "l": "es"
+ },
+ {
+  "t": "¡Ganaste tres estrellas!",
+  "l": "es"
+ },
+ {
+  "t": "Cero.",
+  "l": "es"
+ },
+ {
+  "t": "Uno.",
+  "l": "es"
+ },
+ {
+  "t": "Dos.",
+  "l": "es"
+ },
+ {
+  "t": "Tres.",
+  "l": "es"
+ },
+ {
+  "t": "Cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Seis.",
+  "l": "es"
+ },
+ {
+  "t": "Siete.",
+  "l": "es"
+ },
+ {
+  "t": "Ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Diez.",
+  "l": "es"
+ },
+ {
+  "t": "Once.",
+  "l": "es"
+ },
+ {
+  "t": "Doce.",
+  "l": "es"
+ },
+ {
+  "t": "Trece.",
+  "l": "es"
+ },
+ {
+  "t": "Catorce.",
+  "l": "es"
+ },
+ {
+  "t": "Quince.",
+  "l": "es"
+ },
+ {
+  "t": "Dieciséis.",
+  "l": "es"
+ },
+ {
+  "t": "Diecisiete.",
+  "l": "es"
+ },
+ {
+  "t": "Dieciocho.",
+  "l": "es"
+ },
+ {
+  "t": "Diecinueve.",
+  "l": "es"
+ },
+ {
+  "t": "Veinte.",
+  "l": "es"
+ },
+ {
+  "t": "Veintiuno.",
+  "l": "es"
+ },
+ {
+  "t": "Veintidós.",
+  "l": "es"
+ },
+ {
+  "t": "Veintitrés.",
+  "l": "es"
+ },
+ {
+  "t": "Veinticuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Veinticinco.",
+  "l": "es"
+ },
+ {
+  "t": "Veintiséis.",
+  "l": "es"
+ },
+ {
+  "t": "Veintisiete.",
+  "l": "es"
+ },
+ {
+  "t": "Veintiocho.",
+  "l": "es"
+ },
+ {
+  "t": "Veintinueve.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Treinta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Cuarenta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Cincuenta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Sesenta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Setenta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Ochenta y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y uno.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y dos.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y tres.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y cuatro.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y cinco.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y seis.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y siete.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y ocho.",
+  "l": "es"
+ },
+ {
+  "t": "Noventa y nueve.",
+  "l": "es"
+ },
+ {
+  "t": "Cien.",
+  "l": "es"
+ },
+ {
+  "t": "Ciento",
+  "l": "es"
+ },
+ {
+  "t": "Doscientos.",
+  "l": "es"
+ },
+ {
+  "t": "Doscientos",
+  "l": "es"
+ },
+ {
+  "t": "Trescientos.",
+  "l": "es"
+ },
+ {
+  "t": "Trescientos",
+  "l": "es"
+ },
+ {
+  "t": "Cuatrocientos.",
+  "l": "es"
+ },
+ {
+  "t": "Cuatrocientos",
+  "l": "es"
+ },
+ {
+  "t": "Quinientos.",
+  "l": "es"
+ },
+ {
+  "t": "Quinientos",
+  "l": "es"
+ },
+ {
+  "t": "Seiscientos.",
+  "l": "es"
+ },
+ {
+  "t": "Seiscientos",
+  "l": "es"
+ },
+ {
+  "t": "Setecientos.",
+  "l": "es"
+ },
+ {
+  "t": "Setecientos",
+  "l": "es"
+ },
+ {
+  "t": "Ochocientos.",
+  "l": "es"
+ },
+ {
+  "t": "Ochocientos",
+  "l": "es"
+ },
+ {
+  "t": "Novecientos.",
+  "l": "es"
+ },
+ {
+  "t": "Novecientos",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es uno más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es dos más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es tres más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cuatro más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más once?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más doce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más trece?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más catorce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es cinco más quince?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más once?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más doce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más trece?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es seis más catorce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más once?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más doce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es siete más trece?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más once?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es ocho más doce?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es nueve más once?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es diez más diez?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es once más nueve?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es doce más ocho?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es trece más siete?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es catorce más seis?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es quince más uno?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es quince más dos?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es quince más tres?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es quince más cuatro?",
+  "l": "es"
+ },
+ {
+  "t": "¿Cuánto es quince más cinco?",
+  "l": "es"
+ },
+ {
+  "t": "gato",
+  "l": "es"
+ },
+ {
+  "t": "luna",
+  "l": "es"
+ },
+ {
+  "t": "pino",
+  "l": "es"
+ },
+ {
+  "t": "nieve",
+  "l": "es"
+ },
+ {
+  "t": "regalo",
+  "l": "es"
+ },
+ {
+  "t": "dulce",
+  "l": "es"
+ },
+ {
+  "t": "vela",
+  "l": "es"
+ },
+ {
+  "t": "reno",
+  "l": "es"
+ },
+ {
+  "t": "taza",
+  "l": "es"
+ },
+ {
+  "t": "bota",
+  "l": "es"
+ },
+ {
+  "t": "oso",
+  "l": "es"
+ },
+ {
+  "t": "pato",
+  "l": "es"
+ },
+ {
+  "t": "estrella",
+  "l": "es"
+ },
+ {
+  "t": "campana",
+  "l": "es"
+ },
+ {
+  "t": "galleta",
+  "l": "es"
+ },
+ {
+  "t": "trineo",
+  "l": "es"
+ },
+ {
+  "t": "mariposa",
+  "l": "es"
+ },
+ {
+  "t": "chocolate",
+  "l": "es"
+ },
+ {
+  "t": "manzana",
+  "l": "es"
+ },
+ {
+  "t": "bufanda",
+  "l": "es"
+ },
+ {
+  "t": "rey",
+  "l": "es"
+ },
+ {
+  "t": "pan",
+  "l": "es"
+ },
+ {
+  "t": "hada",
+  "l": "es"
+ },
+ {
+  "t": "dado",
+  "l": "es"
+ },
+ {
+  "t": "sol",
+  "l": "es"
+ },
+ {
+  "t": "mano",
+  "l": "es"
+ },
+ {
+  "t": "sombrero",
+  "l": "es"
+ },
+ {
+  "t": "duende",
+  "l": "es"
+ },
+ {
+  "t": "caramelo",
+  "l": "es"
+ },
+ {
+  "t": "queso",
+  "l": "es"
+ },
+ {
+  "t": "dragón",
+  "l": "es"
+ },
+ {
+  "t": "nube",
+  "l": "es"
+ },
+ {
+  "t": "ángel",
+  "l": "es"
+ },
+ {
+  "t": "casa",
+  "l": "es"
+ },
+ {
+  "t": "isla",
+  "l": "es"
+ },
+ {
+  "t": "uva",
+  "l": "es"
+ },
+ {
+  "t": "a",
+  "l": "es"
+ },
+ {
+  "t": "b",
+  "l": "es"
+ },
+ {
+  "t": "c",
+  "l": "es"
+ },
+ {
+  "t": "d",
+  "l": "es"
+ },
+ {
+  "t": "e",
+  "l": "es"
+ },
+ {
+  "t": "i",
+  "l": "es"
+ },
+ {
+  "t": "l",
+  "l": "es"
+ },
+ {
+  "t": "m",
+  "l": "es"
+ },
+ {
+  "t": "n",
+  "l": "es"
+ },
+ {
+  "t": "o",
+  "l": "es"
+ },
+ {
+  "t": "p",
+  "l": "es"
+ },
+ {
+  "t": "q",
+  "l": "es"
+ },
+ {
+  "t": "s",
+  "l": "es"
+ },
+ {
+  "t": "t",
+  "l": "es"
+ },
+ {
+  "t": "u",
+  "l": "es"
+ },
+ {
+  "t": "你好！今天谁和我玩？打开写着你名字的礼物！",
+  "l": "zh"
+ },
+ {
+  "t": "你好！我是 Pluuume，你的魔法朋友。打开礼物来玩吧！",
+  "l": "zh"
+ },
+ {
+  "t": "你好！这是我的声音。",
+  "l": "zh"
+ },
+ {
+  "t": "这是设置。点彩球来更改。",
+  "l": "zh"
+ },
+ {
+  "t": "点名字来删除。",
+  "l": "zh"
+ },
+ {
+  "t": "还没有玩家。",
+  "l": "zh"
+ },
+ {
+  "t": "欢迎回来！",
+  "l": "zh"
+ },
+ {
+  "t": "给圣诞老人的饼干！",
+  "l": "zh"
+ },
+ {
+  "t": "一个小雪人！",
+  "l": "zh"
+ },
+ {
+  "t": "一只魔法驯鹿！",
+  "l": "zh"
+ },
+ {
+  "t": "一首圣诞歌！",
+  "l": "zh"
+ },
+ {
+  "t": "一只软软的小熊！",
+  "l": "zh"
+ },
+ {
+  "t": "一颗薄荷糖！",
+  "l": "zh"
+ },
+ {
+  "t": "一颗流星！",
+  "l": "zh"
+ },
+ {
+  "t": "一只有趣的袜子！",
+  "l": "zh"
+ },
+ {
+  "t": "一个会响的小铃铛！",
+  "l": "zh"
+ },
+ {
+  "t": "一条漂亮的粉丝带！",
+  "l": "zh"
+ },
+ {
+  "t": "一只雪鸮！",
+  "l": "zh"
+ },
+ {
+  "t": "一杯热巧克力！",
+  "l": "zh"
+ },
+ {
+  "t": "橙子和一个苹果！好吃！",
+  "l": "zh"
+ },
+ {
+  "t": "几个橙子？一、二、三、四！",
+  "l": "zh"
+ },
+ {
+  "t": "一个红苹果和四个橙子。",
+  "l": "zh"
+ },
+ {
+  "t": "多美的花束！有玫瑰、非洲菊和小红灯。",
+  "l": "zh"
+ },
+ {
+  "t": "闻闻花香！嗯……",
+  "l": "zh"
+ },
+ {
+  "t": "有一朵白玫瑰和一朵桃色玫瑰。看到了吗？",
+  "l": "zh"
+ },
+ {
+  "t": "喵！这是 Salem！",
+  "l": "zh"
+ },
+ {
+  "t": "Salem 在打呼噜……",
+  "l": "zh"
+ },
+ {
+  "t": "喵！Salem 喜欢抱抱。",
+  "l": "zh"
+ },
+ {
+  "t": "黑猫 Salem 向你问好！",
+  "l": "zh"
+ },
+ {
+  "t": "火边真暖和！",
+  "l": "zh"
+ },
+ {
+  "t": "火噼啪噼啪响。",
+  "l": "zh"
+ },
+ {
+  "t": "小心，很烫！",
+  "l": "zh"
+ },
+ {
+  "t": "Pluuume 在滑雪！",
+  "l": "zh"
+ },
+ {
+  "t": "一个雪人！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 的雪橇！",
+  "l": "zh"
+ },
+ {
+  "t": "这一页清空了，重新开始！",
+  "l": "zh"
+ },
+ {
+  "t": "再点垃圾桶就清空这一页。",
+  "l": "zh"
+ },
+ {
+  "t": "这是你的涂色本！选颜色，按住涂色。小桶可以一下涂满。",
+  "l": "zh"
+ },
+ {
+  "t": "太漂亮了！",
+  "l": "zh"
+ },
+ {
+  "t": "粉色",
+  "l": "zh"
+ },
+ {
+  "t": "浅粉",
+  "l": "zh"
+ },
+ {
+  "t": "红色",
+  "l": "zh"
+ },
+ {
+  "t": "橙色",
+  "l": "zh"
+ },
+ {
+  "t": "黄色",
+  "l": "zh"
+ },
+ {
+  "t": "浅绿",
+  "l": "zh"
+ },
+ {
+  "t": "深绿",
+  "l": "zh"
+ },
+ {
+  "t": "青绿色",
+  "l": "zh"
+ },
+ {
+  "t": "蓝色",
+  "l": "zh"
+ },
+ {
+  "t": "紫色",
+  "l": "zh"
+ },
+ {
+  "t": "棕色",
+  "l": "zh"
+ },
+ {
+  "t": "白色",
+  "l": "zh"
+ },
+ {
+  "t": "黑色",
+  "l": "zh"
+ },
+ {
+  "t": "金色",
+  "l": "zh"
+ },
+ {
+  "t": "银色",
+  "l": "zh"
+ },
+ {
+  "t": "彩虹色",
+  "l": "zh"
+ },
+ {
+  "t": "粉色亮片",
+  "l": "zh"
+ },
+ {
+  "t": "蓝色亮片",
+  "l": "zh"
+ },
+ {
+  "t": "填充",
+  "l": "zh"
+ },
+ {
+  "t": "大画笔",
+  "l": "zh"
+ },
+ {
+  "t": "细铅笔",
+  "l": "zh"
+ },
+ {
+  "t": "橡皮",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞树",
+  "l": "zh"
+ },
+ {
+  "t": "雪人",
+  "l": "zh"
+ },
+ {
+  "t": "礼物",
+  "l": "zh"
+ },
+ {
+  "t": "星星",
+  "l": "zh"
+ },
+ {
+  "t": "小铃铛",
+  "l": "zh"
+ },
+ {
+  "t": "拐杖糖",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞袜",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞彩球",
+  "l": "zh"
+ },
+ {
+  "t": "姜饼人",
+  "l": "zh"
+ },
+ {
+  "t": "驯鹿",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞老人",
+  "l": "zh"
+ },
+ {
+  "t": "雪中的房子",
+  "l": "zh"
+ },
+ {
+  "t": "蜡烛",
+  "l": "zh"
+ },
+ {
+  "t": "雪花",
+  "l": "zh"
+ },
+ {
+  "t": "连指手套",
+  "l": "zh"
+ },
+ {
+  "t": "花环",
+  "l": "zh"
+ },
+ {
+  "t": "企鹅",
+  "l": "zh"
+ },
+ {
+  "t": "北极熊杯子",
+  "l": "zh"
+ },
+ {
+  "t": "黑猫 Salem",
+  "l": "zh"
+ },
+ {
+  "t": "大家滑雪橇！",
+  "l": "zh"
+ },
+ {
+  "t": "湖上溜冰！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 打冰球！",
+  "l": "zh"
+ },
+ {
+  "t": "打雪仗！",
+  "l": "zh"
+ },
+ {
+  "t": "Salem 滑单板！",
+  "l": "zh"
+ },
+ {
+  "t": "Pluuume 跳台滑雪！",
+  "l": "zh"
+ },
+ {
+  "t": "做得好！",
+  "l": "zh"
+ },
+ {
+  "t": "对！完全正确！",
+  "l": "zh"
+ },
+ {
+  "t": "你找到了！",
+  "l": "zh"
+ },
+ {
+  "t": "真厉害！",
+  "l": "zh"
+ },
+ {
+  "t": "这就是魔法！",
+  "l": "zh"
+ },
+ {
+  "t": "小精灵高兴得跳舞了！",
+  "l": "zh"
+ },
+ {
+  "t": "你的脑袋里全是星星！",
+  "l": "zh"
+ },
+ {
+  "t": "我就知道你能找到！",
+  "l": "zh"
+ },
+ {
+  "t": "哇，好快！",
+  "l": "zh"
+ },
+ {
+  "t": "击个掌！",
+  "l": "zh"
+ },
+ {
+  "t": "太棒了！",
+  "l": "zh"
+ },
+ {
+  "t": "又对了！谁也挡不住你！",
+  "l": "zh"
+ },
+ {
+  "t": "连续答对，真棒！",
+  "l": "zh"
+ },
+ {
+  "t": "你太厉害了！",
+  "l": "zh"
+ },
+ {
+  "t": "一颗又一颗星星！",
+  "l": "zh"
+ },
+ {
+  "t": "你坚持尝试，成功了！",
+  "l": "zh"
+ },
+ {
+  "t": "没有放弃，真棒！",
+  "l": "zh"
+ },
+ {
+  "t": "就是它！你答对了！",
+  "l": "zh"
+ },
+ {
+  "t": "再试一次就是学习！",
+  "l": "zh"
+ },
+ {
+  "t": "差一点！再试一次。",
+  "l": "zh"
+ },
+ {
+  "t": "还不对。慢慢来。",
+  "l": "zh"
+ },
+ {
+  "t": "哎呀！你可以的。",
+  "l": "zh"
+ },
+ {
+  "t": "没关系，再看看。",
+  "l": "zh"
+ },
+ {
+  "t": "错误帮我们成长。再来一次！",
+  "l": "zh"
+ },
+ {
+  "t": "看，有东西在发光！",
+  "l": "zh"
+ },
+ {
+  "t": "我给你照亮。",
+  "l": "zh"
+ },
+ {
+  "t": "跟着光走！",
+  "l": "zh"
+ },
+ {
+  "t": "太棒了！完美的一轮！",
+  "l": "zh"
+ },
+ {
+  "t": "了不起！全都对了！",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞老人一定看到了！",
+  "l": "zh"
+ },
+ {
+  "t": "很棒的一轮！",
+  "l": "zh"
+ },
+ {
+  "t": "做得好，圣诞树为你骄傲！",
+  "l": "zh"
+ },
+ {
+  "t": "你完成了这一轮，真棒！",
+  "l": "zh"
+ },
+ {
+  "t": "你很努力，这最重要！",
+  "l": "zh"
+ },
+ {
+  "t": "你升级了！",
+  "l": "zh"
+ },
+ {
+  "t": "现在会难一点。你准备好了！",
+  "l": "zh"
+ },
+ {
+  "t": "我们慢一点来。",
+  "l": "zh"
+ },
+ {
+  "t": "练一练，很快就会再升上去。",
+  "l": "zh"
+ },
+ {
+  "t": "你好！见到你真高兴！",
+  "l": "zh"
+ },
+ {
+  "t": "你回来啦！我们玩吧？",
+  "l": "zh"
+ },
+ {
+  "t": "打开一个礼物吧，我好奇！",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞树在等你呢。",
+  "l": "zh"
+ },
+ {
+  "t": "嘻嘻，好痒！",
+  "l": "zh"
+ },
+ {
+  "t": "我是树懒，做什么都慢慢的。",
+  "l": "zh"
+ },
+ {
+  "t": "哦！你把我叫醒了！",
+  "l": "zh"
+ },
+ {
+  "t": "我的魔杖里全是星星。",
+  "l": "zh"
+ },
+ {
+  "t": "要抱抱吗？",
+  "l": "zh"
+ },
+ {
+  "t": "汪！Abby 向你问好！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 在摇尾巴！",
+  "l": "zh"
+ },
+ {
+  "t": "汪！Abby 为你骄傲！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 想吃饼干。",
+  "l": "zh"
+ },
+ {
+  "t": "还剩几个？",
+  "l": "zh"
+ },
+ {
+  "t": "看水晶雪球！抓住所有和这个一样的：",
+  "l": "zh"
+ },
+ {
+  "t": "小心，那是另一个。看看黑板！",
+  "l": "zh"
+ },
+ {
+  "t": "听这个词，然后按顺序把字放上小火车！",
+  "l": "zh"
+ },
+ {
+  "t": "写出这个词。按顺序放上小火车！",
+  "l": "zh"
+ },
+ {
+  "t": "缺了哪一个？把它放上火车！",
+  "l": "zh"
+ },
+ {
+  "t": "在窗户的霜上描出来。从绿点开始，跟着箭头走！",
+  "l": "zh"
+ },
+ {
+  "t": "描这个字母。从绿点开始！",
+  "l": "zh"
+ },
+ {
+  "t": "像照镜子一样！选一个颜色，按住画出另一半。经过小圆点！",
+  "l": "zh"
+ },
+ {
+  "t": "汪！谢谢你，你找到了我的礼物！",
+  "l": "zh"
+ },
+ {
+  "t": "有几块是粉色的？",
+  "l": "zh"
+ },
+ {
+  "t": "哎呀，太多了！点一块把它去掉。",
+  "l": "zh"
+ },
+ {
+  "t": "听一听，写出这个数字：",
+  "l": "zh"
+ },
+ {
+  "t": "差一点！再听一次：",
+  "l": "zh"
+ },
+ {
+  "t": "看看树上你的新彩球！",
+  "l": "zh"
+ },
+ {
+  "t": "个晚上就到圣诞节了！",
+  "l": "zh"
+ },
+ {
+  "t": "圣诞节到了！",
+  "l": "zh"
+ },
+ {
+  "t": "枚硬币在罐子里！",
+  "l": "zh"
+ },
+ {
+  "t": "多漂亮的杯子！",
+  "l": "zh"
+ },
+ {
+  "t": "蛋糕切成了几块？",
+  "l": "zh"
+ },
+ {
+  "t": "巧克力分成了几块？",
+  "l": "zh"
+ },
+ {
+  "t": "涂满二分之一！",
+  "l": "zh"
+ },
+ {
+  "t": "涂满三分之一！",
+  "l": "zh"
+ },
+ {
+  "t": "涂满四分之一！",
+  "l": "zh"
+ },
+ {
+  "t": "哪个蛋糕是二分之一？两块里的一块。",
+  "l": "zh"
+ },
+ {
+  "t": "哪个蛋糕是三分之一？三块里的一块。",
+  "l": "zh"
+ },
+ {
+  "t": "哪个蛋糕是四分之一？四块里的一块。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的杯子，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个杯子到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些杯子！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的礼物，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个礼物到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些礼物！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的圣诞树，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个圣诞树到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些圣诞树！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的星星，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个星星到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些星星！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的饼干，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个饼干到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些饼干！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的驯鹿，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个驯鹿到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些驯鹿！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的铃铛，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个铃铛到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些铃铛！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的糖果，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个糖果到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些糖果！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的雪花，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个雪花到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些雪花！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的袜子，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个袜子到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些袜子！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "找到你周围所有的雪人，碰一碰它们。我们一起数！",
+  "l": "zh"
+ },
+ {
+  "t": "你放了多少个雪人到盒子里？",
+  "l": "zh"
+ },
+ {
+  "t": "看这些雪人！它们合在一起了。",
+  "l": "zh"
+ },
+ {
+  "t": "一共是零！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是一！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是三！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是四！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是五！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是六！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是七！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是八！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是九！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十一！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十二！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十三！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十四！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十五！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十六！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十七！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十八！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是十九！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十一！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十二！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十三！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十四！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十五！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十六！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十七！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十八！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是二十九！",
+  "l": "zh"
+ },
+ {
+  "t": "一共是三十！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有三个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有四个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有五个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有六个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有七个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有八个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有九个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十一个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十二个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十三个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十四个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十五个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十六个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十七个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十八个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有十九个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "这里有二十个。哦！Abby 来了！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了一个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了两个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了三个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了四个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了五个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了六个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了七个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了八个！",
+  "l": "zh"
+ },
+ {
+  "t": "好吃！Abby 吃掉了九个！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起一根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差一根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起两根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差两根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起三根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差三根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起四根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差四根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起五根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差五根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起六根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差六根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起七根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差七根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 饿了！用你的魔法手指带她走迷宫：捡起八根骨头，再走到礼物那里！",
+  "l": "zh"
+ },
+ {
+  "t": "Abby 还差八根骨头！",
+  "l": "zh"
+ },
+ {
+  "t": "你赢得了一颗星！",
+  "l": "zh"
+ },
+ {
+  "t": "你赢得了两颗星！",
+  "l": "zh"
+ },
+ {
+  "t": "你赢得了三颗星！",
+  "l": "zh"
+ },
+ {
+  "t": "零。",
+  "l": "zh"
+ },
+ {
+  "t": "一。",
+  "l": "zh"
+ },
+ {
+  "t": "二。",
+  "l": "zh"
+ },
+ {
+  "t": "三。",
+  "l": "zh"
+ },
+ {
+  "t": "四。",
+  "l": "zh"
+ },
+ {
+  "t": "五。",
+  "l": "zh"
+ },
+ {
+  "t": "六。",
+  "l": "zh"
+ },
+ {
+  "t": "七。",
+  "l": "zh"
+ },
+ {
+  "t": "八。",
+  "l": "zh"
+ },
+ {
+  "t": "九。",
+  "l": "zh"
+ },
+ {
+  "t": "十。",
+  "l": "zh"
+ },
+ {
+  "t": "十一。",
+  "l": "zh"
+ },
+ {
+  "t": "十二。",
+  "l": "zh"
+ },
+ {
+  "t": "十三。",
+  "l": "zh"
+ },
+ {
+  "t": "十四。",
+  "l": "zh"
+ },
+ {
+  "t": "十五。",
+  "l": "zh"
+ },
+ {
+  "t": "十六。",
+  "l": "zh"
+ },
+ {
+  "t": "十七。",
+  "l": "zh"
+ },
+ {
+  "t": "十八。",
+  "l": "zh"
+ },
+ {
+  "t": "十九。",
+  "l": "zh"
+ },
+ {
+  "t": "二十。",
+  "l": "zh"
+ },
+ {
+  "t": "二十一。",
+  "l": "zh"
+ },
+ {
+  "t": "二十二。",
+  "l": "zh"
+ },
+ {
+  "t": "二十三。",
+  "l": "zh"
+ },
+ {
+  "t": "二十四。",
+  "l": "zh"
+ },
+ {
+  "t": "二十五。",
+  "l": "zh"
+ },
+ {
+  "t": "二十六。",
+  "l": "zh"
+ },
+ {
+  "t": "二十七。",
+  "l": "zh"
+ },
+ {
+  "t": "二十八。",
+  "l": "zh"
+ },
+ {
+  "t": "二十九。",
+  "l": "zh"
+ },
+ {
+  "t": "三十。",
+  "l": "zh"
+ },
+ {
+  "t": "三十一。",
+  "l": "zh"
+ },
+ {
+  "t": "三十二。",
+  "l": "zh"
+ },
+ {
+  "t": "三十三。",
+  "l": "zh"
+ },
+ {
+  "t": "三十四。",
+  "l": "zh"
+ },
+ {
+  "t": "三十五。",
+  "l": "zh"
+ },
+ {
+  "t": "三十六。",
+  "l": "zh"
+ },
+ {
+  "t": "三十七。",
+  "l": "zh"
+ },
+ {
+  "t": "三十八。",
+  "l": "zh"
+ },
+ {
+  "t": "三十九。",
+  "l": "zh"
+ },
+ {
+  "t": "四十。",
+  "l": "zh"
+ },
+ {
+  "t": "四十一。",
+  "l": "zh"
+ },
+ {
+  "t": "四十二。",
+  "l": "zh"
+ },
+ {
+  "t": "四十三。",
+  "l": "zh"
+ },
+ {
+  "t": "四十四。",
+  "l": "zh"
+ },
+ {
+  "t": "四十五。",
+  "l": "zh"
+ },
+ {
+  "t": "四十六。",
+  "l": "zh"
+ },
+ {
+  "t": "四十七。",
+  "l": "zh"
+ },
+ {
+  "t": "四十八。",
+  "l": "zh"
+ },
+ {
+  "t": "四十九。",
+  "l": "zh"
+ },
+ {
+  "t": "五十。",
+  "l": "zh"
+ },
+ {
+  "t": "五十一。",
+  "l": "zh"
+ },
+ {
+  "t": "五十二。",
+  "l": "zh"
+ },
+ {
+  "t": "五十三。",
+  "l": "zh"
+ },
+ {
+  "t": "五十四。",
+  "l": "zh"
+ },
+ {
+  "t": "五十五。",
+  "l": "zh"
+ },
+ {
+  "t": "五十六。",
+  "l": "zh"
+ },
+ {
+  "t": "五十七。",
+  "l": "zh"
+ },
+ {
+  "t": "五十八。",
+  "l": "zh"
+ },
+ {
+  "t": "五十九。",
+  "l": "zh"
+ },
+ {
+  "t": "六十。",
+  "l": "zh"
+ },
+ {
+  "t": "六十一。",
+  "l": "zh"
+ },
+ {
+  "t": "六十二。",
+  "l": "zh"
+ },
+ {
+  "t": "六十三。",
+  "l": "zh"
+ },
+ {
+  "t": "六十四。",
+  "l": "zh"
+ },
+ {
+  "t": "六十五。",
+  "l": "zh"
+ },
+ {
+  "t": "六十六。",
+  "l": "zh"
+ },
+ {
+  "t": "六十七。",
+  "l": "zh"
+ },
+ {
+  "t": "六十八。",
+  "l": "zh"
+ },
+ {
+  "t": "六十九。",
+  "l": "zh"
+ },
+ {
+  "t": "七十。",
+  "l": "zh"
+ },
+ {
+  "t": "七十一。",
+  "l": "zh"
+ },
+ {
+  "t": "七十二。",
+  "l": "zh"
+ },
+ {
+  "t": "七十三。",
+  "l": "zh"
+ },
+ {
+  "t": "七十四。",
+  "l": "zh"
+ },
+ {
+  "t": "七十五。",
+  "l": "zh"
+ },
+ {
+  "t": "七十六。",
+  "l": "zh"
+ },
+ {
+  "t": "七十七。",
+  "l": "zh"
+ },
+ {
+  "t": "七十八。",
+  "l": "zh"
+ },
+ {
+  "t": "七十九。",
+  "l": "zh"
+ },
+ {
+  "t": "八十。",
+  "l": "zh"
+ },
+ {
+  "t": "八十一。",
+  "l": "zh"
+ },
+ {
+  "t": "八十二。",
+  "l": "zh"
+ },
+ {
+  "t": "八十三。",
+  "l": "zh"
+ },
+ {
+  "t": "八十四。",
+  "l": "zh"
+ },
+ {
+  "t": "八十五。",
+  "l": "zh"
+ },
+ {
+  "t": "八十六。",
+  "l": "zh"
+ },
+ {
+  "t": "八十七。",
+  "l": "zh"
+ },
+ {
+  "t": "八十八。",
+  "l": "zh"
+ },
+ {
+  "t": "八十九。",
+  "l": "zh"
+ },
+ {
+  "t": "九十。",
+  "l": "zh"
+ },
+ {
+  "t": "九十一。",
+  "l": "zh"
+ },
+ {
+  "t": "九十二。",
+  "l": "zh"
+ },
+ {
+  "t": "九十三。",
+  "l": "zh"
+ },
+ {
+  "t": "九十四。",
+  "l": "zh"
+ },
+ {
+  "t": "九十五。",
+  "l": "zh"
+ },
+ {
+  "t": "九十六。",
+  "l": "zh"
+ },
+ {
+  "t": "九十七。",
+  "l": "zh"
+ },
+ {
+  "t": "九十八。",
+  "l": "zh"
+ },
+ {
+  "t": "九十九。",
+  "l": "zh"
+ },
+ {
+  "t": "一百。",
+  "l": "zh"
+ },
+ {
+  "t": "一百",
+  "l": "zh"
+ },
+ {
+  "t": "零一。",
+  "l": "zh"
+ },
+ {
+  "t": "零二。",
+  "l": "zh"
+ },
+ {
+  "t": "零三。",
+  "l": "zh"
+ },
+ {
+  "t": "零四。",
+  "l": "zh"
+ },
+ {
+  "t": "零五。",
+  "l": "zh"
+ },
+ {
+  "t": "零六。",
+  "l": "zh"
+ },
+ {
+  "t": "零七。",
+  "l": "zh"
+ },
+ {
+  "t": "零八。",
+  "l": "zh"
+ },
+ {
+  "t": "零九。",
+  "l": "zh"
+ },
+ {
+  "t": "一十。",
+  "l": "zh"
+ },
+ {
+  "t": "一十一。",
+  "l": "zh"
+ },
+ {
+  "t": "一十二。",
+  "l": "zh"
+ },
+ {
+  "t": "一十三。",
+  "l": "zh"
+ },
+ {
+  "t": "一十四。",
+  "l": "zh"
+ },
+ {
+  "t": "一十五。",
+  "l": "zh"
+ },
+ {
+  "t": "一十六。",
+  "l": "zh"
+ },
+ {
+  "t": "一十七。",
+  "l": "zh"
+ },
+ {
+  "t": "一十八。",
+  "l": "zh"
+ },
+ {
+  "t": "一十九。",
+  "l": "zh"
+ },
+ {
+  "t": "二百。",
+  "l": "zh"
+ },
+ {
+  "t": "二百",
+  "l": "zh"
+ },
+ {
+  "t": "三百。",
+  "l": "zh"
+ },
+ {
+  "t": "三百",
+  "l": "zh"
+ },
+ {
+  "t": "四百。",
+  "l": "zh"
+ },
+ {
+  "t": "四百",
+  "l": "zh"
+ },
+ {
+  "t": "五百。",
+  "l": "zh"
+ },
+ {
+  "t": "五百",
+  "l": "zh"
+ },
+ {
+  "t": "六百。",
+  "l": "zh"
+ },
+ {
+  "t": "六百",
+  "l": "zh"
+ },
+ {
+  "t": "七百。",
+  "l": "zh"
+ },
+ {
+  "t": "七百",
+  "l": "zh"
+ },
+ {
+  "t": "八百。",
+  "l": "zh"
+ },
+ {
+  "t": "八百",
+  "l": "zh"
+ },
+ {
+  "t": "九百。",
+  "l": "zh"
+ },
+ {
+  "t": "九百",
+  "l": "zh"
+ },
+ {
+  "t": "一加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "一加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "二加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "三加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "四加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "五加十五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加十一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加十二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加十三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "六加十四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加十一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加十二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "七加十三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加十一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "八加十二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "九加十一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十加十等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十一加九等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十二加八等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十三加七等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十四加六等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十五加一等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十五加二等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十五加三等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十五加四等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "十五加五等于多少？",
+  "l": "zh"
+ },
+ {
+  "t": "月亮",
+  "l": "zh"
+ },
+ {
+  "t": "饼干",
+  "l": "zh"
+ },
+ {
+  "t": "苹果",
+  "l": "zh"
+ },
+ {
+  "t": "帽子",
+  "l": "zh"
+ },
+ {
+  "t": "小狗",
+  "l": "zh"
+ },
+ {
+  "t": "面包",
+  "l": "zh"
+ },
+ {
+  "t": "蛋糕",
+  "l": "zh"
+ },
+ {
+  "t": "火车",
+  "l": "zh"
+ },
+ {
+  "t": "蝴蝶",
+  "l": "zh"
+ },
+ {
+  "t": "巧克力",
+  "l": "zh"
+ },
+ {
+  "t": "冰淇淋",
+  "l": "zh"
+ },
+ {
+  "t": "长颈鹿",
+  "l": "zh"
+ },
+ {
+  "t": "向日葵",
+  "l": "zh"
+ },
+ {
+  "t": "大象",
+  "l": "zh"
+ },
+ {
+  "t": "机器人",
+  "l": "zh"
+ },
+ {
+  "t": "太阳",
+  "l": "zh"
+ },
+ {
+  "t": "小鸟",
+  "l": "zh"
+ },
+ {
+  "t": "牛奶",
+  "l": "zh"
+ },
+ {
+  "t": "国王",
+  "l": "zh"
+ },
+ {
+  "t": "房子",
+  "l": "zh"
+ },
+ {
+  "t": "小鱼",
+  "l": "zh"
+ },
+ {
+  "t": "花朵",
+  "l": "zh"
+ },
+ {
+  "t": "雨伞",
+  "l": "zh"
+ },
+ {
+  "t": "铃铛",
+  "l": "zh"
+ },
+ {
+  "t": "仙女",
+  "l": "zh"
+ },
+ {
+  "t": "小火车",
+  "l": "zh"
+ },
+ {
+  "t": "生日蛋糕",
+  "l": "zh"
+ },
+ {
+  "t": "自行车",
+  "l": "zh"
+ },
+ {
+  "t": "小精灵",
+  "l": "zh"
+ },
+ {
+  "t": "棒棒糖",
+  "l": "zh"
+ },
+ {
+  "t": "人",
+  "l": "zh"
+ },
+ {
+  "t": "入口",
+  "l": "zh"
+ },
+ {
+  "t": "日历",
+  "l": "zh"
+ },
+ {
+  "t": "目光",
+  "l": "zh"
+ },
+ {
+  "t": "a",
+  "l": "zh"
+ },
+ {
+  "t": "b",
+  "l": "zh"
+ },
+ {
+  "t": "c",
+  "l": "zh"
+ },
+ {
+  "t": "d",
+  "l": "zh"
+ },
+ {
+  "t": "e",
+  "l": "zh"
+ },
+ {
+  "t": "i",
+  "l": "zh"
+ },
+ {
+  "t": "l",
+  "l": "zh"
+ },
+ {
+  "t": "m",
+  "l": "zh"
+ },
+ {
+  "t": "n",
+  "l": "zh"
+ },
+ {
+  "t": "o",
+  "l": "zh"
+ },
+ {
+  "t": "p",
+  "l": "zh"
+ },
+ {
+  "t": "q",
+  "l": "zh"
+ },
+ {
+  "t": "s",
+  "l": "zh"
+ },
+ {
+  "t": "t",
+  "l": "zh"
+ },
+ {
+  "t": "u",
+  "l": "zh"
+ },
+ {
+  "t": "大",
+  "l": "zh"
+ },
+ {
+  "t": "太",
+  "l": "zh"
+ },
+ {
+  "t": "入",
+  "l": "zh"
+ },
+ {
+  "t": "日",
+  "l": "zh"
+ },
+ {
+  "t": "目",
+  "l": "zh"
+ },
+ {
+  "t": "こんにちは！今日はだれが遊ぶのかな？自分の名前のプレゼントをあけてね！",
+  "l": "ja"
+ },
+ {
+  "t": "こんにちは！ぼくはプルーム、魔法の友だちだよ。プレゼントをあけて遊ぼう！",
+  "l": "ja"
+ },
+ {
+  "t": "こんにちは！これがぼくの声だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "これは設定だよ。かざりをさわると変えられるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "名前をさわると消せるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まだだれもいないよ。",
+  "l": "ja"
+ },
+ {
+  "t": "おかえり！",
+  "l": "ja"
+ },
+ {
+  "t": "サンタさんにクッキー！",
+  "l": "ja"
+ },
+ {
+  "t": "小さな雪だるま！",
+  "l": "ja"
+ },
+ {
+  "t": "魔法のトナカイ！",
+  "l": "ja"
+ },
+ {
+  "t": "クリスマスの歌！",
+  "l": "ja"
+ },
+ {
+  "t": "ふわふわの子ぐま！",
+  "l": "ja"
+ },
+ {
+  "t": "ミントのキャンディー！",
+  "l": "ja"
+ },
+ {
+  "t": "流れ星！",
+  "l": "ja"
+ },
+ {
+  "t": "おもしろいくつ下！",
+  "l": "ja"
+ },
+ {
+  "t": "鳴るすず！",
+  "l": "ja"
+ },
+ {
+  "t": "きれいなピンクのリボン！",
+  "l": "ja"
+ },
+ {
+  "t": "白ふくろう！",
+  "l": "ja"
+ },
+ {
+  "t": "ホットチョコレート！",
+  "l": "ja"
+ },
+ {
+  "t": "オレンジとりんご！おいしそう！",
+  "l": "ja"
+ },
+ {
+  "t": "オレンジはいくつ？いち、に、さん、よん！",
+  "l": "ja"
+ },
+ {
+  "t": "赤いりんごひとつとオレンジよっつ。",
+  "l": "ja"
+ },
+ {
+  "t": "きれいな花束！バラとガーベラと赤い小さな明かり。",
+  "l": "ja"
+ },
+ {
+  "t": "花のにおいをかいでみて！う〜ん…",
+  "l": "ja"
+ },
+ {
+  "t": "白いバラともも色のバラがあるよ。見えるかな？",
+  "l": "ja"
+ },
+ {
+  "t": "ニャー！セーラムだよ！",
+  "l": "ja"
+ },
+ {
+  "t": "セーラムがゴロゴロいってるよ…",
+  "l": "ja"
+ },
+ {
+  "t": "ニャー！セーラムはだっこが好き。",
+  "l": "ja"
+ },
+ {
+  "t": "黒ねこのセーラムがこんにちはって！",
+  "l": "ja"
+ },
+ {
+  "t": "火のそばはあたたかいね！",
+  "l": "ja"
+ },
+ {
+  "t": "パチパチ、火の音だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "気をつけて、熱いよ！",
+  "l": "ja"
+ },
+ {
+  "t": "プルームがスキーをしてるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "雪だるま！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーのそり！",
+  "l": "ja"
+ },
+ {
+  "t": "ページを消したよ。もう一度！",
+  "l": "ja"
+ },
+ {
+  "t": "もう一度ごみ箱をさわると消えるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "ぬり絵の本だよ！色をえらんでおしてぬってね。バケツは一度にぬれるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "すばらしい！",
+  "l": "ja"
+ },
+ {
+  "t": "ピンク",
+  "l": "ja"
+ },
+ {
+  "t": "うすいピンク",
+  "l": "ja"
+ },
+ {
+  "t": "赤",
+  "l": "ja"
+ },
+ {
+  "t": "オレンジ",
+  "l": "ja"
+ },
+ {
+  "t": "黄色",
+  "l": "ja"
+ },
+ {
+  "t": "黄緑",
+  "l": "ja"
+ },
+ {
+  "t": "深緑",
+  "l": "ja"
+ },
+ {
+  "t": "ターコイズ",
+  "l": "ja"
+ },
+ {
+  "t": "青",
+  "l": "ja"
+ },
+ {
+  "t": "むらさき",
+  "l": "ja"
+ },
+ {
+  "t": "茶色",
+  "l": "ja"
+ },
+ {
+  "t": "白",
+  "l": "ja"
+ },
+ {
+  "t": "黒",
+  "l": "ja"
+ },
+ {
+  "t": "金色",
+  "l": "ja"
+ },
+ {
+  "t": "銀色",
+  "l": "ja"
+ },
+ {
+  "t": "にじ色",
+  "l": "ja"
+ },
+ {
+  "t": "ピンクのラメ",
+  "l": "ja"
+ },
+ {
+  "t": "青いラメ",
+  "l": "ja"
+ },
+ {
+  "t": "ぬりつぶし",
+  "l": "ja"
+ },
+ {
+  "t": "太いふで",
+  "l": "ja"
+ },
+ {
+  "t": "細いえんぴつ",
+  "l": "ja"
+ },
+ {
+  "t": "けしゴム",
+  "l": "ja"
+ },
+ {
+  "t": "ツリー",
+  "l": "ja"
+ },
+ {
+  "t": "雪だるま",
+  "l": "ja"
+ },
+ {
+  "t": "プレゼント",
+  "l": "ja"
+ },
+ {
+  "t": "星",
+  "l": "ja"
+ },
+ {
+  "t": "すず",
+  "l": "ja"
+ },
+ {
+  "t": "キャンディーケイン",
+  "l": "ja"
+ },
+ {
+  "t": "くつ下",
+  "l": "ja"
+ },
+ {
+  "t": "クリスマスボール",
+  "l": "ja"
+ },
+ {
+  "t": "ジンジャーブレッドマン",
+  "l": "ja"
+ },
+ {
+  "t": "トナカイ",
+  "l": "ja"
+ },
+ {
+  "t": "サンタさん",
+  "l": "ja"
+ },
+ {
+  "t": "雪の家",
+  "l": "ja"
+ },
+ {
+  "t": "ろうそく",
+  "l": "ja"
+ },
+ {
+  "t": "雪の結晶",
+  "l": "ja"
+ },
+ {
+  "t": "ミトン",
+  "l": "ja"
+ },
+ {
+  "t": "リース",
+  "l": "ja"
+ },
+ {
+  "t": "ペンギン",
+  "l": "ja"
+ },
+ {
+  "t": "白くまカップ",
+  "l": "ja"
+ },
+ {
+  "t": "ねこのセーラム",
+  "l": "ja"
+ },
+ {
+  "t": "みんなでそり！",
+  "l": "ja"
+ },
+ {
+  "t": "湖でスケート！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーがホッケーをしてるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "雪合戦！",
+  "l": "ja"
+ },
+ {
+  "t": "セーラムがスノーボード！",
+  "l": "ja"
+ },
+ {
+  "t": "プルームのスキージャンプ！",
+  "l": "ja"
+ },
+ {
+  "t": "よくできました！",
+  "l": "ja"
+ },
+ {
+  "t": "そう！大正解！",
+  "l": "ja"
+ },
+ {
+  "t": "見つけたね！",
+  "l": "ja"
+ },
+ {
+  "t": "すごいね！",
+  "l": "ja"
+ },
+ {
+  "t": "これぞ魔法だね！",
+  "l": "ja"
+ },
+ {
+  "t": "妖精たちが喜んで踊ってるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "きみの頭は星でいっぱいだね！",
+  "l": "ja"
+ },
+ {
+  "t": "きっとできると思ってたよ！",
+  "l": "ja"
+ },
+ {
+  "t": "わあ、はやい！",
+  "l": "ja"
+ },
+ {
+  "t": "ハイタッチ！",
+  "l": "ja"
+ },
+ {
+  "t": "やったね！",
+  "l": "ja"
+ },
+ {
+  "t": "また正解！もう止まらないね！",
+  "l": "ja"
+ },
+ {
+  "t": "連続正解だね！",
+  "l": "ja"
+ },
+ {
+  "t": "絶好調だね！",
+  "l": "ja"
+ },
+ {
+  "t": "星がどんどんふえるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "あきらめないで、できたね！",
+  "l": "ja"
+ },
+ {
+  "t": "がんばったね、えらい！",
+  "l": "ja"
+ },
+ {
+  "t": "それだよ！できたね！",
+  "l": "ja"
+ },
+ {
+  "t": "もう一度やるのが、学ぶってことだよ！",
+  "l": "ja"
+ },
+ {
+  "t": "おしい！もう一度やってみよう。",
+  "l": "ja"
+ },
+ {
+  "t": "ちょっとちがうよ。ゆっくりでいいよ。",
+  "l": "ja"
+ },
+ {
+  "t": "おっと！きみならできるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "だいじょうぶ、もう一度見てみて。",
+  "l": "ja"
+ },
+ {
+  "t": "まちがえても平気。もう一回！",
+  "l": "ja"
+ },
+ {
+  "t": "見て、何か光ってるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "光で教えてあげるね。",
+  "l": "ja"
+ },
+ {
+  "t": "光についていって！",
+  "l": "ja"
+ },
+ {
+  "t": "やった！パーフェクト！",
+  "l": "ja"
+ },
+ {
+  "t": "すごい！ぜんぶできたね！",
+  "l": "ja"
+ },
+ {
+  "t": "サンタさんもきっと見てたよ！",
+  "l": "ja"
+ },
+ {
+  "t": "いい感じだったね！",
+  "l": "ja"
+ },
+ {
+  "t": "よくがんばったね、ツリーもうれしそう！",
+  "l": "ja"
+ },
+ {
+  "t": "さいごまでできたね、えらい！",
+  "l": "ja"
+ },
+ {
+  "t": "がんばったことが大事だよ！",
+  "l": "ja"
+ },
+ {
+  "t": "つぎのレベルに上がったよ！",
+  "l": "ja"
+ },
+ {
+  "t": "これから少しむずかしくなるよ。きみならできる！",
+  "l": "ja"
+ },
+ {
+  "t": "少しゆっくりいこうね。",
+  "l": "ja"
+ },
+ {
+  "t": "少し練習すれば、すぐまた上がれるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "こんにちは！会えてうれしいよ！",
+  "l": "ja"
+ },
+ {
+  "t": "おかえり！遊ぼうか？",
+  "l": "ja"
+ },
+ {
+  "t": "プレゼントをあけて、わくわくするね！",
+  "l": "ja"
+ },
+ {
+  "t": "ツリーがきみを待ってたよ。",
+  "l": "ja"
+ },
+ {
+  "t": "ひひひ、くすぐったい！",
+  "l": "ja"
+ },
+ {
+  "t": "ぼくはナマケモノ。なんでもゆっくりだよ。",
+  "l": "ja"
+ },
+ {
+  "t": "あっ！起こされちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "ぼくのつえは星でいっぱいだよ。",
+  "l": "ja"
+ },
+ {
+  "t": "ぎゅーってする？",
+  "l": "ja"
+ },
+ {
+  "t": "ワン！アビーがこんにちはって！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーがしっぽをふってるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "ワン！アビーもうれしそう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはクッキーがほしいみたい。",
+  "l": "ja"
+ },
+ {
+  "t": "のこりはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "スノードームを見て！これと同じ文字をぜんぶつかまえてね：",
+  "l": "ja"
+ },
+ {
+  "t": "それはちがう文字だよ。ボードを見てね！",
+  "l": "ja"
+ },
+ {
+  "t": "ことばを聞いて、じゅんばんに汽車にのせてね！",
+  "l": "ja"
+ },
+ {
+  "t": "このことばを書こう。文字をじゅんばんに汽車にのせてね！",
+  "l": "ja"
+ },
+ {
+  "t": "たりない文字はどれ？汽車にのせてね！",
+  "l": "ja"
+ },
+ {
+  "t": "窓の霜をなぞってね。緑の点からはじめて、やじるしについていって！",
+  "l": "ja"
+ },
+ {
+  "t": "文字をなぞってね。緑の点からスタート！",
+  "l": "ja"
+ },
+ {
+  "t": "鏡みたいに！色をえらんで、おしながら反対がわをかいてね。小さな点を通ってね！",
+  "l": "ja"
+ },
+ {
+  "t": "ワン！ありがとう、プレゼントを見つけてくれたね！",
+  "l": "ja"
+ },
+ {
+  "t": "ピンクはいくつあるかな？",
+  "l": "ja"
+ },
+ {
+  "t": "おっと、多すぎるよ！さわると消せるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "よく聞いて、この数を書いてね：",
+  "l": "ja"
+ },
+ {
+  "t": "おしい！もう一度聞いてね：",
+  "l": "ja"
+ },
+ {
+  "t": "ツリーの新しいかざりを見て！",
+  "l": "ja"
+ },
+ {
+  "t": "かい寝たらクリスマス！",
+  "l": "ja"
+ },
+ {
+  "t": "クリスマスだよ！",
+  "l": "ja"
+ },
+ {
+  "t": "まいのコインが入ってるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "かわいいカップだね！",
+  "l": "ja"
+ },
+ {
+  "t": "ケーキはいくつに切れているかな？",
+  "l": "ja"
+ },
+ {
+  "t": "チョコはいくつに分かれているかな？",
+  "l": "ja"
+ },
+ {
+  "t": "半分をぬってね！",
+  "l": "ja"
+ },
+ {
+  "t": "三分の一をぬってね！",
+  "l": "ja"
+ },
+ {
+  "t": "四分の一をぬってね！",
+  "l": "ja"
+ },
+ {
+  "t": "半分のケーキはどれ？ふたつのうちのひとつ。",
+  "l": "ja"
+ },
+ {
+  "t": "三分の一のケーキはどれ？みっつのうちのひとつ。",
+  "l": "ja"
+ },
+ {
+  "t": "四分の一のケーキはどれ？よっつのうちのひとつ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるカップをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にカップをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "カップを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるプレゼントをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にプレゼントをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "プレゼントを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるツリーをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にツリーをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "ツリーを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにある星をぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱に星をいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "星を見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるクッキーをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にクッキーをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "クッキーを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるトナカイをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にトナカイをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "トナカイを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるすずをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にすずをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "すずを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるキャンディーをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にキャンディーをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "キャンディーを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにある雪の結晶をぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱に雪の結晶をいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "雪の結晶を見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにあるくつ下をぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱にくつ下をいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "くつ下を見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "まわりにある雪だるまをぜんぶ見つけて、さわってね。いっしょに数えよう！",
+  "l": "ja"
+ },
+ {
+  "t": "箱に雪だるまをいくつ入れたかな？",
+  "l": "ja"
+ },
+ {
+  "t": "雪だるまを見て！いっしょになるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "ゼロになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "いちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "さんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "よんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "ごになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "ろくになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "ななになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "はちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうろくになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうななになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうはちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうきゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅういちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうにになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうさんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうよんになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうごになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうろくになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうななになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうはちになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうきゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうになるよ！",
+  "l": "ja"
+ },
+ {
+  "t": "さんこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "よんこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "ごこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "ろくこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "ななこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "はちこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうろくこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうななこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうはちこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうきゅうこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうこあるよ。あっ！アビーが来た！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがいちこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがにこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがさんこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがよんこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがごこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがろくこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがななこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがはちこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "もぐもぐ！アビーがきゅうこ食べちゃった！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をいちこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があといちこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をにこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとにこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をさんこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとさんこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をよんこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとよんこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をごこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとごこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をろくこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとろくこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をななこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとななこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨をはちこひろって、プレゼントまで行こう！",
+  "l": "ja"
+ },
+ {
+  "t": "アビーの骨があとはちこたりないよ！",
+  "l": "ja"
+ },
+ {
+  "t": "星をいちこもらったよ！",
+  "l": "ja"
+ },
+ {
+  "t": "星をにこもらったよ！",
+  "l": "ja"
+ },
+ {
+  "t": "星をさんこもらったよ！",
+  "l": "ja"
+ },
+ {
+  "t": "ゼロ。",
+  "l": "ja"
+ },
+ {
+  "t": "いち。",
+  "l": "ja"
+ },
+ {
+  "t": "に。",
+  "l": "ja"
+ },
+ {
+  "t": "さん。",
+  "l": "ja"
+ },
+ {
+  "t": "よん。",
+  "l": "ja"
+ },
+ {
+  "t": "ご。",
+  "l": "ja"
+ },
+ {
+  "t": "ろく。",
+  "l": "ja"
+ },
+ {
+  "t": "なな。",
+  "l": "ja"
+ },
+ {
+  "t": "はち。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "にじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "さんじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "よんじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "ごじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "ろくじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "ななじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "はちじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅういち。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうに。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうさん。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうよん。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうご。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうろく。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうなな。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうはち。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうじゅうきゅう。",
+  "l": "ja"
+ },
+ {
+  "t": "ひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "ひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "にひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "にひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "さんびゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "さんびゃく",
+  "l": "ja"
+ },
+ {
+  "t": "よんひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "よんひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "ごひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "ごひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "ろっぴゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "ろっぴゃく",
+  "l": "ja"
+ },
+ {
+  "t": "ななひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "ななひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "はっぴゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "はっぴゃく",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうひゃく。",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうひゃく",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "いちたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "にたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "さんたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "よんたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅういちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅうにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅうさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅうよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ごたすじゅうごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすじゅういちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすじゅうにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすじゅうさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ろくたすじゅうよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすじゅういちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすじゅうにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ななたすじゅうさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすじゅういちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "はちたすじゅうにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "きゅうたすじゅういちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうたすじゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅういちたすきゅうはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうにたすはちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうさんたすななはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうよんたすろくはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごたすいちはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごたすにはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごたすさんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごたすよんはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "じゅうごたすごはいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "ゆき",
+  "l": "ja"
+ },
+ {
+  "t": "ほし",
+  "l": "ja"
+ },
+ {
+  "t": "つき",
+  "l": "ja"
+ },
+ {
+  "t": "くま",
+  "l": "ja"
+ },
+ {
+  "t": "いぬ",
+  "l": "ja"
+ },
+ {
+  "t": "ねこ",
+  "l": "ja"
+ },
+ {
+  "t": "はな",
+  "l": "ja"
+ },
+ {
+  "t": "うみ",
+  "l": "ja"
+ },
+ {
+  "t": "かさ",
+  "l": "ja"
+ },
+ {
+  "t": "とり",
+  "l": "ja"
+ },
+ {
+  "t": "ぱん",
+  "l": "ja"
+ },
+ {
+  "t": "りんご",
+  "l": "ja"
+ },
+ {
+  "t": "さかな",
+  "l": "ja"
+ },
+ {
+  "t": "ぼうし",
+  "l": "ja"
+ },
+ {
+  "t": "くるま",
+  "l": "ja"
+ },
+ {
+  "t": "うさぎ",
+  "l": "ja"
+ },
+ {
+  "t": "ながぐつ",
+  "l": "ja"
+ },
+ {
+  "t": "ゆきだるま",
+  "l": "ja"
+ },
+ {
+  "t": "おうさま",
+  "l": "ja"
+ },
+ {
+  "t": "にわとり",
+  "l": "ja"
+ },
+ {
+  "t": "ひまわり",
+  "l": "ja"
+ },
+ {
+  "t": "たいよう",
+  "l": "ja"
+ },
+ {
+  "t": "ひこうき",
+  "l": "ja"
+ },
+ {
+  "t": "おにぎり",
+  "l": "ja"
+ },
+ {
+  "t": "てぶくろ",
+  "l": "ja"
+ },
+ {
+  "t": "ふくろう",
+  "l": "ja"
+ },
+ {
+  "t": "くつした",
+  "l": "ja"
+ },
+ {
+  "t": "ちーず",
+  "l": "ja"
+ },
+ {
+  "t": "れもん",
+  "l": "ja"
+ },
+ {
+  "t": "a",
+  "l": "ja"
+ },
+ {
+  "t": "b",
+  "l": "ja"
+ },
+ {
+  "t": "c",
+  "l": "ja"
+ },
+ {
+  "t": "d",
+  "l": "ja"
+ },
+ {
+  "t": "e",
+  "l": "ja"
+ },
+ {
+  "t": "i",
+  "l": "ja"
+ },
+ {
+  "t": "l",
+  "l": "ja"
+ },
+ {
+  "t": "m",
+  "l": "ja"
+ },
+ {
+  "t": "n",
+  "l": "ja"
+ },
+ {
+  "t": "o",
+  "l": "ja"
+ },
+ {
+  "t": "p",
+  "l": "ja"
+ },
+ {
+  "t": "q",
+  "l": "ja"
+ },
+ {
+  "t": "s",
+  "l": "ja"
+ },
+ {
+  "t": "t",
+  "l": "ja"
+ },
+ {
+  "t": "u",
+  "l": "ja"
+ },
+ {
+  "t": "さ",
+  "l": "ja"
+ },
+ {
+  "t": "ち",
+  "l": "ja"
+ },
+ {
+  "t": "は",
+  "l": "ja"
+ },
+ {
+  "t": "ほ",
+  "l": "ja"
+ },
+ {
+  "t": "ね",
+  "l": "ja"
+ },
+ {
+  "t": "れ",
   "l": "ja"
  }
 ]

@@ -1,0 +1,201 @@
+// spoken
+Coucou ! Qui joue avec moi aujourd’hui ? Ouvre le cadeau avec ton prénom ! ¦ Hello! Who is playing with me today? Open the present with your name! ¦ ¡Hola! ¿Quién juega conmigo hoy? ¡Abre el regalo con tu nombre! ¦ 你好！今天谁和我玩？打开写着你名字的礼物！ ¦ こんにちは！今日はだれが遊ぶのかな？自分の名前のプレゼントをあけてね！
+Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer ! ¦ Hello! I'm Pluuume, your magic friend. Open a present to play! ¦ ¡Hola! Soy Pluuume, tu amigo mágico. ¡Abre un regalo para jugar! ¦ 你好！我是 Pluuume，你的魔法朋友。打开礼物来玩吧！ ¦ こんにちは！ぼくはプルーム、魔法の友だちだよ。プレゼントをあけて遊ぼう！
+Coucou ! Voilà ma voix. ¦ Hello! This is my voice. ¦ ¡Hola! Esta es mi voz. ¦ 你好！这是我的声音。 ¦ こんにちは！これがぼくの声だよ。
+Voici les réglages. Touche une boule pour changer. ¦ Here are the settings. Touch a bauble to change one. ¦ Estos son los ajustes. Toca una bola para cambiar. ¦ 这是设置。点彩球来更改。 ¦ これは設定だよ。かざりをさわると変えられるよ。
+Touche un prénom pour l’effacer. ¦ Touch a name to delete it. ¦ Toca un nombre para borrarlo. ¦ 点名字来删除。 ¦ 名前をさわると消せるよ。
+Il n’y a pas encore de joueurs. ¦ There are no players yet. ¦ Todavía no hay jugadores. ¦ 还没有玩家。 ¦ まだだれもいないよ。
+Te revoilà ! ¦ Welcome back! ¦ ¡Has vuelto! ¦ 欢迎回来！ ¦ おかえり！
+Un biscuit pour le père Noël ! ¦ A cookie for Santa! ¦ ¡Una galleta para Papá Noel! ¦ 给圣诞老人的饼干！ ¦ サンタさんにクッキー！
+Un petit bonhomme de neige ! ¦ A little snowman! ¦ ¡Un muñequito de nieve! ¦ 一个小雪人！ ¦ 小さな雪だるま！
+Un renne magique ! ¦ A magic reindeer! ¦ ¡Un reno mágico! ¦ 一只魔法驯鹿！ ¦ 魔法のトナカイ！
+Une chanson de Noël ! ¦ A Christmas song! ¦ ¡Un villancico! ¦ 一首圣诞歌！ ¦ クリスマスの歌！
+Un ourson tout doux ! ¦ A soft little bear! ¦ ¡Un osito suave! ¦ 一只软软的小熊！ ¦ ふわふわの子ぐま！
+Un bonbon à la menthe ! ¦ A peppermint sweet! ¦ ¡Un caramelo de menta! ¦ 一颗薄荷糖！ ¦ ミントのキャンディー！
+Une étoile filante ! ¦ A shooting star! ¦ ¡Una estrella fugaz! ¦ 一颗流星！ ¦ 流れ星！
+Une chaussette rigolote ! ¦ A funny sock! ¦ ¡Un calcetín divertido! ¦ 一只有趣的袜子！ ¦ おもしろいくつ下！
+Une clochette qui sonne ! ¦ A little bell that rings! ¦ ¡Una campanita que suena! ¦ 一个会响的小铃铛！ ¦ 鳴るすず！
+Un beau ruban rose ! ¦ A pretty pink ribbon! ¦ ¡Un bonito lazo rosa! ¦ 一条漂亮的粉丝带！ ¦ きれいなピンクのリボン！
+Un hibou des neiges ! ¦ A snowy owl! ¦ ¡Un búho de las nieves! ¦ 一只雪鸮！ ¦ 白ふくろう！
+Un chocolat chaud ! ¦ A hot chocolate! ¦ ¡Un chocolate caliente! ¦ 一杯热巧克力！ ¦ ホットチョコレート！
+Des oranges et une pomme ! Miam ! ¦ Oranges and an apple! Yum! ¦ ¡Naranjas y una manzana! ¡Ñam! ¦ 橙子和一个苹果！好吃！ ¦ オレンジとりんご！おいしそう！
+Combien d’oranges ? Un, deux, trois, quatre ! ¦ How many oranges? One, two, three, four! ¦ ¿Cuántas naranjas? ¡Una, dos, tres, cuatro! ¦ 几个橙子？一、二、三、四！ ¦ オレンジはいくつ？いち、に、さん、よん！
+Une pomme rouge et quatre oranges. ¦ One red apple and four oranges. ¦ Una manzana roja y cuatro naranjas. ¦ 一个红苹果和四个橙子。 ¦ 赤いりんごひとつとオレンジよっつ。
+Quel joli bouquet ! Des roses, des gerberas et des petites lumières rouges. ¦ What a pretty bouquet! Roses, gerberas and little red lights. ¦ ¡Qué ramo tan bonito! Rosas, gerberas y lucecitas rojas. ¦ 多美的花束！有玫瑰、非洲菊和小红灯。 ¦ きれいな花束！バラとガーベラと赤い小さな明かり。
+Sens les fleurs ! Mmm… ¦ Smell the flowers! Mmm… ¦ ¡Huele las flores! Mmm… ¦ 闻闻花香！嗯…… ¦ 花のにおいをかいでみて！う〜ん…
+Il y a une rose blanche et une rose pêche. Les vois-tu ? ¦ There is a white rose and a peach rose. Can you see them? ¦ Hay una rosa blanca y una rosa melocotón. ¿Las ves? ¦ 有一朵白玫瑰和一朵桃色玫瑰。看到了吗？ ¦ 白いバラともも色のバラがあるよ。見えるかな？
+Miaou ! C’est Salem ! ¦ Meow! It's Salem! ¦ ¡Miau! ¡Es Salem! ¦ 喵！这是 Salem！ ¦ ニャー！セーラムだよ！
+Salem fait ronron… ¦ Salem is purring… ¦ Salem ronronea… ¦ Salem 在打呼噜…… ¦ セーラムがゴロゴロいってるよ…
+Miaou ! Salem aime les câlins. ¦ Meow! Salem loves cuddles. ¦ ¡Miau! A Salem le gustan los mimos. ¦ 喵！Salem 喜欢抱抱。 ¦ ニャー！セーラムはだっこが好き。
+Salem le chat noir dit bonjour ! ¦ Salem the black cat says hello! ¦ ¡Salem, el gato negro, te saluda! ¦ 黑猫 Salem 向你问好！ ¦ 黒ねこのセーラムがこんにちはって！
+Il fait bon près du feu ! ¦ It's cosy by the fire! ¦ ¡Qué bien se está junto al fuego! ¦ 火边真暖和！ ¦ 火のそばはあたたかいね！
+Crac, crac, fait le feu. ¦ Crackle, crackle goes the fire. ¦ Crac, crac, hace el fuego. ¦ 火噼啪噼啪响。 ¦ パチパチ、火の音だよ。
+Attention, c’est chaud ! ¦ Careful, it's hot! ¦ ¡Cuidado, quema! ¦ 小心，很烫！ ¦ 気をつけて、熱いよ！
+Pluuume fait du ski ! ¦ Pluuume is skiing! ¦ ¡Pluuume está esquiando! ¦ Pluuume 在滑雪！ ¦ プルームがスキーをしてるよ！
+Un bonhomme de neige ! ¦ A snowman! ¦ ¡Un muñeco de nieve! ¦ 一个雪人！ ¦ 雪だるま！
+Le traîneau d’Abby ! ¦ Abby's sled! ¦ ¡El trineo de Abby! ¦ Abby 的雪橇！ ¦ アビーのそり！
+Page effacée. On recommence ! ¦ Page cleared. Let's start again! ¦ Página borrada. ¡Empezamos otra vez! ¦ 这一页清空了，重新开始！ ¦ ページを消したよ。もう一度！
+Touche encore la poubelle pour effacer cette page. ¦ Touch the bin again to clear this page. ¦ Toca otra vez la papelera para borrar esta página. ¦ 再点垃圾桶就清空这一页。 ¦ もう一度ごみ箱をさわると消えるよ。
+Voici ton livre à colorier ! Choisis une couleur, puis appuie pour colorier. Le seau remplit une forme d’un coup. ¦ Here is your colouring book! Choose a colour, then press to colour. The bucket fills a shape in one go. ¦ ¡Este es tu libro para colorear! Elige un color y pulsa para pintar. El cubo rellena una forma de golpe. ¦ 这是你的涂色本！选颜色，按住涂色。小桶可以一下涂满。 ¦ ぬり絵の本だよ！色をえらんでおしてぬってね。バケツは一度にぬれるよ。
+Magnifique ¦ Magnificent! ¦ ¡Magnífico! ¦ 太漂亮了！ ¦ すばらしい！
+rose ¦ pink ¦ rosa ¦ 粉色 ¦ ピンク
+rose pâle ¦ pale pink ¦ rosa claro ¦ 浅粉 ¦ うすいピンク
+rouge ¦ red ¦ rojo ¦ 红色 ¦ 赤
+orange ¦ orange ¦ naranja ¦ 橙色 ¦ オレンジ
+jaune ¦ yellow ¦ amarillo ¦ 黄色 ¦ 黄色
+vert clair ¦ light green ¦ verde claro ¦ 浅绿 ¦ 黄緑
+vert sapin ¦ fir green ¦ verde pino ¦ 深绿 ¦ 深緑
+turquoise ¦ turquoise ¦ turquesa ¦ 青绿色 ¦ ターコイズ
+bleu ¦ blue ¦ azul ¦ 蓝色 ¦ 青
+violet ¦ purple ¦ violeta ¦ 紫色 ¦ むらさき
+brun ¦ brown ¦ marrón ¦ 棕色 ¦ 茶色
+blanc ¦ white ¦ blanco ¦ 白色 ¦ 白
+noir ¦ black ¦ negro ¦ 黑色 ¦ 黒
+or ¦ gold ¦ oro ¦ 金色 ¦ 金色
+argent ¦ silver ¦ plata ¦ 银色 ¦ 銀色
+arc-en-ciel ¦ rainbow ¦ arcoíris ¦ 彩虹色 ¦ にじ色
+paillettes roses ¦ pink glitter ¦ purpurina rosa ¦ 粉色亮片 ¦ ピンクのラメ
+paillettes bleues ¦ blue glitter ¦ purpurina azul ¦ 蓝色亮片 ¦ 青いラメ
+remplir ¦ fill ¦ rellenar ¦ 填充 ¦ ぬりつぶし
+gros pinceau ¦ big brush ¦ pincel grande ¦ 大画笔 ¦ 太いふで
+crayon fin ¦ fine pencil ¦ lápiz fino ¦ 细铅笔 ¦ 細いえんぴつ
+gomme ¦ eraser ¦ goma ¦ 橡皮 ¦ けしゴム
+Le sapin ¦ The Christmas tree ¦ El árbol ¦ 圣诞树 ¦ ツリー
+Le bonhomme de neige ¦ The snowman ¦ El muñeco de nieve ¦ 雪人 ¦ 雪だるま
+Le cadeau ¦ The present ¦ El regalo ¦ 礼物 ¦ プレゼント
+Les étoiles ¦ The stars ¦ Las estrellas ¦ 星星 ¦ 星
+Les clochettes ¦ The little bells ¦ Las campanitas ¦ 小铃铛 ¦ すず
+Le sucre d’orge ¦ The candy cane ¦ El bastón de caramelo ¦ 拐杖糖 ¦ キャンディーケイン
+La chaussette ¦ The stocking ¦ El calcetín ¦ 圣诞袜 ¦ くつ下
+La boule de Noël ¦ The bauble ¦ La bola de Navidad ¦ 圣诞彩球 ¦ クリスマスボール
+Le bonhomme en pain d’épice ¦ The gingerbread man ¦ El muñeco de jengibre ¦ 姜饼人 ¦ ジンジャーブレッドマン
+Le renne ¦ The reindeer ¦ El reno ¦ 驯鹿 ¦ トナカイ
+Le père Noël ¦ Santa Claus ¦ Papá Noel ¦ 圣诞老人 ¦ サンタさん
+La maison enneigée ¦ The snowy house ¦ La casa nevada ¦ 雪中的房子 ¦ 雪の家
+Les bougies ¦ The candles ¦ Las velas ¦ 蜡烛 ¦ ろうそく
+Le flocon de neige ¦ The snowflake ¦ El copo de nieve ¦ 雪花 ¦ 雪の結晶
+Les mitaines ¦ The mittens ¦ Las manoplas ¦ 连指手套 ¦ ミトン
+La couronne ¦ The wreath ¦ La corona ¦ 花环 ¦ リース
+Le pingouin ¦ The penguin ¦ El pingüino ¦ 企鹅 ¦ ペンギン
+La tasse ours polaire ¦ The polar bear mug ¦ La taza del oso polar ¦ 北极熊杯子 ¦ 白くまカップ
+Salem le chat ¦ Salem the cat ¦ Salem el gato ¦ 黑猫 Salem ¦ ねこのセーラム
+Tous en luge ! ¦ Everybody on the sled! ¦ ¡Todos al trineo! ¦ 大家滑雪橇！ ¦ みんなでそり！
+Patin sur le lac ! ¦ Skating on the lake! ¦ ¡Patinaje en el lago! ¦ 湖上溜冰！ ¦ 湖でスケート！
+Abby joue au hockey ! ¦ Abby plays hockey! ¦ ¡Abby juega al hockey! ¦ Abby 打冰球！ ¦ アビーがホッケーをしてるよ！
+Bataille de boules de neige ! ¦ Snowball fight! ¦ ¡Guerra de bolas de nieve! ¦ 打雪仗！ ¦ 雪合戦！
+Salem en planche à neige ! ¦ Salem on a snowboard! ¦ ¡Salem en snowboard! ¦ Salem 滑单板！ ¦ セーラムがスノーボード！
+Le saut à ski de Pluuume ! ¦ Pluuume's ski jump! ¦ ¡El salto de esquí de Pluuume! ¦ Pluuume 跳台滑雪！ ¦ プルームのスキージャンプ！
+// written
+Tous en luge ¦ Everybody on the sled! ¦ ¡Todos al trineo! ¦ 大家滑雪橇！ ¦ みんなでそり！
+Patin sur le lac ¦ Skating on the lake! ¦ ¡Patinaje en el lago! ¦ 湖上溜冰！ ¦ 湖でスケート！
+Abby joue au hockey ¦ Abby plays hockey! ¦ ¡Abby juega al hockey! ¦ Abby 打冰球！ ¦ アビーがホッケーをしてるよ！
+Bataille de boules de neige ¦ Snowball fight! ¦ ¡Guerra de bolas de nieve! ¦ 打雪仗！ ¦ 雪合戦！
+Salem en planche à neige ¦ Salem on a snowboard! ¦ ¡Salem en snowboard! ¦ Salem 滑单板！ ¦ セーラムがスノーボード！
+Le saut à ski de Pluuume ¦ Pluuume's ski jump! ¦ ¡El salto de esquí de Pluuume! ¦ Pluuume 跳台滑雪！ ¦ プルームのスキージャンプ！
+Compter ¦ Counting ¦ Contar ¦ 数数 ¦ 数える
+Calculer ¦ Sums ¦ Calcular ¦ 计算 ¦ 計算
+Dictée ¦ Dictation ¦ Dictado ¦ 听写 ¦ 聞きとり
+Les parts ¦ Slices ¦ Las partes ¦ 分一分 ¦ 分ける
+Chiffres ¦ Digits ¦ Cifras ¦ 数字 ¦ 数字
+Lettres ¦ Letters ¦ Letras ¦ 字母 ¦ 文字
+b ou d ? ¦ b or d? ¦ ¿b o d? ¦ 大还是太？ ¦ さ？ち？
+Syllabes ¦ Syllables ¦ Sílabas ¦ 拼词 ¦ ことばの汽車
+Mots ¦ Words ¦ Palabras ¦ 词语 ¦ ことば
+Labyrinthe ¦ Maze ¦ Laberinto ¦ 迷宫 ¦ めいろ
+Miroir ¦ Mirror ¦ Espejo ¦ 镜子 ¦ かがみ
+Mon livre à colorier ¦ My colouring book ¦ Mi libro para colorear ¦ 我的涂色本 ¦ ぬり絵の本
+Mon livre ¦ My ¦ Mi libro ¦ 我的 ¦ わたしの
+à colorier ¦ colouring book ¦ para colorear ¦ 涂色本 ¦ ぬり絵
+# images de Noël ¦ # Christmas pictures ¦ # dibujos de Navidad ¦ # 张圣诞图画 ¦ クリスマスの絵#まい
+Mes couleurs ¦ My colours ¦ Mis colores ¦ 我的颜色 ¦ 色
+Mes outils ¦ My tools ¦ Mis herramientas ¦ 我的工具 ¦ どうぐ
+Pas de points, juste pour le plaisir ! ¦ No points, just for fun! ¦ ¡Sin puntos, solo por diversión! ¦ 不计分，开心就好！ ¦ 点数なし、楽しむだけ！
+Qui joue avec Pluuume ? ¦ Who is playing with Pluuume? ¦ ¿Quién juega con Pluuume? ¦ 谁和 Pluuume 玩？ ¦ Pluuumeとだれが遊ぶ？
+Ouvre le cadeau avec ton prénom ! ¦ Open the present with your name! ¦ ¡Abre el regalo con tu nombre! ¦ 打开写着你名字的礼物！ ¦ 自分の名前のプレゼントをあけてね！
+Ouvre un cadeau pour jouer ! ¦ Open a present to play! ¦ ¡Abre un regalo para jugar! ¦ 打开礼物来玩！ ¦ プレゼントをあけて遊ぼう！
+Ouvre un cadeau, {} ! ¦ Open a present, {}! ¦ ¡Abre un regalo, {}! ¦ 打开礼物吧，{}！ ¦ プレゼントをあけてね、{}！
+C’est Noël ! ¦ It’s Christmas! ¦ ¡Es Navidad! ¦ 圣诞节到了！ ¦ クリスマスだよ！
+Encore {} dodo avant Noël ¦ {} more sleep until Christmas ¦ {} noche para Navidad ¦ 还有 {} 晚就是圣诞节 ¦ クリスマスまであと{}日
+Encore {} dodos avant Noël ¦ {} more sleeps until Christmas ¦ {} noches para Navidad ¦ 还有 {} 晚就是圣诞节 ¦ クリスマスまであと{}日
+dodos ¦ sleeps ¦ noches ¦ 晚 ¦ 日
+Ils sont cachés autour de toi, ¦ They are hidden around you, ¦ Están escondidos a tu alrededor, ¦ 它们藏在你周围， ¦ まわりにかくれてるよ、
+pas sur le tableau ! ¦ not on the board! ¦ ¡no en el tablero! ¦ 不在黑板上！ ¦ ボードの上じゃないよ！
+Attrape les lettres : ¦ Catch the letters: ¦ Atrapa las letras: ¦ 抓住这些字： ¦ この文字をつかまえて：
+Quelle lettre manque ? ¦ Which letter is missing? ¦ ¿Qué letra falta? ¦ 缺了哪一个？ ¦ たりない文字は？
+Mets les syllabes dans le train ! ¦ Put the pieces on the train! ¦ ¡Pon las sílabas en el tren! ¦ 把字放上火车！ ¦ 汽車にのせてね！
+Mets les lettres dans le train ! ¦ Put the letters on the train! ¦ ¡Pon las letras en el tren! ¦ 放上火车！ ¦ 文字を汽車にのせてね！
+Trace le chiffre dans le givre ¦ Trace the digit in the frost ¦ Traza la cifra en la escarcha ¦ 在霜上描数字 ¦ 霜に数字をなぞろう
+Trace la lettre dans le givre ¦ Trace the letter in the frost ¦ Traza la letra en la escarcha ¦ 在霜上描字母 ¦ 霜に文字をなぞろう
+Dessine l’autre moitié ¦ Draw the other half ¦ Dibuja la otra mitad ¦ 画出另一半 ¦ 反対がわをかこう
+comme dans un miroir ! ¦ like in a mirror! ¦ ¡como en un espejo! ¦ 像照镜子一样！ ¦ 鏡みたいに！
+Le labyrinthe d’Abby ¦ Abby’s maze ¦ El laberinto de Abby ¦ Abby 的迷宫 ¦ Abbyのめいろ
+Os : # / # ¦ Bones: # / # ¦ Huesos: # / # ¦ 骨头：# / # ¦ 骨：# / #
+Touche les parts pour les colorier 🍓 ¦ Touch the slices to colour them 🍓 ¦ Toca las partes para colorearlas 🍓 ¦ 点一点来涂色 🍓 ¦ さわってぬってね 🍓
+Une part sur deux. ¦ One slice out of two. ¦ Una parte de dos. ¦ 两块里的一块。 ¦ 2つのうち1つ。
+Une part sur trois. ¦ One slice out of three. ¦ Una parte de tres. ¦ 三块里的一块。 ¦ 3つのうち1つ。
+Une part sur quatre. ¦ One slice out of four. ¦ Una parte de cuatro. ¦ 四块里的一块。 ¦ 4つのうち1つ。
+Écoute et écris le nombre 🎧 ¦ Listen and write the number 🎧 ¦ Escucha y escribe el número 🎧 ¦ 听一听，写数字 🎧 ¦ 聞いて数を書こう 🎧
+centaines ¦ hundreds ¦ centenas ¦ 百位 ¦ 百の位
+dizaines ¦ tens ¦ decenas ¦ 十位 ¦ 十の位
+unités ¦ ones ¦ unidades ¦ 个位 ¦ 一の位
+# centaine ¦ # hundred ¦ # centena ¦ # 个百 ¦ 百が#
+# centaines ¦ # hundreds ¦ # centenas ¦ # 个百 ¦ 百が#
+# dizaine ¦ # ten ¦ # decena ¦ # 个十 ¦ 十が#
+# dizaines ¦ # tens ¦ # decenas ¦ # 个十 ¦ 十が#
+# unité ¦ # one ¦ # unidad ¦ # 个一 ¦ 一が#
+# unités ¦ # ones ¦ # unidades ¦ # 个一 ¦ 一が#
+Réglages ⚙️ ¦ Settings ⚙️ ¦ Ajustes ⚙️ ¦ 设置 ⚙️ ¦ 設定 ⚙️
+🔊 Voix de Pluuume ¦ 🔊 Pluuume’s voice ¦ 🔊 Voz de Pluuume ¦ 🔊 Pluuume 的声音 ¦ 🔊 Pluuumeの声
+🐢 Voix lente ¦ 🐢 Slow voice ¦ 🐢 Voz lenta ¦ 🐢 慢速语音 ¦ 🐢 ゆっくり
+🎵 Petits sons ¦ 🎵 Little sounds ¦ 🎵 Soniditos ¦ 🎵 小音效 ¦ 🎵 効果音
+🐶 Abby vient jouer ¦ 🐶 Abby comes to play ¦ 🐶 Abby viene a jugar ¦ 🐶 Abby 来玩 ¦ 🐶 Abbyが遊びに来る
+oui ¦ yes ¦ sí ¦ 是 ¦ はい
+non ¦ no ¦ no ¦ 否 ¦ いいえ
+voix oui ¦ voice on ¦ voz sí ¦ 语音开 ¦ 声ON
+voix non ¦ voice off ¦ voz no ¦ 语音关 ¦ 声OFF
+lente oui ¦ slow on ¦ lenta sí ¦ 慢速开 ¦ ゆっくりON
+lente non ¦ slow off ¦ lenta no ¦ 慢速关 ¦ ゆっくりOFF
+sons oui ¦ sounds on ¦ sonidos sí ¦ 音效开 ¦ 音ON
+sons non ¦ sounds off ¦ sonidos no ¦ 音效关 ¦ 音OFF
+Abby oui ¦ Abby on ¦ Abby sí ¦ Abby 开 ¦ Abby ON
+Abby non ¦ Abby off ¦ Abby no ¦ Abby 关 ¦ Abby OFF
+niveaux ¦ levels ¦ niveles ¦ 等级 ¦ レベル
+joueurs ¦ players ¦ jugadores ¦ 玩家 ¦ プレイヤー
+fini ¦ done ¦ listo ¦ 完成 ¦ おわり
+retour ¦ back ¦ volver ¦ 返回 ¦ もどる
+encore ¦ again ¦ otra vez ¦ 再来 ¦ もう一度
+autre jeu ¦ another game ¦ otro juego ¦ 别的游戏 ¦ ほかのゲーム
+menu ¦ menu ¦ menú ¦ 菜单 ¦ メニュー
+réglages ¦ settings ¦ ajustes ¦ 设置 ¦ 設定
+colorier ¦ colouring ¦ colorear ¦ 涂色 ¦ ぬり絵
+Les joueurs 👤 ¦ Players 👤 ¦ Jugadores 👤 ¦ 玩家 👤 ¦ プレイヤー 👤
+Touche encore {} pour l’effacer pour de bon. ¦ Touch {} again to delete for good. ¦ Toca otra vez {} para borrarlo del todo. ¦ 再点一次{}就永久删除。 ¦ もう一度{}をさわると消えるよ。
+Touche encore {} pour l’effacer. ¦ Touch {} again to delete. ¦ Toca otra vez {} para borrarlo. ¦ 再点一次{}删除。 ¦ もう一度{}をさわると消えるよ。
+C’est fait : on a effacé {}. ¦ Done: {} was deleted. ¦ Listo: borramos a {}. ¦ 完成：已删除{}。 ¦ {}を消したよ。
+Ses étoiles, ses niveaux et ses boules partent avec, ici et dans l’app. ¦ The stars, levels and baubles go too, here and in the app. ¦ También se van sus estrellas, niveles y bolas, aquí y en la app. ¦ 星星、等级和彩球也会删除，应用里也一样。 ¦ 星もレベルもかざりも消えるよ（アプリでも）。
+Niveaux des jeux 📊 ¦ Game levels 📊 ¦ Niveles de los juegos 📊 ¦ 游戏等级 📊 ¦ ゲームのレベル 📊
+Les niveaux de {}. Touche un jeu pour changer son niveau. ¦ {}’s levels. Touch a game to change its level. ¦ Niveles de {}. Toca un juego para cambiarlo. ¦ {}的等级。点游戏来更改。 ¦ {}のレベル。ゲームをさわると変えられるよ。
+En invitée, les niveaux ne sont pas gardés. ¦ As a guest, levels are not kept. ¦ Como invitado, los niveles no se guardan. ¦ 访客的等级不会保存。 ¦ ゲストのレベルは保存されないよ。
+Le niveau monte tout seul quand elle réussit, et descend si c’est trop dur. ¦ The level goes up by itself with success, and down if it’s too hard. ¦ El nivel sube solo al acertar y baja si es muy difícil. ¦ 答对会自动升级，太难会降级。 ¦ できると上がり、むずかしいと下がるよ。
+Une nouvelle boule pour ton sapin ! 🎄 ¦ A new bauble for your tree! 🎄 ¦ ¡Una nueva bola para tu árbol! 🎄 ¦ 你的圣诞树有新彩球了！🎄 ¦ ツリーに新しいかざり！🎄
+Niveau suivant débloqué ! ¦ Next level unlocked! ¦ ¡Siguiente nivel desbloqueado! ¦ 下一级已解锁！ ¦ つぎのレベルへ！
+Bravo ! ✨ ¦ Bravo! ✨ ¦ ¡Bravo! ✨ ¦ 太棒了！✨ ¦ やったね！✨
+Te revoilà, {} ! ¦ Welcome back, {}! ¦ ¡Has vuelto, {}! ¦ 欢迎回来，{}！ ¦ おかえり、{}！
+👗 Cabine d’essayage ¦ 👗 Fitting room ¦ 👗 Probador ¦ 👗 试衣间 ¦ 👗 試着室
+💡 Les lumières ¦ 💡 The lights ¦ 💡 Las luces ¦ 💡 灯光 ¦ 💡 明かり
+Doux ←  intensité  → Fort ¦ Soft ←  brightness  → Strong ¦ Suave ←  intensidad  → Fuerte ¦ 弱 ←  亮度  → 强 ¦ 弱 ←  明るさ  → 強
+Noël ¦ Christmas ¦ Navidad ¦ 圣诞 ¦ クリスマス
+Chaud ¦ Warm ¦ Cálida ¦ 暖光 ¦ あたたかい
+🎄 La radio de Noël ¦ 🎄 Christmas radio ¦ 🎄 La radio de Navidad ¦ 🎄 圣诞电台 ¦ 🎄 クリスマスラジオ
+Noël classique · sans publicité ¦ Classic Christmas · no ads ¦ Navidad clásica · sin anuncios ¦ 经典圣诞 · 无广告 ¦ 定番クリスマス · 広告なし
+● Noël classique · sans publicité ¦ ● Classic Christmas · no ads ¦ ● Navidad clásica · sin anuncios ¦ ● 经典圣诞 · 无广告 ¦ ● 定番クリスマス · 広告なし
+volume # % ¦ volume #% ¦ volumen # % ¦ 音量 #% ¦ 音量 #%
+Pluuume fait du ski ¦ Pluuume skiing ¦ Pluuume esquiando ¦ Pluuume 滑雪 ¦ Pluuumeのスキー
+Un bonhomme de neige ¦ A snowman ¦ Un muñeco de nieve ¦ 雪人 ¦ 雪だるま
+Le traîneau d’Abby ¦ Abby’s sled ¦ El trineo de Abby ¦ Abby 的雪橇 ¦ Abbyのそり
+la radio ne répond pas ¦ the radio is not answering ¦ la radio no responde ¦ 电台没有回应 ¦ ラジオの返事がないよ
+je cherche la station… ¦ looking for the station… ¦ buscando la emisora… ¦ 正在找电台…… ¦ 局をさがしてるよ…
+touche ▶ pour écouter ¦ touch ▶ to listen ¦ toca ▶ para escuchar ¦ 点 ▶ 收听 ¦ ▶をタッチして聞く
+invitée ¦ guest ¦ invitado ¦ 访客 ¦ ゲスト
+au hasard ¦ random ¦ al azar ¦ 随机 ¦ おまかせ
+Vert ¦ Green ¦ Verde ¦ 绿色 ¦ みどり

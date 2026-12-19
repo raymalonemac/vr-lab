@@ -5,3 +5,5 @@ for (const f of fs.readdirSync(path.join(__dirname, 'lang')).sort()) fs.readFile
 fs.mkdirSync(path.join(R, 'lang'), { recursive: true }); L.forEach((l, k) => fs.writeFileSync(path.join(R, 'lang', l + '.json'), JSON.stringify({ t: T[k], p: P[k] }))); console.log(n, 'lines');
 const V = path.join(R, 'voix/lignes.json'), all = JSON.parse(fs.readFileSync(V, 'utf8')), fr = all.filter(x => typeof x === 'string'), tr = (s, k) => { if (T[k][s] !== undefined) return T[k][s]; for (const [a, b] of P[k]) { const m = new RegExp('^' + a.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$').exec(s); if (m) return b.replace('{}', T[k][m[1]] ?? m[1]); } return null; };
 const out = [...fr]; for (const s of fr) for (const k of [0, 1, 2, 3]) { const t = tr(s, k) ?? (s.endsWith('.') ? tr(s.slice(0, -1), k) : null); if (t) out.push({ t, l: L[k] }); else console.log('? voice', L[k], s); } fs.writeFileSync(V, JSON.stringify(out, null, 1) + '\n');
+
+require('child_process').execSync('node ' + JSON.stringify(path.join(__dirname, 'pluuume-voix.mjs')), { stdio: 'inherit' });   /* Pluuume's own sentences */

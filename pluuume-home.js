@@ -16,6 +16,9 @@ import { ST } from './stations.js';
 import { block } from './soft.js';
 import { radioPlayer } from './radio-wake.js';
 
+import { pluuumeIn } from './pluuume-langues.js';
+import { lang } from './lang.js';
+const LG = pluuumeIn(lang());   /* null in French */
 export function makeHome(THREE, o) {
   const { group, camera, sfx, say, speak, burst, show, loadTex, light, tone } = o;
   const std = p => new THREE.MeshStandardMaterial(p);
@@ -122,7 +125,7 @@ export function makeHome(THREE, o) {
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(JR + .02, JR + .02, JH + .06, 12), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.y = JH / 2; g.add(hit);
     const J = { kid: k, group: g, coins, n: 0, hit };
-    hit.userData.onSelect = () => { sfx.ding(); burst(g.localToWorld(new THREE.Vector3(0, JH + .1, 0)), 20); say(`Le pot de ${k.name} : ${J.n} pièce${J.n > 1 ? 's' : ''} !`); };
+    hit.userData.onSelect = () => { sfx.ding(); burst(g.localToWorld(new THREE.Vector3(0, JH + .1, 0)), 20); say(LG ? [...LG.num(J.n % 1000), LG.S.coins] : `Le pot de ${k.name} : ${J.n} pièce${J.n > 1 ? 's' : ''} !`); };
     picks.push(hit);
     return J;
   });
@@ -212,7 +215,7 @@ export function makeHome(THREE, o) {
     if (K.id === 'neige') { const n = new THREE.Mesh(new THREE.ConeGeometry(.006, .03, 10), std({ color: 0xff8a1e })); n.rotation.x = Math.PI / 2; n.position.set(0, H * .44, R + .014); g.add(n); }
     if (K.id === 'pingouin') { const b = new THREE.Mesh(new THREE.ConeGeometry(.007, .016, 8), std({ color: 0xffa11e })); b.rotation.x = Math.PI / 2; b.position.set(0, H * .46, R + .006); g.add(b); }
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(R + .02, R + .02, H + .02, 10), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = H / 2; g.add(hit);
-    hit.userData.onSelect = () => { sfx.tap(); say(`C’est la tasse ${K.name.replace(/^l’/, 'de l’').replace(/^le /, 'du ')} !`); };
+    hit.userData.onSelect = () => { sfx.tap(); say(LG ? LG.S.mug : `C’est la tasse ${K.name.replace(/^l’/, 'de l’').replace(/^le /, 'du ')} !`); };
     picks.push(hit);
     return g;
   }

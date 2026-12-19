@@ -32,7 +32,10 @@ import { block, softBox, soften } from './soft.js';
 import { dogs } from './beasts.js';
 import { PHONE as ON_PHONE } from './lean.js';
 import { envData, envTexture } from './photo.js';
-import { lineBag } from './pluuume-lines.js';
+import { lineBag, LINES } from './pluuume-lines.js';
+import { pluuumeIn, allOf } from './pluuume-langues.js';
+import { lang, tr } from './lang.js';
+import { sayAll, hush } from './voix-lab.js';
 import { makeProps } from './pluuume-props.js';
 import { makeDeco } from './pluuume-deco.js';
 import { makeHome } from './pluuume-home.js';
@@ -60,23 +63,25 @@ const ITEMS = [['mug', 'tasses'], ['🎁', 'cadeaux'], ['🎄', 'sapins'], ['⭐
 /* What Pluuume and Abby say: 1500 lines in pluuume-lines.js, each kind a
    shuffled bag that never repeats a line until it has used them all. The
    kind of praise follows the moment (see praiseKind, set in mount). */
-const BAG = lineBag();
+/* in another language: its own lines, questions and words (pluuume-langues.js); null in French */
+const LG = pluuumeIn(lang()), KNOWN = LG ? new Set(allOf(LG.l)) : null;
+const BAG = lineBag(LG ? LG.lines : LINES);
 let praiseKind = () => 'praise';
 const PRAISE = () => BAG.next(praiseKind());
 const ENCOURAGE = () => BAG.next('encourage');
 const HINT = () => BAG.next('hint');
 const TICKLE = () => BAG.next('tickle');
 const ABBY_LINES = () => BAG.next('abby');
-const MNEMO = { b: ['🍬', 'bonbon', 'b'], d: ['🦃', 'dinde', 'd'], p: ['🎅', 'père Noël', 'p'], q: ['4️⃣', 'quatre', 'q'], m: ['🧤', 'mitaine', 'm'], n: ['❄️', 'neige', 'n'] };
-const SYL1 = [['sapin', 'sa|pin', '🎄'], ['lutin', 'lu|tin', '🧝'], ['cadeau', 'ca|deau', '🎁'], ['bougie', 'bou|gie', '🕯️'], ['renne', 'ren|ne', '🦌'],
+const MNEMO = LG ? LG.W.mnemo : { b: ['🍬', 'bonbon', 'b'], d: ['🦃', 'dinde', 'd'], p: ['🎅', 'père Noël', 'p'], q: ['4️⃣', 'quatre', 'q'], m: ['🧤', 'mitaine', 'm'], n: ['❄️', 'neige', 'n'] };
+const SYL1 = LG ? LG.W.syl1 : [['sapin', 'sa|pin', '🎄'], ['lutin', 'lu|tin', '🧝'], ['cadeau', 'ca|deau', '🎁'], ['bougie', 'bou|gie', '🕯️'], ['renne', 'ren|ne', '🦌'],
   ['neige', 'nei|ge', '❄️'], ['cloche', 'clo|che', '🔔'], ['bonbon', 'bon|bon', '🍬'], ['gâteau', 'gâ|teau', '🎂'], ['chapeau', 'cha|peau', '🎩'],
   ['biscuit', 'bis|cuit', '🍪'], ['traîneau', 'traî|neau', '🛷'], ['bûche', 'bû|che', '🪵'], ['lune', 'lu|ne', '🌙']];
-const SYL2 = [['étoile', 'é|toi|le', '⭐'], ['chocolat', 'cho|co|lat', '🍫'], ['mitaine', 'mi|tai|ne', '🧤'], ['chaussette', 'chaus|set|te', '🧦'],
+const SYL2 = LG ? LG.W.syl2 : [['étoile', 'é|toi|le', '⭐'], ['chocolat', 'cho|co|lat', '🍫'], ['mitaine', 'mi|tai|ne', '🧤'], ['chaussette', 'chaus|set|te', '🧦'],
   ['bonhomme', 'bon|hom|me', '⛄'], ['écureuil', 'é|cu|reuil', '🐿️'], ['papillote', 'pa|pil|lo|te', '🍬'], ['guirlande', 'guir|lan|de', '✨']];
-const W_SHORT = [['lune', '🌙'], ['ange', '👼'], ['ours', '🧸'], ['nez', '👃'], ['roi', '👑'], ['lait', '🥛'], ['bol', '🥣'], ['dinde', '🦃'], ['botte', '👢'], ['pain', '🍞'], ['pomme', '🍎'], ['sapin', '🎄'], ['neige', '❄️'], ['fée', '🧚']];
-const W_LONG = [['lutin', '🧝'], ['renne', '🦌'], ['cadeau', '🎁'], ['étoile', '⭐'], ['bougie', '🕯️'], ['cloche', '🔔'], ['bûche', '🪵'], ['biscuit', '🍪'],
+const W_SHORT = LG ? LG.W.short : [['lune', '🌙'], ['ange', '👼'], ['ours', '🧸'], ['nez', '👃'], ['roi', '👑'], ['lait', '🥛'], ['bol', '🥣'], ['dinde', '🦃'], ['botte', '👢'], ['pain', '🍞'], ['pomme', '🍎'], ['sapin', '🎄'], ['neige', '❄️'], ['fée', '🧚']];
+const W_LONG = LG ? LG.W.long : [['lutin', '🧝'], ['renne', '🦌'], ['cadeau', '🎁'], ['étoile', '⭐'], ['bougie', '🕯️'], ['cloche', '🔔'], ['bûche', '🪵'], ['biscuit', '🍪'],
   ['chapeau', '🎩'], ['mitaine', '🧤'], ['traîneau', '🛷'], ['chocolat', '🍫'], ['bonbon', '🍬'], ['bonhomme', '⛄']];
-const CONF = { b: ['d', 'p'], d: ['b', 'q'], p: ['q', 'b'], q: ['p', 'd'], m: ['n', 'u'], n: ['m', 'u'], u: ['n', 'v'], e: ['a', 'é'], é: ['è', 'e'], a: ['o', 'e'], o: ['a', 'u'], i: ['l', 'j'], l: ['i', 't'], t: ['f', 'l'], s: ['z', 'c'], c: ['s', 'k'], r: ['n', 'l'], f: ['t', 'v'], g: ['j', 'q'], h: ['n', 'k'], z: ['s', 'n'], è: ['é', 'e'], û: ['u', 'ü'], î: ['i', 'ï'], x: ['s', 'z'], v: ['f', 'u'] };
+const CONF = LG ? {} : { b: ['d', 'p'], d: ['b', 'q'], p: ['q', 'b'], q: ['p', 'd'], m: ['n', 'u'], n: ['m', 'u'], u: ['n', 'v'], e: ['a', 'é'], é: ['è', 'e'], a: ['o', 'e'], o: ['a', 'u'], i: ['l', 'j'], l: ['i', 't'], t: ['f', 'l'], s: ['z', 'c'], c: ['s', 'k'], r: ['n', 'l'], f: ['t', 'v'], g: ['j', 'q'], h: ['n', 'k'], z: ['s', 'n'], è: ['é', 'e'], û: ['u', 'ü'], î: ['i', 'ï'], x: ['s', 'z'], v: ['f', 'u'] };
 
 /* French small words: « d’étoiles », « toutes les cloches » */
 const FEM = new Set(['étoiles', 'cloches', 'chaussettes']);
@@ -219,8 +224,11 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     pvT = setTimeout(pvNext, pvQ[0].gap);
   }
   GA.onended = pvAfter; GA.onerror = pvAfter;
-  function pvStop() { pvQ = []; clearTimeout(pvT); GA.pause(); talking = false; }
+  function pvStop() { if (LG) hush(); pvQ = []; clearTimeout(pvT); GA.pause(); talking = false; }
+  /* in another language: the sentence as it is if it is one of the game's own, else translated, whole or sentence by sentence */
+  const elsewhere = t => { t = noName(String(t)).trim(); if (!t) return []; if (KNOWN.has(t)) return [t]; const w = tr(t); if (w !== t) return [w]; const p = t.split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ý])|(?<=[。！？])/).map(x => x.trim()).filter(Boolean); return p.length > 1 ? p.map(x => KNOWN.has(x) ? x : tr(x)) : [t]; };
   function speak(text) {
+    if (LG) { hush(); talking = false; if (!on(SET().voice) || !text) return; sayAll([].concat(text).flatMap(elsewhere), { rate: on(SET().slow) ? .85 : 1, on: v => { talking = v; } }); return; }
     pvStop();
     if (!on(SET().voice) || !text) return;
     if (!PV) { pvPending = text; return; }
@@ -318,7 +326,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     boxWant = 1; sfx.star(); burst(boxTop(), 50);
     const [e, line] = SURPRISES[(new Date().getDate()) % SURPRISES.length];
     popThing(e, boxTop(), 1.4);
-    say(n === 0 ? `C’est Noël, {n} ! ${line}` : `Encore ${n} dodo${n > 1 ? 's' : ''} avant Noël, {n} ! ${line}`);
+    say(LG ? (n === 0 ? [LG.S.xmas, line] : [...LG.num(n % 1000), LG.S.sleeps, line]) : n === 0 ? `C’est Noël, {n} ! ${line}` : `Encore ${n} dodo${n > 1 ? 's' : ''} avant Noël, {n} ! ${line}`);
     setTimeout(() => { if (state !== 'compte-find') boxWant = 0; }, 4500);
   }
   BOX.pick.forEach(m => { m.userData.onSelect = openBox; });
@@ -926,7 +934,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     boxWant = 1;
     let got = 0;
     /* no picture of the thing on the board: children try to touch it there */
-    paintBoard(c => { title(c, `Trouve ${tous(pl)} !`, 200, 76); c.font = '190px serif'; c.fillText('🔍', 640, 430); c.font = `600 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Ils sont cachés autour de toi,', 640, 610); c.fillText('pas sur le tableau !', 640, 680); });
+    paintBoard(c => { title(c, LG ? `${LG.thing(pl)}` : `Trouve ${tous(pl)} !`, 200, 76); c.font = '190px serif'; c.fillText('🔍', 640, 430); c.font = `600 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('Ils sont cachés autour de toi,', 640, 610); c.fillText('pas sur le tableau !', 640, 680); });
     const angles = shuffle([...Array(n).keys()]).map(k => -2.4 + 4.8 * (k + Math.random() * .6) / n);
     hideThings();
     angles.forEach((a, i) => {
@@ -936,18 +944,18 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         if (m.userData.done) return;
         m.userData.done = true; got++;
         sfx.ding(); burst(m.position, 12);
-        speak(NUM[got] || String(got));
+        speak(LG ? LG.num(got) : NUM[got] || String(got));
         fly(m, boxTop(), .9, { arc: .5, scale: .15, done: () => { show(m, false); burst(boxTop(), 10); } });
         if (got === n) setTimeout(askHowMany, 1100);
       };
     });
     const askHowMany = () => {
       state = 'play';
-      paintBoard(c => { title(c, `Combien ${de(pl)} dans la boîte ?`, 160, 68); c.font = '220px serif'; c.fillText('📦', 640, 450); });
-      choices(near(n, 3, 1, 20), n, o => `Oui ! ${NUM[o] || o} ${pl} ! ${pick(PRAISE)}`);
-      say(`Combien ${de(pl)} as-tu mis${FEM.has(pl) ? 'es' : ''} dans la boîte, {n} ?`);
+      paintBoard(c => { title(c, LG ? LG.S.howmany(LG.thing(pl)) : `Combien ${de(pl)} dans la boîte ?`, 160, 68); c.font = '220px serif'; c.fillText('📦', 640, 450); });
+      choices(near(n, 3, 1, 20), n, o => LG ? [LG.num(o), pick(PRAISE)].flat() : `Oui ! ${NUM[o] || o} ${pl} ! ${pick(PRAISE)}`);
+      say(LG ? LG.S.howmany(LG.thing(pl)) : `Combien ${de(pl)} as-tu mis${FEM.has(pl) ? 'es' : ''} dans la boîte, {n} ?`);
     };
-    say(R.i === 0 ? `Trouve ${tous(pl)} autour de toi, {n}, et touche-les. On compte ensemble !` : `Trouve les ${pl}, {n} !`);
+    say(LG ? LG.S.find(LG.thing(pl)) : R.i === 0 ? `Trouve ${tous(pl)} autour de toi, {n}, et touche-les. On compte ensemble !` : `Trouve les ${pl}, {n} !`);
   };
 
   /* Calculer: the two groups fly together for a plus; for a minus, Abby
@@ -966,7 +974,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     if (op === '+') {
       const A = cluster(a, new THREE.Vector3(-.8, 1.5, -1.55)), B = cluster(b, new THREE.Vector3(.8, 1.5, -1.55));
       A.forEach((p, i) => setThing(things[i], e, p, .25)); B.forEach((p, i) => setThing(things[a + i], e, p, .25));
-      say(`${NUM[a] || a} ${pl}, plus ${NUM[b] || b} ${pl}. Regarde, {n} !`);
+      say(LG ? LG.S.look(LG.thing(pl)) : `${NUM[a] || a} ${pl}, plus ${NUM[b] || b} ${pl}. Regarde, {n} !`);
       setTimeout(() => {
         if (state !== 'play') return;
         const all = cluster(a + b, mid);
@@ -977,35 +985,35 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     } else {
       const all = cluster(a, mid);
       all.forEach((p, i) => setThing(things[i], e, p, .25));
-      say(`Il y en a ${NUM[a] || a}. Oh ! Voilà Abby !`);
+      say(LG ? LG.S.there(a) : `Il y en a ${NUM[a] || a}. Oh ! Voilà Abby !`);
       setTimeout(() => {
         if (state !== 'play') return;
         abbyPop(4, 1.0);
         for (let k = 0; k < b; k++) { const m = things[a - 1 - k]; setTimeout(() => { fly(m, new THREE.Vector3(1.0, .5, -1.6), .6, { arc: .2, scale: .05, done: () => show(m, false) }); sfx.tap(); }, k * 180); }
-        setTimeout(() => speak(`Miam ! Abby en a mangé ${NUM[b] || b} !`), 400);
+        setTimeout(() => speak(LG ? LG.S.ate(b) : `Miam ! Abby en a mangé ${NUM[b] || b} !`), 400);
         setTimeout(ask, 900 + b * 180);
       }, 1700);
     }
     function ask() {
       if (state !== 'play') return;
-      choices(near(res, lv >= 3 ? 4 : 3, 0, 30), res, o => `${a} ${op === '+' ? 'plus' : 'moins'} ${b}, ça fait ${NUM[o] || o} ! ${pick(PRAISE)}`, arcLayout(lv >= 3 ? 4 : 3, .9, 1.5));
-      say(op === '+' ? `Combien font ${a} plus ${b}, {n} ?` : `Combien en reste-t-il, {n} ?`);
+      choices(near(res, lv >= 3 ? 4 : 3, 0, 30), res, o => LG ? [LG.S.makes(o), pick(PRAISE)] : `${a} ${op === '+' ? 'plus' : 'moins'} ${b}, ça fait ${NUM[o] || o} ! ${pick(PRAISE)}`, arcLayout(lv >= 3 ? 4 : 3, .9, 1.5));
+      say(LG ? (op === '+' ? LG.S.plus(a, b) : LG.S.left) : op === '+' ? `Combien font ${a} plus ${b}, {n} ?` : `Combien en reste-t-il, {n} ?`);
     }
   };
 
   /* b ou d: the letters swirl inside the giant snow globe like glitter.
      Catch the right ones; a wrong one bumps and Pluuume says which it is. */
   ASK.lettres = lv => {
-    const set = lv === 3 ? ['b', 'd', 'p', 'q', 'm', 'n'] : ['b', 'd', 'p', 'q'];
-    const tg = lv === 1 ? pick(['b', 'd', 'b', 'd', 'p', 'q']) : pick(set), size = lv === 1 ? 8 : 12, nt = rand(2, lv === 1 ? 3 : 4);
-    const others = lv === 1 ? ['b', 'd', 'b', 'd', 'p', 'q'].filter(x => x !== tg) : set.filter(x => x !== tg);
+    const set = LG ? LG.W.sets[lv === 3 ? 2 : 1] : lv === 3 ? ['b', 'd', 'p', 'q', 'm', 'n'] : ['b', 'd', 'p', 'q'];
+    const tg = lv === 1 ? pick(LG ? LG.W.sets[0] : ['b', 'd', 'b', 'd', 'p', 'q']) : pick(set), size = lv === 1 ? 8 : 12, nt = rand(2, lv === 1 ? 3 : 4);
+    const others = lv === 1 ? (LG ? LG.W.sets[0] : ['b', 'd', 'b', 'd', 'p', 'q']).filter(x => x !== tg) : set.filter(x => x !== tg);
     const grid = shuffle([...Array(nt).fill(tg), ...Array.from({ length: size - nt }, () => pick(others))]);
     const [me, mw, mname] = MNEMO[tg];
     let found = 0;
     const draw = () => paintBoard(c => {
       title(c, 'Attrape les lettres :', 110, 64);
       c.font = `700 280px "Andika", ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(tg, 420, 390);
-      c.textAlign = 'left'; c.font = `600 66px ${FONT}`; c.fillStyle = INK; c.fillText(`comme ${me}`, 590, 340); c.fillText(mw, 590, 430); c.textAlign = 'center';
+      c.textAlign = 'left'; c.font = `600 66px ${FONT}`; c.fillStyle = INK; c.fillText(LG ? me : `comme ${me}`, 590, 340); c.fillText(mw, 590, 430); c.textAlign = 'center';
       c.font = `600 66px ${FONT}`; c.fillStyle = '#2a9d8f'; c.fillText(`${found} / ${nt} ✨`, 640, 660);
     });
     draw();
@@ -1022,12 +1030,12 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
           if (found === nt) { say(pick(PRAISE)); answered(null, 2100); }
         } else {
           const [, ow, oname] = MNEMO[l];
-          miss(m, `Attention {n}, ça, c’est un ${oname}, comme ${ow}. Attrape le ${mname} de ${mw} !`);
+          miss(m, LG ? LG.S.not : `Attention {n}, ça, c’est un ${oname}, comme ${ow}. Attrape le ${mname} de ${mw} !`);
         }
       }
     })), grid.map(() => C.clone()), 'flake');
     baubles.forEach((m, i) => { if (!m.visible) return; m.userData.orbit = { th: Math.random() * 6.28, ph: .3 + Math.random() * 2.5, r: RG * (.45 + Math.random() * .55), w: (.25 + Math.random() * .35) * (i % 2 ? 1 : -1), c: C }; });
-    say(R.i === 0 ? `Regarde dans la boule de neige, {n} ! Attrape toutes les lettres ${mname}, comme ${mw} !` : `Attrape les lettres ${mname}, comme ${mw} !`);
+    say(LG ? [LG.S.globe, mname, mw] : R.i === 0 ? `Regarde dans la boule de neige, {n} ! Attrape toutes les lettres ${mname}, comme ${mw} !` : `Attrape les lettres ${mname}, comme ${mw} !`);
   };
 
   /* Syllabes and Mots: the little train pulls in with empty wagons; the
@@ -1062,10 +1070,10 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         const want = T.idx();
         if (pieces[o.i] === pieces[want] && !m.userData.item.done) {
           m.userData.item.done = true; sfx.ding(); T.put(want, m);
-          if (kind === 'syl') speak(o.p);
+          if (kind === 'syl' && !LG) speak(o.p);
           const nx = T.idx();
           baubles.forEach(b => { if (b.userData.item) { b.userData.item.right = !b.userData.item.done && b.userData.item.label === pieces[nx]; b.userData.glow = 0; } });
-          if (nx === pieces.length) { setTimeout(() => { T.go(); say(`${word} ! ${pick(PRAISE)}`); }, 900); answered(null, 3200); }
+          if (nx === pieces.length) { setTimeout(() => { T.go(); say(LG ? [word, pick(PRAISE)] : `${word} ! ${pick(PRAISE)}`); }, 900); answered(null, 3200); }
         } else miss(m);
       }
     })), ringLayout(items.length), 'lantern');
@@ -1073,22 +1081,22 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   ASK.syllabes = lv => {
     const [word, syl, e] = fresh(lv === 1 ? SYL1 : SYL2);
     lanternGame(word, syl.split('|'), e, 'syl');
-    say(`Écoute bien, {n} : ${word}. Mets les syllabes dans le petit train, dans l’ordre !`);
+    say(LG ? [LG.S.order, word] : `Écoute bien, {n} : ${word}. Mets les syllabes dans le petit train, dans l’ordre !`);
   };
   ASK.mots = lv => {
     if (lv === 3) {
       const [word, e] = fresh(W_SHORT.filter(w => w[0].length <= 5));
       lanternGame(word, [...word], e, 'let');
-      say(`Écris le mot ${word}, {n}. Mets les lettres dans le train, dans l’ordre !`);
+      say(LG ? [LG.S.spell, word] : `Écris le mot ${word}, {n}. Mets les lettres dans le train, dans l’ordre !`);
       return;
     }
     const [word, e] = fresh(lv === 1 ? W_SHORT : W_LONG);
     const L = [...word];
     const conf = L.map((c, i) => 'bdpqmn'.includes(c) ? i : -1).filter(i => i >= 0);
-    const hi = conf.length && Math.random() < .7 ? pick(conf) : rand(0, L.length - 1);
+    const hi = !LG && conf.length && Math.random() < .7 ? pick(conf) : rand(0, L.length - 1);
     const ok = L[hi];
     const pool = new Set([ok, ...(CONF[ok] || [])]);
-    while (pool.size < (lv === 1 ? 3 : 4)) pool.add(pick([...'aeioulrstnmbdp']));
+    while (pool.size < (lv === 1 ? 3 : 4)) pool.add(pick([...(LG ? LG.W.pool : 'aeioulrstnmbdp')]));
     const opts = shuffle([...pool].slice(0, lv === 1 ? 3 : 4));
     const T = trainBuilder(word, L, e, 'let', hi);
     setBaubles(opts.map((o, j) => ({
@@ -1099,7 +1107,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         else miss(m);
       }
     })), ringLayout(opts.length), 'lantern');
-    say(`Quelle lettre manque dans le mot ${word}, {n} ? Mets-la dans le train !`);
+    say(LG ? [word, LG.S.missing] : `Quelle lettre manque dans le mot ${word}, {n} ? Mets-la dans le train !`);
   };
 
   /* ================= the six other games of the app ================= */
@@ -1220,24 +1228,24 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     s: 'M72 68 C64 58 30 56 28 74 C26 92 74 86 74 104 C74 124 36 126 24 112', t: 'M46 28 L46 108 C46 118 54 122 64 118 M28 62 L66 62',
     u: 'M26 60 L26 98 C26 112 36 120 48 120 C62 120 74 112 74 98 M74 60 L74 120'
   };
-  const LWORD = { a: ['👼', 'ange'], b: ['🍬', 'bonbon'], c: ['🎁', 'cadeau'], d: ['🦃', 'dinde'], e: ['🧝', 'elfe'], i: ['🏝️', 'île'], l: ['🌙', 'lune'], m: ['🧤', 'mitaine'],
+  const LWORD = LG ? LG.W.letters : { a: ['👼', 'ange'], b: ['🍬', 'bonbon'], c: ['🎁', 'cadeau'], d: ['🦃', 'dinde'], e: ['🧝', 'elfe'], i: ['🏝️', 'île'], l: ['🌙', 'lune'], m: ['🧤', 'mitaine'],
     n: ['❄️', 'neige'], o: ['🧸', 'ours'], p: ['🎅', 'père Noël'], q: ['4️⃣', 'quatre'], s: ['🎄', 'sapin'], t: ['🛷', 'traîneau'], u: ['🌌', 'univers'] };
   const freshOf = list => { const a = list.filter(x => !R.used.includes(x)); const v = pick(a.length ? a : list); R.used.push(v); return v; };
-  const traceDone = word => { const pr = pick(PRAISE); say(`${word} ! ${pr}`); answered(null, 2200); };
+  const traceDone = word => { const pr = pick(PRAISE); say(LG ? [/^\d+$/.test(String(word)) ? LG.num(+word) : [word], pr].flat() : `${word} ! ${pr}`); answered(null, 2200); };
 
   ASK.chiffres = lv => {
     const ch = freshOf(lv === 1 ? [...'01234'] : lv === 2 ? [...'56789'] : [...'0123456789']);
     const [e] = pick(ITEMS.slice(0, 8));
     paintBoard(c => { title(c, 'Trace le chiffre dans le givre', 130, 62); c.font = `700 300px ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 420); if (e === 'mug' && +ch) { for (let k = 0; k < +ch; k++) HOME.drawMug(c, k % 4, 640 + (k - (+ch - 1) / 2) * 76, 660, 70); } else { c.font = '70px serif'; c.fillText(+ch ? (e === 'mug' ? '☕' : e).repeat(+ch) : '🫧', 640, 660); } });
     trace([100, 140], strokesOf(GLYPH[ch]), [20, 70, 120], () => traceDone(ch));
-    say(R.i === 0 ? `Trace le ${ch} dans le givre de la fenêtre, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
+    say(LG ? [...LG.num(+ch), LG.S.trace] : R.i === 0 ? `Trace le ${ch} dans le givre de la fenêtre, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
   };
   ASK.ecrire = lv => {
     const ch = freshOf(lv === 1 ? [...'lioce'] : lv === 2 ? [...'aunmts'] : [...'bdpq']);
     const [e, w] = LWORD[ch];
-    paintBoard(c => { title(c, 'Trace la lettre dans le givre', 130, 62); c.font = `700 300px "Andika", ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 410); c.font = `600 64px ${FONT}`; c.fillStyle = INK; c.fillText(`comme ${e} ${w}`, 640, 660); });
-    trace([100, 165], strokesOf(GLYPH[ch]), [20, 60, 120, 155], () => traceDone(`${ch}, comme ${w}`));
-    say(`Trace la lettre ${ch}, comme ${w}, {n}. Pars du point vert !`);
+    paintBoard(c => { title(c, 'Trace la lettre dans le givre', 130, 62); c.font = `700 300px "Andika", ${FONT}`; c.fillStyle = '#c0398a'; c.fillText(ch, 640, 410); c.font = `600 64px ${FONT}`; c.fillStyle = INK; c.fillText(LG ? `${e} ${w}` : `comme ${e} ${w}`, 640, 660); });
+    trace([100, 165], strokesOf(GLYPH[ch]), [20, 60, 120, 155], () => traceDone(LG ? w : `${ch}, comme ${w}`));
+    say(LG ? [LG.S.traceL, ch, w] : `Trace la lettre ${ch}, comme ${w}, {n}. Pars du point vert !`);
   };
 
   /* Miroir: half the picture is drawn; she draws the other half in the
@@ -1266,7 +1274,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     baubles[0].userData.glow = 1;
     const need = lv === 1 ? .75 : .8, TOL = lv === 1 ? 10 : 8.5;
     openPane([100, 160]);
-    paintBoard(c => { title(c, `Dessine l’autre moitié ${nm}`, 140, 60); c.font = '260px serif'; c.fillText(e, 640, 440); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('comme dans un miroir !', 640, 660); });
+    paintBoard(c => { title(c, LG ? 'Dessine l’autre moitié' : `Dessine l’autre moitié ${nm}`, 140, 60); c.font = '260px serif'; c.fillText(e, 640, 440); c.font = `500 46px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText('comme dans un miroir !', 640, 660); });
     const paint = () => {
       const c = pane.cv.getContext('2d'), k = P2C(), w = pane.cv.width, h = pane.cv.height;
       c.drawImage(frost, 0, 0, w, h); c.lineCap = c.lineJoin = 'round';
@@ -1295,7 +1303,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       }
       if (dirty && Math.random() < .5) { paint(); dirty = false; }
     };
-    say(lv === 1 ? `Comme dans un miroir, {n} ! Choisis ta couleur, puis appuie et dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Choisis ta couleur et dessine l’autre moitié ${nm}, bien pareille.`);
+    say(LG ? LG.S.mirror : lv === 1 ? `Comme dans un miroir, {n} ! Choisis ta couleur, puis appuie et dessine l’autre moitié ${nm}, de l’autre côté de la ligne. Passe sur les petits points !` : `Comme dans un miroir ! Choisis ta couleur et dessine l’autre moitié ${nm}, bien pareille.`);
   };
 
   /* ---- Labyrinthe: a maze of snow walls on a tilted table. Abby follows
@@ -1360,8 +1368,8 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         paintBoard(cc => { title(cc, 'Le labyrinthe d’Abby', 130, 72); cc.font = '150px serif'; cc.fillText('🐶 🦴 🎁', 640, 360); cc.font = `600 60px ${FONT}`; cc.fillStyle = '#2a9d8f'; cc.fillText(`Os : ${got.size} / ${nbones}`, 640, 600); });
       }
       if (c === goal) {
-        if (got.size === nbones) { done = true; active = null; burst(MAZE.localToWorld(ctr(goal)), 80); abbyPop(); say('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !'); answered(null, 2600); }
-        else if (!warned) { warned = true; say(`Il manque encore ${nbones - got.size} os pour Abby ! Cherche-les dans le labyrinthe.`); }
+        if (got.size === nbones) { done = true; active = null; burst(MAZE.localToWorld(ctr(goal)), 80); abbyPop(); say(LG ? LG.S.thanks : 'Wouf ! Merci {n}, tu m’as trouvé mon cadeau !'); answered(null, 2600); }
+        else if (!warned) { warned = true; say(LG ? LG.S.bones(nbones - got.size) : `Il manque encore ${nbones - got.size} os pour Abby ! Cherche-les dans le labyrinthe.`); }
       }
     };
     const cellAt = l => { const k = Math.floor((l.x + S / 2) / cs), r = Math.floor((S / 2 - l.y) / cs); return k < 0 || r < 0 || k >= n || r >= n ? -1 : r * n + k; };
@@ -1374,7 +1382,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       else stepTo(cellAt(l));
       lastC = l;
     };
-    say(R.i === 0 ? `Abby a faim ! Avec ton doigt magique, guide Abby dans le labyrinthe : ramasse les ${nbones} os, puis va jusqu’au cadeau, {n} !` : `Encore un labyrinthe ! Trouve les ${nbones} os, puis le cadeau.`);
+    say(LG ? LG.S.maze(nbones) : R.i === 0 ? `Abby a faim ! Avec ton doigt magique, guide Abby dans le labyrinthe : ramasse les ${nbones} os, puis va jusqu’au cadeau, {n} !` : `Encore un labyrinthe ! Trouve les ${nbones} os, puis le cadeau.`);
   };
 
   /* ---- Les parts: real cakes and chocolate bars on a cake stand ---- */
@@ -1444,10 +1452,10 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       stands[0].position.set(spot.x, spot.y - .01, spot.z); stands[0].visible = true;
       makeCake(kind, n, col, spot, m => { sfx.tap(); burst(m.getWorldPosition(new THREE.Vector3()), 6); });
       const ans = type === 'total' ? n : k;
-      paintBoard(c => { title(c, type === 'total' ? `En combien de parts est coupé ${nm} ?` : 'Combien de parts sont roses ?', 200, 58); c.font = '200px serif'; c.fillText(kind === 'gateau' ? '🎂' : '🍫', 640, 470); });
+      paintBoard(c => { title(c, LG ? (type === 'total' ? LG.S.total[kind === 'gateau' ? 0 : 1] : LG.S.pink) : type === 'total' ? `En combien de parts est coupé ${nm} ?` : 'Combien de parts sont roses ?', 200, 58); c.font = '200px serif'; c.fillText(kind === 'gateau' ? '🎂' : '🍫', 640, 470); });
       /* answers to the right of the cake, clear of the board */
       choices(near(ans, 3, 1, 8), ans, null, [new THREE.Vector3(.85, 1.5, -1.2), new THREE.Vector3(.95, 1.15, -1.1), new THREE.Vector3(1.05, .8, -1.0)]);
-      say(type === 'total' ? `En combien de parts est coupé ${nm}, {n} ?` : 'Compte les parts roses, {n} !');
+      say(LG ? (type === 'total' ? LG.S.total[kind === 'gateau' ? 0 : 1] : LG.S.pink) : type === 'total' ? `En combien de parts est coupé ${nm}, {n} ?` : 'Compte les parts roses, {n} !');
       return;
     }
     if (type === 'color') {
@@ -1460,10 +1468,10 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
         setColored(m, !m.userData.on, kind); sfx.tap(); burst(m.getWorldPosition(new THREE.Vector3()), 10);
         const c = mine.filter(x => x.userData.on).length;
         if (c === need) { say(pick(PRAISE)); answered(m); }
-        else if (c > need && !over) { over = true; R.tries++; sfx.bad(); say(`Oups, c’est trop ! ${fw.charAt(0).toUpperCase() + fw.slice(1)}, c’est ${need} part${need > 1 ? 's' : ''} sur ${n}. Touche une part pour l’enlever.`); }
+        else if (c > need && !over) { over = true; R.tries++; sfx.bad(); say(LG ? LG.S.over : `Oups, c’est trop ! ${fw.charAt(0).toUpperCase() + fw.slice(1)}, c’est ${need} part${need > 1 ? 's' : ''} sur ${n}. Touche une part pour l’enlever.`); }
       });
-      paintBoard(c => { title(c, `Colorie ${fw} ${fs}`, 200, 80); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(kind === 'gateau' ? 'du gâteau' : 'de la tablette', 640, 330); c.fillText('Touche les parts pour les colorier 🍓', 640, 560); });
-      say(`Colorie ${fw} ${kind === 'gateau' ? 'du gâteau' : 'de la tablette'}, {n} ! ${n === den ? '' : `Il y a ${n} parts.`}`);
+      paintBoard(c => { title(c, LG ? LG.S.color[den] : `Colorie ${fw} ${fs}`, 200, 80); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(LG ? fs : kind === 'gateau' ? 'du gâteau' : 'de la tablette', 640, 330); c.fillText('Touche les parts pour les colorier 🍓', 640, 560); });
+      say(LG ? LG.S.color[den] : `Colorie ${fw} ${kind === 'gateau' ? 'du gâteau' : 'de la tablette'}, {n} ! ${n === den ? '' : `Il y a ${n} parts.`}`);
       return;
     }
     /* which: three cakes on three stands; touch the one that shows the fraction */
@@ -1471,7 +1479,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     const good = { n: den, k: 1 }, opts = [good];
     const bad = [{ n: den, k: den - 1 }, { n: den + 1, k: 1 }, { n: den === 2 ? 3 : 2, k: 1 }, { n: 4, k: 3 }].filter(o => o.k / o.n !== 1 / den);
     const sig = new Set(); shuffle(bad).filter(o => { const k = o.n + '/' + o.k; if (sig.has(k)) return false; sig.add(k); return true; }).slice(0, 2).forEach(o => opts.push(o));
-    paintBoard(c => { title(c, `Quel gâteau montre ${fw} ${fs} ?`, 220, 66); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.', 640, 420); });
+    paintBoard(c => { title(c, LG ? `${fs} ?` : `Quel gâteau montre ${fw} ${fs} ?`, 220, 66); c.font = `500 52px ${FONT}`; c.fillStyle = '#8a4fb5'; c.fillText(fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.', 640, 420); });
     let wrongs = 0;
     shuffle(opts).forEach((o, i) => {
       const a = (i - 1) * .7, at = new THREE.Vector3(Math.sin(a) * 1.35, 1.0, -Math.cos(a) * 1.35);
@@ -1483,7 +1491,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       });
       if (o === good) goodSet = mine;
     });
-    say(`Quel gâteau montre ${fw}, {n} ? ${fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.'}`);
+    say(LG ? LG.S.which[den] : `Quel gâteau montre ${fw}, {n} ? ${fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.'}`);
   };
   let goodSet = [];
 
@@ -1525,18 +1533,18 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
       if (good) { c.font = `600 44px ${FONT}`; c.fillStyle = INK; c.fillText(labels.map(([lab], i) => `${s[i]} ${+s[i] > 1 ? lab : lab.replace(/s$/, '')}`).join(' · '), 640, 660); }
     });
     draw();
-    const sayIt = () => speak(`Écris le nombre ${words}, {n} !`);
+    const sayIt = () => speak(LG ? [LG.S.write, ...LG.num(n)] : `Écris le nombre ${words}, {n} !`);
     const put = d => {
       if (R.locked) return; const i = vals.indexOf(null); if (i < 0) return;
       vals[i] = d; sfx.tap(); draw();
       if (!vals.includes(null)) setTimeout(check, 300);
     };
     const check = () => {
-      if (vals.join('') === s) { good = true; draw(); say(`${words} ! ${pick(PRAISE)}`); answered(null, 2600); return; }
+      if (vals.join('') === s) { good = true; draw(); say(LG ? [...LG.num(n), pick(PRAISE)] : `${words} ! ${pick(PRAISE)}`); answered(null, 2600); return; }
       R.tries++; sfx.bad();
       const first = vals.findIndex((v, i) => String(v) !== s[i]);
       setTimeout(() => { for (let i = first; i < L; i++) vals[i] = null; if (R.tries >= 2) hints = true; draw(); }, 700);
-      speak(R.tries >= 2 ? `Regarde bien les petits chiffres, {n}. ${words}.` : `Presque ! Écoute encore : ${words}.`);
+      speak(LG ? [LG.S.again, ...LG.num(n)] : R.tries >= 2 ? `Regarde bien les petits chiffres, {n}. ${words}.` : `Presque ! Écoute encore : ${words}.`);
     };
     const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => ({ label: String(d), col: BCOLS[d % 6], on: () => put(d) }));
     keys.push({ label: '⌫', col: '#d8dde8', size: 90, on: () => { if (R.locked) return; let i = L - 1; while (i >= 0 && vals[i] == null) i--; if (i >= 0) { vals[i] = null; sfx.tap(); draw(); } } });
@@ -1544,7 +1552,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     keys.forEach(k => { k.scale = .72; });
     /* a keypad below the board: three rows of four, at arm's length */
     setBaubles(keys, keys.map((_, i) => new THREE.Vector3((i % 4 - 1.5) * .36, 1.18 - Math.floor(i / 4) * .32, -1.25)));
-    say(R.i === 0 ? `Écoute bien, {n}, et écris le nombre avec les chiffres : ${words} !` : `Écris le nombre ${words} !`);
+    say(LG ? [LG.S.write, ...LG.num(n)] : R.i === 0 ? `Écoute bien, {n}, et écris le nombre avec les chiffres : ${words} !` : `Écris le nombre ${words} !`);
   };
 
 
@@ -1707,7 +1715,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     }, 2400);
     const roundLine = BAG.next(stars === 3 ? 'round3' : stars === 2 ? 'round2' : 'round1');
     const levelLine = up ? ' ' + BAG.next('levelup') : down ? ' ' + BAG.next('leveldown') : '';
-    say(`${roundLine}${levelLine} Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} !${levelLine ? '' : ' Regarde ta nouvelle boule sur le sapin !'}`);
+    say(LG ? [roundLine, levelLine, LG.S.stars(stars), ...(levelLine ? [] : [LG.S.ball])] : `${roundLine}${levelLine} Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} !${levelLine ? '' : ' Regarde ta nouvelle boule sur le sapin !'}`);
   }
 
   /* ================= each frame ================= */
