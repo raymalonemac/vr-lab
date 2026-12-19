@@ -16,13 +16,14 @@
    grain over it; everything else is instances.
    --------------------------------------------------------------------------- */
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
+import { snowy, festive, look } from './season.js';
 import { PHONE } from './lean.js';
 import { soften } from './soft.js';
 import { metroGround } from './city-metro.js';
 export function cityPark(K) {
   const { THREE, group, low, put, at, ticks, camera, ENV, GEOS, C, cityRect: IN, view, floorAlso, dayBits, halo } = K, { RY, CX, RW } = C;
   const OUT = 1000, X0 = IN.x0 - OUT, X1 = IN.x1 + OUT, Z0 = IN.z0 - OUT, Z1 = IN.z1 + OUT, SX = X1 - X0, SZ = Z1 - Z0;
-  const q = new URLSearchParams(location.search).get('noel'), dd = new Date(), snow = q === '1' || (q !== '0' && (dd.getMonth() === 11 || (dd.getMonth() === 0 && dd.getDate() < 8)));
+  const snow = snowy(), L = look();
   const r = (() => { let s = 777123; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), pk = a => a[Math.floor(r() * a.length)];
   const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const CO = { x: 820, z: -760, r: 340 };   /* the clearing kept for the roller coaster: flat grass, a belt of tall trees round it */
@@ -81,13 +82,13 @@ export function cityPark(K) {
   /* ---------------- the ground ---------------- */
   const forest = (x, z) => .5 + .5 * Math.sin(x * .0068 + 2 * Math.sin(z * .004)) * Math.cos(z * .0073 + 1.3) + .25 * Math.sin((x + z) * .019);
   const px = x => (x - X0) / SX, pz = z => (z - Z0) / SZ;
-  const mapT = cvT(2048, 2048, (g, S) => { g.fillStyle = snow ? '#eef2f8' : '#5d9a48'; g.fillRect(0, 0, S, S);
-    for (let i = 0; i < 9000; i++) { const x = X0 + r() * SX, z = Z0 + r() * SZ, f = forest(x, z), h = heightAt(x, z), rad = (10 + r() * 46) / SX * S, c = snow ? (h > 90 ? '250,252,255' : f > .62 ? '214,224,232' : r() < .5 ? '236,241,248' : '226,234,244') : h > 120 ? '150,146,138' : h > 70 ? '104,128,84' : f > .62 ? '52,104,52' : r() < .3 ? '148,176,84' : r() < .5 ? '86,150,70' : '112,166,82';
+  const mapT = cvT(2048, 2048, (g, S) => { g.fillStyle = snow ? '#eef2f8' : L.map; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 9000; i++) { const x = X0 + r() * SX, z = Z0 + r() * SZ, f = forest(x, z), h = heightAt(x, z), rad = (10 + r() * 46) / SX * S, c = snow ? (h > 90 ? '250,252,255' : f > .62 ? '214,224,232' : r() < .5 ? '236,241,248' : '226,234,244') : h > 120 ? '150,146,138' : h > 70 ? L.high : f > .62 ? L.wood : r() < .3 ? L.light : r() < .5 ? L.mid : L.soft;
       const rg = g.createRadialGradient(px(x) * S, pz(z) * S, 0, px(x) * S, pz(z) * S, rad); rg.addColorStop(0, `rgba(${c},.5)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(px(x) * S - rad, pz(z) * S - rad, rad * 2, rad * 2); }
-    if (!snow) for (let i = 0; i < 2600; i++) { const x = X0 + r() * SX, z = Z0 + r() * SZ; if (forest(x, z) > .5 || heightAt(x, z) > 60) continue; g.fillStyle = pk(['#f2d24a', '#e86aa0', '#f4f1e8', '#c86ae0', '#ff8a3a']); g.globalAlpha = .7; g.beginPath(); g.arc(px(x) * S, pz(z) * S, 1 + r() * 2.2, 0, 7); g.fill(); g.globalAlpha = 1; }   /* flower fields */
+    if (!snow) for (let i = 0; i < L.many; i++) { const x = X0 + r() * SX, z = Z0 + r() * SZ; if (forest(x, z) > .5 || heightAt(x, z) > 60) continue; g.fillStyle = pk(L.dots); g.globalAlpha = .7; g.beginPath(); g.arc(px(x) * S, pz(z) * S, 1 + r() * 2.2, 0, 7); g.fill(); g.globalAlpha = 1; }   /* flower fields */
     for (const [lx, lz, rx, rz] of LAKES) { g.fillStyle = snow ? '#dfe8f0' : '#cdbf94'; g.beginPath(); g.ellipse(px(lx) * S, pz(lz) * S, rx * 1.07 / SX * S, rz * 1.07 / SZ * S, 0, 0, 7); g.fill(); }   /* shores */
-    g.fillStyle = snow ? '#e4eaf2' : '#6aa052'; g.beginPath(); g.arc(px(CO.x) * S, pz(CO.z) * S, CO.r / SX * S, 0, 7); g.fill();
-    if (!snow) { g.fillStyle = '#c9a84a'; for (const [fx, fz, w, d] of [[40, 820, 90, 60], [150, 880, 80, 50], [30, 900, 70, 40]]) { g.fillRect(px(fx) * S, pz(fz) * S, w / SX * S, d / SZ * S); } g.strokeStyle = 'rgba(120,90,30,.5)'; g.lineWidth = 1; for (let y = pz(820) * S; y < pz(940) * S; y += 2.4) { g.beginPath(); g.moveTo(px(30) * S, y); g.lineTo(px(230) * S, y); g.stroke(); } } });
+    g.fillStyle = snow ? '#e4eaf2' : L.ring; g.beginPath(); g.arc(px(CO.x) * S, pz(CO.z) * S, CO.r / SX * S, 0, 7); g.fill();
+    if (!snow) { g.fillStyle = L.crop; for (const [fx, fz, w, d] of [[40, 820, 90, 60], [150, 880, 80, 50], [30, 900, 70, 40]]) { g.fillRect(px(fx) * S, pz(fz) * S, w / SX * S, d / SZ * S); } g.strokeStyle = 'rgba(120,90,30,.5)'; g.lineWidth = 1; for (let y = pz(820) * S; y < pz(940) * S; y += 2.4) { g.beginPath(); g.moveTo(px(30) * S, y); g.lineTo(px(230) * S, y); g.stroke(); } } });
   const grainT = cvT(256, 256, (g, S) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); for (let i = 0; i < 5000; i++) { const v = 96 + r() * 70; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(r() * S, r() * S, 1 + r() * 2, 1 + r() * 3); } }, 1); grainT.colorSpace = THREE.NoColorSpace;
   { const P = new Float32Array((N + 1) * (N + 1) * 3), U = new Float32Array((N + 1) * (N + 1) * 2), I = [];
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const k = j * (N + 1) + i, x = X0 + i * cx, z = Z0 + j * cz; P[k * 3] = x; P[k * 3 + 1] = inTown(x, z, -cx) ? RY - 1.5 : RY + .02 + HG[k]; P[k * 3 + 2] = z; U[k * 2] = i / N; U[k * 2 + 1] = 1 - j / N; }
@@ -98,7 +99,7 @@ export function cityPark(K) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGp;\nuniform sampler2D uGrain;').replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb *= texture2D( uGrain, vGp * 0.16 ).rgb * 1.2 + 0.4 * texture2D( uGrain, vGp * 0.011 ).rgb;'); };
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; group.add(mesh); }
 
-  { const far = new THREE.Mesh(new THREE.CircleGeometry(4300, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: snow ? '#e6ecf4' : '#5f9a4c', roughness: 1 })); far.position.y = RY - 1.2; far.frustumCulled = false; group.add(far); }   /* the land goes on to the mountains */
+  { const far = new THREE.Mesh(new THREE.CircleGeometry(4300, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: snow ? '#e6ecf4' : L.far, roughness: 1 })); far.position.y = RY - 1.2; far.frustumCulled = false; group.add(far); }   /* the land goes on to the mountains */
   /* ---------------- water: the lakes, the river between two of them, the cascade down the mountain ---------------- */
   const waterM = new THREE.MeshStandardMaterial({ color: snow ? '#cfe2ee' : '#2f78a8', roughness: snow ? .25 : .08, metalness: .45, envMap: ENV, envMapIntensity: 1.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   { const im = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), waterM, LAKES.length), M = new THREE.Matrix4(); LAKES.forEach(([x, z, rx, rz], i) => im.setMatrixAt(i, M.makeScale(rx, 1, rz).setPosition(x, RY + .07, z))); im.frustumCulled = false; group.add(im); }
@@ -120,15 +121,15 @@ export function cityPark(K) {
       put('box', 'plain', 9.6, .3, HL * 2, 0, .95, 0, '#4a4c52');                                                               /* the deck */
       for (const u of [-22, 22]) { put('box', 'plain', 13, 9, 4.6, 0, -3.6, u, snow ? '#c9c6c0' : '#b3ab9c'); put('box', 'plain', 14, .7, 5.4, 0, .6, u, '#9a9488'); }   /* stone piers */
       for (const u of [-HL, HL]) put('box', 'plain', 12, 5, 3, 0, -1.6, u, '#b3ab9c');
-      if (snow) for (let u = -HL; u <= HL; u += 4) for (const s of [-5.2, 5.2]) put('sph', 'glow', .22, .22, .22, s, top(u) + .25, u, ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058'][((u + HL) / 4) % 4 | 0]); }, Y(bx, bz)); }
+      if (festive()) for (let u = -HL; u <= HL; u += 4) for (const s of [-5.2, 5.2]) put('sph', 'glow', .22, .22, .22, s, top(u) + .25, u, ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058'][((u + HL) / 4) % 4 | 0]); }, Y(bx, bz)); }
 
   /* ---------------- trees ---------------- */
   GEOS.pine6 = new THREE.ConeGeometry(.5, 1, 6); GEOS.ico = new THREE.IcosahedronGeometry(.5, low ? 0 : 1); GEOS.trunk5 = new THREE.CylinderGeometry(.5, .5, 1, 5);
-  const PINE = snow ? ['#2f5a44', '#356650', '#284c3a'] : ['#24573a', '#2c6a44', '#1f4a30', '#35744a'], LEAF = snow ? ['#8a8f94', '#9aa0a6'] : ['#4a9a3c', '#5aa844', '#3f8a36', '#78b048', '#6a9a2c'];
+  const PINE = snow ? ['#2f5a44', '#356650', '#284c3a'] : ['#24573a', '#2c6a44', '#1f4a30', '#35744a'], LEAF = snow ? ['#8a8f94', '#9aa0a6'] : L.broad;
   /* at Christmas every fir in the park wears its own string of lights, no two alike */
   const XL = [], XC = [], XCOL = ['#ff3b30', '#ffd23a', '#3aa0ff', '#34d058', '#ff7ad8', '#ff8a2a', '#b98cff', '#ffffff', '#3ae0e0'], xc = new THREE.Color();
   const lights = (x, y, z, s) => { const n = low ? 5 : 9, a0 = r() * 6.28, one = r() < .3 ? pk(XCOL) : null; for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = 1.5 + f * 5.6, rad = (h < 5.2 ? 1.7 * (1 - (h - 1.3) / 4.6) : 1.2 * (1 - (h - 4.2) / 3.6)) * s + .06, a = a0 + i * 2.4; XL.push(x + Math.cos(a) * rad, y + h * s, z + Math.sin(a) * rad); xc.set(one || pk(XCOL)); XC.push(xc.r, xc.g, xc.b); } XL.push(x, y + 7.9 * s, z); xc.set('#ffe98a'); XC.push(xc.r, xc.g, xc.b); };
-  const TREES = K.trees = [], tree = (x, z, s, pine) => { if (pine && snow) lights(x, Y(x, z) - .1, z, s); TREES.push([x, Y(x, z) - .1, z, s, pine ? 0 : 1, r() * 6.28]); };   /* drawn by city-forest.js: fine near you, light far off */
+  const TREES = K.trees = [], tree = (x, z, s, pine) => { if (pine && festive()) lights(x, Y(x, z) - .1, z, s); TREES.push([x, Y(x, z) - .1, z, s, pine ? 0 : 1, r() * 6.28]); };   /* drawn by city-forest.js: fine near you, light far off */
   K.lay = { Y, snow, strip, samp: P => { const cv = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], 0, p[1]))), n = Math.ceil(cv.getLength() / 1.6), o = []; for (let k = 0; k <= n; k++) { const p = cv.getPointAt(k / n); o.push([p.x, p.z]); } return o; } };
   /* three woods to walk into, each beside a stop of the subway: the best piece of ground near it, off the roads and the water */
   const WOODS = K.woods = []; for (const [id, name, what] of [['camping', 'Bois de la Source', 'spring'], ['moulin', 'Bois de l’Orignal', 'moose'], ['phare', 'Bois du Guetteur', 'lookout']]) { const S = K.metroSpots[id]; if (!S) continue; let best = null, bv = 1e9;
@@ -203,7 +204,7 @@ export function cityPark(K) {
 
   /* ---------------- the horizon, the long view ---------------- */
   if (dayBits.ring) dayBits.ring.visible = false; if (dayBits.sky) dayBits.sky.scale.setScalar(5.2); for (const s of dayBits.stars || []) s.scale.setScalar(5.2);
-  const mtT = cvT(2048, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let L = 0; L < 3; L++) { g.beginPath(); g.moveTo(0, h); let y = h * (.45 + L * .16); for (let x = 0; x <= w; x += 8) { y += (r() - .5) * 16; y = Math.max(h * (.12 + L * .18), Math.min(h * (.7 + L * .08), y)); g.lineTo(x, x > w - 60 ? h * (.45 + L * .16) : y); } g.lineTo(w, h); g.closePath(); const v = 118 + L * 26; g.fillStyle = snow ? `rgb(${v + 70},${v + 78},${v + 90})` : `rgb(${v - 30},${v - 4},${v + 10})`; g.fill(); } });
+  const mtT = cvT(2048, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let L = 0; L < 3; L++) { g.beginPath(); g.moveTo(0, h); let y = h * (.45 + L * .16); for (let x = 0; x <= w; x += 8) { y += (r() - .5) * 16; y = Math.max(h * (.12 + L * .18), Math.min(h * (.7 + L * .08), y)); g.lineTo(x, x > w - 60 ? h * (.45 + L * .16) : y); } g.lineTo(w, h); g.closePath(); const v = 118 + L * 26; g.fillStyle = snow ? `rgb(${v + 70},${v + 78},${v + 90})` : `rgb(${v + look().hill[0]},${v + look().hill[1]},${v + look().hill[2]})`; g.fill(); } });
   mtT.wrapS = THREE.RepeatWrapping; mtT.repeat.set(2, 1); const mtM = new THREE.MeshBasicMaterial({ map: mtT, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }), mt = new THREE.Mesh(new THREE.CylinderGeometry(4200, 4200, 620, 64, 1, true), mtM); mt.position.y = 250; mt.renderOrder = -8; mt.frustumCulled = false; group.add(mt);
   ticks.push(() => { mtM.color.setScalar(K.isDay && K.isDay() ? 1 : .16); });
   view.far = 6500;   /* the sky and the mountains must stay inside the view from the far corner of the country */ view.fogDay = [600, 4600]; view.fogNight = [300, 3000];

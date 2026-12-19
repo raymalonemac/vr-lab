@@ -1,0 +1,28 @@
+/* ---------------------------------------------------------------------------
+   THE SEASON OUTSIDE. One place decides it, for the street, the park, the
+   country, the radio and what people say. Chosen in the phone (Saison), kept
+   on this device; 'auto' follows the real calendar of Quebec:
+
+     noel        1 December to 7 January: snow, and the street dressed up
+     hiver       to 19 March: snow, without the decorations
+     printemps   to 20 June      ete   to 21 September      automne   to 30 November
+
+   ?noel=1 and ?noel=0 in the address still force the first and summer.
+   --------------------------------------------------------------------------- */
+const KEY = 'vrlab.saison';
+export const SEASONS = [['noel', 'Noël'], ['hiver', 'Hiver'], ['printemps', 'Printemps'], ['ete', 'Été'], ['automne', 'Automne'], ['auto', 'Comme dehors']];
+const real = (d = new Date()) => { const n = (d.getMonth() + 1) * 100 + d.getDate(); return n >= 1201 || n <= 107 ? 'noel' : n < 320 ? 'hiver' : n < 621 ? 'printemps' : n < 922 ? 'ete' : 'automne'; };
+let mem = null;
+export const chosen = () => { if (mem) return mem; try { mem = localStorage.getItem(KEY); } catch (_) {} return mem = SEASONS.some(s => s[0] === mem) ? mem : 'auto'; };
+export const choose = k => { mem = k; try { localStorage.setItem(KEY, k); } catch (_) {} };
+export const season = () => { const q = new URLSearchParams(location.search).get('noel'); if (q === '1') return 'noel'; if (q === '0') return 'ete'; const c = chosen(); return c === 'auto' ? real() : c; };
+export const snowy = () => /noel|hiver/.test(season());
+export const festive = () => season() === 'noel';
+export const nameOf = k => (SEASONS.find(s => s[0] === k) || SEASONS[0])[1];
+/* what grows, by season */
+const LOOK = {
+  printemps: { birch: ['#b6dc6a', '#cbe88a', '#a4d05a'], leaves: ['#f7b9d0', '#fbdde8', '#f090b4', '#9fcf62'], broad: ['#f7b9d0', '#fbdde8', '#8fcf5a', '#a8d86a', '#f090b4'], map: '#74b652', high: '118,150,92', wood: '96,158,74', light: '190,218,122', mid: '118,188,84', soft: '148,206,102', edge: '104,150,70', far: '#74ac58', ring: '#80bc62', dots: ['#f2d24a', '#f7a8c8', '#ffffff', '#c88af0', '#ff7a8a', '#ffe27a'], many: 5200, crop: '#8fc25a', hill: [-18, 18, 6] },
+  ete: { birch: ['#7aa83c', '#8fb84a', '#6a9a34'], leaves: ['#3f8a36', '#4f9c40', '#62ad4a', '#357a30'], broad: ['#4a9a3c', '#5aa844', '#3f8a36', '#78b048', '#6a9a2c'], map: '#5d9a48', high: '104,128,84', wood: '52,104,52', light: '148,176,84', mid: '86,150,70', soft: '112,166,82', edge: '84,120,62', far: '#5f9a4c', ring: '#6aa052', dots: ['#f2d24a', '#e86aa0', '#f4f1e8', '#c86ae0', '#ff8a3a'], many: 2600, crop: '#c9a84a', hill: [-30, -4, 10] },
+  automne: { birch: ['#f2c23a', '#eab02c', '#f6d25a'], leaves: ['#d9601c', '#efa928', '#c2341f', '#e0802a'], broad: ['#d9601c', '#efa928', '#c2341f', '#e8902c', '#b5762a'], map: '#a09048', high: '142,114,72', wood: '182,92,38', light: '206,164,76', mid: '158,134,62', soft: '178,146,74', edge: '136,112,58', far: '#a0843e', ring: '#a8964e', dots: ['#d9601c', '#efa928', '#c2341f', '#f0c24a'], many: 4200, crop: '#b08a3c', hill: [24, -14, -30] },
+};
+export const look = () => LOOK[season()] || LOOK.ete;

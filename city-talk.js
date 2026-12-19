@@ -346,6 +346,7 @@ const RUMOUR = {
 const SAW = ['J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure.', 'Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout !', 'Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone.', 'Moi, un jour, je piloterai le drone. Si je le trouve !', 'Cette voiture rose… J’aimerais bien l’essayer, pas toi ?', 'J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial !'];
 
 /* Every line there is, sorted by kind. shops: the street's lots ({ id, x0, x1, side, door, S: { go } }); season: Christmas lines too. */
+import { festive } from './season.js';
 export function phraseBook(shops = [], { season = false } = {}) {
   const book = { helloDay: cross(GREET_DAY, [...WISH, ...WISH_DAY], (a, b) => a + ' ' + b), helloNight: cross(GREET_NIGHT, [...WISH, ...WISH_NIGHT], (a, b) => a + ' ' + b),
     kind: cross(KIND_OPEN, KIND), invite: [], where: [], side: { '-1': [], '1': [] }, games: cross(GAME_ASK, GAME_REC), tips: cross(TIP_OPEN, TIP),
@@ -374,7 +375,7 @@ const bag = arr => { const n = arr.length, order = new Uint16Array(n); let i = n
 /* ---- the bubbles over their heads ---- */
 export function streetTalk(K, folk) {
   const { THREE, group, camera, low } = K, FONT = K.FONT || '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
-  const q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8)));
+  const season = festive();
   const book = phraseBook(K.shops || [], { season });
   const bags = { helloDay: bag(book.helloDay), helloNight: bag(book.helloNight), kind: bag(book.kind), pluuume: bag(book.pluuume), invite: bag(book.invite), where: bag(book.where),
     'side-1': bag(book.side['-1']), side1: bag(book.side['1']), games: bag(book.games), tips: bag(book.tips), warm: bag(book.warm), street: bag(book.street), xmas: bag(book.xmas), 'r-drone': bag(book.rumour.drone), 'r-car': bag(book.rumour.car), 'r-bike': bag(book.rumour.bike), 'r-dino': bag(book.rumour.dino) };

@@ -16,10 +16,10 @@
    It comes by itself in December and the first week of January
    (?noel=1 or ?noel=0 in the address forces it on or off).
    --------------------------------------------------------------------------- */
+import { snowy, festive } from './season.js';
 export function xmas(K) {
   const { tex, rnd, pick, put, at, pool, halo, quad, batchTex, shops, lampAt, spots, C } = K, { RW, HALF, LEN, RY, GF, CX, CH } = C;
-  const q = new URLSearchParams(location.search).get('noel'), d = new Date(), season = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8);
-  if (q === '0' || (q !== '1' && !season)) return {};
+  if (!snowy()) return {}; const noel = festive();
   const SNOW = '#eef3fb', SLUSH = ['#dfe4ea', '#c9ced6', '#b4bac2'], BULB = ['#ff3b30', '#34d058', '#ffd23a', '#3aa0ff', '#fff3d6', '#ff7ad8'];
   const near = (x, m = 4.6) => CX.some(cx => Math.abs(x - cx) < CH + m);
   const lump = (x, y, z, sx, sy, sz, c = SNOW) => put('bank', 'plain', sx, sy, sz, x, y, z, c, 0, rnd() * 3);
@@ -39,7 +39,7 @@ export function xmas(K) {
     put('box', 'plain', s.w - .1, .08, .36, xc, GF + .25, s.zf - s.side * .14, SNOW); put('box', 'plain', s.w - .1, .1, .34, xc, s.h + .54, s.zf + s.side * .15, SNOW);                                   /* on the ledge over the shop, and along the roof */
     if (s.S && s.S.awn) put('box', 'plain', s.w - .7, .06, 1.2, xc, 3.56, s.zf - s.side * .62, SNOW, -s.side * .42);
     if (s.id === 'cinema') { put('box', 'plain', 9.3, .12, 3, xc, 5.16, s.zf - s.side * 1.45, SNOW); for (let i = 0; i < 8; i++) lump(xc - 4 + i * 1.1 + rnd() * .4, 5.2, s.zf - s.side * (2.4 + rnd() * .3), 1 + rnd() * .5, .3, .7); }
-    if (s.door) quad('xmas', ...sheet(2, s.door.x, 2.78, s.zf - s.side * .1, .62, .62, 0, -s.side)); }
+    if (s.door && noel) quad('xmas', ...sheet(2, s.door.x, 2.78, s.zf - s.side * .1, .62, .62, 0, -s.side)); }
   /* slush on the road: thick in the parking lanes, thinning to streaks between the wheel tracks */
   let lay = 0;   /* each patch of slush lies a hair above the one before it, so where two overlap they do not flicker */
   for (let i = 0; i < (K.low ? 260 : 520); i++) { const x = (rnd() * 2 - 1) * (LEN + 40), k = rnd(), az = k < .5 ? 4.5 + rnd() * 1.7 : k < .72 ? 3.3 + rnd() * 1.1 : k < .86 ? rnd() * .55 : 1.2 + rnd() * .9, big = k < .5;
@@ -51,6 +51,7 @@ export function xmas(K) {
   for (const b of spots.bench || []) put('box', 'plain', 1.7, .07, .42, b.x, .51, b.z, SNOW); for (const w of spots.wait || []) put('box', 'plain', 3.9, .12, 1.5, w.x, 2.63, w.side * (RW + 1.25), SNOW);
   for (const t of spots.trees || []) { const z = t.side * (RW + 1.15); lump(t.x, .1, z, 1.5, .3, 1.5); }
 
+  if (!noel) return {};   /* plain winter: the snow, and nothing hung up */
   /* ---- the sheet the decorations are cut from: snowflake, star, wreath, candy cane, and the banner's two faces ---- */
   function sheet(i, x, y, z, w, h, nx, nz) { const tx = nz, tz = -nx, a = [x - tx * w / 2, y - h / 2, z - tz * w / 2], b = [x + tx * w / 2, y - h / 2, z + tz * w / 2], uv = i < 4 ? [i * .25, .5, i * .25 + .25, 1] : [0, i === 4 ? .25 : 0, 1, i === 4 ? .5 : .25];
     return [a, b, [b[0], y + h / 2, b[2]], [a[0], y + h / 2, a[2]], uv[0], uv[1], uv[2], uv[3]]; }

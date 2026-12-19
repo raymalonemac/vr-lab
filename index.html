@@ -443,6 +443,7 @@ import { sound } from './sound.js';   /* first: before anything can make a sound
 import { setGrown } from './ads.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
+import { season, choose as chooseSeason, nameOf } from './season.js';
 import { suitUp, suitOff, readPerson } from './my-person.js';
 import { makeCan } from './held-can.js';
 import { photos } from './photos.js';
@@ -3309,14 +3310,22 @@ function leaveSpace() {
 const PASSING = [...TOWN, ...TOWN2, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
-renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(() => {
+function rebuildPlaces() {
   const id = spaceId, at = { x: rig.position.x, y: rig.position.y, z: rig.position.z }, way = yaw;
   for (const k of [...PASSING, 'ville', 'pub']) if (built[k] && built[k] !== space) { dismantle(built[k].group); delete built[k]; }
   if (!inSpace || !space || !(PASSING.includes(id) || id === 'ville' || id === 'pub')) return;
   const old = space; grabbed = null; old.allOff(); arm(orbs(old).map(n => n.mesh), false); arm(faces(old), false); arm(pads(old), false); delete built[id]; dismantle(old.group);
   space = built[id] = SPACES[id](); space.group.visible = true; arm(orbs(space).map(n => n.mesh), true); arm(faces(space), true); arm(pads(space), true); space.arm().catch(() => {});
   rig.position.set(at.x, id === 'ville' ? Math.max(0, at.y) : 0, at.z); setYaw(way);
-}, 60));
+}
+renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(rebuildPlaces, 60));
+/* another season (the phone's Saison): the street is built again in it, round you if you are out there */
+function changeSeason(k) {
+  if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
+  const was = season(); chooseSeason(k); const said = () => phone.toast({ noel: '🎄', hiver: '❄', printemps: '🌸', ete: '🌻', automne: '🍂' }[season()], nameOf(season()), inSpace && spaceId === 'ville' ? '' : 'Va voir dehors !'); if (season() === was) return said();
+  if (inSpace && spaceId === 'ville') return fadeTo(1, () => setTimeout(() => { rebuildPlaces(); said(); fadeTo(0); }, 60));
+  if (built.ville) { dismantle(built.ville.group); delete built.ville; } said();
+}
 function finishLeave(going, now) {
   {
     inSpace = false; if (toolsOut) { toolsOut = false; for (const w of [miniPanel, miniRemote, rayUsers]) if (w && w.setOpen) w.setOpen(false); }
@@ -4464,7 +4473,7 @@ const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(min
   studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
   radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
 const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
-const phone = makePhone({ tools: tabletTools, THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
+const phone = makePhone({ tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } }, toggle: () => { const d = phoneDay.is(); if (inSpace && space && space.toggleDay) return space.toggleDay(); try { localStorage.setItem('vrlab.ville.light', d ? '0' : '1'); } catch (_) {} return !d; } },
   mute: sound, isRay: () => voixMine(), pass: rayPass, body: { drive: (dt, f) => ownBody(last + (f ? .001 : 0), dt || .016, true), film: fn => { ownBody(last + .002, .05, true); fn(); } }, sound: phoneSound, quit: () => exitRoom(), host: () => (company.net && company.net.host) || 'vrlab.raymalone.com', me: () => myName(), low: QUALITY.low, lite: PHONE_LITE, flying });
@@ -4721,7 +4730,7 @@ setInterval(idleTick, 500);
 
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
-window.LAB = { sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                IDLE, goDown, goUp, bar, jail, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';

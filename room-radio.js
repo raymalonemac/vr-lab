@@ -6,10 +6,10 @@
    --------------------------------------------------------------------------- */
 import { radioPlayer } from './radio-wake.js';
 import { ST } from './stations.js';
-const XMAS = (() => { const q = new URLSearchParams(location.search).get('noel'), d = new Date(); return q === '1' || (q !== '0' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 8))); })();
+import { festive } from './season.js';
 /* which station suits which room: none of them has adverts (stations.js) */
 export const STREAMS = {
-  diner: 'pop', pizza: 'jazz', books: 'classique', records: 'groove', flowers: 'doux', barber: 'fipjazz', hotel: 'jazz', toys: 'fippop', sweets: 'pop', museum: 'classique', aquarium: 'doux', planet: 'doux', bowling: 'rock', choco: 'jazz', pets: 'pop', fire: 'rock', luthier: 'classique', serre: 'monde', lutins: XMAS ? 'noel' : 'fippop', sucre: 'doux', minigolf: 'reggae', atelier: 'groove', bakery: 'fipjazz', magic: 'electro', puppets: 'monde', pool: 'reggae', climb: 'electro', trains: 'paradis', ludo: 'fippop', prison: 'fipjazz', metro: 'groove', cinema: 'jazz', cafe: 'jazz', gallery: 'electro', gym: 'electro', arcade: 'fippop', flash: 'doux', cabine: 'pop', rink: XMAS ? 'noelpop' : 'fippop',
+  diner: 'pop', pizza: 'jazz', books: 'classique', records: 'groove', flowers: 'doux', barber: 'fipjazz', hotel: 'jazz', toys: 'fippop', sweets: 'pop', museum: 'classique', aquarium: 'doux', planet: 'doux', bowling: 'rock', choco: 'jazz', pets: 'pop', fire: 'rock', luthier: 'classique', serre: 'monde', get lutins() { return festive() ? 'noel' : 'fippop'; }, sucre: 'doux', minigolf: 'reggae', atelier: 'groove', bakery: 'fipjazz', magic: 'electro', puppets: 'monde', pool: 'reggae', climb: 'electro', trains: 'paradis', ludo: 'fippop', prison: 'fipjazz', metro: 'groove', cinema: 'jazz', cafe: 'jazz', gallery: 'electro', gym: 'electro', arcade: 'fippop', flash: 'doux', cabine: 'pop', get rink() { return festive() ? 'noelpop' : 'fippop'; },
 };
 export const streamOf = id => ST[id] || ST.doux;
 /* when a room's own does not answer: once more, then these */
