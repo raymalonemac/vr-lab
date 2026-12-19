@@ -3,7 +3,7 @@
  "presets": [
   {
    "id": "office_man",
-   "label": "Office, suit",
+   "label": "Bureau, complet",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -57,7 +57,7 @@
   },
   {
    "id": "office_woman",
-   "label": "Office, blouse",
+   "label": "Bureau, chemisier",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -111,7 +111,7 @@
   },
   {
    "id": "casual_man",
-   "label": "Casual, afro",
+   "label": "Décontracté, afro",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -165,7 +165,7 @@
   },
   {
    "id": "casual_woman",
-   "label": "Casual, long hair",
+   "label": "Décontracté, cheveux longs",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -219,7 +219,7 @@
   },
   {
    "id": "older_man",
-   "label": "Older, grey beard",
+   "label": "Aîné, barbe grise",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -273,7 +273,7 @@
   },
   {
    "id": "older_woman",
-   "label": "Older, cardigan look",
+   "label": "Aînée, cardigan",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -327,7 +327,7 @@
   },
   {
    "id": "mid_man",
-   "label": "Stubble, long sleeves",
+   "label": "Barbe courte, manches longues",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -381,7 +381,7 @@
   },
   {
    "id": "mid_woman",
-   "label": "Sporty, ponytail",
+   "label": "Sportive, queue de cheval",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -435,7 +435,7 @@
   },
   {
    "id": "creative",
-   "label": "Dungarees, teal hair",
+   "label": "Salopette, cheveux turquoise",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -489,7 +489,7 @@
   },
   {
    "id": "summer",
-   "label": "Summer, braid",
+   "label": "Été, tresse",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -543,7 +543,7 @@
   },
   {
    "id": "professor",
-   "label": "Bald, moustache",
+   "label": "Chauve, moustache",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",
@@ -597,7 +597,7 @@
   },
   {
    "id": "grandma_dress",
-   "label": "Older, midi dress",
+   "label": "Aînée, robe longue",
    "recipe": {
     "version": 1,
     "editor": "AvatarEditor",

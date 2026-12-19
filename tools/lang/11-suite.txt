@@ -1,0 +1,126 @@
+Bureau, complet ¦ Office, suit ¦ Oficina, traje ¦ 办公室，西装 ¦ オフィス、スーツ
+Bureau, chemisier ¦ Office, blouse ¦ Oficina, blusa ¦ 办公室，衬衫 ¦ オフィス、ブラウス
+Décontracté, afro ¦ Casual, afro ¦ Informal, afro ¦ 休闲，爆炸头 ¦ カジュアル、アフロ
+Décontracté, cheveux longs ¦ Casual, long hair ¦ Informal, pelo largo ¦ 休闲，长发 ¦ カジュアル、ロング
+Aîné, barbe grise ¦ Older, grey beard ¦ Mayor, barba gris ¦ 年长，灰胡子 ¦ 年配、灰色のひげ
+Aînée, cardigan ¦ Older, cardigan ¦ Mayor, cárdigan ¦ 年长，开衫 ¦ 年配、カーディガン
+Barbe courte, manches longues ¦ Stubble, long sleeves ¦ Barba corta, manga larga ¦ 短胡茬，长袖 ¦ 無精ひげ、長そで
+Sportive, queue de cheval ¦ Sporty, ponytail ¦ Deportiva, cola de caballo ¦ 运动，马尾 ¦ スポーティー、ポニーテール
+Salopette, cheveux turquoise ¦ Dungarees, teal hair ¦ Peto, pelo turquesa ¦ 背带裤，青绿发 ¦ オーバーオール、青緑の髪
+Été, tresse ¦ Summer, braid ¦ Verano, trenza ¦ 夏日，辫子 ¦ 夏、三つ編み
+Chauve, moustache ¦ Bald, moustache ¦ Calvo, bigote ¦ 光头，小胡子 ¦ スキンヘッド、口ひげ
+Aînée, robe longue ¦ Older, long dress ¦ Mayor, vestido largo ¦ 年长，长裙 ¦ 年配、ロングドレス
+Prêts à porter ¦ Ready to wear ¦ Listos para llevar ¦ 现成造型 ¦ すぐ着られる
+tiens et bouge ¦ hold and move ¦ sujeta y mueve ¦ 按住移动 ¦ つかんで動かす
+ÉCRAN DU MAC MINI ¦ MAC MINI SCREEN ¦ PANTALLA DEL MAC MINI ¦ MAC MINI 屏幕 ¦ MAC MINIの画面
+ÉCRAN DU MAC MINI   ·   tiens ici pour le déplacer ¦ MAC MINI SCREEN   ·   hold here to move it ¦ PANTALLA DEL MAC MINI   ·   sujeta aquí para moverla ¦ MAC MINI 屏幕   ·   按住这里移动 ¦ MAC MINIの画面   ·   ここをつかんで移動
+ÉCRAN ¦ SCREEN ¦ PANTALLA ¦ 屏幕 ¦ 画面
+Cette semaine ¦ This week ¦ Esta semana ¦ 本周 ¦ 今週
+Pivoines ¦ Peonies ¦ Peonías ¦ 牡丹 ¦ しゃくやく
+Tournesols ¦ Sunflowers ¦ Girasoles ¦ 向日葵 ¦ ひまわり
+Ruban offert ¦ Free ribbon ¦ Cinta de regalo ¦ 免费丝带 ¦ リボンつき
+Coupe · # ¦ Haircut · # ¦ Corte · # ¦ 理发 · # ¦ カット · #
+Coupe enfant · # ¦ Child’s cut · # ¦ Corte infantil · # ¦ 儿童理发 · # ¦ 子どもカット · #
+Record : # étoiles en # secondes ¦ Record: # stars in # seconds ¦ Récord: # estrellas en # segundos ¦ 纪录：# 颗星，# 秒 ¦ 記録：#個、#秒
+Record : # ¦ Record: # ¦ Récord: # ¦ 纪录：# ¦ 記録：#
+Saumon · # ¦ Salmon · # ¦ Salmón · # ¦ 三文鱼 · # ¦ サーモン · #
+Omelette douce · # ¦ Sweet omelette · # ¦ Tortilla dulce · # ¦ 玉子烧 · # ¦ たまご焼き · #
+Quattro formaggi · # ¦ Four cheese · # ¦ Cuatro quesos · # ¦ 四种芝士 · # ¦ 4種のチーズ · #
+Funghi · # ¦ Mushroom · # ¦ Champiñones · # ¦ 蘑菇 · # ¦ きのこ · #
+LES BRIQUES DE L’UNIVERS ¦ BUILDING BLOCKS OF THE UNIVERSE ¦ LOS LADRILLOS DEL UNIVERSO ¦ 宇宙的积木 ¦ 宇宙のブロック
+On essaie. ¦ We try. ¦ Probamos. ¦ 试一试。 ¦ ためしてみる。
+On se trompe. ¦ We get it wrong. ¦ Nos equivocamos. ¦ 会出错。 ¦ まちがえる。
+On recommence ! ¦ We try again! ¦ ¡Volvemos a empezar! ¦ 再来一次！ ¦ もう一度！
+POSTES · # ¢ ¦ POST · #¢ ¦ CORREOS · # ¢ ¦ 邮票 · #¢ ¦ 切手 · #¢
+Grand soleil ¦ Sunny ¦ Soleado ¦ 晴天 ¦ 快晴
+Pluie fine ¦ Light rain ¦ Lluvia fina ¦ 小雨 ¦ 小雨
+Neige ¦ Snow ¦ Nieve ¦ 雪 ¦ 雪
+MÉTÉO CENTRE-VILLE ¦ DOWNTOWN WEATHER ¦ EL TIEMPO EN EL CENTRO ¦ 市中心天气 ¦ 街の天気
+Dors beaucoup ¦ Sleep a lot ¦ Duerme mucho ¦ 多睡觉 ¦ たくさんねよう
+Huit planètes, une étoile : ¦ Eight planets, one star: ¦ Ocho planetas, una estrella: ¦ 八颗行星，一颗恒星： ¦ 8つの惑星、ひとつの星：
+le Soleil. ¦ the Sun. ¦ el Sol. ¦ 太阳。 ¦ 太陽。
+Tablette noire # % ¦ #% dark bar ¦ Tableta negra # % ¦ #% 黑巧克力 ¦ ダークチョコ#%
+Chocolat chaud maison ¦ House hot chocolate ¦ Chocolate caliente de la casa ¦ 自制热巧克力 ¦ 自家製ココア
+En cas d’urgence : ¦ In an emergency: ¦ En una emergencia: ¦ 紧急情况： ¦ 緊急の時は：
+on garde son calme, ¦ stay calm, ¦ mantén la calma, ¦ 保持冷静， ¦ 落ちついて、
+on sort, on appelle. ¦ get out, call for help. ¦ sal y llama. ¦ 出去，打电话。 ¦ 外に出て、電話する。
+Guitare ¦ Guitar ¦ Guitarra ¦ 吉他 ¦ ギター
+Violon ¦ Violin ¦ Violín ¦ 小提琴 ¦ バイオリン
+Piano ¦ Piano ¦ Piano ¦ 钢琴 ¦ ピアノ
+Batterie ¦ Drums ¦ Batería ¦ 鼓 ¦ ドラム
+Trompette ¦ Trumpet ¦ Trompeta ¦ 小号 ¦ トランペット
+Tous ceux qui disent merci ✓ ¦ Everyone who says thank you ✓ ¦ Todos los que dicen gracias ✓ ¦ 会说谢谢的人 ✓ ¦ ありがとうが言える子 ✓
+Tous ceux qui partagent ✓ ¦ Everyone who shares ✓ ¦ Todos los que comparten ✓ ¦ 会分享的人 ✓ ¦ 分けあえる子 ✓
+Toi aussi ✓ ✓ ✓ ¦ You too ✓ ✓ ✓ ¦ Tú también ✓ ✓ ✓ ¦ 还有你 ✓ ✓ ✓ ¦ きみも ✓ ✓ ✓
+VOLCAN ¦ VOLCANO ¦ VOLCÁN ¦ 火山 ¦ 火山
+Peinture · mardi ¦ Painting · Tuesday ¦ Pintura · martes ¦ 绘画 · 星期二 ¦ 絵 · 火曜
+Poterie · jeudi ¦ Pottery · Thursday ¦ Cerámica · jueves ¦ 陶艺 · 星期四 ¦ 陶芸 · 木曜
+Croissant · Chocolatine ¦ Croissant · Chocolate pastry ¦ Cruasán · Napolitana ¦ 牛角包 · 巧克力面包 ¦ クロワッサン · チョコパン
+Une histoire où tout finit ¦ A story where everything ends ¦ Una historia que termina ¦ 一个故事， ¦ さいごはみんなで
+par un grand goûter. ¦ with a big snack. ¦ con una gran merienda. ¦ 最后大家一起吃点心。 ¦ おやつを食べるお話。
+Jaune · facile ¦ Yellow · easy ¦ Amarillo · fácil ¦ 黄 · 简单 ¦ 黄 · かんたん
+Bleu · costaud ¦ Blue · tough ¦ Azul · fuerte ¦ 蓝 · 有难度 ¦ 青 · つよい人向け
+Fredja, ton ourson siamois chocolat, t’encourage.  ·  Les Fractions jumelles sont sur le mur de droite. ¦ Fredja the chocolate bear cub cheers you on.  ·  Twin Fractions is on the right-hand wall. ¦ Fredja, tu osito de chocolate, te anima.  ·  Las Fracciones gemelas están en la pared derecha. ¦ 巧克力小熊 Fredja 为你加油。  ·  分数配对在右边墙上。 ¦ チョコ色の子ぐまFredjaが応援するよ。  ·  ふたご分数は右のかべだよ。
+pour commencer ¦ to begin ¦ para empezar ¦ 入门 ¦ はじめに
+ça se corse ¦ getting harder ¦ se complica ¦ 有点难 ¦ むずかしくなる
+pour les champions ¦ for champions ¦ para campeones ¦ 冠军级 ¦ チャンピオン向け
+Exemple : #/#, #/# et #/# sont jumelles. ¦ Example: #/#, #/# and #/# are twins. ¦ Ejemplo: #/#, #/# y #/# son gemelas. ¦ 例如：#/#、#/# 和 #/# 相等。 ¦ 例：#/#、#/#、#/#はふたご。
+Tante Agathe ¦ Aunt Agatha ¦ Tía Ágata ¦ 阿加莎姑妈 ¦ アガサおばさん
+Dehors ¦ Outside ¦ Afuera ¦ 外面 ¦ 外へ
+te disent : reviens nous voir. ¦ say: come back and see us. ¦ te dicen: vuelve a vernos. ¦ 对你说：再来看我们。 ¦ 「また来てね」だって。
+· · · ·  petit · grand ¦ · · · ·  small · large ¦ · · · ·  chico · grande ¦ · · · ·  小 · 大 ¦ · · · ·  小 · 大
+· · · ·  cola · orange · lime ¦ · · · ·  cola · orange · lime ¦ · · · ·  cola · naranja · lima ¦ · · · ·  可乐 · 橙 · 青柠 ¦ · · · ·  コーラ · オレンジ · ライム
+Cafés ¦ Coffees ¦ Cafés ¦ 咖啡 ¦ コーヒー
+Le Clair de lune ¦ The Moonlight ¦ El Claro de luna ¦ 月光特调 ¦ 月明かり
+Sans café ¦ No coffee ¦ Sin café ¦ 无咖啡 ¦ コーヒー以外
+Infusé à froid ¦ Cold brew ¦ Infusión en frío ¦ 冷萃 ¦ 水出し
+Latte glacé ¦ Iced latte ¦ Latte helado ¦ 冰拿铁 ¦ アイスラテ
+Limonade ¦ Lemonade ¦ Limonada ¦ 柠檬水 ¦ レモネード
+Lait chaud des petits ¦ Little ones’ warm milk ¦ Leche caliente infantil ¦ 儿童热牛奶 ¦ ちびっこホットミルク
+À manger ¦ To eat ¦ Para comer ¦ 食物 ¦ 食べもの
+Croissant ¦ Croissant ¦ Cruasán ¦ 牛角包 ¦ クロワッサン
+Pain au chocolat ¦ Chocolate pastry ¦ Napolitana de chocolate ¦ 巧克力面包 ¦ チョコパン
+Muffin ¦ Muffin ¦ Magdalena ¦ 松饼 ¦ マフィン
+Biscuit ¦ Cookie ¦ Galleta ¦ 饼干 ¦ クッキー
+Pain aux bananes ¦ Banana bread ¦ Pan de plátano ¦ 香蕉面包 ¦ バナナブレッド
+Soupe du jour ¦ Soup of the day ¦ Sopa del día ¦ 今日例汤 ¦ 本日のスープ
+Bonbons ¦ Sweets ¦ Caramelos ¦ 糖果 ¦ キャンディー
+ouvert tard ¦ open late ¦ abierto hasta tarde ¦ 营业到很晚 ¦ 夜おそくまで
+Trois champs ¦ Three fields ¦ Tres campos ¦ 三块田 ¦ 三つの畑
+techniques mixtes ¦ mixed media ¦ técnica mixta ¦ 综合材料 ¦ ミクストメディア
+Machine tranquille ¦ Quiet machine ¦ Máquina tranquila ¦ 安静的机器 ¦ 静かな機械
+Train à quai · monte ! ¦ Train at the platform · get on! ¦ Tren en el andén · ¡sube! ¦ 列车到站 · 上车！ ¦ 電車が来てるよ · 乗って！
+LIBRE ! ¦ FREE! ¦ ¡LIBRE! ¦ 自由了！ ¦ 自由だ！
+La sortie est au fond. ¦ The exit is at the back. ¦ La salida está al fondo. ¦ 出口在后面。 ¦ 出口は奥だよ。
+Manette gauche ¦ Left controller ¦ Mando izquierdo ¦ 左手柄 ¦ 左コントローラー
+Manette droite ¦ Right controller ¦ Mando derecho ¦ 右手柄 ¦ 右コントローラー
+avancer, reculer, glisser ¦ forward, back, sideways ¦ adelante, atrás, de lado ¦ 前进、后退、横移 ¦ 前、後ろ、横
+tourner · monter, descendre ¦ turn · up, down ¦ girar · subir, bajar ¦ 转弯 · 上升、下降 ¦ 曲がる · 上がる、下がる
+Clavier ¦ Keyboard ¦ Teclado ¦ 键盘 ¦ キーボード
+Bonne promenade ! ¦ Enjoy the ride! ¦ ¡Buen paseo! ¦ 旅途愉快！ ¦ いいお散歩を！
+Tiens-toi bien : # minutes, # km/h ! ¦ Hold tight: # minutes, # km/h! ¦ ¡Agárrate: # minutos, # km/h! ¦ 抓紧：# 分钟，时速 # 公里！ ¦ しっかりつかまって：#分、時速#km！
+vise la voiture et appuie ¦ aim at the car and press ¦ apunta al coche y pulsa ¦ 对准汽车按下 ¦ 車をねらって押してね
+×# tr/min ¦ ×# rpm ¦ ×# rpm ¦ ×# 转/分 ¦ ×# 回転/分
+cinq bateaux, cinq vitesses ¦ five boats, five speeds ¦ cinco barcos, cinco velocidades ¦ 五艘船，五种速度 ¦ 5つの船、5つの速さ
+Jean Peurdetout ¦ Al Scared ¦ Juan Miedoso ¦ 胆小约翰 ¦ こわがりジャン
+Aline Hator ¦ Ali Gator ¦ Coco Drilo ¦ 艾丽·鳄 ¦ アリ・ゲーター
+Sir Cueil ¦ Sir Coffin ¦ Sir Ataúd ¦ 棺材爵士 ¦ カンオケ卿
+# – presque ¦ # – almost ¦ # – casi ¦ # – 差不多 ¦ # – だいたい
+Barbe Hari ¦ Barb Wire ¦ Barba Ridad ¦ 胡子·哈里 ¦ ヒゲ・ハリー
+Paul Tergeist ¦ Paul Tergeist ¦ Pol Tergeist ¦ 保罗·闹鬼 ¦ ポール・ターガイスト
+sort parfois ¦ goes out sometimes ¦ sale a veces ¦ 偶尔出来 ¦ たまに出ます
+Guy Mauve ¦ Guy Mauve ¦ Guy Malva ¦ 紫先生 ¦ ガイ・モーヴ
+chapelier ¦ hatter ¦ sombrerero ¦ 帽匠 ¦ 帽子屋
+lanternes vertes. ¦ green lanterns. ¦ farolillos verdes. ¦ 绿灯笼。 ¦ 緑のランタン。
+casque obligatoire ¦ helmets required ¦ casco obligatorio ¦ 必须戴安全帽 ¦ ヘルメット着用
+Radio ¦ Radio ¦ Radio ¦ 收音机 ¦ ラジオ
+Poisson-frites ¦ Fish and chips ¦ Pescado con papas ¦ 炸鱼薯条 ¦ フィッシュ＆チップス
+tout chaud ¦ piping hot ¦ bien caliente ¦ 热腾腾 ¦ あつあつ
+Limonade maison ¦ Home-made lemonade ¦ Limonada casera ¦ 自制柠檬水 ¦ 自家製レモネード
+Jus de pomme ¦ Apple juice ¦ Jugo de manzana ¦ 苹果汁 ¦ りんごジュース
+Thé ¦ Tea ¦ Té ¦ 茶 ¦ お茶
+rousse irlandaise ¦ Irish red ¦ roja irlandesa ¦ 爱尔兰红啤 ¦ アイリッシュレッド
+stout sec ¦ dry stout ¦ stout seca ¦ 干世涛 ¦ ドライスタウト
+blonde crémeuse ¦ cream ale ¦ rubia cremosa ¦ 奶油艾尔 ¦ クリームエール
+brassée ici ¦ brewed here ¦ hecha aquí ¦ 本店酿造 ¦ 自家醸造
+On pose sa main. ¦ Put your hand. ¦ Pon la mano. ¦ 放上手。 ¦ 手をおいて。

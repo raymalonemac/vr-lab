@@ -14,6 +14,7 @@ const S = {
   trampoline: { room: 'trampo', from: null, before: 5 },
   cabine: { room: 'cabine', from: null, before: 4 },
   espace: { room: 'orbite', from: [0, 1.5, .4, .3, 1.75, -3], to: [0, 1.5, .1, .3, 1.8, -3], before: 2, go: 'LAB.space._ride.jump(99)' },
+  decollage: { room: 'orbite', from: [0, 1.5, .2, 1.6, .9, -3], to: [0, 1.5, .1, 1.4, .5, -3], before: 2, go: 'LAB.space._ride.jump(12)' },
   fusee: { room: 'ville', season: 'noel', from: [-1060, 7, 1085, -1180, 40, 930], to: [-1062, 7, 1082, -1180, 90, 930], before: 2, fusee: 1 },
   dinos: { room: 'ville', season: 'ete', from: null, before: 3, at: 'dino' },
   aquarium: { room: 'aquarium', from: null, before: 4 }, piscine: { room: 'pool', from: [-3, 2, 5, 0, .6, -5], to: [-1.5, 2.2, 4, .6, .7, -5], before: 6 },
