@@ -14,3 +14,12 @@ server/ray-code.txt
 server/mini-ray.txt
 # What players wrote to each other on their phones. Private: never commit it.
 server/messages.jsonl
+
+# Notes and skills stay off GitHub, always.
+*.md
+*.MD
+*.skill
+skills/
+.claude/
+CLAUDE*
+AGENTS*
