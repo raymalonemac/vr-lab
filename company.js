@@ -41,16 +41,19 @@ const DEAD = {
 export const thumbDown = b => !!b && [3, 4, 5, 6].some(i => b[i] && (b[i].touched || b[i].pressed));
 
 /* your realistic person (the dressing room keeps it in 'vrlab.person') rides inside the look */
-const withPerson = L => { const p = readPerson(); return p ? { ...L, person: p } : L; };
+let worldOf = () => null;   /* Ray's season and hour, in his look only */
+const withPerson = L => { const p = readPerson(), w = worldOf(); return { ...L, ...(p ? { person: p } : {}), ...(w ? { world: w } : {}) }; };
 
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,
   onState = () => {}, onAct = () => {}, onChange = () => {},
   space = () => 'lab',
+  world = () => null,
   floorAt = () => 0,   /* the height of the ground at (x, z), where there are hills */
   /* for a guest on a phone or a computer: is the finger or button down, and where is it pointing */
   pressing = () => false, aim = null,
 } = {}) {
+  worldOf = world;
   const invite = readInvite();
   if (!invite) return DEAD;
 

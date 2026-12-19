@@ -25,6 +25,7 @@ import { traffic } from './city-traffic.js';
 import { people } from './city-people.js';
 import { xmas } from './city-xmas.js';
 import { citySeason } from './city-season.js';
+import { isDay as dayOf, keepDay, ruled } from './season.js';
 import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
@@ -376,8 +377,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
      brightened, and everything that is only light (pools, halos, stars, headlight beams) put away. The choice is kept on
      this device ('vrlab.ville.light'), so the sun/moon key in the dressing room sets it for those without a controller.
      It is day unless you chose the night. */
-  const DAY_KEY = 'vrlab.ville.light'; let day = true, dayT = null;
-  const readDay = () => { try { return localStorage.getItem(DAY_KEY) !== '0'; } catch (_) { return true; } };
+  let day = true, dayT = null;
+  const readDay = dayOf;
   const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0]; scene.fog.far = f[1]; };
   const setDay = on => { day = !!on;
     if (on && !dayT) dayT = tex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#1b56c0'); gr.addColorStop(.55, '#4d93e6'); gr.addColorStop(.9, '#a9d2f8'); gr.addColorStop(1, '#dcefff'); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#9aa8b4'; g.fillRect(0, h / 2, w, h / 2);
@@ -402,7 +403,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
     allOff: () => { live = false; rise(); unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
-    toggleDay() { setDay(!day); try { localStorage.setItem(DAY_KEY, day ? '1' : '0'); } catch (_) {} click(); return day; },
+    toggleDay() { if (ruled(true)) return day; setDay(!day); keepDay(day); click(); return day; },
+    syncDay() { if (dayOf() !== day) { setDay(dayOf()); fogFor(day); } },   /* Ray changed it, or came, or went */
     get start() { return backAt || { x: HOME_X, z: 8.3, yaw: 0 }; },
     /* back out of a door: you stand on the sidewalk in front of it, for the next few seconds' worth of arriving */
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */

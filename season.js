@@ -12,10 +12,23 @@
 const KEY = 'vrlab.saison';
 export const SEASONS = [['noel', 'Noël'], ['hiver', 'Hiver'], ['printemps', 'Printemps'], ['ete', 'Été'], ['automne', 'Automne'], ['auto', 'Comme dehors']];
 const real = (d = new Date()) => { const n = (d.getMonth() + 1) * 100 + d.getDate(); return n >= 1201 || n <= 107 ? 'noel' : n < 320 ? 'hiver' : n < 621 ? 'printemps' : n < 922 ? 'ete' : 'automne'; };
-let mem = null;
+let mem = null, rule = null; const LOOKS_OK = /^(noel|hiver|printemps|ete|automne)$/;
 export const chosen = () => { if (mem) return mem; try { mem = localStorage.getItem(KEY); } catch (_) {} return mem = SEASONS.some(s => s[0] === mem) ? mem : 'auto'; };
 export const choose = k => { mem = k; try { localStorage.setItem(KEY, k); } catch (_) {} };
-export const season = () => { const q = new URLSearchParams(location.search).get('noel'); if (q === '1') return 'noel'; if (q === '0') return 'ete'; const c = chosen(); return c === 'auto' ? real() : c; };
+export const season = () => { const q = new URLSearchParams(location.search).get('noel'); if (q === '1') return 'noel'; if (q === '0') return 'ete'; if (rule) return rule.s; const c = chosen(); return c === 'auto' ? real() : c; };
+
+/* ---- day or night, the same way: 'vrlab.ville.light' on this device, day unless the night was chosen ---- */
+const DAY = 'vrlab.ville.light';
+export const isDay = () => { if (rule) return rule.d; try { return localStorage.getItem(DAY) !== '0'; } catch (_) { return true; } };
+export const keepDay = on => { try { localStorage.setItem(DAY, on ? '1' : '0'); } catch (_) {} };
+
+/* ---- while Ray is in the lab, his season and his hour are everybody's. They travel in his look ({ world: { s, d } }); the relay lets
+   nobody else be called Ray. Nothing of anybody's own choice is touched: it is there again when he goes. ---- */
+let refused = () => {};
+export const onRefused = f => { refused = f; };
+export const ruled = (tell = false) => { if (rule && tell) refused(); return !!rule; };
+export const myWorld = () => ({ s: season(), d: isDay() });
+export const setRule = w => { rule = w && typeof w === 'object' && LOOKS_OK.test(w.s) ? { s: w.s, d: w.d !== false } : null; };
 export const snowy = () => /noel|hiver/.test(season());
 export const festive = () => season() === 'noel';
 export const nameOf = k => (SEASONS.find(s => s[0] === k) || SEASONS[0])[1];

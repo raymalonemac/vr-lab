@@ -18,6 +18,7 @@ import { makeMirror, makeMuzak } from './avatar-room.js';
 import { makePuppet } from './people/puppet.js';
 
 const SELF = 5;                 /* your own body: mirrors see it, your eyes do not */
+import { isDay as dayOf, keepDay, ruled } from './season.js';
 import { readPerson, writePerson } from './my-person.js';   /* 'vrlab.person' */
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const ACC = '#4fd6ff';
@@ -171,7 +172,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     { icon: '🚀', title: 'Astronaute', kind: 'astro' },   /* Ray's alone: one press puts the whole suit on */
     { icon: '☀️', title: 'Jour ou nuit en ville', kind: 'day' },   /* the street by day or by night, for those with no Y button to press */
   ];
-  const DAY_KEY = 'vrlab.ville.light', isDay = () => { try { return localStorage.getItem(DAY_KEY) !== '0'; } catch (_) { return true; } };   /* day unless the night was chosen */
+  const isDay = dayOf;   /* day unless the night was chosen */
   let sec = 0, page = 0;
 
   /* the board, to the right of the mirror */
@@ -208,7 +209,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     m.userData = { hover: 0, down: 0, icon: true, face: faceM, onSelect: () => {
       m.userData.down = 1; click(); picker = null;
       if (s.kind === 'astro') { wearAstronaut(); return; }
-      if (s.kind === 'day') { try { localStorage.setItem(DAY_KEY, isDay() ? '0' : '1'); } catch (_) {} const mp = faceM.material.map; faceM.material.map = faceM.userData.other; faceM.userData.other = mp; faceM.material.needsUpdate = true; return; }
+      if (s.kind === 'day') { if (ruled(true)) return; keepDay(!isDay()); const mp = faceM.material.map; faceM.material.map = faceM.userData.other; faceM.userData.other = mp; faceM.material.needsUpdate = true; return; }
       sec = i; page = 0; dirty = true; } };
     if (other) faceM.userData.other = other;
     if (s.kind === 'astro') { g.visible = false; m.userData.rayOnly = g; }

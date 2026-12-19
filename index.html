@@ -443,7 +443,7 @@ import { sound } from './sound.js';   /* first: before anything can make a sound
 import { setGrown } from './ads.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
-import { season, choose as chooseSeason, nameOf } from './season.js';
+import { season, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
 import { suitUp, suitOff, readPerson } from './my-person.js';
 import { makeCan } from './held-can.js';
 import { photos } from './photos.js';
@@ -2966,7 +2966,7 @@ const SPACES = {
   gym:     () => mountGym    (streetRoom()),
   metro:   () => mountMetro  ({ ...streetRoom(), at: () => metroStop, surface: goUp, goto: name => { if (spaceId === 'metro') company.goto(name); } }),
   prison:  () => mountPrison ({ ...streetRoom(), talkTo, until: () => jail.until, free: () => { jail.until = 0; bar.pints = 0; bar.until = 0; } }),
-  ville:   () => mountCity   ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
+  ville:   () => (villeIn = season(), mountCity)({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                setYaw: v => { setYaw(v); rig.rotation.y = v; }, sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), askWord, mayDrive, talkTo, metro: goDown, jailed: () => { jail.until = Date.now() + jail.time + 1500; hopTo('prison'); }, unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
@@ -2977,7 +2977,7 @@ const SPACES = {
                                 onRecipe: () => company && company.setLook && company.setLook(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
-const built = {};
+const built = {}; let villeIn = null;   /* the season the street was last built in */
 /* The way out to the street: a door on the studio wall, where Pluuume's window used to hang. Aim at it and press. */
 const labDoor = (() => {
   const slot = SLOTS[Math.max(0, PROJECTS.findIndex(p => p.vis === 'pluuume')) % SLOTS.length]; if (!slot) return null;
@@ -3127,6 +3127,7 @@ let applying = false;            /* a change that came off the wire must not
 const company = makeCompany({
   THREE, scene, camera, controllers, theme: THEME, low: QUALITY.low,
   space: () => (inSpace ? spaceId : 'lab'),
+  world: () => (voixMine() ? myWorld() : null),
   floorAt: (x, z) => { const k = inSpace && space && space._K; return k && k.heightAt ? k.heightAt(x, z) : 0; },
   pressing: () => mouseHeld || touchHeld,
 
@@ -3314,18 +3315,32 @@ function rebuildPlaces() {
   const id = spaceId, at = { x: rig.position.x, y: rig.position.y, z: rig.position.z }, way = yaw;
   for (const k of [...PASSING, 'ville', 'pub']) if (built[k] && built[k] !== space) { dismantle(built[k].group); delete built[k]; }
   if (!inSpace || !space || !(PASSING.includes(id) || id === 'ville' || id === 'pub')) return;
-  const old = space; grabbed = null; old.allOff(); arm(orbs(old).map(n => n.mesh), false); arm(faces(old), false); arm(pads(old), false); delete built[id]; dismantle(old.group);
+  const old = space; grabbed = null; sunk = 0; old.allOff(); arm(orbs(old).map(n => n.mesh), false); arm(faces(old), false); arm(pads(old), false); delete built[id]; dismantle(old.group);
   space = built[id] = SPACES[id](); space.group.visible = true; arm(orbs(space).map(n => n.mesh), true); arm(faces(space), true); arm(pads(space), true); space.arm().catch(() => {});
   rig.position.set(at.x, id === 'ville' ? Math.max(0, at.y) : 0, at.z); setYaw(way);
 }
 renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(rebuildPlaces, 60));
 /* another season (the phone's Saison): the street is built again in it, round you if you are out there */
 function changeSeason(k) {
-  if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
+  if (ruled(true)) return; if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
   const was = season(); chooseSeason(k); const said = () => phone.toast({ noel: '🎄', hiver: '❄', printemps: '🌸', ete: '🌻', automne: '🍂' }[season()], nameOf(season()), inSpace && spaceId === 'ville' ? '' : 'Va voir dehors !'); if (season() === was) return said();
   if (inSpace && spaceId === 'ville') return fadeTo(1, () => setTimeout(() => { rebuildPlaces(); said(); fadeTo(0); }, 60));
   if (built.ville) { dismantle(built.ville.group); delete built.ville; } said();
 }
+/* Ray's season and hour are everybody's while he is in the lab, wherever he is in it; when he goes, each has their own again.
+   Looked at twice a second: cheap, and it also catches a street that was built in another season than today's. */
+let rayAt = 0, sentWorld = '';
+setInterval(() => {
+  const mine = voixMine(), w = mine ? JSON.stringify(myWorld()) : '';
+  if (mine) setRule(null);
+  else { const p = company._peers ? company._peers().find(p => /^ray$/i.test(String(p.name || '').trim()) && p.look && p.look.world) : null; if (p) { rayAt = performance.now(); setRule(p.look.world); } else if (performance.now() - rayAt > 8000) setRule(null); }   /* a line that drops for a moment changes nothing */
+  if (w !== sentWorld && company.net && company.net.me) { sentWorld = w; if (company.setLook) company.setLook(); }
+  const here = inSpace && spaceId === 'ville'; if (here && space.syncDay) space.syncDay();
+  if (!built.ville || villeIn === season() || veil.to || veil.v > .01 || mode === 'gate') return;
+  if (!here) { dismantle(built.ville.group); delete built.ville; return; }
+  if (flying() || inJail() || grabbed) return;   /* it waits until you are on foot */
+  fadeTo(1, () => setTimeout(() => { if (inSpace && spaceId === 'ville') rebuildPlaces(); fadeTo(0); }, 60));
+}, 500);
 function finishLeave(going, now) {
   {
     inSpace = false; if (toolsOut) { toolsOut = false; for (const w of [miniPanel, miniRemote, rayUsers]) if (w && w.setOpen) w.setOpen(false); }
@@ -4475,9 +4490,9 @@ const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(min
 const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
 const phone = makePhone({ tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
-  day: { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } }, toggle: () => { const d = phoneDay.is(); if (inSpace && space && space.toggleDay) return space.toggleDay(); try { localStorage.setItem('vrlab.ville.light', d ? '0' : '1'); } catch (_) {} return !d; } },
+  day: { is: dayOf, toggle: () => { if (ruled(true)) return dayOf(); if (inSpace && space && space.toggleDay) return space.toggleDay(); const d = !dayOf(); keepDay(d); return d; } },
   mute: sound, isRay: () => voixMine(), pass: rayPass, body: { drive: (dt, f) => ownBody(last + (f ? .001 : 0), dt || .016, true), film: fn => { ownBody(last + .002, .05, true); fn(); } }, sound: phoneSound, quit: () => exitRoom(), host: () => (company.net && company.net.host) || 'vrlab.raymalone.com', me: () => myName(), low: QUALITY.low, lite: PHONE_LITE, flying });
-const phoneDay = { is: () => { try { return localStorage.getItem('vrlab.ville.light') !== '0'; } catch (_) { return true; } } };
+onRefused(() => phone.toast('⭐', 'Ray est là', 'C’est lui qui choisit la saison et l’heure.'));
 /* the pictures, offered on the way out (and at the next visit, if the page was shut in a hurry) */
 const outEl = document.getElementById('ph-out'); let outThen = null, outUrls = [];
 function offerPhotos(then, again) { const L = photos.list; if (!L.length) { then && then(); return; } outThen = then || null; const g = document.getElementById('ph-out-grid'); g.textContent = ''; for (const p of L) { const i = new Image(), u = URL.createObjectURL(p.blob); outUrls.push(u); i.src = u; i.alt = 'Photo prise dans VR Lab'; g.append(i); }
