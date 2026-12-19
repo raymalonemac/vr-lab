@@ -17,7 +17,7 @@ export function mount(ctx) {
   const floorT = tex(512, 512, (g, S) => { g.fillStyle = '#8f8d88'; g.fillRect(0, 0, S, S); for (let i = 0; i < 2600; i++) { const v = 110 + rnd() * 70; g.fillStyle = `rgba(${v},${v},${v - 4},${rnd() * .22})`; g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 10, 2 + rnd() * 6); } g.strokeStyle = 'rgba(40,40,40,.5)'; g.lineWidth = 2; g.strokeRect(0, 0, S, S); }, W / 3.5, D / 3.5);
   const white = new THREE.MeshStandardMaterial({ color: '#efeee9', roughness: .95 });
   R.shell(W, D, H, { floor: lit(floorT, { roughness: .3, envMap: R.ENV, envMapIntensity: .5 }), ceil: new THREE.MeshStandardMaterial({ color: '#0c0c0e', roughness: 1 }), wall: white });
-  group.add(new THREE.HemisphereLight(0xfffaf0, 0x8a8880, low ? 1.25 : 1.05));
+  { const h = new THREE.HemisphereLight(0xfffaf0, 0x8a8880, low ? 1.25 : 1.05); group.add(h); R.lamp(h); }
   /* ---- five ways of making a picture ---- */
   const PAL = [['#d8412f', '#f2c230', '#1f5fae', '#f4f1e6', '#15171c'], ['#e8a0b8', '#f6e2c8', '#7fb8c8', '#2a3a5a', '#f1eee6'], ['#1d2b2a', '#c9a24a', '#8a1c1c', '#e9e6dc', '#2c5a6a'], ['#ff7a3a', '#39c6a0', '#3a2a5a', '#f8f0d8', '#e84a7a']];
   const paint = [
