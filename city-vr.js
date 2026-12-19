@@ -233,14 +233,20 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     for (const sd of [-1, 1]) { paint(x0, x1, sd * 3.3 - .05, sd * 3.3 + .05); paint(x0, x1, sd * 4.4 - .05, sd * 4.4 + .05);   /* the bike lane */
       for (let x = x0 + 3; x < x1 - 3; x += 6) if (Math.abs(x) < LEN + 30) paint(x - .05, x + .05, sd > 0 ? 4.4 : -6.3, sd > 0 ? 6.3 : -4.4); }   /* parking bays */
   }
+  /* the walking-person sign: one printed plate on each side of its post, so the post never crosses the picture */
+  const signT = tex(256, 384, (g, w) => { const P2 = Math.PI * 2; g.translate(w / 2, 128); g.save(); g.rotate(Math.PI / 4); g.fillStyle = '#ffd11a'; g.beginPath(); g.roundRect(-86, -86, 172, 172, 16); g.fill(); g.lineWidth = 6; g.strokeStyle = '#17140c'; g.beginPath(); g.roundRect(-77, -77, 154, 154, 10); g.stroke(); g.restore();
+    g.fillStyle = g.strokeStyle = '#17140c'; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.arc(6, -62, 13, 0, P2); g.fill(); const L = (w2, ...p) => { g.lineWidth = w2; g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...q)); g.stroke(); };
+    L(25, [2, -32], [-2, 6]); L(13, [-2, 10], [16, 34], [18, 66]); L(13, [-3, 10], [-12, 38], [-32, 62]); L(9, [6, -36], [25, -14], [42, -8]); L(9, [-4, -36], [-22, -16], [-26, 6]);
+    g.translate(0, 190); g.fillStyle = '#ffd11a'; g.beginPath(); g.roundRect(-92, -36, 184, 72, 10); g.fill(); g.lineWidth = 5; g.beginPath(); g.roundRect(-85, -29, 170, 58, 6); g.stroke(); L(12, [46, 0], [-40, 0]); L(12, [-18, -20], [-42, 0], [-18, 20]); });
+  const signM = new THREE.MeshStandardMaterial({ map: signT, alphaTest: .5, roughness: .45 }), signG = new THREE.PlaneGeometry(.8, 1.2);
+  const walkSign = (x, z) => { for (const e of [-1, 1]) { const m = new THREE.Mesh(signG, signM); m.position.set(x + e * .055, 2.42, z); m.rotation.y = e * Math.PI / 2; group.add(m); } };
   /* the crosswalk from where you land to Pluuume's door: stripes, a stop line each way, and lights set in the road along its edges */
   for (let z = -RW + .5; z < RW - .2; z += 1.1) paint(HOME_X - 1.6, HOME_X + 1.6, z, z + .55, '#e4e2d8');
   paint(HOME_X - 2.5, HOME_X - 2.1, .2, RW - .2, '#d8d6cc'); paint(HOME_X + 2.1, HOME_X + 2.5, -RW + .2, -.2, '#d8d6cc');
   for (const sx of [-1, 1]) { for (let z = -RW + .7; z < RW; z += 1.4) { put('cyl', 'glow', .13, .02, .13, HOME_X + sx * 1.85, RY + .012, z, '#ffd23a'); halo(HOME_X + sx * 1.85, RY + .06, z, '#ffc21f', 's', .9); }
     for (const sd of [-1, 1]) at(HOME_X + sx * 2.5, sd * (RW + .5), Math.PI / 2, () => {   /* a walking-person sign on a post at each corner, facing the traffic, two amber lamps over it */
-      put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); put('box', 'plain', .62, .62, .03, 0, 2.55, 0, '#f2c81f', 0, 0, Math.PI / 4); put('box', 'plain', .5, .2, .03, 0, 1.95, 0, '#f2c81f'); put('box', 'plain', .26, .035, .05, 0, 1.95, 0, '#15120c'); for (const e of [-1, 1]) put('box', 'plain', .1, .03, .05, -.1, 1.95 + e * .03, 0, '#15120c', 0, 0, e * .75);
-      put('sph', 'plain', .1, .1, .05, 0, 2.72, 0, '#15120c'); put('box', 'plain', .07, .22, .05, 0, 2.56, 0, '#15120c'); put('box', 'plain', .05, .2, .05, -.05, 2.38, 0, '#15120c', 0, 0, -.3); put('box', 'plain', .05, .2, .05, .05, 2.38, 0, '#15120c', 0, 0, .3);
-      for (const dx of [-.2, .2]) { put('sph', 'glow', .13, .13, .09, dx, 3.02, 0, '#ffb21f'); const w = world(dx, 3.02, 0); halo(w.x, w.y, w.z, '#ffa81f', 'm', .22); } }); }
+      put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); walkSign(HOME_X + sx * 2.5, sd * (RW + .5));
+      for (const dx of [-.2, .2]) { put('sph', 'glow', .13, .13, .13, dx, 3.16, 0, '#ffb21f'); const w = world(dx, 3.16, 0); halo(w.x, w.y, w.z, '#ffa81f', 's', .22); } put('cyl', 'metal', .035, .4, .035, 0, 3.12, 0, '#8d9399', 0, 0, Math.PI / 2); }); }
   for (const cx of CX) {
     for (const s of [-1, 1]) { const xa = cx + s * (CH + .9), xb = cx + s * (CH + 3.9);                   /* zebra across the avenue, and the stop line before it */
       for (let z = -RW + .5; z < RW - .2; z += 1.1) paint(Math.min(xa, xb), Math.max(xa, xb), z, z + .55, '#d8d6cc');
@@ -357,7 +363,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       g.fillStyle = '#b3201c'; g.font = '800 60px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; ['Si tu as mal au cœur', 'durant le jeu,', 'arrête tout de suite', 'et parle à un parent.'].forEach((l, i) => g.fillText(l, w / 2, 186 + i * 82, w - 56)); });
     const sm = new THREE.MeshBasicMaterial({ map: t }), sbk = new THREE.MeshStandardMaterial({ color: '#ffe14a', roughness: .8 }); dayLift(sm);
     const warn = (x, z, yaw) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .9), sm); m.position.set(x, RY + 1.5, z); m.rotation.y = yaw; group.add(m); { const bk = new THREE.Mesh(m.geometry, sbk); bk.rotation.y = Math.PI; bk.position.z = -.006; m.add(bk); } put('box', 'metal', .07, 1.1, .07, x - Math.sin(yaw) * .03, RY + .55, z - Math.cos(yaw) * .03, '#3a3d44'); };
-    warn(HOME_X + 2.1, 6.95, -.25);                                                                         /* where you land in town, a little to the right of the crossing */
+    warn(HOME_X + 3.9, 7.6, -.25);                                                                         /* where you land in town, a little to the right of the crossing */
     const ds = parts.drone && parts.drone.pad, cs = parts.car && parts.car.home;
     if (ds && alley) warn(alley.x1 - .35, ds.z - alley.side * 2.4, alley.side > 0 ? -Math.PI * .75 : -Math.PI * .25);   /* against the alley wall, by the machine */
     if (cs) warn(cs.x - 2.6, 6.95, .2); }                                                                    /* on the sidewalk by the pink car */

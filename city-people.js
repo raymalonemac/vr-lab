@@ -46,7 +46,7 @@ export function people(K) {
   for (const w of spots.wait || []) { stand(w.x - w.side * .6, w.side * (RW + 1.55), w.side > 0 ? Math.PI : 0, { mode: 'sit', seat: .47 }); stand(w.x + 2.5, w.side * (RW + 1.5), w.side > 0 ? Math.PI * .9 : .2); stand(w.x - 2.9, w.side * (RW + 1.2), w.side > 0 ? Math.PI * 1.2 : -.3); }
   (spots.bench || []).forEach((b, i) => { if (i % 2) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });   /* one place always left free, to sit */
   const shop = id => shops.find(s => s.id === id);
-  { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, -Math.PI / 2 - .3, { talk: 1 }); stand(s.door.x + 2.4, z + .15, Math.PI / 2 + .2, { talk: 1 }); stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
+  { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, Math.PI / 2 - .25, { talk: 1 }); stand(s.door.x + 2.55, z + .15, -Math.PI / 2 - .05, { talk: 1 });   /* face to face */ stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
   { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = 0; i < 4; i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
   for (const id of ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
   if (spots.subway) stand(spots.subway.x - 2.6, spots.subway.z + 1.5, Math.PI / 2);
@@ -78,7 +78,7 @@ export function people(K) {
   const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const lend = t => { if (t < sortAt && sortAt - t < 1) return; sortAt = t + .3; for (const p of folk) p.away = Math.hypot(p.x - cam.x, p.z - cam.z); const L = folk.slice().sort((a, b) => a.away - b.away); L.forEach((p, i) => { const want = i < MAX && p.away < REACH + (p.live ? 3 : 0) && cam.y < 25;
     if (want && !p.live) p.live = near.add(p.cast, { look: p.look, wrap: p.wrap, mode: p.mode === 'sit' ? 'sit' : 'stand', scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
-  const follow = p => { const l = p.live; l.x = p.x; l.y = p.y; l.z = p.z; l.yaw = p.yaw; l.v = p.v; l.mode = p.mode === 'sit' ? 'sit' : p.v > .05 ? 'walk' : 'stand'; l.seat = p.seat || .47; };
+  const follow = p => { const l = p.live; l.x = p.x; l.y = p.y; l.z = p.z; l.yaw = p.yaw; l.v = p.v; l.mode = p.mode === 'sit' ? 'sit' : p.v > .05 ? 'walk' : 'stand'; l.seat = p.seat || .47; if (p.speaking) { if (p.mode !== 'sit') l.yaw = Math.atan2(cam.x - p.x, cam.z - p.z); l.talk = 1; l.told = 1; } else if (l.told) { l.told = 0; l.talk = p.talk; } };   /* whoever speaks to you turns to you */
   const pose = (p, i, t) => { const s = p.s, t0 = i * 10, b0 = i * 4, sit = p.mode === 'sit', H = sit ? p.seat + .06 : .9 * s, moving = p.v > .05, w = p.wide;
     const a = moving ? Math.sin(p.ph) * .52 : 0, a2 = moving ? Math.sin(p.ph + Math.PI) * .52 : 0, k1 = moving ? Math.max(0, Math.sin(p.ph - 1.9)) * .95 : 0, k2 = moving ? Math.max(0, Math.sin(p.ph + Math.PI - 1.9)) * .95 : 0;
     const bob = moving ? Math.abs(Math.cos(p.ph)) * .03 * s : 0, sw = moving ? 0 : Math.sin(t * .6 + p.sway) * .02, talk = p.talk ? Math.sin(t * 2.2 + p.sway) : 0;
@@ -117,7 +117,7 @@ const dogPose = (p, n) => { const d = p.dog, D = d.real, x = p.x + Math.sin(p.ya
         /* people and things in the way: slow for what is dead ahead, drift to the clear side */
         let push = 0;
         const look = (ox, oz, r) => { const ax = (ox - p.x) * p.dir, lat = oz - p.z; if (ax > -.3 && ax < 2.4 && Math.abs(lat) < r + .45) { push += (lat > 0 ? -1 : 1) * (1 - ax / 2.6); if (ax < .9 && Math.abs(lat) < r + .1) want = Math.min(want, .25); } };
-        look(cam.x, cam.z, .45);
+        look(cam.x, cam.z, .45); if (p.speaking) want = 0;   /* and stops to say it */
         for (let j = 0; j < N; j++) { const o = folk[j]; if (o === p || o.mode === 'kid') continue; if (Math.abs(o.x - p.x) < 2.6 && Math.abs(o.z - p.z) < 1.3 && (o.mode !== 'walk' || o.dir !== p.dir || o.v < p.v - .1)) look(o.x, o.z, .3); }
         p.off += (Math.max(-1, Math.min(1, push)) * .8 - p.off * .5) * d * 1.6;
         const tz = p.side * Math.max(RW + 1.5, Math.min(HALF - 1.15, p.lz + p.off * p.side * 0)) + p.off;

@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    THE GREAT PARK, round the bandstand: paths and lamps, benches to sit on, a
    fountain with three basins, a garden of sculptures, rocks, real woods, and an
-   open-air stage. And public telephones, here and downtown.
+   open-air stage.
 
    cityPark keeps the ground level and its own trees away (K.parkAt). It is built
    the first time somebody comes near, and is put away from far off.
@@ -15,7 +15,6 @@ import { outdoorKit } from './outdoors.js';
 import { PHONE } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 /* what you hear when you pick up a public telephone */
-const CALLS = ['Allô ? Ici la Lune. Tout va bien, là-haut. Et chez toi ?', 'Bonjour ! Vous êtes bien au répondeur du père Noël. Laissez votre liste après le bip. Bip !', 'Allô ? C’est un canard. Coin. Bonne journée !', 'Ici la météo : grand risque de bonne humeur toute la journée.', 'Allô, la pizzeria ? Ah non ? Excusez-moi, faux numéro !', 'Psst… il paraît qu’il y a un drone, quelque part. Je n’ai rien dit !', 'Ici le club des dinosaures gentils. On vous attend à la campagne !', 'Vous avez gagné… un sourire ! Félicitations.'];
 
 export function cityScenery(K) {
   const { THREE, group, camera, low, at, seat, keys, ticks, click, tex, C } = K, { RY, RW } = C, lite = low || PHONE, A = K.parkAt; if (!A) return {}; { const R = K.rinkAt; if (R && K.trees) for (let i = K.trees.length - 1; i >= 0; i--) { const t = K.trees[i], dx = t[0] - R.x, dz = t[2] - R.z; if (Math.hypot(dx, dz) < (dz < 3 ? 39 : 22)) K.trees.splice(i, 1); } }
@@ -24,15 +23,6 @@ export function cityScenery(K) {
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o }), mats = { plain: std({ roughness: .85, envMapIntensity: .25 }), stone: std({ roughness: .7, envMapIntensity: .35 }), gloss: std({ roughness: .22, envMapIntensity: .9 }), metal: std({ roughness: .34, metalness: .75, envMapIntensity: 1.1 }), chrome: std({ roughness: .05, metalness: 1, envMapIntensity: 1.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), glass: std({ transparent: true, opacity: .28, roughness: .05, side: THREE.DoubleSide, depthWrite: false }), leaf: std({ roughness: .95, envMapIntensity: .1, side: THREE.DoubleSide }) };
   const SNOW = '#f3f7fc', IRON = '#23302b', WOOD = '#9a6a3c', GRAN = '#a9a59b', BRONZE = '#8a6a3a';
 
-  /* ---------------- a public telephone: a little shelter, an apparatus with its handset on a cord ---------------- */
-  const booth = b => { for (const x of [-.46, .46]) for (const z of [-.42, .42]) b.add('metal', b.rbox(.06, 2.25, .06, .02), '#b3201c', x, 1.13, z); b.add('metal', b.rbox(1.06, .16, .98, .06), '#b3201c', 0, 2.3, 0); b.add('plain', b.rbox(1.0, .05, .94, .03), snow ? SNOW : '#8a1814', 0, 2.41, 0); b.add('stone', b.rbox(1.1, .1, 1.04, .03), '#8e8a82', 0, .05, 0);
-    for (const x of [-.47, .47]) { b.add('glass', b.box(.012, 1.75, .78), '#cfe6ee', x, 1.3, 0); b.add('metal', b.box(.03, .04, .8), '#b3201c', x, .42, 0); b.add('metal', b.box(.03, .04, .8), '#b3201c', x, 1.35, 0); } b.add('plain', b.box(.88, 2.1, .03), '#e9e4d8', 0, 1.2, -.43);
-    b.add('metal', b.rbox(.4, .62, .16, .05), '#3a3f46', 0, 1.36, -.33); b.add('metal', b.rbox(.3, .16, .02, .02), '#c3c8cc', .02, 1.56, -.245); for (let i = 0; i < 12; i++) b.add('gloss', b.rbox(.042, .036, .02, .01), '#f4f1e8', -.0 + (i % 3) * .058, 1.42 - Math.floor(i / 3) * .052, -.245); b.add('metal', b.box(.05, .008, .02), '#111418', .07, 1.14, -.247);
-    b.pipe('gloss', [[-.14, 1.27, -.2], [-.15, 1.4, -.185], [-.14, 1.53, -.2]], .019, '#15171a', 14); for (const y of [1.25, 1.55]) b.add('gloss', b.ball(.036, 16), '#15171a', -.14, y, -.212, 0, 0, 0, [1, .8, 1.1]); b.pipe('metal', [[-.14, 1.22, -.21], [-.2, 1.0, -.16], [-.1, .86, -.2], [-.04, 1.06, -.26]], .009, '#9aa0a6', 30); b.add('glow', b.box(.9, .13, .02), '#fff3c8', 0, 2.17, .44); b.add('plain', b.box(.62, .03, .2), '#c9a24a', .08, .98, -.33); b.add('glow', b.ball(.05, 14), '#fff0c0', 0, 2.18, 0); };
-  const signT = tex(512, 80, (g, w, h) => { g.fillStyle = '#fff3c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3201c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 54px ${SANS}`; g.fillText('TÉLÉPHONE', w / 2, h / 2 + 3); }), signM = new THREE.MeshBasicMaterial({ map: signT }); const hitM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }); let said = Math.floor(Math.random() * CALLS.length);
-  let proto = null; const phones = [], setBooth = (x, z, ry, y) => { if (!proto) { const b = bag(THREE, lite); booth(b); proto = new THREE.Group(); b.into(proto, mats, (m, k) => { if (k === 'glass') m.renderOrder = 4; }); const s = new THREE.Mesh(new THREE.PlaneGeometry(.88, .13), signM); s.position.set(0, 2.17, .452); proto.add(s); }
-    const g = proto.clone(); g.position.set(x, y, z); g.rotation.y = ry; group.add(g); const hit = new THREE.Mesh(block(THREE, .8, 1.5, .6), hitM); hit.position.set(0, 1.35, -.15); hit.name = 'public-phone'; hit.userData = { hover: 0, label: 'Décrocher', onSelect: () => { click(); const t = CALLS[said = (said + 1) % CALLS.length]; if (K.speak) K.speak(t); if (K.talkTo) try { K.talkTo('📞', t); } catch (_) {} } }; g.add(hit); keys.push(hit); phones.push(g); };
-  for (const [x, sd] of [[-44, 1], [22, -1], [64, 1], [-70, -1]]) { let X = x; const busy = v => Object.values(K.metroSpots || {}).some(p => p.town && Math.hypot(p.x - v, p.z - sd * (RW + 1.5)) < 5) || (K.spots.bench || []).some(p => p.side === sd && Math.abs(p.x - v) < 2.2) || (K.spots.hydrants || []).some(p => p[2] === sd && Math.abs(p[0] - v) < 1) || C.CX.some(c => Math.abs(v - c) < C.CH + 6) || (K.spots.wait || []).some(w => w.side === sd && Math.abs(w.x - v) < 5) || (K.lampAt || []).some(([x, e]) => e === sd && Math.abs(x - v) < 1.2); for (let k = 0; k < 24 && busy(X); k++) X += 1.1; setBooth(X, sd * (RW + .95), sd > 0 ? 0 : P, 0); }
 
   /* ---------------- fire hydrants: cast iron, a domed bonnet, three caps on their chains (downtown and in the park) ---------------- */
   { const b = bag(THREE, lite), R1 = '#c4241c', R2 = '#e9c23a', g = new THREE.LatheGeometry([[0, 0], [.17, 0], [.17, .035], [.115, .05], [.105, .1], [.1, .4], [.125, .42], [.125, .455], [.105, .47], [.1, .52], [.085, .575], [.05, .615], [.03, .63], [.03, .665], [0, .67]].map(p => new THREE.Vector2(...p)), lite ? 18 : 32); b.add('gloss', g, R1); for (let i = 0; i < 8; i++) { const a = i / 8 * P * 2; b.add('metal', b.cyl(.013, .03, 8), '#8d8f94', Math.cos(a) * .145, .045, Math.sin(a) * .145); b.add('metal', b.cyl(.01, .025, 8), '#8d8f94', Math.cos(a) * .112, .465, Math.sin(a) * .112); }
@@ -84,8 +74,7 @@ export function cityScenery(K) {
     /* ---- rocks: worn, half sunk, a little moss or snow on top ---- */
         const RC = ['#8c877c', '#7a766e', '#9a9386', '#6f6c68']; const clump = (dx, dz, n, big) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + dx, d = i ? big * (.9 + (i % 3) * .35) : 0, R = i ? big * (.28 + r() * .3) : big; put(dx + Math.cos(a) * d, dz + Math.sin(a) * d, r() * 6, () => { b.add('stone', rock(R, r() * 9), RC[i % 4], 0, R * .3, 0); if (snow && R > .35) b.add('plain', b.ball(R * .62, 18), SNOW, 0, R * .86, 0, 0, 0, 0, [1.05, .24, .95]); }); } };
     for (const [x, z, n, s] of [[46, 14, 6, 1.5], [-20, 46, 5, 1.1], [40, -24, 5, 1.2], [-40, -34, 7, 1.7], [18, -58, 5, 1.2], [-26, -60, 5, 1.4], [56, 46, 6, 1.6], [16, 42, 4, .8], [60, -8, 5, 1.1]]) clump(x, z, n, s);
-    b.into(park, mats, (m, k) => { if (k === 'glass') m.renderOrder = 4; });
-    for (const [dx, dz] of [[5, 33.6], [-33.6, 10]]) { const [x, z] = W(dx, dz); setBooth(x, z, Math.atan2(-dx, -dz), Y(x, z)); } };
-  let next = 0; ticks.push((t, dt) => { if (t > next || next - t > 2) { next = t + .5; camera.getWorldPosition(cam); group.worldToLocal(cam); const d = Math.hypot(cam.x - A.x, cam.z - A.z); if (!park && d < 260) try { build(); } catch (e) { console.warn('park', e); park = new THREE.Group(); } if (park) park.visible = d < 520; for (const g of phones) g.visible = Math.hypot(cam.x - g.position.x, cam.z - g.position.z) < 160; } if (park && park.visible && Math.hypot(cam.x - A.x, cam.z - A.z + 44) < 140) for (const f of spin) f(t, dt); });
-  return { at: A, build: () => { if (!park) build(); }, phones };
+    b.into(park, mats, (m, k) => { if (k === 'glass') m.renderOrder = 4; }); };
+  let next = 0; ticks.push((t, dt) => { if (t > next || next - t > 2) { next = t + .5; camera.getWorldPosition(cam); group.worldToLocal(cam); const d = Math.hypot(cam.x - A.x, cam.z - A.z); if (!park && d < 260) try { build(); } catch (e) { console.warn('park', e); park = new THREE.Group(); } if (park) park.visible = d < 520; } if (park && park.visible && Math.hypot(cam.x - A.x, cam.z - A.z + 44) < 140) for (const f of spin) f(t, dt); });
+  return { at: A, build: () => { if (!park) build(); } };
 }

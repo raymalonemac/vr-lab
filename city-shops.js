@@ -362,7 +362,7 @@ export function shopFronts(K) {
     for (const dx of [-1.5, 1.5]) put('cyl', 'metal', .07, 3.1, .07, x + dx, 1.55, s.zf - s.side * 3.3, '#c9a227'); put('box', 'plain', 2.2, .02, 3.3, x, .012, z, '#6b1218'); for (let i = 0; i < 6; i++) put('sph', 'glow', .08, .05, .08, x - 1.2 + i * .48, 3.08, z, '#ffe3a8'); pool(x, z, 6, 6, '#ffcf8a', .5); }
   const sch = shops.find(s => s.id === 'school');
   if (sch) { const s = sch, x = sch.door.x; put('cyl', 'metal', .07, 7, .07, x + 4.6, 3.5, s.zf - s.side * .9, '#b9bcc0'); put('sph', 'metal', .16, .16, .16, x + 4.6, 7.05, s.zf - s.side * .9, '#c9a227');
-    for (let i = 0; i < 7; i++) put('box', 'plain', 1.5, .115, .03, x + 4.6 + .78, 6.8 - i * .115, s.zf - s.side * .9, i % 2 ? '#ffd75a' : '#2a1b5e'); put('box', 'plain', .62, .46, .034, x + 4.6 + .34, 6.63, s.zf - s.side * .9, '#d04f8f');   /* the school's own colours */
+    for (let i = 0; i < 7; i++) put('box', 'plain', 1.5, .115, .03, x + 4.6 + .78, 6.8 - i * .115, s.zf - s.side * .9, [0, 1, 5, 6].includes(i) ? '#1d4fa8' : '#f4f6f8'); put('box', 'plain', .62, .46, .034, x + 4.6 + .34, 6.63, s.zf - s.side * .9, '#1d4fa8');   /* blue, white and blue */
     for (const dx of [-1.25, 1.25]) { put('box', 'metal', .05, .9, .05, x + dx, .45, s.zf - s.side * .9, '#2a2a2e'); put('box', 'metal', .05, .05, 1.5, x + dx, .9, s.zf - s.side * .7, '#2a2a2e'); } }
 
   /* ---- doors: glow under the pointer, swing when pressed, say where they lead ---- */

@@ -90,12 +90,28 @@
   "l": "es"
  },
  {
+  "t": "欢迎登船！请系好安全带。",
+  "l": "zh"
+ },
+ {
+  "t": "ようこそ！シートベルトをしめてね。",
+  "l": "ja"
+ },
+ {
   "t": "Five, four, three, two, one…",
   "l": "en"
  },
  {
   "t": "Cinco, cuatro, tres, dos, uno…",
   "l": "es"
+ },
+ {
+  "t": "五、四、三、二、一……",
+  "l": "zh"
+ },
+ {
+  "t": "ご、よん、さん、に、いち…",
+  "l": "ja"
  },
  {
   "t": "Lift-off!",
@@ -106,12 +122,28 @@
   "l": "es"
  },
  {
+  "t": "发射！",
+  "l": "zh"
+ },
+ {
+  "t": "発射！",
+  "l": "ja"
+ },
+ {
   "t": "Engines off. You are weightless.",
   "l": "en"
  },
  {
   "t": "Motores apagados. Estás en ingravidez.",
   "l": "es"
+ },
+ {
+  "t": "引擎关闭。你现在失重了。",
+  "l": "zh"
+ },
+ {
+  "t": "エンジン停止。無重力だよ。",
+  "l": "ja"
  },
  {
   "t": "Look, Jupiter! It’s the biggest of all the planets.",
@@ -122,12 +154,28 @@
   "l": "es"
  },
  {
+  "t": "看，木星！它是最大的行星。",
+  "l": "zh"
+ },
+ {
+  "t": "見て、木星だよ！いちばん大きな惑星だよ。",
+  "l": "ja"
+ },
+ {
   "t": "And here is Saturn, with its beautiful rings.",
   "l": "en"
  },
  {
   "t": "Y aquí está Saturno, con sus hermosos anillos.",
   "l": "es"
+ },
+ {
+  "t": "这是土星，有美丽的光环。",
+  "l": "zh"
+ },
+ {
+  "t": "そして土星。きれいな輪があるね。",
+  "l": "ja"
  },
  {
   "t": "Over there, the red planet is Mars.",
@@ -138,12 +186,28 @@
   "l": "es"
  },
  {
+  "t": "那边红色的行星是火星。",
+  "l": "zh"
+ },
+ {
+  "t": "あそこの赤い星は火星だよ。",
+  "l": "ja"
+ },
+ {
   "t": "Look, the Sun is rising.",
   "l": "en"
  },
  {
   "t": "Mira, está saliendo el Sol.",
   "l": "es"
+ },
+ {
+  "t": "看，太阳升起来了。",
+  "l": "zh"
+ },
+ {
+  "t": "見て、太陽がのぼるよ。",
+  "l": "ja"
  },
  {
   "t": "We’re braking to go home.",
@@ -154,12 +218,28 @@
   "l": "es"
  },
  {
+  "t": "我们减速回家。",
+  "l": "zh"
+ },
+ {
+  "t": "ブレーキをかけて、おうちに帰るよ。",
+  "l": "ja"
+ },
+ {
   "t": "We’re entering the atmosphere. The air is burning all around us!",
   "l": "en"
  },
  {
   "t": "Entramos en la atmósfera. ¡El aire arde a nuestro alrededor!",
   "l": "es"
+ },
+ {
+  "t": "我们进入大气层了。周围的空气在燃烧！",
+  "l": "zh"
+ },
+ {
+  "t": "大気圏に入るよ。まわりの空気が燃えてる！",
+  "l": "ja"
  },
  {
   "t": "We made it! Here is the blue sky.",
@@ -170,12 +250,28 @@
   "l": "es"
  },
  {
+  "t": "过来了！蓝天出现了。",
+  "l": "zh"
+ },
+ {
+  "t": "抜けた！青い空だよ。",
+  "l": "ja"
+ },
+ {
   "t": "Engines on again, for the landing.",
   "l": "en"
  },
  {
   "t": "Encendemos los motores para aterrizar.",
   "l": "es"
+ },
+ {
+  "t": "重新点火，准备着陆。",
+  "l": "zh"
+ },
+ {
+  "t": "もう一度エンジンをつけて、着陸するよ。",
+  "l": "ja"
  },
  {
   "t": "Landed! Welcome back to Earth.",
@@ -186,12 +282,28 @@
   "l": "es"
  },
  {
+  "t": "着陆了！欢迎回到地球。",
+  "l": "zh"
+ },
+ {
+  "t": "着陸！おかえり、地球へ。",
+  "l": "ja"
+ },
+ {
   "t": "Hop on! The bike slows down by itself near people. To get off, aim at the red button on the handlebar and press, whenever you like.",
   "l": "en"
  },
  {
   "t": "¡En marcha! La bici frena sola ante la gente. Para bajar, apunta al botón rojo del manillar y pulsa cuando quieras.",
   "l": "es"
+ },
+ {
+  "t": "出发！自行车遇到行人会自动减速。想下车时，对准车把上的红色按钮按一下。",
+  "l": "zh"
+ },
+ {
+  "t": "しゅっぱつ！人の前では自転車が自分でゆっくりになるよ。おりたい時は、ハンドルの赤いボタンをねらって押してね。",
+  "l": "ja"
  },
  {
   "t": "Welcome to the pink car. It brakes by itself for people. To get out, aim at the orange EXIT button on the screen and press, whenever you like.",
@@ -202,12 +314,28 @@
   "l": "es"
  },
  {
+  "t": "欢迎乘坐粉色汽车。它遇到行人会自动刹车。想下车时，对准屏幕上橙色的“离开”按钮按一下。",
+  "l": "zh"
+ },
+ {
+  "t": "ピンクの車へようこそ。人の前では自分で止まるよ。おりたい時は、画面のオレンジの「出る」を押してね。",
+  "l": "ja"
+ },
+ {
   "t": "Careful! This ride goes very fast and very high. If it’s too much, aim at the big red button right in front of you and press: the ride stops at once. You can stop it whenever you like.",
   "l": "en"
  },
  {
   "t": "¡Atención! Esta atracción va muy rápido y muy alto. Si es demasiado, apunta al gran botón rojo delante de ti y pulsa: para enseguida. Puedes pararla cuando quieras.",
   "l": "es"
+ },
+ {
+  "t": "注意！这个过山车又快又高。如果受不了，对准面前的红色大按钮按一下，马上就停。你随时都可以停下来。",
+  "l": "zh"
+ },
+ {
+  "t": "注意！とても速くて高いよ。こわくなったら、目の前の大きな赤いボタンをねらって押せばすぐ止まるよ。いつでも止められるよ。",
+  "l": "ja"
  },
  {
   "t": "Welcome to the Caterpillar, the gentle little ride. Two quiet laps. If you want to get off, aim at the red button in front of you and press.",
@@ -218,12 +346,28 @@
   "l": "es"
  },
  {
+  "t": "欢迎乘坐毛毛虫，温柔的小过山车。慢慢转两圈。想下来时，对准面前的红按钮按一下。",
+  "l": "zh"
+ },
+ {
+  "t": "いもむしコースターへようこそ。ゆっくり2周するよ。おりたい時は、目の前の赤いボタンをねらって押してね。",
+  "l": "ja"
+ },
+ {
   "t": "Welcome aboard the drone. To get out, touch the screen in front of you: the drone lands by itself, gently. You can leave whenever you like.",
   "l": "en"
  },
  {
   "t": "Bienvenido a bordo del dron. Para salir, toca la pantalla delante de ti: el dron aterriza solo, con suavidad. Puedes salir cuando quieras.",
   "l": "es"
+ },
+ {
+  "t": "欢迎乘坐无人机。想离开时，点面前的屏幕，无人机会自己轻轻降落。你随时可以离开。",
+  "l": "zh"
+ },
+ {
+  "t": "ドローンへようこそ。出る時は目の前の画面をタッチすると、自分でそっと着陸するよ。いつでも出られるよ。",
+  "l": "ja"
  },
  {
   "t": "Here’s the drone! Get on board, then fly through the golden ring. The clock starts at the first ring.",
@@ -234,12 +378,28 @@
   "l": "es"
  },
  {
+  "t": "无人机来了！上机后飞过金色圆环。穿过第一个圆环就开始计时。",
+  "l": "zh"
+ },
+ {
+  "t": "ドローンが来たよ！乗って、金のリングをくぐってね。最初のリングで時計がスタートするよ。",
+  "l": "ja"
+ },
+ {
   "t": "Police! One moment, please.",
   "l": "en"
  },
  {
   "t": "¡Policía! Un momento, por favor.",
   "l": "es"
+ },
+ {
+  "t": "警察！请等一下。",
+  "l": "zh"
+ },
+ {
+  "t": "警察です！ちょっと待ってね。",
+  "l": "ja"
  },
  {
   "t": "You’re skating! Push forward to pick up speed, and turn gently. To leave, go back to the entrance or press get off.",
@@ -250,12 +410,28 @@
   "l": "es"
  },
  {
+  "t": "你在溜冰了！向前推加速，慢慢转弯。想离开就回到入口，或按“下来”。",
+  "l": "zh"
+ },
+ {
+  "t": "すべってるよ！前に押してスピードを上げ、ゆっくり曲がってね。出る時は入口にもどるか「おりる」を押してね。",
+  "l": "ja"
+ },
+ {
   "t": "Bravo! New record!",
   "l": "en"
  },
  {
   "t": "¡Bravo! ¡Nuevo récord!",
   "l": "es"
+ },
+ {
+  "t": "太棒了！新纪录！",
+  "l": "zh"
+ },
+ {
+  "t": "すごい！新記録！",
+  "l": "ja"
  },
  {
   "t": "Bravo! You finished the rings.",
@@ -266,12 +442,28 @@
   "l": "es"
  },
  {
+  "t": "太棒了！你完成了圆环挑战。",
+  "l": "zh"
+ },
+ {
+  "t": "すごい！リングをクリアしたよ。",
+  "l": "ja"
+ },
+ {
   "t": "Downtown",
   "l": "en"
  },
  {
   "t": "Centro",
   "l": "es"
+ },
+ {
+  "t": "市中心",
+  "l": "zh"
+ },
+ {
+  "t": "街の中心",
+  "l": "ja"
  },
  {
   "t": "Direct to: Downtown",
@@ -282,12 +474,28 @@
   "l": "es"
  },
  {
+  "t": "直达：市中心",
+  "l": "zh"
+ },
+ {
+  "t": "街の中心まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: Downtown",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: Centro",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：市中心",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は街の中心まで直行です",
+  "l": "ja"
  },
  {
   "t": "Winter Garden",
@@ -298,12 +506,28 @@
   "l": "es"
  },
  {
+  "t": "冬日花园",
+  "l": "zh"
+ },
+ {
+  "t": "冬の庭園",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: Winter Garden",
   "l": "en"
  },
  {
   "t": "Directo a: Jardín de Invierno",
   "l": "es"
+ },
+ {
+  "t": "直达：冬日花园",
+  "l": "zh"
+ },
+ {
+  "t": "冬の庭園まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: Winter Garden",
@@ -314,12 +538,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：冬日花园",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は冬の庭園まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "The Hospital",
   "l": "en"
  },
  {
   "t": "El Hospital",
   "l": "es"
+ },
+ {
+  "t": "医院",
+  "l": "zh"
+ },
+ {
+  "t": "病院",
+  "l": "ja"
  },
  {
   "t": "Direct to: The Hospital",
@@ -330,12 +570,28 @@
   "l": "es"
  },
  {
+  "t": "直达：医院",
+  "l": "zh"
+ },
+ {
+  "t": "病院まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: The Hospital",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: El Hospital",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：医院",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は病院まで直行です",
+  "l": "ja"
  },
  {
   "t": "Roller Coaster",
@@ -346,12 +602,28 @@
   "l": "es"
  },
  {
+  "t": "过山车",
+  "l": "zh"
+ },
+ {
+  "t": "ジェットコースター",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: Roller Coaster",
   "l": "en"
  },
  {
   "t": "Directo a: Montaña Rusa",
   "l": "es"
+ },
+ {
+  "t": "直达：过山车",
+  "l": "zh"
+ },
+ {
+  "t": "ジェットコースターまで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: Roller Coaster",
@@ -362,12 +634,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：过山车",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車はジェットコースターまで直行です",
+  "l": "ja"
+ },
+ {
   "t": "Dino Valley",
   "l": "en"
  },
  {
   "t": "Valle de los Dinos",
   "l": "es"
+ },
+ {
+  "t": "恐龙谷",
+  "l": "zh"
+ },
+ {
+  "t": "恐竜の谷",
+  "l": "ja"
  },
  {
   "t": "Direct to: Dino Valley",
@@ -378,12 +666,28 @@
   "l": "es"
  },
  {
+  "t": "直达：恐龙谷",
+  "l": "zh"
+ },
+ {
+  "t": "恐竜の谷まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: Dino Valley",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: Valle de los Dinos",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：恐龙谷",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は恐竜の谷まで直行です",
+  "l": "ja"
  },
  {
   "t": "The Campsite",
@@ -394,12 +698,28 @@
   "l": "es"
  },
  {
+  "t": "露营地",
+  "l": "zh"
+ },
+ {
+  "t": "キャンプ場",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: The Campsite",
   "l": "en"
  },
  {
   "t": "Directo a: El Camping",
   "l": "es"
+ },
+ {
+  "t": "直达：露营地",
+  "l": "zh"
+ },
+ {
+  "t": "キャンプ場まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: The Campsite",
@@ -410,12 +730,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：露营地",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車はキャンプ場まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "Bandstand Park",
   "l": "en"
  },
  {
   "t": "Parque del Quiosco",
   "l": "es"
+ },
+ {
+  "t": "凉亭公园",
+  "l": "zh"
+ },
+ {
+  "t": "あずまや公園",
+  "l": "ja"
  },
  {
   "t": "Direct to: Bandstand Park",
@@ -426,12 +762,28 @@
   "l": "es"
  },
  {
+  "t": "直达：凉亭公园",
+  "l": "zh"
+ },
+ {
+  "t": "あずまや公園まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: Bandstand Park",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: Parque del Quiosco",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：凉亭公园",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車はあずまや公園まで直行です",
+  "l": "ja"
  },
  {
   "t": "The Great Bridge",
@@ -442,12 +794,28 @@
   "l": "es"
  },
  {
+  "t": "大桥",
+  "l": "zh"
+ },
+ {
+  "t": "大きな橋",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: The Great Bridge",
   "l": "en"
  },
  {
   "t": "Directo a: El Gran Puente",
   "l": "es"
+ },
+ {
+  "t": "直达：大桥",
+  "l": "zh"
+ },
+ {
+  "t": "大きな橋まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: The Great Bridge",
@@ -458,12 +826,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：大桥",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は大きな橋まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "The Waterfall",
   "l": "en"
  },
  {
   "t": "La Cascada",
   "l": "es"
+ },
+ {
+  "t": "瀑布",
+  "l": "zh"
+ },
+ {
+  "t": "滝",
+  "l": "ja"
  },
  {
   "t": "Direct to: The Waterfall",
@@ -474,12 +858,28 @@
   "l": "es"
  },
  {
+  "t": "直达：瀑布",
+  "l": "zh"
+ },
+ {
+  "t": "滝まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: The Waterfall",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: La Cascada",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：瀑布",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は滝まで直行です",
+  "l": "ja"
  },
  {
   "t": "The Lookout",
@@ -490,12 +890,28 @@
   "l": "es"
  },
  {
+  "t": "观景台",
+  "l": "zh"
+ },
+ {
+  "t": "展望台",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: The Lookout",
   "l": "en"
  },
  {
   "t": "Directo a: El Mirador",
   "l": "es"
+ },
+ {
+  "t": "直达：观景台",
+  "l": "zh"
+ },
+ {
+  "t": "展望台まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: The Lookout",
@@ -506,12 +922,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：观景台",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は展望台まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "The Airport",
   "l": "en"
  },
  {
   "t": "El Aeropuerto",
   "l": "es"
+ },
+ {
+  "t": "机场",
+  "l": "zh"
+ },
+ {
+  "t": "空港",
+  "l": "ja"
  },
  {
   "t": "Direct to: The Airport",
@@ -522,12 +954,28 @@
   "l": "es"
  },
  {
+  "t": "直达：机场",
+  "l": "zh"
+ },
+ {
+  "t": "空港まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: The Airport",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: El Aeropuerto",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：机场",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は空港まで直行です",
+  "l": "ja"
  },
  {
   "t": "Space Base",
@@ -538,12 +986,28 @@
   "l": "es"
  },
  {
+  "t": "航天基地",
+  "l": "zh"
+ },
+ {
+  "t": "宇宙基地",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: Space Base",
   "l": "en"
  },
  {
   "t": "Directo a: Base Espacial",
   "l": "es"
+ },
+ {
+  "t": "直达：航天基地",
+  "l": "zh"
+ },
+ {
+  "t": "宇宙基地まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: Space Base",
@@ -554,12 +1018,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：航天基地",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は宇宙基地まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "Aquarium",
   "l": "en"
  },
  {
   "t": "Acuario",
   "l": "es"
+ },
+ {
+  "t": "水族馆",
+  "l": "zh"
+ },
+ {
+  "t": "水族館",
+  "l": "ja"
  },
  {
   "t": "Direct to: Aquarium",
@@ -570,12 +1050,28 @@
   "l": "es"
  },
  {
+  "t": "直达：水族馆",
+  "l": "zh"
+ },
+ {
+  "t": "水族館まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: Aquarium",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: Acuario",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：水族馆",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は水族館まで直行です",
+  "l": "ja"
  },
  {
   "t": "Cinema Square",
@@ -586,12 +1082,28 @@
   "l": "es"
  },
  {
+  "t": "电影广场",
+  "l": "zh"
+ },
+ {
+  "t": "映画広場",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: Cinema Square",
   "l": "en"
  },
  {
   "t": "Directo a: Plaza del Cine",
   "l": "es"
+ },
+ {
+  "t": "直达：电影广场",
+  "l": "zh"
+ },
+ {
+  "t": "映画広場まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: Cinema Square",
@@ -602,12 +1114,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：电影广场",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は映画広場まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "The Windmill",
   "l": "en"
  },
  {
   "t": "El Molino",
   "l": "es"
+ },
+ {
+  "t": "风车",
+  "l": "zh"
+ },
+ {
+  "t": "風車",
+  "l": "ja"
  },
  {
   "t": "Direct to: The Windmill",
@@ -618,12 +1146,28 @@
   "l": "es"
  },
  {
+  "t": "直达：风车",
+  "l": "zh"
+ },
+ {
+  "t": "風車まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: The Windmill",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: El Molino",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：风车",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は風車まで直行です",
+  "l": "ja"
  },
  {
   "t": "The Farm",
@@ -634,12 +1178,28 @@
   "l": "es"
  },
  {
+  "t": "农场",
+  "l": "zh"
+ },
+ {
+  "t": "農場",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: The Farm",
   "l": "en"
  },
  {
   "t": "Directo a: La Granja",
   "l": "es"
+ },
+ {
+  "t": "直达：农场",
+  "l": "zh"
+ },
+ {
+  "t": "農場まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: The Farm",
@@ -650,12 +1210,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：农场",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は農場まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "Lighthouse Lake",
   "l": "en"
  },
  {
   "t": "Lago del Faro",
   "l": "es"
+ },
+ {
+  "t": "灯塔湖",
+  "l": "zh"
+ },
+ {
+  "t": "灯台の湖",
+  "l": "ja"
  },
  {
   "t": "Direct to: Lighthouse Lake",
@@ -666,12 +1242,28 @@
   "l": "es"
  },
  {
+  "t": "直达：灯塔湖",
+  "l": "zh"
+ },
+ {
+  "t": "灯台の湖まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: Lighthouse Lake",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: Lago del Faro",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：灯塔湖",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は灯台の湖まで直行です",
+  "l": "ja"
  },
  {
   "t": "White Peak",
@@ -682,12 +1274,28 @@
   "l": "es"
  },
  {
+  "t": "白峰",
+  "l": "zh"
+ },
+ {
+  "t": "白い峰",
+  "l": "ja"
+ },
+ {
   "t": "Direct to: White Peak",
   "l": "en"
  },
  {
   "t": "Directo a: El Pico Blanco",
   "l": "es"
+ },
+ {
+  "t": "直达：白峰",
+  "l": "zh"
+ },
+ {
+  "t": "白い峰まで直行",
+  "l": "ja"
  },
  {
   "t": "The next train goes straight to: White Peak",
@@ -698,12 +1306,28 @@
   "l": "es"
  },
  {
+  "t": "下一班车直达：白峰",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車は白い峰まで直行です",
+  "l": "ja"
+ },
+ {
   "t": "The Manor",
   "l": "en"
  },
  {
   "t": "La Mansión",
   "l": "es"
+ },
+ {
+  "t": "鬼屋",
+  "l": "zh"
+ },
+ {
+  "t": "おばけ屋敷",
+  "l": "ja"
  },
  {
   "t": "Direct to: The Manor",
@@ -714,12 +1338,28 @@
   "l": "es"
  },
  {
+  "t": "直达：鬼屋",
+  "l": "zh"
+ },
+ {
+  "t": "おばけ屋敷まで直行",
+  "l": "ja"
+ },
+ {
   "t": "The next train goes straight to: The Manor",
   "l": "en"
  },
  {
   "t": "El próximo tren va directo a: La Mansión",
   "l": "es"
+ },
+ {
+  "t": "下一班车直达：鬼屋",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの電車はおばけ屋敷まで直行です",
+  "l": "ja"
  },
  {
   "t": "The two boosters let go. Watch them leave!",
@@ -730,11 +1370,27 @@
   "l": "es"
  },
  {
+  "t": "两枚助推器分离了。看它们飞走！",
+  "l": "zh"
+ },
+ {
+  "t": "二つのブースターがはなれたよ。見て！",
+  "l": "ja"
+ },
+ {
   "t": "The satellites slide out one by one, and open their wings to the sun!",
   "l": "en"
  },
  {
   "t": "Los satélites salen uno por uno y abren sus alas al sol.",
   "l": "es"
+ },
+ {
+  "t": "卫星一颗接一颗滑出，向着太阳张开翅膀！",
+  "l": "zh"
+ },
+ {
+  "t": "人工衛星がひとつずつすべり出て、太陽に羽を広げるよ！",
+  "l": "ja"
  }
 ]

@@ -62,7 +62,7 @@ export function traffic(K) {
     put('cone', 'metal', .3, 7, .3, px, 3.5, pz, '#3f444b'); put('cyl', 'metal', .5, .5, .5, px, .25, pz, '#3f444b'); put('box', 'metal', ax ? d + .9 : .14, .14, az ? d + .9 : .14, px + ax * (d + .9) / 2, 6.75, pz + az * (d + .9) / 2, '#3f444b');
     for (const [dd, y] of [[d, 6.1], [.0, 3.5]]) { const hx = px + ax * dd + (dd ? 0 : fx * .34), hz = pz + az * dd + (dd ? 0 : fz * .34);
       ((K.stands ??= {}).light ??= []).push([hx, y, hz, Math.atan2(-fz, fx), '#17191c']);
-      ['r', 'y', 'g'].forEach((k, n) => lamps.push({ i, axis, k, x: hx + fx * .115, y: y + .34 - n * .34, z: hz + fz * .115 })); heads.push({ i, axis, x: hx + fx * .3, y, z: hz + fz * .3 }); }
+      ['r', 'y', 'g'].forEach((k, n) => lamps.push({ i, axis, k, x: hx + fx * .115, y: y + .34 - n * .34, z: hz + fz * .115 })); heads.push({ i, axis, fx, fz, x: hx + fx * .3, y, z: hz + fz * .3 }); }
     /* the walk / don't-walk boxes on the post: one for each way you can cross from this corner */
     peds.push({ i, axis: 0, x: px + .27 * (px > CX[i] ? 1 : -1), y: 2.7, z: pz }, { i, axis: 1, x: px, y: 2.7, z: pz + .27 * (pz > 0 ? -1 : 1) });
   };
@@ -80,12 +80,15 @@ export function traffic(K) {
   const glowT = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const dots = (n, size) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const p = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true })); p.frustumCulled = false; p.renderOrder = 3; group.add(p); geo.pts = p; return geo; };
-  const headGlow = dots(heads.length, 2.6); heads.forEach((h, n) => headGlow.attributes.position.setXYZ(n, h.x, h.y, h.z));
+  const headGlow = dots(heads.length, 1.7); heads.forEach((h, n) => headGlow.attributes.position.setXYZ(n, h.x, h.y, h.z));
   let shown = '';
   const showLights = t => { const st = CX.map((_, i) => phase(i, t)), key = st.join(''); if (key === shown) return; shown = key;
     lamps.forEach((l, n) => lampMesh.setColorAt(n, st[l.i][l.axis] === l.k ? LIT[l.k] : DIM[l.k])); lampMesh.instanceColor.needsUpdate = true;
     peds.forEach((p, n) => pedMesh.setColorAt(n, st[p.i][p.axis] === 'g' ? WALK : DONT)); pedMesh.instanceColor.needsUpdate = true;
-    heads.forEach((h, n) => { const c = LIT[st[h.i][h.axis]]; headGlow.attributes.color.setXYZ(n, c.r * .8, c.g * .8, c.b * .8); }); headGlow.attributes.color.needsUpdate = true; };
+    };
+  /* a lamp shines forward only: from behind its box you see the box */
+  const eye = new THREE.Vector3(); const shine = t => { K.camera.getWorldPosition(eye); group.worldToLocal(eye); heads.forEach((h, n) => { const dx = eye.x - h.x, dz = eye.z - h.z, f = Math.max(0, Math.min(1, (dx * h.fx + dz * h.fz) / (Math.hypot(dx, dz) || 1) * 1.6 - .1)) * .7, c = LIT[phase(h.i, t)[h.axis]]; headGlow.attributes.color.setXYZ(n, c.r * f, c.g * f, c.b * f); }); headGlow.attributes.color.needsUpdate = true; }; ticks.push(t => shine(t));
+
 
   /* ---------------- lanes ---------------- */
   const ZL = 96, lanes = [];

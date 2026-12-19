@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}</style><script type=module>
+import * as THREE from '../lib/three.module.js'; import { crowd } from '../people/crowd.js';
+const q=new URLSearchParams(location.search), R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setSize(innerWidth,innerHeight); document.body.append(R.domElement); R.toneMapping=THREE.ACESFilmicToneMapping;
+const S=new THREE.Scene(); S.background=new THREE.Color('#9db4c8'); S.add(new THREE.HemisphereLight('#dfeaff','#8a8478',1.6)); const d=new THREE.DirectionalLight('#fff2dc',2.6); d.position.set(3,5,4); S.add(d); const g=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:'#8d8f92'})); g.rotation.x=-Math.PI/2; S.add(g);
+const C=new THREE.PerspectiveCamera(+(q.get('f')||34),innerWidth/innerHeight,.05,50); C.position.set(...(q.get('c')||'0,1.3,5.2').split(',').map(Number)); C.lookAt(...(q.get('l')||'0,.9,0').split(',').map(Number)); S.add(C);
+const F=crowd({THREE,parent:S,camera:C}); const ids=(q.get('ids')||'m3,f2,m9,k1,f6').split(','), n=ids.length; const P=ids.map((i,k)=>F.add(i,{x:(k-(n-1)/2)*1.05,z:0,yaw:+(q.get('yaw')||0),mode:q.get('m')||'stand',v:q.get('m')==='walk'?1.25:0,style:0,seed:.13+k*.17,look:0,noLook:1})); window.P=P;window.F=F;
+let t=40; window.step=(k,dt=.033)=>{for(let i=0;i<k;i++)F.update(t+=dt,dt)}; window.draw=()=>R.render(S,C); window.ok=1;
+</script>
