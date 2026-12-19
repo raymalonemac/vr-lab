@@ -6,14 +6,16 @@
    of them on a breath of silence: from then on they may play whenever a room
    asks. And any that was refused, or put to sleep, is started at the next tap.
    --------------------------------------------------------------------------- */
+import { sound } from './sound.js';
 /* a tenth of a second of true silence (an empty file is refused) */
 const HUSH = (() => { const n = 800, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }); w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
 const all = [], spare = [];
-const make = () => { const el = new Audio(), play = el.play.bind(el), pause = el.pause.bind(el), o = { el, play, want: false, woken: false }; el.preload = 'none'; el.playsInline = true;
+const make = () => { const el = new Audio(), play = el.play.bind(el), pause = el.pause.bind(el), o = { el, play, hold: pause, want: false, woken: false }; el.preload = 'none'; el.playsInline = true;
   el.play = () => { o.want = true; return play(); }; el.pause = () => { o.want = false; pause(); }; all.push(o); return o; };
 for (let i = 0; i < 7; i++) spare.push(make());
 /* a player for a radio: one each, kept for good */
 export const radioPlayer = () => (spare.shift() || make()).el;
-const wake = () => { for (const o of all) { if (o.want) { if (o.el.paused && o.el.getAttribute('src')) { const p = o.play(); if (p && p.catch) p.catch(() => {}); } o.woken = true; }
-  else if (!o.woken) { o.woken = true; o.el.src = HUSH; const p = o.play(), off = () => { if (!o.want && o.el.getAttribute('src') === HUSH) o.el.removeAttribute('src'); }; if (p && p.then) p.then(off, () => { o.woken = false; off(); }); } } };
-for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+/* pressed: inside a press, where a player may be started for the first time; away: the phone was put away */
+sound.onWake((pressed, away) => { for (const o of all) { if (away) { if (!o.el.paused) o.hold(); continue; }
+  if (o.want) { if (o.el.paused && !o.el.error && o.el.getAttribute('src')) { const p = o.play(); if (p && p.catch) p.catch(() => {}); } if (pressed) o.woken = true; }
+  else if (pressed && !o.woken) { o.woken = true; o.el.src = HUSH; const p = o.play(), off = () => { if (!o.want && o.el.getAttribute('src') === HUSH) o.el.removeAttribute('src'); }; if (p && p.then) p.then(off, () => { o.woken = false; off(); }); } } });

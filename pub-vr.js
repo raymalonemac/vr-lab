@@ -235,9 +235,12 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     return {
       window(mesh, x, glass) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh.material.map = tx; mesh.material.needsUpdate = true;
         wins.push({ x, g: cv.getContext('2d'), tex: tx, glass }); },
-      start() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-          if (!bus) { bus = ac.createGain(); bus.gain.value = .5; bus.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } } catch (_) {} },
-      stop() { things.length = 0; if (ac && ac.state === 'running') ac.suspend(); },
+      start() { try { ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); if (ac.state === 'suspended') ac.resume();
+          if (!bus) { bus = ac.createGain(); bus.gain.value = .5; bus.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            /* the room itself, from the first second: the low murmur of people talking, and the air */
+            for (const [f, q, v, r, w] of [[260, .8, .10, .83, .04], [520, 1.1, .06, 1.31, .03], [900, 1.4, .022, 2.1, .012], [120, .5, .09, .11, .01]]) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), og = ac.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .8 + r * .1; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = v; o.frequency.value = r; og.gain.value = w; o.connect(og).connect(g.gain); s.connect(b).connect(g).connect(bus); s.start(); o.start(); } }
+          bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(.5, ac.currentTime, .3); } catch (_) {} },
+      stop() { things.length = 0; if (bus) { bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(0, ac.currentTime, .12); } },   /* the context is everybody's: never put to sleep */
       update(t, dt) {
         if ((nextWalk -= dt) < 0) { spawn('walk'); nextWalk = R(4, 13); }
         if ((nextCar -= dt) < 0) { spawn('car'); nextCar = R(9, 24); }
@@ -694,10 +697,10 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     const next = () => { clearTimeout(wait); if (!inside || muted) return; at++; tryOne(); };
     function tryOne() {
       clearTimeout(wait);
-      if (at >= URLS.length) return;
+      if (at >= URLS.length) { at = 0; wait = setTimeout(tryOne, 12000); return; }   /* none answers: all over again in a while */
       el.src = URLS[at]; el.volume = .1;
-      const p = el.play(); if (p && p.catch) p.catch(() => next());
-      wait = setTimeout(() => { if (el.paused || el.readyState < 3) next(); }, 9000);   /* a station that never starts counts as silent */
+      const p = el.play(); if (p && p.catch) p.catch(() => {});   /* refused for want of a press: radio-wake.js starts it; a dead station says 'error' */
+      wait = setTimeout(() => { if (!el.paused && el.readyState < 3) next(); }, 7000);   /* a station that never starts counts as silent */
     }
     function start() {
       if (!inside || muted) return;

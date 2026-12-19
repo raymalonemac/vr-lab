@@ -17,7 +17,7 @@ export const SPARE = [ST.doux, ST.pop, ST.paradis];
 let el = null, cur = null, k = 0, muted = false; try { localStorage.removeItem('vrlab.rooms.mute'); } catch (_) {}
 const subs = new Set();
 let dog = 0;
-const next = () => { if (!cur || muted) return; if (++k >= 2 + SPARE.length) return; play(); };   /* this server is not answering: another; none of them: the house station */
+const next = () => { if (!cur || muted) return; if (++k >= 2 + SPARE.length) { k = 0; clearTimeout(dog); dog = setTimeout(play, 12000); return; } play(); };   /* this server is not answering: another; none of them: all over again in a while */
 const play = () => { clearTimeout(dog); if (!cur || muted) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } return; }
   if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (cur && !muted && el.getAttribute('src')) { clearTimeout(dog); dog = setTimeout(next, 250); } }); el.addEventListener('playing', () => { clearTimeout(dog); }); el.addEventListener('ended', () => { if (cur && !muted) { k = 0; play(); } });
     el.addEventListener('waiting', () => { if (!cur || muted) return; clearTimeout(dog); dog = setTimeout(next, 9000); }); }

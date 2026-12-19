@@ -199,8 +199,11 @@ export function makeVoice({ net, avatars, onStatus = () => {}, allow = () => tru
     for (const id of near()) { net.sig(id, { hello: 1 }); greet(id); }
   };
 
-  v.start = async () => {
+  v.start = async quiet => {
     if (v.on) return true;
+    /* nobody here yet, on a phone: ready to talk, but the microphone stays shut until somebody comes
+       (opening and closing it at the door put the iPhone's whole sound to sleep) */
+    if (quiet) { audio(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); want = true; v.on = true; v.resting = true; say('alone'); return true; }
     say('asking');
     const s = await open();
     if (!s) return false;

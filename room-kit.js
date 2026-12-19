@@ -158,8 +158,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .16, m: .6, l: 1.6 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); }
   };
   /* sound made on the spot: one context for the room, opened on the press that brings you in */
-  let ac = null, out = null;
-  const audio = () => { if (!ac) { try { ac = (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); out = ac.createGain();   /* one context for the whole lab: a browser only allows a handful, and running out is what made sound cut */ out.gain.value = 0; out.connect(ac.destination); } catch (_) { return null; } } return { ac, out }; };
+  let ac = null, out = null, open = false;   /* open: you are in the room */
+  const audio = () => { if (!ac) { try { ac = (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); out = ac.createGain();   /* one context for the whole lab: a browser only allows a handful, and running out is what made sound cut */ out.gain.value = open ? 1 : 0;   /* many rooms make their first sound once you are in: it must be heard (it was silent for the whole first visit) */ out.connect(ac.destination); } catch (_) { return null; } } return { ac, out }; };
   const update = (t, dt, hovered, ray, held) => {
     for (const f of ticks) f(t, dt, hovered, ray, held);
     for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.color.setScalar(1 + d.hover * .7); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }
@@ -169,8 +169,8 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
     drawsAt: ray => !!canvas && ray.intersectObject(canvas, false).length > 0,
     group, console: keys, update,
-    arm: async () => { if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
-    allOff: () => { for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
+    arm: async () => { open = true; if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
+    allOff: () => { open = false; for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
     hud, start, floor: { w: W, d: D, margin },
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
