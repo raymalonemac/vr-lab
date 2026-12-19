@@ -4330,6 +4330,7 @@ function reportResolution(session, scale, native) {
 
 renderer.xr.addEventListener('sessionstart', () => {
   company.resume && company.resume();
+  { const s = renderer.xr.getSession(), press = () => sound.wake(true); for (const e of ['select', 'selectend', 'squeeze']) s.addEventListener(e, press); s.addEventListener('visibilitychange', () => sound.wake(false)); sound.wake(false); }   /* no finger on a page in there: the triggers wake the sound */
   mode = 'vr';
   company.enter();
   if (gyro.on) stopGyro();          /* the headset owns the camera now */

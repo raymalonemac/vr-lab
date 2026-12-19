@@ -294,7 +294,7 @@ export function makeCompany({
   co.loadLook = code => net ? net.loadLook(code) : Promise.resolve({ ok: false, why: 'Pas de connexion au Mac mini.' });
 
   co.startVoice = async () => {
-    const ok = await voice.start();
+    const ok = await voice.start(TOUCH && !!navigator.audioSession && !near() && !(co.onPhone.busy && co.onPhone.busy()));
     co.voiceOn = ok;
     co.muted = false;
     onChange(co);
