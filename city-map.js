@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------------------
    THE REAL MAP: the whole land as it is built (heights, lakes, rivers, roads,
    rails, every house), with a name on each place and a dot on each player.
-   Only to look at: nothing on it takes you anywhere, and it keeps the land's
+   Only to look at, for everybody but Ray (phone.js gives him a button, then a
+   touch on the map takes him there: landing() finds the nearest spot fit to stand on). It keeps the land's
    secrets (the alley's drone and car are not drawn, on purpose).
 
      const M = cityMap(K, { spotOf });
@@ -52,5 +53,8 @@ export function cityMap(K, { spotOf, names = new Map() }) {
     /* a scale, so a distance means something */
     { const m = [10, 20, 50, 100, 200, 500, 1000].find(q => q * k > 90) || 1000; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.roundRect(X + 18, Y + h - 62, m * k + 36, 46, 14); g.fill(); g.fillStyle = '#1c2436'; g.fillRect(X + 36, Y + h - 28, m * k, 4); g.font = `700 22px ${F}`; g.fillText(m >= 1000 ? '1 km' : m + ' m', X + 36 + m * k / 2, Y + h - 44); }
     g.restore(); }
-  return { paint, doorOf, bounds: B };
+  /* the nearest place to a point where a person can stand: not in a house, not in the water, not off the land */
+  const landing = (x, z) => { x = cl(x, B.x0 + 30, B.x1 - 30); z = cl(z, B.z0 + 30, B.z1 - 30); const free = (a, b) => a > B.x0 + 20 && a < B.x1 - 20 && b > B.z0 + 20 && b < B.z1 - 20 && ![...K.solids, ...(K.allRoofs || [])].some(([x0, x1, z0, z1]) => a > x0 - .9 && a < x1 + .9 && b > z0 - .9 && b < z1 + .9) && !(K.lakeAt && K.lakeAt(a, b)) && W.lakeK(a, b) > 1.03;
+    for (let r = 0; r < 260; r += r < 20 ? 1 : 4) for (let i = 0, n = r ? Math.max(8, Math.ceil(r * 1.6)) : 1; i < n; i++) { const q = i / n * Math.PI * 2, a = x + Math.cos(q) * r, b = z + Math.sin(q) * r; if (free(a, b)) return { x: a, z: b }; } return null; };
+  return { paint, doorOf, landing, bounds: B };
 }

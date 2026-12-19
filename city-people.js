@@ -15,6 +15,7 @@
    Come close and they speak: a bubble over the head, a hello, a kind word,
    where to find a place, what a button does (city-talk.js).
    --------------------------------------------------------------------------- */
+import { dogs as makePack } from './beasts.js';
 import { streetTalk } from './city-talk.js';
 import { crowd, castFor, COLS, lookOf } from './people/crowd.js';
 import { PHONE } from './lean.js';
@@ -52,7 +53,7 @@ export function people(K) {
   let talk = null; try { talk = streetTalk(K, folk); } catch (e) { console.warn('city: talk did not build', e); }
 
   /* ---- the shapes ---- */
-  const N = folk.length, dogs = folk.filter(p => p.dog);
+  const N = folk.length, dogs = folk.filter(p => p.dog), pack = makePack(THREE, { lite: low || PHONE, env: K.ENV }); dogs.forEach((p, i) => { p.dog.real = pack.add(group, i ? { coat: '#3a2418', fur: .42, scale: .92 } : { scale: 1 }); p.dog.real.hide = true; });
   const tubeG = new THREE.CylinderGeometry(.5, .4, 1, low ? 6 : 8).translate(0, -.5, 0), ballG = new THREE.SphereGeometry(.5, low ? 8 : 10, low ? 6 : 8);
   const mat = () => new THREE.MeshStandardMaterial({ roughness: .85 });
   const tubes = new THREE.InstancedMesh(tubeG, mat(), N * 10 + dogs.length * 7), balls = new THREE.InstancedMesh(ballG, mat(), N * 4 + dogs.length * 2);
@@ -98,13 +99,8 @@ export function people(K) {
     L.compose(v.set(p.x, p.y + .02, p.z), q.identity(), sc.set(.9 * s, 1, .9 * s)); shades.setMatrixAt(i, L);
   };
   /* a dog trots a little ahead of whoever holds the lead */
-  const dogPose = (p, n) => { const d = p.dog, t0 = N * 10 + n * 7, b0 = N * 4 + n * 2, f = Math.sin(d.ph) * .6, g = Math.sin(d.ph + Math.PI) * .6;
-    R.compose(v.set(p.x + Math.sin(p.yaw) * .95 + Math.cos(p.yaw) * .45, p.y, p.z + Math.cos(p.yaw) * .95 - Math.sin(p.yaw) * .45), q.setFromEuler(e.set(0, p.yaw, 0)), sc.set(1, 1, 1));
-    part(tubes, t0, 0, .5, .32, Math.PI / 2, .26, .68, .24);                                          /* the body, lying along the way it goes */
-    part(tubes, t0 + 1, -.08, .44, .26, -f, .075, .42, .075); part(tubes, t0 + 2, .08, .44, .26, -g, .075, .42, .075); part(tubes, t0 + 3, -.08, .44, -.28, -g, .08, .42, .08); part(tubes, t0 + 4, .08, .44, -.28, -f, .08, .42, .08);
-    part(tubes, t0 + 5, 0, .56, -.34, 2.2 + Math.sin(d.ph * 2) * .25, .06, .34, .06);                 /* tail, wagging */
-    part(tubes, t0 + 6, 0, .64, .46, -1.45, .1, .2, .09);                                              /* muzzle */
-    part(balls, b0, 0, .66, .4, 0, .22, .21, .24); part(balls, b0 + 1, 0, .66, .34, 0, .27, .12, .1); };  /* head, ears */
+const dogPose = (p, n) => { const d = p.dog, D = d.real, x = p.x + Math.sin(p.yaw) * .55 + Math.cos(p.yaw) * .55, z = p.z + Math.cos(p.yaw) * .55 - Math.sin(p.yaw) * .55; const far = D.x === 0 && D.z === 0 || Math.hypot(x - D.x, z - D.z) > 4; if (far) { D.x = x; D.z = z; D.yaw = p.yaw; } else { D.x += (x - D.x) * .12; D.z += (z - D.z) * .12; } D.y = p.y; D.yaw += Math.atan2(Math.sin(p.yaw - D.yaw), Math.cos(p.yaw - D.yaw)) * .08; const go = p.mode === 'walk' && p.v > .12; d.still = go ? 0 : (d.still || 0) + 1; D.mode = go ? 'walk' : d.still > 150 ? 'sit' : 'stand'; D.v = p.v || 0; D.joy = .35 + .3 * Math.sin(d.still * .003); D.pant = true; const away = Math.hypot(cam.x - D.x, cam.z - D.z); D.hide = away > 60; D.look = away < 3.2 ? { x: cam.x, y: cam.y, z: cam.z } : null;
+    for (let k = 0; k < 7; k++) tubes.setMatrixAt(N * 10 + n * 7 + k, zero); for (let k = 0; k < 2; k++) balls.setMatrixAt(N * 4 + n * 2 + k, zero); };
 
   /* ---- walking ---- */
   const END = LEN + 34, stops = [];   /* where a walker waits for the light: [x of the curb, side of the crossing it is on, which crossing] */
@@ -131,7 +127,7 @@ export function people(K) {
         p.v = Math.min(2.2, dist * 3 + a.v * .5); if (dist > .02) { p.x += dx / dist * Math.min(dist, p.v * d); p.z += dz / dist * Math.min(dist, p.v * d); } p.v = a.v; p.ph += a.v * d * 6.4; p.yaw = a.yaw; p.y = a.y; }
       pose(p, i, t);
     }
-    lend(t); near.update(t, d); dogs.forEach(dogPose);
+    lend(t); near.update(t, d); dogs.forEach(dogPose); pack.update(t, d, camera);
     tubes.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true; shades.instanceMatrix.needsUpdate = true;
     if (talk) talk.update(Math.min(dt, .25), cam);
   });

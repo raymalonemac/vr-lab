@@ -4562,7 +4562,9 @@ const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️',
   const folk = () => { const m = M(), n = company.net, L = []; if (!m) return L; if (n) { const now = performance.now(); if (now - asked > 1500 && n.askWhere && company.status === 'in') { asked = now; n.askWhere(); } const near = inSpace && spaceId === 'ville' ? new Map(company.spots().map(p => [p.id, p])) : new Map(), far = new Map((n.where || []).map(p => [p.id, p]));
       for (const p of n.folk || []) { if (p.no) continue; const q = p.space === 'ville' ? near.get(p.id) || far.get(p.id) : m.doorOf(p.space); if (q) L.push({ name: p.name, x: q.x, z: q.z, yaw: p.space === 'ville' ? q.yaw : undefined }); } }
     const s = me(); if (s) L.push({ me: 1, name: myName() || 'Toi', ...s }); return L; };
-  return { M, me, folk, get ready() { return !!M(); } }; })();
+  /* Ray alone: straight to a spot he touched on the map */
+  const go = (x, z) => { if (!voixMine()) return false; if (inJail()) { notYet(); return false; } if (flying()) { phone.toast('🚁', 'Descends d’abord', 'Puis touche la carte'); return false; } const m = M(), p = m && m.landing(x, z); if (!p) return false; camera.getWorldDirection(_d); const st = { x: p.x, z: p.z, yaw: Math.atan2(-_d.x, -_d.z) }; if (inSpace && spaceId === 'ville') fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(st); fadeTo(0); }); else { built.ville.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); } return true; };
+  return { M, me, folk, go, get ready() { return !!M(); } }; })();
 const phone = makePhone({ carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: dayOf, toggle: () => { if (ruled(true)) return dayOf(); if (inSpace && space && space.toggleDay) return space.toggleDay(); const d = !dayOf(); keepDay(d); return d; } },

@@ -28,6 +28,9 @@
    so her name, stars and baubles are the ones she has in the app. */
 
 import { block, softBox, soften } from './soft.js';
+import { dogs } from './beasts.js';
+import { PHONE as ON_PHONE } from './lean.js';
+import { envData, envTexture } from './photo.js';
 import { lineBag } from './pluuume-lines.js';
 import { makeProps } from './pluuume-props.js';
 import { makeDeco } from './pluuume-deco.js';
@@ -460,14 +463,15 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   HOME.startCat([[-1.4, -1.0], [-4.0, 1.7], [3.6, -1.8], [-4.2, 4.0], [.5, 5.2], [4.0, -5.4], [-5.4, -1.0], [2.6, 3.8], [-.5, -5.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), () => obstacles('cat'));
   PLU.picks.forEach(m => { m.userData.onSelect = () => { sfx.tap(); burst(plu.position.clone().add(new THREE.Vector3(0, .6, 0)), 40); pluFly.giggle = 1; speak(pickRaw(TICKLE)); }; });
   group.add(plu);
-  const abby = new THREE.Mesh(new THREE.PlaneGeometry(.82, .9), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, alphaTest: .05 }));
-  abby.position.set(-.9, -1, -1.6);
-  abby.userData.onSelect = () => { sfx.bark(); burst(abby.position.clone().add(new THREE.Vector3(0, .4, 0)), 30); speak(pickRaw(ABBY_LINES)); };
-  group.add(abby);
-  loadTex('pluuume/abby.png', t => { abby.material.map = t; abby.material.needsUpdate = true; });
-  let abbyUp = 0, abbyUntil = 0, abbyX = -.9;
+  /* Abby herself: a golden retriever who lives in this room. She strolls about and sits down here and there; called, she trots over and sits in front of you */
+  const PACK = dogs(THREE, { lite: low || ON_PHONE, env: (() => { const D = envData(THREE, 'room'); return D ? envTexture(THREE, D) : null; })() }), ABBY = PACK.add(group, { x: -2.6, z: 2.4, yaw: .6, mode: 'sit', scale: .96, joy: .5 });
+  const abby = new THREE.Mesh(block(THREE, .42, .95, .9), new THREE.MeshBasicMaterial({ visible: false })); abby.position.set(ABBY.x, .46, ABBY.z);
+  abby.userData.onSelect = () => { sfx.bark(); ABBY.joy = 1; abbyGlad = 4; burst(abby.position.clone().add(new THREE.Vector3(0, .5, 0)), 30); speak(pickRaw(ABBY_LINES)); };
+  group.add(abby); let abbyGlad = 0, abbyNext = 5, abbyHere = false; const abbyPic = {}, abbyFeet = new THREE.Object3D(); abbyFeet.position.set(ABBY.x, 0, ABBY.z); const abbyWalk = HOME.walker(abbyFeet, 1, () => obstacles('abby')), ABBY_SPOTS = [[-2.6, 2.4], [2.2, 2.6], [-3.4, -.6], [3.2, .4], [-1.8, 4.2], [1.4, 4.6], [3.4, -3.2]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+  loadTex('pluuume/abby.png', t => { abbyPic.map = t; });
+  let abbyUntil = 0, abbyX = -.9;
   const abbyPop = (secs = 4.5, x) => {
-    if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pickRaw([-1.0, -.55, .6, 1.0]); sfx.bark(); };
+    if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pickRaw([-1.0, -.55, .6, 1.0]); abbyHere = false; sfx.bark(); };
 
   /* ================= fairy dust ================= */
   const NB = 220, dustPos = new Float32Array(NB * 3), dustCol = new Float32Array(NB * 3), dustVel = [], dustLife = new Float32Array(NB);
@@ -1333,7 +1337,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     const boneMesh = {};
     bones.forEach(c => { const m = emoMesh('🦴', cs * .75); m.position.copy(ctr(c)).setZ(.04); MAZE.add(m); mazeEmo.push(m); boneMesh[c] = m; });
     const gift = emoMesh('🎁', cs * .85); gift.position.copy(ctr(goal)).setZ(.045); MAZE.add(gift); mazeEmo.push(gift);
-    mazeTok.material.map = abby.material.map; mazeTok.material.needsUpdate = true;
+    mazeTok.material.map = abbyPic.map || null; mazeTok.material.needsUpdate = true;
     mazeTok.scale.setScalar(cs / .12 * .95);
     const path = [0]; let done = false, warned = false, lastC = null;
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff5fa8, linewidth: 3 }));
@@ -1842,11 +1846,11 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     DECO.update(t);
     PR.animate(t, dt);
 
-    /* Abby pops up from the bottom, then ducks away */
-    abbyUp += ((t < abbyUntil ? 1 : 0) - abbyUp) * Math.min(1, dt * 4);
-    abby.position.set(abbyX, -0.55 + abbyUp * 0.95, -1.6);
-    abby.lookAt(_c.x, abby.position.y, _c.z);
-    show(abby, abbyUp > .05);
+    /* Abby: over to you when she is called, else about her own business */
+    { const live = on(SET().abby); ABBY.hide = !live; show(abby, live); abby.material.visible = false; if (live) { const called = t < abbyUntil; if (called && !abbyHere) { abbyHere = true; abbyWalk.go(new THREE.Vector3(abbyX, 0, Math.min(_c.z - 1.35, -.9))); } if (!called && abbyHere) { abbyHere = false; abbyNext = 2; }
+      const ox = abbyFeet.position.x, oz = abbyFeet.position.z, moving = abbyWalk.walking(); if (moving) abbyWalk.step(dt * (called ? 1.7 : .75)); else if (!called && (abbyNext -= dt) < 0) { abbyNext = 9 + Math.random() * 16; abbyWalk.go(pickRaw(ABBY_SPOTS)); }
+      ABBY.x = abbyFeet.position.x; ABBY.z = abbyFeet.position.z; const sp = Math.hypot(ABBY.x - ox, ABBY.z - oz) / Math.max(dt, .001), near = Math.hypot(_c.x - ABBY.x, _c.z - ABBY.z); ABBY.v = (ABBY.v || 0) + ((moving ? sp : 0) - (ABBY.v || 0)) * Math.min(1, dt * 8); ABBY.mode = moving ? 'walk' : 'sit'; const want = moving ? Math.atan2(abbyWalk.dir.x, abbyWalk.dir.z) : near < 3.4 ? Math.atan2(_c.x - ABBY.x, _c.z - ABBY.z) : ABBY.yaw; ABBY.yaw += Math.atan2(Math.sin(want - ABBY.yaw), Math.cos(want - ABBY.yaw)) * Math.min(1, dt * (moving ? 6 : 2));
+      abbyGlad = Math.max(0, abbyGlad - dt); ABBY.joy += ((called || abbyGlad > 0 ? 1 : near < 2.5 ? .6 : .25) - ABBY.joy) * Math.min(1, dt * 2); ABBY.pant = called || abbyGlad > 0 || Math.sin(t * .13) > .3; ABBY.look = near < 5 && !moving ? { x: _c.x, y: _c.y, z: _c.z } : null; abby.position.set(ABBY.x, .46, ABBY.z); abby.rotation.y = ABBY.yaw; } PACK.update(t, dt, camera); }
 
     /* the dodos box lid */
     boxOpen += (boxWant - boxOpen) * Math.min(1, dt * 5);
