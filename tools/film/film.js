@@ -15,9 +15,9 @@ const S = {
   cabine: { room: 'cabine', from: null, before: 4 },
   espace: { room: 'orbite', from: [0, 1.5, .4, .3, 1.75, -3], to: [0, 1.5, .1, .3, 1.8, -3], before: 2, go: 'LAB.space._ride.jump(99)' },
   decollage: { room: 'orbite', from: [0, 1.5, .2, 1.6, .9, -3], to: [0, 1.5, .1, 1.4, .5, -3], before: 2, go: 'LAB.space._ride.jump(12)' },
-  rue: { room: 'ville', season: 'automne', from: [-9, 1.75, 7.2, 12, 2.6, 0], to: [-5, 1.75, 7.2, 16, 2.6, 0], before: 8, secs: 8 },
-  centre: { room: 'ville', season: 'ete', from: [-34, 13, 0, 20, 5, 0], to: [-22, 12, 0, 30, 5, 0], before: 8, secs: 8 },
-  noel: { room: 'ville', season: 'noel', night: 1, from: [10, 1.8, 7.2, -14, 3.4, -3], to: [6, 1.8, 7.2, -18, 3.4, -3], before: 8, secs: 8 },
+  rue: { room: 'ville', season: 'automne', from: [11, 1.75, 9.2, 34, 2.4, 1], to: [14.5, 1.75, 9.2, 38, 2.4, 1], before: 1 },
+  centre: { room: 'ville', season: 'ete', from: [-34, 13, 0, 20, 5, 0], to: [-22, 12, 0, 30, 5, 0], before: 1 },
+  noel: { room: 'ville', season: 'noel', from: [10, 1.8, 7.2, -14, 3.4, -3], to: [6, 1.8, 7.2, -18, 3.4, -3], before: 1 },
   fusee: { room: 'ville', season: 'ete', clock: 10, before: 2, late: '__at(28.5)', view: 'const a = LAB.space._K.baseAt, y = a.h; return [[a.x + 12, y + 6, a.z + 52, a.x, y + 42, a.z - 42], [a.x + 12, y + 6, a.z + 54, a.x, y + 130, a.z - 42]]' },
   attrape: { room: 'ville', season: 'hiver', clock: 10, before: 1, late: '__at(122)', view: 'const a = LAB.space._K.baseAt, y = a.h; return [[a.x + 12, y + 8, a.z + 52, a.x, y + 115, a.z - 42], [a.x + 12, y + 8, a.z + 52, a.x, y + 58, a.z - 42]]' },
   montagnes: { room: 'ville', season: 'automne', before: 2, view: 'return [[0, 2, 0, 1, 2, 0], null]', each: 'const k = LAB.space._parts.coaster.track, { x: OX, z: OZ } = LAB.space._K.coasterAt, OY = LAB.space._K.C.RY; if (!window.__m) { let m = 0; k.P.forEach((p, i) => { if (p[1] > k.P[m][1]) m = i; }); window.__m = k.S[m] - 6; } const f = u * 7, s = __m + 5 * f + 2.6 * f * f, at = q => { let i = 0; while (i < k.P.length - 2 && k.S[i + 1] < q) i++; const g = Math.max(0, Math.min(1, (q - k.S[i]) / (k.S[i + 1] - k.S[i]))), A = k.P[i], B = k.P[i + 1]; return { x: A[0] + (B[0] - A[0]) * g, y: A[1] + (B[1] - A[1]) * g, z: A[2] + (B[2] - A[2]) * g }; }, a = at(s), b = at(s + 9); LAB.look(OX + a.x, OY + a.y + 1.5, OZ + a.z, OX + b.x, OY + b.y + .9, OZ + b.z)' },
@@ -29,6 +29,8 @@ const S = {
 };
 (async () => { for (const n of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(S)) { const s = S[n], t0 = Date.now(), dir = '/tmp/film/' + n; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] }); try { const p = await b.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000); p.on('pageerror', e => console.log(n, 'ERR', e.message));
+    /* no words in a film: it is the same one for every language. Signs stay, blank */
+    await p.addInitScript(() => { for (const C of [CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C) { C.prototype.fillText = C.prototype.strokeText = function () {}; } });
     await p.addInitScript(([sea, day]) => { try { localStorage.setItem('vrlab.saison', sea); localStorage.setItem('vrlab.ville.light', day); } catch (_) {}
       const real = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let step = false, now = 0, q = new Map(), id = 1; performance.now = () => step ? now : real(); const D0 = Date.now.bind(Date); let dz = 0; Date.now = () => step && dz ? dz + now : D0(); window.__at = u => { dz += (u - LAB.space._parts.base.now()) * 1000; }; window.__clock = u => { dz = Math.floor(D0() / 180000) * 180000 + u * 1000 - now; };
       window.requestAnimationFrame = f => { if (!step) return raf(f); q.set(++id, f); return id; }; const caf = window.cancelAnimationFrame.bind(window); window.cancelAnimationFrame = i => { q.delete(i); caf(i); };

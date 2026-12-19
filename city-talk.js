@@ -240,7 +240,10 @@ const PLACES = {
 };
 /* lots that lead nowhere yet, good for saying « next to… »; by the lot's own id */
 const LANDMARKS = {
-  rent1: { le: 'le local à louer', de: 'du local à louer' },
+  rent1: { le: 'la salle de 4e', de: 'de la salle de 4e', au: 'à la salle de 4e', acts: [
+    'il y a des mondes dans des bulles de verre.',
+    'chaque étoile que tu gagnes s’allume dans le ciel.',
+    'on construit une palissade et on mène un canot.' ] },
   soon: { le: 'le chantier', de: 'du chantier' },
   later: { le: 'le rideau de fer', de: 'du rideau de fer' },
 };

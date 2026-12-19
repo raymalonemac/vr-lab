@@ -371,7 +371,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 /* all the films, one after the other, melting into each other, round and round; each visit starts with another one. The next is fetched
    while the present one plays. Nothing is fetched for somebody who is being carried from one place to another. */
 (function () { var V = [].slice.call(document.querySelectorAll('.film')), off = function () { V.forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} }); }; if (window.vrCarried) return off();
-  var L = ['fusee', 'musee', 'attrape', 'montagnes', 'decollage', 'patinoire', 'espace', 'danse', 'cabine', 'planetes'], i = 0, cur = 0, over = false, timer = 0; try { i = (+localStorage.getItem('vrlab.film') || 0) % L.length; localStorage.setItem('vrlab.film', (i + 1) % L.length); } catch (_) {}
+  var L = ['fusee', 'rue', 'musee', 'centre', 'attrape', 'montagnes', 'decollage', 'patinoire', 'espace', 'danse', 'cabine', 'planetes'], i = 0, cur = 0, over = false, timer = 0; try { i = (+localStorage.getItem('vrlab.film') || 0) % L.length; localStorage.setItem('vrlab.film', (i + 1) % L.length); } catch (_) {}
   var gate = function () { return document.getElementById('gate'); }, load = function (v, n) { v.poster = 'accueil/' + n + '.jpg'; v.src = 'accueil/' + n + '.mp4'; v.muted = true; };
   var show = function () { if (over) return; var v = V[cur], w = V[1 - cur], gone = false; var next = function () { if (gone || over) return; gone = true; clearTimeout(timer); i = (i + 1) % L.length; cur = 1 - cur; show(); };
     var go = function () { v.classList.add('on'); w.classList.remove('on'); gate().classList.add('filmed'); setTimeout(function () { if (!over && V[1 - cur] === w) load(w, L[(i + 1) % L.length]); if (!over && V[1 - cur] === w) w.preload = 'auto'; }, 1800); };
@@ -519,6 +519,7 @@ import { mount as mountTrampo } from './trampo-vr.js';
 import { mount as mountOrbite } from './orbite-vr.js';   /* the ride to orbit, from the starbase */
 import { mountTown3, TOWN3 } from './town-rooms3.js';
 import { mountTown2, TOWN2 } from './town-rooms2.js';             /* and twenty more */               /* ten more places on the avenue */
+import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fourth year's quiz hall */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
@@ -3011,6 +3012,7 @@ const SPACES = {
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
+  quatre:  () => mountQuatre (streetRoom()),
   manoir:  () => mountManor  (streetRoom()),
   arcade:  () => mountArcade ({ ...streetRoom(), touch: TOUCH, retro: PROJECTS.find(p => p.vis === 'road'), open: url => requestLeave(url) }),   /* the retro arcade from the studio wall plays here now */
   cinema:  () => mountCinema (streetRoom()),
@@ -3367,7 +3369,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = ['manoir', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, 'trampo', 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, 'trampo', 'flash', 'quatre', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -4510,7 +4512,7 @@ const placesMap = (() => {
                 [['🕹️', 'Arcade', 'arcade'], ['🖼️', 'Galerie', 'gallery'], ['🏨', 'Hôtel', 'hotel'], ['➗', 'FlashMath', 'flash'], ['📚', 'Livres', 'books'], ['🦕', 'Musée', 'museum'], ['🎁', 'Lutins', 'lutins'], ['🍫', 'Chocolat', 'choco'], ['🦋', 'Jardin', 'serre'], ['🎻', 'Luthier', 'luthier']],
                 [['🏊', 'Piscine', 'pool'], ['🧗', 'Escalade', 'climb'], ['⛸️', 'Patinoire', 'rink'], ['🎳', 'Quilles', 'bowling'], ['💃', 'Danse', 'roll'], ['🍕', 'Pizza', 'pizza'], ['🍁', 'Cabane à sucre', 'sucre'], ['💈', 'Barbier', 'barber'], ['🎙️', 'Gas Station', 'lab'], ['🍺', 'Malone’s', 'pub']],
                 [['👕', 'Avatar', 'cabine'], ['☕', 'Café', 'cafe'], ['🎵', 'Disques', 'records'], ['🍦', 'Glaces', 'sweets'], ['🎩', 'Magie', 'magic'], ['💐', 'Fleurs', 'flowers'], ['🎭', 'Marionnettes', 'puppets'], ['🎲', 'Ludothèque', 'ludo'], ['🚂', 'Trains', 'trains'], ['🎨', 'Atelier', 'atelier'], ['⛳', 'Mini-golf', 'minigolf']],
-                [['💊', 'Pharmacie', 'pharmacie'], ['🧪', 'Le labo', 'labo'], ['🤸', 'Trampolines', 'trampo'], ['🍣', 'Sushi', 'sushi'], ['🕰️', 'Horloger', 'horloger'], ['📮', 'Poste', 'poste'], ['📺', 'Télé', 'tele']]];
+                [['🌌', 'Salle de 4e', 'quatre'], ['💊', 'Pharmacie', 'pharmacie'], ['🧪', 'Le labo', 'labo'], ['🤸', 'Trampolines', 'trampo'], ['🍣', 'Sushi', 'sushi'], ['🕰️', 'Horloger', 'horloger'], ['📮', 'Poste', 'poste'], ['📺', 'Télé', 'tele']]];
   /* out in the country: you are set down on the spot (city-vr.js, spotOf) */
   const COUNTRY = [['✈️', 'Aéroport', 'aeroport'], ['⛵', 'Embarcadère', 'quai'], ['🎯', 'Anneaux', 'anneaux'], ['🔭', 'Belvédère', 'belvedere'], ['👻', 'Manoir', 'manoir'], ['🚀', 'Fusées', 'fusee'], ['🏥', 'Hôpital', 'hopital'], ['🚒', 'Caserne', 'caserne'], ['🏗️', 'Chantier', 'chantier'], ['⛸️', 'Patinoire', 'patinoire']];
   const CW = 1500, CH = 1460, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
