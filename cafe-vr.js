@@ -38,10 +38,10 @@ export function mount(ctx) {
   R.guy(-2.2, BZ - .75, Math.PI, { apron: 1, talk: 0 });
 
   /* ---- tables and chairs ---- */
-  const chair = (x, z, ry) => at(x, z, ry, () => { put('box', 'plain', .4, .04, .4, 0, .46, 0, WOOD); put('box', 'plain', .4, .34, .03, 0, .78, .19, WOOD); for (const [dx, dz] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) put('box', 'metal', .03, dz > 0 ? .95 : .46, .03, dx, dz > 0 ? .475 : .23, dz, '#1c1c1e'); R.seat(0, 0, 0, .36); });
+  const chair = (x, z, ry, free = true) => R.chair(x, z, ry, WOOD, .36, '#1c1c1e', free);
   const person = (x, z, ry, sit = .46) => R.guy(x, z, ry, { sit });
   const table = (x, z, n, who = []) => { put('cyl', 'gloss', .8, .04, .8, x, .74, z, '#3a2a1c'); put('cyl', 'metal', .06, .72, .06, x, .37, z, '#1c1c1e'); put('cyl', 'metal', .46, .03, .46, x, .015, z, '#1c1c1e');
-    for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + .4, cx = x + Math.sin(a) * .68, cz = z + Math.cos(a) * .68; if (who.includes(i)) { at(cx, cz, a, () => { put('box', 'plain', .4, .04, .4, 0, .46, 0, WOOD); put('box', 'plain', .4, .34, .03, 0, .78, .19, WOOD); }); person(cx, cz, a); } else chair(cx, cz, a);
+    for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + .4, cx = x + Math.sin(a) * .68, cz = z + Math.cos(a) * .68; if (who.includes(i)) { chair(cx, cz, a, false); person(cx, cz, a); } else chair(cx, cz, a);
       put('cyl', 'plain', .085, .09, .085, x + Math.sin(a) * .22, .805, z + Math.cos(a) * .22, '#f4f1e6'); }
     if (who.length) { put('box', 'metal', .3, .015, .2, x, .77, z, '#b8bcc0'); put('box', 'glow', .28, .18, .008, x - .0, .87, z + .1, '#cfe2ff', -.25); halo(x, .9, z, '#cfe2ff', 'm', .3); } pendant(x, z); };
   table(-3.6, 1.2, 2, [0]); table(-.8, 2.2, 3, []); table(2.4, .1, 2, [1]); table(-3.4, 4.2, 2, []); table(1.5, 2.9, 3, [2]);
