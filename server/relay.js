@@ -164,6 +164,7 @@ function account(c, m) {
   if (m.k === 'block') { const r = ACC.block(c.acc, w, !!m.on); if (r.w) for (const o of onlineAs(w)) if (c.call === o.id) endCall(c, 'end'); return done(r); }
   if (m.k === 'pic') return ACC.repic(c.acc, m.pic) ? send(c, { t: 'acc', k: 'ok', of: 'pic', say: 'C’est ta nouvelle image. Retiens-la bien !' }) : no('Choisis une image.');
   if (m.k === 'read') return ACC.read(c.acc, w);
+  if (m.k === 'wipe') { if (!c.ray) return no('Ray seulement.'); ACC.wipe(c.acc); return send(c, { t: 'acc', k: 'log', l: [] }); }   /* his own conversations; the others keep theirs */
 }
 /* a call: ring, yes, no, end, and the handshake ('sig') once both have said yes */
 function endCall(c, why) { const o = c.call && clients.get(c.call); c.call = null; c.callOn = false; if (o && o.call === c.id) { o.call = null; o.callOn = false; send(o, { t: 'call', k: 'end', from: c.id, why }); } }
@@ -763,7 +764,8 @@ function serve() {
       let body = ''; req.on('data', d => { body += d; if (body.length > 4000) req.destroy(); });
       req.on('end', () => { let j = {}; try { j = JSON.parse(body) || {}; } catch {}
         if (!rayPassOk(j.ray)) { res.writeHead(403, h); return res.end(JSON.stringify({ error: 'Ray seulement.' })); }
-        res.writeHead(200, h); res.end(JSON.stringify(readMessages({ name: String(j.name || '') }))); });
+        let gone; if (j.clear === true) { try { writeFileSync(MESSAGES_FILE, '', { mode: 0o600 }); gone = 1; log('the written messages were erased from Ray’s phone'); } catch (e) { res.writeHead(500, h); return res.end(JSON.stringify({ error: 'Le Mac mini n’a pas pu effacer le journal.' })); } }
+        res.writeHead(200, h); res.end(JSON.stringify({ ...readMessages({ name: String(j.name || '') }), cleared: gone })); });
       return;
     }
     /* the Mac mini status page (raymalone.com/mini): it checks its own passkeys */

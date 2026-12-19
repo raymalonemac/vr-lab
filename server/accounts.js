@@ -66,6 +66,7 @@ export function accounts(file) {
     note(u, w, text, at) { for (const [x, y, mine] of [[u, w, 1], [w, u, 0]]) { const a = get(x); if (!a) continue; a.log.push({ i: ++a.n, w: y, mine, text, at, fresh: mine ? 0 : 1 }); if (a.log.length > KEPT) a.log.splice(0, a.log.length - KEPT); } save(); },
     waiting: (u, w) => get(w).log.filter(m => m.w === u && m.fresh && !m.mine).length,
     read(u, w) { const a = get(u); let n = 0; for (const m of a.log) if (m.w === w && m.fresh) { m.fresh = 0; n++; } if (n) save(); },
+    wipe(u) { const a = get(u); if (a) { a.log = []; save(); } },
     /* everything the phone shows about you */
     view(u) { const a = get(u), who = l => l.map(w => ({ u: w, name: (get(w) || {}).name || '?' })); return { u, name: a.name, friends: who(a.friends), asks: who(a.asks), blocks: who(a.blocks) }; },
     log: u => get(u).log.map(m => ({ w: m.w, name: (get(m.w) || {}).name || '?', mine: m.mine, text: m.text, at: m.at, fresh: m.fresh })),
