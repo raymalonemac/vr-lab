@@ -231,7 +231,7 @@ export function makePhone(o) {
 
   const mark = () => { const n = unread(); for (const b of document.querySelectorAll('.phone-key')) b.dataset.n = n ? String(n) : ''; };
   function show(on) { if (on && !playing()) return; if (open === on) return; if (on) fit(); open = on; if (!on) { if (cam.on) stopCam(); typing = false; hideType(); if (line && line.state === 'in') hang(); } else { if (document.pointerLockElement) document.exitPointerLock(); if (!line) go('home'); else go('call'); if (inVR()) place(); } document.body.classList.toggle('phone-up', on && !inVR()); layout(); camUi(); mark(); dirty = true; }
-  return { fresh() { dirty = true; },
+  return { fresh() { dirty = true; }, openAt(k) { show(true); if (open) press(k); },
     toggle() { if (!playing()) return; click(); show(!open); }, show, get open() { return open; }, toast, get shooting() { return cam.on && open; }, get needsBody() { return (cam.on && open && cam.self) || !!(line && line.video); }, get selfie() { return cam.on && open && cam.self; },
     /* on a screen the camera app IS the view: what the loop should look through, or nothing */
     lens() { if (!(cam.on && open) || inVR()) return null; if (!cam.self && cam.z === 1) return null; return shoot(renderer.domElement.width / renderer.domElement.height); },

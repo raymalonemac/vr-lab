@@ -456,6 +456,7 @@ for (const k of ['fillText', 'strokeText', 'measureText']) { const was = CanvasR
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
 import { setGrown } from './ads.js';
+import { letIn, enrol, stepOut } from './ray-key.js';
 import { rich as winterRich } from './winter-look.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
@@ -2392,6 +2393,7 @@ if (THEME.studio) {
 /* The name Ray needs Ray's code once on each device (kept 30 days); the
    relay checks it too, so nobody else shows up in the room as Ray. */
 const rayName = () => /^ray$/i.test(String(myName() || '').trim());
+let headsetHere = null;   /* known a moment after the page opens */
 const rayPass = () => { const p = globalThis.__rayPass; return p && p.exp > Date.now() ? p.t : ''; };   /* kept in memory only */
 try { localStorage.removeItem('rayPass'); } catch {}                                                   /* the old 30-day copy */
 const voixMine = () => rayName() && !!rayPass();
@@ -3431,9 +3433,9 @@ let pendingLeave = null;
 /* Leaving the lab for good sends the browser on to raymalone.com, so the next visit always starts from a freshly
    loaded page and never from an old copy of this one left open in a tab. (Not while the page is served from a desk
    for testing.) */
-const HOME_URL = 'https://raymalone.com/';
+const HOME_URL = location.pathname;   /* (raymalone.com itself opens on this page now) */
 const goHome = () => { if (photos.list.length) return offerPhotos(goHomeNow); goHomeNow(); };
-const goHomeNow = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) setTimeout(() => { location.href = HOME_URL; }, 400); };
+const goHomeNow = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) { stepOut(); setTimeout(() => { location.href = HOME_URL; }, 400); } };
 
 function exitRoom() {
   unpinAll();
@@ -4209,6 +4211,8 @@ function stand() {              /* inside the ring, where the plaques face you *
 /* The name Ray does not get in without Ray's code (the relay keeps such a visitor out too). */
 try { if (sessionStorage.getItem('vrlab.kicked')) { sessionStorage.removeItem('vrlab.kicked'); document.getElementById('t-gone').textContent = 'Tu as été sorti du VR Lab.'; }
   if (sessionStorage.getItem('vrlab.idle')) { sessionStorage.removeItem('vrlab.idle'); document.getElementById('t-gone').textContent = 'Tu n’as pas bougé pendant 2 minutes, alors tu es sorti du VR Lab. Reviens quand tu veux !'; } } catch (_) {}
+/* Ray comes in with his tablet already open, on the map */
+function rayTablet() { if (!voixMine() || window.vrCarried) return; let n = 0; const t = setInterval(() => { if (++n > 60 || !voixMine()) return clearInterval(t); if (!(mode === 'desktop' || (mode === 'vr' && renderer.xr.isPresenting)) || n < 3) return; clearInterval(t); if (!phone.open) phone.openAt('carte'); }, 300); }
 function rayBlocked() {
   if (!(rayName() && !rayPass())) return false;
   const note = document.getElementById('t-note');
@@ -4217,10 +4221,10 @@ function rayBlocked() {
   box.hidden = false; try { box.focus(); } catch (_) {}
   return true;
 }
-function enterDesktop() {
-  if (rayBlocked()) return;
+function enterDesktop(byItself) {
+  if (rayBlocked()) return; rayTablet();
   /* with friends on the line, talking is on from the start (the browser asks once) */
-  if (company.live && !company.voiceOn) company.startVoice();
+  if (company.live && !company.voiceOn && byItself !== true) company.startVoice();
   mode = 'desktop';
   company.enter();                  /* past the front page: now the relay may say somebody came in */
   gate.classList.add('gone');
@@ -4231,7 +4235,7 @@ function enterDesktop() {
   /* A phone has no cursor to capture, and asking for one there throws. */
   if (TOUCH) { showPad();   /* sideways: where the browser allows it, the screen is locked that way (Android); elsewhere the turn screen asks */
     try { const d = document.documentElement; if (d.requestFullscreen && screen.orientation && screen.orientation.lock) d.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch (_) {} }
-  else if (!window.vrCarried) canvas.requestPointerLock();
+  else if (!window.vrCarried && byItself !== true) canvas.requestPointerLock();
 }
 
 /* =========================================================================
@@ -4286,7 +4290,7 @@ function reportResolution(session, scale, native) {
 
 renderer.xr.addEventListener('sessionstart', () => {
   company.resume && company.resume();
-  mode = 'vr';
+  mode = 'vr'; rayTablet();
   company.enter();
   if (gyro.on) stopGyro();          /* the headset owns the camera now */
   gate.classList.add('gone');
@@ -4440,6 +4444,11 @@ new MutationObserver(() => {
   if (globalThis.__rayPass) { globalThis.__rayPass = null; suitOff(); company.setLook && company.setLook(); setGrown(false); if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
 }).observe(gate, { attributes: true, attributeFilter: ['class'] });
+/* his pass, however it came: by the code, or by the device itself (ray-key.js) */
+const rayIs = j => { globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
+  rayEl.hidden = true; if (company.rename) company.rename(nameEl.value.slice(0, 18)); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); };   /* Ray is always in his astronaut suit */
+if (!window.vrCarried) letIn().then(j => { if (!j || mode !== 'gate') return; if (j.away) return; if (nameEl.value && !rayName()) return; nameEl.value = 'Ray'; setMyName('Ray'); rayIs(j); rayShow();
+  let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) document.getElementById('t-note').textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 150); });
 rayEl.addEventListener('change', async () => {
   const code = rayEl.value.trim();
   if (!code) return;
@@ -4449,17 +4458,14 @@ rayEl.addEventListener('change', async () => {
     const j = await r.json();
     rayEl.value = '';
     if (j.pass) {
-      globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
-      rayEl.hidden = true;
-      if (company.rename) company.rename(nameEl.value.slice(0, 18));
-      suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {});   /* Ray is always in his astronaut suit */
+      rayIs(j); enrol(j.pass);   /* this device is his from now on */
     } else rayEl.placeholder = j.error || 'Mauvais code';
   } catch { rayEl.placeholder = 'Le relais ne répond pas'; }
   rayEl.disabled = false;
 });
 mClose.textContent = T('close');
 btnDesk.textContent = TOUCH ? T('deskTouch') : T('desk');
-btnDesk.addEventListener('click', enterDesktop);
+btnDesk.addEventListener('click', () => enterDesktop());
 
 /* The hint line says whatever the hands in front of it can do. */
 /* The 2D app clears its hint the moment you make a sound. The expanse
@@ -4645,7 +4651,7 @@ btnHome.addEventListener('click', () => {
      (sessiongranted) and we go straight in. Otherwise a browser will not
      start VR without one press, so the page asks for nothing but that:
      the first trigger press anywhere puts you in. */
-  const inHeadset = ok && (QUALITY.headset || /OculusBrowser|PicoBrowser|Wolvic| VR /.test(navigator.userAgent));
+  const inHeadset = ok && (QUALITY.headset || /OculusBrowser|PicoBrowser|Wolvic| VR /.test(navigator.userAgent)); headsetHere = inHeadset;
   if (inHeadset) {
     navigator.xr.addEventListener('sessiongranted', () => { if (!renderer.xr.isPresenting) enterVR(); });
     gate.classList.add('auto');

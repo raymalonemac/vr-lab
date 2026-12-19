@@ -13,7 +13,8 @@
 
 import { createServer, request as httpRequest } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync } from 'node:fs';
-import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash, createPublicKey, verify as verifySig } from 'node:crypto';
+import { get as httpsGet } from 'node:https';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
@@ -284,6 +285,23 @@ function rayPassOk(p) {
   const want = createHmac('sha256', rayHash()).update(exp).digest('hex');
   return sig.length === want.length && timingSafeEqual(Buffer.from(sig), Buffer.from(want));
 }
+/* Ray's own devices: each made itself a key at home (ray-key.js); only the public half is here, in server/ray-devices.json, never in Git.
+   A device gets the pass by signing a number we have just made up, and only from the network this Mac is on. A new code ends them all. */
+const DEV_FILE = join(HERE, 'ray-devices.json'), codeMark = () => createHash('sha256').update('mark' + rayHash()).digest('hex').slice(0, 16);
+const devices = () => { try { return JSON.parse(readFileSync(DEV_FILE, 'utf8')); } catch { return {}; } }, keepDevices = d => writeFileSync(DEV_FILE, JSON.stringify(d, null, 1), { mode: 0o600 });
+const nonces = new Map(); let home = { at: 0, v4: '', v6: '' };
+const net6 = ip => { const [a, b = ''] = String(ip).toLowerCase().split('::'), L = a ? a.split(':') : [], R = b ? b.split(':') : []; const all = ip.includes('::') ? [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill('0'), ...R] : L; return all.slice(0, 4).map(x => parseInt(x || '0', 16).toString(16)).join(':'); };
+const myIp = family => new Promise(ok => { const r = httpsGet({ host: 'www.cloudflare.com', path: '/cdn-cgi/trace', family, timeout: 4000 }, s => { let b = ''; s.on('data', d => { b += d; }); s.on('end', () => ok((/^ip=(.+)$/m.exec(b) || [])[1] || '')); }); r.on('error', () => ok('')); r.on('timeout', () => { r.destroy(); ok(''); }); });
+async function homeNet(ip) { if (!ip) return DEV; if (Date.now() - home.at > 600000) { const [v4, v6] = await Promise.all([myIp(4), myIp(6)]); if (v4 || v6) home = { at: Date.now(), v4, v6 }; } return ip.includes(':') ? !!home.v6 && net6(ip) === net6(home.v6) : !!home.v4 && ip === home.v4; }
+const newPass = () => { const exp = String(Date.now() + 30 * 86400000); return { pass: exp + '.' + createHmac('sha256', rayHash()).update(exp).digest('hex'), exp: Number(exp) }; };
+async function rayDevice(j, req) { const ip = req.headers['cf-connecting-ip'] || '', all = devices(), id = String(j.id || ''), d = Object.hasOwn(all, id) ? all[id] : null;
+  if (j.k === 'enrol') { if (!rayPassOk(j.ray)) return { error: 'Ray seulement.' }; if (!(await homeNet(ip))) return { away: true }; const p = j.pub || {}; if (!/^[\w-]{40,48}$/.test(p.x) || !/^[\w-]{40,48}$/.test(p.y)) return { error: 'clé' }; const n = randomBytes(9).toString('base64url'); all[n] = { x: p.x, y: p.y, mark: codeMark(), made: Date.now(), on: deviceOf(req.headers['user-agent']) || '' }; keepDevices(all); log('a device of Ray’s now has its key:', all[n].on); return { id: n }; }
+  if (!d || d.mark !== codeMark()) return { gone: true };
+  if (!(await homeNet(ip))) { log('a device of Ray’s is away from home:', d.on); return { away: true }; }
+  if (j.k === 'hello') { const n = randomBytes(24).toString('base64url'); if (nonces.size > 200) nonces.clear(); nonces.set(n, { id, at: Date.now() }); return { n }; }
+  const w = nonces.get(j.n); nonces.delete(j.n); if (!w || w.id !== id || Date.now() - w.at > 60000) return { error: 'trop tard' };
+  let ok = false; try { ok = verifySig('sha256', Buffer.from('vrlab-ray|' + j.n), { key: createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: d.x, y: d.y }, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(String(j.sig), 'base64')); } catch {}
+  if (!ok) return { error: 'clé' }; d.seen = Date.now(); keepDevices(all); log('Ray is in with his own device:', d.on); return newPass(); }
 function rayDoor(req, res) {
   const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
   if (o && (VOIX_ORIGINS.has(o) || /^http:\/\/localhost(:\d+)?$/.test(o))) {
@@ -293,7 +311,8 @@ function rayDoor(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); }
   let body = '';
   req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
-  req.on('end', () => {
+  req.on('end', async () => {
+    { let j = null; try { j = JSON.parse(body); } catch {} if (j && /^(enrol|hello|sign)$/.test(j.k) && rayHash()) { let r; try { r = await rayDevice(j, req); } catch (e) { r = { error: 'erreur' }; log('ray device:', e.message); } res.writeHead(200, h); return res.end(JSON.stringify(r)); } }
     if (Date.now() - rayMiss.at > 600000) rayMiss = { at: Date.now(), n: 0 };
     let out;
     if (!rayHash()) out = { error: 'Pas encore de code : node relay.js raycode <code>' };

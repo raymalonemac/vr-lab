@@ -20,3 +20,6 @@ server/accounts.json.new
 
 # Fresh recordings of the spoken lines, before they are made small (voix/).
 server/voix-out/
+
+# The public halves of the keys of Ray's own devices. Never commit it.
+server/ray-devices.json
