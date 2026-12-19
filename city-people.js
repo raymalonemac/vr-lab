@@ -17,7 +17,7 @@
    --------------------------------------------------------------------------- */
 import { dogs as makePack } from './beasts.js';
 import { streetTalk } from './city-talk.js';
-import { crowd, castFor, COLS, lookOf } from './people/crowd.js';
+import { crowd, castFor, COLS, lookOf, lampLit } from './people/crowd.js';
 import { PHONE } from './lean.js';
 import { snowy } from './season.js';
 import { wrapOf } from './city-rink.js';
@@ -74,6 +74,7 @@ export function people(K) {
   const R = new THREE.Matrix4(), L = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), cam = new THREE.Vector3();
   const part = (mesh, idx, px, py, pz, rx, sx, sy, sz, rz = 0) => { L.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, 0, rz)), sc.set(sx, sy, sz)); mesh.setMatrixAt(idx, L.premultiply(R)); };
   /* the near ones, as real people: the closest few within reach, each lent a body while it is close */
+  ticks.push(() => { lampLit.value = K.isDay && !K.isDay() ? .42 : 0; });
   const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const lend = t => { if (t < sortAt && sortAt - t < 1) return; sortAt = t + .3; for (const p of folk) p.away = Math.hypot(p.x - cam.x, p.z - cam.z); const L = folk.slice().sort((a, b) => a.away - b.away); L.forEach((p, i) => { const want = i < MAX && p.away < REACH + (p.live ? 3 : 0) && cam.y < 25;
     if (want && !p.live) p.live = near.add(p.cast, { look: p.look, wrap: p.wrap, mode: p.mode === 'sit' ? 'sit' : 'stand', scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
