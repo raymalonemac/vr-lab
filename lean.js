@@ -11,8 +11,14 @@ export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: c
 /* A picture just painted goes to the chip at once and its canvas is let go, before the next one is painted: an iPhone also
    allows a page only so much canvas at a time (some 384 MB), and past it every new one comes out black. One step behind,
    so whoever asked for it can still say how it repeats. Not for a picture that is painted again later (userData.keep). */
+/* A hand-held screen cannot show a shop front as finely as it is painted: it goes to the chip at about 70 % each way, half the weight.
+   With every shop added to the street, full size had grown past what an iPhone allows, and a quick look around closed the page. */
+const shrink = o => { const w = o.cv.width, h = o.cv.height, a = w * h; if (a < 200000 || o.t.userData.full) return; const f = Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.cv, 0, 0, c.width, c.height); o.t.image = c; };
+/* nothing anywhere goes to the chip wider than this on a phone */
+export function lighter(renderer) { if (PHONE) renderer.capabilities.maxTextureSize = Math.min(2048, renderer.capabilities.maxTextureSize); }
 let wait = null;
-const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { o.renderer.initTexture(o.t); o.cv.width = o.cv.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
+const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
 const each = (root, fn) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v && v.isTexture) fn(v, o, m); for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) fn(u.value, o, m); } });
 /* out of sight for now: the chip's copies go, and come back by themselves the next time it is looked at */

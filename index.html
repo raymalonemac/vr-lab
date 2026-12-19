@@ -486,12 +486,13 @@ import { mount as mountMetro } from './metro-vr.js';
 import { mount as mountPrison } from './prison-vr.js';
 import { mount as mountGym } from './gym-vr.js';
 import { mountTown, TOWN } from './town-rooms.js';
+import { mount as mountTrampo } from './trampo-vr.js';
 import { mountTown3, TOWN3 } from './town-rooms3.js';
 import { mountTown2, TOWN2 } from './town-rooms2.js';             /* and twenty more */               /* ten more places on the avenue */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, drop, dismantle } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { PHONE, drop, dismantle, lighter } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -1429,6 +1430,7 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
+lighter(renderer);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */
@@ -2986,6 +2988,7 @@ const SPACES = {
                                } }),
   voix:    () => mountVoix   ({ THREE, scene, camera, low: QUALITY.low, click: clickSound }),
   ...Object.fromEntries(TOWN.map(id => [id, () => mountTown(id, streetRoom())])),
+  trampo:  () => mountTrampo({ ...streetRoom(), touch: TOUCH }),
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
   flash:   () => mountFlash  (streetRoom()),
@@ -3341,7 +3344,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = ['manoir', ...TOWN, ...TOWN2, ...TOWN3, 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', ...TOWN, ...TOWN2, ...TOWN3, 'trampo', 'flash', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -3965,6 +3968,8 @@ function stepHold() {
 {
   const mine = e => Array.prototype.find.call(e.changedTouches, t => t.identifier === finger.id);
 
+  /* a quick look that begins at the side of the screen is not "back to the page before": Safari is told so */
+  for (const el of [canvas, document.getElementById('stick')]) if (el) el.addEventListener('touchstart', e => { const x = e.changedTouches[0].clientX; if (mode === 'desktop' && e.cancelable && (x < 34 || x > innerWidth - 34)) e.preventDefault(); }, { passive: false });
   canvas.addEventListener('touchstart', e => {
     fingerEcho = performance.now();
     showPad();                      /* a real finger: the controls earn their place */
@@ -4517,9 +4522,12 @@ const placeName = id => /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] |
 /* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
 const bodyG = new THREE.Group(); bodyG.name = 'own-body'; scene.add(bodyG); let ownMe = null, ownAt = 0; const reach = new THREE.Object3D(); scene.add(reach);
 const ownElsewhere = () => inSpace && (spaceId === 'cabine' || spaceId === 'pluuume');   /* these two have one already */
-const ownHandsNow = () => { const h = myHands(); if (!phone.selfie && !renderer.xr.isPresenting) return [null, null]; if (phone.selfie) { reach.visible = true; return [h[0] && h[0].visible && renderer.xr.isPresenting ? h[0] : null, reach]; } return h; };
+const ownTrick = () => (inSpace && space && space.trick) || null;   /* on the trampolines: the body turns, the eyes do not */
+const ownHandsNow = () => { const h = myHands(); const tk = ownTrick(); if (tk && !phone.selfie && !renderer.xr.isPresenting) return tk.hands; if (!phone.selfie && !renderer.xr.isPresenting) return [null, null]; if (phone.selfie) { reach.visible = true; return [h[0] && h[0].visible && renderer.xr.isPresenting ? h[0] : null, reach]; } return h; };
 function ownBody(t, dt, force) { const want = !ownElsewhere() && mode !== 'gate' && (force || phone.needsBody || performance.now() - mirrorLive.at < 700); bodyG.visible = want; if (!want) return; if (!ownMe) ownMe = makePersonSelf(THREE, { parent: bodyG, camera, low: QUALITY.low || PHONE_LITE, ownHands: ownHandsNow, isRay: () => voixMine() });
-  bodyG.position.y = flying() ? rig.position.y - .4 : floorY(); if (phone.selfie) { camera.updateMatrixWorld(); reach.position.set(.3, -.28, -.62).applyMatrix4(camera.matrixWorld); reach.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); reach.updateMatrixWorld(); } if (force || t !== ownAt) { ownAt = t; ownMe.update(t, dt); } }
+  bodyG.quaternion.identity(); bodyG.position.x = bodyG.position.z = 0;
+  bodyG.position.y = flying() ? rig.position.y - .4 : floorY(); if (phone.selfie) { camera.updateMatrixWorld(); reach.position.set(.3, -.28, -.62).applyMatrix4(camera.matrixWorld); reach.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); reach.updateMatrixWorld(); } if (force || t !== ownAt) { ownAt = t; bodyG.updateMatrixWorld(true); ownMe.update(t, dt); }
+  const tk = ownTrick(); if (tk && (tk.rx || tk.ry || tk.rz)) { const h = head(), e = new THREE.Euler().setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'), y0 = new THREE.Quaternion().setFromAxisAngle(UP, e.y), q = y0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tk.rx, tk.ry, tk.rz, 'YXZ'))).multiply(y0.clone().invert()), c = new THREE.Vector3(h.x, rig.position.y + (camera.position.y || 1.6) * .56, h.z), o = bodyG.position.clone(); bodyG.quaternion.copy(q); bodyG.position.copy(o).sub(c).applyQuaternion(q).add(c); bodyG.updateMatrixWorld(true); } }
 const PHONE_LITE = matchMedia('(pointer: coarse)').matches;
 /* the little sounds of the phone */
 function phoneSound(name) { try { const A = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()), n = (f, at, d, v, type = 'sine') => { const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .03); };
