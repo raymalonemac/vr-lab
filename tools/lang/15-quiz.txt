@@ -1,0 +1,120 @@
+// the quiz hall (quiz-hall.js, quiz-games.js): words of both rooms. Every line here is also said aloud (tools/quiz-voix.mjs)
+Les mondes ¦ The worlds ¦ Los mundos ¦ 所有世界 ¦ せかい一覧
+Écouter ¦ Listen ¦ Escuchar ¦ 听一听 ¦ きく
+Passer ¦ Skip ¦ Saltar ¦ 跳过 ¦ とばす
+Rejouer ¦ Play again ¦ Otra vez ¦ 再玩一次 ¦ もう一度
+Un autre monde ¦ Another world ¦ Otro mundo ¦ 换个世界 ¦ ほかのせかい
+Choisis un monde dans sa bulle ¦ Choose a world in its bubble ¦ Elige un mundo en su burbuja ¦ 选一个泡泡里的世界 ¦ あわの中のせかいをえらぼう
+# étoiles sur # · choisis un monde ¦ # stars out of # · choose a world ¦ # estrellas de # · elige un mundo ¦ #颗星，共#颗 · 选一个世界 ¦ 星#こ（全部で#こ） · せかいをえらぼう
+Toutes les étoiles sont à toi ! ¦ All the stars are yours! ¦ ¡Todas las estrellas son tuyas! ¦ 所有星星都是你的！ ¦ 星はぜんぶきみのもの！
+Regarde le ciel : le dessin est complet. ¦ Look at the sky: the picture is complete. ¦ Mira el cielo: el dibujo está completo. ¦ 看天空：图案完成了。 ¦ 空を見て！絵が完成したよ。
+Parfait ! Tes étoiles montent au ciel. ¦ Perfect! Your stars are rising into the sky. ¦ ¡Perfecto! Tus estrellas suben al cielo. ¦ 太完美了！你的星星升上了天空。 ¦ かんぺき！きみの星が空へのぼるよ。
+Très bien joué ! Tes étoiles montent au ciel. ¦ Very well played! Your stars are rising into the sky. ¦ ¡Muy bien jugado! Tus estrellas suben al cielo. ¦ 玩得真好！你的星星升上了天空。 ¦ とても上手！きみの星が空へのぼるよ。
+Tu as réussi ! Rejoue pour gagner plus d’étoiles. ¦ You did it! Play again to win more stars. ¦ ¡Lo lograste! Juega otra vez para ganar más estrellas. ¦ 你成功了！再玩一次，赢更多星星。 ¦ できたね！もう一度あそんで星をふやそう。
+En # s · record : # s ¦ In # s · best: # s ¦ En # s · récord: # s ¦ 用时#秒 · 最佳：#秒 ¦ #秒 · 最高記録：#秒
+Bravo ! ¦ Well done! ¦ ¡Bravo! ¦ 太棒了！ ¦ やったね！
+Exactement ! ¦ Exactly! ¦ ¡Exacto! ¦ 完全正确！ ¦ そのとおり！
+Superbe ! ¦ Superb! ¦ ¡Estupendo! ¦ 真出色！ ¦ すばらしい！
+C’est ça ! ¦ That’s it! ¦ ¡Eso es! ¦ 就是这样！ ¦ せいかい！
+Magnifique ! ¦ Magnificent! ¦ ¡Magnífico! ¦ 好极了！ ¦ みごと！
+Pas tout à fait. Essaie encore ! ¦ Not quite. Try again! ¦ Casi. ¡Inténtalo otra vez! ¦ 差一点，再试一次！ ¦ おしい！もう一度やってみよう。
+Tu as # peaux. Il en faut #. Combien en ajouter ? ¦ You have # furs. You need #. How many to add? ¦ Tienes # pieles. Se necesitan #. ¿Cuántas hay que añadir? ¦ 你有#张毛皮，需要#张。还要加多少张？ ¦ 毛皮が#まいあるよ。#まい必要。あと何まい？
+Prépare # peaux pour le marchand. ¦ Prepare # furs for the trader. ¦ Prepara # pieles para el comerciante. ¦ 为商人准备#张毛皮。 ¦ 商人に毛皮を#まい用意しよう。
+Dix unités font une dizaine ! ¦ Ten ones make a ten! ¦ ¡Diez unidades forman una decena! ¦ 十个一是一个十！ ¦ 1が十こで10！
+Dix dizaines font une centaine ! ¦ Ten tens make a hundred! ¦ ¡Diez decenas forman una centena! ¦ 十个十是一百！ ¦ 10が十こで100！
+Dix centaines font un millier ! ¦ Ten hundreds make a thousand! ¦ ¡Diez centenas forman un millar! ¦ 十个一百是一千！ ¦ 100が十こで1000！
+Donner ¦ Give ¦ Entregar ¦ 交货 ¦ わたす
+Regarde bien les milliers. ¦ Look closely at the thousands. ¦ Fíjate bien en los millares. ¦ 仔细看看千位。 ¦ 千の位をよく見て。
+Regarde bien les centaines. ¦ Look closely at the hundreds. ¦ Fíjate bien en las centenas. ¦ 仔细看看百位。 ¦ 百の位をよく見て。
+Regarde bien les dizaines. ¦ Look closely at the tens. ¦ Fíjate bien en las decenas. ¦ 仔细看看十位。 ¦ 十の位をよく見て。
+Regarde bien les unités. ¦ Look closely at the ones. ¦ Fíjate bien en las unidades. ¦ 仔细看看个位。 ¦ 一の位をよく見て。
+Ce terrain mesure # carreaux sur #. Combien de carreaux en tout ? ¦ This field is # squares by #. How many squares in all? ¦ Este terreno mide # cuadros por #. ¿Cuántos cuadros hay en total? ¦ 这块地长#格、宽#格。一共多少格？ ¦ この土地はたて#マス、よこ#マス。全部で何マス？
+Un terrain de # m sur # m. Combien de mètres de palissade autour ? ¦ A field of # m by # m. How many metres of palisade around it? ¦ Un terreno de # m por # m. ¿Cuántos metros de empalizada alrededor? ¦ 一块地长# m、宽# m。四周的栅栏要多少米？ ¦ # m と # m の土地。まわりのさくは何メートル？
+# carreaux ¦ # squares ¦ # cuadros ¦ #格 ¦ #マス
+Compte les carreaux d’une rangée, puis le nombre de rangées. ¦ Count the squares in one row, then the number of rows. ¦ Cuenta los cuadros de una fila y luego el número de filas. ¦ 先数一行有几格，再数有几行。 ¦ 一列のマスを数えて、列の数も数えよう。
+Additionne les quatre côtés : longueur, largeur, longueur, largeur. ¦ Add the four sides: length, width, length, width. ¦ Suma los cuatro lados: largo, ancho, largo, ancho. ¦ 把四条边加起来：长、宽、长、宽。 ¦ 四つの辺をたそう：たて、よこ、たて、よこ。
+# rangées de # carreaux. ¦ # rows of # squares. ¦ # filas de # cuadros. ¦ #行，每行#格。 ¦ #列、ひとつの列に#マス。
+Sème du blé sur #/# de la terre. ¦ Sow wheat on #/# of the land. ¦ Siembra trigo en #/# de la tierra. ¦ 在#/#的土地上种小麦。 ¦ 土地の#/#に小麦をまこう。
+Appuie sur les bandes de terre, puis valide. ¦ Press the strips of land, then confirm. ¦ Toca las franjas de tierra y confirma. ¦ 点一点地块，然后确认。 ¦ 畑をおして、さいごに決定しよう。
+C’est semé ! ¦ It’s sown! ¦ ¡Ya está sembrado! ¦ 种好了！ ¦ まいたよ！
+Il y a # bandes égales. Il en faut #. ¦ There are # equal strips. You need #. ¦ Hay # franjas iguales. Se necesitan #. ¦ 有#块一样大的地，需要#块。 ¦ 同じ大きさの畑が#こ。必要なのは#こ。
+Partage les # bandes en # parts égales. ¦ Share the # strips into # equal parts. ¦ Reparte las # franjas en # partes iguales. ¦ 把#块地平均分成#份。 ¦ #この畑を#つに等しく分けよう。
+Amène le canot au point (#, #). ¦ Bring the canoe to point (#, #). ¦ Lleva la canoa al punto (#, #). ¦ 把独木舟划到点(#, #)。 ¦ カヌーを点(#, #)まで動かそう。
+À quel point se trouve le phare ? ¦ At which point is the lighthouse? ¦ ¿En qué punto está el faro? ¦ 灯塔在哪个点？ ¦ 灯台はどの点にある？
+Les rapides ! On les contourne. ¦ Rapids! Go around them. ¦ ¡Los rápidos! Hay que rodearlos. ¦ 有急流！绕过去。 ¦ 急流だ！よけて通ろう。
+D’abord vers la droite, ensuite vers le haut. ¦ First to the right, then up. ¦ Primero a la derecha, luego hacia arriba. ¦ 先向右，再向上。 ¦ まず右へ、それから上へ。
+C’est l’inverse : d’abord vers la droite, ensuite vers le haut. ¦ It’s the other way round: first to the right, then up. ¦ Es al revés: primero a la derecha, luego hacia arriba. ¦ 反了：先向右，再向上。 ¦ ぎゃくだよ。まず右へ、それから上へ。
+Le premier nombre, vers la droite. Le deuxième, vers le haut. ¦ The first number goes right. The second goes up. ¦ El primer número, a la derecha. El segundo, hacia arriba. ¦ 第一个数向右，第二个数向上。 ¦ 一つ目の数は右へ、二つ目は上へ。
+Plié, ce développement devient… ¦ Folded, this net becomes… ¦ Doblado, este desarrollo se convierte en… ¦ 折起来，这个展开图变成…… ¦ この展開図を組み立てると…
+un cube ¦ a cube ¦ un cubo ¦ 正方体 ¦ 立方体
+un prisme à base rectangulaire ¦ a rectangular prism ¦ un prisma rectangular ¦ 长方体 ¦ 直方体
+un prisme à base triangulaire ¦ a triangular prism ¦ un prisma triangular ¦ 三棱柱 ¦ 三角柱
+un prisme à base hexagonale ¦ a hexagonal prism ¦ un prisma hexagonal ¦ 六棱柱 ¦ 六角柱
+une pyramide à base carrée ¦ a square pyramid ¦ una pirámide cuadrada ¦ 四棱锥 ¦ 四角すい
+une pyramide à base triangulaire ¦ a triangular pyramid ¦ una pirámide triangular ¦ 三棱锥 ¦ 三角すい
+Cherche la base, puis regarde la forme des autres faces. ¦ Find the base, then look at the shape of the other faces. ¦ Busca la base y luego mira la forma de las otras caras. ¦ 先找底面，再看其他面的形状。 ¦ 底面を見つけて、ほかの面の形を見よう。
+Combien d’arêtes a ce solide ? ¦ How many edges does this solid have? ¦ ¿Cuántas aristas tiene este sólido? ¦ 这个立体有几条棱？ ¦ この立体の辺はいくつ？
+Combien de faces a ce solide ? ¦ How many faces does this solid have? ¦ ¿Cuántas caras tiene este sólido? ¦ 这个立体有几个面？ ¦ この立体の面はいくつ？
+Combien de sommets a ce solide ? ¦ How many vertices does this solid have? ¦ ¿Cuántos vértices tiene este sólido? ¦ 这个立体有几个顶点？ ¦ この立体の頂点はいくつ？
+Une arête, c’est là où deux faces se touchent. ¦ An edge is where two faces meet. ¦ Una arista es donde se tocan dos caras. ¦ 棱就是两个面相接的地方。 ¦ 辺は、二つの面がくっつくところ。
+Compte les faces de côté, puis la base. ¦ Count the side faces, then the base. ¦ Cuenta las caras laterales y luego la base. ¦ 先数侧面，再数底面。 ¦ 横の面を数えて、それから底面。
+Un sommet, c’est un coin du solide. ¦ A vertex is a corner of the solid. ¦ Un vértice es una esquina del sólido. ¦ 顶点就是立体的角。 ¦ 頂点は立体のかどのこと。
+Un polyèdre a # sommets et # faces. Combien d’arêtes ? ¦ A polyhedron has # vertices and # faces. How many edges? ¦ Un poliedro tiene # vértices y # caras. ¿Cuántas aristas? ¦ 一个多面体有#个顶点和#个面，有几条棱？ ¦ 頂点が#こ、面が#この多面体。辺はいくつ？
+Relation d’Euler : sommets + faces = arêtes + 2. ¦ Euler’s relation: vertices + faces = edges + 2. ¦ Relación de Euler: vértices + caras = aristas + 2. ¦ 欧拉公式：顶点 + 面 = 棱 + 2。 ¦ オイラーの式：頂点 + 面 = 辺 + 2。
+Coupe la planche à # cm. ¦ Cut the plank at # cm. ¦ Corta la tabla a # cm. ¦ 在# cm处锯开木板。 ¦ 板を# cmのところで切ろう。
+Coupe la planche à # dm. ¦ Cut the plank at # dm. ¦ Corta la tabla a # dm. ¦ 在# dm处锯开木板。 ¦ 板を# dmのところで切ろう。
+Coupe la planche à # mm. ¦ Cut the plank at # mm. ¦ Corta la tabla a # mm. ¦ 在# mm处锯开木板。 ¦ 板を# mmのところで切ろう。
+Coupe la planche à # m. ¦ Cut the plank at # m. ¦ Corta la tabla a # m. ¦ 在# m处锯开木板。 ¦ 板を# mのところで切ろう。
+Appuie sur la planche, là où il faut couper. ¦ Press the plank where it should be cut. ¦ Toca la tabla donde hay que cortar. ¦ 点一点木板上要锯的地方。 ¦ 板の切るところをおそう。
+C’est trop long. ¦ That’s too long. ¦ Es demasiado largo. ¦ 太长了。 ¦ 長すぎるよ。
+C’est trop court. ¦ That’s too short. ¦ Es demasiado corto. ¦ 太短了。 ¦ 短すぎるよ。
+Pense en centimètres : # dm = # cm, # cm = # mm. ¦ Think in centimetres: # dm = # cm, # cm = # mm. ¦ Piensa en centímetros: # dm = # cm, # cm = # mm. ¦ 换成厘米想一想：# dm = # cm，# cm = # mm。 ¦ センチメートルで考えよう：# dm = # cm、# cm = # mm。
+Ces deux poutres sont… ¦ These two beams are… ¦ Estas dos vigas son… ¦ 这两根梁是…… ¦ この二本のはりは…
+parallèles // ¦ parallel // ¦ paralelas // ¦ 平行 // ¦ 平行 //
+perpendiculaires ⊥ ¦ perpendicular ⊥ ¦ perpendiculares ⊥ ¦ 垂直 ⊥ ¦ 垂直 ⊥
+ni l’un ni l’autre ¦ neither ¦ ni una ni otra ¦ 都不是 ¦ どちらでもない
+Parallèles : elles ne se croisent jamais. Perpendiculaires : un angle droit. ¦ Parallel: they never cross. Perpendicular: a right angle. ¦ Paralelas: nunca se cruzan. Perpendiculares: un ángulo recto. ¦ 平行：永远不相交。垂直：成直角。 ¦ 平行：けっして交わらない。垂直：直角。
+Pas à cette porte-là. Relis la carte. ¦ Not that gate. Read the card again. ¦ Esa puerta no. Vuelve a leer la tarjeta. ¦ 不是这扇门。再读一遍卡片。 ¦ その門じゃないよ。カードをもう一度読もう。
+En quelle année ? Accroche l’événement à son horloge. ¦ In what year? Hang the event on its clock. ¦ ¿En qué año? Cuelga el suceso en su reloj. ¦ 哪一年？把事件挂到它的时钟上。 ¦ 何年？できごとをその時計にかけよう。
+C’était plus tôt. ¦ It was earlier. ¦ Fue antes. ¦ 比这更早。 ¦ もっと前だよ。
+C’était plus tard. ¦ It was later. ¦ Fue después. ¦ 比这更晚。 ¦ もっとあとだよ。
+Oui ! Il en reste encore. ¦ Yes! There are more. ¦ ¡Sí! Todavía quedan. ¦ 对！还有呢。 ¦ そう！まだあるよ。
+C’est trop loin à droite. ¦ That’s too far right. ¦ Está demasiado a la derecha. ¦ 太靠右了。 ¦ 右に行きすぎ。
+C’est trop loin à gauche. ¦ That’s too far left. ¦ Está demasiado a la izquierda. ¦ 太靠左了。 ¦ 左に行きすぎ。
+Appuie sur la droite, au bon endroit. ¦ Press the number line in the right place. ¦ Toca la recta numérica en el lugar correcto. ¦ 在数轴上点出正确的位置。 ¦ 数直線の正しいところをおそう。
+longueur : # m ¦ length: # m ¦ largo: # m ¦ 长：# m ¦ 長さ：# m
+largeur : # m ¦ width: # m ¦ ancho: # m ¦ 宽：# m ¦ はば：# m
+hauteur : # m ¦ height: # m ¦ alto: # m ¦ 高：# m ¦ 高さ：# m
+Construis un barrage de # m³. ¦ Build a dam of # m³. ¦ Construye una presa de # m³. ¦ 建一座# m³的大坝。 ¦ # m³のダムを作ろう。
+Un barrage de # m³, long de # m. ¦ A dam of # m³, # m long. ¦ Una presa de # m³, de # m de largo. ¦ 一座# m³的大坝，长# m。 ¦ # m³のダム、長さは# m。
+Un barrage de # m³, haut de # m. ¦ A dam of # m³, # m high. ¦ Una presa de # m³, de # m de alto. ¦ 一座# m³的大坝，高# m。 ¦ # m³のダム、高さは# m。
+Volume = longueur × largeur × hauteur ¦ Volume = length × width × height ¦ Volumen = largo × ancho × alto ¦ 体积 = 长 × 宽 × 高 ¦ 体積 = 長さ × はば × 高さ
+Ouvrir les vannes ¦ Open the gates ¦ Abrir las compuertas ¦ 打开闸门 ¦ 水門をひらく
+Ton barrage fait # m³. ¦ Your dam is # m³. ¦ Tu presa mide # m³. ¦ 你的大坝是# m³。 ¦ きみのダムは# m³だよ。
+Relis la mesure demandée. ¦ Read the measurement asked for again. ¦ Vuelve a leer la medida pedida. ¦ 再读一遍要求的尺寸。 ¦ 問題の長さをもう一度読もう。
+Quel pourcentage des votes pour le parti rose ? ¦ What percentage of the votes for the pink party? ¦ ¿Qué porcentaje de votos tiene el partido rosa? ¦ 粉色党得了百分之几的选票？ ¦ ピンク党の得票は何パーセント？
+Quel pourcentage des votes pour le parti violet ? ¦ What percentage of the votes for the purple party? ¦ ¿Qué porcentaje de votos tiene el partido morado? ¦ 紫色党得了百分之几的选票？ ¦ むらさき党の得票は何パーセント？
+Quel pourcentage des votes pour le parti bleu ? ¦ What percentage of the votes for the blue party? ¦ ¿Qué porcentaje de votos tiene el partido azul? ¦ 蓝色党得了百分之几的选票？ ¦ 青党の得票は何パーセント？
+Quel pourcentage des votes pour le parti jaune ? ¦ What percentage of the votes for the yellow party? ¦ ¿Qué porcentaje de votos tiene el partido amarillo? ¦ 黄色党得了百分之几的选票？ ¦ 黄色党の得票は何パーセント？
+Quelle fraction des votes pour le parti rose ? ¦ What fraction of the votes for the pink party? ¦ ¿Qué fracción de los votos tiene el partido rosa? ¦ 粉色党得了几分之几的选票？ ¦ ピンク党の得票を分数で言うと？
+Quelle fraction des votes pour le parti violet ? ¦ What fraction of the votes for the purple party? ¦ ¿Qué fracción de los votos tiene el partido morado? ¦ 紫色党得了几分之几的选票？ ¦ むらさき党の得票を分数で言うと？
+Quelle fraction des votes pour le parti bleu ? ¦ What fraction of the votes for the blue party? ¦ ¿Qué fracción de los votos tiene el partido azul? ¦ 蓝色党得了几分之几的选票？ ¦ 青党の得票を分数で言うと？
+Quelle fraction des votes pour le parti jaune ? ¦ What fraction of the votes for the yellow party? ¦ ¿Qué fracción de los votos tiene el partido amarillo? ¦ 黄色党得了几分之几的选票？ ¦ 黄色党の得票を分数で言うと？
+Les votes du parti rose, en nombre décimal ? ¦ The pink party’s votes, as a decimal? ¦ ¿Los votos del partido rosa, en número decimal? ¦ 粉色党的选票，用小数表示？ ¦ ピンク党の得票を小数で言うと？
+Les votes du parti violet, en nombre décimal ? ¦ The purple party’s votes, as a decimal? ¦ ¿Los votos del partido morado, en número decimal? ¦ 紫色党的选票，用小数表示？ ¦ むらさき党の得票を小数で言うと？
+Les votes du parti bleu, en nombre décimal ? ¦ The blue party’s votes, as a decimal? ¦ ¿Los votos del partido azul, en número decimal? ¦ 蓝色党的选票，用小数表示？ ¦ 青党の得票を小数で言うと？
+Les votes du parti jaune, en nombre décimal ? ¦ The yellow party’s votes, as a decimal? ¦ ¿Los votos del partido amarillo, en número decimal? ¦ 黄色党的选票，用小数表示？ ¦ 黄色党の得票を小数で言うと？
+Compare avec la moitié du cercle, puis avec le quart. ¦ Compare with half the circle, then with a quarter. ¦ Compara con la mitad del círculo y luego con un cuarto. ¦ 先和半个圆比，再和四分之一圆比。 ¦ 円の半分とくらべて、つぎに四分の一とくらべよう。
+Dé à # faces : probabilité d’obtenir plus que # ? ¦ Die with # faces: probability of getting more than #? ¦ Dado de # caras: ¿probabilidad de sacar más de #? ¦ #面骰子：掷出大于#的概率？ ¦ #面のサイコロ：#より大きい目が出る確率は？
+Dé à # faces : probabilité d’obtenir un nombre pair ? ¦ Die with # faces: probability of getting an even number? ¦ Dado de # caras: ¿probabilidad de sacar un número par? ¦ #面骰子：掷出偶数的概率？ ¦ #面のサイコロ：ぐう数が出る確率は？
+Dé à # faces : probabilité d’obtenir un multiple de # ? ¦ Die with # faces: probability of getting a multiple of #? ¦ Dado de # caras: ¿probabilidad de sacar un múltiplo de #? ¦ #面骰子：掷出#的倍数的概率？ ¦ #面のサイコロ：#の倍数が出る確率は？
+Dé à # faces : probabilité d’obtenir exactement # ? ¦ Die with # faces: probability of getting exactly #? ¦ Dado de # caras: ¿probabilidad de sacar exactamente #? ¦ #面骰子：正好掷出#的概率？ ¦ #面のサイコロ：ちょうど#が出る確率は？
+Compte les faces gagnantes, puis divise par toutes les faces. ¦ Count the winning faces, then divide by all the faces. ¦ Cuenta las caras ganadoras y divide entre todas las caras. ¦ 数出符合的面，再除以所有的面。 ¦ 当たりの面を数えて、全部の面でわろう。
+# faces gagnantes sur #. ¦ # winning faces out of #. ¦ # caras ganadoras de #. ¦ 符合的面有#个，一共#个。 ¦ 当たりの面は#こ、全部で#こ。
+Lancer # fois ¦ Throw # times ¦ Lanzar # veces ¦ 掷#次 ¦ #回ふる
+Presque ! Pars d’une table que tu connais. ¦ Almost! Start from a table you know. ¦ ¡Casi! Parte de una tabla que conozcas. ¦ 差一点！从你熟悉的口诀想起。 ¦ おしい！知っている九九から考えよう。
+# fois combien donne # ? ¦ # times what makes #? ¦ ¿# por cuánto da #? ¦ #乘以几等于#？ ¦ #かけるいくつで#？
+Attrape-les tous ! ¦ Catch them all! ¦ ¡Atrápalos todos! ¦ 全部抓住！ ¦ ぜんぶつかまえよう！
+Les nombres premiers ¦ The prime numbers ¦ Los números primos ¦ 质数 ¦ 素数
+Un nombre premier a deux diviseurs : # et lui-même. ¦ A prime number has two divisors: # and itself. ¦ Un número primo tiene dos divisores: # y él mismo. ¦ 质数只有两个因数：#和它自己。 ¦ 素数の約数は二つ：#とその数自身。
+Regarde le chiffre juste à droite : # ou plus, on monte. ¦ Look at the digit just to the right: # or more, round up. ¦ Mira la cifra de la derecha: # o más, se sube. ¦ 看右边那一位：#或更大就进位。 ¦ すぐ右の数字を見よう：#以上なら切り上げ。

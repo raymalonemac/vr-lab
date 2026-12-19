@@ -1,0 +1,205 @@
+// La salle de 4e (quiz-4e.js)
+La salle de 4e ¦ The 4th Room ¦ La sala de 4.º ¦ 四年级大厅 ¦ 四年生の部屋
+LA SALLE DE 4e ¦ THE 4TH ROOM ¦ LA SALA DE 4.º ¦ 四年级大厅 ¦ 四年生の部屋
+Salle de 4e ¦ 4th Room ¦ Sala de 4.º ¦ 四年级大厅 ¦ 四年生
+JEUX · MATHS · HISTOIRE ¦ GAMES · MATHS · HISTORY ¦ JUEGOS · MATES · HISTORIA ¦ 游戏 · 数学 · 历史 ¦ ゲーム · 算数 · 歴史
+4e ¦ 4th ¦ 4.º ¦ 四年级 ¦ 4年
+Mathématique · Univers social ¦ Mathematics · Social studies ¦ Matemáticas · Ciencias sociales ¦ 数学 · 社会 ¦ 算数 · 社会
+choisis un monde dans sa bulle ¦ choose a world in its bubble ¦ elige un mundo en su burbuja ¦ 选一个泡泡里的世界 ¦ あわの中のせかいをえらぼう
+chaque étoile gagnée s’allume dans le ciel ¦ every star you win lights up in the sky ¦ cada estrella ganada se enciende en el cielo ¦ 赢得的每颗星都会在天空亮起 ¦ 取った星は空で光るよ
+la salle de 4e ¦ the 4th Room ¦ la sala de 4.º ¦ 四年级大厅 ¦ 四年生の部屋
+de la salle de 4e ¦ from the 4th Room ¦ de la sala de 4.º ¦ 四年级大厅 ¦ 四年生の部屋
+à la salle de 4e ¦ at the 4th Room ¦ en la sala de 4.º ¦ 在四年级大厅 ¦ 四年生の部屋で
+il y a des mondes dans des bulles de verre. ¦ there are worlds in glass bubbles. ¦ hay mundos en burbujas de cristal. ¦ 玻璃泡泡里有一个个世界。 ¦ ガラスのあわの中にせかいがあるよ。
+chaque étoile que tu gagnes s’allume dans le ciel. ¦ every star you win lights up in the sky. ¦ cada estrella que ganas se enciende en el cielo. ¦ 你赢的每颗星都会在天空亮起。 ¦ 取った星は空で光るよ。
+on construit une palissade et on mène un canot. ¦ you build a palisade and steer a canoe. ¦ se construye una empalizada y se guía una canoa. ¦ 可以建栅栏、划独木舟。 ¦ さくを作ったり、カヌーをこいだりするよ。
+Le poste de traite ¦ The trading post ¦ El puesto de trueque ¦ 毛皮贸易站 ¦ 毛皮の交易所
+Bâtir la palissade ¦ Build the palisade ¦ Construir la empalizada ¦ 建造栅栏 ¦ さくを作ろう
+Les terres du seigneur ¦ The lord’s land ¦ Las tierras del señor ¦ 领主的土地 ¦ 領主の土地
+La carte du coureur des bois ¦ The fur trader’s map ¦ El mapa del trampero ¦ 林中商人的地图 ¦ 森の商人の地図
+Les Forges du Saint-Maurice ¦ The Saint-Maurice ironworks ¦ Las Forjas de Saint-Maurice ¦ 圣莫里斯铁厂 ¦ サン・モーリス製鉄所
+Le chantier naval ¦ The shipyard ¦ El astillero ¦ 造船厂 ¦ 造船所
+Gouverneur ou intendant ? ¦ Governor or intendant? ¦ ¿Gobernador o intendente? ¦ 总督还是监督官？ ¦ 総督？それとも監督官？
+Les deux colonies ¦ The two colonies ¦ Las dos colonias ¦ 两个殖民地 ¦ ふたつの植民地
+Les peuples de 1500 ¦ The peoples of 1500 ¦ Los pueblos de 1500 ¦ 1500年的民族 ¦ 1500年の人々
+Le couloir du temps ¦ The corridor of time ¦ El corredor del tiempo ¦ 时间走廊 ¦ 時のろうか
+La pluie de cristaux ¦ The rain of crystals ¦ La lluvia de cristales ¦ 水晶雨 ¦ クリスタルの雨
+Le pont des nombres ¦ The bridge of numbers ¦ El puente de los números ¦ 数字桥 ¦ 数の橋
+Le grand quiz ¦ The great quiz ¦ El gran quiz ¦ 大问答 ¦ 大クイズ
+Voyage de Christophe Colomb en Amérique ¦ Christopher Columbus sails to America ¦ Viaje de Cristóbal Colón a América ¦ 哥伦布航行到美洲 ¦ コロンブスがアメリカへ航海
+Voyage de Jean Cabot ¦ John Cabot’s voyage ¦ Viaje de Juan Caboto ¦ 约翰·卡伯特的航行 ¦ ジョン・カボットの航海
+Premier voyage de Jacques Cartier ¦ Jacques Cartier’s first voyage ¦ Primer viaje de Jacques Cartier ¦ 雅克·卡蒂亚首次航行 ¦ ジャック・カルティエの最初の航海
+Champlain fonde Québec ¦ Champlain founds Québec City ¦ Champlain funda Quebec ¦ 尚普兰建立魁北克城 ¦ シャンプランがケベックを建設
+Création de la Compagnie des Cent-Associés ¦ The Company of One Hundred Associates is created ¦ Creación de la Compañía de los Cien Asociados ¦ 百人公司成立 ¦ 百人会社ができる
+Laviolette fonde Trois-Rivières ¦ Laviolette founds Trois-Rivières ¦ Laviolette funda Trois-Rivières ¦ 拉维奥莱特建立三河城 ¦ ラヴィオレットがトロワリヴィエールを建設
+Maisonneuve fonde Ville-Marie ¦ Maisonneuve founds Ville-Marie ¦ Maisonneuve funda Ville-Marie ¦ 迈松纳夫建立玛丽城 ¦ メゾヌーヴがヴィル・マリーを建設
+Arrivée de l’intendant Jean Talon ¦ Intendant Jean Talon arrives ¦ Llegada del intendente Jean Talon ¦ 监督官让·塔隆到来 ¦ 監督官ジャン・タロンの到着
+La Salle atteint l’embouchure du Mississippi ¦ La Salle reaches the mouth of the Mississippi ¦ La Salle llega a la desembocadura del Misisipi ¦ 拉萨尔到达密西西比河口 ¦ ラ・サールがミシシッピ河口に到着
+Grande Paix de Montréal ¦ The Great Peace of Montréal ¦ La Gran Paz de Montreal ¦ 蒙特利尔大和约 ¦ モントリオールの大和平
+À qui confier ce dossier ? ¦ Who should get this file? ¦ ¿A quién se le da este asunto? ¦ 这件事交给谁？ ¦ この仕事はだれにまかせる？
+Le gouverneur ¦ The governor ¦ El gobernador ¦ 总督 ¦ 総督
+L’intendant ¦ The intendant ¦ El intendente ¦ 监督官 ¦ 監督官
+Diriger l’armée ¦ Lead the army ¦ Dirigir el ejército ¦ 指挥军队 ¦ 軍をひきいる
+Protéger les forts ¦ Protect the forts ¦ Proteger los fuertes ¦ 保卫堡垒 ¦ とりでを守る
+Rencontrer les chefs wendats ¦ Meet the Wendat chiefs ¦ Reunirse con los jefes wendat ¦ 会见温达特首领 ¦ ウェンダットの首長たちに会う
+Préparer une alliance ¦ Prepare an alliance ¦ Preparar una alianza ¦ 准备结盟 ¦ 同盟を準備する
+Tenir les comptes de la colonie ¦ Keep the colony’s accounts ¦ Llevar las cuentas de la colonia ¦ 管理殖民地的账目 ¦ 植民地の会計をする
+Payer les dépenses ¦ Pay the expenses ¦ Pagar los gastos ¦ 支付开销 ¦ 費用をはらう
+Faire respecter la justice ¦ See that justice is done ¦ Hacer respetar la justicia ¦ 维护司法 ¦ 裁判を守らせる
+Régler une chicane entre voisins ¦ Settle a quarrel between neighbours ¦ Resolver una pelea entre vecinos ¦ 调解邻居的争吵 ¦ となり同士のけんかを解決する
+L’armée, c’est le gouverneur. ¦ The army is the governor’s job. ¦ El ejército es cosa del gobernador. ¦ 军队由总督负责。 ¦ 軍は総督の仕事。
+Les relations avec les Autochtones, c’est le gouverneur. ¦ Relations with the Indigenous peoples are the governor’s job. ¦ Las relaciones con los pueblos indígenas son cosa del gobernador. ¦ 与原住民的关系由总督负责。 ¦ 先住民との関係は総督の仕事。
+Les finances, c’est l’intendant. ¦ Money is the intendant’s job. ¦ Las finanzas son cosa del intendente. ¦ 财政由监督官负责。 ¦ お金のことは監督官の仕事。
+La justice, c’est l’intendant. ¦ Justice is the intendant’s job. ¦ La justicia es cosa del intendente. ¦ 司法由监督官负责。 ¦ 裁判は監督官の仕事。
+Vers 1745 : quelle société est-ce ? ¦ Around 1745: which society is it? ¦ Hacia 1745: ¿qué sociedad es? ¦ 1745年前后：是哪个社会？ ¦ 1745年ごろ：どちらの社会？
+La Nouvelle-France ¦ New France ¦ La Nueva Francia ¦ 新法兰西 ¦ ヌーベルフランス
+Les Treize colonies ¦ The Thirteen Colonies ¦ Las Trece Colonias ¦ 十三殖民地 ¦ 十三植民地
+On y parle français ¦ People speak French ¦ Se habla francés ¦ 人们说法语 ¦ フランス語を話す
+On y parle anglais ¦ People speak English ¦ Se habla inglés ¦ 人们说英语 ¦ 英語を話す
+La religion est le catholicisme ¦ The religion is Catholicism ¦ La religión es el catolicismo ¦ 信奉天主教 ¦ 宗教はカトリック
+La religion est le protestantisme ¦ The religion is Protestantism ¦ La religión es el protestantismo ¦ 信奉新教 ¦ 宗教はプロテスタント
+Environ # habitants ¦ About # inhabitants ¦ Unos # habitantes ¦ 大约#居民 ¦ 人口は約#人
+Il y a des Chambres d’assemblée ¦ There are Houses of Assembly ¦ Hay Cámaras de Asamblea ¦ 有议会 ¦ 議会がある
+Pas de Chambre d’assemblée ¦ No House of Assembly ¦ No hay Cámara de Asamblea ¦ 没有议会 ¦ 議会がない
+On vit surtout du commerce des fourrures ¦ People live mostly from the fur trade ¦ Se vive sobre todo del comercio de pieles ¦ 主要靠毛皮贸易 ¦ おもに毛皮の取引でくらす
+L’économie est diversifiée ¦ The economy is varied ¦ La economía es diversificada ¦ 经济多样 ¦ いろいろな産業がある
+Un territoire immense, peu peuplé ¦ A huge territory with few people ¦ Un territorio inmenso, poco poblado ¦ 土地辽阔，人口稀少 ¦ 広い土地に少ない人
+Entre l’Atlantique et les Appalaches ¦ Between the Atlantic and the Appalachians ¦ Entre el Atlántico y los Apalaches ¦ 在大西洋和阿巴拉契亚山之间 ¦ 大西洋とアパラチア山脈の間
+Chez quel peuple, vers 1500 ? ¦ Among which people, around 1500? ¦ ¿En qué pueblo, hacia 1500? ¦ 1500年前后，哪个民族？ ¦ 1500年ごろ、どの人々？
+Les Iroquoiens ¦ The Iroquoians ¦ Los iroqueses ¦ 易洛魁人 ¦ イロコイ系の人々
+Les Algonquiens ¦ The Algonquians ¦ Los algonquinos ¦ 阿尔冈昆人 ¦ アルゴンキン系の人々
+Les Incas ¦ The Incas ¦ Los incas ¦ 印加人 ¦ インカの人々
+Des maisons longues ¦ Longhouses ¦ Casas largas ¦ 长屋 ¦ ロングハウス
+Des wigwams ¦ Wigwams ¦ Wigwams ¦ 棚屋 ¦ ウィグワム
+De grandes cités ¦ Great cities ¦ Grandes ciudades ¦ 大城市 ¦ 大きな都市
+Les femmes aînées choisissent les chefs ¦ The elder women choose the chiefs ¦ Las mujeres mayores eligen a los jefes ¦ 年长的女性选首领 ¦ 年長の女性が首長をえらぶ
+Le chef a tous les pouvoirs ¦ The leader holds all the power ¦ El jefe tiene todo el poder ¦ 首领拥有全部权力 ¦ 王がすべての力をもつ
+Nomades, ils suivent le gibier ¦ Nomads, they follow the game ¦ Nómadas, siguen a los animales ¦ 游牧，追随猎物 ¦ 獲物を追って移動する
+Des champs en terrasses ¦ Terraced fields ¦ Campos en terrazas ¦ 梯田 ¦ だんだん畑
+Ils vivent dans les Andes ¦ They live in the Andes ¦ Viven en los Andes ¦ 住在安第斯山 ¦ アンデスにくらす
+Maïs, courges et haricots ¦ Corn, squash and beans ¦ Maíz, calabazas y frijoles ¦ 玉米、南瓜和豆子 ¦ とうもろこし、かぼちゃ、豆
+Le patriarcat ¦ The fathers lead ¦ El patriarcado ¦ 父亲当家 ¦ 父親がまとめる
+Les basses-terres du Saint-Laurent ¦ The St. Lawrence lowlands ¦ Las tierras bajas del San Lorenzo ¦ 圣劳伦斯低地 ¦ セントローレンス低地
+La forêt du Bouclier canadien ¦ The forest of the Canadian Shield ¦ El bosque del Escudo canadiense ¦ 加拿大地盾的森林 ¦ カナダ楯状地の森
+Que doit faire la Compagnie des Cent-Associés en échange du monopole des fourrures ? ¦ What must the Company of One Hundred Associates do in exchange for the fur monopoly? ¦ ¿Qué debe hacer la Compañía de los Cien Asociados a cambio del monopolio de las pieles? ¦ 百人公司要做什么来换取毛皮专营权？ ¦ 百人会社は毛皮の独占とひきかえに何をする？
+Peupler la colonie ¦ Bring settlers to the colony ¦ Poblar la colonia ¦ 为殖民地带来居民 ¦ 植民地に人をふやす
+Élire des députés ¦ Elect deputies ¦ Elegir diputados ¦ 选举议员 ¦ 議員をえらぶ
+Construire un chemin de fer ¦ Build a railway ¦ Construir un ferrocarril ¦ 修铁路 ¦ 鉄道を作る
+Gouverner les Treize colonies ¦ Govern the Thirteen Colonies ¦ Gobernar las Trece Colonias ¦ 管理十三殖民地 ¦ 十三植民地をおさめる
+Vers 1645, il manque beaucoup d’habitants. ¦ Around 1645, many more people are needed. ¦ Hacia 1645 faltan muchos habitantes. ¦ 1645年前后，居民太少了。 ¦ 1645年ごろは人が足りなかった。
+Qui fonde Québec ? ¦ Who founds Québec City? ¦ ¿Quién funda Quebec? ¦ 谁建立了魁北克城？ ¦ ケベックを作ったのはだれ？
+Qui fonde Trois-Rivières ? ¦ Who founds Trois-Rivières? ¦ ¿Quién funda Trois-Rivières? ¦ 谁建立了三河城？ ¦ トロワリヴィエールを作ったのはだれ？
+Qui fonde Ville-Marie, aujourd’hui Montréal ? ¦ Who founds Ville-Marie, now Montréal? ¦ ¿Quién funda Ville-Marie, hoy Montreal? ¦ 谁建立了玛丽城，也就是今天的蒙特利尔？ ¦ ヴィル・マリー、今のモントリオールを作ったのはだれ？
+C’était un grand explorateur et un dessinateur de cartes. ¦ He was a great explorer and a mapmaker. ¦ Fue un gran explorador y dibujante de mapas. ¦ 他是大探险家，也画地图。 ¦ 大探検家で、地図もかいた人。
+Son nom ressemble à une fleur. ¦ His name sounds like a flower. ¦ Su nombre se parece a una flor. ¦ 他的名字像一种花。 ¦ 名前が花ににているよ。
+Son nom parle d’une habitation. ¦ His name speaks of a house. ¦ Su nombre habla de una casa. ¦ 他的名字里有“房子”。 ¦ 名前に「家」が入っているよ。
+Qui s’occupe des finances et de la justice vers 1745 ? ¦ Who looks after money and justice around 1745? ¦ ¿Quién se ocupa de las finanzas y la justicia hacia 1745? ¦ 1745年前后谁管财政和司法？ ¦ 1745年ごろ、お金と裁判を受けもつのは？
+L’évêque ¦ The bishop ¦ El obispo ¦ 主教 ¦ 司教
+Le seigneur ¦ The lord ¦ El señor ¦ 领主 ¦ 領主
+Jean Talon avait ce poste. ¦ Jean Talon held this post. ¦ Jean Talon tenía ese cargo. ¦ 让·塔隆担任过这个职位。 ¦ ジャン・タロンがこの役だった。
+Quelle ressource fait vivre les Forges du Saint-Maurice ? ¦ Which resource keeps the Saint-Maurice ironworks going? ¦ ¿Qué recurso mantiene las Forjas de Saint-Maurice? ¦ 圣莫里斯铁厂靠什么资源？ ¦ サン・モーリス製鉄所をささえる資源は？
+Le minerai de fer ¦ Iron ore ¦ El mineral de hierro ¦ 铁矿石 ¦ 鉄鉱石
+Le castor ¦ Beaver ¦ El castor ¦ 海狸 ¦ ビーバー
+Le blé ¦ Wheat ¦ El trigo ¦ 小麦 ¦ 小麦
+Le chêne ¦ Oak ¦ El roble ¦ 橡木 ¦ オークの木
+On y fabrique des poêles et des marmites. ¦ They make stoves and cooking pots. ¦ Allí se fabrican estufas y ollas. ¦ 那里制造炉子和锅。 ¦ ストーブやなべを作るよ。
+Vers 1745, quelle société a des Chambres d’assemblée ? ¦ Around 1745, which society has Houses of Assembly? ¦ Hacia 1745, ¿qué sociedad tiene Cámaras de Asamblea? ¦ 1745年前后，哪个社会有议会？ ¦ 1745年ごろ、議会があったのはどの社会？
+On y parle anglais. ¦ People there speak English. ¦ Allí se habla inglés. ¦ 那里说英语。 ¦ そこでは英語を話すよ。
+Chez les Iroquoiens, qui désigne les chefs ? ¦ Among the Iroquoians, who names the chiefs? ¦ Entre los iroqueses, ¿quién nombra a los jefes? ¦ 易洛魁人中，谁选定首领？ ¦ イロコイ系の人々では、だれが首長をえらぶ？
+Les femmes aînées ¦ The elder women ¦ Las mujeres mayores ¦ 年长的女性 ¦ 年長の女性たち
+Le roi ¦ The king ¦ El rey ¦ 国王 ¦ 王
+Les guerriers ¦ The warriors ¦ Los guerreros ¦ 战士 ¦ 戦士
+Les missionnaires ¦ The missionaries ¦ Los misioneros ¦ 传教士 ¦ 宣教師
+Ce sont des personnes très respectées de la maison longue. ¦ They are highly respected people of the longhouse. ¦ Son personas muy respetadas de la casa larga. ¦ 她们在长屋里很受尊敬。 ¦ ロングハウスでとても尊敬される人たち。
+Quelle route relie Québec et Montréal vers 1745 ? ¦ Which road links Québec City and Montréal around 1745? ¦ ¿Qué camino une Quebec y Montreal hacia 1745? ¦ 1745年前后，哪条路连接魁北克城和蒙特利尔？ ¦ 1745年ごろ、ケベックとモントリオールをつなぐ道は？
+Le chemin du Roy ¦ The King’s Road ¦ El Camino del Rey ¦ 国王大道 ¦ 王の道
+La route des Incas ¦ The Inca road ¦ El camino de los incas ¦ 印加之路 ¦ インカの道
+Le chemin de fer ¦ The railway ¦ El ferrocarril ¦ 铁路 ¦ 鉄道
+La route des Andes ¦ The Andes road ¦ El camino de los Andes ¦ 安第斯之路 ¦ アンデスの道
+Elle porte le nom de celui qui décide. ¦ It is named after the one who decides. ¦ Lleva el nombre de quien decide. ¦ 它以做决定的人命名。 ¦ 決める人の名前がついているよ。
+Quel moyen de transport est le meilleur pour remonter les rivières ? ¦ Which is the best way to travel up the rivers? ¦ ¿Cuál es el mejor transporte para remontar los ríos? ¦ 逆流而上，用什么交通工具最好？ ¦ 川をさかのぼるのに一番よい乗り物は？
+Le canot ¦ The canoe ¦ La canoa ¦ 独木舟 ¦ カヌー
+La charrette ¦ The cart ¦ La carreta ¦ 马车 ¦ 荷車
+Le grand navire ¦ The big ship ¦ El gran navío ¦ 大船 ¦ 大きな船
+Le traîneau ¦ The sleigh ¦ El trineo ¦ 雪橇 ¦ そり
+On peut le porter pour contourner les rapides. ¦ You can carry it around the rapids. ¦ Se puede cargar para rodear los rápidos. ¦ 可以扛着它绕过急流。 ¦ かついで急流をよけられるよ。
+Quelle forme ont les terres des seigneuries ? ¦ What shape is the land in the seigneuries? ¦ ¿Qué forma tienen las tierras de los señoríos? ¦ 领主地的土地是什么形状？ ¦ 領主の土地はどんな形？
+De longues bandes au bord de l’eau ¦ Long strips by the water ¦ Franjas largas junto al agua ¦ 水边的长条 ¦ 水ぎわの細長い形
+Des cercles ¦ Circles ¦ Círculos ¦ 圆形 ¦ 円
+De petits carrés en ville ¦ Little squares in town ¦ Cuadritos en la ciudad ¦ 城里的小方块 ¦ 町の小さな正方形
+Des triangles ¦ Triangles ¦ Triángulos ¦ 三角形 ¦ 三角形
+Chacun voulait toucher la rivière. ¦ Everyone wanted to reach the river. ¦ Todos querían llegar al río. ¦ 每个人都想挨着河。 ¦ みんな川に面したかったんだ。
+Qui décide de tout pour la Nouvelle-France ? ¦ Who decides everything for New France? ¦ ¿Quién decide todo en la Nueva Francia? ¦ 谁决定新法兰西的一切？ ¦ ヌーベルフランスのすべてを決めるのは？
+Le roi de France ¦ The king of France ¦ El rey de Francia ¦ 法国国王 ¦ フランスの王
+Le peuple ¦ The people ¦ El pueblo ¦ 人民 ¦ 人々
+Les seigneurs ¦ The lords ¦ Los señores ¦ 领主们 ¦ 領主たち
+Les coureurs des bois ¦ The woodland traders ¦ Los tramperos ¦ 林中商人 ¦ 森の商人たち
+Il vit de l’autre côté de l’océan. ¦ He lives across the ocean. ¦ Vive al otro lado del océano. ¦ 他住在大洋的另一边。 ¦ 海の向こうに住んでいるよ。
+Qui étaient les Filles du Roy ? ¦ Who were the King’s Daughters? ¦ ¿Quiénes eran las Hijas del Rey? ¦ “国王的女儿”是什么人？ ¦ 「王のむすめたち」とは？
+Des femmes venues fonder une famille ¦ Women who came to start a family ¦ Mujeres que vinieron a formar una familia ¦ 来这里成家的女子 ¦ 家族を作りに来た女性たち
+Les filles du gouverneur ¦ The governor’s daughters ¦ Las hijas del gobernador ¦ 总督的女儿 ¦ 総督のむすめ
+Des princesses ¦ Princesses ¦ Princesas ¦ 公主 ¦ おひめさま
+Des religieuses ¦ Nuns ¦ Monjas ¦ 修女 ¦ 修道女
+La colonie avait besoin de plus d’habitants. ¦ The colony needed more people. ¦ La colonia necesitaba más habitantes. ¦ 殖民地需要更多居民。 ¦ 植民地にはもっと人が必要だった。
+Lequel est un angle plus petit que l’angle droit ? ¦ Which angle is smaller than a right angle? ¦ ¿Cuál es un ángulo menor que el recto? ¦ 哪个角比直角小？ ¦ 直角より小さい角はどれ？
+L’angle aigu ¦ The acute angle ¦ El ángulo agudo ¦ 锐角 ¦ 鋭角
+L’angle obtus ¦ The obtuse angle ¦ El ángulo obtuso ¦ 钝角 ¦ 鈍角
+L’angle plat ¦ The straight angle ¦ El ángulo llano ¦ 平角 ¦ 平角
+Aucun ¦ None ¦ Ninguno ¦ 都不是 ¦ どれでもない
+Il est pointu. ¦ It is sharp. ¦ Es puntiagudo. ¦ 它尖尖的。 ¦ とがっているよ。
+Quel quadrilatère a toujours quatre côtés égaux ? ¦ Which quadrilateral always has four equal sides? ¦ ¿Qué cuadrilátero tiene siempre cuatro lados iguales? ¦ 哪种四边形的四条边总是相等？ ¦ いつも四つの辺が等しい四角形は？
+Le losange ¦ The rhombus ¦ El rombo ¦ 菱形 ¦ ひし形
+Le trapèze ¦ The trapezoid ¦ El trapecio ¦ 梯形 ¦ 台形
+Le rectangle ¦ The rectangle ¦ El rectángulo ¦ 长方形 ¦ 長方形
+Le parallélogramme ¦ The parallelogram ¦ El paralelogramo ¦ 平行四边形 ¦ 平行四辺形
+On le voit sur les cartes à jouer. ¦ You see it on playing cards. ¦ Se ve en las cartas de la baraja. ¦ 扑克牌上能看到它。 ¦ トランプで見るよ。
+Dans un sac, il n’y a que des billes rouges. Tirer une bille bleue, c’est… ¦ A bag holds only red marbles. Drawing a blue one is… ¦ En una bolsa solo hay canicas rojas. Sacar una azul es… ¦ 袋子里只有红弹珠。摸出蓝色的是…… ¦ ふくろには赤いビー玉だけ。青を引くのは…
+impossible ¦ impossible ¦ imposible ¦ 不可能 ¦ ありえない
+certain ¦ certain ¦ seguro ¦ 一定 ¦ かならず起こる
+possible ¦ possible ¦ posible ¦ 可能 ¦ ありえる
+très probable ¦ very likely ¦ muy probable ¦ 很可能 ¦ とても起こりやすい
+Y a-t-il une bille bleue dans le sac ? ¦ Is there a blue marble in the bag? ¦ ¿Hay una canica azul en la bolsa? ¦ 袋子里有蓝弹珠吗？ ¦ ふくろに青いビー玉はある？
+Arrondis # à la dizaine près. ¦ Round # to the nearest ten. ¦ Redondea # a la decena. ¦ 把#四舍五入到十位。 ¦ #を十の位までのがい数にしよう。
+Arrondis # à la centaine près. ¦ Round # to the nearest hundred. ¦ Redondea # a la centena. ¦ 把#四舍五入到百位。 ¦ #を百の位までのがい数にしよう。
+Arrondis # au millier près. ¦ Round # to the nearest thousand. ¦ Redondea # al millar. ¦ 把#四舍五入到千位。 ¦ #を千の位までのがい数にしよう。
+Attention aux retenues. ¦ Mind the carrying. ¦ Cuidado con lo que se lleva. ¦ 注意进位。 ¦ くり上がりに気をつけて。
+Si le chiffre du haut est trop petit, fais un échange. ¦ If the top digit is too small, make a trade. ¦ Si la cifra de arriba es muy pequeña, haz un canje. ¦ 上面的数字太小时，要借位。 ¦ 上の数字が小さければ、くり下げよう。
+Décompose : les centaines, les dizaines, puis les unités. ¦ Break it up: hundreds, tens, then ones. ¦ Descompón: centenas, decenas y luego unidades. ¦ 拆开算：百位、十位，再算个位。 ¦ 分けて考えよう：百、十、そして一。
+On partage # biscuits entre # amis. Combien en reste-t-il ? ¦ # cookies are shared among # friends. How many are left? ¦ Se reparten # galletas entre # amigos. ¿Cuántas sobran? ¦ #块饼干分给#个朋友，还剩几块？ ¦ クッキー#まいを友だち#人で分けると、何まいあまる？
+Cherche le multiple juste avant. ¦ Find the multiple just before. ¦ Busca el múltiplo justo anterior. ¦ 找前面最近的倍数。 ¦ すぐ前の倍数をさがそう。
+Quel décimal est égal à #/# ? ¦ Which decimal equals #/#? ¦ ¿Qué decimal es igual a #/#? ¦ 哪个小数等于#/#？ ¦ #/#と等しい小数は？
+Pense à une pièce d’un dollar partagée. ¦ Think of a dollar coin being shared. ¦ Piensa en una moneda de un dólar repartida. ¦ 想想把一元钱分开。 ¦ 1ドルを分けることを考えよう。
+Lequel est le plus grand ? ¦ Which is the greatest? ¦ ¿Cuál es el mayor? ¦ 哪个最大？ ¦ 一番大きいのは？
+Compare d’abord les dixièmes, puis les centièmes. ¦ Compare the tenths first, then the hundredths. ¦ Compara primero las décimas y luego las centésimas. ¦ 先比十分位，再比百分位。 ¦ まず小数第一位、つぎに第二位をくらべよう。
+Place bien les virgules l’une sous l’autre. ¦ Line up the decimal points. ¦ Alinea bien los puntos decimales. ¦ 把小数点对齐。 ¦ 小数点をそろえよう。
+Continue la suite : # ; # ; # ; # ; … ¦ Continue the pattern: #; #; #; #; … ¦ Continúa la serie: #; #; #; #; … ¦ 接着写：#、#、#、#、…… ¦ つづきは？ #、#、#、#、…
+Que fait-on pour passer d’un nombre au suivant ? ¦ How do you get from one number to the next? ¦ ¿Cómo se pasa de un número al siguiente? ¦ 从一个数到下一个数，怎么变的？ ¦ つぎの数になるには、どうする？
+Combien de minutes dans # heures ? ¦ How many minutes in # hours? ¦ ¿Cuántos minutos hay en # horas? ¦ #小时有多少分钟？ ¦ #時間は何分？
+Combien de millilitres dans # litres ? ¦ How many millilitres in # litres? ¦ ¿Cuántos mililitros hay en # litros? ¦ #升有多少毫升？ ¦ #リットルは何ミリリットル？
+Combien de centimètres dans # mètres ? ¦ How many centimetres in # metres? ¦ ¿Cuántos centímetros hay en # metros? ¦ #米有多少厘米？ ¦ #メートルは何センチメートル？
+Une heure, c’est # minutes. ¦ An hour is # minutes. ¦ Una hora son # minutos. ¦ 一小时是#分钟。 ¦ 一時間は#分。
+Un litre, c’est # mL. ¦ A litre is # mL. ¦ Un litro son # mL. ¦ 一升是# mL。 ¦ 一リットルは# mL。
+Un mètre, c’est # cm. ¦ A metre is # cm. ¦ Un metro son # cm. ¦ 一米是# cm。 ¦ 一メートルは# cm。
+Cherche dans la table, ou divise. ¦ Look in the table, or divide. ¦ Busca en la tabla, o divide. ¦ 想想口诀，或者用除法。 ¦ 九九でさがすか、わり算しよう。
+#/#, c’est… ¦ #/# is… ¦ #/# es… ¦ #/#是…… ¦ #/#は…
+plus petit que #/# ¦ less than #/# ¦ menor que #/# ¦ 小于#/# ¦ #/#より小さい
+plus grand que #/# ¦ greater than #/# ¦ mayor que #/# ¦ 大于#/# ¦ #/#より大きい
+égal à #/# ¦ equal to #/# ¦ igual a #/# ¦ 等于#/# ¦ #/#と等しい
+égal à # ¦ equal to # ¦ igual a # ¦ 等于# ¦ #と等しい
+La moitié de #, c’est #. ¦ Half of # is #. ¦ La mitad de # es #. ¦ #的一半是#。 ¦ #の半分は#。
+# unités de mille, # centaines, # dizaines et # unités ¦ # thousands, # hundreds, # tens and # ones ¦ # unidades de millar, # centenas, # decenas y # unidades ¦ #个千、#个百、#个十和#个一 ¦ 1000が#こ、100が#こ、10が#こ、1が#こ
+Écris un chiffre pour chaque position. ¦ Write one digit for each place. ¦ Escribe una cifra para cada posición. ¦ 每一位写一个数字。 ¦ 位ごとに数字を一つ書こう。
+Place #. ¦ Place #. ¦ Coloca #. ¦ 标出#。 ¦ #をおこう。
+Place #/#. ¦ Place #/#. ¦ Coloca #/#. ¦ 标出#/#。 ¦ #/#をおこう。
+Chaque bond vaut #. ¦ Each jump is worth #. ¦ Cada salto vale #. ¦ 每一格是#。 ¦ 一めもりは#。
+Chaque bond vaut un dixième. ¦ Each jump is one tenth. ¦ Cada salto vale una décima. ¦ 每一格是十分之一。 ¦ 一めもりは十分の一。
+Chaque bond vaut dix centièmes. ¦ Each jump is ten hundredths. ¦ Cada salto vale diez centésimas. ¦ 每一格是百分之十。 ¦ 一めもりは百分の十。
+La droite est partagée en # parts égales. ¦ The line is shared into # equal parts. ¦ La recta está dividida en # partes iguales. ¦ 数轴平均分成#份。 ¦ 数直線は#つに等しく分かれている。
+Le thermomètre indique # °C. Place-le. ¦ The thermometer reads # °C. Place it. ¦ El termómetro marca # °C. Colócalo. ¦ 温度计显示# °C，标出来。 ¦ 温度計は# °C。おいてみよう。
+Le thermomètre indique −# °C. Place-le. ¦ The thermometer reads −# °C. Place it. ¦ El termómetro marca −# °C. Colócalo. ¦ 温度计显示−# °C，标出来。 ¦ 温度計は−# °C。おいてみよう。
+Sous zéro, on compte vers la gauche. ¦ Below zero, count to the left. ¦ Bajo cero, se cuenta hacia la izquierda. ¦ 零以下要往左数。 ¦ 0より下は左へ数えよう。
+Les nombres carrés ¦ The square numbers ¦ Los números cuadrados ¦ 平方数 ¦ 平方数
+Un nombre carré, c’est un nombre multiplié par lui-même. ¦ A square number is a number times itself. ¦ Un número cuadrado es un número multiplicado por sí mismo. ¦ 平方数就是一个数乘以它自己。 ¦ 平方数は、同じ数をかけた数。
+Les multiples de # ¦ The multiples of # ¦ Los múltiplos de # ¦ #的倍数 ¦ #の倍数
+Récite la table dans ta tête. ¦ Say the table in your head. ¦ Repasa la tabla en tu cabeza. ¦ 在心里背背口诀。 ¦ 頭の中で九九を言おう。
+LE PROPULSEUR REVIENT ¦ THE BOOSTER IS COMING BACK ¦ EL PROPULSOR VUELVE ¦ 助推器返回中 ¦ ブースターが帰ってくる

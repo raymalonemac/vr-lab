@@ -55,7 +55,7 @@ const LINES = [
   () => { const a = ri(0, 8), k = ri(1, 9), v = a + k / 10; return { q: `Place ${D(v, 1)}.`, a, b: a + 1, v, ticks: 10, label: x => String(Math.round(x)), tol: .04, help: 'Chaque bond vaut un dixième.' }; },
   () => { const b = one([2, 4, 5, 10]), n = ri(1, b - 1); return { q: `Place ${n}/${b}.`, a: 0, b: 1, v: n / b, ticks: b, label: x => String(Math.round(x)), tol: .05, help: `La droite est partagée en ${b} parts égales.` }; },
   () => { const k = ri(5, 95), v = k / 100; return { q: `Place ${D(v)}.`, a: 0, b: 1, v, ticks: 10, label: x => String(Math.round(x)), tol: .035, help: 'Chaque bond vaut dix centièmes.' }; },
-  () => { let v = 0; while (!v || v === -5 || v === 5) v = ri(-9, 9); return { q: `Le thermomètre indique ${v} °C. Place-le.`, a: -10, b: 10, v, ticks: 20, each: 10, label: x => String(Math.round(x)), tol: .03, help: 'Sous zéro, on compte vers la gauche.' }; },
+  () => { let v = 0; while (!v || v === -5 || v === 5) v = ri(-9, 9); return { q: `Le thermomètre indique ${String(v).replace('-', '−')} °C. Place-le.`, a: -10, b: 10, v, ticks: 20, each: 10, label: x => String(Math.round(x)).replace('-', '−'), tol: .03, help: 'Sous zéro, on compte vers la gauche.' }; },
 ];
 const prime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }, some = (f, n, a, b) => { const s = new Set(); let g = 0; while (s.size < n && g++ < 400) { const v = ri(a, b); if (f(v)) s.add(v); } return [...s]; };
 const hunt = (q, f, a, b, hint, tip = 'Attrape-les tous !') => ({ q, tip, hint, list: [...some(f, 3, a, b).map(v => [v, 1]), ...some(v => !f(v), 5, a, b).map(v => [v, 0])] });

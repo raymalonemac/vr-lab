@@ -81,6 +81,418 @@
  "Le prochain train va directement à : Le Manoir",
  "Les deux propulseurs se détachent. Regarde-les partir !",
  "Un petit satellite s’en va, et ouvre ses ailes au soleil !",
+ "Les mondes",
+ "Écouter",
+ "Passer",
+ "Rejouer",
+ "Un autre monde",
+ "Choisis un monde dans sa bulle",
+ "Toutes les étoiles sont à toi !",
+ "Regarde le ciel : le dessin est complet.",
+ "Parfait ! Tes étoiles montent au ciel.",
+ "Très bien joué ! Tes étoiles montent au ciel.",
+ "Tu as réussi ! Rejoue pour gagner plus d’étoiles.",
+ "s · record",
+ "Bravo !",
+ "Exactement !",
+ "Superbe !",
+ "C’est ça !",
+ "Magnifique !",
+ "Pas tout à fait. Essaie encore !",
+ "peaux. Il en faut",
+ "Dix unités font une dizaine !",
+ "Dix dizaines font une centaine !",
+ "Dix centaines font un millier !",
+ "Donner",
+ "Regarde bien les milliers.",
+ "Regarde bien les centaines.",
+ "Regarde bien les dizaines.",
+ "Regarde bien les unités.",
+ "Compte les carreaux d’une rangée, puis le nombre de rangées.",
+ "Additionne les quatre côtés : longueur, largeur, longueur, largeur.",
+ "Appuie sur les bandes de terre, puis valide.",
+ "C’est semé !",
+ "bandes égales. Il en faut",
+ "À quel point se trouve le phare ?",
+ "Les rapides ! On les contourne.",
+ "D’abord vers la droite, ensuite vers le haut.",
+ "C’est l’inverse : d’abord vers la droite, ensuite vers le haut.",
+ "Le premier nombre, vers la droite. Le deuxième, vers le haut.",
+ "Plié, ce développement devient…",
+ "un cube",
+ "un prisme à base rectangulaire",
+ "un prisme à base triangulaire",
+ "un prisme à base hexagonale",
+ "une pyramide à base carrée",
+ "une pyramide à base triangulaire",
+ "Cherche la base, puis regarde la forme des autres faces.",
+ "Combien d’arêtes a ce solide ?",
+ "Combien de faces a ce solide ?",
+ "Combien de sommets a ce solide ?",
+ "Une arête, c’est là où deux faces se touchent.",
+ "Compte les faces de côté, puis la base.",
+ "Un sommet, c’est un coin du solide.",
+ "faces. Combien d’arêtes",
+ "Relation d’Euler : sommets",
+ "Appuie sur la planche, là où il faut couper.",
+ "C’est trop long.",
+ "C’est trop court.",
+ "Ces deux poutres sont…",
+ "parallèles //",
+ "perpendiculaires ⊥",
+ "ni l’un ni l’autre",
+ "Parallèles : elles ne se croisent jamais. Perpendiculaires : un angle droit.",
+ "Pas à cette porte-là. Relis la carte.",
+ "En quelle année ? Accroche l’événement à son horloge.",
+ "C’était plus tôt.",
+ "C’était plus tard.",
+ "Oui ! Il en reste encore.",
+ "C’est trop loin à droite.",
+ "C’est trop loin à gauche.",
+ "Appuie sur la droite, au bon endroit.",
+ "Volume = longueur × largeur × hauteur",
+ "Ouvrir les vannes",
+ "Relis la mesure demandée.",
+ "Quel pourcentage des votes pour le parti rose ?",
+ "Quel pourcentage des votes pour le parti violet ?",
+ "Quel pourcentage des votes pour le parti bleu ?",
+ "Quel pourcentage des votes pour le parti jaune ?",
+ "Quelle fraction des votes pour le parti rose ?",
+ "Quelle fraction des votes pour le parti violet ?",
+ "Quelle fraction des votes pour le parti bleu ?",
+ "Quelle fraction des votes pour le parti jaune ?",
+ "Les votes du parti rose, en nombre décimal ?",
+ "Les votes du parti violet, en nombre décimal ?",
+ "Les votes du parti bleu, en nombre décimal ?",
+ "Les votes du parti jaune, en nombre décimal ?",
+ "Compare avec la moitié du cercle, puis avec le quart.",
+ "faces : probabilité d’obtenir plus que",
+ "faces : probabilité d’obtenir un nombre pair",
+ "faces : probabilité d’obtenir un multiple de",
+ "faces : probabilité d’obtenir exactement",
+ "Compte les faces gagnantes, puis divise par toutes les faces.",
+ "Presque ! Pars d’une table que tu connais.",
+ "Attrape-les tous !",
+ "Les nombres premiers",
+ "ou plus, on monte",
+ "Mathématique · Univers social",
+ "choisis un monde dans sa bulle",
+ "chaque étoile gagnée s’allume dans le ciel",
+ "il y a des mondes dans des bulles de verre.",
+ "chaque étoile que tu gagnes s’allume dans le ciel.",
+ "on construit une palissade et on mène un canot.",
+ "Le poste de traite",
+ "Bâtir la palissade",
+ "Les terres du seigneur",
+ "La carte du coureur des bois",
+ "Les Forges du Saint-Maurice",
+ "Le chantier naval",
+ "Gouverneur ou intendant ?",
+ "Les deux colonies",
+ "Le couloir du temps",
+ "La pluie de cristaux",
+ "Le pont des nombres",
+ "Le grand quiz",
+ "Voyage de Christophe Colomb en Amérique",
+ "Voyage de Jean Cabot",
+ "Premier voyage de Jacques Cartier",
+ "Champlain fonde Québec",
+ "Création de la Compagnie des Cent-Associés",
+ "Laviolette fonde Trois-Rivières",
+ "Maisonneuve fonde Ville-Marie",
+ "Arrivée de l’intendant Jean Talon",
+ "La Salle atteint l’embouchure du Mississippi",
+ "Grande Paix de Montréal",
+ "À qui confier ce dossier ?",
+ "Le gouverneur",
+ "L’intendant",
+ "Diriger l’armée",
+ "Protéger les forts",
+ "Rencontrer les chefs wendats",
+ "Préparer une alliance",
+ "Tenir les comptes de la colonie",
+ "Payer les dépenses",
+ "Faire respecter la justice",
+ "Régler une chicane entre voisins",
+ "L’armée, c’est le gouverneur.",
+ "Les relations avec les Autochtones, c’est le gouverneur.",
+ "Les finances, c’est l’intendant.",
+ "La justice, c’est l’intendant.",
+ "La Nouvelle-France",
+ "Les Treize colonies",
+ "On y parle français",
+ "On y parle anglais",
+ "La religion est le catholicisme",
+ "La religion est le protestantisme",
+ "Il y a des Chambres d’assemblée",
+ "Pas de Chambre d’assemblée",
+ "On vit surtout du commerce des fourrures",
+ "L’économie est diversifiée",
+ "Un territoire immense, peu peuplé",
+ "Entre l’Atlantique et les Appalaches",
+ "Chez quel peuple, vers",
+ "Les Iroquoiens",
+ "Les Algonquiens",
+ "Les Incas",
+ "Des maisons longues",
+ "Des wigwams",
+ "De grandes cités",
+ "Les femmes aînées choisissent les chefs",
+ "Le chef a tous les pouvoirs",
+ "Nomades, ils suivent le gibier",
+ "Des champs en terrasses",
+ "Ils vivent dans les Andes",
+ "Maïs, courges et haricots",
+ "Le patriarcat",
+ "Les basses-terres du Saint-Laurent",
+ "La forêt du Bouclier canadien",
+ "Que doit faire la Compagnie des Cent-Associés en échange du monopole des fourrures ?",
+ "Peupler la colonie",
+ "Élire des députés",
+ "Construire un chemin de fer",
+ "Gouverner les Treize colonies",
+ "Qui fonde Québec ?",
+ "Qui fonde Trois-Rivières ?",
+ "Qui fonde Ville-Marie, aujourd’hui Montréal ?",
+ "C’était un grand explorateur et un dessinateur de cartes.",
+ "Son nom ressemble à une fleur.",
+ "Son nom parle d’une habitation.",
+ "L’évêque",
+ "Le seigneur",
+ "Jean Talon avait ce poste.",
+ "Quelle ressource fait vivre les Forges du Saint-Maurice ?",
+ "Le minerai de fer",
+ "Le castor",
+ "Le blé",
+ "Le chêne",
+ "On y fabrique des poêles et des marmites.",
+ "On y parle anglais.",
+ "Chez les Iroquoiens, qui désigne les chefs ?",
+ "Les femmes aînées",
+ "Le roi",
+ "Les guerriers",
+ "Les missionnaires",
+ "Ce sont des personnes très respectées de la maison longue.",
+ "Le chemin du Roy",
+ "La route des Incas",
+ "Le chemin de fer",
+ "La route des Andes",
+ "Elle porte le nom de celui qui décide.",
+ "Quel moyen de transport est le meilleur pour remonter les rivières ?",
+ "Le canot",
+ "La charrette",
+ "Le grand navire",
+ "Le traîneau",
+ "On peut le porter pour contourner les rapides.",
+ "Quelle forme ont les terres des seigneuries ?",
+ "De longues bandes au bord de l’eau",
+ "Des cercles",
+ "De petits carrés en ville",
+ "Des triangles",
+ "Chacun voulait toucher la rivière.",
+ "Qui décide de tout pour la Nouvelle-France ?",
+ "Le roi de France",
+ "Le peuple",
+ "Les seigneurs",
+ "Les coureurs des bois",
+ "Il vit de l’autre côté de l’océan.",
+ "Qui étaient les Filles du Roy ?",
+ "Des femmes venues fonder une famille",
+ "Les filles du gouverneur",
+ "Des princesses",
+ "Des religieuses",
+ "La colonie avait besoin de plus d’habitants.",
+ "Lequel est un angle plus petit que l’angle droit ?",
+ "L’angle aigu",
+ "L’angle obtus",
+ "L’angle plat",
+ "Aucun",
+ "Il est pointu.",
+ "Quel quadrilatère a toujours quatre côtés égaux ?",
+ "Le losange",
+ "Le trapèze",
+ "Le rectangle",
+ "Le parallélogramme",
+ "On le voit sur les cartes à jouer.",
+ "Dans un sac, il n’y a que des billes rouges. Tirer une bille bleue, c’est…",
+ "impossible",
+ "certain",
+ "possible",
+ "très probable",
+ "Y a-t-il une bille bleue dans le sac ?",
+ "Attention aux retenues.",
+ "Si le chiffre du haut est trop petit, fais un échange.",
+ "Décompose : les centaines, les dizaines, puis les unités.",
+ "amis. Combien en reste-t-il",
+ "Cherche le multiple juste avant.",
+ "Pense à une pièce d’un dollar partagée.",
+ "Lequel est le plus grand ?",
+ "Compare d’abord les dixièmes, puis les centièmes.",
+ "Place bien les virgules l’une sous l’autre.",
+ "Que fait-on pour passer d’un nombre au suivant ?",
+ "Une heure, c’est",
+ "Un litre, c’est",
+ "Un mètre, c’est",
+ "Cherche dans la table, ou divise.",
+ "centaines",
+ "unités",
+ "Écris un chiffre pour chaque position.",
+ "Chaque bond vaut un dixième.",
+ "Chaque bond vaut dix centièmes.",
+ "Sous zéro, on compte vers la gauche.",
+ "Les nombres carrés",
+ "Un nombre carré, c’est un nombre multiplié par lui-même.",
+ "Récite la table dans ta tête.",
+ "e année · Mathématique · Univers social",
+ "Construire le barrage",
+ "Allumer les campagnes",
+ "La météo du Nord",
+ "La Voie maritime",
+ "Le salon qui vieillit",
+ "Soirée électorale",
+ "Deux sociétés, deux votes",
+ "Mi’kmaq et Inuits",
+ "L’expo des solides",
+ "Le laboratoire du hasard",
+ "La pluie d’améthystes",
+ "À quel point brille la ferme ?",
+ "Un lac ! On passe à côté.",
+ "D’abord sur l’axe horizontal, ensuite sur l’axe vertical.",
+ "C’est l’inverse : d’abord l’axe horizontal, ensuite l’axe vertical.",
+ "Sous zéro, on va vers la gauche ou vers le bas.",
+ "Les femmes votent au fédéral",
+ "Début de la Grande Dépression",
+ "Les femmes votent au Québec",
+ "L’école devient obligatoire",
+ "Création d’Hydro-Québec",
+ "Début de la télévision de Radio-Canada",
+ "Ouverture de la Voie maritime du Saint-Laurent",
+ "Début de la Révolution tranquille",
+ "Création de l’assurance-maladie",
+ "Annonce du projet de la Baie-James",
+ "Charte des droits et libertés de la personne",
+ "Jeux olympiques de Montréal",
+ "Charte de la langue française",
+ "Premier référendum",
+ "Charte canadienne des droits et libertés",
+ "Au Québec, vers",
+ "Des autoroutes et des avions",
+ "L’école n’est pas obligatoire",
+ "L’école est gratuite et obligatoire",
+ "Le téléphone est rare",
+ "La télévision est dans presque toutes les maisons",
+ "Peu de maisons ont l’électricité",
+ "Hydro-Québec éclaire les campagnes",
+ "On paie pour se faire soigner",
+ "L’assurance-maladie",
+ "Les femmes ne votent pas",
+ "Les polyvalentes et les cégeps",
+ "Le Québec",
+ "Cuba",
+ "On choisit entre plusieurs partis",
+ "Il y a un seul parti",
+ "Les élections sont libres",
+ "Le pouvoir est autoritaire",
+ "On parle surtout espagnol",
+ "On parle surtout français",
+ "Les députés élus votent les lois",
+ "Fidel Castro dirige le pays",
+ "De quelle nation parle-t-on ?",
+ "Les Mi’kmaq",
+ "Les Inuits",
+ "Ils vivent au Nunavik",
+ "Ils vivent en Gaspésie et dans les Maritimes",
+ "Leur langue est l’inuktitut",
+ "Leur langue est le mi’kmaq",
+ "La toundra et le pergélisol",
+ "Un climat plus doux et des forêts",
+ "Les côtes de l’Arctique",
+ "Les Appalaches",
+ "L’Assemblée nationale",
+ "Le Conseil souverain",
+ "La Compagnie des Cent-Associés",
+ "Hydro-Québec",
+ "Les députés y siègent.",
+ "La Révolution tranquille",
+ "La Conquête",
+ "La fédération canadienne",
+ "La Grande Dépression",
+ "Tout change, mais sans violence.",
+ "Les cégeps",
+ "Les cantons",
+ "Les seigneuries",
+ "Les maisons longues",
+ "On y va après le secondaire.",
+ "Quelle langue parlent les Inuits du Nunavik ?",
+ "L’inuktitut",
+ "Le mi’kmaq",
+ "Le wendat",
+ "L’innu",
+ "Son nom ressemble au mot « Inuit ».",
+ "René Lévesque",
+ "Wilfrid Laurier",
+ "Maurice Duplessis",
+ "Jean Talon",
+ "Jean Lesage",
+ "Robert Bourassa",
+ "Sous quel premier ministre annonce-t-on le projet de la Baie-James ?",
+ "Quels peuples vivent depuis toujours près de la Baie-James ?",
+ "Les Cris et les Inuits",
+ "Les Wendats",
+ "À quoi sert la Voie maritime du Saint-Laurent ?",
+ "À faire passer de grands navires",
+ "À produire du blé",
+ "À relier des autoroutes",
+ "À protéger les terres agricoles",
+ "Elle a des écluses.",
+ "La loi sur le zonage agricole",
+ "La charte des droits",
+ "La loi sur l’école obligatoire",
+ "La loi sur les cégeps",
+ "Elle empêche de construire partout.",
+ "Comment appelle-t-on la distance du centre au bord d’un cercle ?",
+ "Le rayon",
+ "Le diamètre",
+ "La circonférence",
+ "L’angle au centre",
+ "C’est la moitié du diamètre.",
+ "Quel triangle a trois côtés égaux ?",
+ "Équilatéral",
+ "Isocèle",
+ "Scalène",
+ "Rectangle",
+ "On y entend le mot « égal ».",
+ "On lance une pièce : pile cinq fois de suite. Au prochain lancer…",
+ "pile et face ont autant de chances",
+ "ce sera face",
+ "ce sera pile",
+ "c’est impossible à lancer",
+ "La pièce n’a pas de mémoire.",
+ "Multiplie par les unités, puis par les dizaines.",
+ "Le reste devient des dixièmes, puis des centièmes.",
+ "D’abord les parenthèses, puis la puissance, puis la multiplication.",
+ "Mets-les d’abord sur le même dénominateur.",
+ "Additionne tout, puis divise par le nombre de données.",
+ "Additionne les chiffres du nombre.",
+ "Regarde les derniers chiffres.",
+ "Chaque zéro déplace la virgule d’un rang.",
+ "Tous les facteurs doivent être premiers.",
+ "Aire d’un rectangle : longueur × largeur, en mètres carrés.",
+ "Volume : longueur × largeur × hauteur, en mètres cubes.",
+ "Un kilogramme, c’est",
+ "minutes, cela fait une heure de plus",
+ "Un kilomètre, c’est",
+ "Un décimètre cube, c’est",
+ "Au Nunavik, il fait",
+ "Chaque bond vaut un centième.",
+ "Chaque bond vaut cent mille.",
+ "La moitié, c’est",
+ "Les jumelles de",
+ "Attrape toutes les fractions égales.",
+ "On multiplie le haut et le bas par le même nombre.",
+ "Jumelle ! Il en reste encore.",
+ "Essaie de partager le nombre.",
+ "Plus on descend sous zéro, plus c’est petit.",
  {
   "t": "Welcome aboard! Fasten your seat belt.",
   "l": "en"
@@ -1394,6 +1806,6230 @@
   "l": "ja"
  },
  {
+  "t": "The worlds",
+  "l": "en"
+ },
+ {
+  "t": "Los mundos",
+  "l": "es"
+ },
+ {
+  "t": "所有世界",
+  "l": "zh"
+ },
+ {
+  "t": "せかい一覧",
+  "l": "ja"
+ },
+ {
+  "t": "Listen",
+  "l": "en"
+ },
+ {
+  "t": "Escuchar",
+  "l": "es"
+ },
+ {
+  "t": "听一听",
+  "l": "zh"
+ },
+ {
+  "t": "きく",
+  "l": "ja"
+ },
+ {
+  "t": "Skip",
+  "l": "en"
+ },
+ {
+  "t": "Saltar",
+  "l": "es"
+ },
+ {
+  "t": "跳过",
+  "l": "zh"
+ },
+ {
+  "t": "とばす",
+  "l": "ja"
+ },
+ {
+  "t": "Play again",
+  "l": "en"
+ },
+ {
+  "t": "Otra vez",
+  "l": "es"
+ },
+ {
+  "t": "再玩一次",
+  "l": "zh"
+ },
+ {
+  "t": "もう一度",
+  "l": "ja"
+ },
+ {
+  "t": "Another world",
+  "l": "en"
+ },
+ {
+  "t": "Otro mundo",
+  "l": "es"
+ },
+ {
+  "t": "换个世界",
+  "l": "zh"
+ },
+ {
+  "t": "ほかのせかい",
+  "l": "ja"
+ },
+ {
+  "t": "Choose a world in its bubble",
+  "l": "en"
+ },
+ {
+  "t": "Elige un mundo en su burbuja",
+  "l": "es"
+ },
+ {
+  "t": "选一个泡泡里的世界",
+  "l": "zh"
+ },
+ {
+  "t": "あわの中のせかいをえらぼう",
+  "l": "ja"
+ },
+ {
+  "t": "All the stars are yours!",
+  "l": "en"
+ },
+ {
+  "t": "¡Todas las estrellas son tuyas!",
+  "l": "es"
+ },
+ {
+  "t": "所有星星都是你的！",
+  "l": "zh"
+ },
+ {
+  "t": "星はぜんぶきみのもの！",
+  "l": "ja"
+ },
+ {
+  "t": "Look at the sky: the picture is complete.",
+  "l": "en"
+ },
+ {
+  "t": "Mira el cielo: el dibujo está completo.",
+  "l": "es"
+ },
+ {
+  "t": "看天空：图案完成了。",
+  "l": "zh"
+ },
+ {
+  "t": "空を見て！絵が完成したよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Perfect! Your stars are rising into the sky.",
+  "l": "en"
+ },
+ {
+  "t": "¡Perfecto! Tus estrellas suben al cielo.",
+  "l": "es"
+ },
+ {
+  "t": "太完美了！你的星星升上了天空。",
+  "l": "zh"
+ },
+ {
+  "t": "かんぺき！きみの星が空へのぼるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Very well played! Your stars are rising into the sky.",
+  "l": "en"
+ },
+ {
+  "t": "¡Muy bien jugado! Tus estrellas suben al cielo.",
+  "l": "es"
+ },
+ {
+  "t": "玩得真好！你的星星升上了天空。",
+  "l": "zh"
+ },
+ {
+  "t": "とても上手！きみの星が空へのぼるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "You did it! Play again to win more stars.",
+  "l": "en"
+ },
+ {
+  "t": "¡Lo lograste! Juega otra vez para ganar más estrellas.",
+  "l": "es"
+ },
+ {
+  "t": "你成功了！再玩一次，赢更多星星。",
+  "l": "zh"
+ },
+ {
+  "t": "できたね！もう一度あそんで星をふやそう。",
+  "l": "ja"
+ },
+ {
+  "t": "Well done!",
+  "l": "en"
+ },
+ {
+  "t": "¡Bravo!",
+  "l": "es"
+ },
+ {
+  "t": "太棒了！",
+  "l": "zh"
+ },
+ {
+  "t": "やったね！",
+  "l": "ja"
+ },
+ {
+  "t": "Exactly!",
+  "l": "en"
+ },
+ {
+  "t": "¡Exacto!",
+  "l": "es"
+ },
+ {
+  "t": "完全正确！",
+  "l": "zh"
+ },
+ {
+  "t": "そのとおり！",
+  "l": "ja"
+ },
+ {
+  "t": "Superb!",
+  "l": "en"
+ },
+ {
+  "t": "¡Estupendo!",
+  "l": "es"
+ },
+ {
+  "t": "真出色！",
+  "l": "zh"
+ },
+ {
+  "t": "すばらしい！",
+  "l": "ja"
+ },
+ {
+  "t": "That’s it!",
+  "l": "en"
+ },
+ {
+  "t": "¡Eso es!",
+  "l": "es"
+ },
+ {
+  "t": "就是这样！",
+  "l": "zh"
+ },
+ {
+  "t": "せいかい！",
+  "l": "ja"
+ },
+ {
+  "t": "Magnificent!",
+  "l": "en"
+ },
+ {
+  "t": "¡Magnífico!",
+  "l": "es"
+ },
+ {
+  "t": "好极了！",
+  "l": "zh"
+ },
+ {
+  "t": "みごと！",
+  "l": "ja"
+ },
+ {
+  "t": "Not quite. Try again!",
+  "l": "en"
+ },
+ {
+  "t": "Casi. ¡Inténtalo otra vez!",
+  "l": "es"
+ },
+ {
+  "t": "差一点，再试一次！",
+  "l": "zh"
+ },
+ {
+  "t": "おしい！もう一度やってみよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Ten ones make a ten!",
+  "l": "en"
+ },
+ {
+  "t": "¡Diez unidades forman una decena!",
+  "l": "es"
+ },
+ {
+  "t": "十个一是一个十！",
+  "l": "zh"
+ },
+ {
+  "t": "1が十こで10！",
+  "l": "ja"
+ },
+ {
+  "t": "Ten tens make a hundred!",
+  "l": "en"
+ },
+ {
+  "t": "¡Diez decenas forman una centena!",
+  "l": "es"
+ },
+ {
+  "t": "十个十是一百！",
+  "l": "zh"
+ },
+ {
+  "t": "10が十こで100！",
+  "l": "ja"
+ },
+ {
+  "t": "Ten hundreds make a thousand!",
+  "l": "en"
+ },
+ {
+  "t": "¡Diez centenas forman un millar!",
+  "l": "es"
+ },
+ {
+  "t": "十个一百是一千！",
+  "l": "zh"
+ },
+ {
+  "t": "100が十こで1000！",
+  "l": "ja"
+ },
+ {
+  "t": "Give",
+  "l": "en"
+ },
+ {
+  "t": "Entregar",
+  "l": "es"
+ },
+ {
+  "t": "交货",
+  "l": "zh"
+ },
+ {
+  "t": "わたす",
+  "l": "ja"
+ },
+ {
+  "t": "Look closely at the thousands.",
+  "l": "en"
+ },
+ {
+  "t": "Fíjate bien en los millares.",
+  "l": "es"
+ },
+ {
+  "t": "仔细看看千位。",
+  "l": "zh"
+ },
+ {
+  "t": "千の位をよく見て。",
+  "l": "ja"
+ },
+ {
+  "t": "Look closely at the hundreds.",
+  "l": "en"
+ },
+ {
+  "t": "Fíjate bien en las centenas.",
+  "l": "es"
+ },
+ {
+  "t": "仔细看看百位。",
+  "l": "zh"
+ },
+ {
+  "t": "百の位をよく見て。",
+  "l": "ja"
+ },
+ {
+  "t": "Look closely at the tens.",
+  "l": "en"
+ },
+ {
+  "t": "Fíjate bien en las decenas.",
+  "l": "es"
+ },
+ {
+  "t": "仔细看看十位。",
+  "l": "zh"
+ },
+ {
+  "t": "十の位をよく見て。",
+  "l": "ja"
+ },
+ {
+  "t": "Look closely at the ones.",
+  "l": "en"
+ },
+ {
+  "t": "Fíjate bien en las unidades.",
+  "l": "es"
+ },
+ {
+  "t": "仔细看看个位。",
+  "l": "zh"
+ },
+ {
+  "t": "一の位をよく見て。",
+  "l": "ja"
+ },
+ {
+  "t": "Count the squares in one row, then the number of rows.",
+  "l": "en"
+ },
+ {
+  "t": "Cuenta los cuadros de una fila y luego el número de filas.",
+  "l": "es"
+ },
+ {
+  "t": "先数一行有几格，再数有几行。",
+  "l": "zh"
+ },
+ {
+  "t": "一列のマスを数えて、列の数も数えよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Add the four sides: length, width, length, width.",
+  "l": "en"
+ },
+ {
+  "t": "Suma los cuatro lados: largo, ancho, largo, ancho.",
+  "l": "es"
+ },
+ {
+  "t": "把四条边加起来：长、宽、长、宽。",
+  "l": "zh"
+ },
+ {
+  "t": "四つの辺をたそう：たて、よこ、たて、よこ。",
+  "l": "ja"
+ },
+ {
+  "t": "Press the strips of land, then confirm.",
+  "l": "en"
+ },
+ {
+  "t": "Toca las franjas de tierra y confirma.",
+  "l": "es"
+ },
+ {
+  "t": "点一点地块，然后确认。",
+  "l": "zh"
+ },
+ {
+  "t": "畑をおして、さいごに決定しよう。",
+  "l": "ja"
+ },
+ {
+  "t": "It’s sown!",
+  "l": "en"
+ },
+ {
+  "t": "¡Ya está sembrado!",
+  "l": "es"
+ },
+ {
+  "t": "种好了！",
+  "l": "zh"
+ },
+ {
+  "t": "まいたよ！",
+  "l": "ja"
+ },
+ {
+  "t": "At which point is the lighthouse?",
+  "l": "en"
+ },
+ {
+  "t": "¿En qué punto está el faro?",
+  "l": "es"
+ },
+ {
+  "t": "灯塔在哪个点？",
+  "l": "zh"
+ },
+ {
+  "t": "灯台はどの点にある？",
+  "l": "ja"
+ },
+ {
+  "t": "Rapids! Go around them.",
+  "l": "en"
+ },
+ {
+  "t": "¡Los rápidos! Hay que rodearlos.",
+  "l": "es"
+ },
+ {
+  "t": "有急流！绕过去。",
+  "l": "zh"
+ },
+ {
+  "t": "急流だ！よけて通ろう。",
+  "l": "ja"
+ },
+ {
+  "t": "First to the right, then up.",
+  "l": "en"
+ },
+ {
+  "t": "Primero a la derecha, luego hacia arriba.",
+  "l": "es"
+ },
+ {
+  "t": "先向右，再向上。",
+  "l": "zh"
+ },
+ {
+  "t": "まず右へ、それから上へ。",
+  "l": "ja"
+ },
+ {
+  "t": "It’s the other way round: first to the right, then up.",
+  "l": "en"
+ },
+ {
+  "t": "Es al revés: primero a la derecha, luego hacia arriba.",
+  "l": "es"
+ },
+ {
+  "t": "反了：先向右，再向上。",
+  "l": "zh"
+ },
+ {
+  "t": "ぎゃくだよ。まず右へ、それから上へ。",
+  "l": "ja"
+ },
+ {
+  "t": "The first number goes right. The second goes up.",
+  "l": "en"
+ },
+ {
+  "t": "El primer número, a la derecha. El segundo, hacia arriba.",
+  "l": "es"
+ },
+ {
+  "t": "第一个数向右，第二个数向上。",
+  "l": "zh"
+ },
+ {
+  "t": "一つ目の数は右へ、二つ目は上へ。",
+  "l": "ja"
+ },
+ {
+  "t": "Folded, this net becomes…",
+  "l": "en"
+ },
+ {
+  "t": "Doblado, este desarrollo se convierte en…",
+  "l": "es"
+ },
+ {
+  "t": "折起来，这个展开图变成……",
+  "l": "zh"
+ },
+ {
+  "t": "この展開図を組み立てると…",
+  "l": "ja"
+ },
+ {
+  "t": "a cube",
+  "l": "en"
+ },
+ {
+  "t": "un cubo",
+  "l": "es"
+ },
+ {
+  "t": "正方体",
+  "l": "zh"
+ },
+ {
+  "t": "立方体",
+  "l": "ja"
+ },
+ {
+  "t": "a rectangular prism",
+  "l": "en"
+ },
+ {
+  "t": "un prisma rectangular",
+  "l": "es"
+ },
+ {
+  "t": "长方体",
+  "l": "zh"
+ },
+ {
+  "t": "直方体",
+  "l": "ja"
+ },
+ {
+  "t": "a triangular prism",
+  "l": "en"
+ },
+ {
+  "t": "un prisma triangular",
+  "l": "es"
+ },
+ {
+  "t": "三棱柱",
+  "l": "zh"
+ },
+ {
+  "t": "三角柱",
+  "l": "ja"
+ },
+ {
+  "t": "a hexagonal prism",
+  "l": "en"
+ },
+ {
+  "t": "un prisma hexagonal",
+  "l": "es"
+ },
+ {
+  "t": "六棱柱",
+  "l": "zh"
+ },
+ {
+  "t": "六角柱",
+  "l": "ja"
+ },
+ {
+  "t": "a square pyramid",
+  "l": "en"
+ },
+ {
+  "t": "una pirámide cuadrada",
+  "l": "es"
+ },
+ {
+  "t": "四棱锥",
+  "l": "zh"
+ },
+ {
+  "t": "四角すい",
+  "l": "ja"
+ },
+ {
+  "t": "a triangular pyramid",
+  "l": "en"
+ },
+ {
+  "t": "una pirámide triangular",
+  "l": "es"
+ },
+ {
+  "t": "三棱锥",
+  "l": "zh"
+ },
+ {
+  "t": "三角すい",
+  "l": "ja"
+ },
+ {
+  "t": "Find the base, then look at the shape of the other faces.",
+  "l": "en"
+ },
+ {
+  "t": "Busca la base y luego mira la forma de las otras caras.",
+  "l": "es"
+ },
+ {
+  "t": "先找底面，再看其他面的形状。",
+  "l": "zh"
+ },
+ {
+  "t": "底面を見つけて、ほかの面の形を見よう。",
+  "l": "ja"
+ },
+ {
+  "t": "How many edges does this solid have?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuántas aristas tiene este sólido?",
+  "l": "es"
+ },
+ {
+  "t": "这个立体有几条棱？",
+  "l": "zh"
+ },
+ {
+  "t": "この立体の辺はいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "How many faces does this solid have?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuántas caras tiene este sólido?",
+  "l": "es"
+ },
+ {
+  "t": "这个立体有几个面？",
+  "l": "zh"
+ },
+ {
+  "t": "この立体の面はいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "How many vertices does this solid have?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuántos vértices tiene este sólido?",
+  "l": "es"
+ },
+ {
+  "t": "这个立体有几个顶点？",
+  "l": "zh"
+ },
+ {
+  "t": "この立体の頂点はいくつ？",
+  "l": "ja"
+ },
+ {
+  "t": "An edge is where two faces meet.",
+  "l": "en"
+ },
+ {
+  "t": "Una arista es donde se tocan dos caras.",
+  "l": "es"
+ },
+ {
+  "t": "棱就是两个面相接的地方。",
+  "l": "zh"
+ },
+ {
+  "t": "辺は、二つの面がくっつくところ。",
+  "l": "ja"
+ },
+ {
+  "t": "Count the side faces, then the base.",
+  "l": "en"
+ },
+ {
+  "t": "Cuenta las caras laterales y luego la base.",
+  "l": "es"
+ },
+ {
+  "t": "先数侧面，再数底面。",
+  "l": "zh"
+ },
+ {
+  "t": "横の面を数えて、それから底面。",
+  "l": "ja"
+ },
+ {
+  "t": "A vertex is a corner of the solid.",
+  "l": "en"
+ },
+ {
+  "t": "Un vértice es una esquina del sólido.",
+  "l": "es"
+ },
+ {
+  "t": "顶点就是立体的角。",
+  "l": "zh"
+ },
+ {
+  "t": "頂点は立体のかどのこと。",
+  "l": "ja"
+ },
+ {
+  "t": "Press the plank where it should be cut.",
+  "l": "en"
+ },
+ {
+  "t": "Toca la tabla donde hay que cortar.",
+  "l": "es"
+ },
+ {
+  "t": "点一点木板上要锯的地方。",
+  "l": "zh"
+ },
+ {
+  "t": "板の切るところをおそう。",
+  "l": "ja"
+ },
+ {
+  "t": "That’s too long.",
+  "l": "en"
+ },
+ {
+  "t": "Es demasiado largo.",
+  "l": "es"
+ },
+ {
+  "t": "太长了。",
+  "l": "zh"
+ },
+ {
+  "t": "長すぎるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "That’s too short.",
+  "l": "en"
+ },
+ {
+  "t": "Es demasiado corto.",
+  "l": "es"
+ },
+ {
+  "t": "太短了。",
+  "l": "zh"
+ },
+ {
+  "t": "短すぎるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "These two beams are…",
+  "l": "en"
+ },
+ {
+  "t": "Estas dos vigas son…",
+  "l": "es"
+ },
+ {
+  "t": "这两根梁是……",
+  "l": "zh"
+ },
+ {
+  "t": "この二本のはりは…",
+  "l": "ja"
+ },
+ {
+  "t": "parallel //",
+  "l": "en"
+ },
+ {
+  "t": "paralelas //",
+  "l": "es"
+ },
+ {
+  "t": "平行 //",
+  "l": "zh"
+ },
+ {
+  "t": "平行 //",
+  "l": "ja"
+ },
+ {
+  "t": "perpendicular ⊥",
+  "l": "en"
+ },
+ {
+  "t": "perpendiculares ⊥",
+  "l": "es"
+ },
+ {
+  "t": "垂直 ⊥",
+  "l": "zh"
+ },
+ {
+  "t": "垂直 ⊥",
+  "l": "ja"
+ },
+ {
+  "t": "neither",
+  "l": "en"
+ },
+ {
+  "t": "ni una ni otra",
+  "l": "es"
+ },
+ {
+  "t": "都不是",
+  "l": "zh"
+ },
+ {
+  "t": "どちらでもない",
+  "l": "ja"
+ },
+ {
+  "t": "Parallel: they never cross. Perpendicular: a right angle.",
+  "l": "en"
+ },
+ {
+  "t": "Paralelas: nunca se cruzan. Perpendiculares: un ángulo recto.",
+  "l": "es"
+ },
+ {
+  "t": "平行：永远不相交。垂直：成直角。",
+  "l": "zh"
+ },
+ {
+  "t": "平行：けっして交わらない。垂直：直角。",
+  "l": "ja"
+ },
+ {
+  "t": "Not that gate. Read the card again.",
+  "l": "en"
+ },
+ {
+  "t": "Esa puerta no. Vuelve a leer la tarjeta.",
+  "l": "es"
+ },
+ {
+  "t": "不是这扇门。再读一遍卡片。",
+  "l": "zh"
+ },
+ {
+  "t": "その門じゃないよ。カードをもう一度読もう。",
+  "l": "ja"
+ },
+ {
+  "t": "In what year? Hang the event on its clock.",
+  "l": "en"
+ },
+ {
+  "t": "¿En qué año? Cuelga el suceso en su reloj.",
+  "l": "es"
+ },
+ {
+  "t": "哪一年？把事件挂到它的时钟上。",
+  "l": "zh"
+ },
+ {
+  "t": "何年？できごとをその時計にかけよう。",
+  "l": "ja"
+ },
+ {
+  "t": "It was earlier.",
+  "l": "en"
+ },
+ {
+  "t": "Fue antes.",
+  "l": "es"
+ },
+ {
+  "t": "比这更早。",
+  "l": "zh"
+ },
+ {
+  "t": "もっと前だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "It was later.",
+  "l": "en"
+ },
+ {
+  "t": "Fue después.",
+  "l": "es"
+ },
+ {
+  "t": "比这更晚。",
+  "l": "zh"
+ },
+ {
+  "t": "もっとあとだよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Yes! There are more.",
+  "l": "en"
+ },
+ {
+  "t": "¡Sí! Todavía quedan.",
+  "l": "es"
+ },
+ {
+  "t": "对！还有呢。",
+  "l": "zh"
+ },
+ {
+  "t": "そう！まだあるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "That’s too far right.",
+  "l": "en"
+ },
+ {
+  "t": "Está demasiado a la derecha.",
+  "l": "es"
+ },
+ {
+  "t": "太靠右了。",
+  "l": "zh"
+ },
+ {
+  "t": "右に行きすぎ。",
+  "l": "ja"
+ },
+ {
+  "t": "That’s too far left.",
+  "l": "en"
+ },
+ {
+  "t": "Está demasiado a la izquierda.",
+  "l": "es"
+ },
+ {
+  "t": "太靠左了。",
+  "l": "zh"
+ },
+ {
+  "t": "左に行きすぎ。",
+  "l": "ja"
+ },
+ {
+  "t": "Press the number line in the right place.",
+  "l": "en"
+ },
+ {
+  "t": "Toca la recta numérica en el lugar correcto.",
+  "l": "es"
+ },
+ {
+  "t": "在数轴上点出正确的位置。",
+  "l": "zh"
+ },
+ {
+  "t": "数直線の正しいところをおそう。",
+  "l": "ja"
+ },
+ {
+  "t": "Volume = length × width × height",
+  "l": "en"
+ },
+ {
+  "t": "Volumen = largo × ancho × alto",
+  "l": "es"
+ },
+ {
+  "t": "体积 = 长 × 宽 × 高",
+  "l": "zh"
+ },
+ {
+  "t": "体積 = 長さ × はば × 高さ",
+  "l": "ja"
+ },
+ {
+  "t": "Open the gates",
+  "l": "en"
+ },
+ {
+  "t": "Abrir las compuertas",
+  "l": "es"
+ },
+ {
+  "t": "打开闸门",
+  "l": "zh"
+ },
+ {
+  "t": "水門をひらく",
+  "l": "ja"
+ },
+ {
+  "t": "Read the measurement asked for again.",
+  "l": "en"
+ },
+ {
+  "t": "Vuelve a leer la medida pedida.",
+  "l": "es"
+ },
+ {
+  "t": "再读一遍要求的尺寸。",
+  "l": "zh"
+ },
+ {
+  "t": "問題の長さをもう一度読もう。",
+  "l": "ja"
+ },
+ {
+  "t": "What percentage of the votes for the pink party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué porcentaje de votos tiene el partido rosa?",
+  "l": "es"
+ },
+ {
+  "t": "粉色党得了百分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "ピンク党の得票は何パーセント？",
+  "l": "ja"
+ },
+ {
+  "t": "What percentage of the votes for the purple party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué porcentaje de votos tiene el partido morado?",
+  "l": "es"
+ },
+ {
+  "t": "紫色党得了百分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "むらさき党の得票は何パーセント？",
+  "l": "ja"
+ },
+ {
+  "t": "What percentage of the votes for the blue party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué porcentaje de votos tiene el partido azul?",
+  "l": "es"
+ },
+ {
+  "t": "蓝色党得了百分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "青党の得票は何パーセント？",
+  "l": "ja"
+ },
+ {
+  "t": "What percentage of the votes for the yellow party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué porcentaje de votos tiene el partido amarillo?",
+  "l": "es"
+ },
+ {
+  "t": "黄色党得了百分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "黄色党の得票は何パーセント？",
+  "l": "ja"
+ },
+ {
+  "t": "What fraction of the votes for the pink party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué fracción de los votos tiene el partido rosa?",
+  "l": "es"
+ },
+ {
+  "t": "粉色党得了几分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "ピンク党の得票を分数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "What fraction of the votes for the purple party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué fracción de los votos tiene el partido morado?",
+  "l": "es"
+ },
+ {
+  "t": "紫色党得了几分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "むらさき党の得票を分数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "What fraction of the votes for the blue party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué fracción de los votos tiene el partido azul?",
+  "l": "es"
+ },
+ {
+  "t": "蓝色党得了几分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "青党の得票を分数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "What fraction of the votes for the yellow party?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué fracción de los votos tiene el partido amarillo?",
+  "l": "es"
+ },
+ {
+  "t": "黄色党得了几分之几的选票？",
+  "l": "zh"
+ },
+ {
+  "t": "黄色党の得票を分数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "The pink party’s votes, as a decimal?",
+  "l": "en"
+ },
+ {
+  "t": "¿Los votos del partido rosa, en número decimal?",
+  "l": "es"
+ },
+ {
+  "t": "粉色党的选票，用小数表示？",
+  "l": "zh"
+ },
+ {
+  "t": "ピンク党の得票を小数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "The purple party’s votes, as a decimal?",
+  "l": "en"
+ },
+ {
+  "t": "¿Los votos del partido morado, en número decimal?",
+  "l": "es"
+ },
+ {
+  "t": "紫色党的选票，用小数表示？",
+  "l": "zh"
+ },
+ {
+  "t": "むらさき党の得票を小数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "The blue party’s votes, as a decimal?",
+  "l": "en"
+ },
+ {
+  "t": "¿Los votos del partido azul, en número decimal?",
+  "l": "es"
+ },
+ {
+  "t": "蓝色党的选票，用小数表示？",
+  "l": "zh"
+ },
+ {
+  "t": "青党の得票を小数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "The yellow party’s votes, as a decimal?",
+  "l": "en"
+ },
+ {
+  "t": "¿Los votos del partido amarillo, en número decimal?",
+  "l": "es"
+ },
+ {
+  "t": "黄色党的选票，用小数表示？",
+  "l": "zh"
+ },
+ {
+  "t": "黄色党の得票を小数で言うと？",
+  "l": "ja"
+ },
+ {
+  "t": "Compare with half the circle, then with a quarter.",
+  "l": "en"
+ },
+ {
+  "t": "Compara con la mitad del círculo y luego con un cuarto.",
+  "l": "es"
+ },
+ {
+  "t": "先和半个圆比，再和四分之一圆比。",
+  "l": "zh"
+ },
+ {
+  "t": "円の半分とくらべて、つぎに四分の一とくらべよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Count the winning faces, then divide by all the faces.",
+  "l": "en"
+ },
+ {
+  "t": "Cuenta las caras ganadoras y divide entre todas las caras.",
+  "l": "es"
+ },
+ {
+  "t": "数出符合的面，再除以所有的面。",
+  "l": "zh"
+ },
+ {
+  "t": "当たりの面を数えて、全部の面でわろう。",
+  "l": "ja"
+ },
+ {
+  "t": "Almost! Start from a table you know.",
+  "l": "en"
+ },
+ {
+  "t": "¡Casi! Parte de una tabla que conozcas.",
+  "l": "es"
+ },
+ {
+  "t": "差一点！从你熟悉的口诀想起。",
+  "l": "zh"
+ },
+ {
+  "t": "おしい！知っている九九から考えよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Catch them all!",
+  "l": "en"
+ },
+ {
+  "t": "¡Atrápalos todos!",
+  "l": "es"
+ },
+ {
+  "t": "全部抓住！",
+  "l": "zh"
+ },
+ {
+  "t": "ぜんぶつかまえよう！",
+  "l": "ja"
+ },
+ {
+  "t": "The prime numbers",
+  "l": "en"
+ },
+ {
+  "t": "Los números primos",
+  "l": "es"
+ },
+ {
+  "t": "质数",
+  "l": "zh"
+ },
+ {
+  "t": "素数",
+  "l": "ja"
+ },
+ {
+  "t": "Mathematics · Social studies",
+  "l": "en"
+ },
+ {
+  "t": "Matemáticas · Ciencias sociales",
+  "l": "es"
+ },
+ {
+  "t": "数学 · 社会",
+  "l": "zh"
+ },
+ {
+  "t": "算数 · 社会",
+  "l": "ja"
+ },
+ {
+  "t": "choose a world in its bubble",
+  "l": "en"
+ },
+ {
+  "t": "elige un mundo en su burbuja",
+  "l": "es"
+ },
+ {
+  "t": "选一个泡泡里的世界",
+  "l": "zh"
+ },
+ {
+  "t": "あわの中のせかいをえらぼう",
+  "l": "ja"
+ },
+ {
+  "t": "every star you win lights up in the sky",
+  "l": "en"
+ },
+ {
+  "t": "cada estrella ganada se enciende en el cielo",
+  "l": "es"
+ },
+ {
+  "t": "赢得的每颗星都会在天空亮起",
+  "l": "zh"
+ },
+ {
+  "t": "取った星は空で光るよ",
+  "l": "ja"
+ },
+ {
+  "t": "there are worlds in glass bubbles.",
+  "l": "en"
+ },
+ {
+  "t": "hay mundos en burbujas de cristal.",
+  "l": "es"
+ },
+ {
+  "t": "玻璃泡泡里有一个个世界。",
+  "l": "zh"
+ },
+ {
+  "t": "ガラスのあわの中にせかいがあるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "every star you win lights up in the sky.",
+  "l": "en"
+ },
+ {
+  "t": "cada estrella que ganas se enciende en el cielo.",
+  "l": "es"
+ },
+ {
+  "t": "你赢的每颗星都会在天空亮起。",
+  "l": "zh"
+ },
+ {
+  "t": "取った星は空で光るよ。",
+  "l": "ja"
+ },
+ {
+  "t": "you build a palisade and steer a canoe.",
+  "l": "en"
+ },
+ {
+  "t": "se construye una empalizada y se guía una canoa.",
+  "l": "es"
+ },
+ {
+  "t": "可以建栅栏、划独木舟。",
+  "l": "zh"
+ },
+ {
+  "t": "さくを作ったり、カヌーをこいだりするよ。",
+  "l": "ja"
+ },
+ {
+  "t": "The trading post",
+  "l": "en"
+ },
+ {
+  "t": "El puesto de trueque",
+  "l": "es"
+ },
+ {
+  "t": "毛皮贸易站",
+  "l": "zh"
+ },
+ {
+  "t": "毛皮の交易所",
+  "l": "ja"
+ },
+ {
+  "t": "Build the palisade",
+  "l": "en"
+ },
+ {
+  "t": "Construir la empalizada",
+  "l": "es"
+ },
+ {
+  "t": "建造栅栏",
+  "l": "zh"
+ },
+ {
+  "t": "さくを作ろう",
+  "l": "ja"
+ },
+ {
+  "t": "The lord’s land",
+  "l": "en"
+ },
+ {
+  "t": "Las tierras del señor",
+  "l": "es"
+ },
+ {
+  "t": "领主的土地",
+  "l": "zh"
+ },
+ {
+  "t": "領主の土地",
+  "l": "ja"
+ },
+ {
+  "t": "The fur trader’s map",
+  "l": "en"
+ },
+ {
+  "t": "El mapa del trampero",
+  "l": "es"
+ },
+ {
+  "t": "林中商人的地图",
+  "l": "zh"
+ },
+ {
+  "t": "森の商人の地図",
+  "l": "ja"
+ },
+ {
+  "t": "The Saint-Maurice ironworks",
+  "l": "en"
+ },
+ {
+  "t": "Las Forjas de Saint-Maurice",
+  "l": "es"
+ },
+ {
+  "t": "圣莫里斯铁厂",
+  "l": "zh"
+ },
+ {
+  "t": "サン・モーリス製鉄所",
+  "l": "ja"
+ },
+ {
+  "t": "The shipyard",
+  "l": "en"
+ },
+ {
+  "t": "El astillero",
+  "l": "es"
+ },
+ {
+  "t": "造船厂",
+  "l": "zh"
+ },
+ {
+  "t": "造船所",
+  "l": "ja"
+ },
+ {
+  "t": "Governor or intendant?",
+  "l": "en"
+ },
+ {
+  "t": "¿Gobernador o intendente?",
+  "l": "es"
+ },
+ {
+  "t": "总督还是监督官？",
+  "l": "zh"
+ },
+ {
+  "t": "総督？それとも監督官？",
+  "l": "ja"
+ },
+ {
+  "t": "The two colonies",
+  "l": "en"
+ },
+ {
+  "t": "Las dos colonias",
+  "l": "es"
+ },
+ {
+  "t": "两个殖民地",
+  "l": "zh"
+ },
+ {
+  "t": "ふたつの植民地",
+  "l": "ja"
+ },
+ {
+  "t": "The corridor of time",
+  "l": "en"
+ },
+ {
+  "t": "El corredor del tiempo",
+  "l": "es"
+ },
+ {
+  "t": "时间走廊",
+  "l": "zh"
+ },
+ {
+  "t": "時のろうか",
+  "l": "ja"
+ },
+ {
+  "t": "The rain of crystals",
+  "l": "en"
+ },
+ {
+  "t": "La lluvia de cristales",
+  "l": "es"
+ },
+ {
+  "t": "水晶雨",
+  "l": "zh"
+ },
+ {
+  "t": "クリスタルの雨",
+  "l": "ja"
+ },
+ {
+  "t": "The bridge of numbers",
+  "l": "en"
+ },
+ {
+  "t": "El puente de los números",
+  "l": "es"
+ },
+ {
+  "t": "数字桥",
+  "l": "zh"
+ },
+ {
+  "t": "数の橋",
+  "l": "ja"
+ },
+ {
+  "t": "The great quiz",
+  "l": "en"
+ },
+ {
+  "t": "El gran quiz",
+  "l": "es"
+ },
+ {
+  "t": "大问答",
+  "l": "zh"
+ },
+ {
+  "t": "大クイズ",
+  "l": "ja"
+ },
+ {
+  "t": "Christopher Columbus sails to America",
+  "l": "en"
+ },
+ {
+  "t": "Viaje de Cristóbal Colón a América",
+  "l": "es"
+ },
+ {
+  "t": "哥伦布航行到美洲",
+  "l": "zh"
+ },
+ {
+  "t": "コロンブスがアメリカへ航海",
+  "l": "ja"
+ },
+ {
+  "t": "John Cabot’s voyage",
+  "l": "en"
+ },
+ {
+  "t": "Viaje de Juan Caboto",
+  "l": "es"
+ },
+ {
+  "t": "约翰·卡伯特的航行",
+  "l": "zh"
+ },
+ {
+  "t": "ジョン・カボットの航海",
+  "l": "ja"
+ },
+ {
+  "t": "Jacques Cartier’s first voyage",
+  "l": "en"
+ },
+ {
+  "t": "Primer viaje de Jacques Cartier",
+  "l": "es"
+ },
+ {
+  "t": "雅克·卡蒂亚首次航行",
+  "l": "zh"
+ },
+ {
+  "t": "ジャック・カルティエの最初の航海",
+  "l": "ja"
+ },
+ {
+  "t": "Champlain founds Québec City",
+  "l": "en"
+ },
+ {
+  "t": "Champlain funda Quebec",
+  "l": "es"
+ },
+ {
+  "t": "尚普兰建立魁北克城",
+  "l": "zh"
+ },
+ {
+  "t": "シャンプランがケベックを建設",
+  "l": "ja"
+ },
+ {
+  "t": "The Company of One Hundred Associates is created",
+  "l": "en"
+ },
+ {
+  "t": "Creación de la Compañía de los Cien Asociados",
+  "l": "es"
+ },
+ {
+  "t": "百人公司成立",
+  "l": "zh"
+ },
+ {
+  "t": "百人会社ができる",
+  "l": "ja"
+ },
+ {
+  "t": "Laviolette founds Trois-Rivières",
+  "l": "en"
+ },
+ {
+  "t": "Laviolette funda Trois-Rivières",
+  "l": "es"
+ },
+ {
+  "t": "拉维奥莱特建立三河城",
+  "l": "zh"
+ },
+ {
+  "t": "ラヴィオレットがトロワリヴィエールを建設",
+  "l": "ja"
+ },
+ {
+  "t": "Maisonneuve founds Ville-Marie",
+  "l": "en"
+ },
+ {
+  "t": "Maisonneuve funda Ville-Marie",
+  "l": "es"
+ },
+ {
+  "t": "迈松纳夫建立玛丽城",
+  "l": "zh"
+ },
+ {
+  "t": "メゾヌーヴがヴィル・マリーを建設",
+  "l": "ja"
+ },
+ {
+  "t": "Intendant Jean Talon arrives",
+  "l": "en"
+ },
+ {
+  "t": "Llegada del intendente Jean Talon",
+  "l": "es"
+ },
+ {
+  "t": "监督官让·塔隆到来",
+  "l": "zh"
+ },
+ {
+  "t": "監督官ジャン・タロンの到着",
+  "l": "ja"
+ },
+ {
+  "t": "La Salle reaches the mouth of the Mississippi",
+  "l": "en"
+ },
+ {
+  "t": "La Salle llega a la desembocadura del Misisipi",
+  "l": "es"
+ },
+ {
+  "t": "拉萨尔到达密西西比河口",
+  "l": "zh"
+ },
+ {
+  "t": "ラ・サールがミシシッピ河口に到着",
+  "l": "ja"
+ },
+ {
+  "t": "The Great Peace of Montréal",
+  "l": "en"
+ },
+ {
+  "t": "La Gran Paz de Montreal",
+  "l": "es"
+ },
+ {
+  "t": "蒙特利尔大和约",
+  "l": "zh"
+ },
+ {
+  "t": "モントリオールの大和平",
+  "l": "ja"
+ },
+ {
+  "t": "Who should get this file?",
+  "l": "en"
+ },
+ {
+  "t": "¿A quién se le da este asunto?",
+  "l": "es"
+ },
+ {
+  "t": "这件事交给谁？",
+  "l": "zh"
+ },
+ {
+  "t": "この仕事はだれにまかせる？",
+  "l": "ja"
+ },
+ {
+  "t": "The governor",
+  "l": "en"
+ },
+ {
+  "t": "El gobernador",
+  "l": "es"
+ },
+ {
+  "t": "总督",
+  "l": "zh"
+ },
+ {
+  "t": "総督",
+  "l": "ja"
+ },
+ {
+  "t": "The intendant",
+  "l": "en"
+ },
+ {
+  "t": "El intendente",
+  "l": "es"
+ },
+ {
+  "t": "监督官",
+  "l": "zh"
+ },
+ {
+  "t": "監督官",
+  "l": "ja"
+ },
+ {
+  "t": "Lead the army",
+  "l": "en"
+ },
+ {
+  "t": "Dirigir el ejército",
+  "l": "es"
+ },
+ {
+  "t": "指挥军队",
+  "l": "zh"
+ },
+ {
+  "t": "軍をひきいる",
+  "l": "ja"
+ },
+ {
+  "t": "Protect the forts",
+  "l": "en"
+ },
+ {
+  "t": "Proteger los fuertes",
+  "l": "es"
+ },
+ {
+  "t": "保卫堡垒",
+  "l": "zh"
+ },
+ {
+  "t": "とりでを守る",
+  "l": "ja"
+ },
+ {
+  "t": "Meet the Wendat chiefs",
+  "l": "en"
+ },
+ {
+  "t": "Reunirse con los jefes wendat",
+  "l": "es"
+ },
+ {
+  "t": "会见温达特首领",
+  "l": "zh"
+ },
+ {
+  "t": "ウェンダットの首長たちに会う",
+  "l": "ja"
+ },
+ {
+  "t": "Prepare an alliance",
+  "l": "en"
+ },
+ {
+  "t": "Preparar una alianza",
+  "l": "es"
+ },
+ {
+  "t": "准备结盟",
+  "l": "zh"
+ },
+ {
+  "t": "同盟を準備する",
+  "l": "ja"
+ },
+ {
+  "t": "Keep the colony’s accounts",
+  "l": "en"
+ },
+ {
+  "t": "Llevar las cuentas de la colonia",
+  "l": "es"
+ },
+ {
+  "t": "管理殖民地的账目",
+  "l": "zh"
+ },
+ {
+  "t": "植民地の会計をする",
+  "l": "ja"
+ },
+ {
+  "t": "Pay the expenses",
+  "l": "en"
+ },
+ {
+  "t": "Pagar los gastos",
+  "l": "es"
+ },
+ {
+  "t": "支付开销",
+  "l": "zh"
+ },
+ {
+  "t": "費用をはらう",
+  "l": "ja"
+ },
+ {
+  "t": "See that justice is done",
+  "l": "en"
+ },
+ {
+  "t": "Hacer respetar la justicia",
+  "l": "es"
+ },
+ {
+  "t": "维护司法",
+  "l": "zh"
+ },
+ {
+  "t": "裁判を守らせる",
+  "l": "ja"
+ },
+ {
+  "t": "Settle a quarrel between neighbours",
+  "l": "en"
+ },
+ {
+  "t": "Resolver una pelea entre vecinos",
+  "l": "es"
+ },
+ {
+  "t": "调解邻居的争吵",
+  "l": "zh"
+ },
+ {
+  "t": "となり同士のけんかを解決する",
+  "l": "ja"
+ },
+ {
+  "t": "The army is the governor’s job.",
+  "l": "en"
+ },
+ {
+  "t": "El ejército es cosa del gobernador.",
+  "l": "es"
+ },
+ {
+  "t": "军队由总督负责。",
+  "l": "zh"
+ },
+ {
+  "t": "軍は総督の仕事。",
+  "l": "ja"
+ },
+ {
+  "t": "Relations with the Indigenous peoples are the governor’s job.",
+  "l": "en"
+ },
+ {
+  "t": "Las relaciones con los pueblos indígenas son cosa del gobernador.",
+  "l": "es"
+ },
+ {
+  "t": "与原住民的关系由总督负责。",
+  "l": "zh"
+ },
+ {
+  "t": "先住民との関係は総督の仕事。",
+  "l": "ja"
+ },
+ {
+  "t": "Money is the intendant’s job.",
+  "l": "en"
+ },
+ {
+  "t": "Las finanzas son cosa del intendente.",
+  "l": "es"
+ },
+ {
+  "t": "财政由监督官负责。",
+  "l": "zh"
+ },
+ {
+  "t": "お金のことは監督官の仕事。",
+  "l": "ja"
+ },
+ {
+  "t": "Justice is the intendant’s job.",
+  "l": "en"
+ },
+ {
+  "t": "La justicia es cosa del intendente.",
+  "l": "es"
+ },
+ {
+  "t": "司法由监督官负责。",
+  "l": "zh"
+ },
+ {
+  "t": "裁判は監督官の仕事。",
+  "l": "ja"
+ },
+ {
+  "t": "New France",
+  "l": "en"
+ },
+ {
+  "t": "La Nueva Francia",
+  "l": "es"
+ },
+ {
+  "t": "新法兰西",
+  "l": "zh"
+ },
+ {
+  "t": "ヌーベルフランス",
+  "l": "ja"
+ },
+ {
+  "t": "The Thirteen Colonies",
+  "l": "en"
+ },
+ {
+  "t": "Las Trece Colonias",
+  "l": "es"
+ },
+ {
+  "t": "十三殖民地",
+  "l": "zh"
+ },
+ {
+  "t": "十三植民地",
+  "l": "ja"
+ },
+ {
+  "t": "People speak French",
+  "l": "en"
+ },
+ {
+  "t": "Se habla francés",
+  "l": "es"
+ },
+ {
+  "t": "人们说法语",
+  "l": "zh"
+ },
+ {
+  "t": "フランス語を話す",
+  "l": "ja"
+ },
+ {
+  "t": "People speak English",
+  "l": "en"
+ },
+ {
+  "t": "Se habla inglés",
+  "l": "es"
+ },
+ {
+  "t": "人们说英语",
+  "l": "zh"
+ },
+ {
+  "t": "英語を話す",
+  "l": "ja"
+ },
+ {
+  "t": "The religion is Catholicism",
+  "l": "en"
+ },
+ {
+  "t": "La religión es el catolicismo",
+  "l": "es"
+ },
+ {
+  "t": "信奉天主教",
+  "l": "zh"
+ },
+ {
+  "t": "宗教はカトリック",
+  "l": "ja"
+ },
+ {
+  "t": "The religion is Protestantism",
+  "l": "en"
+ },
+ {
+  "t": "La religión es el protestantismo",
+  "l": "es"
+ },
+ {
+  "t": "信奉新教",
+  "l": "zh"
+ },
+ {
+  "t": "宗教はプロテスタント",
+  "l": "ja"
+ },
+ {
+  "t": "There are Houses of Assembly",
+  "l": "en"
+ },
+ {
+  "t": "Hay Cámaras de Asamblea",
+  "l": "es"
+ },
+ {
+  "t": "有议会",
+  "l": "zh"
+ },
+ {
+  "t": "議会がある",
+  "l": "ja"
+ },
+ {
+  "t": "No House of Assembly",
+  "l": "en"
+ },
+ {
+  "t": "No hay Cámara de Asamblea",
+  "l": "es"
+ },
+ {
+  "t": "没有议会",
+  "l": "zh"
+ },
+ {
+  "t": "議会がない",
+  "l": "ja"
+ },
+ {
+  "t": "People live mostly from the fur trade",
+  "l": "en"
+ },
+ {
+  "t": "Se vive sobre todo del comercio de pieles",
+  "l": "es"
+ },
+ {
+  "t": "主要靠毛皮贸易",
+  "l": "zh"
+ },
+ {
+  "t": "おもに毛皮の取引でくらす",
+  "l": "ja"
+ },
+ {
+  "t": "The economy is varied",
+  "l": "en"
+ },
+ {
+  "t": "La economía es diversificada",
+  "l": "es"
+ },
+ {
+  "t": "经济多样",
+  "l": "zh"
+ },
+ {
+  "t": "いろいろな産業がある",
+  "l": "ja"
+ },
+ {
+  "t": "A huge territory with few people",
+  "l": "en"
+ },
+ {
+  "t": "Un territorio inmenso, poco poblado",
+  "l": "es"
+ },
+ {
+  "t": "土地辽阔，人口稀少",
+  "l": "zh"
+ },
+ {
+  "t": "広い土地に少ない人",
+  "l": "ja"
+ },
+ {
+  "t": "Between the Atlantic and the Appalachians",
+  "l": "en"
+ },
+ {
+  "t": "Entre el Atlántico y los Apalaches",
+  "l": "es"
+ },
+ {
+  "t": "在大西洋和阿巴拉契亚山之间",
+  "l": "zh"
+ },
+ {
+  "t": "大西洋とアパラチア山脈の間",
+  "l": "ja"
+ },
+ {
+  "t": "The Iroquoians",
+  "l": "en"
+ },
+ {
+  "t": "Los iroqueses",
+  "l": "es"
+ },
+ {
+  "t": "易洛魁人",
+  "l": "zh"
+ },
+ {
+  "t": "イロコイ系の人々",
+  "l": "ja"
+ },
+ {
+  "t": "The Algonquians",
+  "l": "en"
+ },
+ {
+  "t": "Los algonquinos",
+  "l": "es"
+ },
+ {
+  "t": "阿尔冈昆人",
+  "l": "zh"
+ },
+ {
+  "t": "アルゴンキン系の人々",
+  "l": "ja"
+ },
+ {
+  "t": "The Incas",
+  "l": "en"
+ },
+ {
+  "t": "Los incas",
+  "l": "es"
+ },
+ {
+  "t": "印加人",
+  "l": "zh"
+ },
+ {
+  "t": "インカの人々",
+  "l": "ja"
+ },
+ {
+  "t": "Longhouses",
+  "l": "en"
+ },
+ {
+  "t": "Casas largas",
+  "l": "es"
+ },
+ {
+  "t": "长屋",
+  "l": "zh"
+ },
+ {
+  "t": "ロングハウス",
+  "l": "ja"
+ },
+ {
+  "t": "Wigwams",
+  "l": "en"
+ },
+ {
+  "t": "Wigwams",
+  "l": "es"
+ },
+ {
+  "t": "棚屋",
+  "l": "zh"
+ },
+ {
+  "t": "ウィグワム",
+  "l": "ja"
+ },
+ {
+  "t": "Great cities",
+  "l": "en"
+ },
+ {
+  "t": "Grandes ciudades",
+  "l": "es"
+ },
+ {
+  "t": "大城市",
+  "l": "zh"
+ },
+ {
+  "t": "大きな都市",
+  "l": "ja"
+ },
+ {
+  "t": "The elder women choose the chiefs",
+  "l": "en"
+ },
+ {
+  "t": "Las mujeres mayores eligen a los jefes",
+  "l": "es"
+ },
+ {
+  "t": "年长的女性选首领",
+  "l": "zh"
+ },
+ {
+  "t": "年長の女性が首長をえらぶ",
+  "l": "ja"
+ },
+ {
+  "t": "The leader holds all the power",
+  "l": "en"
+ },
+ {
+  "t": "El jefe tiene todo el poder",
+  "l": "es"
+ },
+ {
+  "t": "首领拥有全部权力",
+  "l": "zh"
+ },
+ {
+  "t": "王がすべての力をもつ",
+  "l": "ja"
+ },
+ {
+  "t": "Nomads, they follow the game",
+  "l": "en"
+ },
+ {
+  "t": "Nómadas, siguen a los animales",
+  "l": "es"
+ },
+ {
+  "t": "游牧，追随猎物",
+  "l": "zh"
+ },
+ {
+  "t": "獲物を追って移動する",
+  "l": "ja"
+ },
+ {
+  "t": "Terraced fields",
+  "l": "en"
+ },
+ {
+  "t": "Campos en terrazas",
+  "l": "es"
+ },
+ {
+  "t": "梯田",
+  "l": "zh"
+ },
+ {
+  "t": "だんだん畑",
+  "l": "ja"
+ },
+ {
+  "t": "They live in the Andes",
+  "l": "en"
+ },
+ {
+  "t": "Viven en los Andes",
+  "l": "es"
+ },
+ {
+  "t": "住在安第斯山",
+  "l": "zh"
+ },
+ {
+  "t": "アンデスにくらす",
+  "l": "ja"
+ },
+ {
+  "t": "Corn, squash and beans",
+  "l": "en"
+ },
+ {
+  "t": "Maíz, calabazas y frijoles",
+  "l": "es"
+ },
+ {
+  "t": "玉米、南瓜和豆子",
+  "l": "zh"
+ },
+ {
+  "t": "とうもろこし、かぼちゃ、豆",
+  "l": "ja"
+ },
+ {
+  "t": "The fathers lead",
+  "l": "en"
+ },
+ {
+  "t": "El patriarcado",
+  "l": "es"
+ },
+ {
+  "t": "父亲当家",
+  "l": "zh"
+ },
+ {
+  "t": "父親がまとめる",
+  "l": "ja"
+ },
+ {
+  "t": "The St. Lawrence lowlands",
+  "l": "en"
+ },
+ {
+  "t": "Las tierras bajas del San Lorenzo",
+  "l": "es"
+ },
+ {
+  "t": "圣劳伦斯低地",
+  "l": "zh"
+ },
+ {
+  "t": "セントローレンス低地",
+  "l": "ja"
+ },
+ {
+  "t": "The forest of the Canadian Shield",
+  "l": "en"
+ },
+ {
+  "t": "El bosque del Escudo canadiense",
+  "l": "es"
+ },
+ {
+  "t": "加拿大地盾的森林",
+  "l": "zh"
+ },
+ {
+  "t": "カナダ楯状地の森",
+  "l": "ja"
+ },
+ {
+  "t": "What must the Company of One Hundred Associates do in exchange for the fur monopoly?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué debe hacer la Compañía de los Cien Asociados a cambio del monopolio de las pieles?",
+  "l": "es"
+ },
+ {
+  "t": "百人公司要做什么来换取毛皮专营权？",
+  "l": "zh"
+ },
+ {
+  "t": "百人会社は毛皮の独占とひきかえに何をする？",
+  "l": "ja"
+ },
+ {
+  "t": "Bring settlers to the colony",
+  "l": "en"
+ },
+ {
+  "t": "Poblar la colonia",
+  "l": "es"
+ },
+ {
+  "t": "为殖民地带来居民",
+  "l": "zh"
+ },
+ {
+  "t": "植民地に人をふやす",
+  "l": "ja"
+ },
+ {
+  "t": "Elect deputies",
+  "l": "en"
+ },
+ {
+  "t": "Elegir diputados",
+  "l": "es"
+ },
+ {
+  "t": "选举议员",
+  "l": "zh"
+ },
+ {
+  "t": "議員をえらぶ",
+  "l": "ja"
+ },
+ {
+  "t": "Build a railway",
+  "l": "en"
+ },
+ {
+  "t": "Construir un ferrocarril",
+  "l": "es"
+ },
+ {
+  "t": "修铁路",
+  "l": "zh"
+ },
+ {
+  "t": "鉄道を作る",
+  "l": "ja"
+ },
+ {
+  "t": "Govern the Thirteen Colonies",
+  "l": "en"
+ },
+ {
+  "t": "Gobernar las Trece Colonias",
+  "l": "es"
+ },
+ {
+  "t": "管理十三殖民地",
+  "l": "zh"
+ },
+ {
+  "t": "十三植民地をおさめる",
+  "l": "ja"
+ },
+ {
+  "t": "Who founds Québec City?",
+  "l": "en"
+ },
+ {
+  "t": "¿Quién funda Quebec?",
+  "l": "es"
+ },
+ {
+  "t": "谁建立了魁北克城？",
+  "l": "zh"
+ },
+ {
+  "t": "ケベックを作ったのはだれ？",
+  "l": "ja"
+ },
+ {
+  "t": "Who founds Trois-Rivières?",
+  "l": "en"
+ },
+ {
+  "t": "¿Quién funda Trois-Rivières?",
+  "l": "es"
+ },
+ {
+  "t": "谁建立了三河城？",
+  "l": "zh"
+ },
+ {
+  "t": "トロワリヴィエールを作ったのはだれ？",
+  "l": "ja"
+ },
+ {
+  "t": "Who founds Ville-Marie, now Montréal?",
+  "l": "en"
+ },
+ {
+  "t": "¿Quién funda Ville-Marie, hoy Montreal?",
+  "l": "es"
+ },
+ {
+  "t": "谁建立了玛丽城，也就是今天的蒙特利尔？",
+  "l": "zh"
+ },
+ {
+  "t": "ヴィル・マリー、今のモントリオールを作ったのはだれ？",
+  "l": "ja"
+ },
+ {
+  "t": "He was a great explorer and a mapmaker.",
+  "l": "en"
+ },
+ {
+  "t": "Fue un gran explorador y dibujante de mapas.",
+  "l": "es"
+ },
+ {
+  "t": "他是大探险家，也画地图。",
+  "l": "zh"
+ },
+ {
+  "t": "大探検家で、地図もかいた人。",
+  "l": "ja"
+ },
+ {
+  "t": "His name sounds like a flower.",
+  "l": "en"
+ },
+ {
+  "t": "Su nombre se parece a una flor.",
+  "l": "es"
+ },
+ {
+  "t": "他的名字像一种花。",
+  "l": "zh"
+ },
+ {
+  "t": "名前が花ににているよ。",
+  "l": "ja"
+ },
+ {
+  "t": "His name speaks of a house.",
+  "l": "en"
+ },
+ {
+  "t": "Su nombre habla de una casa.",
+  "l": "es"
+ },
+ {
+  "t": "他的名字里有“房子”。",
+  "l": "zh"
+ },
+ {
+  "t": "名前に「家」が入っているよ。",
+  "l": "ja"
+ },
+ {
+  "t": "The bishop",
+  "l": "en"
+ },
+ {
+  "t": "El obispo",
+  "l": "es"
+ },
+ {
+  "t": "主教",
+  "l": "zh"
+ },
+ {
+  "t": "司教",
+  "l": "ja"
+ },
+ {
+  "t": "The lord",
+  "l": "en"
+ },
+ {
+  "t": "El señor",
+  "l": "es"
+ },
+ {
+  "t": "领主",
+  "l": "zh"
+ },
+ {
+  "t": "領主",
+  "l": "ja"
+ },
+ {
+  "t": "Jean Talon held this post.",
+  "l": "en"
+ },
+ {
+  "t": "Jean Talon tenía ese cargo.",
+  "l": "es"
+ },
+ {
+  "t": "让·塔隆担任过这个职位。",
+  "l": "zh"
+ },
+ {
+  "t": "ジャン・タロンがこの役だった。",
+  "l": "ja"
+ },
+ {
+  "t": "Which resource keeps the Saint-Maurice ironworks going?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué recurso mantiene las Forjas de Saint-Maurice?",
+  "l": "es"
+ },
+ {
+  "t": "圣莫里斯铁厂靠什么资源？",
+  "l": "zh"
+ },
+ {
+  "t": "サン・モーリス製鉄所をささえる資源は？",
+  "l": "ja"
+ },
+ {
+  "t": "Iron ore",
+  "l": "en"
+ },
+ {
+  "t": "El mineral de hierro",
+  "l": "es"
+ },
+ {
+  "t": "铁矿石",
+  "l": "zh"
+ },
+ {
+  "t": "鉄鉱石",
+  "l": "ja"
+ },
+ {
+  "t": "Beaver",
+  "l": "en"
+ },
+ {
+  "t": "El castor",
+  "l": "es"
+ },
+ {
+  "t": "海狸",
+  "l": "zh"
+ },
+ {
+  "t": "ビーバー",
+  "l": "ja"
+ },
+ {
+  "t": "Wheat",
+  "l": "en"
+ },
+ {
+  "t": "El trigo",
+  "l": "es"
+ },
+ {
+  "t": "小麦",
+  "l": "zh"
+ },
+ {
+  "t": "小麦",
+  "l": "ja"
+ },
+ {
+  "t": "Oak",
+  "l": "en"
+ },
+ {
+  "t": "El roble",
+  "l": "es"
+ },
+ {
+  "t": "橡木",
+  "l": "zh"
+ },
+ {
+  "t": "オークの木",
+  "l": "ja"
+ },
+ {
+  "t": "They make stoves and cooking pots.",
+  "l": "en"
+ },
+ {
+  "t": "Allí se fabrican estufas y ollas.",
+  "l": "es"
+ },
+ {
+  "t": "那里制造炉子和锅。",
+  "l": "zh"
+ },
+ {
+  "t": "ストーブやなべを作るよ。",
+  "l": "ja"
+ },
+ {
+  "t": "People there speak English.",
+  "l": "en"
+ },
+ {
+  "t": "Allí se habla inglés.",
+  "l": "es"
+ },
+ {
+  "t": "那里说英语。",
+  "l": "zh"
+ },
+ {
+  "t": "そこでは英語を話すよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Among the Iroquoians, who names the chiefs?",
+  "l": "en"
+ },
+ {
+  "t": "Entre los iroqueses, ¿quién nombra a los jefes?",
+  "l": "es"
+ },
+ {
+  "t": "易洛魁人中，谁选定首领？",
+  "l": "zh"
+ },
+ {
+  "t": "イロコイ系の人々では、だれが首長をえらぶ？",
+  "l": "ja"
+ },
+ {
+  "t": "The elder women",
+  "l": "en"
+ },
+ {
+  "t": "Las mujeres mayores",
+  "l": "es"
+ },
+ {
+  "t": "年长的女性",
+  "l": "zh"
+ },
+ {
+  "t": "年長の女性たち",
+  "l": "ja"
+ },
+ {
+  "t": "The king",
+  "l": "en"
+ },
+ {
+  "t": "El rey",
+  "l": "es"
+ },
+ {
+  "t": "国王",
+  "l": "zh"
+ },
+ {
+  "t": "王",
+  "l": "ja"
+ },
+ {
+  "t": "The warriors",
+  "l": "en"
+ },
+ {
+  "t": "Los guerreros",
+  "l": "es"
+ },
+ {
+  "t": "战士",
+  "l": "zh"
+ },
+ {
+  "t": "戦士",
+  "l": "ja"
+ },
+ {
+  "t": "The missionaries",
+  "l": "en"
+ },
+ {
+  "t": "Los misioneros",
+  "l": "es"
+ },
+ {
+  "t": "传教士",
+  "l": "zh"
+ },
+ {
+  "t": "宣教師",
+  "l": "ja"
+ },
+ {
+  "t": "They are highly respected people of the longhouse.",
+  "l": "en"
+ },
+ {
+  "t": "Son personas muy respetadas de la casa larga.",
+  "l": "es"
+ },
+ {
+  "t": "她们在长屋里很受尊敬。",
+  "l": "zh"
+ },
+ {
+  "t": "ロングハウスでとても尊敬される人たち。",
+  "l": "ja"
+ },
+ {
+  "t": "The King’s Road",
+  "l": "en"
+ },
+ {
+  "t": "El Camino del Rey",
+  "l": "es"
+ },
+ {
+  "t": "国王大道",
+  "l": "zh"
+ },
+ {
+  "t": "王の道",
+  "l": "ja"
+ },
+ {
+  "t": "The Inca road",
+  "l": "en"
+ },
+ {
+  "t": "El camino de los incas",
+  "l": "es"
+ },
+ {
+  "t": "印加之路",
+  "l": "zh"
+ },
+ {
+  "t": "インカの道",
+  "l": "ja"
+ },
+ {
+  "t": "The railway",
+  "l": "en"
+ },
+ {
+  "t": "El ferrocarril",
+  "l": "es"
+ },
+ {
+  "t": "铁路",
+  "l": "zh"
+ },
+ {
+  "t": "鉄道",
+  "l": "ja"
+ },
+ {
+  "t": "The Andes road",
+  "l": "en"
+ },
+ {
+  "t": "El camino de los Andes",
+  "l": "es"
+ },
+ {
+  "t": "安第斯之路",
+  "l": "zh"
+ },
+ {
+  "t": "アンデスの道",
+  "l": "ja"
+ },
+ {
+  "t": "It is named after the one who decides.",
+  "l": "en"
+ },
+ {
+  "t": "Lleva el nombre de quien decide.",
+  "l": "es"
+ },
+ {
+  "t": "它以做决定的人命名。",
+  "l": "zh"
+ },
+ {
+  "t": "決める人の名前がついているよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Which is the best way to travel up the rivers?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuál es el mejor transporte para remontar los ríos?",
+  "l": "es"
+ },
+ {
+  "t": "逆流而上，用什么交通工具最好？",
+  "l": "zh"
+ },
+ {
+  "t": "川をさかのぼるのに一番よい乗り物は？",
+  "l": "ja"
+ },
+ {
+  "t": "The canoe",
+  "l": "en"
+ },
+ {
+  "t": "La canoa",
+  "l": "es"
+ },
+ {
+  "t": "独木舟",
+  "l": "zh"
+ },
+ {
+  "t": "カヌー",
+  "l": "ja"
+ },
+ {
+  "t": "The cart",
+  "l": "en"
+ },
+ {
+  "t": "La carreta",
+  "l": "es"
+ },
+ {
+  "t": "马车",
+  "l": "zh"
+ },
+ {
+  "t": "荷車",
+  "l": "ja"
+ },
+ {
+  "t": "The big ship",
+  "l": "en"
+ },
+ {
+  "t": "El gran navío",
+  "l": "es"
+ },
+ {
+  "t": "大船",
+  "l": "zh"
+ },
+ {
+  "t": "大きな船",
+  "l": "ja"
+ },
+ {
+  "t": "The sleigh",
+  "l": "en"
+ },
+ {
+  "t": "El trineo",
+  "l": "es"
+ },
+ {
+  "t": "雪橇",
+  "l": "zh"
+ },
+ {
+  "t": "そり",
+  "l": "ja"
+ },
+ {
+  "t": "You can carry it around the rapids.",
+  "l": "en"
+ },
+ {
+  "t": "Se puede cargar para rodear los rápidos.",
+  "l": "es"
+ },
+ {
+  "t": "可以扛着它绕过急流。",
+  "l": "zh"
+ },
+ {
+  "t": "かついで急流をよけられるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "What shape is the land in the seigneuries?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué forma tienen las tierras de los señoríos?",
+  "l": "es"
+ },
+ {
+  "t": "领主地的土地是什么形状？",
+  "l": "zh"
+ },
+ {
+  "t": "領主の土地はどんな形？",
+  "l": "ja"
+ },
+ {
+  "t": "Long strips by the water",
+  "l": "en"
+ },
+ {
+  "t": "Franjas largas junto al agua",
+  "l": "es"
+ },
+ {
+  "t": "水边的长条",
+  "l": "zh"
+ },
+ {
+  "t": "水ぎわの細長い形",
+  "l": "ja"
+ },
+ {
+  "t": "Circles",
+  "l": "en"
+ },
+ {
+  "t": "Círculos",
+  "l": "es"
+ },
+ {
+  "t": "圆形",
+  "l": "zh"
+ },
+ {
+  "t": "円",
+  "l": "ja"
+ },
+ {
+  "t": "Little squares in town",
+  "l": "en"
+ },
+ {
+  "t": "Cuadritos en la ciudad",
+  "l": "es"
+ },
+ {
+  "t": "城里的小方块",
+  "l": "zh"
+ },
+ {
+  "t": "町の小さな正方形",
+  "l": "ja"
+ },
+ {
+  "t": "Triangles",
+  "l": "en"
+ },
+ {
+  "t": "Triángulos",
+  "l": "es"
+ },
+ {
+  "t": "三角形",
+  "l": "zh"
+ },
+ {
+  "t": "三角形",
+  "l": "ja"
+ },
+ {
+  "t": "Everyone wanted to reach the river.",
+  "l": "en"
+ },
+ {
+  "t": "Todos querían llegar al río.",
+  "l": "es"
+ },
+ {
+  "t": "每个人都想挨着河。",
+  "l": "zh"
+ },
+ {
+  "t": "みんな川に面したかったんだ。",
+  "l": "ja"
+ },
+ {
+  "t": "Who decides everything for New France?",
+  "l": "en"
+ },
+ {
+  "t": "¿Quién decide todo en la Nueva Francia?",
+  "l": "es"
+ },
+ {
+  "t": "谁决定新法兰西的一切？",
+  "l": "zh"
+ },
+ {
+  "t": "ヌーベルフランスのすべてを決めるのは？",
+  "l": "ja"
+ },
+ {
+  "t": "The king of France",
+  "l": "en"
+ },
+ {
+  "t": "El rey de Francia",
+  "l": "es"
+ },
+ {
+  "t": "法国国王",
+  "l": "zh"
+ },
+ {
+  "t": "フランスの王",
+  "l": "ja"
+ },
+ {
+  "t": "The people",
+  "l": "en"
+ },
+ {
+  "t": "El pueblo",
+  "l": "es"
+ },
+ {
+  "t": "人民",
+  "l": "zh"
+ },
+ {
+  "t": "人々",
+  "l": "ja"
+ },
+ {
+  "t": "The lords",
+  "l": "en"
+ },
+ {
+  "t": "Los señores",
+  "l": "es"
+ },
+ {
+  "t": "领主们",
+  "l": "zh"
+ },
+ {
+  "t": "領主たち",
+  "l": "ja"
+ },
+ {
+  "t": "The woodland traders",
+  "l": "en"
+ },
+ {
+  "t": "Los tramperos",
+  "l": "es"
+ },
+ {
+  "t": "林中商人",
+  "l": "zh"
+ },
+ {
+  "t": "森の商人たち",
+  "l": "ja"
+ },
+ {
+  "t": "He lives across the ocean.",
+  "l": "en"
+ },
+ {
+  "t": "Vive al otro lado del océano.",
+  "l": "es"
+ },
+ {
+  "t": "他住在大洋的另一边。",
+  "l": "zh"
+ },
+ {
+  "t": "海の向こうに住んでいるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Who were the King’s Daughters?",
+  "l": "en"
+ },
+ {
+  "t": "¿Quiénes eran las Hijas del Rey?",
+  "l": "es"
+ },
+ {
+  "t": "“国王的女儿”是什么人？",
+  "l": "zh"
+ },
+ {
+  "t": "「王のむすめたち」とは？",
+  "l": "ja"
+ },
+ {
+  "t": "Women who came to start a family",
+  "l": "en"
+ },
+ {
+  "t": "Mujeres que vinieron a formar una familia",
+  "l": "es"
+ },
+ {
+  "t": "来这里成家的女子",
+  "l": "zh"
+ },
+ {
+  "t": "家族を作りに来た女性たち",
+  "l": "ja"
+ },
+ {
+  "t": "The governor’s daughters",
+  "l": "en"
+ },
+ {
+  "t": "Las hijas del gobernador",
+  "l": "es"
+ },
+ {
+  "t": "总督的女儿",
+  "l": "zh"
+ },
+ {
+  "t": "総督のむすめ",
+  "l": "ja"
+ },
+ {
+  "t": "Princesses",
+  "l": "en"
+ },
+ {
+  "t": "Princesas",
+  "l": "es"
+ },
+ {
+  "t": "公主",
+  "l": "zh"
+ },
+ {
+  "t": "おひめさま",
+  "l": "ja"
+ },
+ {
+  "t": "Nuns",
+  "l": "en"
+ },
+ {
+  "t": "Monjas",
+  "l": "es"
+ },
+ {
+  "t": "修女",
+  "l": "zh"
+ },
+ {
+  "t": "修道女",
+  "l": "ja"
+ },
+ {
+  "t": "The colony needed more people.",
+  "l": "en"
+ },
+ {
+  "t": "La colonia necesitaba más habitantes.",
+  "l": "es"
+ },
+ {
+  "t": "殖民地需要更多居民。",
+  "l": "zh"
+ },
+ {
+  "t": "植民地にはもっと人が必要だった。",
+  "l": "ja"
+ },
+ {
+  "t": "Which angle is smaller than a right angle?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuál es un ángulo menor que el recto?",
+  "l": "es"
+ },
+ {
+  "t": "哪个角比直角小？",
+  "l": "zh"
+ },
+ {
+  "t": "直角より小さい角はどれ？",
+  "l": "ja"
+ },
+ {
+  "t": "The acute angle",
+  "l": "en"
+ },
+ {
+  "t": "El ángulo agudo",
+  "l": "es"
+ },
+ {
+  "t": "锐角",
+  "l": "zh"
+ },
+ {
+  "t": "鋭角",
+  "l": "ja"
+ },
+ {
+  "t": "The obtuse angle",
+  "l": "en"
+ },
+ {
+  "t": "El ángulo obtuso",
+  "l": "es"
+ },
+ {
+  "t": "钝角",
+  "l": "zh"
+ },
+ {
+  "t": "鈍角",
+  "l": "ja"
+ },
+ {
+  "t": "The straight angle",
+  "l": "en"
+ },
+ {
+  "t": "El ángulo llano",
+  "l": "es"
+ },
+ {
+  "t": "平角",
+  "l": "zh"
+ },
+ {
+  "t": "平角",
+  "l": "ja"
+ },
+ {
+  "t": "None",
+  "l": "en"
+ },
+ {
+  "t": "Ninguno",
+  "l": "es"
+ },
+ {
+  "t": "都不是",
+  "l": "zh"
+ },
+ {
+  "t": "どれでもない",
+  "l": "ja"
+ },
+ {
+  "t": "It is sharp.",
+  "l": "en"
+ },
+ {
+  "t": "Es puntiagudo.",
+  "l": "es"
+ },
+ {
+  "t": "它尖尖的。",
+  "l": "zh"
+ },
+ {
+  "t": "とがっているよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Which quadrilateral always has four equal sides?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué cuadrilátero tiene siempre cuatro lados iguales?",
+  "l": "es"
+ },
+ {
+  "t": "哪种四边形的四条边总是相等？",
+  "l": "zh"
+ },
+ {
+  "t": "いつも四つの辺が等しい四角形は？",
+  "l": "ja"
+ },
+ {
+  "t": "The rhombus",
+  "l": "en"
+ },
+ {
+  "t": "El rombo",
+  "l": "es"
+ },
+ {
+  "t": "菱形",
+  "l": "zh"
+ },
+ {
+  "t": "ひし形",
+  "l": "ja"
+ },
+ {
+  "t": "The trapezoid",
+  "l": "en"
+ },
+ {
+  "t": "El trapecio",
+  "l": "es"
+ },
+ {
+  "t": "梯形",
+  "l": "zh"
+ },
+ {
+  "t": "台形",
+  "l": "ja"
+ },
+ {
+  "t": "The rectangle",
+  "l": "en"
+ },
+ {
+  "t": "El rectángulo",
+  "l": "es"
+ },
+ {
+  "t": "长方形",
+  "l": "zh"
+ },
+ {
+  "t": "長方形",
+  "l": "ja"
+ },
+ {
+  "t": "The parallelogram",
+  "l": "en"
+ },
+ {
+  "t": "El paralelogramo",
+  "l": "es"
+ },
+ {
+  "t": "平行四边形",
+  "l": "zh"
+ },
+ {
+  "t": "平行四辺形",
+  "l": "ja"
+ },
+ {
+  "t": "You see it on playing cards.",
+  "l": "en"
+ },
+ {
+  "t": "Se ve en las cartas de la baraja.",
+  "l": "es"
+ },
+ {
+  "t": "扑克牌上能看到它。",
+  "l": "zh"
+ },
+ {
+  "t": "トランプで見るよ。",
+  "l": "ja"
+ },
+ {
+  "t": "A bag holds only red marbles. Drawing a blue one is…",
+  "l": "en"
+ },
+ {
+  "t": "En una bolsa solo hay canicas rojas. Sacar una azul es…",
+  "l": "es"
+ },
+ {
+  "t": "袋子里只有红弹珠。摸出蓝色的是……",
+  "l": "zh"
+ },
+ {
+  "t": "ふくろには赤いビー玉だけ。青を引くのは…",
+  "l": "ja"
+ },
+ {
+  "t": "impossible",
+  "l": "en"
+ },
+ {
+  "t": "imposible",
+  "l": "es"
+ },
+ {
+  "t": "不可能",
+  "l": "zh"
+ },
+ {
+  "t": "ありえない",
+  "l": "ja"
+ },
+ {
+  "t": "certain",
+  "l": "en"
+ },
+ {
+  "t": "seguro",
+  "l": "es"
+ },
+ {
+  "t": "一定",
+  "l": "zh"
+ },
+ {
+  "t": "かならず起こる",
+  "l": "ja"
+ },
+ {
+  "t": "possible",
+  "l": "en"
+ },
+ {
+  "t": "posible",
+  "l": "es"
+ },
+ {
+  "t": "可能",
+  "l": "zh"
+ },
+ {
+  "t": "ありえる",
+  "l": "ja"
+ },
+ {
+  "t": "very likely",
+  "l": "en"
+ },
+ {
+  "t": "muy probable",
+  "l": "es"
+ },
+ {
+  "t": "很可能",
+  "l": "zh"
+ },
+ {
+  "t": "とても起こりやすい",
+  "l": "ja"
+ },
+ {
+  "t": "Is there a blue marble in the bag?",
+  "l": "en"
+ },
+ {
+  "t": "¿Hay una canica azul en la bolsa?",
+  "l": "es"
+ },
+ {
+  "t": "袋子里有蓝弹珠吗？",
+  "l": "zh"
+ },
+ {
+  "t": "ふくろに青いビー玉はある？",
+  "l": "ja"
+ },
+ {
+  "t": "Mind the carrying.",
+  "l": "en"
+ },
+ {
+  "t": "Cuidado con lo que se lleva.",
+  "l": "es"
+ },
+ {
+  "t": "注意进位。",
+  "l": "zh"
+ },
+ {
+  "t": "くり上がりに気をつけて。",
+  "l": "ja"
+ },
+ {
+  "t": "If the top digit is too small, make a trade.",
+  "l": "en"
+ },
+ {
+  "t": "Si la cifra de arriba es muy pequeña, haz un canje.",
+  "l": "es"
+ },
+ {
+  "t": "上面的数字太小时，要借位。",
+  "l": "zh"
+ },
+ {
+  "t": "上の数字が小さければ、くり下げよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Break it up: hundreds, tens, then ones.",
+  "l": "en"
+ },
+ {
+  "t": "Descompón: centenas, decenas y luego unidades.",
+  "l": "es"
+ },
+ {
+  "t": "拆开算：百位、十位，再算个位。",
+  "l": "zh"
+ },
+ {
+  "t": "分けて考えよう：百、十、そして一。",
+  "l": "ja"
+ },
+ {
+  "t": "Find the multiple just before.",
+  "l": "en"
+ },
+ {
+  "t": "Busca el múltiplo justo anterior.",
+  "l": "es"
+ },
+ {
+  "t": "找前面最近的倍数。",
+  "l": "zh"
+ },
+ {
+  "t": "すぐ前の倍数をさがそう。",
+  "l": "ja"
+ },
+ {
+  "t": "Think of a dollar coin being shared.",
+  "l": "en"
+ },
+ {
+  "t": "Piensa en una moneda de un dólar repartida.",
+  "l": "es"
+ },
+ {
+  "t": "想想把一元钱分开。",
+  "l": "zh"
+ },
+ {
+  "t": "1ドルを分けることを考えよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Which is the greatest?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cuál es el mayor?",
+  "l": "es"
+ },
+ {
+  "t": "哪个最大？",
+  "l": "zh"
+ },
+ {
+  "t": "一番大きいのは？",
+  "l": "ja"
+ },
+ {
+  "t": "Compare the tenths first, then the hundredths.",
+  "l": "en"
+ },
+ {
+  "t": "Compara primero las décimas y luego las centésimas.",
+  "l": "es"
+ },
+ {
+  "t": "先比十分位，再比百分位。",
+  "l": "zh"
+ },
+ {
+  "t": "まず小数第一位、つぎに第二位をくらべよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Line up the decimal points.",
+  "l": "en"
+ },
+ {
+  "t": "Alinea bien los puntos decimales.",
+  "l": "es"
+ },
+ {
+  "t": "把小数点对齐。",
+  "l": "zh"
+ },
+ {
+  "t": "小数点をそろえよう。",
+  "l": "ja"
+ },
+ {
+  "t": "How do you get from one number to the next?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cómo se pasa de un número al siguiente?",
+  "l": "es"
+ },
+ {
+  "t": "从一个数到下一个数，怎么变的？",
+  "l": "zh"
+ },
+ {
+  "t": "つぎの数になるには、どうする？",
+  "l": "ja"
+ },
+ {
+  "t": "Look in the table, or divide.",
+  "l": "en"
+ },
+ {
+  "t": "Busca en la tabla, o divide.",
+  "l": "es"
+ },
+ {
+  "t": "想想口诀，或者用除法。",
+  "l": "zh"
+ },
+ {
+  "t": "九九でさがすか、わり算しよう。",
+  "l": "ja"
+ },
+ {
+  "t": "hundreds",
+  "l": "en"
+ },
+ {
+  "t": "centenas",
+  "l": "es"
+ },
+ {
+  "t": "百位",
+  "l": "zh"
+ },
+ {
+  "t": "百の位",
+  "l": "ja"
+ },
+ {
+  "t": "ones",
+  "l": "en"
+ },
+ {
+  "t": "unidades",
+  "l": "es"
+ },
+ {
+  "t": "个位",
+  "l": "zh"
+ },
+ {
+  "t": "一の位",
+  "l": "ja"
+ },
+ {
+  "t": "Write one digit for each place.",
+  "l": "en"
+ },
+ {
+  "t": "Escribe una cifra para cada posición.",
+  "l": "es"
+ },
+ {
+  "t": "每一位写一个数字。",
+  "l": "zh"
+ },
+ {
+  "t": "位ごとに数字を一つ書こう。",
+  "l": "ja"
+ },
+ {
+  "t": "Each jump is one tenth.",
+  "l": "en"
+ },
+ {
+  "t": "Cada salto vale una décima.",
+  "l": "es"
+ },
+ {
+  "t": "每一格是十分之一。",
+  "l": "zh"
+ },
+ {
+  "t": "一めもりは十分の一。",
+  "l": "ja"
+ },
+ {
+  "t": "Each jump is ten hundredths.",
+  "l": "en"
+ },
+ {
+  "t": "Cada salto vale diez centésimas.",
+  "l": "es"
+ },
+ {
+  "t": "每一格是百分之十。",
+  "l": "zh"
+ },
+ {
+  "t": "一めもりは百分の十。",
+  "l": "ja"
+ },
+ {
+  "t": "Below zero, count to the left.",
+  "l": "en"
+ },
+ {
+  "t": "Bajo cero, se cuenta hacia la izquierda.",
+  "l": "es"
+ },
+ {
+  "t": "零以下要往左数。",
+  "l": "zh"
+ },
+ {
+  "t": "0より下は左へ数えよう。",
+  "l": "ja"
+ },
+ {
+  "t": "The square numbers",
+  "l": "en"
+ },
+ {
+  "t": "Los números cuadrados",
+  "l": "es"
+ },
+ {
+  "t": "平方数",
+  "l": "zh"
+ },
+ {
+  "t": "平方数",
+  "l": "ja"
+ },
+ {
+  "t": "A square number is a number times itself.",
+  "l": "en"
+ },
+ {
+  "t": "Un número cuadrado es un número multiplicado por sí mismo.",
+  "l": "es"
+ },
+ {
+  "t": "平方数就是一个数乘以它自己。",
+  "l": "zh"
+ },
+ {
+  "t": "平方数は、同じ数をかけた数。",
+  "l": "ja"
+ },
+ {
+  "t": "Say the table in your head.",
+  "l": "en"
+ },
+ {
+  "t": "Repasa la tabla en tu cabeza.",
+  "l": "es"
+ },
+ {
+  "t": "在心里背背口诀。",
+  "l": "zh"
+ },
+ {
+  "t": "頭の中で九九を言おう。",
+  "l": "ja"
+ },
+ {
+  "t": "Build the dam",
+  "l": "en"
+ },
+ {
+  "t": "Construir la presa",
+  "l": "es"
+ },
+ {
+  "t": "建大坝",
+  "l": "zh"
+ },
+ {
+  "t": "ダムを作ろう",
+  "l": "ja"
+ },
+ {
+  "t": "Light up the countryside",
+  "l": "en"
+ },
+ {
+  "t": "Iluminar el campo",
+  "l": "es"
+ },
+ {
+  "t": "点亮乡村",
+  "l": "zh"
+ },
+ {
+  "t": "村に明かりを",
+  "l": "ja"
+ },
+ {
+  "t": "Weather in the North",
+  "l": "en"
+ },
+ {
+  "t": "El tiempo en el Norte",
+  "l": "es"
+ },
+ {
+  "t": "北方天气",
+  "l": "zh"
+ },
+ {
+  "t": "北の天気",
+  "l": "ja"
+ },
+ {
+  "t": "The Seaway",
+  "l": "en"
+ },
+ {
+  "t": "La Vía Marítima",
+  "l": "es"
+ },
+ {
+  "t": "圣劳伦斯航道",
+  "l": "zh"
+ },
+ {
+  "t": "海の道",
+  "l": "ja"
+ },
+ {
+  "t": "The room that grows older",
+  "l": "en"
+ },
+ {
+  "t": "La sala que envejece",
+  "l": "es"
+ },
+ {
+  "t": "会变老的客厅",
+  "l": "zh"
+ },
+ {
+  "t": "年をとる居間",
+  "l": "ja"
+ },
+ {
+  "t": "Election night",
+  "l": "en"
+ },
+ {
+  "t": "Noche electoral",
+  "l": "es"
+ },
+ {
+  "t": "选举之夜",
+  "l": "zh"
+ },
+ {
+  "t": "選挙の夜",
+  "l": "ja"
+ },
+ {
+  "t": "Two societies, two votes",
+  "l": "en"
+ },
+ {
+  "t": "Dos sociedades, dos votos",
+  "l": "es"
+ },
+ {
+  "t": "两个社会，两种投票",
+  "l": "zh"
+ },
+ {
+  "t": "ふたつの社会、ふたつの投票",
+  "l": "ja"
+ },
+ {
+  "t": "Mi’kmaq and Inuit",
+  "l": "en"
+ },
+ {
+  "t": "Mi’kmaq e inuit",
+  "l": "es"
+ },
+ {
+  "t": "米克马克人与因纽特人",
+  "l": "zh"
+ },
+ {
+  "t": "ミクマクとイヌイット",
+  "l": "ja"
+ },
+ {
+  "t": "The expo of solids",
+  "l": "en"
+ },
+ {
+  "t": "La expo de los sólidos",
+  "l": "es"
+ },
+ {
+  "t": "立体博览会",
+  "l": "zh"
+ },
+ {
+  "t": "立体の博覧会",
+  "l": "ja"
+ },
+ {
+  "t": "The laboratory of chance",
+  "l": "en"
+ },
+ {
+  "t": "El laboratorio del azar",
+  "l": "es"
+ },
+ {
+  "t": "概率实验室",
+  "l": "zh"
+ },
+ {
+  "t": "ぐうぜんの実験室",
+  "l": "ja"
+ },
+ {
+  "t": "The rain of amethysts",
+  "l": "en"
+ },
+ {
+  "t": "La lluvia de amatistas",
+  "l": "es"
+ },
+ {
+  "t": "紫水晶雨",
+  "l": "zh"
+ },
+ {
+  "t": "アメジストの雨",
+  "l": "ja"
+ },
+ {
+  "t": "At which point does the farm shine?",
+  "l": "en"
+ },
+ {
+  "t": "¿En qué punto brilla la granja?",
+  "l": "es"
+ },
+ {
+  "t": "农场在哪个点发光？",
+  "l": "zh"
+ },
+ {
+  "t": "光る農場はどの点にある？",
+  "l": "ja"
+ },
+ {
+  "t": "A lake! Go around it.",
+  "l": "en"
+ },
+ {
+  "t": "¡Un lago! Hay que rodearlo.",
+  "l": "es"
+ },
+ {
+  "t": "有湖！绕过去。",
+  "l": "zh"
+ },
+ {
+  "t": "湖だ！よけて通ろう。",
+  "l": "ja"
+ },
+ {
+  "t": "First along the horizontal axis, then along the vertical axis.",
+  "l": "en"
+ },
+ {
+  "t": "Primero en el eje horizontal, luego en el eje vertical.",
+  "l": "es"
+ },
+ {
+  "t": "先看横轴，再看纵轴。",
+  "l": "zh"
+ },
+ {
+  "t": "まず横の軸、つぎにたての軸。",
+  "l": "ja"
+ },
+ {
+  "t": "It’s the other way round: first the horizontal axis, then the vertical axis.",
+  "l": "en"
+ },
+ {
+  "t": "Es al revés: primero el eje horizontal, luego el eje vertical.",
+  "l": "es"
+ },
+ {
+  "t": "反了：先横轴，再纵轴。",
+  "l": "zh"
+ },
+ {
+  "t": "ぎゃくだよ。まず横の軸、つぎにたての軸。",
+  "l": "ja"
+ },
+ {
+  "t": "Below zero, go left or down.",
+  "l": "en"
+ },
+ {
+  "t": "Bajo cero, se va a la izquierda o hacia abajo.",
+  "l": "es"
+ },
+ {
+  "t": "零以下要向左或向下。",
+  "l": "zh"
+ },
+ {
+  "t": "0より下は、左か下へ行こう。",
+  "l": "ja"
+ },
+ {
+  "t": "Women vote in federal elections",
+  "l": "en"
+ },
+ {
+  "t": "Las mujeres votan a nivel federal",
+  "l": "es"
+ },
+ {
+  "t": "妇女可在联邦选举中投票",
+  "l": "zh"
+ },
+ {
+  "t": "女性が連邦選挙で投票",
+  "l": "ja"
+ },
+ {
+  "t": "The Great Depression begins",
+  "l": "en"
+ },
+ {
+  "t": "Comienza la Gran Depresión",
+  "l": "es"
+ },
+ {
+  "t": "大萧条开始",
+  "l": "zh"
+ },
+ {
+  "t": "大恐慌のはじまり",
+  "l": "ja"
+ },
+ {
+  "t": "Women vote in Québec",
+  "l": "en"
+ },
+ {
+  "t": "Las mujeres votan en Quebec",
+  "l": "es"
+ },
+ {
+  "t": "妇女可在魁北克投票",
+  "l": "zh"
+ },
+ {
+  "t": "ケベックで女性が投票",
+  "l": "ja"
+ },
+ {
+  "t": "School becomes compulsory",
+  "l": "en"
+ },
+ {
+  "t": "La escuela se vuelve obligatoria",
+  "l": "es"
+ },
+ {
+  "t": "上学成为义务",
+  "l": "zh"
+ },
+ {
+  "t": "学校が義務になる",
+  "l": "ja"
+ },
+ {
+  "t": "Hydro-Québec is created",
+  "l": "en"
+ },
+ {
+  "t": "Creación de Hydro-Québec",
+  "l": "es"
+ },
+ {
+  "t": "魁北克水电公司成立",
+  "l": "zh"
+ },
+ {
+  "t": "ハイドロ・ケベックができる",
+  "l": "ja"
+ },
+ {
+  "t": "Radio-Canada television begins",
+  "l": "en"
+ },
+ {
+  "t": "Comienza la televisión de Radio-Canada",
+  "l": "es"
+ },
+ {
+  "t": "加拿大广播电视台开播",
+  "l": "zh"
+ },
+ {
+  "t": "ラジオ・カナダのテレビ放送開始",
+  "l": "ja"
+ },
+ {
+  "t": "The St. Lawrence Seaway opens",
+  "l": "en"
+ },
+ {
+  "t": "Se abre la Vía Marítima del San Lorenzo",
+  "l": "es"
+ },
+ {
+  "t": "圣劳伦斯航道开通",
+  "l": "zh"
+ },
+ {
+  "t": "セントローレンス海路の開通",
+  "l": "ja"
+ },
+ {
+  "t": "The Quiet Revolution begins",
+  "l": "en"
+ },
+ {
+  "t": "Comienza la Revolución Tranquila",
+  "l": "es"
+ },
+ {
+  "t": "寂静革命开始",
+  "l": "zh"
+ },
+ {
+  "t": "静かな革命のはじまり",
+  "l": "ja"
+ },
+ {
+  "t": "Health insurance is created",
+  "l": "en"
+ },
+ {
+  "t": "Creación del seguro de salud",
+  "l": "es"
+ },
+ {
+  "t": "医疗保险建立",
+  "l": "zh"
+ },
+ {
+  "t": "健康保険ができる",
+  "l": "ja"
+ },
+ {
+  "t": "The James Bay project is announced",
+  "l": "en"
+ },
+ {
+  "t": "Anuncio del proyecto de la Bahía James",
+  "l": "es"
+ },
+ {
+  "t": "宣布詹姆斯湾工程",
+  "l": "zh"
+ },
+ {
+  "t": "ジェームズ湾計画の発表",
+  "l": "ja"
+ },
+ {
+  "t": "Charter of Human Rights and Freedoms",
+  "l": "en"
+ },
+ {
+  "t": "Carta de los Derechos y Libertades de la Persona",
+  "l": "es"
+ },
+ {
+  "t": "人权与自由宪章",
+  "l": "zh"
+ },
+ {
+  "t": "人権と自由の憲章",
+  "l": "ja"
+ },
+ {
+  "t": "Montréal Olympic Games",
+  "l": "en"
+ },
+ {
+  "t": "Juegos Olímpicos de Montreal",
+  "l": "es"
+ },
+ {
+  "t": "蒙特利尔奥运会",
+  "l": "zh"
+ },
+ {
+  "t": "モントリオール・オリンピック",
+  "l": "ja"
+ },
+ {
+  "t": "Charter of the French Language",
+  "l": "en"
+ },
+ {
+  "t": "Carta de la Lengua Francesa",
+  "l": "es"
+ },
+ {
+  "t": "法语宪章",
+  "l": "zh"
+ },
+ {
+  "t": "フランス語憲章",
+  "l": "ja"
+ },
+ {
+  "t": "First referendum",
+  "l": "en"
+ },
+ {
+  "t": "Primer referéndum",
+  "l": "es"
+ },
+ {
+  "t": "第一次公投",
+  "l": "zh"
+ },
+ {
+  "t": "最初の住民投票",
+  "l": "ja"
+ },
+ {
+  "t": "Canadian Charter of Rights and Freedoms",
+  "l": "en"
+ },
+ {
+  "t": "Carta Canadiense de Derechos y Libertades",
+  "l": "es"
+ },
+ {
+  "t": "加拿大权利与自由宪章",
+  "l": "zh"
+ },
+ {
+  "t": "カナダの権利と自由の憲章",
+  "l": "ja"
+ },
+ {
+  "t": "Highways and planes",
+  "l": "en"
+ },
+ {
+  "t": "Autopistas y aviones",
+  "l": "es"
+ },
+ {
+  "t": "有高速公路和飞机",
+  "l": "zh"
+ },
+ {
+  "t": "高速道路と飛行機",
+  "l": "ja"
+ },
+ {
+  "t": "School is not compulsory",
+  "l": "en"
+ },
+ {
+  "t": "La escuela no es obligatoria",
+  "l": "es"
+ },
+ {
+  "t": "不必上学",
+  "l": "zh"
+ },
+ {
+  "t": "学校は義務ではない",
+  "l": "ja"
+ },
+ {
+  "t": "School is free and compulsory",
+  "l": "en"
+ },
+ {
+  "t": "La escuela es gratuita y obligatoria",
+  "l": "es"
+ },
+ {
+  "t": "免费义务教育",
+  "l": "zh"
+ },
+ {
+  "t": "学校は無料で義務",
+  "l": "ja"
+ },
+ {
+  "t": "Telephones are rare",
+  "l": "en"
+ },
+ {
+  "t": "El teléfono es raro",
+  "l": "es"
+ },
+ {
+  "t": "电话很少见",
+  "l": "zh"
+ },
+ {
+  "t": "電話はめずらしい",
+  "l": "ja"
+ },
+ {
+  "t": "There is a television in almost every home",
+  "l": "en"
+ },
+ {
+  "t": "Hay televisión en casi todas las casas",
+  "l": "es"
+ },
+ {
+  "t": "几乎家家有电视",
+  "l": "zh"
+ },
+ {
+  "t": "ほとんどの家にテレビがある",
+  "l": "ja"
+ },
+ {
+  "t": "Few homes have electricity",
+  "l": "en"
+ },
+ {
+  "t": "Pocas casas tienen electricidad",
+  "l": "es"
+ },
+ {
+  "t": "有电的房子很少",
+  "l": "zh"
+ },
+ {
+  "t": "電気のある家は少ない",
+  "l": "ja"
+ },
+ {
+  "t": "Hydro-Québec lights the countryside",
+  "l": "en"
+ },
+ {
+  "t": "Hydro-Québec ilumina el campo",
+  "l": "es"
+ },
+ {
+  "t": "魁北克水电公司照亮乡村",
+  "l": "zh"
+ },
+ {
+  "t": "ハイドロ・ケベックが村を照らす",
+  "l": "ja"
+ },
+ {
+  "t": "You pay to be treated",
+  "l": "en"
+ },
+ {
+  "t": "Se paga por la atención médica",
+  "l": "es"
+ },
+ {
+  "t": "看病要付钱",
+  "l": "zh"
+ },
+ {
+  "t": "治りょうにはお金がかかる",
+  "l": "ja"
+ },
+ {
+  "t": "Health insurance",
+  "l": "en"
+ },
+ {
+  "t": "El seguro de salud",
+  "l": "es"
+ },
+ {
+  "t": "医疗保险",
+  "l": "zh"
+ },
+ {
+  "t": "健康保険",
+  "l": "ja"
+ },
+ {
+  "t": "Women do not vote",
+  "l": "en"
+ },
+ {
+  "t": "Las mujeres no votan",
+  "l": "es"
+ },
+ {
+  "t": "妇女不能投票",
+  "l": "zh"
+ },
+ {
+  "t": "女性は投票できない",
+  "l": "ja"
+ },
+ {
+  "t": "Comprehensive schools and cégeps",
+  "l": "en"
+ },
+ {
+  "t": "Las polivalentes y los cégeps",
+  "l": "es"
+ },
+ {
+  "t": "综合中学和大学预科",
+  "l": "zh"
+ },
+ {
+  "t": "総合中学校とセジェップ",
+  "l": "ja"
+ },
+ {
+  "t": "Québec",
+  "l": "en"
+ },
+ {
+  "t": "Quebec",
+  "l": "es"
+ },
+ {
+  "t": "魁北克",
+  "l": "zh"
+ },
+ {
+  "t": "ケベック",
+  "l": "ja"
+ },
+ {
+  "t": "Cuba",
+  "l": "en"
+ },
+ {
+  "t": "Cuba",
+  "l": "es"
+ },
+ {
+  "t": "古巴",
+  "l": "zh"
+ },
+ {
+  "t": "キューバ",
+  "l": "ja"
+ },
+ {
+  "t": "You choose between several parties",
+  "l": "en"
+ },
+ {
+  "t": "Se elige entre varios partidos",
+  "l": "es"
+ },
+ {
+  "t": "可以在多个政党中选择",
+  "l": "zh"
+ },
+ {
+  "t": "いくつもの党からえらぶ",
+  "l": "ja"
+ },
+ {
+  "t": "There is only one party",
+  "l": "en"
+ },
+ {
+  "t": "Hay un solo partido",
+  "l": "es"
+ },
+ {
+  "t": "只有一个政党",
+  "l": "zh"
+ },
+ {
+  "t": "党は一つだけ",
+  "l": "ja"
+ },
+ {
+  "t": "Elections are free",
+  "l": "en"
+ },
+ {
+  "t": "Las elecciones son libres",
+  "l": "es"
+ },
+ {
+  "t": "选举是自由的",
+  "l": "zh"
+ },
+ {
+  "t": "選挙は自由",
+  "l": "ja"
+ },
+ {
+  "t": "The government is authoritarian",
+  "l": "en"
+ },
+ {
+  "t": "El poder es autoritario",
+  "l": "es"
+ },
+ {
+  "t": "权力集中专断",
+  "l": "zh"
+ },
+ {
+  "t": "政府は権威主義的",
+  "l": "ja"
+ },
+ {
+  "t": "People mostly speak Spanish",
+  "l": "en"
+ },
+ {
+  "t": "Se habla sobre todo español",
+  "l": "es"
+ },
+ {
+  "t": "主要说西班牙语",
+  "l": "zh"
+ },
+ {
+  "t": "おもにスペイン語を話す",
+  "l": "ja"
+ },
+ {
+  "t": "People mostly speak French",
+  "l": "en"
+ },
+ {
+  "t": "Se habla sobre todo francés",
+  "l": "es"
+ },
+ {
+  "t": "主要说法语",
+  "l": "zh"
+ },
+ {
+  "t": "おもにフランス語を話す",
+  "l": "ja"
+ },
+ {
+  "t": "Elected members pass the laws",
+  "l": "en"
+ },
+ {
+  "t": "Los diputados elegidos votan las leyes",
+  "l": "es"
+ },
+ {
+  "t": "当选议员投票制定法律",
+  "l": "zh"
+ },
+ {
+  "t": "えらばれた議員が法律を決める",
+  "l": "ja"
+ },
+ {
+  "t": "Fidel Castro leads the country",
+  "l": "en"
+ },
+ {
+  "t": "Fidel Castro dirige el país",
+  "l": "es"
+ },
+ {
+  "t": "菲德尔·卡斯特罗领导国家",
+  "l": "zh"
+ },
+ {
+  "t": "フィデル・カストロが国をおさめる",
+  "l": "ja"
+ },
+ {
+  "t": "Which nation is this about?",
+  "l": "en"
+ },
+ {
+  "t": "¿De qué nación se habla?",
+  "l": "es"
+ },
+ {
+  "t": "说的是哪个民族？",
+  "l": "zh"
+ },
+ {
+  "t": "どの民族の話？",
+  "l": "ja"
+ },
+ {
+  "t": "The Mi’kmaq",
+  "l": "en"
+ },
+ {
+  "t": "Los mi’kmaq",
+  "l": "es"
+ },
+ {
+  "t": "米克马克人",
+  "l": "zh"
+ },
+ {
+  "t": "ミクマク",
+  "l": "ja"
+ },
+ {
+  "t": "The Inuit",
+  "l": "en"
+ },
+ {
+  "t": "Los inuit",
+  "l": "es"
+ },
+ {
+  "t": "因纽特人",
+  "l": "zh"
+ },
+ {
+  "t": "イヌイット",
+  "l": "ja"
+ },
+ {
+  "t": "They live in Nunavik",
+  "l": "en"
+ },
+ {
+  "t": "Viven en Nunavik",
+  "l": "es"
+ },
+ {
+  "t": "住在努纳维克",
+  "l": "zh"
+ },
+ {
+  "t": "ヌナビクにくらす",
+  "l": "ja"
+ },
+ {
+  "t": "They live in the Gaspé and the Maritimes",
+  "l": "en"
+ },
+ {
+  "t": "Viven en Gaspesia y las Marítimas",
+  "l": "es"
+ },
+ {
+  "t": "住在加斯佩和沿海省份",
+  "l": "zh"
+ },
+ {
+  "t": "ガスペと沿海州にくらす",
+  "l": "ja"
+ },
+ {
+  "t": "Their language is Inuktitut",
+  "l": "en"
+ },
+ {
+  "t": "Su lengua es el inuktitut",
+  "l": "es"
+ },
+ {
+  "t": "语言是因纽特语",
+  "l": "zh"
+ },
+ {
+  "t": "ことばはイヌクティトゥット語",
+  "l": "ja"
+ },
+ {
+  "t": "Their language is Mi’kmaq",
+  "l": "en"
+ },
+ {
+  "t": "Su lengua es el mi’kmaq",
+  "l": "es"
+ },
+ {
+  "t": "语言是米克马克语",
+  "l": "zh"
+ },
+ {
+  "t": "ことばはミクマク語",
+  "l": "ja"
+ },
+ {
+  "t": "Tundra and permafrost",
+  "l": "en"
+ },
+ {
+  "t": "La tundra y el permafrost",
+  "l": "es"
+ },
+ {
+  "t": "苔原和永久冻土",
+  "l": "zh"
+ },
+ {
+  "t": "ツンドラと永久凍土",
+  "l": "ja"
+ },
+ {
+  "t": "A milder climate and forests",
+  "l": "en"
+ },
+ {
+  "t": "Un clima más suave y bosques",
+  "l": "es"
+ },
+ {
+  "t": "气候较温和，有森林",
+  "l": "zh"
+ },
+ {
+  "t": "おだやかな気候と森",
+  "l": "ja"
+ },
+ {
+  "t": "The Arctic coast",
+  "l": "en"
+ },
+ {
+  "t": "Las costas del Ártico",
+  "l": "es"
+ },
+ {
+  "t": "北极海岸",
+  "l": "zh"
+ },
+ {
+  "t": "北極の海岸",
+  "l": "ja"
+ },
+ {
+  "t": "The Appalachians",
+  "l": "en"
+ },
+ {
+  "t": "Los Apalaches",
+  "l": "es"
+ },
+ {
+  "t": "阿巴拉契亚山",
+  "l": "zh"
+ },
+ {
+  "t": "アパラチア山脈",
+  "l": "ja"
+ },
+ {
+  "t": "The National Assembly",
+  "l": "en"
+ },
+ {
+  "t": "La Asamblea Nacional",
+  "l": "es"
+ },
+ {
+  "t": "国民议会",
+  "l": "zh"
+ },
+ {
+  "t": "国民議会",
+  "l": "ja"
+ },
+ {
+  "t": "The Sovereign Council",
+  "l": "en"
+ },
+ {
+  "t": "El Consejo Soberano",
+  "l": "es"
+ },
+ {
+  "t": "最高议会",
+  "l": "zh"
+ },
+ {
+  "t": "最高評議会",
+  "l": "ja"
+ },
+ {
+  "t": "The Company of One Hundred Associates",
+  "l": "en"
+ },
+ {
+  "t": "La Compañía de los Cien Asociados",
+  "l": "es"
+ },
+ {
+  "t": "百人公司",
+  "l": "zh"
+ },
+ {
+  "t": "百人会社",
+  "l": "ja"
+ },
+ {
+  "t": "Hydro-Québec",
+  "l": "en"
+ },
+ {
+  "t": "Hydro-Québec",
+  "l": "es"
+ },
+ {
+  "t": "魁北克水电公司",
+  "l": "zh"
+ },
+ {
+  "t": "ハイドロ・ケベック",
+  "l": "ja"
+ },
+ {
+  "t": "The members sit there.",
+  "l": "en"
+ },
+ {
+  "t": "Allí se reúnen los diputados.",
+  "l": "es"
+ },
+ {
+  "t": "议员们在那里开会。",
+  "l": "zh"
+ },
+ {
+  "t": "議員がそこに集まるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "The Quiet Revolution",
+  "l": "en"
+ },
+ {
+  "t": "La Revolución Tranquila",
+  "l": "es"
+ },
+ {
+  "t": "寂静革命",
+  "l": "zh"
+ },
+ {
+  "t": "静かな革命",
+  "l": "ja"
+ },
+ {
+  "t": "The Conquest",
+  "l": "en"
+ },
+ {
+  "t": "La Conquista",
+  "l": "es"
+ },
+ {
+  "t": "征服",
+  "l": "zh"
+ },
+ {
+  "t": "征服",
+  "l": "ja"
+ },
+ {
+  "t": "Confederation",
+  "l": "en"
+ },
+ {
+  "t": "La federación canadiense",
+  "l": "es"
+ },
+ {
+  "t": "加拿大联邦",
+  "l": "zh"
+ },
+ {
+  "t": "カナダ連邦",
+  "l": "ja"
+ },
+ {
+  "t": "The Great Depression",
+  "l": "en"
+ },
+ {
+  "t": "La Gran Depresión",
+  "l": "es"
+ },
+ {
+  "t": "大萧条",
+  "l": "zh"
+ },
+ {
+  "t": "大恐慌",
+  "l": "ja"
+ },
+ {
+  "t": "Everything changes, but without violence.",
+  "l": "en"
+ },
+ {
+  "t": "Todo cambia, pero sin violencia.",
+  "l": "es"
+ },
+ {
+  "t": "一切都在变，却没有暴力。",
+  "l": "zh"
+ },
+ {
+  "t": "暴力なしに、すべてが変わったよ。",
+  "l": "ja"
+ },
+ {
+  "t": "The cégeps",
+  "l": "en"
+ },
+ {
+  "t": "Los cégeps",
+  "l": "es"
+ },
+ {
+  "t": "大学预科",
+  "l": "zh"
+ },
+ {
+  "t": "セジェップ",
+  "l": "ja"
+ },
+ {
+  "t": "The townships",
+  "l": "en"
+ },
+ {
+  "t": "Los cantones",
+  "l": "es"
+ },
+ {
+  "t": "乡镇地",
+  "l": "zh"
+ },
+ {
+  "t": "タウンシップ",
+  "l": "ja"
+ },
+ {
+  "t": "The seigneuries",
+  "l": "en"
+ },
+ {
+  "t": "Los señoríos",
+  "l": "es"
+ },
+ {
+  "t": "领主地",
+  "l": "zh"
+ },
+ {
+  "t": "領主の土地",
+  "l": "ja"
+ },
+ {
+  "t": "The longhouses",
+  "l": "en"
+ },
+ {
+  "t": "Las casas largas",
+  "l": "es"
+ },
+ {
+  "t": "长屋",
+  "l": "zh"
+ },
+ {
+  "t": "ロングハウス",
+  "l": "ja"
+ },
+ {
+  "t": "You go there after high school.",
+  "l": "en"
+ },
+ {
+  "t": "Se va después de la secundaria.",
+  "l": "es"
+ },
+ {
+  "t": "中学毕业后去那里。",
+  "l": "zh"
+ },
+ {
+  "t": "中学のあとに行くところ。",
+  "l": "ja"
+ },
+ {
+  "t": "What language do the Inuit of Nunavik speak?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué lengua hablan los inuit de Nunavik?",
+  "l": "es"
+ },
+ {
+  "t": "努纳维克的因纽特人说什么语言？",
+  "l": "zh"
+ },
+ {
+  "t": "ヌナビクのイヌイットが話すことばは？",
+  "l": "ja"
+ },
+ {
+  "t": "Inuktitut",
+  "l": "en"
+ },
+ {
+  "t": "El inuktitut",
+  "l": "es"
+ },
+ {
+  "t": "因纽特语",
+  "l": "zh"
+ },
+ {
+  "t": "イヌクティトゥット語",
+  "l": "ja"
+ },
+ {
+  "t": "Mi’kmaq",
+  "l": "en"
+ },
+ {
+  "t": "El mi’kmaq",
+  "l": "es"
+ },
+ {
+  "t": "米克马克语",
+  "l": "zh"
+ },
+ {
+  "t": "ミクマク語",
+  "l": "ja"
+ },
+ {
+  "t": "Wendat",
+  "l": "en"
+ },
+ {
+  "t": "El wendat",
+  "l": "es"
+ },
+ {
+  "t": "温达特语",
+  "l": "zh"
+ },
+ {
+  "t": "ウェンダット語",
+  "l": "ja"
+ },
+ {
+  "t": "Innu",
+  "l": "en"
+ },
+ {
+  "t": "El innu",
+  "l": "es"
+ },
+ {
+  "t": "因努语",
+  "l": "zh"
+ },
+ {
+  "t": "イヌー語",
+  "l": "ja"
+ },
+ {
+  "t": "Its name looks like the word “Inuit”.",
+  "l": "en"
+ },
+ {
+  "t": "Su nombre se parece a la palabra «inuit».",
+  "l": "es"
+ },
+ {
+  "t": "它的名字很像“因纽特”。",
+  "l": "zh"
+ },
+ {
+  "t": "「イヌイット」ににた名前だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "René Lévesque",
+  "l": "en"
+ },
+ {
+  "t": "René Lévesque",
+  "l": "es"
+ },
+ {
+  "t": "勒内·莱韦克",
+  "l": "zh"
+ },
+ {
+  "t": "ルネ・レヴェック",
+  "l": "ja"
+ },
+ {
+  "t": "Wilfrid Laurier",
+  "l": "en"
+ },
+ {
+  "t": "Wilfrid Laurier",
+  "l": "es"
+ },
+ {
+  "t": "威尔弗里德·劳里埃",
+  "l": "zh"
+ },
+ {
+  "t": "ウィルフリッド・ローリエ",
+  "l": "ja"
+ },
+ {
+  "t": "Maurice Duplessis",
+  "l": "en"
+ },
+ {
+  "t": "Maurice Duplessis",
+  "l": "es"
+ },
+ {
+  "t": "莫里斯·迪普莱西",
+  "l": "zh"
+ },
+ {
+  "t": "モーリス・デュプレシ",
+  "l": "ja"
+ },
+ {
+  "t": "Jean Talon",
+  "l": "en"
+ },
+ {
+  "t": "Jean Talon",
+  "l": "es"
+ },
+ {
+  "t": "让·塔隆",
+  "l": "zh"
+ },
+ {
+  "t": "ジャン・タロン",
+  "l": "ja"
+ },
+ {
+  "t": "Jean Lesage",
+  "l": "en"
+ },
+ {
+  "t": "Jean Lesage",
+  "l": "es"
+ },
+ {
+  "t": "让·勒萨热",
+  "l": "zh"
+ },
+ {
+  "t": "ジャン・ルサージュ",
+  "l": "ja"
+ },
+ {
+  "t": "Robert Bourassa",
+  "l": "en"
+ },
+ {
+  "t": "Robert Bourassa",
+  "l": "es"
+ },
+ {
+  "t": "罗贝尔·布拉萨",
+  "l": "zh"
+ },
+ {
+  "t": "ロベール・ブラサ",
+  "l": "ja"
+ },
+ {
+  "t": "Under which premier is the James Bay project announced?",
+  "l": "en"
+ },
+ {
+  "t": "¿Con qué primer ministro se anuncia el proyecto de la Bahía James?",
+  "l": "es"
+ },
+ {
+  "t": "詹姆斯湾工程是哪位省长时宣布的？",
+  "l": "zh"
+ },
+ {
+  "t": "ジェームズ湾計画が発表された時の首相は？",
+  "l": "ja"
+ },
+ {
+  "t": "Which peoples have always lived near James Bay?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué pueblos viven desde siempre cerca de la Bahía James?",
+  "l": "es"
+ },
+ {
+  "t": "哪些民族一直生活在詹姆斯湾附近？",
+  "l": "zh"
+ },
+ {
+  "t": "ジェームズ湾の近くに昔からくらす人々は？",
+  "l": "ja"
+ },
+ {
+  "t": "The Cree and the Inuit",
+  "l": "en"
+ },
+ {
+  "t": "Los cri y los inuit",
+  "l": "es"
+ },
+ {
+  "t": "克里人和因纽特人",
+  "l": "zh"
+ },
+ {
+  "t": "クリーとイヌイット",
+  "l": "ja"
+ },
+ {
+  "t": "The Wendat",
+  "l": "en"
+ },
+ {
+  "t": "Los wendat",
+  "l": "es"
+ },
+ {
+  "t": "温达特人",
+  "l": "zh"
+ },
+ {
+  "t": "ウェンダット",
+  "l": "ja"
+ },
+ {
+  "t": "What is the St. Lawrence Seaway for?",
+  "l": "en"
+ },
+ {
+  "t": "¿Para qué sirve la Vía Marítima del San Lorenzo?",
+  "l": "es"
+ },
+ {
+  "t": "圣劳伦斯航道有什么用？",
+  "l": "zh"
+ },
+ {
+  "t": "セントローレンス海路は何のため？",
+  "l": "ja"
+ },
+ {
+  "t": "To let big ships through",
+  "l": "en"
+ },
+ {
+  "t": "Para que pasen grandes navíos",
+  "l": "es"
+ },
+ {
+  "t": "让大船通过",
+  "l": "zh"
+ },
+ {
+  "t": "大きな船を通すため",
+  "l": "ja"
+ },
+ {
+  "t": "To grow wheat",
+  "l": "en"
+ },
+ {
+  "t": "Para producir trigo",
+  "l": "es"
+ },
+ {
+  "t": "生产小麦",
+  "l": "zh"
+ },
+ {
+  "t": "小麦を作るため",
+  "l": "ja"
+ },
+ {
+  "t": "To connect highways",
+  "l": "en"
+ },
+ {
+  "t": "Para unir autopistas",
+  "l": "es"
+ },
+ {
+  "t": "连接高速公路",
+  "l": "zh"
+ },
+ {
+  "t": "高速道路をつなぐため",
+  "l": "ja"
+ },
+ {
+  "t": "To protect farmland",
+  "l": "en"
+ },
+ {
+  "t": "Para proteger las tierras agrícolas",
+  "l": "es"
+ },
+ {
+  "t": "保护农田",
+  "l": "zh"
+ },
+ {
+  "t": "農地を守るため",
+  "l": "ja"
+ },
+ {
+  "t": "It has locks.",
+  "l": "en"
+ },
+ {
+  "t": "Tiene esclusas.",
+  "l": "es"
+ },
+ {
+  "t": "它有船闸。",
+  "l": "zh"
+ },
+ {
+  "t": "こう門があるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "The agricultural zoning law",
+  "l": "en"
+ },
+ {
+  "t": "La ley de zonificación agrícola",
+  "l": "es"
+ },
+ {
+  "t": "农业区划法",
+  "l": "zh"
+ },
+ {
+  "t": "農業区域法",
+  "l": "ja"
+ },
+ {
+  "t": "The charter of rights",
+  "l": "en"
+ },
+ {
+  "t": "La carta de derechos",
+  "l": "es"
+ },
+ {
+  "t": "权利宪章",
+  "l": "zh"
+ },
+ {
+  "t": "権利の憲章",
+  "l": "ja"
+ },
+ {
+  "t": "The compulsory school law",
+  "l": "en"
+ },
+ {
+  "t": "La ley de la escuela obligatoria",
+  "l": "es"
+ },
+ {
+  "t": "义务教育法",
+  "l": "zh"
+ },
+ {
+  "t": "義務教育法",
+  "l": "ja"
+ },
+ {
+  "t": "The cégep law",
+  "l": "en"
+ },
+ {
+  "t": "La ley de los cégeps",
+  "l": "es"
+ },
+ {
+  "t": "大学预科法",
+  "l": "zh"
+ },
+ {
+  "t": "セジェップ法",
+  "l": "ja"
+ },
+ {
+  "t": "It stops people from building everywhere.",
+  "l": "en"
+ },
+ {
+  "t": "Impide construir en todas partes.",
+  "l": "es"
+ },
+ {
+  "t": "它不让人到处盖房子。",
+  "l": "zh"
+ },
+ {
+  "t": "どこにでも建てられないようにするよ。",
+  "l": "ja"
+ },
+ {
+  "t": "What is the distance from the centre to the edge of a circle called?",
+  "l": "en"
+ },
+ {
+  "t": "¿Cómo se llama la distancia del centro al borde de un círculo?",
+  "l": "es"
+ },
+ {
+  "t": "从圆心到圆边的距离叫什么？",
+  "l": "zh"
+ },
+ {
+  "t": "円の中心からはしまでの長さは？",
+  "l": "ja"
+ },
+ {
+  "t": "The radius",
+  "l": "en"
+ },
+ {
+  "t": "El radio",
+  "l": "es"
+ },
+ {
+  "t": "半径",
+  "l": "zh"
+ },
+ {
+  "t": "半径",
+  "l": "ja"
+ },
+ {
+  "t": "The diameter",
+  "l": "en"
+ },
+ {
+  "t": "El diámetro",
+  "l": "es"
+ },
+ {
+  "t": "直径",
+  "l": "zh"
+ },
+ {
+  "t": "直径",
+  "l": "ja"
+ },
+ {
+  "t": "The circumference",
+  "l": "en"
+ },
+ {
+  "t": "La circunferencia",
+  "l": "es"
+ },
+ {
+  "t": "圆周",
+  "l": "zh"
+ },
+ {
+  "t": "円周",
+  "l": "ja"
+ },
+ {
+  "t": "The central angle",
+  "l": "en"
+ },
+ {
+  "t": "El ángulo central",
+  "l": "es"
+ },
+ {
+  "t": "圆心角",
+  "l": "zh"
+ },
+ {
+  "t": "中心角",
+  "l": "ja"
+ },
+ {
+  "t": "It is half the diameter.",
+  "l": "en"
+ },
+ {
+  "t": "Es la mitad del diámetro.",
+  "l": "es"
+ },
+ {
+  "t": "它是直径的一半。",
+  "l": "zh"
+ },
+ {
+  "t": "直径の半分だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Which triangle has three equal sides?",
+  "l": "en"
+ },
+ {
+  "t": "¿Qué triángulo tiene tres lados iguales?",
+  "l": "es"
+ },
+ {
+  "t": "哪种三角形三条边都相等？",
+  "l": "zh"
+ },
+ {
+  "t": "三つの辺が等しい三角形は？",
+  "l": "ja"
+ },
+ {
+  "t": "Equilateral",
+  "l": "en"
+ },
+ {
+  "t": "Equilátero",
+  "l": "es"
+ },
+ {
+  "t": "等边三角形",
+  "l": "zh"
+ },
+ {
+  "t": "正三角形",
+  "l": "ja"
+ },
+ {
+  "t": "Isosceles",
+  "l": "en"
+ },
+ {
+  "t": "Isósceles",
+  "l": "es"
+ },
+ {
+  "t": "等腰三角形",
+  "l": "zh"
+ },
+ {
+  "t": "二等辺三角形",
+  "l": "ja"
+ },
+ {
+  "t": "Scalene",
+  "l": "en"
+ },
+ {
+  "t": "Escaleno",
+  "l": "es"
+ },
+ {
+  "t": "不等边三角形",
+  "l": "zh"
+ },
+ {
+  "t": "不等辺三角形",
+  "l": "ja"
+ },
+ {
+  "t": "Right",
+  "l": "en"
+ },
+ {
+  "t": "Rectángulo",
+  "l": "es"
+ },
+ {
+  "t": "直角三角形",
+  "l": "zh"
+ },
+ {
+  "t": "直角三角形",
+  "l": "ja"
+ },
+ {
+  "t": "You can hear the word “equal” in it.",
+  "l": "en"
+ },
+ {
+  "t": "Se oye la idea de «igual».",
+  "l": "es"
+ },
+ {
+  "t": "名字里有“等”字。",
+  "l": "zh"
+ },
+ {
+  "t": "「等しい」という意味だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "A coin is tossed: tails five times in a row. On the next toss…",
+  "l": "en"
+ },
+ {
+  "t": "Se lanza una moneda: cruz cinco veces seguidas. En el próximo lanzamiento…",
+  "l": "es"
+ },
+ {
+  "t": "抛硬币，连续五次反面。下一次……",
+  "l": "zh"
+ },
+ {
+  "t": "コインで五回つづけてうら。つぎは…",
+  "l": "ja"
+ },
+ {
+  "t": "heads and tails are equally likely",
+  "l": "en"
+ },
+ {
+  "t": "cara y cruz tienen la misma probabilidad",
+  "l": "es"
+ },
+ {
+  "t": "正反面机会一样",
+  "l": "zh"
+ },
+ {
+  "t": "表もうらも同じ確率",
+  "l": "ja"
+ },
+ {
+  "t": "it will be heads",
+  "l": "en"
+ },
+ {
+  "t": "será cara",
+  "l": "es"
+ },
+ {
+  "t": "会是正面",
+  "l": "zh"
+ },
+ {
+  "t": "表になる",
+  "l": "ja"
+ },
+ {
+  "t": "it will be tails",
+  "l": "en"
+ },
+ {
+  "t": "será cruz",
+  "l": "es"
+ },
+ {
+  "t": "会是反面",
+  "l": "zh"
+ },
+ {
+  "t": "うらになる",
+  "l": "ja"
+ },
+ {
+  "t": "it cannot be tossed",
+  "l": "en"
+ },
+ {
+  "t": "no se puede lanzar",
+  "l": "es"
+ },
+ {
+  "t": "没法抛",
+  "l": "zh"
+ },
+ {
+  "t": "投げられない",
+  "l": "ja"
+ },
+ {
+  "t": "The coin has no memory.",
+  "l": "en"
+ },
+ {
+  "t": "La moneda no tiene memoria.",
+  "l": "es"
+ },
+ {
+  "t": "硬币没有记忆。",
+  "l": "zh"
+ },
+ {
+  "t": "コインは前のことをおぼえていないよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Multiply by the ones, then by the tens.",
+  "l": "en"
+ },
+ {
+  "t": "Multiplica por las unidades y luego por las decenas.",
+  "l": "es"
+ },
+ {
+  "t": "先乘个位，再乘十位。",
+  "l": "zh"
+ },
+ {
+  "t": "一の位をかけて、それから十の位。",
+  "l": "ja"
+ },
+ {
+  "t": "The remainder becomes tenths, then hundredths.",
+  "l": "en"
+ },
+ {
+  "t": "El resto se convierte en décimas y luego en centésimas.",
+  "l": "es"
+ },
+ {
+  "t": "余数变成十分位，再变成百分位。",
+  "l": "zh"
+ },
+ {
+  "t": "あまりは小数第一位、第二位へ。",
+  "l": "ja"
+ },
+ {
+  "t": "Brackets first, then the power, then the multiplication.",
+  "l": "en"
+ },
+ {
+  "t": "Primero los paréntesis, luego la potencia, luego la multiplicación.",
+  "l": "es"
+ },
+ {
+  "t": "先算括号，再算乘方，再算乘法。",
+  "l": "zh"
+ },
+ {
+  "t": "まずかっこ、つぎに累乗、それからかけ算。",
+  "l": "ja"
+ },
+ {
+  "t": "Give them the same denominator first.",
+  "l": "en"
+ },
+ {
+  "t": "Ponlas primero con el mismo denominador.",
+  "l": "es"
+ },
+ {
+  "t": "先通分。",
+  "l": "zh"
+ },
+ {
+  "t": "まず分母をそろえよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Add everything, then divide by how many there are.",
+  "l": "en"
+ },
+ {
+  "t": "Suma todo y divide entre la cantidad de datos.",
+  "l": "es"
+ },
+ {
+  "t": "全部加起来，再除以个数。",
+  "l": "zh"
+ },
+ {
+  "t": "全部たして、こ数でわろう。",
+  "l": "ja"
+ },
+ {
+  "t": "Add the digits of the number.",
+  "l": "en"
+ },
+ {
+  "t": "Suma las cifras del número.",
+  "l": "es"
+ },
+ {
+  "t": "把各位数字加起来。",
+  "l": "zh"
+ },
+ {
+  "t": "数字を全部たしてみよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Look at the last digits.",
+  "l": "en"
+ },
+ {
+  "t": "Mira las últimas cifras.",
+  "l": "es"
+ },
+ {
+  "t": "看最后几位。",
+  "l": "zh"
+ },
+ {
+  "t": "さいごの数字を見よう。",
+  "l": "ja"
+ },
+ {
+  "t": "Each zero moves the decimal point one place.",
+  "l": "en"
+ },
+ {
+  "t": "Cada cero mueve el punto decimal un lugar.",
+  "l": "es"
+ },
+ {
+  "t": "每个零让小数点移一位。",
+  "l": "zh"
+ },
+ {
+  "t": "0一つで小数点が一つ動くよ。",
+  "l": "ja"
+ },
+ {
+  "t": "All the factors must be prime.",
+  "l": "en"
+ },
+ {
+  "t": "Todos los factores deben ser primos.",
+  "l": "es"
+ },
+ {
+  "t": "每个因数都必须是质数。",
+  "l": "zh"
+ },
+ {
+  "t": "因数は全部、素数だよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Area of a rectangle: length × width, in square metres.",
+  "l": "en"
+ },
+ {
+  "t": "Área de un rectángulo: largo × ancho, en metros cuadrados.",
+  "l": "es"
+ },
+ {
+  "t": "长方形面积：长 × 宽，单位平方米。",
+  "l": "zh"
+ },
+ {
+  "t": "長方形の面積：たて × よこ、平方メートル。",
+  "l": "ja"
+ },
+ {
+  "t": "Volume: length × width × height, in cubic metres.",
+  "l": "en"
+ },
+ {
+  "t": "Volumen: largo × ancho × alto, en metros cúbicos.",
+  "l": "es"
+ },
+ {
+  "t": "体积：长 × 宽 × 高，单位立方米。",
+  "l": "zh"
+ },
+ {
+  "t": "体積：たて × よこ × 高さ、立方メートル。",
+  "l": "ja"
+ },
+ {
+  "t": "Each jump is one hundredth.",
+  "l": "en"
+ },
+ {
+  "t": "Cada salto vale una centésima.",
+  "l": "es"
+ },
+ {
+  "t": "每一格是百分之一。",
+  "l": "zh"
+ },
+ {
+  "t": "一めもりは百分の一。",
+  "l": "ja"
+ },
+ {
+  "t": "Each jump is one hundred thousand.",
+  "l": "en"
+ },
+ {
+  "t": "Cada salto vale cien mil.",
+  "l": "es"
+ },
+ {
+  "t": "每一格是十万。",
+  "l": "zh"
+ },
+ {
+  "t": "一めもりは十万。",
+  "l": "ja"
+ },
+ {
+  "t": "The twins of",
+  "l": "en"
+ },
+ {
+  "t": "Las gemelas de",
+  "l": "es"
+ },
+ {
+  "t": "相等的分数：",
+  "l": "zh"
+ },
+ {
+  "t": "同じ分数：",
+  "l": "ja"
+ },
+ {
+  "t": "Catch all the equal fractions.",
+  "l": "en"
+ },
+ {
+  "t": "Atrapa todas las fracciones iguales.",
+  "l": "es"
+ },
+ {
+  "t": "抓住所有相等的分数。",
+  "l": "zh"
+ },
+ {
+  "t": "等しい分数を全部つかまえよう。",
+  "l": "ja"
+ },
+ {
+  "t": "Multiply the top and the bottom by the same number.",
+  "l": "en"
+ },
+ {
+  "t": "Se multiplican arriba y abajo por el mismo número.",
+  "l": "es"
+ },
+ {
+  "t": "上下同时乘以同一个数。",
+  "l": "zh"
+ },
+ {
+  "t": "上と下に同じ数をかけよう。",
+  "l": "ja"
+ },
+ {
+  "t": "A twin! There are more.",
+  "l": "en"
+ },
+ {
+  "t": "¡Gemela! Todavía quedan.",
+  "l": "es"
+ },
+ {
+  "t": "双胞胎！还有呢。",
+  "l": "zh"
+ },
+ {
+  "t": "ふたごだ！まだあるよ。",
+  "l": "ja"
+ },
+ {
+  "t": "Try sharing the number out.",
+  "l": "en"
+ },
+ {
+  "t": "Intenta repartir el número.",
+  "l": "es"
+ },
+ {
+  "t": "试着把这个数分一分。",
+  "l": "zh"
+ },
+ {
+  "t": "数を分けてみよう。",
+  "l": "ja"
+ },
+ {
+  "t": "The further below zero, the smaller it is.",
+  "l": "en"
+ },
+ {
+  "t": "Cuanto más bajo cero, más pequeño es.",
+  "l": "es"
+ },
+ {
+  "t": "零以下越往下，数越小。",
+  "l": "zh"
+ },
+ {
+  "t": "0より下へ行くほど小さいよ。",
+  "l": "ja"
+ },
+ {
   "t": "Hello! Who is playing with me today? Open the present with your name!",
   "l": "en"
  },
@@ -1543,10 +8179,6 @@
  },
  {
   "t": "Here is your colouring book! Choose a colour, then press to colour. The bucket fills a shape in one go.",
-  "l": "en"
- },
- {
-  "t": "Magnificent!",
   "l": "en"
  },
  {
@@ -1735,10 +8367,6 @@
  },
  {
   "t": "Pluuume's ski jump!",
-  "l": "en"
- },
- {
-  "t": "Well done!",
   "l": "en"
  },
  {
@@ -3915,10 +10543,6 @@
  },
  {
   "t": "¡Este es tu libro para colorear! Elige un color y pulsa para pintar. El cubo rellena una forma de golpe.",
-  "l": "es"
- },
- {
-  "t": "¡Magnífico!",
   "l": "es"
  },
  {
@@ -6482,10 +13106,6 @@
   "l": "zh"
  },
  {
-  "t": "太棒了！",
-  "l": "zh"
- },
- {
   "t": "又对了！谁也挡不住你！",
   "l": "zh"
  },
@@ -8374,10 +14994,6 @@
   "l": "zh"
  },
  {
-  "t": "国王",
-  "l": "zh"
- },
- {
   "t": "房子",
   "l": "zh"
  },
@@ -8670,10 +15286,6 @@
   "l": "ja"
  },
  {
-  "t": "すばらしい！",
-  "l": "ja"
- },
- {
   "t": "ピンク",
   "l": "ja"
  },
@@ -8902,10 +15514,6 @@
   "l": "ja"
  },
  {
-  "t": "やったね！",
-  "l": "ja"
- },
- {
   "t": "また正解！もう止まらないね！",
   "l": "ja"
  },
@@ -8935,10 +15543,6 @@
  },
  {
   "t": "もう一度やるのが、学ぶってことだよ！",
-  "l": "ja"
- },
- {
-  "t": "おしい！もう一度やってみよう。",
   "l": "ja"
  },
  {
@@ -10843,6 +17447,5055 @@
  },
  {
   "t": "れ",
+  "l": "ja"
+ },
+ "sept",
+ "étoiles sur",
+ "choisis un monde",
+ {
+  "t": "seven",
+  "l": "en"
+ },
+ {
+  "t": "stars out of",
+  "l": "en"
+ },
+ {
+  "t": "choose a world",
+  "l": "en"
+ },
+ {
+  "t": "siete",
+  "l": "es"
+ },
+ {
+  "t": "estrellas de",
+  "l": "es"
+ },
+ {
+  "t": "elige un mundo",
+  "l": "es"
+ },
+ {
+  "t": "七",
+  "l": "zh"
+ },
+ {
+  "t": "颗星，共",
+  "l": "zh"
+ },
+ {
+  "t": "颗 · 选一个世界",
+  "l": "zh"
+ },
+ {
+  "t": "七",
+  "l": "ja"
+ },
+ {
+  "t": "こ（全部で",
+  "l": "ja"
+ },
+ {
+  "t": "こ） · せかいをえらぼう",
+  "l": "ja"
+ },
+ "En",
+ "s",
+ {
+  "t": "In",
+  "l": "en"
+ },
+ {
+  "t": "s · best",
+  "l": "en"
+ },
+ {
+  "t": "En",
+  "l": "es"
+ },
+ {
+  "t": "s · récord",
+  "l": "es"
+ },
+ {
+  "t": "用时",
+  "l": "zh"
+ },
+ {
+  "t": "秒 · 最佳",
+  "l": "zh"
+ },
+ {
+  "t": "秒",
+  "l": "zh"
+ },
+ {
+  "t": "秒 · 最高記録",
+  "l": "ja"
+ },
+ {
+  "t": "秒",
+  "l": "ja"
+ },
+ "Tu as",
+ "Combien en ajouter",
+ {
+  "t": "You have",
+  "l": "en"
+ },
+ {
+  "t": "furs. You need",
+  "l": "en"
+ },
+ {
+  "t": "How many to add",
+  "l": "en"
+ },
+ {
+  "t": "Tienes",
+  "l": "es"
+ },
+ {
+  "t": "pieles. Se necesitan",
+  "l": "es"
+ },
+ {
+  "t": "Cuántas hay que añadir",
+  "l": "es"
+ },
+ {
+  "t": "你有",
+  "l": "zh"
+ },
+ {
+  "t": "张毛皮，需要",
+  "l": "zh"
+ },
+ {
+  "t": "张。还要加多少张",
+  "l": "zh"
+ },
+ {
+  "t": "毛皮が",
+  "l": "ja"
+ },
+ {
+  "t": "まいあるよ",
+  "l": "ja"
+ },
+ {
+  "t": "まい必要。あと何まい",
+  "l": "ja"
+ },
+ "Prépare",
+ "peaux pour le marchand",
+ {
+  "t": "Prepare",
+  "l": "en"
+ },
+ {
+  "t": "furs for the trader",
+  "l": "en"
+ },
+ {
+  "t": "Prepara",
+  "l": "es"
+ },
+ {
+  "t": "pieles para el comerciante",
+  "l": "es"
+ },
+ {
+  "t": "为商人准备",
+  "l": "zh"
+ },
+ {
+  "t": "张毛皮",
+  "l": "zh"
+ },
+ {
+  "t": "商人に毛皮を",
+  "l": "ja"
+ },
+ {
+  "t": "まい用意しよう",
+  "l": "ja"
+ },
+ {
+  "t": "一",
+  "l": "ja"
+ },
+ {
+  "t": "が十こで",
+  "l": "ja"
+ },
+ {
+  "t": "十",
+  "l": "ja"
+ },
+ {
+  "t": "百",
+  "l": "ja"
+ },
+ {
+  "t": "千",
+  "l": "ja"
+ },
+ "Ce terrain mesure",
+ "carreaux sur",
+ "Combien de carreaux en tout",
+ {
+  "t": "This field is",
+  "l": "en"
+ },
+ {
+  "t": "squares by",
+  "l": "en"
+ },
+ {
+  "t": "How many squares in all",
+  "l": "en"
+ },
+ {
+  "t": "Este terreno mide",
+  "l": "es"
+ },
+ {
+  "t": "cuadros por",
+  "l": "es"
+ },
+ {
+  "t": "Cuántos cuadros hay en total",
+  "l": "es"
+ },
+ {
+  "t": "这块地长",
+  "l": "zh"
+ },
+ {
+  "t": "格、宽",
+  "l": "zh"
+ },
+ {
+  "t": "格。一共多少格",
+  "l": "zh"
+ },
+ {
+  "t": "この土地はたて",
+  "l": "ja"
+ },
+ {
+  "t": "マス、よこ",
+  "l": "ja"
+ },
+ {
+  "t": "マス。全部で何マス",
+  "l": "ja"
+ },
+ "Un terrain de",
+ "mètres",
+ "sur",
+ "Combien de mètres de palissade autour",
+ {
+  "t": "A field of",
+  "l": "en"
+ },
+ {
+  "t": "metres",
+  "l": "en"
+ },
+ {
+  "t": "by",
+  "l": "en"
+ },
+ {
+  "t": "How many metres of palisade around it",
+  "l": "en"
+ },
+ {
+  "t": "Un terreno de",
+  "l": "es"
+ },
+ {
+  "t": "metros",
+  "l": "es"
+ },
+ {
+  "t": "por",
+  "l": "es"
+ },
+ {
+  "t": "Cuántos metros de empalizada alrededor",
+  "l": "es"
+ },
+ {
+  "t": "一块地长",
+  "l": "zh"
+ },
+ {
+  "t": "米",
+  "l": "zh"
+ },
+ {
+  "t": "宽",
+  "l": "zh"
+ },
+ {
+  "t": "四周的栅栏要多少米",
+  "l": "zh"
+ },
+ {
+  "t": "メートル",
+  "l": "ja"
+ },
+ {
+  "t": "と",
+  "l": "ja"
+ },
+ {
+  "t": "の土地。まわりのさくは何メートル",
+  "l": "ja"
+ },
+ "carreaux",
+ {
+  "t": "squares",
+  "l": "en"
+ },
+ {
+  "t": "cuadros",
+  "l": "es"
+ },
+ {
+  "t": "格",
+  "l": "zh"
+ },
+ {
+  "t": "マス",
+  "l": "ja"
+ },
+ "rangées de",
+ {
+  "t": "rows of",
+  "l": "en"
+ },
+ {
+  "t": "filas de",
+  "l": "es"
+ },
+ {
+  "t": "行，每行",
+  "l": "zh"
+ },
+ {
+  "t": "列、ひとつの列に",
+  "l": "ja"
+ },
+ "Sème du blé sur",
+ "de la terre",
+ {
+  "t": "Sow wheat on",
+  "l": "en"
+ },
+ {
+  "t": "over",
+  "l": "en"
+ },
+ {
+  "t": "of the land",
+  "l": "en"
+ },
+ {
+  "t": "Siembra trigo en",
+  "l": "es"
+ },
+ {
+  "t": "sobre",
+  "l": "es"
+ },
+ {
+  "t": "de la tierra",
+  "l": "es"
+ },
+ {
+  "t": "在",
+  "l": "zh"
+ },
+ {
+  "t": "分之",
+  "l": "zh"
+ },
+ {
+  "t": "的土地上种小麦",
+  "l": "zh"
+ },
+ {
+  "t": "土地の",
+  "l": "ja"
+ },
+ {
+  "t": "分の",
+  "l": "ja"
+ },
+ {
+  "t": "に小麦をまこう",
+  "l": "ja"
+ },
+ "Il y a",
+ {
+  "t": "There are",
+  "l": "en"
+ },
+ {
+  "t": "equal strips. You need",
+  "l": "en"
+ },
+ {
+  "t": "Hay",
+  "l": "es"
+ },
+ {
+  "t": "franjas iguales. Se necesitan",
+  "l": "es"
+ },
+ {
+  "t": "有",
+  "l": "zh"
+ },
+ {
+  "t": "块一样大的地，需要",
+  "l": "zh"
+ },
+ {
+  "t": "块",
+  "l": "zh"
+ },
+ {
+  "t": "同じ大きさの畑が",
+  "l": "ja"
+ },
+ {
+  "t": "こ。必要なのは",
+  "l": "ja"
+ },
+ {
+  "t": "こ",
+  "l": "ja"
+ },
+ "Partage les",
+ "bandes en",
+ "parts égales",
+ {
+  "t": "Share the",
+  "l": "en"
+ },
+ {
+  "t": "strips into",
+  "l": "en"
+ },
+ {
+  "t": "equal parts",
+  "l": "en"
+ },
+ {
+  "t": "Reparte las",
+  "l": "es"
+ },
+ {
+  "t": "franjas en",
+  "l": "es"
+ },
+ {
+  "t": "partes iguales",
+  "l": "es"
+ },
+ {
+  "t": "把",
+  "l": "zh"
+ },
+ {
+  "t": "块地平均分成",
+  "l": "zh"
+ },
+ {
+  "t": "份",
+  "l": "zh"
+ },
+ {
+  "t": "この畑を",
+  "l": "ja"
+ },
+ {
+  "t": "つに等しく分けよう",
+  "l": "ja"
+ },
+ "Amène le canot au point",
+ {
+  "t": "Bring the canoe to point",
+  "l": "en"
+ },
+ {
+  "t": "Lleva la canoa al punto",
+  "l": "es"
+ },
+ {
+  "t": "把独木舟划到点",
+  "l": "zh"
+ },
+ {
+  "t": "カヌーを点",
+  "l": "ja"
+ },
+ {
+  "t": "まで動かそう",
+  "l": "ja"
+ },
+ "Un polyèdre a",
+ "sommets et",
+ {
+  "t": "A polyhedron has",
+  "l": "en"
+ },
+ {
+  "t": "vertices and",
+  "l": "en"
+ },
+ {
+  "t": "faces. How many edges",
+  "l": "en"
+ },
+ {
+  "t": "Un poliedro tiene",
+  "l": "es"
+ },
+ {
+  "t": "vértices y",
+  "l": "es"
+ },
+ {
+  "t": "caras. ¿Cuántas aristas",
+  "l": "es"
+ },
+ {
+  "t": "一个多面体有",
+  "l": "zh"
+ },
+ {
+  "t": "个顶点和",
+  "l": "zh"
+ },
+ {
+  "t": "个面，有几条棱",
+  "l": "zh"
+ },
+ {
+  "t": "頂点が",
+  "l": "ja"
+ },
+ {
+  "t": "こ、面が",
+  "l": "ja"
+ },
+ {
+  "t": "この多面体。辺はいくつ",
+  "l": "ja"
+ },
+ "plus",
+ "faces",
+ "égale",
+ "arêtes",
+ "deux",
+ {
+  "t": "Euler’s relation: vertices",
+  "l": "en"
+ },
+ {
+  "t": "plus",
+  "l": "en"
+ },
+ {
+  "t": "faces",
+  "l": "en"
+ },
+ {
+  "t": "equals",
+  "l": "en"
+ },
+ {
+  "t": "edges",
+  "l": "en"
+ },
+ {
+  "t": "two",
+  "l": "en"
+ },
+ {
+  "t": "Relación de Euler: vértices",
+  "l": "es"
+ },
+ {
+  "t": "más",
+  "l": "es"
+ },
+ {
+  "t": "caras",
+  "l": "es"
+ },
+ {
+  "t": "igual a",
+  "l": "es"
+ },
+ {
+  "t": "aristas",
+  "l": "es"
+ },
+ {
+  "t": "dos",
+  "l": "es"
+ },
+ {
+  "t": "欧拉公式：顶点",
+  "l": "zh"
+ },
+ {
+  "t": "加",
+  "l": "zh"
+ },
+ {
+  "t": "面",
+  "l": "zh"
+ },
+ {
+  "t": "等于",
+  "l": "zh"
+ },
+ {
+  "t": "棱",
+  "l": "zh"
+ },
+ {
+  "t": "二",
+  "l": "zh"
+ },
+ {
+  "t": "オイラーの式：頂点",
+  "l": "ja"
+ },
+ {
+  "t": "たす",
+  "l": "ja"
+ },
+ {
+  "t": "面",
+  "l": "ja"
+ },
+ {
+  "t": "辺",
+  "l": "ja"
+ },
+ {
+  "t": "二",
+  "l": "ja"
+ },
+ "Coupe la planche à",
+ "centimètres",
+ {
+  "t": "Cut the plank at",
+  "l": "en"
+ },
+ {
+  "t": "centimetres",
+  "l": "en"
+ },
+ {
+  "t": "Corta la tabla a",
+  "l": "es"
+ },
+ {
+  "t": "centímetros",
+  "l": "es"
+ },
+ {
+  "t": "cm处锯开木板",
+  "l": "zh"
+ },
+ {
+  "t": "板を",
+  "l": "ja"
+ },
+ {
+  "t": "cmのところで切ろう",
+  "l": "ja"
+ },
+ "décimètres",
+ {
+  "t": "decimetres",
+  "l": "en"
+ },
+ {
+  "t": "decímetros",
+  "l": "es"
+ },
+ {
+  "t": "dm处锯开木板",
+  "l": "zh"
+ },
+ {
+  "t": "dmのところで切ろう",
+  "l": "ja"
+ },
+ "millimètres",
+ {
+  "t": "millimetres",
+  "l": "en"
+ },
+ {
+  "t": "milímetros",
+  "l": "es"
+ },
+ {
+  "t": "mm处锯开木板",
+  "l": "zh"
+ },
+ {
+  "t": "mmのところで切ろう",
+  "l": "ja"
+ },
+ {
+  "t": "m处锯开木板",
+  "l": "zh"
+ },
+ {
+  "t": "mのところで切ろう",
+  "l": "ja"
+ },
+ "Pense en centimètres",
+ {
+  "t": "Think in centimetres",
+  "l": "en"
+ },
+ {
+  "t": "Piensa en centímetros",
+  "l": "es"
+ },
+ {
+  "t": "换成厘米想一想",
+  "l": "zh"
+ },
+ {
+  "t": "分米",
+  "l": "zh"
+ },
+ {
+  "t": "厘米",
+  "l": "zh"
+ },
+ {
+  "t": "毫米",
+  "l": "zh"
+ },
+ {
+  "t": "センチメートルで考えよう",
+  "l": "ja"
+ },
+ {
+  "t": "デシメートル",
+  "l": "ja"
+ },
+ {
+  "t": "センチメートル",
+  "l": "ja"
+ },
+ {
+  "t": "ミリメートル",
+  "l": "ja"
+ },
+ "longueur",
+ {
+  "t": "length",
+  "l": "en"
+ },
+ {
+  "t": "largo",
+  "l": "es"
+ },
+ {
+  "t": "长",
+  "l": "zh"
+ },
+ {
+  "t": "長さ",
+  "l": "ja"
+ },
+ "largeur",
+ {
+  "t": "width",
+  "l": "en"
+ },
+ {
+  "t": "ancho",
+  "l": "es"
+ },
+ {
+  "t": "はば",
+  "l": "ja"
+ },
+ "hauteur",
+ {
+  "t": "height",
+  "l": "en"
+ },
+ {
+  "t": "alto",
+  "l": "es"
+ },
+ {
+  "t": "高",
+  "l": "zh"
+ },
+ {
+  "t": "高さ",
+  "l": "ja"
+ },
+ "Construis un barrage de",
+ "mètres cubes",
+ {
+  "t": "Build a dam of",
+  "l": "en"
+ },
+ {
+  "t": "metres cubed",
+  "l": "en"
+ },
+ {
+  "t": "Construye una presa de",
+  "l": "es"
+ },
+ {
+  "t": "metros cúbicos",
+  "l": "es"
+ },
+ {
+  "t": "建一座",
+  "l": "zh"
+ },
+ {
+  "t": "的立方",
+  "l": "zh"
+ },
+ {
+  "t": "的大坝",
+  "l": "zh"
+ },
+ {
+  "t": "の三乗",
+  "l": "ja"
+ },
+ {
+  "t": "のダムを作ろう",
+  "l": "ja"
+ },
+ "Un barrage de",
+ "long de",
+ {
+  "t": "A dam of",
+  "l": "en"
+ },
+ {
+  "t": "long",
+  "l": "en"
+ },
+ {
+  "t": "Una presa de",
+  "l": "es"
+ },
+ {
+  "t": "de",
+  "l": "es"
+ },
+ {
+  "t": "de largo",
+  "l": "es"
+ },
+ {
+  "t": "一座",
+  "l": "zh"
+ },
+ {
+  "t": "的大坝，长",
+  "l": "zh"
+ },
+ {
+  "t": "のダム、長さは",
+  "l": "ja"
+ },
+ "haut de",
+ {
+  "t": "high",
+  "l": "en"
+ },
+ {
+  "t": "de alto",
+  "l": "es"
+ },
+ {
+  "t": "的大坝，高",
+  "l": "zh"
+ },
+ {
+  "t": "のダム、高さは",
+  "l": "ja"
+ },
+ "Ton barrage fait",
+ {
+  "t": "Your dam is",
+  "l": "en"
+ },
+ {
+  "t": "Tu presa mide",
+  "l": "es"
+ },
+ {
+  "t": "你的大坝是",
+  "l": "zh"
+ },
+ {
+  "t": "立方米",
+  "l": "zh"
+ },
+ {
+  "t": "きみのダムは",
+  "l": "ja"
+ },
+ {
+  "t": "だよ",
+  "l": "ja"
+ },
+ "Dé à",
+ {
+  "t": "Die with",
+  "l": "en"
+ },
+ {
+  "t": "faces: probability of getting more than",
+  "l": "en"
+ },
+ {
+  "t": "Dado de",
+  "l": "es"
+ },
+ {
+  "t": "caras: ¿probabilidad de sacar más de",
+  "l": "es"
+ },
+ {
+  "t": "面骰子：掷出大于",
+  "l": "zh"
+ },
+ {
+  "t": "的概率",
+  "l": "zh"
+ },
+ {
+  "t": "面のサイコロ",
+  "l": "ja"
+ },
+ {
+  "t": "より大きい目が出る確率は",
+  "l": "ja"
+ },
+ {
+  "t": "faces: probability of getting an even number",
+  "l": "en"
+ },
+ {
+  "t": "caras: ¿probabilidad de sacar un número par",
+  "l": "es"
+ },
+ {
+  "t": "面骰子：掷出偶数的概率",
+  "l": "zh"
+ },
+ {
+  "t": "面のサイコロ：ぐう数が出る確率は",
+  "l": "ja"
+ },
+ {
+  "t": "faces: probability of getting a multiple of",
+  "l": "en"
+ },
+ {
+  "t": "caras: ¿probabilidad de sacar un múltiplo de",
+  "l": "es"
+ },
+ {
+  "t": "面骰子：掷出",
+  "l": "zh"
+ },
+ {
+  "t": "的倍数的概率",
+  "l": "zh"
+ },
+ {
+  "t": "の倍数が出る確率は",
+  "l": "ja"
+ },
+ {
+  "t": "faces: probability of getting exactly",
+  "l": "en"
+ },
+ {
+  "t": "caras: ¿probabilidad de sacar exactamente",
+  "l": "es"
+ },
+ {
+  "t": "面骰子：正好掷出",
+  "l": "zh"
+ },
+ {
+  "t": "面のサイコロ：ちょうど",
+  "l": "ja"
+ },
+ {
+  "t": "が出る確率は",
+  "l": "ja"
+ },
+ "faces gagnantes sur",
+ {
+  "t": "winning faces out of",
+  "l": "en"
+ },
+ {
+  "t": "caras ganadoras de",
+  "l": "es"
+ },
+ {
+  "t": "符合的面有",
+  "l": "zh"
+ },
+ {
+  "t": "个，一共",
+  "l": "zh"
+ },
+ {
+  "t": "个",
+  "l": "zh"
+ },
+ {
+  "t": "当たりの面は",
+  "l": "ja"
+ },
+ {
+  "t": "こ、全部で",
+  "l": "ja"
+ },
+ "Lancer",
+ "fois",
+ {
+  "t": "Throw",
+  "l": "en"
+ },
+ {
+  "t": "times",
+  "l": "en"
+ },
+ {
+  "t": "Lanzar",
+  "l": "es"
+ },
+ {
+  "t": "veces",
+  "l": "es"
+ },
+ {
+  "t": "掷",
+  "l": "zh"
+ },
+ {
+  "t": "次",
+  "l": "zh"
+ },
+ {
+  "t": "回ふる",
+  "l": "ja"
+ },
+ "fois combien donne",
+ {
+  "t": "times what makes",
+  "l": "en"
+ },
+ {
+  "t": "por cuánto da",
+  "l": "es"
+ },
+ {
+  "t": "乘以几等于",
+  "l": "zh"
+ },
+ {
+  "t": "かけるいくつで",
+  "l": "ja"
+ },
+ "Un nombre premier a deux diviseurs",
+ "et lui-même",
+ {
+  "t": "A prime number has two divisors",
+  "l": "en"
+ },
+ {
+  "t": "and itself",
+  "l": "en"
+ },
+ {
+  "t": "Un número primo tiene dos divisores",
+  "l": "es"
+ },
+ {
+  "t": "y él mismo",
+  "l": "es"
+ },
+ {
+  "t": "质数只有两个因数",
+  "l": "zh"
+ },
+ {
+  "t": "和它自己",
+  "l": "zh"
+ },
+ {
+  "t": "素数の約数は二つ",
+  "l": "ja"
+ },
+ {
+  "t": "とその数自身",
+  "l": "ja"
+ },
+ "Regarde le chiffre juste à droite",
+ {
+  "t": "Look at the digit just to the right",
+  "l": "en"
+ },
+ {
+  "t": "or more, round up",
+  "l": "en"
+ },
+ {
+  "t": "Mira la cifra de la derecha",
+  "l": "es"
+ },
+ {
+  "t": "o más, se sube",
+  "l": "es"
+ },
+ {
+  "t": "看右边那一位",
+  "l": "zh"
+ },
+ {
+  "t": "或更大就进位",
+  "l": "zh"
+ },
+ {
+  "t": "すぐ右の数字を見よう",
+  "l": "ja"
+ },
+ {
+  "t": "以上なら切り上げ",
+  "l": "ja"
+ },
+ "La salle de",
+ "quatre",
+ "e",
+ {
+  "t": "The",
+  "l": "en"
+ },
+ {
+  "t": "four",
+  "l": "en"
+ },
+ {
+  "t": "th Room",
+  "l": "en"
+ },
+ {
+  "t": "La sala de",
+  "l": "es"
+ },
+ {
+  "t": "cuatro",
+  "l": "es"
+ },
+ {
+  "t": "º",
+  "l": "es"
+ },
+ {
+  "t": "四年级大厅",
+  "l": "zh"
+ },
+ {
+  "t": "四年生の部屋",
+  "l": "ja"
+ },
+ "Salle de",
+ {
+  "t": "Sala de",
+  "l": "es"
+ },
+ {
+  "t": "四年生",
+  "l": "ja"
+ },
+ "la salle de",
+ {
+  "t": "the",
+  "l": "en"
+ },
+ {
+  "t": "la sala de",
+  "l": "es"
+ },
+ "de la salle de",
+ {
+  "t": "from the",
+  "l": "en"
+ },
+ {
+  "t": "de la sala de",
+  "l": "es"
+ },
+ "à la salle de",
+ {
+  "t": "at the",
+  "l": "en"
+ },
+ {
+  "t": "en la sala de",
+  "l": "es"
+ },
+ {
+  "t": "在四年级大厅",
+  "l": "zh"
+ },
+ {
+  "t": "四年生の部屋で",
+  "l": "ja"
+ },
+ "Les peuples de",
+ "mille",
+ "cinq",
+ "cent",
+ {
+  "t": "The peoples of",
+  "l": "en"
+ },
+ {
+  "t": "one",
+  "l": "en"
+ },
+ {
+  "t": "thousand",
+  "l": "en"
+ },
+ {
+  "t": "five",
+  "l": "en"
+ },
+ {
+  "t": "hundred",
+  "l": "en"
+ },
+ {
+  "t": "Los pueblos de",
+  "l": "es"
+ },
+ {
+  "t": "mil",
+  "l": "es"
+ },
+ {
+  "t": "quinientos",
+  "l": "es"
+ },
+ {
+  "t": "一",
+  "l": "zh"
+ },
+ {
+  "t": "千",
+  "l": "zh"
+ },
+ {
+  "t": "五",
+  "l": "zh"
+ },
+ {
+  "t": "百",
+  "l": "zh"
+ },
+ {
+  "t": "年的民族",
+  "l": "zh"
+ },
+ {
+  "t": "五百",
+  "l": "ja"
+ },
+ {
+  "t": "年の人々",
+  "l": "ja"
+ },
+ "Vers",
+ "quarante-cinq",
+ "quelle société est-ce",
+ {
+  "t": "Around",
+  "l": "en"
+ },
+ {
+  "t": "forty-five",
+  "l": "en"
+ },
+ {
+  "t": "which society is it",
+  "l": "en"
+ },
+ {
+  "t": "Hacia",
+  "l": "es"
+ },
+ {
+  "t": "setecientos",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "qué sociedad es",
+  "l": "es"
+ },
+ {
+  "t": "四十五",
+  "l": "zh"
+ },
+ {
+  "t": "年前后：是哪个社会",
+  "l": "zh"
+ },
+ {
+  "t": "七百",
+  "l": "ja"
+ },
+ {
+  "t": "四十五",
+  "l": "ja"
+ },
+ {
+  "t": "年ごろ：どちらの社会",
+  "l": "ja"
+ },
+ "Environ",
+ "habitants",
+ {
+  "t": "About",
+  "l": "en"
+ },
+ {
+  "t": "inhabitants",
+  "l": "en"
+ },
+ {
+  "t": "Unos",
+  "l": "es"
+ },
+ {
+  "t": "habitantes",
+  "l": "es"
+ },
+ {
+  "t": "大约",
+  "l": "zh"
+ },
+ {
+  "t": "居民",
+  "l": "zh"
+ },
+ {
+  "t": "人口は約",
+  "l": "ja"
+ },
+ {
+  "t": "人",
+  "l": "ja"
+ },
+ {
+  "t": "Among which people, around",
+  "l": "en"
+ },
+ {
+  "t": "En qué pueblo, hacia",
+  "l": "es"
+ },
+ {
+  "t": "年前后，哪个民族",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ、どの人々",
+  "l": "ja"
+ },
+ "six",
+ "il manque beaucoup d’habitants",
+ {
+  "t": "six",
+  "l": "en"
+ },
+ {
+  "t": "many more people are needed",
+  "l": "en"
+ },
+ {
+  "t": "seiscientos",
+  "l": "es"
+ },
+ {
+  "t": "faltan muchos habitantes",
+  "l": "es"
+ },
+ {
+  "t": "六",
+  "l": "zh"
+ },
+ {
+  "t": "年前后，居民太少了",
+  "l": "zh"
+ },
+ {
+  "t": "六百",
+  "l": "ja"
+ },
+ {
+  "t": "年ごろは人が足りなかった",
+  "l": "ja"
+ },
+ "Qui s’occupe des finances et de la justice vers",
+ {
+  "t": "Who looks after money and justice around",
+  "l": "en"
+ },
+ {
+  "t": "Quién se ocupa de las finanzas y la justicia hacia",
+  "l": "es"
+ },
+ {
+  "t": "年前后谁管财政和司法",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ、お金と裁判を受けもつのは",
+  "l": "ja"
+ },
+ "quelle société a des Chambres d’assemblée",
+ {
+  "t": "which society has Houses of Assembly",
+  "l": "en"
+ },
+ {
+  "t": "qué sociedad tiene Cámaras de Asamblea",
+  "l": "es"
+ },
+ {
+  "t": "年前后，哪个社会有议会",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ、議会があったのはどの社会",
+  "l": "ja"
+ },
+ "Quelle route relie Québec et Montréal vers",
+ {
+  "t": "Which road links Québec City and Montréal around",
+  "l": "en"
+ },
+ {
+  "t": "Qué camino une Quebec y Montreal hacia",
+  "l": "es"
+ },
+ {
+  "t": "年前后，哪条路连接魁北克城和蒙特利尔",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ、ケベックとモントリオールをつなぐ道は",
+  "l": "ja"
+ },
+ "Arrondis",
+ "à la dizaine près",
+ {
+  "t": "Round",
+  "l": "en"
+ },
+ {
+  "t": "to the nearest ten",
+  "l": "en"
+ },
+ {
+  "t": "Redondea",
+  "l": "es"
+ },
+ {
+  "t": "a la decena",
+  "l": "es"
+ },
+ {
+  "t": "四舍五入到十位",
+  "l": "zh"
+ },
+ {
+  "t": "を十の位までのがい数にしよう",
+  "l": "ja"
+ },
+ "à la centaine près",
+ {
+  "t": "to the nearest hundred",
+  "l": "en"
+ },
+ {
+  "t": "a la centena",
+  "l": "es"
+ },
+ {
+  "t": "四舍五入到百位",
+  "l": "zh"
+ },
+ {
+  "t": "を百の位までのがい数にしよう",
+  "l": "ja"
+ },
+ "au millier près",
+ {
+  "t": "to the nearest thousand",
+  "l": "en"
+ },
+ {
+  "t": "al millar",
+  "l": "es"
+ },
+ {
+  "t": "四舍五入到千位",
+  "l": "zh"
+ },
+ {
+  "t": "を千の位までのがい数にしよう",
+  "l": "ja"
+ },
+ "On partage",
+ "biscuits entre",
+ {
+  "t": "cookies are shared among",
+  "l": "en"
+ },
+ {
+  "t": "friends. How many are left",
+  "l": "en"
+ },
+ {
+  "t": "Se reparten",
+  "l": "es"
+ },
+ {
+  "t": "galletas entre",
+  "l": "es"
+ },
+ {
+  "t": "amigos. ¿Cuántas sobran",
+  "l": "es"
+ },
+ {
+  "t": "块饼干分给",
+  "l": "zh"
+ },
+ {
+  "t": "个朋友，还剩几块",
+  "l": "zh"
+ },
+ {
+  "t": "クッキー",
+  "l": "ja"
+ },
+ {
+  "t": "まいを友だち",
+  "l": "ja"
+ },
+ {
+  "t": "人で分けると、何まいあまる",
+  "l": "ja"
+ },
+ "Quel décimal est égal à",
+ {
+  "t": "Which decimal equals",
+  "l": "en"
+ },
+ {
+  "t": "Qué decimal es igual a",
+  "l": "es"
+ },
+ {
+  "t": "哪个小数等于",
+  "l": "zh"
+ },
+ {
+  "t": "と等しい小数は",
+  "l": "ja"
+ },
+ {
+  "t": "ドルを分けることを考えよう",
+  "l": "ja"
+ },
+ "Continue la suite",
+ {
+  "t": "Continue the pattern",
+  "l": "en"
+ },
+ {
+  "t": "Continúa la serie",
+  "l": "es"
+ },
+ {
+  "t": "接着写",
+  "l": "zh"
+ },
+ {
+  "t": "つづきは",
+  "l": "ja"
+ },
+ "Combien de minutes dans",
+ "heures",
+ {
+  "t": "How many minutes in",
+  "l": "en"
+ },
+ {
+  "t": "hours",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos minutos hay en",
+  "l": "es"
+ },
+ {
+  "t": "horas",
+  "l": "es"
+ },
+ {
+  "t": "小时有多少分钟",
+  "l": "zh"
+ },
+ {
+  "t": "時間は何分",
+  "l": "ja"
+ },
+ "Combien de millilitres dans",
+ "litres",
+ {
+  "t": "How many millilitres in",
+  "l": "en"
+ },
+ {
+  "t": "litres",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos mililitros hay en",
+  "l": "es"
+ },
+ {
+  "t": "litros",
+  "l": "es"
+ },
+ {
+  "t": "升有多少毫升",
+  "l": "zh"
+ },
+ {
+  "t": "リットルは何ミリリットル",
+  "l": "ja"
+ },
+ "Combien de centimètres dans",
+ {
+  "t": "How many centimetres in",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos centímetros hay en",
+  "l": "es"
+ },
+ {
+  "t": "米有多少厘米",
+  "l": "zh"
+ },
+ {
+  "t": "メートルは何センチメートル",
+  "l": "ja"
+ },
+ "minutes",
+ {
+  "t": "An hour is",
+  "l": "en"
+ },
+ {
+  "t": "minutes",
+  "l": "en"
+ },
+ {
+  "t": "Una hora son",
+  "l": "es"
+ },
+ {
+  "t": "minutos",
+  "l": "es"
+ },
+ {
+  "t": "一小时是",
+  "l": "zh"
+ },
+ {
+  "t": "分钟",
+  "l": "zh"
+ },
+ {
+  "t": "一時間は",
+  "l": "ja"
+ },
+ {
+  "t": "分",
+  "l": "ja"
+ },
+ "millilitres",
+ {
+  "t": "A litre is",
+  "l": "en"
+ },
+ {
+  "t": "millilitres",
+  "l": "en"
+ },
+ {
+  "t": "Un litro son",
+  "l": "es"
+ },
+ {
+  "t": "mililitros",
+  "l": "es"
+ },
+ {
+  "t": "一升是",
+  "l": "zh"
+ },
+ {
+  "t": "毫升",
+  "l": "zh"
+ },
+ {
+  "t": "一リットルは",
+  "l": "ja"
+ },
+ {
+  "t": "ミリリットル",
+  "l": "ja"
+ },
+ {
+  "t": "A metre is",
+  "l": "en"
+ },
+ {
+  "t": "Un metro son",
+  "l": "es"
+ },
+ {
+  "t": "一米是",
+  "l": "zh"
+ },
+ {
+  "t": "一メートルは",
+  "l": "ja"
+ },
+ "c’est",
+ {
+  "t": "is",
+  "l": "en"
+ },
+ {
+  "t": "es",
+  "l": "es"
+ },
+ {
+  "t": "是",
+  "l": "zh"
+ },
+ "plus petit que",
+ {
+  "t": "less than",
+  "l": "en"
+ },
+ {
+  "t": "menor que",
+  "l": "es"
+ },
+ {
+  "t": "小于",
+  "l": "zh"
+ },
+ {
+  "t": "より小さい",
+  "l": "ja"
+ },
+ "plus grand que",
+ {
+  "t": "greater than",
+  "l": "en"
+ },
+ {
+  "t": "mayor que",
+  "l": "es"
+ },
+ {
+  "t": "大于",
+  "l": "zh"
+ },
+ {
+  "t": "より大きい",
+  "l": "ja"
+ },
+ "égal à",
+ {
+  "t": "equal to",
+  "l": "en"
+ },
+ {
+  "t": "と等しい",
+  "l": "ja"
+ },
+ "La moitié de",
+ {
+  "t": "Half of",
+  "l": "en"
+ },
+ {
+  "t": "La mitad de",
+  "l": "es"
+ },
+ {
+  "t": "的一半是",
+  "l": "zh"
+ },
+ {
+  "t": "の半分は",
+  "l": "ja"
+ },
+ "unités de mille",
+ "dizaines et",
+ {
+  "t": "thousands",
+  "l": "en"
+ },
+ {
+  "t": "tens and",
+  "l": "en"
+ },
+ {
+  "t": "unidades de millar",
+  "l": "es"
+ },
+ {
+  "t": "decenas y",
+  "l": "es"
+ },
+ {
+  "t": "个千",
+  "l": "zh"
+ },
+ {
+  "t": "个百",
+  "l": "zh"
+ },
+ {
+  "t": "个十和",
+  "l": "zh"
+ },
+ {
+  "t": "个一",
+  "l": "zh"
+ },
+ {
+  "t": "が",
+  "l": "ja"
+ },
+ "Place",
+ {
+  "t": "Place",
+  "l": "en"
+ },
+ {
+  "t": "Coloca",
+  "l": "es"
+ },
+ {
+  "t": "标出",
+  "l": "zh"
+ },
+ {
+  "t": "をおこう",
+  "l": "ja"
+ },
+ "Chaque bond vaut",
+ {
+  "t": "Each jump is worth",
+  "l": "en"
+ },
+ {
+  "t": "Cada salto vale",
+  "l": "es"
+ },
+ {
+  "t": "每一格是",
+  "l": "zh"
+ },
+ {
+  "t": "一めもりは",
+  "l": "ja"
+ },
+ "La droite est partagée en",
+ {
+  "t": "The line is shared into",
+  "l": "en"
+ },
+ {
+  "t": "La recta está dividida en",
+  "l": "es"
+ },
+ {
+  "t": "数轴平均分成",
+  "l": "zh"
+ },
+ {
+  "t": "数直線は",
+  "l": "ja"
+ },
+ {
+  "t": "つに等しく分かれている",
+  "l": "ja"
+ },
+ "Le thermomètre indique",
+ "degrés",
+ "Place-le",
+ {
+  "t": "The thermometer reads",
+  "l": "en"
+ },
+ {
+  "t": "degrees",
+  "l": "en"
+ },
+ {
+  "t": "Place it",
+  "l": "en"
+ },
+ {
+  "t": "El termómetro marca",
+  "l": "es"
+ },
+ {
+  "t": "grados",
+  "l": "es"
+ },
+ {
+  "t": "Colócalo",
+  "l": "es"
+ },
+ {
+  "t": "温度计显示",
+  "l": "zh"
+ },
+ {
+  "t": "度",
+  "l": "zh"
+ },
+ {
+  "t": "标出来",
+  "l": "zh"
+ },
+ {
+  "t": "温度計は",
+  "l": "ja"
+ },
+ {
+  "t": "度",
+  "l": "ja"
+ },
+ {
+  "t": "おいてみよう",
+  "l": "ja"
+ },
+ "moins",
+ {
+  "t": "minus",
+  "l": "en"
+ },
+ {
+  "t": "menos",
+  "l": "es"
+ },
+ {
+  "t": "减",
+  "l": "zh"
+ },
+ {
+  "t": "ひく",
+  "l": "ja"
+ },
+ {
+  "t": "ゼロ",
+  "l": "ja"
+ },
+ {
+  "t": "より下は左へ数えよう",
+  "l": "ja"
+ },
+ "Les multiples de",
+ {
+  "t": "The multiples of",
+  "l": "en"
+ },
+ {
+  "t": "Los múltiplos de",
+  "l": "es"
+ },
+ {
+  "t": "的倍数",
+  "l": "zh"
+ },
+ {
+  "t": "の倍数",
+  "l": "ja"
+ },
+ {
+  "t": "Grade",
+  "l": "en"
+ },
+ {
+  "t": "º grado · Matemáticas · Ciencias sociales",
+  "l": "es"
+ },
+ {
+  "t": "年级 · 数学 · 社会",
+  "l": "zh"
+ },
+ {
+  "t": "年生 · 算数 · 社会",
+  "l": "ja"
+ },
+ "e année",
+ {
+  "t": "seis",
+  "l": "es"
+ },
+ {
+  "t": "º grado",
+  "l": "es"
+ },
+ {
+  "t": "六年级",
+  "l": "zh"
+ },
+ {
+  "t": "六年生",
+  "l": "ja"
+ },
+ "De",
+ "neuf",
+ "à",
+ "quatre-vingts",
+ {
+  "t": "From",
+  "l": "en"
+ },
+ {
+  "t": "nine",
+  "l": "en"
+ },
+ {
+  "t": "to",
+  "l": "en"
+ },
+ {
+  "t": "eighty",
+  "l": "en"
+ },
+ {
+  "t": "De",
+  "l": "es"
+ },
+ {
+  "t": "novecientos",
+  "l": "es"
+ },
+ {
+  "t": "cinco",
+  "l": "es"
+ },
+ {
+  "t": "ochenta",
+  "l": "es"
+ },
+ {
+  "t": "从",
+  "l": "zh"
+ },
+ {
+  "t": "九",
+  "l": "zh"
+ },
+ {
+  "t": "零",
+  "l": "zh"
+ },
+ {
+  "t": "到",
+  "l": "zh"
+ },
+ {
+  "t": "八十",
+  "l": "zh"
+ },
+ {
+  "t": "九百",
+  "l": "ja"
+ },
+ {
+  "t": "五",
+  "l": "ja"
+ },
+ {
+  "t": "年から",
+  "l": "ja"
+ },
+ {
+  "t": "八十",
+  "l": "ja"
+ },
+ {
+  "t": "年まで",
+  "l": "ja"
+ },
+ "Le grand quiz de",
+ {
+  "t": "The great grade",
+  "l": "en"
+ },
+ {
+  "t": "quiz",
+  "l": "en"
+ },
+ {
+  "t": "El gran quiz de",
+  "l": "es"
+ },
+ {
+  "t": "六年级大问答",
+  "l": "zh"
+ },
+ {
+  "t": "六年生の大クイズ",
+  "l": "ja"
+ },
+ "Allume la ferme au point",
+ {
+  "t": "Light the farm at point",
+  "l": "en"
+ },
+ {
+  "t": "Ilumina la granja en el punto",
+  "l": "es"
+ },
+ {
+  "t": "点亮点",
+  "l": "zh"
+ },
+ {
+  "t": "的农场",
+  "l": "zh"
+ },
+ {
+  "t": "点",
+  "l": "ja"
+ },
+ {
+  "t": "の農場に明かりをつけよう",
+  "l": "ja"
+ },
+ {
+  "t": "より下は、左か下へ行こう",
+  "l": "ja"
+ },
+ "Expo",
+ "soixante-sept",
+ "et premiers cégeps",
+ {
+  "t": "Expo",
+  "l": "en"
+ },
+ {
+  "t": "sixty-seven",
+  "l": "en"
+ },
+ {
+  "t": "and the first cégeps",
+  "l": "en"
+ },
+ {
+  "t": "Expo",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y siete",
+  "l": "es"
+ },
+ {
+  "t": "y los primeros cégeps",
+  "l": "es"
+ },
+ {
+  "t": "六十七",
+  "l": "zh"
+ },
+ {
+  "t": "年世博会与首批大学预科",
+  "l": "zh"
+ },
+ {
+  "t": "万博",
+  "l": "ja"
+ },
+ {
+  "t": "六十七",
+  "l": "ja"
+ },
+ {
+  "t": "と最初のセジェップ",
+  "l": "ja"
+ },
+ "ou vers",
+ {
+  "t": "In Québec, around",
+  "l": "en"
+ },
+ {
+  "t": "or around",
+  "l": "en"
+ },
+ {
+  "t": "En Quebec, ¿hacia",
+  "l": "es"
+ },
+ {
+  "t": "o hacia",
+  "l": "es"
+ },
+ {
+  "t": "在魁北克，是",
+  "l": "zh"
+ },
+ {
+  "t": "年前后还是",
+  "l": "zh"
+ },
+ {
+  "t": "年前后",
+  "l": "zh"
+ },
+ {
+  "t": "ケベックで",
+  "l": "ja"
+ },
+ {
+  "t": "年ごろ",
+  "l": "ja"
+ },
+ "Moins de",
+ "automobiles",
+ {
+  "t": "Fewer than",
+  "l": "en"
+ },
+ {
+  "t": "cars",
+  "l": "en"
+ },
+ {
+  "t": "Menos de",
+  "l": "es"
+ },
+ {
+  "t": "doscientos",
+  "l": "es"
+ },
+ {
+  "t": "automóviles",
+  "l": "es"
+ },
+ {
+  "t": "汽车不到",
+  "l": "zh"
+ },
+ {
+  "t": "辆",
+  "l": "zh"
+ },
+ {
+  "t": "自動車は",
+  "l": "ja"
+ },
+ {
+  "t": "二百",
+  "l": "ja"
+ },
+ {
+  "t": "台より少ない",
+  "l": "ja"
+ },
+ "le Québec ou Cuba",
+ {
+  "t": "Québec or Cuba",
+  "l": "en"
+ },
+ {
+  "t": "Quebec o Cuba",
+  "l": "es"
+ },
+ {
+  "t": "年前后：魁北克还是古巴",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ：ケベック？キューバ",
+  "l": "ja"
+ },
+ "Quelle institution vote les lois du Québec vers",
+ {
+  "t": "Which institution passes Québec’s laws around",
+  "l": "en"
+ },
+ {
+  "t": "Qué institución vota las leyes de Quebec hacia",
+  "l": "es"
+ },
+ {
+  "t": "年前后，哪个机构制定魁北克的法律",
+  "l": "zh"
+ },
+ {
+  "t": "年ごろ、ケベックの法律を決めるのは",
+  "l": "ja"
+ },
+ "Quel événement commence avec l’élection de Jean Lesage en",
+ "soixante",
+ {
+  "t": "What begins when Jean Lesage is elected in",
+  "l": "en"
+ },
+ {
+  "t": "sixty",
+  "l": "en"
+ },
+ {
+  "t": "Qué comienza con la elección de Jean Lesage en",
+  "l": "es"
+ },
+ {
+  "t": "sesenta",
+  "l": "es"
+ },
+ {
+  "t": "六十",
+  "l": "zh"
+ },
+ {
+  "t": "年让·勒萨热当选后，什么开始了",
+  "l": "zh"
+ },
+ {
+  "t": "六十",
+  "l": "ja"
+ },
+ {
+  "t": "年、ジャン・ルサージュの当選で始まったのは",
+  "l": "ja"
+ },
+ "Laquelle de ces traces nous vient du Québec de",
+ {
+  "t": "Which of these comes to us from the Québec of",
+  "l": "en"
+ },
+ {
+  "t": "Cuál de estas huellas viene del Quebec de",
+  "l": "es"
+ },
+ {
+  "t": "下面哪个是",
+  "l": "zh"
+ },
+ {
+  "t": "年的魁北克留下的",
+  "l": "zh"
+ },
+ {
+  "t": "年のケベックからのこっているのは",
+  "l": "ja"
+ },
+ "Qui mène la nationalisation de l’électricité vers",
+ "soixante-deux",
+ {
+  "t": "Who leads the nationalization of electricity around",
+  "l": "en"
+ },
+ {
+  "t": "sixty-two",
+  "l": "en"
+ },
+ {
+  "t": "Quién dirige la nacionalización de la electricidad hacia",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y dos",
+  "l": "es"
+ },
+ {
+  "t": "六十二",
+  "l": "zh"
+ },
+ {
+  "t": "年前后，谁主持电力国有化",
+  "l": "zh"
+ },
+ {
+  "t": "六十二",
+  "l": "ja"
+ },
+ {
+  "t": "年ごろ、電気の国有化を進めたのは",
+  "l": "ja"
+ },
+ "Il deviendra premier ministre en",
+ "soixante-seize",
+ {
+  "t": "He will become premier in",
+  "l": "en"
+ },
+ {
+  "t": "seventy-six",
+  "l": "en"
+ },
+ {
+  "t": "Será primer ministro en",
+  "l": "es"
+ },
+ {
+  "t": "setenta y seis",
+  "l": "es"
+ },
+ {
+  "t": "他在",
+  "l": "zh"
+ },
+ {
+  "t": "七十六",
+  "l": "zh"
+ },
+ {
+  "t": "年成为省长",
+  "l": "zh"
+ },
+ {
+  "t": "七十六",
+  "l": "ja"
+ },
+ {
+  "t": "年に首相になるよ",
+  "l": "ja"
+ },
+ "Il est élu en",
+ "soixante-dix",
+ {
+  "t": "He is elected in",
+  "l": "en"
+ },
+ {
+  "t": "seventy",
+  "l": "en"
+ },
+ {
+  "t": "Es elegido en",
+  "l": "es"
+ },
+ {
+  "t": "setenta",
+  "l": "es"
+ },
+ {
+  "t": "七十",
+  "l": "zh"
+ },
+ {
+  "t": "年当选",
+  "l": "zh"
+ },
+ {
+  "t": "七十",
+  "l": "ja"
+ },
+ {
+  "t": "年にえらばれたよ",
+  "l": "ja"
+ },
+ "Ils ont signé une convention en",
+ "soixante-quinze",
+ {
+  "t": "They signed an agreement in",
+  "l": "en"
+ },
+ {
+  "t": "seventy-five",
+  "l": "en"
+ },
+ {
+  "t": "Firmaron un convenio en",
+  "l": "es"
+ },
+ {
+  "t": "setenta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "他们在",
+  "l": "zh"
+ },
+ {
+  "t": "七十五",
+  "l": "zh"
+ },
+ {
+  "t": "年签了协定",
+  "l": "zh"
+ },
+ {
+  "t": "七十五",
+  "l": "ja"
+ },
+ {
+  "t": "年に協定を結んだよ",
+  "l": "ja"
+ },
+ "Quelle loi de",
+ "soixante-dix-huit",
+ "protège les terres agricoles",
+ {
+  "t": "Which",
+  "l": "en"
+ },
+ {
+  "t": "seventy-eight",
+  "l": "en"
+ },
+ {
+  "t": "law protects farmland",
+  "l": "en"
+ },
+ {
+  "t": "Qué ley de",
+  "l": "es"
+ },
+ {
+  "t": "setenta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "protege las tierras agrícolas",
+  "l": "es"
+ },
+ {
+  "t": "七十八",
+  "l": "zh"
+ },
+ {
+  "t": "年哪部法律保护农田",
+  "l": "zh"
+ },
+ {
+  "t": "農地を守る",
+  "l": "ja"
+ },
+ {
+  "t": "七十八",
+  "l": "ja"
+ },
+ {
+  "t": "年の法律は",
+  "l": "ja"
+ },
+ "à la dizaine de mille près",
+ {
+  "t": "to the nearest ten thousand",
+  "l": "en"
+ },
+ {
+  "t": "a la decena de millar",
+  "l": "es"
+ },
+ {
+  "t": "四舍五入到万位",
+  "l": "zh"
+ },
+ {
+  "t": "を一万の位までのがい数にしよう",
+  "l": "ja"
+ },
+ "à la centaine de mille près",
+ {
+  "t": "to the nearest hundred thousand",
+  "l": "en"
+ },
+ {
+  "t": "a la centena de millar",
+  "l": "es"
+ },
+ {
+  "t": "四舍五入到十万位",
+  "l": "zh"
+ },
+ {
+  "t": "を十万の位までのがい数にしよう",
+  "l": "ja"
+ },
+ "On multiplie",
+ "par lui-même",
+ {
+  "t": "Multiply",
+  "l": "en"
+ },
+ {
+  "t": "by itself",
+  "l": "en"
+ },
+ {
+  "t": "Se multiplica",
+  "l": "es"
+ },
+ {
+  "t": "por sí mismo",
+  "l": "es"
+ },
+ {
+  "t": "用",
+  "l": "zh"
+ },
+ {
+  "t": "乘它自己",
+  "l": "zh"
+ },
+ {
+  "t": "に同じ数をかけるよ",
+  "l": "ja"
+ },
+ "Combien font",
+ "de",
+ {
+  "t": "What is",
+  "l": "en"
+ },
+ {
+  "t": "of",
+  "l": "en"
+ },
+ {
+  "t": "Cuánto es",
+  "l": "es"
+ },
+ {
+  "t": "总数是",
+  "l": "zh"
+ },
+ {
+  "t": "等于多少",
+  "l": "zh"
+ },
+ {
+  "t": "かける",
+  "l": "ja"
+ },
+ {
+  "t": "はいくつ",
+  "l": "ja"
+ },
+ "Partage",
+ "en",
+ "puis prends-en",
+ {
+  "t": "Share",
+  "l": "en"
+ },
+ {
+  "t": "into",
+  "l": "en"
+ },
+ {
+  "t": "then take",
+  "l": "en"
+ },
+ {
+  "t": "Reparte",
+  "l": "es"
+ },
+ {
+  "t": "en",
+  "l": "es"
+ },
+ {
+  "t": "y toma",
+  "l": "es"
+ },
+ {
+  "t": "分成",
+  "l": "zh"
+ },
+ {
+  "t": "份，再取",
+  "l": "zh"
+ },
+ {
+  "t": "を",
+  "l": "ja"
+ },
+ {
+  "t": "つに分けて",
+  "l": "ja"
+ },
+ {
+  "t": "つとろう",
+  "l": "ja"
+ },
+ "est égal à",
+ {
+  "t": "is equal to",
+  "l": "en"
+ },
+ {
+  "t": "es igual a",
+  "l": "es"
+ },
+ {
+  "t": "と等しいのは",
+  "l": "ja"
+ },
+ "Cherche d’abord combien vaut une seule part de",
+ "pour cent",
+ {
+  "t": "First find what one share of",
+  "l": "en"
+ },
+ {
+  "t": "percent",
+  "l": "en"
+ },
+ {
+  "t": "is worth",
+  "l": "en"
+ },
+ {
+  "t": "Busca primero cuánto vale una sola parte de",
+  "l": "es"
+ },
+ {
+  "t": "por ciento",
+  "l": "es"
+ },
+ {
+  "t": "先算",
+  "l": "zh"
+ },
+ {
+  "t": "百分之",
+  "l": "zh"
+ },
+ {
+  "t": "里的一份是多少",
+  "l": "zh"
+ },
+ {
+  "t": "まず",
+  "l": "ja"
+ },
+ {
+  "t": "パーセント",
+  "l": "ja"
+ },
+ {
+  "t": "を分けた一つ分をさがそう",
+  "l": "ja"
+ },
+ "Quelle est la moyenne de",
+ {
+  "t": "What is the average of",
+  "l": "en"
+ },
+ {
+  "t": "Cuál es el promedio de",
+  "l": "es"
+ },
+ {
+  "t": "的平均数是多少",
+  "l": "zh"
+ },
+ {
+  "t": "の平均は",
+  "l": "ja"
+ },
+ "Quel nombre est divisible par",
+ {
+  "t": "Which number is divisible by",
+  "l": "en"
+ },
+ {
+  "t": "Qué número es divisible entre",
+  "l": "es"
+ },
+ {
+  "t": "哪个数能被",
+  "l": "zh"
+ },
+ {
+  "t": "整除",
+  "l": "zh"
+ },
+ {
+  "t": "でわり切れる数は",
+  "l": "ja"
+ },
+ {
+  "t": "一つで小数点が一つ動くよ",
+  "l": "ja"
+ },
+ "Décompose",
+ "en facteurs premiers",
+ {
+  "t": "Break",
+  "l": "en"
+ },
+ {
+  "t": "into prime factors",
+  "l": "en"
+ },
+ {
+  "t": "Descompón",
+  "l": "es"
+ },
+ {
+  "t": "en factores primos",
+  "l": "es"
+ },
+ {
+  "t": "分解质因数",
+  "l": "zh"
+ },
+ {
+  "t": "を素因数分解しよう",
+  "l": "ja"
+ },
+ "Un pont de navire mesure",
+ "Quelle est son aire",
+ {
+  "t": "A ship’s deck is",
+  "l": "en"
+ },
+ {
+  "t": "What is its area",
+  "l": "en"
+ },
+ {
+  "t": "La cubierta de un navío mide",
+  "l": "es"
+ },
+ {
+  "t": "Cuál es su área",
+  "l": "es"
+ },
+ {
+  "t": "甲板长",
+  "l": "zh"
+ },
+ {
+  "t": "面积是多少",
+  "l": "zh"
+ },
+ {
+  "t": "船のかんぱんは",
+  "l": "ja"
+ },
+ {
+  "t": "mかける",
+  "l": "ja"
+ },
+ {
+  "t": "面積は",
+  "l": "ja"
+ },
+ "Un conteneur mesure",
+ "Quel est son volume",
+ {
+  "t": "A container is",
+  "l": "en"
+ },
+ {
+  "t": "What is its volume",
+  "l": "en"
+ },
+ {
+  "t": "Un contenedor mide",
+  "l": "es"
+ },
+ {
+  "t": "Cuál es su volumen",
+  "l": "es"
+ },
+ {
+  "t": "集装箱",
+  "l": "zh"
+ },
+ {
+  "t": "乘以",
+  "l": "zh"
+ },
+ {
+  "t": "体积是多少",
+  "l": "zh"
+ },
+ {
+  "t": "コンテナは",
+  "l": "ja"
+ },
+ {
+  "t": "体積は",
+  "l": "ja"
+ },
+ "Combien de grammes dans",
+ "kilogrammes",
+ {
+  "t": "How many grams in",
+  "l": "en"
+ },
+ {
+  "t": "kilograms",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos gramos hay en",
+  "l": "es"
+ },
+ {
+  "t": "kilogramos",
+  "l": "es"
+ },
+ {
+  "t": "kg有多少克",
+  "l": "zh"
+ },
+ {
+  "t": "kgは何グラム",
+  "l": "ja"
+ },
+ "grammes",
+ {
+  "t": "A kilogram is",
+  "l": "en"
+ },
+ {
+  "t": "grams",
+  "l": "en"
+ },
+ {
+  "t": "Un kilogramo son",
+  "l": "es"
+ },
+ {
+  "t": "gramos",
+  "l": "es"
+ },
+ {
+  "t": "一千克是",
+  "l": "zh"
+ },
+ {
+  "t": "克",
+  "l": "zh"
+ },
+ {
+  "t": "一キログラムは",
+  "l": "ja"
+ },
+ {
+  "t": "グラム",
+  "l": "ja"
+ },
+ "Le cargo entre dans l’écluse à",
+ "Il lui faut",
+ "À quelle heure sort-il",
+ {
+  "t": "The cargo ship enters the lock at",
+  "l": "en"
+ },
+ {
+  "t": "It needs",
+  "l": "en"
+ },
+ {
+  "t": "When does it leave",
+  "l": "en"
+ },
+ {
+  "t": "El carguero entra en la esclusa a las",
+  "l": "es"
+ },
+ {
+  "t": "Necesita",
+  "l": "es"
+ },
+ {
+  "t": "A qué hora sale",
+  "l": "es"
+ },
+ {
+  "t": "货船",
+  "l": "zh"
+ },
+ {
+  "t": "小时",
+  "l": "zh"
+ },
+ {
+  "t": "进船闸，需要",
+  "l": "zh"
+ },
+ {
+  "t": "几点出来",
+  "l": "zh"
+ },
+ {
+  "t": "貨物船は",
+  "l": "ja"
+ },
+ {
+  "t": "時間",
+  "l": "ja"
+ },
+ {
+  "t": "にこう門に入る。かかる時間は",
+  "l": "ja"
+ },
+ {
+  "t": "出るのは何時",
+  "l": "ja"
+ },
+ "Dès que tu as",
+ {
+  "t": "Every",
+  "l": "en"
+ },
+ {
+  "t": "minutes makes one more hour",
+  "l": "en"
+ },
+ {
+  "t": "Cada",
+  "l": "es"
+ },
+ {
+  "t": "minutos forman una hora más",
+  "l": "es"
+ },
+ {
+  "t": "满",
+  "l": "zh"
+ },
+ {
+  "t": "分钟就多一小时",
+  "l": "zh"
+ },
+ {
+  "t": "分たまると、一時間ふえるよ",
+  "l": "ja"
+ },
+ "Combien de mètres dans",
+ "kilomètres",
+ {
+  "t": "How many metres in",
+  "l": "en"
+ },
+ {
+  "t": "kilometres",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos metros hay en",
+  "l": "es"
+ },
+ {
+  "t": "kilómetros",
+  "l": "es"
+ },
+ {
+  "t": "km有多少米",
+  "l": "zh"
+ },
+ {
+  "t": "kmは何メートル",
+  "l": "ja"
+ },
+ {
+  "t": "A kilometre is",
+  "l": "en"
+ },
+ {
+  "t": "Un kilómetro son",
+  "l": "es"
+ },
+ {
+  "t": "一千米是",
+  "l": "zh"
+ },
+ {
+  "t": "一キロメートルは",
+  "l": "ja"
+ },
+ "Combien de centimètres cubes dans",
+ "décimètres cubes",
+ {
+  "t": "How many cubic centimetres in",
+  "l": "en"
+ },
+ {
+  "t": "decimetres cubed",
+  "l": "en"
+ },
+ {
+  "t": "Cuántos centímetros cúbicos hay en",
+  "l": "es"
+ },
+ {
+  "t": "decímetros cúbicos",
+  "l": "es"
+ },
+ {
+  "t": "有多少立方厘米",
+  "l": "zh"
+ },
+ {
+  "t": "は何立方センチメートル",
+  "l": "ja"
+ },
+ {
+  "t": "A cubic decimetre is",
+  "l": "en"
+ },
+ {
+  "t": "Un decímetro cúbico son",
+  "l": "es"
+ },
+ {
+  "t": "一立方分米是",
+  "l": "zh"
+ },
+ {
+  "t": "一立方デシメートルは",
+  "l": "ja"
+ },
+ "Place cette température",
+ {
+  "t": "In Nunavik it is",
+  "l": "en"
+ },
+ {
+  "t": "Place this temperature",
+  "l": "en"
+ },
+ {
+  "t": "En Nunavik hace",
+  "l": "es"
+ },
+ {
+  "t": "Coloca esta temperatura",
+  "l": "es"
+ },
+ {
+  "t": "努纳维克气温",
+  "l": "zh"
+ },
+ {
+  "t": "标出这个温度",
+  "l": "zh"
+ },
+ {
+  "t": "ヌナビクは",
+  "l": "ja"
+ },
+ {
+  "t": "この温度をおこう",
+  "l": "ja"
+ },
+ {
+  "t": "Each jump is",
+  "l": "en"
+ },
+ {
+  "t": "Half is",
+  "l": "en"
+ },
+ {
+  "t": "La mitad es",
+  "l": "es"
+ },
+ {
+  "t": "一半是",
+  "l": "zh"
+ },
+ {
+  "t": "半分は",
+  "l": "ja"
+ },
+ "Cette fraction est plus grande que",
+ {
+  "t": "This fraction is greater than",
+  "l": "en"
+ },
+ {
+  "t": "Esta fracción es mayor que",
+  "l": "es"
+ },
+ {
+  "t": "这个分数大于",
+  "l": "zh"
+ },
+ {
+  "t": "この分数は",
+  "l": "ja"
+ },
+ {
+  "t": "的双胞胎",
+  "l": "zh"
+ },
+ {
+  "t": "のふたご",
+  "l": "ja"
+ },
+ "Divisibles par",
+ {
+  "t": "Divisible by",
+  "l": "en"
+ },
+ {
+  "t": "Divisibles entre",
+  "l": "es"
+ },
+ {
+  "t": "能被",
+  "l": "zh"
+ },
+ {
+  "t": "でわり切れる数",
+  "l": "ja"
+ },
+ "Plus petits que",
+ {
+  "t": "Less than",
+  "l": "en"
+ },
+ {
+  "t": "Menores que",
+  "l": "es"
+ },
+ {
+  "t": "より小さい数",
+  "l": "ja"
+ },
+ {
+  "t": "より下へ行くほど小さいよ",
+  "l": "ja"
+ },
+ "divisé par",
+ "dollars",
+ "au carré",
+ "au cube",
+ "à la puissance quatre",
+ "virgule",
+ "mètres carrés",
+ "centimètres carrés",
+ "centimètres cubes",
+ "décimètres carrés",
+ "zéro",
+ "un",
+ "trois",
+ "huit",
+ "dix",
+ "onze",
+ "douze",
+ "treize",
+ "quatorze",
+ "quinze",
+ "seize",
+ "dix-sept",
+ "dix-huit",
+ "dix-neuf",
+ "vingt",
+ "vingt et un",
+ "vingt-deux",
+ "vingt-trois",
+ "vingt-quatre",
+ "vingt-cinq",
+ "vingt-six",
+ "vingt-sept",
+ "vingt-huit",
+ "vingt-neuf",
+ "trente",
+ "trente et un",
+ "trente-deux",
+ "trente-trois",
+ "trente-quatre",
+ "trente-cinq",
+ "trente-six",
+ "trente-sept",
+ "trente-huit",
+ "trente-neuf",
+ "quarante",
+ "quarante et un",
+ "quarante-deux",
+ "quarante-trois",
+ "quarante-quatre",
+ "quarante-six",
+ "quarante-sept",
+ "quarante-huit",
+ "quarante-neuf",
+ "cinquante",
+ "cinquante et un",
+ "cinquante-deux",
+ "cinquante-trois",
+ "cinquante-quatre",
+ "cinquante-cinq",
+ "cinquante-six",
+ "cinquante-sept",
+ "cinquante-huit",
+ "cinquante-neuf",
+ "soixante et un",
+ "soixante-trois",
+ "soixante-quatre",
+ "soixante-cinq",
+ "soixante-six",
+ "soixante-huit",
+ "soixante-neuf",
+ "soixante et onze",
+ "soixante-douze",
+ "soixante-treize",
+ "soixante-quatorze",
+ "soixante-dix-sept",
+ "soixante-dix-neuf",
+ "quatre-vingt-un",
+ "quatre-vingt-deux",
+ "quatre-vingt-trois",
+ "quatre-vingt-quatre",
+ "quatre-vingt-cinq",
+ "quatre-vingt-six",
+ "quatre-vingt-sept",
+ "quatre-vingt-huit",
+ "quatre-vingt-neuf",
+ "quatre-vingt-dix",
+ "quatre-vingt-onze",
+ "quatre-vingt-douze",
+ "quatre-vingt-treize",
+ "quatre-vingt-quatorze",
+ "quatre-vingt-quinze",
+ "quatre-vingt-seize",
+ "quatre-vingt-dix-sept",
+ "quatre-vingt-dix-huit",
+ "quatre-vingt-dix-neuf",
+ "million",
+ {
+  "t": "divided by",
+  "l": "en"
+ },
+ {
+  "t": "dollars",
+  "l": "en"
+ },
+ {
+  "t": "squared",
+  "l": "en"
+ },
+ {
+  "t": "cubed",
+  "l": "en"
+ },
+ {
+  "t": "to the power of four",
+  "l": "en"
+ },
+ {
+  "t": "point",
+  "l": "en"
+ },
+ {
+  "t": "metres squared",
+  "l": "en"
+ },
+ {
+  "t": "centimetres squared",
+  "l": "en"
+ },
+ {
+  "t": "centimetres cubed",
+  "l": "en"
+ },
+ {
+  "t": "decimetres squared",
+  "l": "en"
+ },
+ {
+  "t": "zero",
+  "l": "en"
+ },
+ {
+  "t": "three",
+  "l": "en"
+ },
+ {
+  "t": "eight",
+  "l": "en"
+ },
+ {
+  "t": "ten",
+  "l": "en"
+ },
+ {
+  "t": "eleven",
+  "l": "en"
+ },
+ {
+  "t": "twelve",
+  "l": "en"
+ },
+ {
+  "t": "thirteen",
+  "l": "en"
+ },
+ {
+  "t": "fourteen",
+  "l": "en"
+ },
+ {
+  "t": "fifteen",
+  "l": "en"
+ },
+ {
+  "t": "sixteen",
+  "l": "en"
+ },
+ {
+  "t": "seventeen",
+  "l": "en"
+ },
+ {
+  "t": "eighteen",
+  "l": "en"
+ },
+ {
+  "t": "nineteen",
+  "l": "en"
+ },
+ {
+  "t": "twenty",
+  "l": "en"
+ },
+ {
+  "t": "twenty-one",
+  "l": "en"
+ },
+ {
+  "t": "twenty-two",
+  "l": "en"
+ },
+ {
+  "t": "twenty-three",
+  "l": "en"
+ },
+ {
+  "t": "twenty-four",
+  "l": "en"
+ },
+ {
+  "t": "twenty-five",
+  "l": "en"
+ },
+ {
+  "t": "twenty-six",
+  "l": "en"
+ },
+ {
+  "t": "twenty-seven",
+  "l": "en"
+ },
+ {
+  "t": "twenty-eight",
+  "l": "en"
+ },
+ {
+  "t": "twenty-nine",
+  "l": "en"
+ },
+ {
+  "t": "thirty",
+  "l": "en"
+ },
+ {
+  "t": "thirty-one",
+  "l": "en"
+ },
+ {
+  "t": "thirty-two",
+  "l": "en"
+ },
+ {
+  "t": "thirty-three",
+  "l": "en"
+ },
+ {
+  "t": "thirty-four",
+  "l": "en"
+ },
+ {
+  "t": "thirty-five",
+  "l": "en"
+ },
+ {
+  "t": "thirty-six",
+  "l": "en"
+ },
+ {
+  "t": "thirty-seven",
+  "l": "en"
+ },
+ {
+  "t": "thirty-eight",
+  "l": "en"
+ },
+ {
+  "t": "thirty-nine",
+  "l": "en"
+ },
+ {
+  "t": "forty",
+  "l": "en"
+ },
+ {
+  "t": "forty-one",
+  "l": "en"
+ },
+ {
+  "t": "forty-two",
+  "l": "en"
+ },
+ {
+  "t": "forty-three",
+  "l": "en"
+ },
+ {
+  "t": "forty-four",
+  "l": "en"
+ },
+ {
+  "t": "forty-six",
+  "l": "en"
+ },
+ {
+  "t": "forty-seven",
+  "l": "en"
+ },
+ {
+  "t": "forty-eight",
+  "l": "en"
+ },
+ {
+  "t": "forty-nine",
+  "l": "en"
+ },
+ {
+  "t": "fifty",
+  "l": "en"
+ },
+ {
+  "t": "fifty-one",
+  "l": "en"
+ },
+ {
+  "t": "fifty-two",
+  "l": "en"
+ },
+ {
+  "t": "fifty-three",
+  "l": "en"
+ },
+ {
+  "t": "fifty-four",
+  "l": "en"
+ },
+ {
+  "t": "fifty-five",
+  "l": "en"
+ },
+ {
+  "t": "fifty-six",
+  "l": "en"
+ },
+ {
+  "t": "fifty-seven",
+  "l": "en"
+ },
+ {
+  "t": "fifty-eight",
+  "l": "en"
+ },
+ {
+  "t": "fifty-nine",
+  "l": "en"
+ },
+ {
+  "t": "sixty-one",
+  "l": "en"
+ },
+ {
+  "t": "sixty-three",
+  "l": "en"
+ },
+ {
+  "t": "sixty-four",
+  "l": "en"
+ },
+ {
+  "t": "sixty-five",
+  "l": "en"
+ },
+ {
+  "t": "sixty-six",
+  "l": "en"
+ },
+ {
+  "t": "sixty-eight",
+  "l": "en"
+ },
+ {
+  "t": "sixty-nine",
+  "l": "en"
+ },
+ {
+  "t": "seventy-one",
+  "l": "en"
+ },
+ {
+  "t": "seventy-two",
+  "l": "en"
+ },
+ {
+  "t": "seventy-three",
+  "l": "en"
+ },
+ {
+  "t": "seventy-four",
+  "l": "en"
+ },
+ {
+  "t": "seventy-seven",
+  "l": "en"
+ },
+ {
+  "t": "seventy-nine",
+  "l": "en"
+ },
+ {
+  "t": "eighty-one",
+  "l": "en"
+ },
+ {
+  "t": "eighty-two",
+  "l": "en"
+ },
+ {
+  "t": "eighty-three",
+  "l": "en"
+ },
+ {
+  "t": "eighty-four",
+  "l": "en"
+ },
+ {
+  "t": "eighty-five",
+  "l": "en"
+ },
+ {
+  "t": "eighty-six",
+  "l": "en"
+ },
+ {
+  "t": "eighty-seven",
+  "l": "en"
+ },
+ {
+  "t": "eighty-eight",
+  "l": "en"
+ },
+ {
+  "t": "eighty-nine",
+  "l": "en"
+ },
+ {
+  "t": "ninety",
+  "l": "en"
+ },
+ {
+  "t": "ninety-one",
+  "l": "en"
+ },
+ {
+  "t": "ninety-two",
+  "l": "en"
+ },
+ {
+  "t": "ninety-three",
+  "l": "en"
+ },
+ {
+  "t": "ninety-four",
+  "l": "en"
+ },
+ {
+  "t": "ninety-five",
+  "l": "en"
+ },
+ {
+  "t": "ninety-six",
+  "l": "en"
+ },
+ {
+  "t": "ninety-seven",
+  "l": "en"
+ },
+ {
+  "t": "ninety-eight",
+  "l": "en"
+ },
+ {
+  "t": "ninety-nine",
+  "l": "en"
+ },
+ {
+  "t": "million",
+  "l": "en"
+ },
+ {
+  "t": "entre",
+  "l": "es"
+ },
+ {
+  "t": "dólares",
+  "l": "es"
+ },
+ {
+  "t": "al cuadrado",
+  "l": "es"
+ },
+ {
+  "t": "al cubo",
+  "l": "es"
+ },
+ {
+  "t": "a la cuarta potencia",
+  "l": "es"
+ },
+ {
+  "t": "punto",
+  "l": "es"
+ },
+ {
+  "t": "metros cuadrados",
+  "l": "es"
+ },
+ {
+  "t": "centímetros cuadrados",
+  "l": "es"
+ },
+ {
+  "t": "centímetros cúbicos",
+  "l": "es"
+ },
+ {
+  "t": "decímetros cuadrados",
+  "l": "es"
+ },
+ {
+  "t": "cero",
+  "l": "es"
+ },
+ {
+  "t": "uno",
+  "l": "es"
+ },
+ {
+  "t": "tres",
+  "l": "es"
+ },
+ {
+  "t": "ocho",
+  "l": "es"
+ },
+ {
+  "t": "nueve",
+  "l": "es"
+ },
+ {
+  "t": "diez",
+  "l": "es"
+ },
+ {
+  "t": "once",
+  "l": "es"
+ },
+ {
+  "t": "doce",
+  "l": "es"
+ },
+ {
+  "t": "trece",
+  "l": "es"
+ },
+ {
+  "t": "catorce",
+  "l": "es"
+ },
+ {
+  "t": "quince",
+  "l": "es"
+ },
+ {
+  "t": "dieciséis",
+  "l": "es"
+ },
+ {
+  "t": "diecisiete",
+  "l": "es"
+ },
+ {
+  "t": "dieciocho",
+  "l": "es"
+ },
+ {
+  "t": "diecinueve",
+  "l": "es"
+ },
+ {
+  "t": "veinte",
+  "l": "es"
+ },
+ {
+  "t": "veintiuno",
+  "l": "es"
+ },
+ {
+  "t": "veintidós",
+  "l": "es"
+ },
+ {
+  "t": "veintitrés",
+  "l": "es"
+ },
+ {
+  "t": "veinticuatro",
+  "l": "es"
+ },
+ {
+  "t": "veinticinco",
+  "l": "es"
+ },
+ {
+  "t": "veintiséis",
+  "l": "es"
+ },
+ {
+  "t": "veintisiete",
+  "l": "es"
+ },
+ {
+  "t": "veintiocho",
+  "l": "es"
+ },
+ {
+  "t": "veintinueve",
+  "l": "es"
+ },
+ {
+  "t": "treinta",
+  "l": "es"
+ },
+ {
+  "t": "treinta y uno",
+  "l": "es"
+ },
+ {
+  "t": "treinta y dos",
+  "l": "es"
+ },
+ {
+  "t": "treinta y tres",
+  "l": "es"
+ },
+ {
+  "t": "treinta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "treinta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "treinta y seis",
+  "l": "es"
+ },
+ {
+  "t": "treinta y siete",
+  "l": "es"
+ },
+ {
+  "t": "treinta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "treinta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y uno",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y dos",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y tres",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y seis",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y siete",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "cuarenta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y uno",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y dos",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y tres",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y seis",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y siete",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "cincuenta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y uno",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y tres",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y seis",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "sesenta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "setenta y uno",
+  "l": "es"
+ },
+ {
+  "t": "setenta y dos",
+  "l": "es"
+ },
+ {
+  "t": "setenta y tres",
+  "l": "es"
+ },
+ {
+  "t": "setenta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "setenta y siete",
+  "l": "es"
+ },
+ {
+  "t": "setenta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y uno",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y dos",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y tres",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y cinco",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y seis",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y siete",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y ocho",
+  "l": "es"
+ },
+ {
+  "t": "ochenta y nueve",
+  "l": "es"
+ },
+ {
+  "t": "noventa",
+  "l": "es"
+ },
+ {
+  "t": "noventa y uno",
+  "l": "es"
+ },
+ {
+  "t": "noventa y dos",
+  "l": "es"
+ },
+ {
+  "t": "noventa y tres",
+  "l": "es"
+ },
+ {
+  "t": "noventa y cuatro",
+  "l": "es"
+ },
+ {
+  "t": "noventa y cinco",
+  "l": "es"
+ },
+ {
+  "t": "noventa y seis",
+  "l": "es"
+ },
+ {
+  "t": "noventa y siete",
+  "l": "es"
+ },
+ {
+  "t": "noventa y ocho",
+  "l": "es"
+ },
+ {
+  "t": "noventa y nueve",
+  "l": "es"
+ },
+ {
+  "t": "cien",
+  "l": "es"
+ },
+ {
+  "t": "ciento",
+  "l": "es"
+ },
+ {
+  "t": "trescientos",
+  "l": "es"
+ },
+ {
+  "t": "cuatrocientos",
+  "l": "es"
+ },
+ {
+  "t": "ochocientos",
+  "l": "es"
+ },
+ {
+  "t": "millón",
+  "l": "es"
+ },
+ {
+  "t": "除以",
+  "l": "zh"
+ },
+ {
+  "t": "元",
+  "l": "zh"
+ },
+ {
+  "t": "的平方",
+  "l": "zh"
+ },
+ {
+  "t": "的四次方",
+  "l": "zh"
+ },
+ {
+  "t": "点",
+  "l": "zh"
+ },
+ {
+  "t": "千米",
+  "l": "zh"
+ },
+ {
+  "t": "千克",
+  "l": "zh"
+ },
+ {
+  "t": "升",
+  "l": "zh"
+ },
+ {
+  "t": "平方米",
+  "l": "zh"
+ },
+ {
+  "t": "平方厘米",
+  "l": "zh"
+ },
+ {
+  "t": "立方厘米",
+  "l": "zh"
+ },
+ {
+  "t": "平方分米",
+  "l": "zh"
+ },
+ {
+  "t": "立方分米",
+  "l": "zh"
+ },
+ {
+  "t": "三",
+  "l": "zh"
+ },
+ {
+  "t": "四",
+  "l": "zh"
+ },
+ {
+  "t": "八",
+  "l": "zh"
+ },
+ {
+  "t": "十",
+  "l": "zh"
+ },
+ {
+  "t": "十一",
+  "l": "zh"
+ },
+ {
+  "t": "十二",
+  "l": "zh"
+ },
+ {
+  "t": "十三",
+  "l": "zh"
+ },
+ {
+  "t": "十四",
+  "l": "zh"
+ },
+ {
+  "t": "十五",
+  "l": "zh"
+ },
+ {
+  "t": "十六",
+  "l": "zh"
+ },
+ {
+  "t": "十七",
+  "l": "zh"
+ },
+ {
+  "t": "十八",
+  "l": "zh"
+ },
+ {
+  "t": "十九",
+  "l": "zh"
+ },
+ {
+  "t": "二十",
+  "l": "zh"
+ },
+ {
+  "t": "二十一",
+  "l": "zh"
+ },
+ {
+  "t": "二十二",
+  "l": "zh"
+ },
+ {
+  "t": "二十三",
+  "l": "zh"
+ },
+ {
+  "t": "二十四",
+  "l": "zh"
+ },
+ {
+  "t": "二十五",
+  "l": "zh"
+ },
+ {
+  "t": "二十六",
+  "l": "zh"
+ },
+ {
+  "t": "二十七",
+  "l": "zh"
+ },
+ {
+  "t": "二十八",
+  "l": "zh"
+ },
+ {
+  "t": "二十九",
+  "l": "zh"
+ },
+ {
+  "t": "三十",
+  "l": "zh"
+ },
+ {
+  "t": "三十一",
+  "l": "zh"
+ },
+ {
+  "t": "三十二",
+  "l": "zh"
+ },
+ {
+  "t": "三十三",
+  "l": "zh"
+ },
+ {
+  "t": "三十四",
+  "l": "zh"
+ },
+ {
+  "t": "三十五",
+  "l": "zh"
+ },
+ {
+  "t": "三十六",
+  "l": "zh"
+ },
+ {
+  "t": "三十七",
+  "l": "zh"
+ },
+ {
+  "t": "三十八",
+  "l": "zh"
+ },
+ {
+  "t": "三十九",
+  "l": "zh"
+ },
+ {
+  "t": "四十",
+  "l": "zh"
+ },
+ {
+  "t": "四十一",
+  "l": "zh"
+ },
+ {
+  "t": "四十二",
+  "l": "zh"
+ },
+ {
+  "t": "四十三",
+  "l": "zh"
+ },
+ {
+  "t": "四十四",
+  "l": "zh"
+ },
+ {
+  "t": "四十六",
+  "l": "zh"
+ },
+ {
+  "t": "四十七",
+  "l": "zh"
+ },
+ {
+  "t": "四十八",
+  "l": "zh"
+ },
+ {
+  "t": "四十九",
+  "l": "zh"
+ },
+ {
+  "t": "五十",
+  "l": "zh"
+ },
+ {
+  "t": "五十一",
+  "l": "zh"
+ },
+ {
+  "t": "五十二",
+  "l": "zh"
+ },
+ {
+  "t": "五十三",
+  "l": "zh"
+ },
+ {
+  "t": "五十四",
+  "l": "zh"
+ },
+ {
+  "t": "五十五",
+  "l": "zh"
+ },
+ {
+  "t": "五十六",
+  "l": "zh"
+ },
+ {
+  "t": "五十七",
+  "l": "zh"
+ },
+ {
+  "t": "五十八",
+  "l": "zh"
+ },
+ {
+  "t": "五十九",
+  "l": "zh"
+ },
+ {
+  "t": "六十一",
+  "l": "zh"
+ },
+ {
+  "t": "六十三",
+  "l": "zh"
+ },
+ {
+  "t": "六十四",
+  "l": "zh"
+ },
+ {
+  "t": "六十五",
+  "l": "zh"
+ },
+ {
+  "t": "六十六",
+  "l": "zh"
+ },
+ {
+  "t": "六十八",
+  "l": "zh"
+ },
+ {
+  "t": "六十九",
+  "l": "zh"
+ },
+ {
+  "t": "七十一",
+  "l": "zh"
+ },
+ {
+  "t": "七十二",
+  "l": "zh"
+ },
+ {
+  "t": "七十三",
+  "l": "zh"
+ },
+ {
+  "t": "七十四",
+  "l": "zh"
+ },
+ {
+  "t": "七十七",
+  "l": "zh"
+ },
+ {
+  "t": "七十九",
+  "l": "zh"
+ },
+ {
+  "t": "八十一",
+  "l": "zh"
+ },
+ {
+  "t": "八十二",
+  "l": "zh"
+ },
+ {
+  "t": "八十三",
+  "l": "zh"
+ },
+ {
+  "t": "八十四",
+  "l": "zh"
+ },
+ {
+  "t": "八十五",
+  "l": "zh"
+ },
+ {
+  "t": "八十六",
+  "l": "zh"
+ },
+ {
+  "t": "八十七",
+  "l": "zh"
+ },
+ {
+  "t": "八十八",
+  "l": "zh"
+ },
+ {
+  "t": "八十九",
+  "l": "zh"
+ },
+ {
+  "t": "九十",
+  "l": "zh"
+ },
+ {
+  "t": "九十一",
+  "l": "zh"
+ },
+ {
+  "t": "九十二",
+  "l": "zh"
+ },
+ {
+  "t": "九十三",
+  "l": "zh"
+ },
+ {
+  "t": "九十四",
+  "l": "zh"
+ },
+ {
+  "t": "九十五",
+  "l": "zh"
+ },
+ {
+  "t": "九十六",
+  "l": "zh"
+ },
+ {
+  "t": "九十七",
+  "l": "zh"
+ },
+ {
+  "t": "九十八",
+  "l": "zh"
+ },
+ {
+  "t": "九十九",
+  "l": "zh"
+ },
+ {
+  "t": "一十",
+  "l": "zh"
+ },
+ {
+  "t": "一十一",
+  "l": "zh"
+ },
+ {
+  "t": "一十二",
+  "l": "zh"
+ },
+ {
+  "t": "一十三",
+  "l": "zh"
+ },
+ {
+  "t": "一十四",
+  "l": "zh"
+ },
+ {
+  "t": "一十五",
+  "l": "zh"
+ },
+ {
+  "t": "一十六",
+  "l": "zh"
+ },
+ {
+  "t": "一十七",
+  "l": "zh"
+ },
+ {
+  "t": "一十八",
+  "l": "zh"
+ },
+ {
+  "t": "一十九",
+  "l": "zh"
+ },
+ {
+  "t": "万",
+  "l": "zh"
+ },
+ {
+  "t": "百万",
+  "l": "zh"
+ },
+ {
+  "t": "わる",
+  "l": "ja"
+ },
+ {
+  "t": "ドル",
+  "l": "ja"
+ },
+ {
+  "t": "の二乗",
+  "l": "ja"
+ },
+ {
+  "t": "の四乗",
+  "l": "ja"
+ },
+ {
+  "t": "キロメートル",
+  "l": "ja"
+ },
+ {
+  "t": "キログラム",
+  "l": "ja"
+ },
+ {
+  "t": "リットル",
+  "l": "ja"
+ },
+ {
+  "t": "平方メートル",
+  "l": "ja"
+ },
+ {
+  "t": "立方メートル",
+  "l": "ja"
+ },
+ {
+  "t": "平方センチメートル",
+  "l": "ja"
+ },
+ {
+  "t": "立方センチメートル",
+  "l": "ja"
+ },
+ {
+  "t": "平方デシメートル",
+  "l": "ja"
+ },
+ {
+  "t": "立方デシメートル",
+  "l": "ja"
+ },
+ {
+  "t": "三",
+  "l": "ja"
+ },
+ {
+  "t": "四",
+  "l": "ja"
+ },
+ {
+  "t": "六",
+  "l": "ja"
+ },
+ {
+  "t": "八",
+  "l": "ja"
+ },
+ {
+  "t": "九",
+  "l": "ja"
+ },
+ {
+  "t": "十一",
+  "l": "ja"
+ },
+ {
+  "t": "十二",
+  "l": "ja"
+ },
+ {
+  "t": "十三",
+  "l": "ja"
+ },
+ {
+  "t": "十四",
+  "l": "ja"
+ },
+ {
+  "t": "十五",
+  "l": "ja"
+ },
+ {
+  "t": "十六",
+  "l": "ja"
+ },
+ {
+  "t": "十七",
+  "l": "ja"
+ },
+ {
+  "t": "十八",
+  "l": "ja"
+ },
+ {
+  "t": "十九",
+  "l": "ja"
+ },
+ {
+  "t": "二十",
+  "l": "ja"
+ },
+ {
+  "t": "二十一",
+  "l": "ja"
+ },
+ {
+  "t": "二十二",
+  "l": "ja"
+ },
+ {
+  "t": "二十三",
+  "l": "ja"
+ },
+ {
+  "t": "二十四",
+  "l": "ja"
+ },
+ {
+  "t": "二十五",
+  "l": "ja"
+ },
+ {
+  "t": "二十六",
+  "l": "ja"
+ },
+ {
+  "t": "二十七",
+  "l": "ja"
+ },
+ {
+  "t": "二十八",
+  "l": "ja"
+ },
+ {
+  "t": "二十九",
+  "l": "ja"
+ },
+ {
+  "t": "三十",
+  "l": "ja"
+ },
+ {
+  "t": "三十一",
+  "l": "ja"
+ },
+ {
+  "t": "三十二",
+  "l": "ja"
+ },
+ {
+  "t": "三十三",
+  "l": "ja"
+ },
+ {
+  "t": "三十四",
+  "l": "ja"
+ },
+ {
+  "t": "三十五",
+  "l": "ja"
+ },
+ {
+  "t": "三十六",
+  "l": "ja"
+ },
+ {
+  "t": "三十七",
+  "l": "ja"
+ },
+ {
+  "t": "三十八",
+  "l": "ja"
+ },
+ {
+  "t": "三十九",
+  "l": "ja"
+ },
+ {
+  "t": "四十",
+  "l": "ja"
+ },
+ {
+  "t": "四十一",
+  "l": "ja"
+ },
+ {
+  "t": "四十二",
+  "l": "ja"
+ },
+ {
+  "t": "四十三",
+  "l": "ja"
+ },
+ {
+  "t": "四十四",
+  "l": "ja"
+ },
+ {
+  "t": "四十六",
+  "l": "ja"
+ },
+ {
+  "t": "四十七",
+  "l": "ja"
+ },
+ {
+  "t": "四十八",
+  "l": "ja"
+ },
+ {
+  "t": "四十九",
+  "l": "ja"
+ },
+ {
+  "t": "五十",
+  "l": "ja"
+ },
+ {
+  "t": "五十一",
+  "l": "ja"
+ },
+ {
+  "t": "五十二",
+  "l": "ja"
+ },
+ {
+  "t": "五十三",
+  "l": "ja"
+ },
+ {
+  "t": "五十四",
+  "l": "ja"
+ },
+ {
+  "t": "五十五",
+  "l": "ja"
+ },
+ {
+  "t": "五十六",
+  "l": "ja"
+ },
+ {
+  "t": "五十七",
+  "l": "ja"
+ },
+ {
+  "t": "五十八",
+  "l": "ja"
+ },
+ {
+  "t": "五十九",
+  "l": "ja"
+ },
+ {
+  "t": "六十一",
+  "l": "ja"
+ },
+ {
+  "t": "六十三",
+  "l": "ja"
+ },
+ {
+  "t": "六十四",
+  "l": "ja"
+ },
+ {
+  "t": "六十五",
+  "l": "ja"
+ },
+ {
+  "t": "六十六",
+  "l": "ja"
+ },
+ {
+  "t": "六十八",
+  "l": "ja"
+ },
+ {
+  "t": "六十九",
+  "l": "ja"
+ },
+ {
+  "t": "七十一",
+  "l": "ja"
+ },
+ {
+  "t": "七十二",
+  "l": "ja"
+ },
+ {
+  "t": "七十三",
+  "l": "ja"
+ },
+ {
+  "t": "七十四",
+  "l": "ja"
+ },
+ {
+  "t": "七十七",
+  "l": "ja"
+ },
+ {
+  "t": "七十九",
+  "l": "ja"
+ },
+ {
+  "t": "八十一",
+  "l": "ja"
+ },
+ {
+  "t": "八十二",
+  "l": "ja"
+ },
+ {
+  "t": "八十三",
+  "l": "ja"
+ },
+ {
+  "t": "八十四",
+  "l": "ja"
+ },
+ {
+  "t": "八十五",
+  "l": "ja"
+ },
+ {
+  "t": "八十六",
+  "l": "ja"
+ },
+ {
+  "t": "八十七",
+  "l": "ja"
+ },
+ {
+  "t": "八十八",
+  "l": "ja"
+ },
+ {
+  "t": "八十九",
+  "l": "ja"
+ },
+ {
+  "t": "九十",
+  "l": "ja"
+ },
+ {
+  "t": "九十一",
+  "l": "ja"
+ },
+ {
+  "t": "九十二",
+  "l": "ja"
+ },
+ {
+  "t": "九十三",
+  "l": "ja"
+ },
+ {
+  "t": "九十四",
+  "l": "ja"
+ },
+ {
+  "t": "九十五",
+  "l": "ja"
+ },
+ {
+  "t": "九十六",
+  "l": "ja"
+ },
+ {
+  "t": "九十七",
+  "l": "ja"
+ },
+ {
+  "t": "九十八",
+  "l": "ja"
+ },
+ {
+  "t": "九十九",
+  "l": "ja"
+ },
+ {
+  "t": "三百",
+  "l": "ja"
+ },
+ {
+  "t": "四百",
+  "l": "ja"
+ },
+ {
+  "t": "八百",
+  "l": "ja"
+ },
+ {
+  "t": "二千",
+  "l": "ja"
+ },
+ {
+  "t": "三千",
+  "l": "ja"
+ },
+ {
+  "t": "四千",
+  "l": "ja"
+ },
+ {
+  "t": "五千",
+  "l": "ja"
+ },
+ {
+  "t": "六千",
+  "l": "ja"
+ },
+ {
+  "t": "七千",
+  "l": "ja"
+ },
+ {
+  "t": "八千",
+  "l": "ja"
+ },
+ {
+  "t": "九千",
+  "l": "ja"
+ },
+ {
+  "t": "万",
+  "l": "ja"
+ },
+ {
+  "t": "百万",
   "l": "ja"
  }
 ]

@@ -1,0 +1,193 @@
+// FlashMath, the sixth year (flash-vr.js)
+#e année · Mathématique · Univers social ¦ Grade # · Mathematics · Social studies ¦ #.º grado · Matemáticas · Ciencias sociales ¦ #年级 · 数学 · 社会 ¦ #年生 · 算数 · 社会
+6e année ¦ Grade 6 ¦ 6.º grado ¦ 六年级 ¦ 六年生
+Construire le barrage ¦ Build the dam ¦ Construir la presa ¦ 建大坝 ¦ ダムを作ろう
+Allumer les campagnes ¦ Light up the countryside ¦ Iluminar el campo ¦ 点亮乡村 ¦ 村に明かりを
+La météo du Nord ¦ Weather in the North ¦ El tiempo en el Norte ¦ 北方天气 ¦ 北の天気
+La Voie maritime ¦ The Seaway ¦ La Vía Marítima ¦ 圣劳伦斯航道 ¦ 海の道
+Le salon qui vieillit ¦ The room that grows older ¦ La sala que envejece ¦ 会变老的客厅 ¦ 年をとる居間
+De 1905 à 1980 ¦ From 1905 to 1980 ¦ De 1905 a 1980 ¦ 从1905到1980 ¦ 1905年から1980年まで
+Soirée électorale ¦ Election night ¦ Noche electoral ¦ 选举之夜 ¦ 選挙の夜
+Deux sociétés, deux votes ¦ Two societies, two votes ¦ Dos sociedades, dos votos ¦ 两个社会，两种投票 ¦ ふたつの社会、ふたつの投票
+Mi’kmaq et Inuits ¦ Mi’kmaq and Inuit ¦ Mi’kmaq e inuit ¦ 米克马克人与因纽特人 ¦ ミクマクとイヌイット
+L’expo des solides ¦ The expo of solids ¦ La expo de los sólidos ¦ 立体博览会 ¦ 立体の博覧会
+Le laboratoire du hasard ¦ The laboratory of chance ¦ El laboratorio del azar ¦ 概率实验室 ¦ ぐうぜんの実験室
+La pluie d’améthystes ¦ The rain of amethysts ¦ La lluvia de amatistas ¦ 紫水晶雨 ¦ アメジストの雨
+Le grand quiz de 6e ¦ The great grade 6 quiz ¦ El gran quiz de 6.º ¦ 六年级大问答 ¦ 六年生の大クイズ
+Allume la ferme au point (#, #). ¦ Light the farm at point (#, #). ¦ Ilumina la granja en el punto (#, #). ¦ 点亮点(#, #)的农场。 ¦ 点(#, #)の農場に明かりをつけよう。
+Allume la ferme au point (−#, #). ¦ Light the farm at point (−#, #). ¦ Ilumina la granja en el punto (−#, #). ¦ 点亮点(−#, #)的农场。 ¦ 点(−#, #)の農場に明かりをつけよう。
+Allume la ferme au point (#, −#). ¦ Light the farm at point (#, −#). ¦ Ilumina la granja en el punto (#, −#). ¦ 点亮点(#, −#)的农场。 ¦ 点(#, −#)の農場に明かりをつけよう。
+Allume la ferme au point (−#, −#). ¦ Light the farm at point (−#, −#). ¦ Ilumina la granja en el punto (−#, −#). ¦ 点亮点(−#, −#)的农场。 ¦ 点(−#, −#)の農場に明かりをつけよう。
+À quel point brille la ferme ? ¦ At which point does the farm shine? ¦ ¿En qué punto brilla la granja? ¦ 农场在哪个点发光？ ¦ 光る農場はどの点にある？
+Un lac ! On passe à côté. ¦ A lake! Go around it. ¦ ¡Un lago! Hay que rodearlo. ¦ 有湖！绕过去。 ¦ 湖だ！よけて通ろう。
+D’abord sur l’axe horizontal, ensuite sur l’axe vertical. ¦ First along the horizontal axis, then along the vertical axis. ¦ Primero en el eje horizontal, luego en el eje vertical. ¦ 先看横轴，再看纵轴。 ¦ まず横の軸、つぎにたての軸。
+C’est l’inverse : d’abord l’axe horizontal, ensuite l’axe vertical. ¦ It’s the other way round: first the horizontal axis, then the vertical axis. ¦ Es al revés: primero el eje horizontal, luego el eje vertical. ¦ 反了：先横轴，再纵轴。 ¦ ぎゃくだよ。まず横の軸、つぎにたての軸。
+Sous zéro, on va vers la gauche ou vers le bas. ¦ Below zero, go left or down. ¦ Bajo cero, se va a la izquierda o hacia abajo. ¦ 零以下要向左或向下。 ¦ 0より下は、左か下へ行こう。
+Les femmes votent au fédéral ¦ Women vote in federal elections ¦ Las mujeres votan a nivel federal ¦ 妇女可在联邦选举中投票 ¦ 女性が連邦選挙で投票
+Début de la Grande Dépression ¦ The Great Depression begins ¦ Comienza la Gran Depresión ¦ 大萧条开始 ¦ 大恐慌のはじまり
+Les femmes votent au Québec ¦ Women vote in Québec ¦ Las mujeres votan en Quebec ¦ 妇女可在魁北克投票 ¦ ケベックで女性が投票
+L’école devient obligatoire ¦ School becomes compulsory ¦ La escuela se vuelve obligatoria ¦ 上学成为义务 ¦ 学校が義務になる
+Création d’Hydro-Québec ¦ Hydro-Québec is created ¦ Creación de Hydro-Québec ¦ 魁北克水电公司成立 ¦ ハイドロ・ケベックができる
+Début de la télévision de Radio-Canada ¦ Radio-Canada television begins ¦ Comienza la televisión de Radio-Canada ¦ 加拿大广播电视台开播 ¦ ラジオ・カナダのテレビ放送開始
+Ouverture de la Voie maritime du Saint-Laurent ¦ The St. Lawrence Seaway opens ¦ Se abre la Vía Marítima del San Lorenzo ¦ 圣劳伦斯航道开通 ¦ セントローレンス海路の開通
+Début de la Révolution tranquille ¦ The Quiet Revolution begins ¦ Comienza la Revolución Tranquila ¦ 寂静革命开始 ¦ 静かな革命のはじまり
+Expo 67 et premiers cégeps ¦ Expo 67 and the first cégeps ¦ Expo 67 y los primeros cégeps ¦ 67年世博会与首批大学预科 ¦ 万博67と最初のセジェップ
+Création de l’assurance-maladie ¦ Health insurance is created ¦ Creación del seguro de salud ¦ 医疗保险建立 ¦ 健康保険ができる
+Annonce du projet de la Baie-James ¦ The James Bay project is announced ¦ Anuncio del proyecto de la Bahía James ¦ 宣布詹姆斯湾工程 ¦ ジェームズ湾計画の発表
+Charte des droits et libertés de la personne ¦ Charter of Human Rights and Freedoms ¦ Carta de los Derechos y Libertades de la Persona ¦ 人权与自由宪章 ¦ 人権と自由の憲章
+Jeux olympiques de Montréal ¦ Montréal Olympic Games ¦ Juegos Olímpicos de Montreal ¦ 蒙特利尔奥运会 ¦ モントリオール・オリンピック
+Charte de la langue française ¦ Charter of the French Language ¦ Carta de la Lengua Francesa ¦ 法语宪章 ¦ フランス語憲章
+Premier référendum ¦ First referendum ¦ Primer referéndum ¦ 第一次公投 ¦ 最初の住民投票
+Charte canadienne des droits et libertés ¦ Canadian Charter of Rights and Freedoms ¦ Carta Canadiense de Derechos y Libertades ¦ 加拿大权利与自由宪章 ¦ カナダの権利と自由の憲章
+Au Québec, vers 1905 ou vers 1980 ? ¦ In Québec, around 1905 or around 1980? ¦ En Quebec, ¿hacia 1905 o hacia 1980? ¦ 在魁北克，是1905年前后还是1980年前后？ ¦ ケベックで、1905年ごろ？1980年ごろ？
+Vers 1905 ¦ Around 1905 ¦ Hacia 1905 ¦ 1905年前后 ¦ 1905年ごろ
+Vers 1980 ¦ Around 1980 ¦ Hacia 1980 ¦ 1980年前后 ¦ 1980年ごろ
+Moins de 200 automobiles ¦ Fewer than 200 cars ¦ Menos de 200 automóviles ¦ 汽车不到200辆 ¦ 自動車は200台より少ない
+Des autoroutes et des avions ¦ Highways and planes ¦ Autopistas y aviones ¦ 有高速公路和飞机 ¦ 高速道路と飛行機
+L’école n’est pas obligatoire ¦ School is not compulsory ¦ La escuela no es obligatoria ¦ 不必上学 ¦ 学校は義務ではない
+L’école est gratuite et obligatoire ¦ School is free and compulsory ¦ La escuela es gratuita y obligatoria ¦ 免费义务教育 ¦ 学校は無料で義務
+Le téléphone est rare ¦ Telephones are rare ¦ El teléfono es raro ¦ 电话很少见 ¦ 電話はめずらしい
+La télévision est dans presque toutes les maisons ¦ There is a television in almost every home ¦ Hay televisión en casi todas las casas ¦ 几乎家家有电视 ¦ ほとんどの家にテレビがある
+Peu de maisons ont l’électricité ¦ Few homes have electricity ¦ Pocas casas tienen electricidad ¦ 有电的房子很少 ¦ 電気のある家は少ない
+Hydro-Québec éclaire les campagnes ¦ Hydro-Québec lights the countryside ¦ Hydro-Québec ilumina el campo ¦ 魁北克水电公司照亮乡村 ¦ ハイドロ・ケベックが村を照らす
+On paie pour se faire soigner ¦ You pay to be treated ¦ Se paga por la atención médica ¦ 看病要付钱 ¦ 治りょうにはお金がかかる
+L’assurance-maladie ¦ Health insurance ¦ El seguro de salud ¦ 医疗保险 ¦ 健康保険
+Les femmes ne votent pas ¦ Women do not vote ¦ Las mujeres no votan ¦ 妇女不能投票 ¦ 女性は投票できない
+Les polyvalentes et les cégeps ¦ Comprehensive schools and cégeps ¦ Las polivalentes y los cégeps ¦ 综合中学和大学预科 ¦ 総合中学校とセジェップ
+Vers 1980 : le Québec ou Cuba ? ¦ Around 1980: Québec or Cuba? ¦ Hacia 1980: ¿Quebec o Cuba? ¦ 1980年前后：魁北克还是古巴？ ¦ 1980年ごろ：ケベック？キューバ？
+Le Québec ¦ Québec ¦ Quebec ¦ 魁北克 ¦ ケベック
+Cuba ¦ Cuba ¦ Cuba ¦ 古巴 ¦ キューバ
+On choisit entre plusieurs partis ¦ You choose between several parties ¦ Se elige entre varios partidos ¦ 可以在多个政党中选择 ¦ いくつもの党からえらぶ
+Il y a un seul parti ¦ There is only one party ¦ Hay un solo partido ¦ 只有一个政党 ¦ 党は一つだけ
+Les élections sont libres ¦ Elections are free ¦ Las elecciones son libres ¦ 选举是自由的 ¦ 選挙は自由
+Le pouvoir est autoritaire ¦ The government is authoritarian ¦ El poder es autoritario ¦ 权力集中专断 ¦ 政府は権威主義的
+On parle surtout espagnol ¦ People mostly speak Spanish ¦ Se habla sobre todo español ¦ 主要说西班牙语 ¦ おもにスペイン語を話す
+On parle surtout français ¦ People mostly speak French ¦ Se habla sobre todo francés ¦ 主要说法语 ¦ おもにフランス語を話す
+Les députés élus votent les lois ¦ Elected members pass the laws ¦ Los diputados elegidos votan las leyes ¦ 当选议员投票制定法律 ¦ えらばれた議員が法律を決める
+Fidel Castro dirige le pays ¦ Fidel Castro leads the country ¦ Fidel Castro dirige el país ¦ 菲德尔·卡斯特罗领导国家 ¦ フィデル・カストロが国をおさめる
+De quelle nation parle-t-on ? ¦ Which nation is this about? ¦ ¿De qué nación se habla? ¦ 说的是哪个民族？ ¦ どの民族の話？
+Les Mi’kmaq ¦ The Mi’kmaq ¦ Los mi’kmaq ¦ 米克马克人 ¦ ミクマク
+Les Inuits ¦ The Inuit ¦ Los inuit ¦ 因纽特人 ¦ イヌイット
+Ils vivent au Nunavik ¦ They live in Nunavik ¦ Viven en Nunavik ¦ 住在努纳维克 ¦ ヌナビクにくらす
+Ils vivent en Gaspésie et dans les Maritimes ¦ They live in the Gaspé and the Maritimes ¦ Viven en Gaspesia y las Marítimas ¦ 住在加斯佩和沿海省份 ¦ ガスペと沿海州にくらす
+Leur langue est l’inuktitut ¦ Their language is Inuktitut ¦ Su lengua es el inuktitut ¦ 语言是因纽特语 ¦ ことばはイヌクティトゥット語
+Leur langue est le mi’kmaq ¦ Their language is Mi’kmaq ¦ Su lengua es el mi’kmaq ¦ 语言是米克马克语 ¦ ことばはミクマク語
+La toundra et le pergélisol ¦ Tundra and permafrost ¦ La tundra y el permafrost ¦ 苔原和永久冻土 ¦ ツンドラと永久凍土
+Un climat plus doux et des forêts ¦ A milder climate and forests ¦ Un clima más suave y bosques ¦ 气候较温和，有森林 ¦ おだやかな気候と森
+Les côtes de l’Arctique ¦ The Arctic coast ¦ Las costas del Ártico ¦ 北极海岸 ¦ 北極の海岸
+Les Appalaches ¦ The Appalachians ¦ Los Apalaches ¦ 阿巴拉契亚山 ¦ アパラチア山脈
+Quelle institution vote les lois du Québec vers 1980 ? ¦ Which institution passes Québec’s laws around 1980? ¦ ¿Qué institución vota las leyes de Quebec hacia 1980? ¦ 1980年前后，哪个机构制定魁北克的法律？ ¦ 1980年ごろ、ケベックの法律を決めるのは？
+L’Assemblée nationale ¦ The National Assembly ¦ La Asamblea Nacional ¦ 国民议会 ¦ 国民議会
+Le Conseil souverain ¦ The Sovereign Council ¦ El Consejo Soberano ¦ 最高议会 ¦ 最高評議会
+La Compagnie des Cent-Associés ¦ The Company of One Hundred Associates ¦ La Compañía de los Cien Asociados ¦ 百人公司 ¦ 百人会社
+Hydro-Québec ¦ Hydro-Québec ¦ Hydro-Québec ¦ 魁北克水电公司 ¦ ハイドロ・ケベック
+Les députés y siègent. ¦ The members sit there. ¦ Allí se reúnen los diputados. ¦ 议员们在那里开会。 ¦ 議員がそこに集まるよ。
+Quel événement commence avec l’élection de Jean Lesage en 1960 ? ¦ What begins when Jean Lesage is elected in 1960? ¦ ¿Qué comienza con la elección de Jean Lesage en 1960? ¦ 1960年让·勒萨热当选后，什么开始了？ ¦ 1960年、ジャン・ルサージュの当選で始まったのは？
+La Révolution tranquille ¦ The Quiet Revolution ¦ La Revolución Tranquila ¦ 寂静革命 ¦ 静かな革命
+La Conquête ¦ The Conquest ¦ La Conquista ¦ 征服 ¦ 征服
+La fédération canadienne ¦ Confederation ¦ La federación canadiense ¦ 加拿大联邦 ¦ カナダ連邦
+La Grande Dépression ¦ The Great Depression ¦ La Gran Depresión ¦ 大萧条 ¦ 大恐慌
+Tout change, mais sans violence. ¦ Everything changes, but without violence. ¦ Todo cambia, pero sin violencia. ¦ 一切都在变，却没有暴力。 ¦ 暴力なしに、すべてが変わったよ。
+Laquelle de ces traces nous vient du Québec de 1980 ? ¦ Which of these comes to us from the Québec of 1980? ¦ ¿Cuál de estas huellas viene del Quebec de 1980? ¦ 下面哪个是1980年的魁北克留下的？ ¦ 1980年のケベックからのこっているのは？
+Les cégeps ¦ The cégeps ¦ Los cégeps ¦ 大学预科 ¦ セジェップ
+Les cantons ¦ The townships ¦ Los cantones ¦ 乡镇地 ¦ タウンシップ
+Les seigneuries ¦ The seigneuries ¦ Los señoríos ¦ 领主地 ¦ 領主の土地
+Les maisons longues ¦ The longhouses ¦ Las casas largas ¦ 长屋 ¦ ロングハウス
+On y va après le secondaire. ¦ You go there after high school. ¦ Se va después de la secundaria. ¦ 中学毕业后去那里。 ¦ 中学のあとに行くところ。
+Quelle langue parlent les Inuits du Nunavik ? ¦ What language do the Inuit of Nunavik speak? ¦ ¿Qué lengua hablan los inuit de Nunavik? ¦ 努纳维克的因纽特人说什么语言？ ¦ ヌナビクのイヌイットが話すことばは？
+L’inuktitut ¦ Inuktitut ¦ El inuktitut ¦ 因纽特语 ¦ イヌクティトゥット語
+Le mi’kmaq ¦ Mi’kmaq ¦ El mi’kmaq ¦ 米克马克语 ¦ ミクマク語
+Le wendat ¦ Wendat ¦ El wendat ¦ 温达特语 ¦ ウェンダット語
+L’innu ¦ Innu ¦ El innu ¦ 因努语 ¦ イヌー語
+Son nom ressemble au mot « Inuit ». ¦ Its name looks like the word “Inuit”. ¦ Su nombre se parece a la palabra «inuit». ¦ 它的名字很像“因纽特”。 ¦ 「イヌイット」ににた名前だよ。
+Qui mène la nationalisation de l’électricité vers 1962 ? ¦ Who leads the nationalization of electricity around 1962? ¦ ¿Quién dirige la nacionalización de la electricidad hacia 1962? ¦ 1962年前后，谁主持电力国有化？ ¦ 1962年ごろ、電気の国有化を進めたのは？
+René Lévesque ¦ René Lévesque ¦ René Lévesque ¦ 勒内·莱韦克 ¦ ルネ・レヴェック
+Wilfrid Laurier ¦ Wilfrid Laurier ¦ Wilfrid Laurier ¦ 威尔弗里德·劳里埃 ¦ ウィルフリッド・ローリエ
+Maurice Duplessis ¦ Maurice Duplessis ¦ Maurice Duplessis ¦ 莫里斯·迪普莱西 ¦ モーリス・デュプレシ
+Jean Talon ¦ Jean Talon ¦ Jean Talon ¦ 让·塔隆 ¦ ジャン・タロン
+Jean Lesage ¦ Jean Lesage ¦ Jean Lesage ¦ 让·勒萨热 ¦ ジャン・ルサージュ
+Robert Bourassa ¦ Robert Bourassa ¦ Robert Bourassa ¦ 罗贝尔·布拉萨 ¦ ロベール・ブラサ
+Il deviendra premier ministre en 1976. ¦ He will become premier in 1976. ¦ Será primer ministro en 1976. ¦ 他在1976年成为省长。 ¦ 1976年に首相になるよ。
+Sous quel premier ministre annonce-t-on le projet de la Baie-James ? ¦ Under which premier is the James Bay project announced? ¦ ¿Con qué primer ministro se anuncia el proyecto de la Bahía James? ¦ 詹姆斯湾工程是哪位省长时宣布的？ ¦ ジェームズ湾計画が発表された時の首相は？
+Il est élu en 1970. ¦ He is elected in 1970. ¦ Es elegido en 1970. ¦ 他在1970年当选。 ¦ 1970年にえらばれたよ。
+Quels peuples vivent depuis toujours près de la Baie-James ? ¦ Which peoples have always lived near James Bay? ¦ ¿Qué pueblos viven desde siempre cerca de la Bahía James? ¦ 哪些民族一直生活在詹姆斯湾附近？ ¦ ジェームズ湾の近くに昔からくらす人々は？
+Les Cris et les Inuits ¦ The Cree and the Inuit ¦ Los cri y los inuit ¦ 克里人和因纽特人 ¦ クリーとイヌイット
+Les Wendats ¦ The Wendat ¦ Los wendat ¦ 温达特人 ¦ ウェンダット
+Ils ont signé une convention en 1975. ¦ They signed an agreement in 1975. ¦ Firmaron un convenio en 1975. ¦ 他们在1975年签了协定。 ¦ 1975年に協定を結んだよ。
+À quoi sert la Voie maritime du Saint-Laurent ? ¦ What is the St. Lawrence Seaway for? ¦ ¿Para qué sirve la Vía Marítima del San Lorenzo? ¦ 圣劳伦斯航道有什么用？ ¦ セントローレンス海路は何のため？
+À faire passer de grands navires ¦ To let big ships through ¦ Para que pasen grandes navíos ¦ 让大船通过 ¦ 大きな船を通すため
+À produire du blé ¦ To grow wheat ¦ Para producir trigo ¦ 生产小麦 ¦ 小麦を作るため
+À relier des autoroutes ¦ To connect highways ¦ Para unir autopistas ¦ 连接高速公路 ¦ 高速道路をつなぐため
+À protéger les terres agricoles ¦ To protect farmland ¦ Para proteger las tierras agrícolas ¦ 保护农田 ¦ 農地を守るため
+Elle a des écluses. ¦ It has locks. ¦ Tiene esclusas. ¦ 它有船闸。 ¦ こう門があるよ。
+Quelle loi de 1978 protège les terres agricoles ? ¦ Which 1978 law protects farmland? ¦ ¿Qué ley de 1978 protege las tierras agrícolas? ¦ 1978年哪部法律保护农田？ ¦ 農地を守る1978年の法律は？
+La loi sur le zonage agricole ¦ The agricultural zoning law ¦ La ley de zonificación agrícola ¦ 农业区划法 ¦ 農業区域法
+La charte des droits ¦ The charter of rights ¦ La carta de derechos ¦ 权利宪章 ¦ 権利の憲章
+La loi sur l’école obligatoire ¦ The compulsory school law ¦ La ley de la escuela obligatoria ¦ 义务教育法 ¦ 義務教育法
+La loi sur les cégeps ¦ The cégep law ¦ La ley de los cégeps ¦ 大学预科法 ¦ セジェップ法
+Elle empêche de construire partout. ¦ It stops people from building everywhere. ¦ Impide construir en todas partes. ¦ 它不让人到处盖房子。 ¦ どこにでも建てられないようにするよ。
+Comment appelle-t-on la distance du centre au bord d’un cercle ? ¦ What is the distance from the centre to the edge of a circle called? ¦ ¿Cómo se llama la distancia del centro al borde de un círculo? ¦ 从圆心到圆边的距离叫什么？ ¦ 円の中心からはしまでの長さは？
+Le rayon ¦ The radius ¦ El radio ¦ 半径 ¦ 半径
+Le diamètre ¦ The diameter ¦ El diámetro ¦ 直径 ¦ 直径
+La circonférence ¦ The circumference ¦ La circunferencia ¦ 圆周 ¦ 円周
+L’angle au centre ¦ The central angle ¦ El ángulo central ¦ 圆心角 ¦ 中心角
+C’est la moitié du diamètre. ¦ It is half the diameter. ¦ Es la mitad del diámetro. ¦ 它是直径的一半。 ¦ 直径の半分だよ。
+Quel triangle a trois côtés égaux ? ¦ Which triangle has three equal sides? ¦ ¿Qué triángulo tiene tres lados iguales? ¦ 哪种三角形三条边都相等？ ¦ 三つの辺が等しい三角形は？
+Équilatéral ¦ Equilateral ¦ Equilátero ¦ 等边三角形 ¦ 正三角形
+Isocèle ¦ Isosceles ¦ Isósceles ¦ 等腰三角形 ¦ 二等辺三角形
+Scalène ¦ Scalene ¦ Escaleno ¦ 不等边三角形 ¦ 不等辺三角形
+Rectangle ¦ Right ¦ Rectángulo ¦ 直角三角形 ¦ 直角三角形
+On y entend le mot « égal ». ¦ You can hear the word “equal” in it. ¦ Se oye la idea de «igual». ¦ 名字里有“等”字。 ¦ 「等しい」という意味だよ。
+On lance une pièce : pile cinq fois de suite. Au prochain lancer… ¦ A coin is tossed: tails five times in a row. On the next toss… ¦ Se lanza una moneda: cruz cinco veces seguidas. En el próximo lanzamiento… ¦ 抛硬币，连续五次反面。下一次…… ¦ コインで五回つづけてうら。つぎは…
+pile et face ont autant de chances ¦ heads and tails are equally likely ¦ cara y cruz tienen la misma probabilidad ¦ 正反面机会一样 ¦ 表もうらも同じ確率
+ce sera face ¦ it will be heads ¦ será cara ¦ 会是正面 ¦ 表になる
+ce sera pile ¦ it will be tails ¦ será cruz ¦ 会是反面 ¦ うらになる
+c’est impossible à lancer ¦ it cannot be tossed ¦ no se puede lanzar ¦ 没法抛 ¦ 投げられない
+La pièce n’a pas de mémoire. ¦ The coin has no memory. ¦ La moneda no tiene memoria. ¦ 硬币没有记忆。 ¦ コインは前のことをおぼえていないよ。
+Arrondis # à la dizaine de mille près. ¦ Round # to the nearest ten thousand. ¦ Redondea # a la decena de millar. ¦ 把#四舍五入到万位。 ¦ #を一万の位までのがい数にしよう。
+Arrondis # à la centaine de mille près. ¦ Round # to the nearest hundred thousand. ¦ Redondea # a la centena de millar. ¦ 把#四舍五入到十万位。 ¦ #を十万の位までのがい数にしよう。
+Multiplie par les unités, puis par les dizaines. ¦ Multiply by the ones, then by the tens. ¦ Multiplica por las unidades y luego por las decenas. ¦ 先乘个位，再乘十位。 ¦ 一の位をかけて、それから十の位。
+Le reste devient des dixièmes, puis des centièmes. ¦ The remainder becomes tenths, then hundredths. ¦ El resto se convierte en décimas y luego en centésimas. ¦ 余数变成十分位，再变成百分位。 ¦ あまりは小数第一位、第二位へ。
+D’abord les parenthèses, puis la puissance, puis la multiplication. ¦ Brackets first, then the power, then the multiplication. ¦ Primero los paréntesis, luego la potencia, luego la multiplicación. ¦ 先算括号，再算乘方，再算乘法。 ¦ まずかっこ、つぎに累乗、それからかけ算。
+On multiplie # par lui-même. ¦ Multiply # by itself. ¦ Se multiplica # por sí mismo. ¦ 用#乘它自己。 ¦ #に同じ数をかけるよ。
+Combien font #/# de # ? ¦ What is #/# of #? ¦ ¿Cuánto es #/# de #? ¦ #/#，总数是#，等于多少？ ¦ #/#かける#はいくつ？
+Partage # en #, puis prends-en #. ¦ Share # into #, then take #. ¦ Reparte # en # y toma #. ¦ 把#分成#份，再取#份。 ¦ #を#つに分けて、#つとろう。
+Mets-les d’abord sur le même dénominateur. ¦ Give them the same denominator first. ¦ Ponlas primero con el mismo denominador. ¦ 先通分。 ¦ まず分母をそろえよう。
+#/# est égal à… ¦ #/# is equal to… ¦ #/# es igual a… ¦ #/#等于…… ¦ #/#と等しいのは…
+Cherche d’abord combien vaut une seule part de # %. ¦ First find what one share of # % is worth. ¦ Busca primero cuánto vale una sola parte de # %. ¦ 先算# %里的一份是多少。 ¦ まず# %を分けた一つ分をさがそう。
+Quelle est la moyenne de # ; # ; # ; # ? ¦ What is the average of #; #; #; #? ¦ ¿Cuál es el promedio de #; #; #; #? ¦ #、#、#、#的平均数是多少？ ¦ #、#、#、#の平均は？
+Additionne tout, puis divise par le nombre de données. ¦ Add everything, then divide by how many there are. ¦ Suma todo y divide entre la cantidad de datos. ¦ 全部加起来，再除以个数。 ¦ 全部たして、こ数でわろう。
+Quel nombre est divisible par # ? ¦ Which number is divisible by #? ¦ ¿Qué número es divisible entre #? ¦ 哪个数能被#整除？ ¦ #でわり切れる数は？
+Additionne les chiffres du nombre. ¦ Add the digits of the number. ¦ Suma las cifras del número. ¦ 把各位数字加起来。 ¦ 数字を全部たしてみよう。
+Regarde les derniers chiffres. ¦ Look at the last digits. ¦ Mira las últimas cifras. ¦ 看最后几位。 ¦ さいごの数字を見よう。
+Chaque zéro déplace la virgule d’un rang. ¦ Each zero moves the decimal point one place. ¦ Cada cero mueve el punto decimal un lugar. ¦ 每个零让小数点移一位。 ¦ 0一つで小数点が一つ動くよ。
+Décompose # en facteurs premiers. ¦ Break # into prime factors. ¦ Descompón # en factores primos. ¦ 把#分解质因数。 ¦ #を素因数分解しよう。
+Tous les facteurs doivent être premiers. ¦ All the factors must be prime. ¦ Todos los factores deben ser primos. ¦ 每个因数都必须是质数。 ¦ 因数は全部、素数だよ。
+Un pont de navire mesure # m sur # m. Quelle est son aire ? ¦ A ship’s deck is # m by # m. What is its area? ¦ La cubierta de un navío mide # m por # m. ¿Cuál es su área? ¦ 甲板长# m、宽# m，面积是多少？ ¦ 船のかんぱんは# mかける# m。面積は？
+Aire d’un rectangle : longueur × largeur, en mètres carrés. ¦ Area of a rectangle: length × width, in square metres. ¦ Área de un rectángulo: largo × ancho, en metros cuadrados. ¦ 长方形面积：长 × 宽，单位平方米。 ¦ 長方形の面積：たて × よこ、平方メートル。
+Un conteneur mesure # m × # m × # m. Quel est son volume ? ¦ A container is # m × # m × # m. What is its volume? ¦ Un contenedor mide # m × # m × # m. ¿Cuál es su volumen? ¦ 集装箱# m × # m × # m，体积是多少？ ¦ コンテナは# m × # m × # m。体積は？
+Volume : longueur × largeur × hauteur, en mètres cubes. ¦ Volume: length × width × height, in cubic metres. ¦ Volumen: largo × ancho × alto, en metros cúbicos. ¦ 体积：长 × 宽 × 高，单位立方米。 ¦ 体積：たて × よこ × 高さ、立方メートル。
+Combien de grammes dans # kg ? ¦ How many grams in # kg? ¦ ¿Cuántos gramos hay en # kg? ¦ # kg有多少克？ ¦ # kgは何グラム？
+Un kilogramme, c’est # g. ¦ A kilogram is # g. ¦ Un kilogramo son # g. ¦ 一千克是# g。 ¦ 一キログラムは# g。
+Le cargo entre dans l’écluse à # h #. Il lui faut # h # min. À quelle heure sort-il ? ¦ The cargo ship enters the lock at # h #. It needs # h # min. When does it leave? ¦ El carguero entra en la esclusa a las # h #. Necesita # h # min. ¿A qué hora sale? ¦ 货船# h #进船闸，需要# h # min。几点出来？ ¦ 貨物船は# h #にこう門に入る。かかる時間は# h # min。出るのは何時？
+Dès que tu as # minutes, cela fait une heure de plus. ¦ Every # minutes makes one more hour. ¦ Cada # minutos forman una hora más. ¦ 满#分钟就多一小时。 ¦ #分たまると、一時間ふえるよ。
+Combien de mètres dans # km ? ¦ How many metres in # km? ¦ ¿Cuántos metros hay en # km? ¦ # km有多少米？ ¦ # kmは何メートル？
+Un kilomètre, c’est # m. ¦ A kilometre is # m. ¦ Un kilómetro son # m. ¦ 一千米是# m。 ¦ 一キロメートルは# m。
+Combien de centimètres cubes dans # dm³ ? ¦ How many cubic centimetres in # dm³? ¦ ¿Cuántos centímetros cúbicos hay en # dm³? ¦ # dm³有多少立方厘米？ ¦ # dm³は何立方センチメートル？
+Un décimètre cube, c’est # cm × # cm × # cm. ¦ A cubic decimetre is # cm × # cm × # cm. ¦ Un decímetro cúbico son # cm × # cm × # cm. ¦ 一立方分米是# cm × # cm × # cm。 ¦ 一立方デシメートルは# cm × # cm × # cm。
+Au Nunavik, il fait # °C. Place cette température. ¦ In Nunavik it is # °C. Place this temperature. ¦ En Nunavik hace # °C. Coloca esta temperatura. ¦ 努纳维克气温# °C，标出这个温度。 ¦ ヌナビクは# °C。この温度をおこう。
+Au Nunavik, il fait −# °C. Place cette température. ¦ In Nunavik it is −# °C. Place this temperature. ¦ En Nunavik hace −# °C. Coloca esta temperatura. ¦ 努纳维克气温−# °C，标出这个温度。 ¦ ヌナビクは−# °C。この温度をおこう。
+Chaque bond vaut # degrés. ¦ Each jump is # degrees. ¦ Cada salto vale # grados. ¦ 每一格是#度。 ¦ 一めもりは#度。
+Chaque bond vaut un centième. ¦ Each jump is one hundredth. ¦ Cada salto vale una centésima. ¦ 每一格是百分之一。 ¦ 一めもりは百分の一。
+Chaque bond vaut cent mille. ¦ Each jump is one hundred thousand. ¦ Cada salto vale cien mil. ¦ 每一格是十万。 ¦ 一めもりは十万。
+Place # %. ¦ Place # %. ¦ Coloca # %. ¦ 标出# %。 ¦ # %をおこう。
+La moitié, c’est # %. ¦ Half is # %. ¦ La mitad es # %. ¦ 一半是# %。 ¦ 半分は# %。
+Cette fraction est plus grande que #. ¦ This fraction is greater than #. ¦ Esta fracción es mayor que #. ¦ 这个分数大于#。 ¦ この分数は#より大きい。
+Les jumelles de #/# ¦ The twins of #/# ¦ Las gemelas de #/# ¦ #/#的双胞胎 ¦ #/#のふたご
+Attrape toutes les fractions égales. ¦ Catch all the equal fractions. ¦ Atrapa todas las fracciones iguales. ¦ 抓住所有相等的分数。 ¦ 等しい分数を全部つかまえよう。
+On multiplie le haut et le bas par le même nombre. ¦ Multiply the top and the bottom by the same number. ¦ Se multiplican arriba y abajo por el mismo número. ¦ 上下同时乘以同一个数。 ¦ 上と下に同じ数をかけよう。
+Jumelle ! Il en reste encore. ¦ A twin! There are more. ¦ ¡Gemela! Todavía quedan. ¦ 双胞胎！还有呢。 ¦ ふたごだ！まだあるよ。
+Divisibles par # ¦ Divisible by # ¦ Divisibles entre # ¦ 能被#整除 ¦ #でわり切れる数
+Essaie de partager le nombre. ¦ Try sharing the number out. ¦ Intenta repartir el número. ¦ 试着把这个数分一分。 ¦ 数を分けてみよう。
+Plus petits que −# ¦ Less than −# ¦ Menores que −# ¦ 小于−# ¦ −#より小さい数
+Plus on descend sous zéro, plus c’est petit. ¦ The further below zero, the smaller it is. ¦ Cuanto más bajo cero, más pequeño es. ¦ 零以下越往下，数越小。 ¦ 0より下へ行くほど小さいよ。
