@@ -1,0 +1,22 @@
+/* ---------------------------------------------------------------------------
+   THE LAB'S OWN VOICE. Every fixed line (voix/lignes.json) has been said once by
+   the voice made in the studio and kept as voix/<id>.m4a; the id is the hash of
+   the words. To add a line: write it in voix/lignes.json and push: the relay on
+   the Mac mini says it (server/relay.js, makeLines) and leaves it in
+   server/voix-out/; make it small, put it in voix/. Until then, or for words that
+   are not fixed, the browser's own French voice says it.
+
+     say(text)   one line at a time: a new one stops the last
+     hush()
+   --------------------------------------------------------------------------- */
+export const lineId = t => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(t)) h = Math.imul(h ^ b, 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
+const here = new URL('./voix/', import.meta.url), kept = new Map(); let src = null, turn = 0, list = null;
+const ids = () => list || (list = fetch(new URL('ids.json', here)).then(r => r.ok ? r.json() : []).then(a => new Set(a)).catch(() => { list = null; return new Set(); }));
+const context = () => { try { const a = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()); if (a.state !== 'running') a.resume().catch(() => {}); return a; } catch (_) { return null; } };
+const read = async (ac, id) => { if (!kept.has(id)) kept.set(id, fetch(new URL(id + '.m4a', here)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(e => { kept.delete(id); throw e; })); return kept.get(id); };
+const browser = t => { try { const S = window.speechSynthesis; if (!S) return false; S.cancel(); const u = new SpeechSynthesisUtterance(t), v = S.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; S.speak(u); return true; } catch (_) { return false; } };
+export const hush = () => { turn++; try { src && src.stop(); } catch (_) {} src = null; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (_) {} };
+export function ready(lines) { const ac = context(); if (ac) ids().then(s => { for (const t of lines) if (s.has(lineId(t))) read(ac, lineId(t)).catch(() => {}); }); }
+export function say(t) { hush(); const me = turn, ac = context(), id = lineId(t);
+  (async () => { if (!ac || !(await ids()).has(id)) throw 0; const b = await read(ac, id); if (me !== turn) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.25; s.connect(g).connect(ac.destination); s.onended = () => { if (src === s) src = null; }; s.start(); src = s; })().catch(() => { if (me === turn) browser(t); });
+  return true; }

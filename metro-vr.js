@@ -11,6 +11,7 @@
 
    mount({ …streetRoom, at: () => stop to start from, surface: id => up to the street, goto: name => which company you are in })
    --------------------------------------------------------------------------- */
+import { say } from './voix-lab.js';
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
@@ -62,7 +63,7 @@ export function mount(ctx) {
   const S = { cur: stopAt(ctx.at ? ctx.at() : 'centre'), next: null, dest: null, ride: false, phase: -1, said: '', doorK: 0, gone: false, skew: 0, v: 0 }; const cam = new THREE.Vector3(); let lastRay = null;
   const nextOf = () => S.dest !== null && S.dest !== S.cur ? S.dest : (S.cur + 1) % N;
   const choose = i => { if (i === null) return; click(); if (S.ride && S.next !== null && now() < RUN / 2 - 2 && i !== S.cur) { S.dest = i; S.next = i; if (coming && coming.i !== i) { coming.free(); coming = null; } } else S.dest = i === S.cur && !S.ride ? null : i; if (S.dest !== null && K.speak) K.speak((S.ride ? 'Direct jusqu’à : ' : 'Le prochain train va directement à : ') + STOPS[S.dest].n); };
-  const K = { speak: txt => { try { const V = window.speechSynthesis; if (!V) return; V.cancel(); const u = new SpeechSynthesisUtterance(txt), v = V.getVoices().filter(v => /^fr/i.test(v.lang)); u.lang = 'fr-CA'; u.voice = v.find(v => /fr[-_]CA/i.test(v.lang)) || v[0] || null; u.rate = .95; V.speak(u); } catch (_) {} } };
+  const K = { speak: say };
   const now = () => ((Date.now() / 1000 + S.skew) % CYCLE + CYCLE) % CYCLE;
   /* the way the train covers the ground: eased away, steady, eased in */
   const TA = 7.5, VM = GAP / (RUN - TA), ease = u => u * u * u - u * u * u * u / 2, path = p => p <= 0 ? 0 : p >= RUN ? GAP : p < TA ? VM * TA * ease(p / TA) : p > RUN - TA ? GAP - VM * TA * ease((RUN - p) / TA) : VM * TA / 2 + VM * (p - TA), speed = p => { const s = u => u * u * (3 - 2 * u); return p <= 0 || p >= RUN ? 0 : p < TA ? s(p / TA) * VM : p > RUN - TA ? s((RUN - p) / TA) * VM : VM; };
