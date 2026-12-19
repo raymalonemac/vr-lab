@@ -11,9 +11,12 @@
    --------------------------------------------------------------------------- */
 import { kit } from './town-rooms.js';
 import { swarm } from './town-rooms2.js';
-import { say, hush } from './voix-lab.js';
+import { say as sayOne, sayAll, hush, recorded } from './voix-lab.js';
+import { parts } from './quiz-voix.js';
 import { tr, lang, wrapWords, onLang } from './lang.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", "Avenir Next", Arial, sans-serif';
+/* said aloud: whole when it has no number; otherwise in pieces, if they are all recorded */
+const say = fr => { const t = tr(String(fr)), L = parts(t, lang()); if (L.length === 1 && L[0] === t) return sayOne(fr); const me = ++saying; hush(); recorded(L).then(ok => { if (me !== saying) return; if (ok) sayAll(L, { rate: 1.06, gap: 20 }); else sayOne(fr); }); }; let saying = 0;
 export const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), one = a => a[Math.floor(Math.random() * a.length)], mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* words in the language of the moment, then the numbers the way that language writes them: 47 308 and 0,25 in French */
 export const words = s => { let t = tr(String(s)); if (!/^(fr|es)$/.test(lang()) || lang() === 'es') t = t.replace(/(\d),(\d)/g, '$1.$2'); return t.replace(/\d{5,}/g, m => m.replace(/\B(?=(\d{3})+$)/g, '\u00a0')); };
@@ -61,7 +64,7 @@ export function mountHall(ctx, O) {
   let B = {}; const paint = () => { const g = bc.getContext('2d'), w = 1536, h = 512; g.clearRect(0, 0, w, h); g.fillStyle = C.panel; g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 54); g.fill(); g.lineWidth = 6; g.strokeStyle = C.glow; g.shadowColor = C.glow; g.shadowBlur = 20; g.stroke(); g.shadowBlur = 0;
     g.fillStyle = C.soft; fit(g, B.title || '', w / 2, 66, w - 520, 60, 46, 24, 700); if (B.n) for (let i = 0; i < B.n; i++) { g.fillStyle = i < B.i ? '#ffd75a' : i === B.i ? '#ffffff' : 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(w - 60 - (B.n - 1 - i) * 30, 66, i === B.i ? 11 : 8, 0, 7); g.fill(); }
     g.fillStyle = '#ffffff'; fit(g, B.q || '', w / 2, B.hint ? 225 : 275, w - 130, B.hint ? 210 : 320, B.big || 104, 30, 800); if (B.hint) { g.fillStyle = B.good ? '#8dffb8' : '#ffd75a'; fit(g, B.hint, w / 2, 412, w - 150, 120, 54, 26, 600); } bt.needsUpdate = true; };
-  const tell = (q, o = {}) => { B = { ...B, hint: '', good: false, big: 0, ...o, q }; paint(); if (o.say !== false && !/\d/.test(q) && q) say(q); };
+  const tell = (q, o = {}) => { B = { ...B, hint: '', good: false, big: 0, ...o, q }; paint(); if (o.say !== false && q) say(q); };
   const hint = (s, good = false) => { B.hint = s; B.good = good; paint(); };
 
   /* ---- slabs: thick glassy tiles with words on them, to press ---- */
@@ -85,7 +88,7 @@ export function mountHall(ctx, O) {
 
   /* ---- the worlds in their bubbles ---- */
   const hub = new THREE.Group(); group.add(hub); const N = O.games.length, glassM = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .16, roughness: .03, metalness: .4, envMap: MATS.plain.envMap, envMapIntensity: 2.2, depthWrite: false }) : null, ballG = new THREE.SphereGeometry(.46, low ? 20 : 36, low ? 14 : 24);
-  const signs = [], ports = O.games.map((G, i) => { const span = Math.min(3.9, N * .31), a = N > 1 ? -span / 2 + span * i / (N - 1) : 0, r = 4.7, x = Math.sin(a) * r, z = 1.1 - Math.cos(a) * r, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = -a; hub.add(p); const c = C.ring[i % C.ring.length];
+  const signs = [], ports = O.games.map((G, i) => { const span = Math.min(4.2, N * .31), a = N > 1 ? -span / 2 + span * i / (N - 1) : 0, r = N > 13 ? 5.1 : 4.7, x = Math.sin(a) * r, z = 1.1 - Math.cos(a) * r, p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = -a; hub.add(p); const c = C.ring[i % C.ring.length];
     const st = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.5, 0], [.52, .04], [.3, .12], [.2, .3], [.18, .62], [.3, .76], [.36, .82], [.3, .84], [0, .84]].map(q => new THREE.Vector2(...q)), low ? 20 : 40), new THREE.MeshStandardMaterial({ color: C.stand, roughness: .25, metalness: .6, envMap: MATS.plain.envMap })); p.add(st);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.36, .022, 10, 48).rotateX(P / 2), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); ring.position.y = .83; p.add(ring);
     const b = new THREE.Group(); b.position.y = 1.36; p.add(b); const glass = new THREE.Mesh(ballG, glassM.clone()); glass.material.color.set(c).lerp(col('#fff'), .5); glass.renderOrder = 5; b.add(glass); const inner = new THREE.Group(); b.add(inner); try { G.bubble({ THREE, GEOS, MATS, low, c, C }, inner); } catch (e) { console.warn('bubble', G.id, e); }

@@ -10,6 +10,7 @@
    --------------------------------------------------------------------------- */
 import { carSkin } from './car-skin.js';
 import { block } from './soft.js';
+import { BEACON } from './beacon.js';
 import { crowd } from './people/crowd.js';
 
 /* a patrol car, smooth all round: forward is +x, wheels on y 0 */
@@ -102,14 +103,14 @@ export function cityPolice(K) {
   const face = (p, yaw, k) => { const d = Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)); p.yaw += d * k; };
   const arrest = () => { if (S) return; folk.preload(['cop1', 'cop2', 'cop3']); garage(); S = plan(); const rig = camera.parent; S.hold = [rig.position.x, rig.position.y, rig.position.z]; siren.on(); if (K.traffic) K.traffic.siren = S.a[0] && S.town ? { x: S.O[0] } : { x: null }; };
   const done = () => { if (!S || S.gone) return; S.gone = true; siren.off(); if (K.jailed) K.jailed(); else reset(); };
-  const reset = () => { if (!S) return; S = null; siren.off(); folk.clear(); if (kit) for (const c of kit) c.g.visible = false; if (K.traffic) K.traffic.siren = null; };
-  const GOES = 6.2;
+  const reset = () => { if (!S) return; S = null; siren.off(); BEACON.set(0, 0, -99, 0, 0); BEACON.set(1, 0, -99, 0, 0); folk.clear(); if (kit) for (const c of kit) c.g.visible = false; if (K.traffic) K.traffic.siren = null; };
+  const GOES = 6.2, bw = new THREE.Vector3();
   ticks.push((t, dt) => { if (!S) return; const s = S, d = Math.min(dt, .1), rig = camera.parent; s.t += d;
     if (!s.gone) { rig.position.set(...s.hold); }                                                         /* nobody runs from the police */
     let all = true;
     s.cars.forEach((c, i) => { const g = kit[i], u = Math.max(0, Math.min(1, (s.t - c.late) / GOES)), e = 1 - Math.pow(1 - u, 2.2), along = c.from + (c.u - c.from) * e, left = Math.abs(c.u - along), k = Math.max(0, 1 - left / 11), q = k * k * (3 - 2 * k), p = c.at(along, c.w * q), dy = Math.atan2(Math.sin(c.end.yaw - c.go), Math.cos(c.end.yaw - c.go)); if (u < 1) all = false;
       g.g.visible = u > 0; const h = hAt(p[0], p[1]); g.g.position.set(p[0], RY + h, p[1]); g.g.rotation.y = c.go + dy * q;
-      const f = .5 + .5 * Math.sin(t * 8.2 + i * 1.3), r = f * f * (3 - 2 * f), b = 1 - r; g.red.color.setRGB(.25 + r * 1.2, .02 + r * .1, .02 + r * .1); g.blue.color.setRGB(.02 + b * .12, .06 + b * .3, .3 + b * 1.3); g.gr.material.opacity = r * .9; g.gb.material.opacity = b * .9; g.pool.material.color.setRGB(r * .7, .04, b * .8); g.pool.material.opacity = .45; });
+      const f = .5 + .5 * Math.sin(t * 8.2 + i * 1.3), r = f * f * (3 - 2 * f), b = 1 - r; g.red.color.setRGB(.25 + r * 1.2, .02 + r * .1, .02 + r * .1); g.blue.color.setRGB(.02 + b * .12, .06 + b * .3, .3 + b * 1.3); g.gr.material.opacity = r * .9; g.gb.material.opacity = b * .9; g.pool.material.color.setRGB(r * .7, .04, b * .8); g.pool.material.opacity = .45; if (i < 2 && u > 0) { bw.set(p[0], RY + h + 1.9, p[1]); group.localToWorld(bw); BEACON.set(i, bw.x, bw.y, bw.z, K.isDay && K.isDay() ? .28 : .9, t * (i ? -8.2 : 8.2) + i); } });
     if (!s.gone) siren.vol(all ? 0 : .012 + .05 * Math.min(1, s.t / GOES));
     if (all && s.st === 0) { s.st = 1; s.when = s.t; stations(s); siren.vol(0); if (K.speak) K.speak('Police ! Un instant, s’il te plaît.'); }
     if (s.st === 0 && s.t > .6 && s.t < 3.4 && !xr() && K.setYaw) turn(s.n, d);
