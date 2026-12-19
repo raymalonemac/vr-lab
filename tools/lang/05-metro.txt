@@ -1,0 +1,50 @@
+Ligne Boréale ¦ Northern Line ¦ Línea Boreal ¦ 北极线 ¦ ボレアル線
+Touche un arrêt : le train y va directement ¦ Touch a stop: the train goes straight there ¦ Toca una parada: el tren va directo ¦ 点一个车站，火车直接开到 ¦ 駅をタッチすると、まっすぐ行くよ
+Tu es ici ¦ You are here ¦ Estás aquí ¦ 你在这里 ¦ いまここ
+Prochain arrêt ¦ Next stop ¦ Próxima parada ¦ 下一站 ¦ つぎの駅
+Prochain arrêt : {} ¦ Next stop: {} ¦ Próxima parada: {} ¦ 下一站：{} ¦ つぎは{}
+Choisir un arrêt ¦ Choose a stop ¦ Elegir una parada ¦ 选择车站 ¦ 駅を選ぶ
+Monter vers la sortie ¦ Up to the exit ¦ Subir a la salida ¦ 上楼到出口 ¦ 出口へ上がる
+Direct jusqu’à : {} ¦ Direct to: {} ¦ Directo a: {} ¦ 直达：{} ¦ {}まで直行
+Le prochain train va directement à : {} ¦ The next train goes straight to: {} ¦ El próximo tren va directo a: {} ¦ 下一班车直达：{} ¦ つぎの電車は{}まで直行です
+S’asseoir ¦ Sit down ¦ Sentarse ¦ 坐下 ¦ すわる
+monte quand les portes s’ouvrent ¦ get on when the doors open ¦ sube cuando se abran las puertas ¦ 车门打开时上车 ¦ ドアが開いたら乗ってね
+touche un arrêt sur une carte pour y aller directement ¦ touch a stop on a map to go straight there ¦ toca una parada en un mapa para ir directo ¦ 在地图上点车站可直达 ¦ 地図の駅をタッチすると直行
+l’escalier roulant monte à la rue ¦ the escalator goes up to the street ¦ la escalera mecánica sube a la calle ¦ 扶梯通往街道 ¦ エスカレーターで通りへ
+en métro, c’est tout près ¦ by metro, it’s close ¦ en metro, está cerca ¦ 坐地铁，很近 ¦ 地下鉄ならすぐそこ
+Centre-Ville ¦ Downtown ¦ Centro ¦ 市中心 ¦ 街の中心
+cinéma, pub et boutiques ¦ cinema, pub and shops ¦ cine, pub y tiendas ¦ 电影院、酒吧和商店 ¦ 映画館、パブ、お店
+Jardin d’Hiver ¦ Winter Garden ¦ Jardín de Invierno ¦ 冬日花园 ¦ 冬の庭園
+la serre aux papillons ¦ the butterfly greenhouse ¦ el invernadero de mariposas ¦ 蝴蝶温室 ¦ ちょうちょの温室
+L’Hôpital ¦ The Hospital ¦ El Hospital ¦ 医院 ¦ 病院
+des gens qui prennent soin de toi ¦ people who take care of you ¦ gente que te cuida ¦ 照顾你的人 ¦ みんなを守る人たち
+Montagnes Russes ¦ Roller Coaster ¦ Montaña Rusa ¦ 过山车 ¦ ジェットコースター
+attache ta tuque ¦ hold on to your hat ¦ agárrate el gorro ¦ 抓紧帽子 ¦ ぼうしをおさえて
+Vallée des Dinos ¦ Dino Valley ¦ Valle de los Dinos ¦ 恐龙谷 ¦ 恐竜の谷
+ils sont gentils ¦ they’re friendly ¦ son amables ¦ 它们很友好 ¦ みんなやさしいよ
+Le Camping ¦ The Campsite ¦ El Camping ¦ 露营地 ¦ キャンプ場
+guimauves et étoiles ¦ marshmallows and stars ¦ malvaviscos y estrellas ¦ 棉花糖和星星 ¦ マシュマロと星空
+Parc du Kiosque ¦ Bandstand Park ¦ Parque del Quiosco ¦ 凉亭公园 ¦ あずまや公園
+balançoires et pique-nique ¦ swings and picnics ¦ columpios y picnic ¦ 秋千和野餐 ¦ ブランコとピクニック
+Le Grand Pont ¦ The Great Bridge ¦ El Gran Puente ¦ 大桥 ¦ 大きな橋
+l’acier vert sur la rivière ¦ green steel over the river ¦ acero verde sobre el río ¦ 河上的绿色钢桥 ¦ 川にかかる緑の橋
+La Cascade ¦ The Waterfall ¦ La Cascada ¦ 瀑布 ¦ 滝
+l’eau qui descend de la montagne ¦ water coming down the mountain ¦ el agua que baja de la montaña ¦ 从山上流下的水 ¦ 山からおりてくる水
+la ville et les montagnes russes ¦ the city and the roller coaster ¦ la ciudad y la montaña rusa ¦ 城市和过山车 ¦ 街とジェットコースター
+L’Aéroport ¦ The Airport ¦ El Aeropuerto ¦ 机场 ¦ 空港
+petites ailes et hélices ¦ little wings and propellers ¦ alitas y hélices ¦ 小翅膀和螺旋桨 ¦ 小さなつばさとプロペラ
+Base Spatiale ¦ Space Base ¦ Base Espacial ¦ 航天基地 ¦ 宇宙基地
+cinq, quatre, trois, deux… ¦ five, four, three, two… ¦ cinco, cuatro, tres, dos… ¦ 五、四、三、二…… ¦ ご、よん、さん、に…
+poissons et piscine ¦ fish and a pool ¦ peces y piscina ¦ 鱼和游泳池 ¦ 魚とプール
+Place du Cinéma ¦ Cinema Square ¦ Plaza del Cine ¦ 电影广场 ¦ 映画広場
+moteur… ça tourne ! ¦ camera… action! ¦ cámara… ¡acción! ¦ 摄影机……开拍！ ¦ カメラ…アクション！
+Le Moulin ¦ The Windmill ¦ El Molino ¦ 风车 ¦ 風車
+le vent dans les ailes ¦ wind in the sails ¦ viento en las aspas ¦ 风吹动风车 ¦ 羽に風をうけて
+La Ferme ¦ The Farm ¦ La Granja ¦ 农场 ¦ 農場
+vaches, foin et grange rouge ¦ cows, hay and a red barn ¦ vacas, heno y granero rojo ¦ 奶牛、干草和红谷仓 ¦ 牛と干し草と赤い納屋
+Lac du Phare ¦ Lighthouse Lake ¦ Lago del Faro ¦ 灯塔湖 ¦ 灯台の湖
+le quai et la lumière ¦ the dock and the light ¦ el muelle y la luz ¦ 码头与灯光 ¦ 桟橋と光
+Le Pic Blanc ¦ White Peak ¦ El Pico Blanco ¦ 白峰 ¦ 白い峰
+glace et grand vent ¦ ice and big wind ¦ hielo y gran viento ¦ 冰与大风 ¦ 氷と強い風
+Le Manoir ¦ The Manor ¦ La Mansión ¦ 鬼屋 ¦ おばけ屋敷
+frissons garantis, sortie aussi ¦ shivers guaranteed, exit too ¦ escalofríos garantizados, salida también ¦ 保证吓人，也保证有出口 ¦ ドキドキ保証、出口も保証

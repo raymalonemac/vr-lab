@@ -1,0 +1,228 @@
+// signs, shops, vehicles, rides, metro, base
+Monter à bord ¦ Board ¦ Subir a bordo ¦ 登船 ¦ 乗りこむ
+MONTER À BORD ¦ BOARD ¦ SUBIR A BORDO ¦ 登船 ¦ 乗りこむ
+BASE ÉTOILE ¦ STAR BASE ¦ BASE ESTRELLA ¦ 星际基地 ¦ スターベース
+FUSÉES GÉANTES ¦ GIANT ROCKETS ¦ COHETES GIGANTES ¦ 巨型火箭 ¦ 巨大ロケット
+Un tour dans l’espace · 4 minutes ¦ A trip to space · 4 minutes ¦ Un viaje al espacio · 4 minutos ¦ 太空之旅 · 4 分钟 ¦ 宇宙旅行 · 4分
+ZONE # ¦ ZONE # ¦ ZONA # ¦ # 区 ¦ ゾーン#
+ALLUMAGE ¦ IGNITION ¦ ENCENDIDO ¦ 点火 ¦ 点火
+COMPTE À REBOURS ¦ COUNTDOWN ¦ CUENTA ATRÁS ¦ 倒计时 ¦ カウントダウン
+DÉCOLLAGE BIENTÔT ¦ LIFT-OFF SOON ¦ DESPEGUE PRONTO ¦ 即将发射 ¦ もうすぐ発射
+MONTÉE ¦ CLIMB ¦ ASCENSO ¦ 上升 ¦ 上昇
+SÉPARATION ¦ SEPARATION ¦ SEPARACIÓN ¦ 分离 ¦ 切りはなし
+VERS L’ORBITE ¦ TO ORBIT ¦ HACIA LA ÓRBITA ¦ 飞向轨道 ¦ 軌道へ
+EN ORBITE ¦ IN ORBIT ¦ EN ÓRBITA ¦ 在轨道上 ¦ 軌道上
+En orbite ¦ To orbit ¦ A la órbita ¦ 去轨道 ¦ 軌道へ
+Recommencer ¦ Start again ¦ Empezar de nuevo ¦ 重新开始 ¦ もう一度
+FREINAGE ¦ BRAKING ¦ FRENADO ¦ 制动 ¦ ブレーキ
+RENTRÉE ¦ RE-ENTRY ¦ REENTRADA ¦ 返回大气层 ¦ 大気圏突入
+DESCENTE ¦ DESCENT ¦ DESCENSO ¦ 下降 ¦ 降下
+ATTERRISSAGE ¦ LANDING ¦ ATERRIZAJE ¦ 着陆 ¦ 着陸
+POSÉS ¦ LANDED ¦ EN TIERRA ¦ 已着陆 ¦ 着陸した
+ALTITUDE ¦ ALTITUDE ¦ ALTITUD ¦ 高度 ¦ 高度
+VITESSE ¦ SPEED ¦ VELOCIDAD ¦ 速度 ¦ 速度
+MOTEUR ¦ ENGINE ¦ MOTOR ¦ 引擎 ¦ エンジン
+Descendre ¦ Get off ¦ Bajar ¦ 下来 ¦ おりる
+Vol vers l’orbite ¦ Flight to orbit ¦ Vuelo a la órbita ¦ 飞向轨道 ¦ 軌道へのフライト
+regarde dehors ¦ look outside ¦ mira afuera ¦ 看看外面 ¦ 外を見てね
+« En orbite » saute à la suite ¦ “To orbit” skips ahead ¦ «A la órbita» salta adelante ¦ “去轨道”可以跳过 ¦ 「軌道へ」で先にすすむ
+Bienvenue à bord ! Attache ta ceinture. ¦ Welcome aboard! Fasten your seat belt. ¦ ¡Bienvenido a bordo! Abróchate el cinturón. ¦ 欢迎登船！请系好安全带。 ¦ ようこそ！シートベルトをしめてね。
+Cinq, quatre, trois, deux, un… ¦ Five, four, three, two, one… ¦ Cinco, cuatro, tres, dos, uno… ¦ 五、四、三、二、一…… ¦ ご、よん、さん、に、いち…
+Décollage ! ¦ Lift-off! ¦ ¡Despegue! ¦ 发射！ ¦ 発射！
+Les deux propulseurs se détachent. Regarde-les partir ! ¦ The two boosters let go. Watch them leave! ¦ Los dos propulsores se separan. ¡Míralos irse! ¦ 两枚助推器分离了。看它们飞走！ ¦ 二つのブースターがはなれたよ。見て！
+Moteurs coupés. Tu es en apesanteur. ¦ Engines off. You are weightless. ¦ Motores apagados. Estás en ingravidez. ¦ 引擎关闭。你现在失重了。 ¦ エンジン停止。無重力だよ。
+Les satellites glissent un par un, et ouvrent leurs ailes au soleil ! ¦ The satellites slide out one by one, and open their wings to the sun! ¦ Los satélites salen uno por uno y abren sus alas al sol. ¦ 卫星一颗接一颗滑出，向着太阳张开翅膀！ ¦ 人工衛星がひとつずつすべり出て、太陽に羽を広げるよ！
+Regarde, Jupiter ! C’est la plus grosse de toutes les planètes. ¦ Look, Jupiter! It’s the biggest of all the planets. ¦ ¡Mira, Júpiter! Es el más grande de todos los planetas. ¦ 看，木星！它是最大的行星。 ¦ 見て、木星だよ！いちばん大きな惑星だよ。
+Et voici Saturne, avec ses beaux anneaux. ¦ And here is Saturn, with its beautiful rings. ¦ Y aquí está Saturno, con sus hermosos anillos. ¦ 这是土星，有美丽的光环。 ¦ そして土星。きれいな輪があるね。
+Là-bas, la planète rouge, c’est Mars. ¦ Over there, the red planet is Mars. ¦ Allí, el planeta rojo es Marte. ¦ 那边红色的行星是火星。 ¦ あそこの赤い星は火星だよ。
+Regarde, le Soleil se lève. ¦ Look, the Sun is rising. ¦ Mira, está saliendo el Sol. ¦ 看，太阳升起来了。 ¦ 見て、太陽がのぼるよ。
+On freine pour rentrer à la maison. ¦ We’re braking to go home. ¦ Frenamos para volver a casa. ¦ 我们减速回家。 ¦ ブレーキをかけて、おうちに帰るよ。
+On rentre dans l’atmosphère. L’air brûle tout autour de nous ! ¦ We’re entering the atmosphere. The air is burning all around us! ¦ Entramos en la atmósfera. ¡El aire arde a nuestro alrededor! ¦ 我们进入大气层了。周围的空气在燃烧！ ¦ 大気圏に入るよ。まわりの空気が燃えてる！
+C’est passé ! Voici le ciel bleu. ¦ We made it! Here is the blue sky. ¦ ¡Ya pasó! Aquí está el cielo azul. ¦ 过来了！蓝天出现了。 ¦ 抜けた！青い空だよ。
+On rallume les moteurs, pour se poser. ¦ Engines on again, for the landing. ¦ Encendemos los motores para aterrizar. ¦ 重新点火，准备着陆。 ¦ もう一度エンジンをつけて、着陸するよ。
+Posés ! Bon retour sur la Terre. ¦ Landed! Welcome back to Earth. ¦ ¡En tierra! Bienvenido de vuelta. ¦ 着陆了！欢迎回到地球。 ¦ 着陸！おかえり、地球へ。
+Prendre un vélo ¦ Take a bike ¦ Tomar una bici ¦ 骑自行车 ¦ 自転車に乗る
+Descendre du vélo ¦ Get off the bike ¦ Bajar de la bici ¦ 下车 ¦ 自転車をおりる
+Remonter sur le vélo ¦ Back on the bike ¦ Volver a la bici ¦ 再骑上去 ¦ また自転車に乗る
+En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux. ¦ Hop on! The bike slows down by itself near people. To get off, aim at the red button on the handlebar and press, whenever you like. ¦ ¡En marcha! La bici frena sola ante la gente. Para bajar, apunta al botón rojo del manillar y pulsa cuando quieras. ¦ 出发！自行车遇到行人会自动减速。想下车时，对准车把上的红色按钮按一下。 ¦ しゅっぱつ！人の前では自転車が自分でゆっくりになるよ。おりたい時は、ハンドルの赤いボタンをねらって押してね。
+Le vélo ¦ The bike ¦ La bici ¦ 自行车 ¦ 自転車
+manette gauche : pédaler, freiner ¦ left stick: pedal, brake ¦ mando izquierdo: pedalear, frenar ¦ 左摇杆：踩踏、刹车 ¦ 左スティック：こぐ、止まる
+manette droite : tourner ¦ right stick: turn ¦ mando derecho: girar ¦ 右摇杆：转弯 ¦ 右スティック：曲がる
+W A S D ou le pavé ¦ W A S D or the pad ¦ W A S D o el mando táctil ¦ W A S D 或触控摇杆 ¦ W A S Dかパッド
+bouton rouge du guidon : descendre ¦ red button on the handlebar: get off ¦ botón rojo del manillar: bajar ¦ 车把红色按钮：下车 ¦ ハンドルの赤いボタン：おりる
+Pour rentrer en ville ¦ To get back to town ¦ Para volver a la ciudad ¦ 回城的方法 ¦ 街にもどるには
+Sors ton téléphone : ¦ Take out your phone: ¦ Saca tu teléfono: ¦ 拿出手机： ¦ スマホを出して：
+la carte te ramène partout. ¦ the map takes you anywhere. ¦ el mapa te lleva a todas partes. ¦ 地图能带你去任何地方。 ¦ 地図でどこへでも行けるよ。
+Ou remonte dans la voiture : ¦ Or get back in the car: ¦ O vuelve a subir al coche: ¦ 或者回到车上： ¦ または車にもどって：
+le téléphone montre la route. ¦ the phone shows the way. ¦ el teléfono muestra el camino. ¦ 手机会指路。 ¦ スマホが道を教えるよ。
+Tu es en ville ¦ You’re in town ¦ Estás en la ciudad ¦ 你在城里 ¦ 街にいるよ
+La ville ¦ The city ¦ La ciudad ¦ 城市 ¦ 街
+Rejoins la route rose ¦ Join the pink road ¦ Toma el camino rosa ¦ 回到粉色路线 ¦ ピンクの道へ
+↱  À droite ¦ ↱  Right ¦ ↱  Derecha ¦ ↱  右转 ¦ ↱  右へ
+↰  À gauche ¦ ↰  Left ¦ ↰  Izquierda ¦ ↰  左转 ¦ ↰  左へ
+↱  À droite dans # m ¦ ↱  Right in # m ¦ ↱  Derecha en # m ¦ ↱  # 米后右转 ¦ ↱  #m先を右へ
+↰  À gauche dans # m ¦ ↰  Left in # m ¦ ↰  Izquierda en # m ¦ ↰  # 米后左转 ¦ ↰  #m先を左へ
+Tout droit ¦ Straight on ¦ Todo recto ¦ 直行 ¦ まっすぐ
+marche arrière ¦ reverse ¦ marcha atrás ¦ 倒车 ¦ バック
+Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux. ¦ Welcome to the pink car. It brakes by itself for people. To get out, aim at the orange EXIT button on the screen and press, whenever you like. ¦ Bienvenido al coche rosa. Frena solo ante la gente. Para salir, apunta al botón naranja SALIR de la pantalla y pulsa cuando quieras. ¦ 欢迎乘坐粉色汽车。它遇到行人会自动刹车。想下车时，对准屏幕上橙色的“离开”按钮按一下。 ¦ ピンクの車へようこそ。人の前では自分で止まるよ。おりたい時は、画面のオレンジの「出る」を押してね。
+Monter · la voiture rose ¦ Get in · the pink car ¦ Subir · el coche rosa ¦ 上车 · 粉色汽车 ¦ 乗る · ピンクの車
+La voiture rose ¦ The pink car ¦ El coche rosa ¦ 粉色汽车 ¦ ピンクの車
+manette gauche : avancer, reculer ¦ left stick: forward, back ¦ mando izquierdo: avanzar, retroceder ¦ 左摇杆：前进、后退 ¦ 左スティック：前、後ろ
+l’écran du tableau de bord : radio et SORTIR ¦ the dashboard screen: radio and EXIT ¦ la pantalla del tablero: radio y SALIR ¦ 仪表盘屏幕：收音机和离开 ¦ 画面：ラジオと「出る」
+TONNERRE BORÉAL ¦ NORTHERN THUNDER ¦ TRUENO BOREAL ¦ 北极雷霆 ¦ ノーザンサンダー
+Tonnerre Boréal ¦ Northern Thunder ¦ Trueno Boreal ¦ 北极雷霆 ¦ ノーザンサンダー
+Vise le bouton vert et appuie : ¦ Aim at the green button and press: ¦ Apunta al botón verde y pulsa: ¦ 对准绿色按钮按一下： ¦ 緑のボタンをねらって押すと：
+tu montes au premier rang. ¦ you get the front row. ¦ subes en primera fila. ¦ 你会坐在第一排。 ¦ いちばん前の席だよ。
+Regarde partout autour de toi. ¦ Look all around you. ¦ Mira a tu alrededor. ¦ 看看四周。 ¦ まわりを見てね。
+Retour en ville : X, ou 🗺️ au téléphone, ¦ Back to town: X, or 🗺️ on the phone, ¦ Volver a la ciudad: X, o 🗺️ en el teléfono, ¦ 回城：按 X，或手机上的 🗺️， ¦ 街へもどる：X、またはスマホの🗺️、
+puis « La rue ». ¦ then “The street”. ¦ luego «La calle». ¦ 然后选“街道”。 ¦ それから「通り」。
+Ce manège va très vite et très haut. ¦ This ride goes very fast and very high. ¦ Esta atracción va muy rápido y muy alto. ¦ 这个过山车又快又高。 ¦ とても速くて高いよ。
+Ça tourne, ça penche, ça plonge ! ¦ It turns, it tilts, it dives! ¦ ¡Gira, se inclina, cae en picado! ¦ 会转弯、倾斜、俯冲！ ¦ 曲がる、かたむく、急降下！
+Trop fort ? Vise le bouton rouge ¦ Too much? Aim at the red button ¦ ¿Demasiado? Apunta al botón rojo ¦ 受不了？对准红色按钮 ¦ こわい？赤いボタンを
+devant toi et appuie : ¦ in front of you and press: ¦ delante de ti y pulsa: ¦ 在你面前，按一下： ¦ ねらって押すと：
+le tour s’arrête tout de suite. ¦ the ride stops at once. ¦ el viaje para enseguida. ¦ 马上就会停。 ¦ すぐに止まるよ。
+Attention ! Ce manège va très vite et très haut. Si c’est trop fort, vise le gros bouton rouge juste devant toi et appuie : le tour s’arrête tout de suite. Tu peux l’arrêter quand tu veux. ¦ Careful! This ride goes very fast and very high. If it’s too much, aim at the big red button right in front of you and press: the ride stops at once. You can stop it whenever you like. ¦ ¡Atención! Esta atracción va muy rápido y muy alto. Si es demasiado, apunta al gran botón rojo delante de ti y pulsa: para enseguida. Puedes pararla cuando quieras. ¦ 注意！这个过山车又快又高。如果受不了，对准面前的红色大按钮按一下，马上就停。你随时都可以停下来。 ¦ 注意！とても速くて高いよ。こわくなったら、目の前の大きな赤いボタンをねらって押せばすぐ止まるよ。いつでも止められるよ。
+Monter · Tonnerre Boréal ¦ Get on · Northern Thunder ¦ Subir · Trueno Boreal ¦ 乘坐 · 北极雷霆 ¦ 乗る · ノーザンサンダー
+Arrêter le tour ¦ Stop the ride ¦ Parar el viaje ¦ 停下来 ¦ 止める
+tiens-toi bien ! ¦ hold tight! ¦ ¡agárrate! ¦ 抓紧了！ ¦ しっかりつかまって！
+trop fort ? vise le bouton rouge devant toi pour arrêter ¦ too much? aim at the red button in front of you to stop ¦ ¿demasiado? apunta al botón rojo delante de ti para parar ¦ 受不了？对准面前的红按钮停下 ¦ こわい？目の前の赤いボタンで止まるよ
+LA CHENILLE ¦ THE CATERPILLAR ¦ LA ORUGA ¦ 毛毛虫 ¦ いもむし
+La Chenille ¦ The Caterpillar ¦ La Oruga ¦ 毛毛虫 ¦ いもむし
+Le petit manège tout doux ¦ The gentle little ride ¦ La atracción suavecita ¦ 温柔的小过山车 ¦ やさしい小さなコースター
+pour ceux qui ne veulent pas du grand. ¦ for those who don’t want the big one. ¦ para quienes no quieren la grande. ¦ 给不敢坐大的人。 ¦ 大きいのが苦手な人に。
+Vise le bouton vert et appuie. ¦ Aim at the green button and press. ¦ Apunta al botón verde y pulsa. ¦ 对准绿色按钮按一下。 ¦ 緑のボタンをねらって押してね。
+Bouton rouge devant toi : on arrête. ¦ Red button in front of you: it stops. ¦ Botón rojo delante de ti: se para. ¦ 面前的红按钮：停下。 ¦ 目の前の赤いボタン：止まる。
+Bienvenue sur la Chenille, le petit manège tout doux. Deux tours tranquilles. Si tu veux descendre, vise le bouton rouge devant toi et appuie. ¦ Welcome to the Caterpillar, the gentle little ride. Two quiet laps. If you want to get off, aim at the red button in front of you and press. ¦ Bienvenido a la Oruga, la atracción suavecita. Dos vueltas tranquilas. Si quieres bajar, apunta al botón rojo delante de ti y pulsa. ¦ 欢迎乘坐毛毛虫，温柔的小过山车。慢慢转两圈。想下来时，对准面前的红按钮按一下。 ¦ いもむしコースターへようこそ。ゆっくり2周するよ。おりたい時は、目の前の赤いボタンをねらって押してね。
+Monter · la Chenille (tout doux) ¦ Get on · the Caterpillar (gentle) ¦ Subir · la Oruga (suave) ¦ 乘坐 · 毛毛虫（温和） ¦ 乗る · いもむし（やさしい）
+Arrêter la Chenille ¦ Stop the Caterpillar ¦ Parar la Oruga ¦ 停下毛毛虫 ¦ いもむしを止める
+tout doux, deux petits tours ¦ gentle, two little laps ¦ suave, dos vueltecitas ¦ 很温和，转两小圈 ¦ やさしく2周
+bouton rouge devant toi pour arrêter ¦ red button in front of you to stop ¦ botón rojo delante de ti para parar ¦ 面前的红按钮可以停 ¦ 目の前の赤いボタンで止まる
+L’avion ¦ The plane ¦ El avión ¦ 飞机 ¦ 飛行機
+Le biplan ¦ The biplane ¦ El biplano ¦ 双翼机 ¦ 複葉機
+L’hélicoptère ¦ The helicopter ¦ El helicóptero ¦ 直升机 ¦ ヘリコプター
+Le canot ¦ The canoe ¦ La canoa ¦ 独木舟 ¦ カヌー
+Le pédalo-cygne ¦ The swan boat ¦ El cisne a pedales ¦ 天鹅船 ¦ スワンボート
+Le voilier ¦ The sailboat ¦ El velero ¦ 帆船 ¦ ヨット
+Le bateau à moteur ¦ The motorboat ¦ La lancha ¦ 快艇 ¦ モーターボート
+La motomarine ¦ The jet ski ¦ La moto de agua ¦ 水上摩托 ¦ 水上バイク
+VUE ARRIÈRE ¦ REAR VIEW ¦ VISTA TRASERA ¦ 后方视角 ¦ 後ろから
+Vue de derrière ¦ View from behind ¦ Vista desde atrás ¦ 从后面看 ¦ 後ろから見る
+Vue du poste de pilotage ¦ Cockpit view ¦ Vista de la cabina ¦ 驾驶舱视角 ¦ 操縦席から見る
+À gauche : pousse pour accélérer. À droite : monte, descends, tourne. Pour rentrer, touche l’écran. ¦ Left: push to speed up. Right: climb, dive, turn. To go back, touch the screen. ¦ Izquierda: empuja para acelerar. Derecha: sube, baja, gira. Para volver, toca la pantalla. ¦ 左：推动加速。右：上升、下降、转弯。要返回就点屏幕。 ¦ 左：押してスピードアップ。右：上下と旋回。もどる時は画面をタッチ。
+À gauche : avance. À droite : monte, descends, tourne. Pour te poser, touche l’écran. ¦ Left: forward. Right: up, down, turn. To land, touch the screen. ¦ Izquierda: avanza. Derecha: sube, baja, gira. Para aterrizar, toca la pantalla. ¦ 左：前进。右：上升、下降、转弯。要降落就点屏幕。 ¦ 左：前へ。右：上下と旋回。おりる時は画面をタッチ。
+À gauche : avance. À droite : tourne. Pour descendre, touche l’écran. ¦ Left: forward. Right: turn. To get off, touch the screen. ¦ Izquierda: avanza. Derecha: gira. Para bajar, toca la pantalla. ¦ 左：前进。右：转弯。要下来就点屏幕。 ¦ 左：前へ。右：曲がる。おりる時は画面をタッチ。
+On décolle ! ¦ Taking off! ¦ ¡Despegamos! ¦ 起飞！ ¦ りりく！
+Pas sur l’eau ! ¦ Not on the water! ¦ ¡En el agua no! ¦ 不能在水上！ ¦ 水の上はダメ！
+Bel atterrissage ! Tire pour freiner. ¦ Nice landing! Pull to brake. ¦ ¡Buen aterrizaje! Tira para frenar. ¦ 降落得真好！往后拉刹车。 ¦ いい着陸！引いてブレーキ。
+Fin de la carte : demi-tour ¦ Edge of the map: turn back ¦ Fin del mapa: media vuelta ¦ 地图尽头：请掉头 ¦ 地図のはし：引き返してね
+Fin de la ville : demi-tour ¦ Edge of the city: turn back ¦ Fin de la ciudad: media vuelta ¦ 城市尽头：请掉头 ¦ 街のはし：引き返してね
+Pousse les gaz, puis monte ! ¦ Throttle up, then climb! ¦ ¡Acelera y luego sube! ¦ 加大油门，然后拉升！ ¦ スピードを上げて、のぼろう！
+Je te pose en douceur ¦ Setting you down gently ¦ Te bajo con suavidad ¦ 正在轻轻降落 ¦ そっとおろすね
+À toi les commandes ¦ You have the controls ¦ Tú tienes los mandos ¦ 交给你操控了 ¦ きみが操縦してね
+À toi : monte ! ¦ Your turn: climb! ¦ ¡Te toca: sube! ¦ 该你了：上升！ ¦ きみの番：のぼって！
+La rive ! Tourne. ¦ The shore! Turn. ¦ ¡La orilla! Gira. ¦ 到岸了！转弯。 ¦ 岸だよ！曲がって。
+EMBARCADÈRE ¦ BOAT DOCK ¦ EMBARCADERO ¦ 码头 ¦ 船着き場
+AÉROPORT DES PETITES AILES ¦ LITTLE WINGS AIRPORT ¦ AEROPUERTO ALAS PEQUEÑAS ¦ 小翅膀机场 ¦ 小さなつばさ空港
+avions · hélicoptères · vols sans billet ¦ planes · helicopters · no ticket needed ¦ aviones · helicópteros · vuelos sin billete ¦ 飞机 · 直升机 · 不用机票 ¦ 飛行機 · ヘリ · チケットなし
+✈ AÉROPORT ¦ ✈ AIRPORT ¦ ✈ AEROPUERTO ¦ ✈ 机场 ¦ ✈ 空港
+par ici ¦ this way ¦ por aquí ¦ 这边走 ¦ こちら
+avant, arrière : les gaz ¦ forward, back: throttle ¦ adelante, atrás: acelerador ¦ 前后：油门 ¦ 前後：スピード
+côtés : tourner ¦ sides: turn ¦ lados: girar ¦ 左右：转弯 ¦ 左右：曲がる
+Espace ou ▲ monte, C ou ▼ descend ¦ Space or ▲ up, C or ▼ down ¦ Espacio o ▲ sube, C o ▼ baja ¦ 空格或 ▲ 上升，C 或 ▼ 下降 ¦ スペースか▲で上、Cか▼で下
+avance où tu regardes ¦ goes where you look ¦ avanza hacia donde miras ¦ 朝你看的方向前进 ¦ 見ている方へ進む
+avant : avancer ¦ forward: go ¦ adelante: avanzar ¦ 前：前进 ¦ 前：進む
+l’écran devant toi : sortir ¦ the screen in front of you: exit ¦ la pantalla delante de ti: salir ¦ 面前的屏幕：离开 ¦ 目の前の画面：出る
+DRONE D’ESSAI ¦ TEST DRONE ¦ DRON DE PRUEBA ¦ 试飞无人机 ¦ ためし乗りドローン
+une place · vise-le et appuie pour monter ¦ one seat · aim at it and press to board ¦ una plaza · apunta y pulsa para subir ¦ 一个座位 · 对准按一下上机 ¦ 一人乗り · ねらって押すと乗れるよ
+Téléphone ¦ Phone ¦ Teléfono ¦ 手机 ¦ スマホ
+le pavé avance · ▲ ▼ montent, descendent ¦ the pad moves · ▲ ▼ up, down ¦ el mando avanza · ▲ ▼ suben, bajan ¦ 摇杆前进 · ▲ ▼ 上下 ¦ パッドで進む · ▲ ▼で上下
+Pour sortir ¦ To leave ¦ Para salir ¦ 离开 ¦ 出るには
+pose-toi au sol, ou touche l’écran ¦ land, or touch the screen ¦ aterriza o toca la pantalla ¦ 降落，或点屏幕 ¦ 着陸するか画面をタッチ
+Il ne quitte pas la ville. Les maisons sont solides. ¦ It stays in the city. The houses are solid. ¦ No sale de la ciudad. Las casas son sólidas. ¦ 它不会离开城市。房子是实心的。 ¦ 街からは出ないよ。建物にはぶつかるよ。
+Retour en ville ? ¦ Back to town? ¦ ¿Volver a la ciudad? ¦ 回城？ ¦ 街へもどる？
+Appuie sur X (manette gauche) ¦ Press X (left controller) ¦ Pulsa X (mando izquierdo) ¦ 按 X（左手柄） ¦ Xを押す（左コントローラー）
+ou sur 🗺️ au téléphone, ¦ or 🗺️ on the phone, ¦ o 🗺️ en el teléfono, ¦ 或手机上的 🗺️， ¦ またはスマホの🗺️、
+puis choisis « La rue ». ¦ then choose “The street”. ¦ luego elige «La calle». ¦ 然后选“街道”。 ¦ それから「通り」を選ぶ。
+Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux. ¦ Welcome aboard the drone. To get out, touch the screen in front of you: the drone lands by itself, gently. You can leave whenever you like. ¦ Bienvenido a bordo del dron. Para salir, toca la pantalla delante de ti: el dron aterriza solo, con suavidad. Puedes salir cuando quieras. ¦ 欢迎乘坐无人机。想离开时，点面前的屏幕，无人机会自己轻轻降落。你随时可以离开。 ¦ ドローンへようこそ。出る時は目の前の画面をタッチすると、自分でそっと着陸するよ。いつでも出られるよ。
+Les rotors se lancent… ¦ The rotors are spinning up… ¦ Los rotores arrancan… ¦ 旋翼启动中… ¦ ローターが回りはじめたよ…
+Tu es sur le toit ! ¦ You’re on the roof! ¦ ¡Estás en el tejado! ¦ 你在屋顶上！ ¦ 屋根の上だよ！
+touche pour sortir ¦ touch to leave ¦ toca para salir ¦ 点一下离开 ¦ タッチで出る
+Remonter à bord ¦ Back on board ¦ Volver a bordo ¦ 再次登机 ¦ また乗る
+sentier en boucle · bancs · clairière ¦ loop trail · benches · clearing ¦ sendero circular · bancos · claro ¦ 环形步道 · 长椅 · 林中空地 ¦ 一周できる道 · ベンチ · 広場
+LES ANNEAUX ¦ THE RINGS ¦ LOS AROS ¦ 圆环挑战 ¦ リングくぐり
+Passe dans les douze, le plus vite possible. ¦ Fly through all twelve, as fast as you can. ¦ Pasa por los doce, lo más rápido posible. ¦ 尽快穿过十二个圆环。 ¦ 12個を全部、できるだけ速くくぐろう。
+Ton record : {} ¦ Your record: {} ¦ Tu récord: {} ¦ 你的纪录：{} ¦ きみの記録：{}
+Pas encore de record ¦ No record yet ¦ Aún sin récord ¦ 还没有纪录 ¦ まだ記録なし
+Voilà le drone ! Monte à bord, puis vole dans l’anneau doré. Le chrono part au premier anneau. ¦ Here’s the drone! Get on board, then fly through the golden ring. The clock starts at the first ring. ¦ ¡Aquí está el dron! Sube a bordo y vuela por el aro dorado. El cronómetro empieza en el primer aro. ¦ 无人机来了！上机后飞过金色圆环。穿过第一个圆环就开始计时。 ¦ ドローンが来たよ！乗って、金のリングをくぐってね。最初のリングで時計がスタートするよ。
+Jouer · les anneaux ¦ Play · the rings ¦ Jugar · los aros ¦ 开始 · 圆环 ¦ あそぶ · リング
+DÉPART ¦ START ¦ SALIDA ¦ 起点 ¦ スタート
+vole dans l’anneau ¦ fly through the ring ¦ vuela por el aro ¦ 飞过圆环 ¦ リングをくぐって
+Bravo ! Tu as fini les anneaux. ¦ Bravo! You finished the rings. ¦ ¡Bravo! Terminaste los aros. ¦ 太棒了！你完成了圆环挑战。 ¦ すごい！リングをクリアしたよ。
+Bravo ! Nouveau record ! ¦ Bravo! New record! ¦ ¡Bravo! ¡Nuevo récord! ¦ 太棒了！新纪录！ ¦ すごい！新記録！
+NOUVEAU RECORD ! ¦ NEW RECORD! ¦ ¡NUEVO RÉCORD! ¦ 新纪录！ ¦ 新記録！
+Ci-gît ¦ Here lies ¦ Aquí yace ¦ 长眠于此 ¦ ここにねむる
+Ici dort ¦ Here sleeps ¦ Aquí duerme ¦ 在此安睡 ¦ ここでおやすみ
+Repose en ¦ Rest in ¦ Descansa en ¦ 安息成 ¦ やすらかに
+pièces ¦ pieces ¦ pedazos ¦ 碎片 ¦ バラバラに
+partie trop tôt ¦ gone too soon ¦ se fue muy pronto ¦ 走得太早 ¦ 早すぎた
+Je vous ¦ I told ¦ ¡Se los ¦ 我早就 ¦ だから
+l’avais dit ! ¦ you so! ¦ dije! ¦ 说过了！ ¦ 言ったのに！
+Réservé ¦ Reserved ¦ Reservado ¦ 已预留 ¦ 予約ずみ
+(pas pour toi) ¦ (not for you) ¦ (no para ti) ¦ （不是给你的） ¦ （きみのじゃないよ）
+Ne pas ¦ Do not ¦ No ¦ 请勿 ¦ おこさ
+réveiller ¦ wake ¦ despertar ¦ 吵醒 ¦ ないで
+Manoir des Frissons ¦ Shivers Manor ¦ Mansión de los Escalofríos ¦ 惊魂鬼屋 ¦ ぞくぞく屋敷
+ATTENTION ¦ CAUTION ¦ ATENCIÓN ¦ 注意 ¦ 注意
+Ça fait peur… pour rire ! ¦ It’s scary… for fun! ¦ Da miedo… ¡de broma! ¦ 吓人……闹着玩的！ ¦ こわいけど…楽しいよ！
+Fantômes, araignée, bruits. ¦ Ghosts, a spider, noises. ¦ Fantasmas, araña, ruidos. ¦ 幽灵、蜘蛛、怪声。 ¦ おばけ、クモ、へんな音。
+Tu choisis : petits ou ¦ You choose: small or ¦ Tú eliges: pequeños o ¦ 你来选：小小的 ¦ えらべるよ：小さい
+grands frissons. ¦ big shivers. ¦ grandes sustos. ¦ 或大大的惊吓。 ¦ か大きいドキドキ。
+La sortie est partout : ¦ The way out is everywhere: ¦ La salida está en todas partes: ¦ 到处都有出口： ¦ 出口はどこにでも：
+Entrer… si tu oses ¦ Enter… if you dare ¦ Entra… si te atreves ¦ 进来吧……如果你敢 ¦ 入る…勇気があればね
+Le métro ¦ The metro ¦ El metro ¦ 地铁 ¦ 地下鉄
+Bois de la Source ¦ Spring Wood ¦ Bosque del Manantial ¦ 泉水林 ¦ 泉の森
+Bois de l’Orignal ¦ Moose Wood ¦ Bosque del Alce ¦ 驼鹿林 ¦ ヘラジカの森
+Bois du Guetteur ¦ Lookout Wood ¦ Bosque del Vigía ¦ 瞭望林 ¦ 見張りの森
+Bienvenue au ¦ Welcome ¦ Bienvenidos al ¦ 欢迎来到 ¦ ようこそ
+CENTRE-VILLE ¦ DOWNTOWN ¦ CENTRO ¦ 市中心 ¦ 街の中心
+roulez doucement · souriez ¦ drive slowly · smile ¦ conduzca despacio · sonría ¦ 慢慢开 · 笑一笑 ¦ ゆっくり運転 · にっこり
+Le Belvédère ¦ The Lookout ¦ El Mirador ¦ 观景台 ¦ 展望台
+le plus haut sommet · entre voir la vue ¦ the highest peak · come in and see the view ¦ la cima más alta · entra a ver la vista ¦ 最高峰 · 进来看风景 ¦ いちばん高い山 · 中からながめてね
+POLICE ¦ POLICE ¦ POLICÍA ¦ 警察 ¦ 警察
+Police ! Un instant, s’il te plaît. ¦ Police! One moment, please. ¦ ¡Policía! Un momento, por favor. ¦ 警察！请等一下。 ¦ 警察です！ちょっと待ってね。
+Trois pintes, et tu allais conduire ? Pas question ! Deux minutes au poste, pour y réfléchir. ¦ Three pints, and you were going to drive? No way! Two minutes at the station, to think about it. ¦ ¿Tres pintas e ibas a conducir? ¡Ni hablar! Dos minutos en la comisaría, para pensarlo. ¦ 喝了三杯还想开车？绝对不行！去警局待两分钟好好想想。 ¦ 3杯も飲んで運転？ダメ！警察署で2分、考えてね。
+Je vous suis ¦ I’ll come with you ¦ Voy con usted ¦ 我跟你走 ¦ ついて行きます
+apprends en jouant ¦ learn by playing ¦ aprende jugando ¦ 边玩边学 ¦ 遊んで学ぶ
+acid · toute la nuit ¦ acid · all night long ¦ acid · toda la noche ¦ acid · 通宵 ¦ アシッド · 夜どおし
+CAFÉ CLAIR DE LUNE ¦ MOONLIGHT CAFÉ ¦ CAFÉ CLARO DE LUNA ¦ 月光咖啡馆 ¦ 月明かりカフェ
+des cordes qui résonnent sans fin ¦ strings that ring forever ¦ cuerdas que resuenan sin fin ¦ 永远回响的琴弦 ¦ 鳴りつづける弦
+le son du centre-ville ¦ the sound of downtown ¦ el sonido del centro ¦ 市中心之声 ¦ 街の音
+insère une pièce ¦ insert coin ¦ inserta moneda ¦ 请投币 ¦ コインを入れてね
+CE SOIR ¦ TONIGHT ¦ ESTA NOCHE ¦ 今晚 ¦ 今夜
+musique chez Malone’s ¦ music at Malone’s ¦ música en Malone’s ¦ Malone’s 音乐之夜 ¦ Malone’sで音楽
+GALERIE DU NORD ¦ NORTH GALLERY ¦ GALERÍA DEL NORTE ¦ 北方画廊 ¦ 北のギャラリー
+LA FORGE ¦ THE FORGE ¦ LA FORJA ¦ 铁匠铺健身 ¦ ザ・フォージ
+viens t’entraîner ¦ come and train ¦ ven a entrenar ¦ 来锻炼吧 ¦ きたえよう
+séances du soir ¦ evening shows ¦ funciones de noche ¦ 晚间场 ¦ 夜の上映
+SENS UNIQUE ¦ ONE WAY ¦ SENTIDO ÚNICO ¦ 单行道 ¦ 一方通行
+ARRÊT INTERDIT ¦ NO STOPPING ¦ PROHIBIDO PARAR ¦ 禁止停车 ¦ 停車禁止
+ARRÊT ¦ STOP ¦ ALTO ¦ 停 ¦ 止まれ
+HOT-DOGS ¦ HOT DOGS ¦ PERRITOS ¦ 热狗 ¦ ホットドッグ
+Radio éteinte ¦ Radio off ¦ Radio apagada ¦ 收音机已关 ¦ ラジオOFF
+Tu patines ! Pousse vers l’avant pour prendre de la vitesse, et tourne doucement. Pour sortir, reviens à l’entrée ou appuie sur descendre. ¦ You’re skating! Push forward to pick up speed, and turn gently. To leave, go back to the entrance or press get off. ¦ ¡Estás patinando! Empuja hacia delante para tomar velocidad y gira con suavidad. Para salir, vuelve a la entrada o pulsa bajar. ¦ 你在溜冰了！向前推加速，慢慢转弯。想离开就回到入口，或按“下来”。 ¦ すべってるよ！前に押してスピードを上げ、ゆっくり曲がってね。出る時は入口にもどるか「おりる」を押してね。
+Patiner ¦ Skate ¦ Patinar ¦ 溜冰 ¦ すべる
+Patins ¦ Skates ¦ Patines ¦ 溜冰鞋 ¦ スケート
+Patins à roulettes ¦ Roller skates ¦ Patines de ruedas ¦ 旱冰鞋 ¦ ローラースケート
+avance pour pousser ¦ forward to push ¦ adelante para impulsarte ¦ 向前推 ¦ 前でけって進む
+tourne à gauche ou à droite ¦ turn left or right ¦ gira a izquierda o derecha ¦ 左右转弯 ¦ 左右に曲がる
+pour sortir : reviens à l’entrée, ou Descendre ¦ to leave: back to the entrance, or Get off ¦ para salir: vuelve a la entrada o Bajar ¦ 离开：回到入口，或按下来 ¦ 出る時：入口か「おりる」
+Allô ? Ici la Lune. Tout va bien, là-haut. Et chez toi ? ¦ Hello? This is the Moon. All is well up here. And with you? ¦ ¿Hola? Aquí la Luna. Todo bien por aquí arriba. ¿Y tú? ¦ 喂？这里是月亮。上面一切都好。你呢？ ¦ もしもし？こちらは月です。上は元気だよ。そっちは？
+Bonjour ! Vous êtes bien au répondeur du père Noël. Laissez votre liste après le bip. Bip ! ¦ Hello! You’ve reached Santa’s voicemail. Leave your list after the beep. Beep! ¦ ¡Hola! Es el contestador de Papá Noel. Deje su lista después del pitido. ¡Piii! ¦ 你好！这是圣诞老人的语音信箱。请在“哔”声后留下愿望清单。哔！ ¦ こんにちは！サンタさんの留守番電話です。ピーッのあとにお願いをどうぞ。ピーッ！
+Allô ? C’est un canard. Coin. Bonne journée ! ¦ Hello? This is a duck. Quack. Have a nice day! ¦ ¿Hola? Soy un pato. Cuac. ¡Buen día! ¦ 喂？我是一只鸭子。嘎。祝你愉快！ ¦ もしもし？アヒルです。ガー。よい一日を！
+Ici la météo : grand risque de bonne humeur toute la journée. ¦ Weather report: high risk of good mood all day. ¦ El tiempo: gran riesgo de buen humor todo el día. ¦ 天气预报：全天好心情的可能性很大。 ¦ 天気予報です。一日じゅう、ごきげんになりそうです。
+Allô, la pizzeria ? Ah non ? Excusez-moi, faux numéro ! ¦ Hello, the pizzeria? Oh, no? Sorry, wrong number! ¦ ¿Hola, la pizzería? ¿Ah, no? ¡Perdón, número equivocado! ¦ 喂，是披萨店吗？啊不是？对不起，打错了！ ¦ もしもし、ピザ屋さん？あれ、ちがう？まちがえました！
+Psst… il paraît qu’il y a un drone, quelque part. Je n’ai rien dit ! ¦ Psst… they say there’s a drone somewhere. I said nothing! ¦ Psst… dicen que hay un dron en alguna parte. ¡Yo no dije nada! ¦ 嘘……听说某个地方有架无人机。我什么都没说！ ¦ しーっ…どこかにドローンがあるらしいよ。ぼくは何も言ってないよ！
+Ici le club des dinosaures gentils. On vous attend à la campagne ! ¦ This is the friendly dinosaurs’ club. We’re waiting for you in the country! ¦ Aquí el club de los dinosaurios amables. ¡Los esperamos en el campo! ¦ 这里是友善恐龙俱乐部。我们在乡下等你！ ¦ こちらは、やさしい恐竜クラブ。いなかで待ってるよ！
+Vous avez gagné… un sourire ! Félicitations. ¦ You have won… a smile! Congratulations. ¦ Ha ganado… ¡una sonrisa! Felicidades. ¦ 你赢得了……一个微笑！恭喜。 ¦ 当たりました…にっこり笑顔が！おめでとう。
+TÉLÉPHONE ¦ PHONE ¦ TELÉFONO ¦ 电话 ¦ 電話
+Décrocher ¦ Pick up ¦ Descolgar ¦ 接电话 ¦ 電話に出る

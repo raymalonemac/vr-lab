@@ -79,6 +79,480 @@
  "Le Manoir.",
  "Direct jusqu’à : Le Manoir",
  "Le prochain train va directement à : Le Manoir",
+ "Les deux propulseurs se détachent. Regarde-les partir !",
+ "Les satellites glissent un par un, et ouvrent leurs ailes au soleil !",
+ {
+  "t": "Welcome aboard! Fasten your seat belt.",
+  "l": "en"
+ },
+ {
+  "t": "¡Bienvenido a bordo! Abróchate el cinturón.",
+  "l": "es"
+ },
+ {
+  "t": "Five, four, three, two, one…",
+  "l": "en"
+ },
+ {
+  "t": "Cinco, cuatro, tres, dos, uno…",
+  "l": "es"
+ },
+ {
+  "t": "Lift-off!",
+  "l": "en"
+ },
+ {
+  "t": "¡Despegue!",
+  "l": "es"
+ },
+ {
+  "t": "Engines off. You are weightless.",
+  "l": "en"
+ },
+ {
+  "t": "Motores apagados. Estás en ingravidez.",
+  "l": "es"
+ },
+ {
+  "t": "Look, Jupiter! It’s the biggest of all the planets.",
+  "l": "en"
+ },
+ {
+  "t": "¡Mira, Júpiter! Es el más grande de todos los planetas.",
+  "l": "es"
+ },
+ {
+  "t": "And here is Saturn, with its beautiful rings.",
+  "l": "en"
+ },
+ {
+  "t": "Y aquí está Saturno, con sus hermosos anillos.",
+  "l": "es"
+ },
+ {
+  "t": "Over there, the red planet is Mars.",
+  "l": "en"
+ },
+ {
+  "t": "Allí, el planeta rojo es Marte.",
+  "l": "es"
+ },
+ {
+  "t": "Look, the Sun is rising.",
+  "l": "en"
+ },
+ {
+  "t": "Mira, está saliendo el Sol.",
+  "l": "es"
+ },
+ {
+  "t": "We’re braking to go home.",
+  "l": "en"
+ },
+ {
+  "t": "Frenamos para volver a casa.",
+  "l": "es"
+ },
+ {
+  "t": "We’re entering the atmosphere. The air is burning all around us!",
+  "l": "en"
+ },
+ {
+  "t": "Entramos en la atmósfera. ¡El aire arde a nuestro alrededor!",
+  "l": "es"
+ },
+ {
+  "t": "We made it! Here is the blue sky.",
+  "l": "en"
+ },
+ {
+  "t": "¡Ya pasó! Aquí está el cielo azul.",
+  "l": "es"
+ },
+ {
+  "t": "Engines on again, for the landing.",
+  "l": "en"
+ },
+ {
+  "t": "Encendemos los motores para aterrizar.",
+  "l": "es"
+ },
+ {
+  "t": "Landed! Welcome back to Earth.",
+  "l": "en"
+ },
+ {
+  "t": "¡En tierra! Bienvenido de vuelta.",
+  "l": "es"
+ },
+ {
+  "t": "Hop on! The bike slows down by itself near people. To get off, aim at the red button on the handlebar and press, whenever you like.",
+  "l": "en"
+ },
+ {
+  "t": "¡En marcha! La bici frena sola ante la gente. Para bajar, apunta al botón rojo del manillar y pulsa cuando quieras.",
+  "l": "es"
+ },
+ {
+  "t": "Welcome to the pink car. It brakes by itself for people. To get out, aim at the orange EXIT button on the screen and press, whenever you like.",
+  "l": "en"
+ },
+ {
+  "t": "Bienvenido al coche rosa. Frena solo ante la gente. Para salir, apunta al botón naranja SALIR de la pantalla y pulsa cuando quieras.",
+  "l": "es"
+ },
+ {
+  "t": "Careful! This ride goes very fast and very high. If it’s too much, aim at the big red button right in front of you and press: the ride stops at once. You can stop it whenever you like.",
+  "l": "en"
+ },
+ {
+  "t": "¡Atención! Esta atracción va muy rápido y muy alto. Si es demasiado, apunta al gran botón rojo delante de ti y pulsa: para enseguida. Puedes pararla cuando quieras.",
+  "l": "es"
+ },
+ {
+  "t": "Welcome to the Caterpillar, the gentle little ride. Two quiet laps. If you want to get off, aim at the red button in front of you and press.",
+  "l": "en"
+ },
+ {
+  "t": "Bienvenido a la Oruga, la atracción suavecita. Dos vueltas tranquilas. Si quieres bajar, apunta al botón rojo delante de ti y pulsa.",
+  "l": "es"
+ },
+ {
+  "t": "Welcome aboard the drone. To get out, touch the screen in front of you: the drone lands by itself, gently. You can leave whenever you like.",
+  "l": "en"
+ },
+ {
+  "t": "Bienvenido a bordo del dron. Para salir, toca la pantalla delante de ti: el dron aterriza solo, con suavidad. Puedes salir cuando quieras.",
+  "l": "es"
+ },
+ {
+  "t": "Here’s the drone! Get on board, then fly through the golden ring. The clock starts at the first ring.",
+  "l": "en"
+ },
+ {
+  "t": "¡Aquí está el dron! Sube a bordo y vuela por el aro dorado. El cronómetro empieza en el primer aro.",
+  "l": "es"
+ },
+ {
+  "t": "Police! One moment, please.",
+  "l": "en"
+ },
+ {
+  "t": "¡Policía! Un momento, por favor.",
+  "l": "es"
+ },
+ {
+  "t": "You’re skating! Push forward to pick up speed, and turn gently. To leave, go back to the entrance or press get off.",
+  "l": "en"
+ },
+ {
+  "t": "¡Estás patinando! Empuja hacia delante para tomar velocidad y gira con suavidad. Para salir, vuelve a la entrada o pulsa bajar.",
+  "l": "es"
+ },
+ {
+  "t": "Bravo! New record!",
+  "l": "en"
+ },
+ {
+  "t": "¡Bravo! ¡Nuevo récord!",
+  "l": "es"
+ },
+ {
+  "t": "Bravo! You finished the rings.",
+  "l": "en"
+ },
+ {
+  "t": "¡Bravo! Terminaste los aros.",
+  "l": "es"
+ },
+ {
+  "t": "Downtown",
+  "l": "en"
+ },
+ {
+  "t": "Centro",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Downtown",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Centro",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Downtown",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Centro",
+  "l": "es"
+ },
+ {
+  "t": "Winter Garden",
+  "l": "en"
+ },
+ {
+  "t": "Jardín de Invierno",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Winter Garden",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Jardín de Invierno",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Winter Garden",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Jardín de Invierno",
+  "l": "es"
+ },
+ {
+  "t": "The Hospital",
+  "l": "en"
+ },
+ {
+  "t": "El Hospital",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Hospital",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Hospital",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Hospital",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Hospital",
+  "l": "es"
+ },
+ {
+  "t": "Roller Coaster",
+  "l": "en"
+ },
+ {
+  "t": "Montaña Rusa",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Roller Coaster",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Montaña Rusa",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Roller Coaster",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Montaña Rusa",
+  "l": "es"
+ },
+ {
+  "t": "Dino Valley",
+  "l": "en"
+ },
+ {
+  "t": "Valle de los Dinos",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Dino Valley",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Valle de los Dinos",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Dino Valley",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Valle de los Dinos",
+  "l": "es"
+ },
+ {
+  "t": "The Campsite",
+  "l": "en"
+ },
+ {
+  "t": "El Camping",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Campsite",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Camping",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Campsite",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Camping",
+  "l": "es"
+ },
+ {
+  "t": "Bandstand Park",
+  "l": "en"
+ },
+ {
+  "t": "Parque del Quiosco",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Bandstand Park",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Parque del Quiosco",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Bandstand Park",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Parque del Quiosco",
+  "l": "es"
+ },
+ {
+  "t": "The Great Bridge",
+  "l": "en"
+ },
+ {
+  "t": "El Gran Puente",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Great Bridge",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Gran Puente",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Great Bridge",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Gran Puente",
+  "l": "es"
+ },
+ {
+  "t": "The Waterfall",
+  "l": "en"
+ },
+ {
+  "t": "La Cascada",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Waterfall",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: La Cascada",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Waterfall",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: La Cascada",
+  "l": "es"
+ },
+ {
+  "t": "The Lookout",
+  "l": "en"
+ },
+ {
+  "t": "El Mirador",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Lookout",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Mirador",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Lookout",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Mirador",
+  "l": "es"
+ },
+ {
+  "t": "The Airport",
+  "l": "en"
+ },
+ {
+  "t": "El Aeropuerto",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Airport",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Aeropuerto",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Airport",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Aeropuerto",
+  "l": "es"
+ },
+ {
+  "t": "Space Base",
+  "l": "en"
+ },
+ {
+  "t": "Base Espacial",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Space Base",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Base Espacial",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Space Base",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Base Espacial",
+  "l": "es"
+ },
  {
   "t": "Aquarium",
   "l": "en"
@@ -87,6 +561,180 @@
   "t": "Acuario",
   "l": "es"
  },
- "Les deux propulseurs se détachent. Regarde-les partir !",
- "Les satellites glissent un par un, et ouvrent leurs ailes au soleil !"
+ {
+  "t": "Direct to: Aquarium",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Acuario",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Aquarium",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Acuario",
+  "l": "es"
+ },
+ {
+  "t": "Cinema Square",
+  "l": "en"
+ },
+ {
+  "t": "Plaza del Cine",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Cinema Square",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Plaza del Cine",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Cinema Square",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Plaza del Cine",
+  "l": "es"
+ },
+ {
+  "t": "The Windmill",
+  "l": "en"
+ },
+ {
+  "t": "El Molino",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Windmill",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Molino",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Windmill",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Molino",
+  "l": "es"
+ },
+ {
+  "t": "The Farm",
+  "l": "en"
+ },
+ {
+  "t": "La Granja",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Farm",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: La Granja",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Farm",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: La Granja",
+  "l": "es"
+ },
+ {
+  "t": "Lighthouse Lake",
+  "l": "en"
+ },
+ {
+  "t": "Lago del Faro",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: Lighthouse Lake",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: Lago del Faro",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: Lighthouse Lake",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: Lago del Faro",
+  "l": "es"
+ },
+ {
+  "t": "White Peak",
+  "l": "en"
+ },
+ {
+  "t": "El Pico Blanco",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: White Peak",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: El Pico Blanco",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: White Peak",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: El Pico Blanco",
+  "l": "es"
+ },
+ {
+  "t": "The Manor",
+  "l": "en"
+ },
+ {
+  "t": "La Mansión",
+  "l": "es"
+ },
+ {
+  "t": "Direct to: The Manor",
+  "l": "en"
+ },
+ {
+  "t": "Directo a: La Mansión",
+  "l": "es"
+ },
+ {
+  "t": "The next train goes straight to: The Manor",
+  "l": "en"
+ },
+ {
+  "t": "El próximo tren va directo a: La Mansión",
+  "l": "es"
+ },
+ {
+  "t": "The two boosters let go. Watch them leave!",
+  "l": "en"
+ },
+ {
+  "t": "Los dos propulsores se separan. ¡Míralos irse!",
+  "l": "es"
+ },
+ {
+  "t": "The satellites slide out one by one, and open their wings to the sun!",
+  "l": "en"
+ },
+ {
+  "t": "Los satélites salen uno por uno y abren sus alas al sol.",
+  "l": "es"
+ }
 ]

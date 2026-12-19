@@ -1,0 +1,208 @@
+// shop fronts
+PUB IRLANDAIS · BIÈRES · MUSIQUE ¦ IRISH PUB · BEERS · MUSIC ¦ PUB IRLANDÉS · CERVEZAS · MÚSICA ¦ 爱尔兰酒吧 · 啤酒 · 音乐 ¦ アイリッシュパブ · ビール · 音楽
+STUDIO DE MUSIQUE ¦ MUSIC STUDIO ¦ ESTUDIO DE MÚSICA ¦ 音乐工作室 ¦ 音楽スタジオ
+PALAIS DES PIXELS ¦ PIXEL PALACE ¦ PALACIO DE PÍXELES ¦ 像素宫 ¦ ピクセル宮殿
+Palais des Pixels ¦ Pixel Palace ¦ Palacio de Píxeles ¦ 像素宫 ¦ ピクセル宮殿
+ARCADE · FLIPPERS · PRIX ¦ ARCADE · PINBALL · PRIZES ¦ ARCADE · PINBALL · PREMIOS ¦ 街机 · 弹珠台 · 奖品 ¦ ゲーム · ピンボール · 景品
+L’arcade ¦ The arcade ¦ El arcade ¦ 游戏厅 ¦ ゲームセンター
+Académie de danse Étoile ¦ Star Dance Academy ¦ Academia de baile Estrella ¦ 星星舞蹈学院 ¦ スターダンス教室
+GYM LA FORGE ¦ THE FORGE GYM ¦ GIMNASIO LA FORJA ¦ 铁匠铺健身房 ¦ フォージジム
+OUVERT 24 H ¦ OPEN 24 H ¦ ABIERTO 24 H ¦ 24 小时营业 ¦ 24時間営業
+OUVERT # H ¦ OPEN # H ¦ ABIERTO # H ¦ # 小时营业 ¦ #時間営業
+Le gym ¦ The gym ¦ El gimnasio ¦ 健身房 ¦ ジム
+ART CONTEMPORAIN ¦ CONTEMPORARY ART ¦ ARTE CONTEMPORÁNEO ¦ 当代艺术 ¦ 現代アート
+La galerie ¦ The gallery ¦ La galería ¦ 画廊 ¦ ギャラリー
+TORRÉFACTEUR · ESPRESSO ¦ COFFEE ROASTER · ESPRESSO ¦ TOSTADOR · ESPRESSO ¦ 咖啡烘焙 · 浓缩咖啡 ¦ 自家ばいせん · エスプレッソ
+TORRÉFACTEUR ¦ COFFEE ROASTER ¦ TOSTADOR ¦ 咖啡烘焙 ¦ 自家ばいせん
+Le café ¦ The café ¦ El café ¦ 咖啡馆 ¦ カフェ
+LA CABINE ¦ THE FITTING ROOM ¦ EL PROBADOR ¦ 试衣间 ¦ 試着室
+VÊTEMENTS · COSTUMES · STYLE ¦ CLOTHES · COSTUMES · STYLE ¦ ROPA · DISFRACES · ESTILO ¦ 服装 · 戏服 · 风格 ¦ 服 · 衣装 · スタイル
+Cabine d’essayage ¦ Fitting room ¦ Probador ¦ 试衣间 ¦ 試着室
+Casse-croûte de l’Érable ¦ Maple Diner ¦ Cafetería del Arce ¦ 枫叶快餐店 ¦ メープルダイナー
+Le diner ¦ The diner ¦ La cafetería ¦ 快餐店 ¦ ダイナー
+LA BOÎTE À JOUETS ¦ THE TOY BOX ¦ LA CAJA DE JUGUETES ¦ 玩具盒 ¦ おもちゃ箱
+JOUETS · JEUX · MERVEILLES ¦ TOYS · GAMES · WONDERS ¦ JUGUETES · JUEGOS · MARAVILLAS ¦ 玩具 · 游戏 · 惊喜 ¦ おもちゃ · ゲーム · ふしぎ
+Le magasin de jouets ¦ The toy shop ¦ La juguetería ¦ 玩具店 ¦ おもちゃ屋
+PIZZA CHEZ ANGELO ¦ ANGELO’S PIZZA ¦ PIZZA DE ANGELO ¦ 安杰洛披萨 ¦ アンジェロのピザ
+À LA POINTE ¦ BY THE SLICE ¦ POR PORCIÓN ¦ 单片出售 ¦ ひと切れから
+La pizzeria ¦ The pizzeria ¦ La pizzería ¦ 披萨店 ¦ ピザ屋
+BARBIER DU ROI ¦ THE KING’S BARBER ¦ BARBERO DEL REY ¦ 国王理发店 ¦ 王さまの床屋
+COUPES · RASAGES · SANS RENDEZ-VOUS ¦ CUTS · SHAVES · WALK IN ¦ CORTES · AFEITADOS · SIN CITA ¦ 理发 · 剃须 · 无需预约 ¦ カット · ひげそり · 予約なし
+Le barbier ¦ The barber ¦ El barbero ¦ 理发店 ¦ 床屋
+HÔTEL MÉRIDIEN ¦ MERIDIEN HOTEL ¦ HOTEL MERIDIANO ¦ 子午线酒店 ¦ メリディアンホテル
+L’hôtel ¦ The hotel ¦ El hotel ¦ 酒店 ¦ ホテル
+LA RUELLE DES LIVRES ¦ BOOK LANE ¦ EL CALLEJÓN DE LOS LIBROS ¦ 书巷 ¦ 本の小道
+LIVRES NEUFS ET USAGÉS ¦ NEW AND USED BOOKS ¦ LIBROS NUEVOS Y USADOS ¦ 新书与旧书 ¦ 新刊と古本
+La librairie ¦ The bookshop ¦ La librería ¦ 书店 ¦ 本屋
+MUSÉE DE LA VILLE ¦ CITY MUSEUM ¦ MUSEO DE LA CIUDAD ¦ 城市博物馆 ¦ 街の博物館
+DINOSAURES · PLANÈTES · MERVEILLES ¦ DINOSAURS · PLANETS · WONDERS ¦ DINOSAURIOS · PLANETAS · MARAVILLAS ¦ 恐龙 · 行星 · 奇观 ¦ 恐竜 · 惑星 · ふしぎ
+Le musée ¦ The museum ¦ El museo ¦ 博物馆 ¦ 博物館
+Le cinéma ¦ The cinema ¦ El cine ¦ 电影院 ¦ 映画館
+DISQUES TOURNE-VILLE ¦ SPIN CITY RECORDS ¦ DISCOS GIRA-CIUDAD ¦ 转城唱片 ¦ スピンシティ・レコード
+VINYLES · CASSETTES · HI-FI ¦ VINYL · TAPES · HI-FI ¦ VINILOS · CASETES · HI-FI ¦ 黑胶 · 磁带 · 音响 ¦ レコード · テープ · Hi-Fi
+Le disquaire ¦ The record shop ¦ La tienda de discos ¦ 唱片店 ¦ レコード屋
+LA BOULE ¦ THE SCOOP ¦ LA BOLA ¦ 冰淇淋球 ¦ アイス玉
+GLACES · BONBONS ¦ ICE CREAM · SWEETS ¦ HELADOS · CARAMELOS ¦ 冰淇淋 · 糖果 ¦ アイス · お菓子
+Glaces et bonbons ¦ Ice cream and sweets ¦ Helados y caramelos ¦ 冰淇淋和糖果 ¦ アイスとお菓子
+Pétale & Tige ¦ Petal & Stem ¦ Pétalo y Tallo ¦ 花瓣与枝 ¦ 花びらと茎
+FLEURS ¦ FLOWERS ¦ FLORES ¦ 鲜花 ¦ 花
+Le fleuriste ¦ The florist ¦ La floristería ¦ 花店 ¦ 花屋
+AQUARIUM DES ABYSSES ¦ DEEP SEA AQUARIUM ¦ ACUARIO DE LOS ABISMOS ¦ 深海水族馆 ¦ 深海水族館
+REQUINS · MÉDUSES · TUNNEL ¦ SHARKS · JELLYFISH · TUNNEL ¦ TIBURONES · MEDUSAS · TÚNEL ¦ 鲨鱼 · 水母 · 隧道 ¦ サメ · クラゲ · トンネル
+L’aquarium ¦ The aquarium ¦ El acuario ¦ 水族馆 ¦ 水族館
+PLANÉTARIUM ¦ PLANETARIUM ¦ PLANETARIO ¦ 天文馆 ¦ プラネタリウム
+LES ÉTOILES EN PLEIN JOUR ¦ STARS IN BROAD DAYLIGHT ¦ ESTRELLAS A PLENO DÍA ¦ 白天也能看星星 ¦ 昼でも星が見える
+Le planétarium ¦ The planetarium ¦ El planetario ¦ 天文馆 ¦ プラネタリウム
+LE GRAND ABAT ¦ THE BIG STRIKE ¦ EL GRAN PLENO ¦ 大满贯 ¦ ビッグストライク
+SALLE DE QUILLES ¦ BOWLING ALLEY ¦ BOLERA ¦ 保龄球馆 ¦ ボウリング場
+Les quilles ¦ The bowling alley ¦ La bolera ¦ 保龄球馆 ¦ ボウリング場
+QUILLES ¦ BOWLING ¦ BOLOS ¦ 保龄球 ¦ ボウリング
+CHOCOLATERIE ¦ CHOCOLATE SHOP ¦ CHOCOLATERÍA ¦ 巧克力店 ¦ チョコレート屋
+La chocolaterie ¦ The chocolate shop ¦ La chocolatería ¦ 巧克力店 ¦ チョコレート屋
+ANIMALERIE ¦ PET SHOP ¦ TIENDA DE MASCOTAS ¦ 宠物店 ¦ ペット屋
+L’animalerie ¦ The pet shop ¦ La tienda de mascotas ¦ 宠物店 ¦ ペット屋
+CASERNE # ¦ FIRE STATION # ¦ BOMBEROS # ¦ 第 # 消防站 ¦ 第#消防署
+POMPIERS ¦ FIREFIGHTERS ¦ BOMBEROS ¦ 消防员 ¦ 消防士
+La caserne de pompiers ¦ The fire station ¦ El parque de bomberos ¦ 消防站 ¦ 消防署
+LUTHERIE · INSTRUMENTS ¦ VIOLIN MAKER · INSTRUMENTS ¦ LUTERÍA · INSTRUMENTOS ¦ 制琴 · 乐器 ¦ 弦楽器 · 楽器
+Le luthier ¦ The violin maker ¦ El luthier ¦ 制琴师 ¦ 楽器職人
+JARDIN D’HIVER ¦ WINTER GARDEN ¦ JARDÍN DE INVIERNO ¦ 冬日花园 ¦ 冬の庭園
+PAPILLONS · CASCADE ¦ BUTTERFLIES · WATERFALL ¦ MARIPOSAS · CASCADA ¦ 蝴蝶 · 瀑布 ¦ ちょうちょ · 滝
+Le jardin d’hiver ¦ The winter garden ¦ El jardín de invierno ¦ 冬日花园 ¦ 冬の庭園
+ATELIER DES LUTINS ¦ ELVES’ WORKSHOP ¦ TALLER DE LOS DUENDES ¦ 小精灵工坊 ¦ 妖精の工房
+JOUETS DE NOËL ¦ CHRISTMAS TOYS ¦ JUGUETES DE NAVIDAD ¦ 圣诞玩具 ¦ クリスマスのおもちゃ
+L’atelier des lutins ¦ The elves’ workshop ¦ El taller de los duendes ¦ 小精灵工坊 ¦ 妖精の工房
+PATINOIRE DU CARRÉ ¦ SQUARE ICE RINK ¦ PISTA DE LA PLAZA ¦ 广场溜冰场 ¦ 広場のスケート場
+PATIN LIBRE ¦ FREE SKATING ¦ PATINAJE LIBRE ¦ 自由溜冰 ¦ 自由にすべれる
+La patinoire ¦ The ice rink ¦ La pista de hielo ¦ 溜冰场 ¦ スケート場
+CABANE À SUCRE ¦ SUGAR SHACK ¦ CABAÑA DE AZÚCAR ¦ 枫糖小屋 ¦ メープル小屋
+La cabane à sucre ¦ The sugar shack ¦ La cabaña de azúcar ¦ 枫糖小屋 ¦ メープル小屋
+MINI-GOLF COSMOS ¦ COSMOS MINI GOLF ¦ MINIGOLF COSMOS ¦ 宇宙迷你高尔夫 ¦ コスモスミニゴルフ
+FLUO · # TROUS ¦ GLOW · # HOLES ¦ FLÚOR · # HOYOS ¦ 荧光 · # 洞 ¦ 蛍光 · #ホール
+Le mini-golf ¦ The mini golf ¦ El minigolf ¦ 迷你高尔夫 ¦ ミニゴルフ
+La Tache ¦ The Splash ¦ La Mancha ¦ 颜料点点 ¦ ザ・スプラッシュ
+ATELIER D’ART ¦ ART STUDIO ¦ TALLER DE ARTE ¦ 艺术工作室 ¦ アトリエ
+L’atelier d’art ¦ The art studio ¦ El taller de arte ¦ 艺术工作室 ¦ アトリエ
+Au Bon Pain ¦ The Good Loaf ¦ El Buen Pan ¦ 好面包 ¦ おいしいパン
+BOULANGERIE ¦ BAKERY ¦ PANADERÍA ¦ 面包店 ¦ パン屋
+La boulangerie ¦ The bakery ¦ La panadería ¦ 面包店 ¦ パン屋
+TOURS · FARCES · MYSTÈRES ¦ TRICKS · JOKES · MYSTERIES ¦ TRUCOS · BROMAS · MISTERIOS ¦ 戏法 · 恶作剧 · 神秘 ¦ 手品 · いたずら · なぞ
+Le magasin de magie ¦ The magic shop ¦ La tienda de magia ¦ 魔术店 ¦ マジックの店
+Le Petit Théâtre ¦ The Little Theatre ¦ El Teatrito ¦ 小剧场 ¦ 小さな劇場
+MARIONNETTES ¦ PUPPETS ¦ MARIONETAS ¦ 木偶 ¦ 人形劇
+Le théâtre de marionnettes ¦ The puppet theatre ¦ El teatro de marionetas ¦ 木偶剧场 ¦ 人形劇場
+PISCINE DES DAUPHINS ¦ DOLPHIN POOL ¦ PISCINA DE LOS DELFINES ¦ 海豚游泳馆 ¦ イルカプール
+BAIN LIBRE · GLISSADE ¦ FREE SWIM · SLIDE ¦ BAÑO LIBRE · TOBOGÁN ¦ 自由游泳 · 滑梯 ¦ 自由に泳ぐ · すべり台
+La piscine ¦ The pool ¦ La piscina ¦ 游泳池 ¦ プール
+LE SOMMET ¦ THE SUMMIT ¦ LA CUMBRE ¦ 顶峰 ¦ ザ・サミット
+ESCALADE ¦ CLIMBING ¦ ESCALADA ¦ 攀岩 ¦ クライミング
+L’escalade ¦ The climbing gym ¦ La escalada ¦ 攀岩馆 ¦ クライミング
+LE P’TIT TRAIN ¦ THE LITTLE TRAIN ¦ EL TRENECITO ¦ 小火车 ¦ ちいさな汽車
+CLUB DE TRAINS MINIATURES ¦ MODEL TRAIN CLUB ¦ CLUB DE TRENES EN MINIATURA ¦ 火车模型俱乐部 ¦ 鉄道模型クラブ
+Les trains miniatures ¦ The model trains ¦ Los trenes en miniatura ¦ 火车模型 ¦ 鉄道模型
+LE DÉ GÉANT ¦ THE GIANT DIE ¦ EL DADO GIGANTE ¦ 巨型骰子 ¦ 巨大サイコロ
+LUDOTHÈQUE ¦ GAME LIBRARY ¦ LUDOTECA ¦ 桌游馆 ¦ ゲーム館
+La ludothèque ¦ The game library ¦ La ludoteca ¦ 桌游馆 ¦ ゲーム館
+PHARMACIE DU QUARTIER ¦ NEIGHBOURHOOD PHARMACY ¦ FARMACIA DEL BARRIO ¦ 社区药店 ¦ 町の薬局
+CLINIQUE DES PELUCHES ¦ TEDDY CLINIC ¦ CLÍNICA DE PELUCHES ¦ 玩偶诊所 ¦ ぬいぐるみ診療所
+La pharmacie ¦ The pharmacy ¦ La farmacia ¦ 药店 ¦ 薬局
+LE TAPIS QUI TOURNE ¦ THE MOVING BELT ¦ LA CINTA QUE GIRA ¦ 回转寿司 ¦ 回転ずし
+Le comptoir à sushis ¦ The sushi bar ¦ La barra de sushi ¦ 寿司店 ¦ すし屋
+LE LABO ¦ THE LAB ¦ EL LABORATORIO ¦ 实验室 ¦ 実験室
+LA SCIENCE POUR LES CURIEUX ¦ SCIENCE FOR THE CURIOUS ¦ CIENCIA PARA CURIOSOS ¦ 好奇者的科学 ¦ 知りたがりの科学
+Le labo des curieux ¦ The curious lab ¦ El laboratorio de los curiosos ¦ 好奇实验室 ¦ ふしぎ実験室
+L’Horloger ¦ The Clockmaker ¦ El Relojero ¦ 钟表匠 ¦ 時計職人
+L’HORLOGER ¦ THE CLOCKMAKER ¦ EL RELOJERO ¦ 钟表匠 ¦ 時計職人
+MONTRES · COUCOUS · PENDULES ¦ WATCHES · CUCKOOS · CLOCKS ¦ RELOJES · CUCÚS · PÉNDULOS ¦ 手表 · 布谷鸟钟 · 挂钟 ¦ 腕時計 · はと時計 · 柱時計
+L’horloger ¦ The clockmaker ¦ El relojero ¦ 钟表匠 ¦ 時計屋
+SAUTE-NUAGES ¦ CLOUD JUMPERS ¦ SALTANUBES ¦ 跳云朵 ¦ くもジャンプ
+TRAMPOLINES ¦ TRAMPOLINES ¦ TRAMPOLINES ¦ 蹦床 ¦ トランポリン
+Les trampolines ¦ The trampolines ¦ Los trampolines ¦ 蹦床馆 ¦ トランポリン
+BUREAU DE POSTE ¦ POST OFFICE ¦ OFICINA DE CORREOS ¦ 邮局 ¦ 郵便局
+LETTRES · COLIS · PÈRE NOËL ¦ LETTERS · PARCELS · SANTA ¦ CARTAS · PAQUETES · PAPÁ NOEL ¦ 信件 · 包裹 · 圣诞老人 ¦ 手紙 · 小包 · サンタ
+Le bureau de poste ¦ The post office ¦ La oficina de correos ¦ 邮局 ¦ 郵便局
+TÉLÉ CENTRE-VILLE ¦ DOWNTOWN TV ¦ TELE CENTRO ¦ 市中心电视台 ¦ ダウンタウンTV
+NOUVELLES · MÉTÉO ¦ NEWS · WEATHER ¦ NOTICIAS · TIEMPO ¦ 新闻 · 天气 ¦ ニュース · 天気
+Le studio de télé ¦ The TV studio ¦ El estudio de televisión ¦ 电视演播室 ¦ テレビスタジオ
+TÉLÉ ¦ TV ¦ TELE ¦ 电视 ¦ テレビ
+À LOUER ¦ FOR RENT ¦ SE ALQUILA ¦ 招租 ¦ テナント募集
+À louer ¦ For rent ¦ Se alquila ¦ 招租 ¦ テナント募集
+CLUB DE MATHS · LE DÉFI ¦ MATHS CLUB · THE CHALLENGE ¦ CLUB DE MATES · EL RETO ¦ 数学俱乐部 · 挑战 ¦ 算数クラブ · チャレンジ
+BIENTÔT ¦ COMING SOON ¦ PRONTO ¦ 即将开业 ¦ もうすぐ
+SURVEILLEZ CET ESPACE ¦ WATCH THIS SPACE ¦ ATENTOS A ESTE ESPACIO ¦ 敬请期待 ¦ お楽しみに
+bientôt ¦ soon ¦ pronto ¦ 即将 ¦ もうすぐ
+OUVERT ¦ OPEN ¦ ABIERTO ¦ 营业中 ¦ 営業中
+CAFÉ ¦ CAFÉ ¦ CAFÉ ¦ 咖啡 ¦ カフェ
+CAFÉ GLACÉ ¦ ICED COFFEE ¦ CAFÉ HELADO ¦ 冰咖啡 ¦ アイスコーヒー
+MOKA ¦ MOCHA ¦ MOCA ¦ 摩卡 ¦ モカ
+THÉ ¦ TEA ¦ TÉ ¦ 茶 ¦ お茶
+PLUS FORT CHAQUE JOUR ¦ STRONGER EVERY DAY ¦ MÁS FUERTE CADA DÍA ¦ 每天更强 ¦ 毎日もっと強く
+OUVERTURE BIENTÔT ¦ OPENING SOON ¦ PRÓXIMA APERTURA ¦ 即将开业 ¦ もうすぐオープン
+Viens jouer ! ¦ Come and play! ¦ ¡Ven a jugar! ¦ 来玩吧！ ¦ 遊びにきてね！
+JOUE ¦ PLAY ¦ JUEGA ¦ 来玩 ¦ あそぼう
+JOUE ! ¦ PLAY! ¦ ¡JUEGA! ¦ 来玩！ ¦ あそぼう！
+avec Pluuume ¦ with Pluuume ¦ con Pluuume ¦ 和 Pluuume 一起 ¦ Pluuumeといっしょに
+◀  ENTRE ICI ¦ ◀  COME IN ¦ ◀  ENTRA AQUÍ ¦ ◀  从这里进 ¦ ◀  こちらから
+MINUIT ¦ MIDNIGHT ¦ MEDIANOCHE ¦ 午夜 ¦ 真夜中の
+RUE DE L’ÉRABLE ¦ MAPLE STREET ¦ CALLE DEL ARCE ¦ 枫树街 ¦ メープル通り
+LE DERNIER ¦ THE LAST ¦ EL ÚLTIMO ¦ 最后的 ¦ さいごの
+TRAIN ¦ TRAIN ¦ TREN ¦ 火车 ¦ 汽車
+ROBOTS ¦ ROBOTS ¦ ROBOTS ¦ 机器人 ¦ ロボットの
+AMOUREUX ¦ IN LOVE ¦ ENAMORADOS ¦ 恋爱了 ¦ 恋
+CAPITAINE ¦ CAPTAIN ¦ CAPITÁN ¦ 船长 ¦ キャプテン
+NOUILLE ¦ NOODLE ¦ FIDEO ¦ 面条 ¦ ヌードル
+UNE COMÈTE ¦ A QUIET ¦ UN COMETA ¦ 一颗安静的 ¦ しずかな
+TRANQUILLE ¦ COMET ¦ TRANQUILO ¦ 彗星 ¦ すい星
+ET LA LUNE ¦ AND THE MOON ¦ Y LA LUNA ¦ 与月亮 ¦ と月
+À L’AFFICHE ¦ NOW SHOWING ¦ EN CARTELERA ¦ 正在上映 ¦ 上映中
+BILLETS ¦ TICKETS ¦ ENTRADAS ¦ 售票 ¦ チケット
+EN SOIRÉE ¦ EVENINGS ¦ POR LA NOCHE ¦ 晚场 ¦ 夜の部
+LE DERNIER TRAIN ¦ THE LAST TRAIN ¦ EL ÚLTIMO TREN ¦ 末班火车 ¦ 最終列車
+CAPITAINE NOUILLE ¦ CAPTAIN NOODLE ¦ CAPITÁN FIDEO ¦ 面条船长 ¦ キャプテン・ヌードル
+LA FORGE · DEPUIS # ¦ THE FORGE · SINCE # ¦ LA FORJA · DESDE # ¦ 铁匠铺 · 始于 # ¦ ザ・フォージ · #年から
+MEUBLES ET TAPIS ¦ FURNITURE AND RUGS ¦ MUEBLES Y ALFOMBRAS ¦ 家具和地毯 ¦ 家具とじゅうたん
+CHAMBRES ¦ ROOMS ¦ HABITACIONES ¦ 客房 ¦ お部屋
+EN ONDES ¦ ON AIR ¦ AL AIRE ¦ 直播中 ¦ 放送中
+BIÈRES · STOUT · MUSIQUE ¦ BEERS · STOUT · MUSIC ¦ CERVEZAS · STOUT · MÚSICA ¦ 啤酒 · 黑啤 · 音乐 ¦ ビール · スタウト · 音楽
+CHOCOLAT FIN ¦ FINE CHOCOLATE ¦ CHOCOLATE FINO ¦ 精品巧克力 ¦ 上質なチョコ
+POMPIERS · CASERNE # ¦ FIREFIGHTERS · STATION # ¦ BOMBEROS · PARQUE # ¦ 消防 · 第 # 站 ¦ 消防 · 第#署
+SIROP D’ÉRABLE ¦ MAPLE SYRUP ¦ JARABE DE ARCE ¦ 枫糖浆 ¦ メープルシロップ
+FLUO ¦ GLOW ¦ FLÚOR ¦ 荧光 ¦ 蛍光
+GRIMPE ¦ CLIMB ¦ TREPA ¦ 爬 ¦ のぼろう
+CHEMIN DE FER ¦ RAILWAY ¦ FERROCARRIL ¦ 铁路 ¦ 鉄道
+ÉPICERIE ¦ GROCERY ¦ ABARROTES ¦ 杂货店 ¦ 食料品
+SOULIERS ¦ SHOES ¦ ZAPATOS ¦ 鞋店 ¦ くつ
+PÂTISSERIE ¦ PASTRIES ¦ PASTELERÍA ¦ 糕点店 ¦ ケーキ屋
+LIVRES ¦ BOOKS ¦ LIBROS ¦ 书店 ¦ 本
+TAILLEUR ¦ TAILOR ¦ SASTRE ¦ 裁缝 ¦ 仕立屋
+CHAPEAUX ¦ HATS ¦ SOMBREROS ¦ 帽子 ¦ ぼうし
+VÉLOS ¦ BIKES ¦ BICIS ¦ 自行车 ¦ 自転車
+CLÉS ¦ KEYS ¦ LLAVES ¦ 配钥匙 ¦ かぎ
+PHOTO ¦ PHOTO ¦ FOTO ¦ 照相 ¦ 写真
+LUNETTES ¦ GLASSES ¦ GAFAS ¦ 眼镜 ¦ めがね
+QUINCAILLERIE ¦ HARDWARE ¦ FERRETERÍA ¦ 五金店 ¦ 金物屋
+ONGLES ¦ NAILS ¦ UÑAS ¦ 美甲 ¦ ネイル
+JOUETS ¦ TOYS ¦ JUGUETES ¦ 玩具 ¦ おもちゃ
+La Magie ¦ The Magic ¦ La Magia ¦ 魔法 ¦ まほう
+TOURNE-VILLE ¦ SPIN CITY ¦ GIRA-CIUDAD ¦ 转城 ¦ スピンシティ
+DINOSAURES ¦ DINOSAURS ¦ DINOSAURIOS ¦ 恐龙 ¦ 恐竜
+PLANÈTES ¦ PLANETS ¦ PLANETAS ¦ 行星 ¦ 惑星
+MERVEILLES ¦ WONDERS ¦ MARAVILLAS ¦ 奇观 ¦ ふしぎ
+RÉNOVATION ¦ RENOVATION ¦ RENOVACIÓN ¦ 装修中 ¦ 改装中
+CHANTIER ¦ BUILDING SITE ¦ OBRA ¦ 工地 ¦ 工事中
+HÔPITAL ¦ HOSPITAL ¦ HOSPITAL ¦ 医院 ¦ 病院
+on prend soin de toi ¦ we take care of you ¦ te cuidamos ¦ 我们照顾你 ¦ みんなを守るよ
+URGENCES ¦ EMERGENCY ¦ URGENCIAS ¦ 急诊 ¦ 救急
+Entrer à l’hôpital ¦ Enter the hospital ¦ Entrar al hospital ¦ 进入医院 ¦ 病院に入る
+JOYEUX NOËL ¦ MERRY CHRISTMAS ¦ FELIZ NAVIDAD ¦ 圣诞快乐 ¦ メリークリスマス
+JOYEUSES FÊTES ¦ HAPPY HOLIDAYS ¦ FELICES FIESTAS ¦ 节日快乐 ¦ ハッピーホリデー
+❄ JOYEUSES FÊTES ❄ ¦ ❄ HAPPY HOLIDAYS ❄ ¦ ❄ FELICES FIESTAS ❄ ¦ ❄ 节日快乐 ❄ ¦ ❄ ハッピーホリデー ❄
+Bienvenue ¦ Welcome ¦ Bienvenidos ¦ 欢迎 ¦ ようこそ
+Pas de connexion au Mac mini. ¦ No connection to the lab. ¦ Sin conexión con el lab. ¦ 无法连接实验室。 ¦ ラボにつながりません。
+pas sur la liste ¦ not on the list ¦ no está en la lista ¦ 不在名单上 ¦ リストにないよ
+reconnexion… ¦ reconnecting… ¦ reconectando… ¦ 重新连接中… ¦ 再接続中…
+connexion… ¦ connecting… ¦ conectando… ¦ 连接中… ¦ 接続中…
+tu es seul ici ¦ you’re alone here ¦ estás solo aquí ¦ 这里只有你 ¦ 今はきみだけだよ
+{} est ici ¦ {} is here ¦ {} está aquí ¦ {}在这里 ¦ {}がいるよ
+{} sont ici ¦ {} are here ¦ {} están aquí ¦ {}在这里 ¦ {}がいるよ
+# nœuds ¦ # knots ¦ # nudos ¦ # 节 ¦ #ノット
