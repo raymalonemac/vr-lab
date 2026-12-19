@@ -1,0 +1,116 @@
+// the bass machine, the map, the projects
+GLISSÉS ¦ SLIDES ¦ DESLICES ¦ 滑音 ¦ スライド
+MESURES ¦ BARS ¦ COMPASES ¦ 小节 ¦ 小節
+DÉCLIN ¦ DECAY ¦ CAÍDA ¦ 衰减 ¦ ディケイ
+BASSE ¦ BASS ¦ BAJO ¦ 贝斯 ¦ ベース
+DÉLAI ¦ DELAY ¦ DELAY ¦ 延迟 ¦ ディレイ
+RÉVERB ¦ REVERB ¦ REVERB ¦ 混响 ¦ リバーブ
+TEMPS DÉL. ¦ DELAY TIME ¦ TIEMPO DEL. ¦ 延迟时间 ¦ ディレイ時間
+DOSE RÉV. ¦ REVERB AMT ¦ CANT. REV. ¦ 混响量 ¦ リバーブ量
+COULEUR ¦ COLOUR ¦ COLOR ¦ 颜色 ¦ 色
+NOTE DÉBUT ¦ START NOTE ¦ NOTA INICIAL ¦ 起始音 ¦ 開始音
+NOTE FIN ¦ END NOTE ¦ NOTA FINAL ¦ 结束音 ¦ 終了音
+BALAYAGE ¦ SWEEP ¦ BARRIDO ¦ 扫频 ¦ スイープ
+TIMBRE ¦ TONE ¦ TIMBRE ¦ 音色 ¦ 音色
+OUVRIR ¦ OPEN ¦ ABRIR ¦ 打开 ¦ 開く
+HAUTEUR ¦ PITCH ¦ TONO ¦ 音高 ¦ 音の高さ
+BRUIT ¦ NOISE ¦ RUIDO ¦ 噪声 ¦ ノイズ
+APPUIE SUR GÉNÉRER ¦ PRESS GENERATE ¦ PULSA GENERAR ¦ 按“生成” ¦ 「作る」を押してね
+GÉNÉRATEUR ¦ GENERATOR ¦ GENERADOR ¦ 生成器 ¦ ジェネレーター
+SYNTHÉ ¦ SYNTH ¦ SINTE ¦ 合成器 ¦ シンセ
+MIXEUR ¦ MIXER ¦ MEZCLADOR ¦ 混音 ¦ ミキサー
+BATTERIE ¦ DRUMS ¦ BATERÍA ¦ 鼓 ¦ ドラム
+RÉGLAGES ¦ SETTINGS ¦ AJUSTES ¦ 设置 ¦ 設定
+SAUVÉ ¦ SAVED ¦ GUARDADO ¦ 已保存 ¦ 保存した
+PLUS DE PLACE ¦ NO ROOM LEFT ¦ SIN ESPACIO ¦ 没有空间了 ¦ 空きなし
+RIEN DE SAUVÉ ¦ NOTHING SAVED ¦ NADA GUARDADO ¦ 没有保存内容 ¦ 保存なし
+CHARGÉ ¦ LOADED ¦ CARGADO ¦ 已载入 ¦ 読みこんだ
+QUELQU’UN ¦ SOMEONE ¦ ALGUIEN ¦ 某人 ¦ だれか
+SPECTATEUR ¦ SPECTATOR ¦ ESPECTADOR ¦ 观众 ¦ 見学中
+GÉNÉRER ¦ GENERATE ¦ GENERAR ¦ 生成 ¦ 作る
+EFFACER ¦ CLEAR ¦ BORRAR ¦ 清除 ¦ 消す
+FILTRE ¦ FILTER ¦ FILTRO ¦ 滤波 ¦ フィルター
+ENVELOPPE ¦ ENVELOPE ¦ ENVOLVENTE ¦ 包络 ¦ エンベロープ
+SCIE ¦ SAW ¦ SIERRA ¦ 锯齿波 ¦ ノコギリ波
+CARRÉ ¦ SQUARE ¦ CUADRADA ¦ 方波 ¦ 矩形波
+PROTÉGÉ ¦ PROTECTED ¦ PROTEGIDO ¦ 已保护 ¦ 保護中
+MES TÉLÉCHARGEMENTS ¦ MY DOWNLOADS ¦ MIS DESCARGAS ¦ 我的下载 ¦ ダウンロード
+RIEN D’APPRIS ¦ NOTHING LEARNED ¦ NADA APRENDIDO ¦ 尚未学习 ¦ 学習なし
+FOND DES PANNEAUX ¦ PANEL BACKGROUND ¦ FONDO DE PANELES ¦ 面板背景 ¦ パネル背景
+MA DISPOSITION ¦ MY LAYOUT ¦ MI DISPOSICIÓN ¦ 我的布局 ¦ マイ配置
+SAUVER ¦ SAVE ¦ GUARDAR ¦ 保存 ¦ 保存
+CHARGER ¦ LOAD ¦ CARGAR ¦ 载入 ¦ 読みこむ
+GARDÉ ¦ KEPT ¦ GUARDADO ¦ 已保留 ¦ キープ
+VIDE ¦ EMPTY ¦ VACÍO ¦ 空 ¦ 空
+EN SORTANT ¦ ON LEAVING ¦ AL SALIR ¦ 离开时 ¦ 出る時
+PAS DU MIDI ¦ NOT MIDI ¦ NO ES MIDI ¦ 不是 MIDI ¦ MIDIではない
+DISPARU ¦ GONE ¦ DESAPARECIDO ¦ 不见了 ¦ 見つからない
+OUVRIR DANS ¦ OPEN IN ¦ ABRIR EN ¦ 打开方式 ¦ 開く先
+SAUVÉ DANS CE NAVIGATEUR ¦ SAVED IN THIS BROWSER ¦ GUARDADO EN ESTE NAVEGADOR ¦ 已存在此浏览器 ¦ このブラウザーに保存
+RIEN SUR L’ÉTAGÈRE ¦ NOTHING ON THE SHELF ¦ NADA EN EL ESTANTE ¦ 架子上是空的 ¦ 棚は空だよ
+SAUVE UNE CASE, OU OUVRE UN FICHIER ¦ SAVE A SLOT, OR OPEN A FILE ¦ GUARDA UNA CASILLA O ABRE UN ARCHIVO ¦ 保存一格或打开文件 ¦ 保存するかファイルを開いてね
+UNE FOIS HORS DU CASQUE ¦ ONCE OUT OF THE HEADSET ¦ AL QUITARTE EL VISOR ¦ 摘下头显后 ¦ ヘッドセットを外したら
+ANNULER ¦ CANCEL ¦ CANCELAR ¦ 取消 ¦ キャンセル
+GARDER ¦ KEEP ¦ CONSERVAR ¦ 保留 ¦ 残す
+GLISSE UNE LIGNE DU ROULEAU, OU UNE CASE DANS LA CHAÎNE ¦ DRAG A LINE FROM THE ROLL, OR A SLOT INTO THE CHAIN ¦ ARRASTRA UNA LÍNEA DEL ROLLO O UNA CASILLA A LA CADENA ¦ 拖动一行或一格到链中 ¦ ロールのラインかスロットをチェーンへドラッグ
+LÂCHE ICI ¦ DROP HERE ¦ SUELTA AQUÍ ¦ 放在这里 ¦ ここにはなす
+FICHIER ¦ FILE ¦ ARCHIVO ¦ 文件 ¦ ファイル
+CHAÎNE ¦ CHAIN ¦ CADENA ¦ 链 ¦ チェーン
+■ ARRÊTER LA CHAÎNE ¦ ■ STOP THE CHAIN ¦ ■ PARAR LA CADENA ¦ ■ 停止链 ¦ ■ チェーン停止
+▶ JOUER LA CHAÎNE ¦ ▶ PLAY THE CHAIN ¦ ▶ TOCAR LA CADENA ¦ ▶ 播放链 ¦ ▶ チェーン再生
+GLISSE ICI ¦ DRAG HERE ¦ ARRASTRA AQUÍ ¦ 拖到这里 ¦ ここへドラッグ
+Montagnes russes ¦ Roller coaster ¦ Montaña rusa ¦ 过山车 ¦ ジェットコースター
+Base spatiale ¦ Space base ¦ Base espacial ¦ 航天基地 ¦ 宇宙基地
+Aéroport ¦ Airport ¦ Aeropuerto ¦ 机场 ¦ 空港
+Manoir ¦ Manor ¦ Mansión ¦ 鬼屋 ¦ おばけ屋敷
+Grand parc ¦ Great park ¦ Gran parque ¦ 大公园 ¦ 大公園
+Patinoire ¦ Ice rink ¦ Pista de hielo ¦ 溜冰场 ¦ スケート場
+Belvédère ¦ Lookout ¦ Mirador ¦ 观景台 ¦ 展望台
+Hôpital ¦ Hospital ¦ Hospital ¦ 医院 ¦ 病院
+Caserne ¦ Fire station ¦ Bomberos ¦ 消防站 ¦ 消防署
+Chantier ¦ Building site ¦ Obra ¦ 工地 ¦ 工事現場
+Embarcadère ¦ Boat dock ¦ Embarcadero ¦ 码头 ¦ 船着き場
+Anneaux ¦ Rings ¦ Aros ¦ 圆环 ¦ リング
+accords ¦ chords ¦ acordes ¦ 和弦 ¦ コード
+vocodeur ¦ vocoder ¦ vocoder ¦ 声码器 ¦ ボコーダー
+modale ¦ modal ¦ modal ¦ 模态 ¦ モーダル
+résonateur ¦ resonator ¦ resonador ¦ 共鸣器 ¦ レゾネーター
+hasard ¦ chance ¦ azar ¦ 随机 ¦ ランダム
+granulaire ¦ granular ¦ granular ¦ 颗粒 ¦ グラニュラー
+éditeur ¦ editor ¦ editor ¦ 编辑器 ¦ エディター
+famille ¦ family ¦ familia ¦ 家庭 ¦ 家族
+magie ¦ magic ¦ magia ¦ 魔法 ¦ まほう
+Instrument à accords ¦ Chord instrument ¦ Instrumento de acordes ¦ 和弦乐器 ¦ コード楽器
+App web ¦ Web app ¦ App web ¦ 网页应用 ¦ ウェブアプリ
+App web + plugiciel ¦ Web app + plugin ¦ App web + plugin ¦ 网页应用 + 插件 ¦ ウェブアプリ＋プラグイン
+sortie MIDI ¦ MIDI out ¦ salida MIDI ¦ MIDI 输出 ¦ MIDI出力
+micro ¦ mic ¦ micro ¦ 麦克风 ¦ マイク
+privée ¦ private ¦ privada ¦ 私密 ¦ プライベート
+Non officiel ¦ Unofficial ¦ No oficial ¦ 非官方 ¦ 非公式
+# jeux ¦ # games ¦ # juegos ¦ # 款游戏 ¦ #ゲーム
+Vocodeur + synthé porteur ¦ Vocoder + carrier synth ¦ Vocoder + sinte portador ¦ 声码器 + 载波合成器 ¦ ボコーダー＋シンセ
+Synthé macro-oscillateur ¦ Macro-oscillator synth ¦ Sinte macro-oscilador ¦ 宏振荡合成器 ¦ マクロオシレーター・シンセ
+Voix modale ¦ Modal voice ¦ Voz modal ¦ 模态音源 ¦ モーダル音源
+Synthé résonateur ¦ Resonator synth ¦ Sinte resonador ¦ 共鸣合成器 ¦ レゾネーター・シンセ
+Séquenceur aléatoire ¦ Random sequencer ¦ Secuenciador aleatorio ¦ 随机音序器 ¦ ランダム・シーケンサー
+Synthé granulaire ¦ Granular synth ¦ Sinte granular ¦ 颗粒合成器 ¦ グラニュラー・シンセ
+Générateur de rythmes ¦ Beat generator ¦ Generador de ritmos ¦ 节奏生成器 ¦ ビート・ジェネレーター
+Générateur de lignes de basse acid ¦ Acid bass line generator ¦ Generador de líneas de bajo acid ¦ Acid 低音生成器 ¦ アシッドベース・ジェネレーター
+Éditeur de sons pour synthé ¦ Synth sound editor ¦ Editor de sonidos para sinte ¦ 合成器音色编辑器 ¦ シンセ音色エディター
+Jeux originaux pour navigateur ¦ Original browser games ¦ Juegos originales para navegador ¦ 原创网页游戏 ¦ オリジナル・ブラウザーゲーム
+Clavardage familial chiffré ¦ Encrypted family chat ¦ Chat familiar cifrado ¦ 加密家庭聊天 ¦ 暗号化された家族チャット
+Jeu pour apprendre en français ¦ A game for learning in French ¦ Juego para aprender en francés ¦ 法语学习游戏 ¦ フランス語で学ぶゲーム
+Cartes de maths ¦ Maths cards ¦ Cartas de mates ¦ 数学卡片 ¦ 算数カード
+Sept neurones lumineux flottent en 3D, un pour chaque accord de ta tonalité. Touche près de l’un d’eux pour le jouer ; autour de son cœur, douze directions transforment l’accord. Noue des accords sur un fil lumineux pour bâtir des progressions qui tournent avec grosse caisse et charleston. ¦ Seven glowing neurons float in 3D, one for each chord of your key. Touch near one to play it; twelve directions around its heart change the chord. Tie chords onto a thread of light to build progressions that loop with kick and hi-hat. ¦ Siete neuronas luminosas flotan en 3D, una por cada acorde de tu tonalidad. Toca cerca de una para que suene; doce direcciones a su alrededor transforman el acorde. Ata acordes a un hilo de luz para crear progresiones con bombo y charles. ¦ 七个发光神经元漂浮在 3D 空间，每个代表调内一个和弦。靠近触摸即可演奏，周围十二个方向改变和弦。把和弦系在光线上，做出配鼓的循环进行。 ¦ 7つの光るニューロンが3Dに浮かび、それぞれがキーのコード。近くにふれると鳴り、まわりの12方向でコードが変わる。光の糸に結べば、キックとハットつきの進行がループする。
+Parle ou chante dans un vocodeur à # bandes et joue-le au clavier : un synthé supersaw / pulse à # voix intégré, ou n’importe quel fichier audio comme porteuse. Consonnes nettes, décalage des formants, gel, spectre en direct et enregistrement WAV. ¦ Talk or sing into a #-band vocoder and play it from the keyboard: a built-in #-voice supersaw / pulse synth, or any audio file as carrier. Clear consonants, formant shift, freeze, live spectrum and WAV recording. ¦ Habla o canta en un vocoder de # bandas y tócalo con el teclado: un sinte supersaw / pulso de # voces, o cualquier audio como portadora. Consonantes nítidas, formantes, congelado, espectro en vivo y grabación WAV. ¦ 对着 # 段声码器说话或唱歌，用键盘演奏：内置 # 复音合成器，或任意音频作载波。清晰辅音、共振峰移动、冻结、实时频谱和 WAV 录音。 ¦ #バンドのボコーダーに話したり歌ったりして鍵盤で演奏。#音の内蔵シンセか好きな音声がキャリア。くっきりした子音、フォルマント、フリーズ、スペクトル、WAV録音。
+Vingt-quatre moteurs de synthèse derrière quatre boutons : analogique virtuel, distorsion de phase, FM à # opérateurs, terrain d’ondes, chiptune, formants, accords, parole, essaims, particules, cordes, corps modaux et percussions, avec une porte passe-bas. ¦ Twenty-four synthesis engines behind four knobs: virtual analogue, phase distortion, #-operator FM, wave terrain, chiptune, formants, chords, speech, swarms, particles, strings, modal bodies and drums, with a low-pass gate. ¦ Veinticuatro motores de síntesis tras cuatro perillas: analógico virtual, distorsión de fase, FM de # operadores, terreno de ondas, chiptune, formantes, acordes, habla, enjambres, partículas, cuerdas, cuerpos modales y percusión, con puerta paso bajo. ¦ 四个旋钮背后是二十四种合成引擎：虚拟模拟、相位失真、# 算子 FM、波形地形、芯片音乐、共振峰、和弦、语音、群集、粒子、弦、模态和打击乐，带低通门。 ¦ 4つのつまみの裏に24の音源：アナログ、位相変調、#オペレーターFM、チップチューン、フォルマント、コード、声、粒子、弦、打楽器など。ローパスゲートつき。
+Frotte, souffle, frappe : trois excitateurs animent un résonateur à # modes, une corde ou un jeu de cordes, vers une réverbération stéréo qui peut se figer. Se joue au clavier, en MIDI ou avec ton micro. ¦ Bow, blow, strike: three exciters drive a #-mode resonator, a string or a set of strings, into a stereo reverb that can freeze. Play it with the keyboard, MIDI or your mic. ¦ Frota, sopla, golpea: tres excitadores mueven un resonador de # modos, una cuerda o varias, hacia una reverb estéreo que puede congelarse. Se toca con teclado, MIDI o tu micro. ¦ 拉、吹、敲：三种激励驱动 # 模态共鸣器或琴弦，进入可冻结的立体声混响。可用键盘、MIDI 或麦克风演奏。 ¦ こする、吹く、たたく：3つの刺激が#モードの共鳴器や弦を鳴らし、止められるステレオリバーブへ。鍵盤、MIDI、マイクで演奏。
+Frappe, pince ou nourris-le de ton propre son : barres modales, cordes sympathiques et inharmoniques, une voix FM et un synthé de cordes caché, bâti sur le résonateur libre Rings. ¦ Strike it, pluck it or feed it your own sound: modal bars, sympathetic and inharmonic strings, an FM voice and a hidden string synth, built on the open Rings resonator. ¦ Golpéalo, púlsalo o dale tu propio sonido: barras modales, cuerdas simpáticas e inarmónicas, una voz FM y un sinte de cuerdas oculto, sobre el resonador libre Rings. ¦ 敲、拨或喂入你的声音：模态棒、共鸣弦与非谐弦、FM 音色和隐藏的弦乐合成器，基于开源 Rings 共鸣器。 ¦ たたく、はじく、自分の音を入れる：モーダルバー、共鳴弦、FM、かくれたストリングスシンセ。オープンなRingsがベース。
+Un générateur aléatoire de déclenchements et de notes. Pile ou face, diviseur et rythmes de batterie, notes tirées d’une courbe en cloche et calées sur une gamme, et une boucle « déjà vu » qui fige, transforme ou mélange ce qu’elle vient de jouer. ¦ A random generator of triggers and notes. Coin toss, divider and drum patterns, notes drawn from a bell curve and set to a scale, and a “déjà vu” loop that freezes, changes or shuffles what it just played. ¦ Un generador aleatorio de disparos y notas. Cara o cruz, divisor y ritmos, notas de una campana ajustadas a una escala, y un bucle «déjà vu» que congela, transforma o mezcla lo que acaba de tocar. ¦ 随机触发与音符生成器。抛硬币、分频和鼓点，从钟形曲线取音并对齐音阶，“似曾相识”循环可冻结、变化或打乱刚才的演奏。 ¦ ランダムなトリガーと音の生成器。コイントス、分周、ドラム、音階に合わせた音、そして今の演奏を固定・変化・シャッフルする「デジャヴ」ループ。
+Dépose un ou deux échantillons et joue-les en nuages de grains minuscules. Huit pads XY, cinq LFO que l’on voit bouger chaque réglage, une enveloppe à dessiner du doigt et une réverbération scintillante qui peut résonner sans fin. ¦ Drop in one or two samples and play them as clouds of tiny grains. Eight XY pads, five LFOs you can see moving each setting, an envelope to draw with a finger and a shimmering reverb that can ring forever. ¦ Suelta una o dos muestras y tócalas como nubes de granos diminutos. Ocho pads XY, cinco LFO visibles, una envolvente para dibujar con el dedo y una reverb brillante que puede sonar sin fin. ¦ 放入一两个采样，以微小颗粒云演奏。八个 XY 板、五个可见的 LFO、用手指画的包络，以及可无限延续的闪光混响。 ¦ サンプルを1〜2個入れて、小さな粒の雲として演奏。8つのXYパッド、動きが見える5つのLFO、指で描くエンベロープ、終わらないきらめくリバーブ。
+Crée des rythmes de piste de danse par genre, du drum & bass et du dubstep à la techno dure et au hardgroove, avec batterie synthétisée, effets et un dé sur chaque piste. Apprend ton style à partir des rythmes que tu gardes. ¦ Makes dance-floor beats by genre, from drum & bass and dubstep to hard techno and hardgroove, with synth drums, effects and a die on every track. Learns your style from the beats you keep. ¦ Crea ritmos de baile por género, del drum & bass y dubstep al techno duro y hardgroove, con batería sintetizada, efectos y un dado en cada pista. Aprende tu estilo de los ritmos que guardas. ¦ 按风格生成舞曲节奏：从鼓打贝斯、dubstep 到硬核 techno，带合成鼓、效果和每轨骰子。会从你保留的节奏学习你的风格。 ¦ ジャンル別にダンスビートを作成。ドラムンベースからハードテクノまで。合成ドラム、エフェクト、各トラックにサイコロ。残したビートから好みを学ぶよ。
+Crée des lignes de basse façon TB-# avec glissés et accents, plus grosse caisse et charleston façon #. Règle tout en direct avec des LFO et des pads XY, mixe avec délai, réverbération et distorsion, puis exporte un MIDI propre. ¦ Makes TB-#-style bass lines with slides and accents, plus #-style kick and hats. Tweak it all live with LFOs and XY pads, mix with delay, reverb and distortion, then export clean MIDI. ¦ Crea líneas de bajo estilo TB-# con slides y acentos, más bombo y charles estilo #. Ajusta todo en vivo con LFO y pads XY, mezcla con delay, reverb y distorsión, y exporta MIDI limpio. ¦ 生成带滑音和重音的 TB-# 风格低音线，以及 # 风格的鼓。用 LFO 和 XY 板实时调节，配延迟、混响和失真，并导出干净的 MIDI。 ¦ スライドとアクセントつきのTB-#風ベースラインと#風ドラムを作成。LFOとXYパッドでライブ調整、ディレイ・リバーブ・歪みでミックス、MIDI書き出し。
+Un éditeur de sons et de préréglages pour le synthé TERRA de SOMA Laboratory, avec # préréglages, des sons de synthé classiques aux textures terreuses venues d’ailleurs. Non officiel : ce n’est pas un logiciel SOMA, préréglages seulement. ¦ A sound and preset editor for SOMA Laboratory’s TERRA synth, with # presets, from classic synth sounds to earthy textures from elsewhere. Unofficial: not SOMA software, presets only. ¦ Un editor de sonidos y presets para el sinte TERRA de SOMA Laboratory, con # presets, de sonidos clásicos a texturas terrosas. No oficial: no es software de SOMA, solo presets. ¦ SOMA Laboratory 的 TERRA 合成器音色编辑器，含 # 个预设，从经典音色到奇异的大地质感。非官方：不是 SOMA 软件，仅限预设。 ¦ SOMA LaboratoryのTERRA用の音色エディター。#のプリセット入り。非公式：SOMAのソフトではなく、プリセットのみ。
+Des jeux d’arcade originaux, chacun dans un seul fichier HTML. Courses au néon, tirs dans les cavernes, batailles vectorielles et plus, sur des musiques acid à la #. Insère une pièce et joue. ¦ Original arcade games, each in a single HTML file. Neon races, cave shooters, vector battles and more, over # acid music. Insert a coin and play. ¦ Juegos de arcade originales, cada uno en un solo archivo HTML. Carreras de neón, disparos en cuevas, batallas vectoriales y más, con música acid de la #. Inserta una moneda y juega. ¦ 原创街机游戏，每个只有一个 HTML 文件。霓虹赛车、洞穴射击、矢量战斗等，配 # acid 音乐。投币开玩。 ¦ オリジナルのアーケードゲーム。どれもHTMLファイルひとつ。ネオンレース、洞くつシューティング、ベクターバトルなど、#のアシッド音楽つき。コインを入れてね。
+Un petit salon de clavardage pour la famille, chiffré de bout en bout. Chaque appareil crée sa propre clé RSA-#, les messages sont scellés en AES-# avant de quitter le téléphone, et le relais n’en voit jamais un mot. ¦ A small family chat room, encrypted end to end. Each device makes its own RSA-# key, messages are sealed with AES-# before leaving the phone, and the relay never sees a word. ¦ Una pequeña sala de chat familiar, cifrada de extremo a extremo. Cada aparato crea su clave RSA-#, los mensajes se sellan con AES-# antes de salir del teléfono y el relé nunca ve una palabra. ¦ 小型家庭聊天室，端到端加密。每台设备生成自己的 RSA-# 密钥，消息离开手机前用 AES-# 加密，中继看不到任何内容。 ¦ 家族だけの小さなチャット。端から端まで暗号化。各端末がRSA-#の鍵を作り、メッセージはAES-#で封をして送るので、中継には一言も見えない。
+La Magie de Pluuume : un jeu de Noël tout scintillant pour s’exercer en maths et en mots, guidé par Pluuume le paresseux. Tracé magique, dictée de nombres, fractions et boîte à compte à rebours. ¦ Pluuume’s Magic: a sparkling Christmas game to practise maths and French words, guided by Pluuume the sloth. Magic tracing, number dictation, fractions and a countdown box. ¦ La Magia de Pluuume: un juego navideño brillante para practicar mates y palabras en francés, guiado por Pluuume el perezoso. Trazado mágico, dictado de números, fracciones y cuenta atrás. ¦ Pluuume 的魔法：闪亮的圣诞游戏，跟树懒 Pluuume 练数学和法语单词。魔法描画、数字听写、分数和倒计时盒。 ¦ Pluuumeのまほう：ナマケモノのPluuumeといっしょに算数とフランス語を練習する、きらきらクリスマスゲーム。なぞり書き、数の聞き取り、分数など。

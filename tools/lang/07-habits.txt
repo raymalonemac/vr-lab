@@ -1,0 +1,161 @@
+// the dressing room, the mirror, the character
+Carré ¦ Square ¦ Cuadrado ¦ 方形 ¦ 四角
+Cœur ¦ Heart ¦ Corazón ¦ 心形 ¦ ハート
+Pétillants ¦ Sparkling ¦ Chispeantes ¦ 闪亮 ¦ キラキラ
+De chat ¦ Cat ¦ De gato ¦ 猫眼 ¦ ねこ
+Épais ¦ Thick ¦ Gruesas ¦ 浓密 ¦ 太い
+Arqués ¦ Arched ¦ Arqueadas ¦ 弯弯 ¦ アーチ
+Froncés ¦ Frowning ¦ Fruncidas ¦ 皱眉 ¦ しかめ
+En pointe ¦ Pointed ¦ En punta ¦ 尖的 ¦ とがった
+Retroussé ¦ Upturned ¦ Respingona ¦ 翘鼻 ¦ 上向き
+Rasé ¦ Shaved ¦ Rapado ¦ 剃光 ¦ ぼうず
+Raie de côté ¦ Side parting ¦ Raya al lado ¦ 侧分 ¦ 横分け
+bouclé ¦ curly ¦ rizado ¦ 卷发 ¦ 巻き毛
+Bouclé ¦ Curly ¦ Rizado ¦ 卷发 ¦ 巻き毛
+Queue de cheval ¦ Ponytail ¦ Cola de caballo ¦ 马尾 ¦ ポニーテール
+Hérissé ¦ Spiky ¦ De punta ¦ 刺猬头 ¦ ツンツン
+Ondulé ¦ Wavy ¦ Ondulado ¦ 波浪 ¦ ウェーブ
+Coton ouaté ¦ Sweatshirt ¦ Sudadera ¦ 卫衣 ¦ スウェット
+Chandail de Noël ¦ Christmas jumper ¦ Suéter navideño ¦ 圣诞毛衣 ¦ クリスマスセーター
+Chandail de hockey ¦ Hockey jersey ¦ Camiseta de hockey ¦ 冰球衣 ¦ ホッケージャージ
+Sarrau de labo ¦ Lab coat ¦ Bata de laboratorio ¦ 白大褂 ¦ 白衣
+Manteau d’hiver ¦ Winter coat ¦ Abrigo de invierno ¦ 冬衣 ¦ 冬のコート
+Robe de princesse ¦ Princess dress ¦ Vestido de princesa ¦ 公主裙 ¦ プリンセスドレス
+Robe de fée ¦ Fairy dress ¦ Vestido de hada ¦ 仙女裙 ¦ 妖精のドレス
+Tutu de ballerine ¦ Ballet tutu ¦ Tutú de bailarina ¦ 芭蕾裙 ¦ バレエのチュチュ
+Haut de danse ¦ Dance top ¦ Top de baile ¦ 舞蹈上衣 ¦ ダンストップ
+Haut à paillettes ¦ Sequin top ¦ Top de lentejuelas ¦ 亮片上衣 ¦ スパンコール
+Veste de survêtement ¦ Track jacket ¦ Chaqueta deportiva ¦ 运动外套 ¦ ジャージ
+Coton ouaté court ¦ Cropped sweatshirt ¦ Sudadera corta ¦ 短卫衣 ¦ 短いスウェット
+Veston et cravate ¦ Jacket and tie ¦ Saco y corbata ¦ 西装领带 ¦ スーツとネクタイ
+Chemise à carreaux (grunge) ¦ Plaid shirt (grunge) ¦ Camisa a cuadros (grunge) ¦ 格子衬衫（垃圾摇滚） ¦ チェックシャツ（グランジ）
+T-shirt de groupe ¦ Band T-shirt ¦ Camiseta de banda ¦ 乐队T恤 ¦ バンドTシャツ
+T-shirt synthé ¦ Synth T-shirt ¦ Camiseta synth ¦ 合成器T恤 ¦ シンセTシャツ
+Cardigan de nerd ¦ Nerd cardigan ¦ Cárdigan de nerd ¦ 书呆子开衫 ¦ オタクのカーディガン
+Comme le haut ¦ Like the top ¦ Como arriba ¦ 与上衣相同 ¦ 上と同じ
+Jean déchiré ¦ Ripped jeans ¦ Vaqueros rotos ¦ 破洞牛仔裤 ¦ ダメージジーンズ
+Pantalon de survêtement ¦ Track pants ¦ Pantalón deportivo ¦ 运动裤 ¦ ジャージのズボン
+Garçon ¦ Boy ¦ Chico ¦ 男孩 ¦ 男の子
+Plutôt garçon ¦ Rather boy ¦ Más bien chico ¦ 偏男孩 ¦ 男の子より
+Entre les deux ¦ In between ¦ Entre los dos ¦ 中间 ¦ まんなか
+Plutôt fille ¦ Rather girl ¦ Más bien chica ¦ 偏女孩 ¦ 女の子より
+Étoiles ¦ Stars ¦ Estrellas ¦ 星星 ¦ 星
+Arc-en-ciel ¦ Rainbow ¦ Arcoíris ¦ 彩虹 ¦ にじ
+Cœurs ¦ Hearts ¦ Corazones ¦ 爱心 ¦ ハート
+Touches de piano ¦ Piano keys ¦ Teclas de piano ¦ 琴键 ¦ ピアノ
+Tuque à pompon ¦ Bobble hat ¦ Gorro con pompón ¦ 毛球帽 ¦ ポンポン帽
+Bonnet de Noël ¦ Santa hat ¦ Gorro navideño ¦ 圣诞帽 ¦ サンタ帽
+Casquette à l’envers ¦ Backwards cap ¦ Gorra al revés ¦ 反戴帽 ¦ 後ろかぶり
+Chapeau de cowboy ¦ Cowboy hat ¦ Sombrero vaquero ¦ 牛仔帽 ¦ カウボーイハット
+Béret ¦ Beret ¦ Boina ¦ 贝雷帽 ¦ ベレー帽
+Chapeau de sorcier ¦ Wizard hat ¦ Sombrero de mago ¦ 巫师帽 ¦ 魔法使いの帽子
+Haut-de-forme ¦ Top hat ¦ Sombrero de copa ¦ 高礼帽 ¦ シルクハット
+Casque de hockey ¦ Hockey helmet ¦ Casco de hockey ¦ 冰球头盔 ¦ ホッケーヘルメット
+Chapeau de pirate ¦ Pirate hat ¦ Sombrero pirata ¦ 海盗帽 ¦ 海賊帽
+Chapeau de paille ¦ Straw hat ¦ Sombrero de paja ¦ 草帽 ¦ 麦わら帽
+Toque de chef ¦ Chef’s hat ¦ Gorro de chef ¦ 厨师帽 ¦ コック帽
+Diadème ¦ Tiara ¦ Diadema ¦ 头冠 ¦ ティアラ
+Casque d’astronaute ¦ Astronaut helmet ¦ Casco de astronauta ¦ 宇航头盔 ¦ 宇宙ヘルメット
+Corne de licorne ¦ Unicorn horn ¦ Cuerno de unicornio ¦ 独角兽角 ¦ ユニコーンの角
+Couronne de fée ¦ Fairy crown ¦ Corona de hada ¦ 仙女冠 ¦ 妖精のかんむり
+Casque d’écoute ¦ Headphones ¦ Auriculares ¦ 耳机 ¦ ヘッドホン
+Casque à oreilles de chat ¦ Cat-ear headphones ¦ Auriculares de gato ¦ 猫耳耳机 ¦ ねこ耳ヘッドホン
+Bois de renne ¦ Reindeer antlers ¦ Astas de reno ¦ 驯鹿角 ¦ トナカイの角
+Nœud ¦ Bow ¦ Lazo ¦ 蝴蝶结 ¦ リボン
+Couronne de fleurs ¦ Flower crown ¦ Corona de flores ¦ 花环 ¦ 花かんむり
+Carrées ¦ Square ¦ Cuadradas ¦ 方框 ¦ 四角
+Œil de chat ¦ Cat eye ¦ Ojo de gato ¦ 猫眼 ¦ キャットアイ
+Foncées ¦ Dark ¦ Oscuras ¦ 深色 ¦ 黒っぽい
+Dorées ¦ Gold ¦ Doradas ¦ 金色 ¦ 金色
+Bandeau de pirate ¦ Eye patch ¦ Parche pirata ¦ 海盗眼罩 ¦ 海賊の眼帯
+Lunettes de ski ¦ Ski goggles ¦ Gafas de esquí ¦ 滑雪镜 ¦ スキーゴーグル
+Collier de perles ¦ Pearl necklace ¦ Collar de perlas ¦ 珍珠项链 ¦ 真珠のネックレス
+Nœud papillon ¦ Bow tie ¦ Pajarita ¦ 领结 ¦ ちょうネクタイ
+Médaille d’or ¦ Gold medal ¦ Medalla de oro ¦ 金牌 ¦ 金メダル
+Câbles de synthé ¦ Synth cables ¦ Cables de sinte ¦ 合成器线 ¦ シンセのケーブル
+Chaîne (grunge) ¦ Chain (grunge) ¦ Cadena (grunge) ¦ 链子 ¦ チェーン
+Sac à dos ¦ Backpack ¦ Mochila ¦ 背包 ¦ リュック
+Ailes d’ange ¦ Angel wings ¦ Alas de ángel ¦ 天使翅膀 ¦ 天使のつばさ
+Ailes de fée ¦ Fairy wings ¦ Alas de hada ¦ 仙女翅膀 ¦ 妖精のはね
+Ailes de papillon ¦ Butterfly wings ¦ Alas de mariposa ¦ 蝴蝶翅膀 ¦ ちょうのはね
+Petite étoile ¦ Little star ¦ Estrellita ¦ 小星星 ¦ 小さな星
+Petit cœur ¦ Little heart ¦ Corazoncito ¦ 小爱心 ¦ 小さなハート
+Néon ¦ Neon ¦ Neón ¦ 霓虹 ¦ ネオン
+Étiquette ¦ Label ¦ Etiqueta ¦ 标签 ¦ ラベル
+Étincelles ¦ Sparks ¦ Chispas ¦ 火花 ¦ キラキラ
+Notes de musique ¦ Music notes ¦ Notas musicales ¦ 音符 ¦ 音符
+Barbe de # jours ¦ #-day beard ¦ Barba de # días ¦ # 天胡茬 ¦ #日ひげ
+Moustache en guidon ¦ Handlebar moustache ¦ Bigote de manillar ¦ 翘八字胡 ¦ カイゼルひげ
+Barbe de Noël ¦ Santa beard ¦ Barba navideña ¦ 圣诞胡子 ¦ サンタのひげ
+Étroites ¦ Narrow ¦ Estrechos ¦ 窄 ¦ せまい
+Très court ¦ Very short ¦ Muy corto ¦ 很短 ¦ とても短い
+Très long ¦ Very long ¦ Muy largo ¦ 很长 ¦ とても長い
+Très grands ¦ Very big ¦ Muy grandes ¦ 很大 ¦ とても大きい
+Étoile ¦ Star ¦ Estrella ¦ 星星 ¦ 星
+Moustaches de chat ¦ Cat whiskers ¦ Bigotes de gato ¦ 猫胡须 ¦ ねこのひげ
+LES CHATS ¦ THE CATS ¦ LOS GATOS ¦ 猫咪们 ¦ ザ・ネコ
+SAUVAGES ¦ WILD ONES ¦ SALVAJES ¦ 野性 ¦ ワイルド
+Royauté ¦ Royalty ¦ Realeza ¦ 皇室 ¦ 王族
+Fée ¦ Fairy ¦ Hada ¦ 仙女 ¦ 妖精
+Synthé ¦ Synth ¦ Sinte ¦ 合成器 ¦ シンセ
+T-shirt et jean ¦ T-shirt and jeans ¦ Camiseta y vaqueros ¦ T恤牛仔裤 ¦ Tシャツとジーンズ
+Père Noël ¦ Santa Claus ¦ Papá Noel ¦ 圣诞老人 ¦ サンタクロース
+LA CABINE D’ESSAYAGE ¦ THE FITTING ROOM ¦ EL PROBADOR ¦ 试衣间 ¦ 試着室
+Épaules ¦ Shoulders ¦ Hombros ¦ 肩膀 ¦ 肩
+Forme du visage ¦ Face shape ¦ Forma de la cara ¦ 脸型 ¦ 顔の形
+Avec ¦ With ¦ Con ¦ 有 ¦ あり
+Comme les cheveux ¦ Like the hair ¦ Como el pelo ¦ 与头发相同 ¦ 髪と同じ
+Lèvres ¦ Lips ¦ Labios ¦ 嘴唇 ¦ くちびる
+Taches de rousseur ¦ Freckles ¦ Pecas ¦ 雀斑 ¦ そばかす
+Grain de beauté ¦ Beauty spot ¦ Lunar ¦ 美人痣 ¦ ほくろ
+Mèches ¦ Highlights ¦ Mechas ¦ 挑染 ¦ メッシュ
+Couleur du chapeau ¦ Hat colour ¦ Color del sombrero ¦ 帽子颜色 ¦ 帽子の色
+Tête ¦ Head ¦ Cabeza ¦ 头 ¦ 頭
+Couleur du casque ¦ Headphone colour ¦ Color de los auriculares ¦ 耳机颜色 ¦ ヘッドホンの色
+Couleur du bandeau ¦ Patch colour ¦ Color del parche ¦ 眼罩颜色 ¦ 眼帯の色
+Garçon ↔ Fille ¦ Boy ↔ Girl ¦ Chico ↔ Chica ¦ 男孩 ↔ 女孩 ¦ 男の子 ↔ 女の子
+Vêtement ¦ Clothes ¦ Ropa ¦ 衣服 ¦ 服
+Le bas ¦ Bottoms ¦ Parte de abajo ¦ 下装 ¦ 下の服
+Couleur du bas ¦ Bottom colour ¦ Color de abajo ¦ 下装颜色 ¦ 下の色
+Numéro (hockey) ¦ Number (hockey) ¦ Número (hockey) ¦ 号码（冰球） ¦ 番号（ホッケー）
+Au cou ¦ Neck ¦ En el cuello ¦ 颈部 ¦ 首
+Sur le dos ¦ On the back ¦ En la espalda ¦ 背部 ¦ 背中
+Ton petit compagnon ¦ Your little companion ¦ Tu pequeño compañero ¦ 你的小伙伴 ¦ 小さな仲間
+Couleur des gants ¦ Glove colour ¦ Color de los guantes ¦ 手套颜色 ¦ 手ぶくろの色
+Étiquette du nom ¦ Name tag ¦ Etiqueta del nombre ¦ 名牌 ¦ 名札
+Émoji ¦ Emoji ¦ Emoji ¦ 表情 ¦ 絵文字
+Modèles ¦ Models ¦ Modelos ¦ 模板 ¦ モデル
+✨ Modèles ¦ ✨ Models ¦ ✨ Modelos ¦ ✨ 模板 ¦ ✨ モデル
+Modèle ¦ Model ¦ Modelo ¦ 模板 ¦ モデル
+Essaie un modèle (ton visage reste le tien) ¦ Try a model (your face stays yours) ¦ Prueba un modelo (tu cara sigue siendo la tuya) ¦ 试试模板（脸保持不变） ¦ モデルをためす（顔はそのまま）
+J’envoie ton avatar au Mac mini… ¦ Saving your avatar… ¦ Guardando tu avatar… ¦ 正在保存你的形象… ¦ アバターを保存中…
+Sauvegardé ! Garde bien ton code. ¦ Saved! Keep your code safe. ¦ ¡Guardado! Conserva bien tu código. ¦ 已保存！请记好密码。 ¦ 保存したよ！コードを大切にね。
+Ça n’a pas marché. ¦ That didn’t work. ¦ No funcionó. ¦ 没有成功。 ¦ うまくいかなかったよ。
+Je cherche ce code… ¦ Looking for that code… ¦ Buscando ese código… ¦ 正在查找… ¦ コードをさがしてるよ…
+Te revoilà ! ¦ Welcome back! ¦ ¡Has vuelto! ¦ 欢迎回来！ ¦ おかえり！
+Ton code secret ¦ Your secret code ¦ Tu código secreto ¦ 你的密码 ¦ ひみつのコード
+(pas encore de code) ¦ (no code yet) ¦ (aún sin código) ¦ （还没有密码） ¦ （まだコードなし）
+💾 Mettre à jour ¦ 💾 Update ¦ 💾 Actualizar ¦ 💾 更新 ¦ 💾 更新する
+🔑 J’ai déjà un code ¦ 🔑 I already have a code ¦ 🔑 Ya tengo un código ¦ 🔑 我已有密码 ¦ 🔑 コードを持ってる
+Choisis le #er mot ¦ Choose word # ¦ Elige la palabra # ¦ 选第 # 个词 ¦ #番目の言葉を選んで
+Choisis le #e mot ¦ Choose word # ¦ Elige la palabra # ¦ 选第 # 个词 ¦ #番目の言葉を選んで
+Tape le nombre ¦ Type the number ¦ Escribe el número ¦ 输入数字 ¦ 数字を入れてね
+🎲 Au hasard ¦ 🎲 Random ¦ 🎲 Al azar ¦ 🎲 随机 ¦ 🎲 おまかせ
+👀 Les yeux ¦ 👀 Eyes ¦ 👀 Ojos ¦ 👀 眼睛 ¦ 👀 目
+👗 Vêtements ¦ 👗 Clothes ¦ 👗 Ropa ¦ 👗 衣服 ¦ 👗 服
+👖 Le bas ¦ 👖 Bottoms ¦ 👖 Abajo ¦ 👖 下装 ¦ 👖 下の服
+Numéro ¦ Number ¦ Número ¦ 号码 ¦ 番号
+Brun foncé ¦ Dark brown ¦ Castaño oscuro ¦ 深棕 ¦ こげ茶
+Blond foncé ¦ Dark blond ¦ Rubio oscuro ¦ 深金 ¦ ダークブロンド
+Nez : avancée ¦ Nose: depth ¦ Nariz: profundidad ¦ 鼻子：高度 ¦ 鼻の高さ
+Oreilles décollées ¦ Sticking-out ears ¦ Orejas separadas ¦ 招风耳 ¦ 耳の開き
+Jour ou nuit en ville ¦ Day or night in town ¦ Día o noche en la ciudad ¦ 城里白天或夜晚 ¦ 街の昼と夜
+Je t’habille… ¦ Dressing you… ¦ Te estoy vistiendo… ¦ 正在换装… ¦ 着がえ中…
+Je prépare la cabine… ¦ Getting the fitting room ready… ¦ Preparando el probador… ¦ 正在准备试衣间… ¦ 試着室を準備中…
+Teint  clair  ↔  foncé ¦ Skin  light  ↔  dark ¦ Piel  clara  ↔  oscura ¦ 肤色  浅  ↔  深 ¦ 肌  明るい  ↔  濃い
+Peau de fantaisie ¦ Fantasy skin ¦ Piel de fantasía ¦ 奇幻肤色 ¦ ファンタジー肌
+Couleur de peau ¦ Skin colour ¦ Color de piel ¦ 肤色 ¦ 肌の色
+Couleur des cheveux ¦ Hair colour ¦ Color del pelo ¦ 发色 ¦ 髪の色
+Couleur du vêtement ¦ Clothes colour ¦ Color de la ropa ¦ 衣服颜色 ¦ 服の色
+C’est bon ✓ ¦ Done ✓ ¦ Listo ✓ ¦ 好了 ✓ ¦ OK ✓
+Choisis une icône près du miroir ¦ Choose an icon by the mirror ¦ Elige un icono junto al espejo ¦ 在镜子旁选一个图标 ¦ 鏡のそばのアイコンを選んでね

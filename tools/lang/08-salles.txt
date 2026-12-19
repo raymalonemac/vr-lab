@@ -1,0 +1,504 @@
+// rooms and games
+vise et tiens la gâchette pour couper les cordes ¦ aim and hold the trigger to cut the ropes ¦ apunta y mantén el gatillo para cortar las cuerdas ¦ 瞄准并按住扳机剪断绳子 ¦ ねらってトリガーでロープを切ろう
+PAS DE RÉSEAU ¦ NO NETWORK ¦ SIN RED ¦ 没有网络 ¦ ネットなし
+PRIX ¦ PRIZES ¦ PREMIOS ¦ 奖品 ¦ 景品
+# JEUX ORIGINAUX ¦ # ORIGINAL GAMES ¦ # JUEGOS ORIGINALES ¦ # 款原创游戏 ¦ オリジナル#ゲーム
+INSÈRE UNE PIÈCE ¦ INSERT COIN ¦ INSERTA MONEDA ¦ 请投币 ¦ コインを入れてね
+FLIPPERS ¦ PINBALL ¦ PINBALL ¦ 弹珠台 ¦ ピンボール
+JETONS ¦ TOKENS ¦ FICHAS ¦ 代币 ¦ メダル
+les sept bornes RETRO//ARCADE, à gauche : vise-en une et appuie, son jeu s’ouvre sur l’écran géant ¦ the seven RETRO//ARCADE machines, on the left: aim and press, the game opens on the giant screen ¦ las siete máquinas RETRO//ARCADE, a la izquierda: apunta y pulsa, el juego se abre en la pantalla gigante ¦ 左边七台 RETRO//ARCADE 街机：对准按下，游戏会在大屏幕打开 ¦ 左の7台のRETRO//ARCADE：ねらって押すと大画面でゲームがはじまるよ
+CLAIR DE LUNE ¦ MOONLIGHT ¦ CLARO DE LUNA ¦ 月光 ¦ 月明かり
+Café Clair de lune ¦ Moonlight Café ¦ Café Claro de Luna ¦ 月光咖啡馆 ¦ 月明かりカフェ
+Aujourd’hui ¦ Today ¦ Hoy ¦ 今日 ¦ 本日
+latte à l’érable ¦ maple latte ¦ latte de arce ¦ 枫糖拿铁 ¦ メープルラテ
+pain à la citrouille ¦ pumpkin bread ¦ pan de calabaza ¦ 南瓜面包 ¦ かぼちゃパン
+appuie sur une chaise ou le canapé pour t’asseoir ¦ press on a chair or the sofa to sit ¦ pulsa una silla o el sofá para sentarte ¦ 点椅子或沙发坐下 ¦ いすやソファーを押すとすわれるよ
+FRIANDISES ¦ SWEETS ¦ GOLOSINAS ¦ 零食 ¦ お菓子
+POPCORN ¦ POPCORN ¦ PALOMITAS ¦ 爆米花 ¦ ポップコーン
+BOISSONS ¦ DRINKS ¦ BEBIDAS ¦ 饮料 ¦ 飲みもの
+BONBONS ¦ CANDY ¦ CARAMELOS ¦ 糖果 ¦ キャンディー
+CHOCOLAT CHAUD ¦ HOT CHOCOLATE ¦ CHOCOLATE CALIENTE ¦ 热巧克力 ¦ ココア
+· · · ·  à la boîte ¦ · · · ·  by the box ¦ · · · ·  por caja ¦ · · · ·  盒装 ¦ · · · ·  箱入り
+· · · ·  avec crème ¦ · · · ·  with cream ¦ · · · ·  con crema ¦ · · · ·  加奶油 ¦ · · · ·  クリームつき
+Le Majestic ¦ The Majestic ¦ El Majestic ¦ 华美电影院 ¦ マジェスティック
+a le plaisir de présenter ¦ is pleased to present ¦ tiene el placer de presentar ¦ 荣幸呈献 ¦ がお送りします
+Minuit, rue de l’Érable ¦ Midnight, Maple Street ¦ Medianoche, calle del Arce ¦ 午夜枫树街 ¦ 真夜中のメープル通り
+un film en une bobine ¦ a one-reel film ¦ una película de una bobina ¦ 一卷短片 ¦ 短編映画
+une romance en deux transistors ¦ a romance in two transistors ¦ un romance en dos transistores ¦ 两个晶体管的爱情 ¦ トランジスタ2つの恋
+Le Dernier Train ¦ The Last Train ¦ El Último Tren ¦ 末班火车 ¦ 最終列車
+un voyage ¦ a journey ¦ un viaje ¦ 一段旅程 ¦ ある旅
+aventures dans la soupe ¦ adventures in the soup ¦ aventuras en la sopa ¦ 汤里的冒险 ¦ スープの中の冒険
+le comptoir du fond est ouvert ¦ the counter at the back is open ¦ el mostrador del fondo está abierto ¦ 后面的柜台开着 ¦ 奥の売店が開いてるよ
+appuie sur un fauteuil pour t’asseoir ¦ press on a seat to sit ¦ pulsa una butaca para sentarte ¦ 点座椅坐下 ¦ 席を押すとすわれるよ
+Un tour dans l’espace ¦ A trip to space ¦ Un viaje al espacio ¦ 太空之旅 ¦ 宇宙旅行
+# minutes ¦ # minutes ¦ # minutos ¦ # 分钟 ¦ #分
+ÉTOILE ¦ STAR ¦ ESTRELLA ¦ 星 ¦ スター
+ZONE ¦ ZONE ¦ ZONA ¦ 区域 ¦ ゾーン
+dans ¦ in ¦ en ¦ 在 ¦ あと
+Monter ¦ Get on ¦ Subir ¦ 乘坐 ¦ 乗る
+avions ¦ planes ¦ aviones ¦ 飞机 ¦ 飛行機
+hélicoptères ¦ helicopters ¦ helicópteros ¦ 直升机 ¦ ヘリコプター
+vols sans billet ¦ no ticket needed ¦ vuelos sin billete ¦ 不用机票 ¦ チケットなし
+une place ¦ one seat ¦ una plaza ¦ 一个座位 ¦ 一人乗り
+vise-le et appuie pour monter ¦ aim at it and press to board ¦ apunta y pulsa para subir ¦ 对准按一下上机 ¦ ねらって押すと乗れるよ
+le pavé avance ¦ the pad moves ¦ el mando avanza ¦ 摇杆前进 ¦ パッドで進む
+▲ ▼ montent, descendent ¦ ▲ ▼ up, down ¦ ▲ ▼ suben, bajan ¦ ▲ ▼ 上下 ¦ ▲ ▼で上下
+sentier en boucle ¦ loop trail ¦ sendero circular ¦ 环形步道 ¦ 一周できる道
+bancs ¦ benches ¦ bancos ¦ 长椅 ¦ ベンチ
+clairière ¦ clearing ¦ claro ¦ 林中空地 ¦ 広場
+Ton record : ¦ Your record: ¦ Tu récord: ¦ 你的纪录： ¦ きみの記録：
+le plus haut sommet ¦ the highest peak ¦ la cima más alta ¦ 最高峰 ¦ いちばん高い山
+entre voir la vue ¦ come in and see the view ¦ entra a ver la vista ¦ 进来看风景 ¦ 中からながめてね
+LA MAGIE DE PLUUUME ¦ PLUUUME’S MAGIC ¦ LA MAGIA DE PLUUUME ¦ PLUUUME 的魔法 ¦ PLUUUMEのまほう
+NÉBULE ¦ NÉBULE ¦ NÉBULE ¦ NÉBULE ¦ NÉBULE
+LE MAJESTIC ¦ THE MAJESTIC ¦ EL MAJESTIC ¦ 华美 ¦ マジェスティック
+AV. DE L’ÉRABLE ¦ MAPLE AVE. ¦ AV. DEL ARCE ¦ 枫树大道 ¦ メープル通り
+PUB IRLANDAIS ¦ IRISH PUB ¦ PUB IRLANDÉS ¦ 爱尔兰酒吧 ¦ アイリッシュパブ
+BIÈRES ¦ BEERS ¦ CERVEZAS ¦ 啤酒 ¦ ビール
+MUSIQUE ¦ MUSIC ¦ MÚSICA ¦ 音乐 ¦ 音楽
+RESTO ¦ DINER ¦ RESTÓ ¦ 餐厅 ¦ 食堂
+COUPES ¦ CUTS ¦ CORTES ¦ 理发 ¦ カット
+RASAGES ¦ SHAVES ¦ AFEITADOS ¦ 剃须 ¦ ひげそり
+SANS RENDEZ-VOUS ¦ WALK IN ¦ SIN CITA ¦ 无需预约 ¦ 予約なし
+LOCAL COMMERCIAL · #-# ¦ SHOP SPACE · #-# ¦ LOCAL COMERCIAL · #-# ¦ 商铺 · #-# ¦ 貸し店舗 · #-#
+· bientôt ¦ · soon ¦ · pronto ¦ · 即将开业 ¦ · もうすぐ
+MINUIT RUE DE L’ÉRABLE ¦ MIDNIGHT ON MAPLE STREET ¦ MEDIANOCHE EN LA CALLE DEL ARCE ¦ 午夜枫树街 ¦ 真夜中のメープル通り
+ROBOTS AMOUREUX ¦ ROBOTS IN LOVE ¦ ROBOTS ENAMORADOS ¦ 恋爱的机器人 ¦ 恋するロボット
+est ici ¦ is here ¦ está aquí ¦ 在这里 ¦ がいるよ
+sont ici ¦ are here ¦ están aquí ¦ 在这里 ¦ がいるよ
+FlashMath Défi ¦ FlashMath Challenge ¦ Reto FlashMath ¦ FlashMath 挑战 ¦ FlashMathチャレンジ
+Douze cartes contre le chrono. Choisis ton défi ! ¦ Twelve cards against the clock. Choose your challenge! ¦ Doce cartas contra el reloj. ¡Elige tu reto! ¦ 十二张卡片对抗时间。选择挑战！ ¦ 12枚のカードでタイムに挑戦。えらんでね！
+Défi réussi ! ¦ Challenge complete! ¦ ¡Reto superado! ¦ 挑战成功！ ¦ クリア！
+{} cartes en {} ¦ {} cards in {} ¦ {} cartas en {} ¦ {} 张卡片，用时 {} ¦ {}枚を{}で
+{} erreur ¦ {} mistake ¦ {} error ¦ {} 个错误 ¦ まちがい{}
+{} erreurs ¦ {} mistakes ¦ {} errores ¦ {} 个错误 ¦ まちがい{}
+meilleure série : {} ¦ best streak: {} ¦ mejor racha: {} ¦ 最佳连击：{} ¦ 最高連続：{}
+série : ¦ streak: ¦ racha: ¦ 连击： ¦ 連続：
+Génial ! ¦ Great! ¦ ¡Genial! ¦ 太棒了！ ¦ すごい！
+Trouve toutes les fractions égales à celle qu’on te montre. ¦ Find all the fractions equal to the one shown. ¦ Encuentra todas las fracciones iguales a la que se muestra. ¦ 找出所有与所示相等的分数。 ¦ 見せた分数と同じ大きさの分数をぜんぶ見つけよう。
+Toutes trouvées en {} ¦ All found in {} ¦ Todas encontradas en {} ¦ 全部找到，用时 {} ¦ {}でぜんぶ見つけた
+Les jumelles de ¦ The twins of ¦ Las gemelas de ¦ 相等的分数： ¦ 同じ分数：
+trouvées {} / {} ¦ found {} / {} ¦ encontradas {} / {} ¦ 找到 {} / {} ¦ 見つけた {} / {}
+erreurs {} ¦ mistakes {} ¦ errores {} ¦ 错误 {} ¦ まちがい {}
+vise un tableau et appuie pour jouer ¦ aim at a board and press to play ¦ apunta a un tablero y pulsa para jugar ¦ 对准黑板按下开始 ¦ ボードをねらって押すとあそべるよ
+les Fractions jumelles sont à droite ¦ Twin Fractions is on the right ¦ las Fracciones gemelas están a la derecha ¦ 分数配对在右边 ¦ ふたご分数は右だよ
+L’avenue, # h du matin ¦ The avenue, # a.m. ¦ La avenida, # de la mañana ¦ 凌晨 # 点的大街 ¦ 大通り、朝#時
+Érable nº # ¦ Maple No. # ¦ Arce n.º # ¦ 枫树 # 号 ¦ メープル #番
+Salem à la fenêtre ¦ Salem at the window ¦ Salem en la ventana ¦ 窗边的 Salem ¦ 窓辺のSalem
+Étincelle ¦ Spark ¦ Chispa ¦ 火花 ¦ ひらめき
+Résonance ¦ Resonance ¦ Resonancia ¦ 共鸣 ¦ 共鳴
+Grille pour un jour lent ¦ Grid for a slow day ¦ Cuadrícula para un día lento ¦ 慢日子的格子 ¦ ゆっくりな日の格子
+L’heure bleue ¦ The blue hour ¦ La hora azul ¦ 蓝调时刻 ¦ ブルーアワー
+Ligne de basse ¦ Bass line ¦ Línea de bajo ¦ 低音线 ¦ ベースライン
+Nébuleuse ¦ Nebula ¦ Nebulosa ¦ 星云 ¦ 星雲
+Sports d’hiver ¦ Winter sports ¦ Deportes de invierno ¦ 冬季运动 ¦ 冬のスポーツ
+La grande table ¦ The long table ¦ La mesa grande ¦ 大桌子 ¦ 大きなテーブル
+acrylique sur toile ¦ acrylic on canvas ¦ acrílico sobre lienzo ¦ 布面丙烯 ¦ アクリル、カンバス
+huile sur lin ¦ oil on linen ¦ óleo sobre lino ¦ 亚麻布油画 ¦ 油彩、麻布
+pigment sur papier ¦ pigment on paper ¦ pigmento sobre papel ¦ 纸本颜料 ¦ 顔料、紙
+Nouvelles œuvres ¦ New works ¦ Obras nuevas ¦ 新作 ¦ 新作
+tout l’hiver ¦ all winter ¦ todo el invierno ¦ 整个冬天 ¦ 冬のあいだ
+Galerie du Nord ¦ North Gallery ¦ Galería del Norte ¦ 北方画廊 ¦ 北のギャラリー
+chaque tableau est peint par la page ¦ every painting is painted by the page ¦ cada cuadro lo pinta la página ¦ 每幅画都由网页绘制 ¦ 絵はぜんぶこのページが描いたよ
+le banc est là pour s’asseoir ¦ the bench is there to sit on ¦ el banco es para sentarse ¦ 长椅可以坐 ¦ ベンチにすわれるよ
+nœuds ¦ knots ¦ nudos ¦ 节 ¦ ノット
+Gym La Forge ¦ The Forge Gym ¦ Gimnasio La Forja ¦ 铁匠铺健身房 ¦ フォージジム
+les bancs sont là pour s’asseoir ¦ the benches are there to sit on ¦ los bancos son para sentarse ¦ 长椅可以坐 ¦ ベンチにすわれるよ
+Code avatar (si tu en as un) ¦ Avatar code (if you have one) ¦ Código del avatar (si tienes) ¦ 形象密码（如有） ¦ アバターコード（あれば）
+Je cherche ton avatar… ¦ Looking for your avatar… ¦ Buscando tu avatar… ¦ 正在查找你的形象… ¦ アバターをさがしてるよ…
+Te revoilà ! Ton avatar est prêt. ¦ Welcome back! Your avatar is ready. ¦ ¡Has vuelto! Tu avatar está listo. ¦ 欢迎回来！形象已准备好。 ¦ おかえり！アバターの準備ができたよ。
+Ce code n’a pas marché. ¦ That code didn’t work. ¦ Ese código no funcionó. ¦ 密码无效。 ¦ そのコードは使えなかったよ。
+Bonjour Ray… ¦ Hello Ray… ¦ Hola Ray… ¦ 你好 Ray… ¦ こんにちは Ray…
+Écris ton code. ¦ Type your code. ¦ Escribe tu código. ¦ 请输入密码。 ¦ コードを入れてね。
+Tu n’es pas sur ton réseau : écris ton code. ¦ You’re not on your network: type your code. ¦ No estás en tu red: escribe tu código. ¦ 你不在自己的网络上：请输入密码。 ¦ 自宅のネットではないので、コードを入れてね。
+Bonjour Ray. Appuie sur la gâchette pour entrer. ¦ Hello Ray. Press the trigger to enter. ¦ Hola Ray. Pulsa el gatillo para entrar. ¦ 你好 Ray。按扳机进入。 ¦ こんにちは Ray。トリガーで入ってね。
+· micro fermé ¦ · mic off ¦ · micro apagado ¦ · 麦克风已关 ¦ · マイクOFF
+· M pour parler ¦ · M to talk ¦ · M para hablar ¦ · 按 M 说话 ¦ · Mで話す
+Sortie dans ¦ Out in ¦ Sales en ¦ 离开还剩 ¦ 出られるまで
+au poste, et tu seras libre. ¦ at the station, and you’ll be free. ¦ en la comisaría y serás libre. ¦ 在警局，之后就自由了。 ¦ 警察署にいたら自由だよ。
+est en prison. Pas de visite ! ¦ is in jail. No visits! ¦ está en la cárcel. ¡Sin visitas! ¦ 在坐牢，不能探望！ ¦ はろうやにいるよ。面会はダメ！
+Tu as laissé ¦ You left ¦ Dejaste ¦ 你留下了 ¦ 置いていったもの：
+Tu as pris ¦ You took ¦ Tomaste ¦ 你拿了 ¦ 手に取ったもの：
+à ta dernière visite ¦ on your last visit ¦ en tu última visita ¦ 上次来访时 ¦ 前に来た時
+Sortir du manoir ¦ Leave the manor ¦ Salir de la mansión ¦ 离开鬼屋 ¦ 屋敷を出る
+Choisis tes frissons ¦ Choose your shivers ¦ Elige tus sustos ¦ 选择惊吓程度 ¦ ドキドキをえらんで
+PETITS ¦ SMALL ¦ PEQUEÑOS ¦ 小 ¦ 小
+GRANDS ¦ BIG ¦ GRANDES ¦ 大 ¦ 大
+Petits ou grands frissons ¦ Small or big shivers ¦ Sustos pequeños o grandes ¦ 小惊吓或大惊吓 ¦ 小さい？大きい？ドキドキ
+Oncle Barnabé ¦ Uncle Barnaby ¦ Tío Bernabé ¦ 巴纳比叔叔 ¦ バーナビーおじさん
+Cousine Zoé ¦ Cousin Zoe ¦ Prima Zoe ¦ 佐伊表姐 ¦ いとこのゾーイ
+Grand-père Vert ¦ Grandpa Green ¦ Abuelo Verde ¦ 绿爷爷 ¦ みどりおじいさん
+Le capitaine ¦ The captain ¦ El capitán ¦ 船长 ¦ 船長
+La mariée ¦ The bride ¦ La novia ¦ 新娘 ¦ 花よめ
+Tu as survécu ! ¦ You survived! ¦ ¡Has sobrevivido! ¦ 你活下来了！ ¦ 生きのこった！
+Les habitants du manoir ¦ The people of the manor ¦ Los habitantes de la mansión ¦ 鬼屋的居民 ¦ 屋敷の住人
+La forêt ¦ The forest ¦ El bosque ¦ 森林 ¦ 森
+avance de salle en salle ¦ go from room to room ¦ avanza de sala en sala ¦ 一间一间往前走 ¦ 部屋から部屋へ進もう
+une lanterne verte te fait sortir tout de suite ¦ a green lantern takes you out at once ¦ un farol verde te saca enseguida ¦ 绿灯笼能马上带你出去 ¦ 緑のランタンですぐ出られるよ
+Toucher le squelette ¦ Touch the skeleton ¦ Tocar el esqueleto ¦ 触摸骨架 ¦ 骨にさわる
+annulé ¦ cancelled ¦ cancelado ¦ 已取消 ¦ 取り消し
+Le Mac mini ne répond pas. ¦ The lab is not answering. ¦ El lab no responde. ¦ 实验室没有回应。 ¦ ラボの返事がないよ。
+amis en ville ¦ friends in town ¦ amigos en la ciudad ¦ 位朋友在城里 ¦ 人の友だちが街に
+ami en ville ¦ friend in town ¦ amigo en la ciudad ¦ 位朋友在城里 ¦ 人の友だちが街に
+{} amis en ville ¦ {} friends in town ¦ {} amigos en la ciudad ¦ {} 位朋友在城里 ¦ 友だち{}人が街に
+{} ami en ville ¦ {} friend in town ¦ {} amigo en la ciudad ¦ {} 位朋友在城里 ¦ 友だち{}人が街に
+● En direct ¦ ● Live ¦ ● En vivo ¦ ● 直播 ¦ ● ライブ
+drum and bass, sans publicité ¦ drum and bass, no ads ¦ drum and bass, sin anuncios ¦ 鼓打贝斯，无广告 ¦ ドラムンベース、広告なし
+Touche ton image, ¦ Touch your picture, ¦ Toca tu imagen, ¦ 点你的图片， ¦ 自分の絵をタッチ、
+Tes messages sont effacés. ¦ Your messages are erased. ¦ Tus mensajes están borrados. ¦ 你的消息已删除。 ¦ メッセージを消したよ。
+Écris un premier mot à {} ¦ Write a first word to {} ¦ Escribe algo a {} ¦ 给{}写第一句话 ¦ {}に最初のひとことを
+à remettre · {} ¦ to deliver · {} ¦ por entregar · {} ¦ 待送达 · {} ¦ 配達待ち · {}
+{} le lira en revenant… ¦ {} will read it when back… ¦ {} lo leerá al volver… ¦ {}回来后会看到… ¦ {}がもどったら読むよ…
+Journal des messages ¦ Message log ¦ Registro de mensajes ¦ 消息记录 ¦ メッセージ記録
+Tout le monde ¦ Everybody ¦ Todos ¦ 所有人 ¦ みんな
+· bloqué ¦ · blocked ¦ · bloqueado ¦ · 已屏蔽 ¦ · ブロック中
+{} est bloqué. ¦ {} is blocked. ¦ {} está bloqueado. ¦ {}已屏蔽。 ¦ {}をブロックしたよ。
+{} est débloqué. ¦ {} is unblocked. ¦ {} está desbloqueado. ¦ {}已取消屏蔽。 ¦ {}のブロックを解除したよ。
+Vénus ¦ Venus ¦ Venus ¦ 金星 ¦ 金星
+Mercure ¦ Mercury ¦ Mercurio ¦ 水星 ¦ 水星
+Terre ¦ Earth ¦ Tierra ¦ 地球 ¦ 地球
+Mars ¦ Mars ¦ Marte ¦ 火星 ¦ 火星
+Jupiter ¦ Jupiter ¦ Júpiter ¦ 木星 ¦ 木星
+Saturne ¦ Saturn ¦ Saturno ¦ 土星 ¦ 土星
+Uranus ¦ Uranus ¦ Urano ¦ 天王星 ¦ 天王星
+Neptune ¦ Neptune ¦ Neptuno ¦ 海王星 ¦ 海王星
+Soleil ¦ Sun ¦ Sol ¦ 太阳 ¦ 太陽
+Avance : promène-toi parmi les étoiles. ¦ Go forward: walk among the stars. ¦ Avanza: pasea entre las estrellas. ¦ 往前走，在群星中漫步。 ¦ 前へ：星の中をお散歩しよう。
+Revenir au planétarium ¦ Back to the planetarium ¦ Volver al planetario ¦ 回到天文馆 ¦ プラネタリウムへもどる
+RAPPEL ¦ REMINDER ¦ RECORDATORIO ¦ 提醒 ¦ お知らせ
+Boire ou conduire, ¦ Drink or drive, ¦ Beber o conducir, ¦ 喝酒或开车， ¦ 飲むか、乗るか、
+il faut choisir. ¦ you must choose. ¦ hay que elegir. ¦ 只能选一个。 ¦ どちらかひとつ。
+Rentre à pied, ¦ Walk home, ¦ Vuelve a pie, ¦ 走路回家， ¦ 歩いて帰るか、
+ou appelle un taxi. ¦ or call a taxi. ¦ o llama un taxi. ¦ 或叫出租车。 ¦ タクシーをよぼう。
+POSTE DE POLICE ¦ POLICE STATION ¦ COMISARÍA ¦ 警察局 ¦ 警察署
+Poste de police ¦ Police station ¦ Comisaría ¦ 警察局 ¦ 警察署
+Ouvert jour et nuit ¦ Open day and night ¦ Abierto día y noche ¦ 日夜开放 ¦ 24時間
+On est là pour aider. ¦ We’re here to help. ¦ Estamos para ayudar. ¦ 我们在这里帮忙。 ¦ いつでも助けるよ。
+Doucement, le concert ! ¦ Easy with the concert! ¦ ¡Más bajito el concierto! ¦ 小声点，音乐会！ ¦ コンサートは静かにね！
+Pas mal, pour un mardi. ¦ Not bad, for a Tuesday. ¦ Nada mal para un martes. ¦ 星期二能这样，不错。 ¦ 火曜日にしては上出来。
+Encore une chanson ! ¦ One more song! ¦ ¡Otra canción! ¦ 再来一首！ ¦ もう一曲！
+Chut… le voisin dort. ¦ Shh… the neighbour’s asleep. ¦ Shh… el vecino duerme. ¦ 嘘……邻居在睡觉。 ¦ しーっ…おとなりがねてるよ。
+Respire, et bois un peu d’eau. ¦ Breathe, and drink some water. ¦ Respira y bebe un poco de agua. ¦ 深呼吸，喝点水。 ¦ 深呼吸して、水を飲んでね。
+La prochaine fois, rentre à pied. ¦ Next time, walk home. ¦ La próxima vez, vuelve a pie. ¦ 下次走路回家吧。 ¦ 次は歩いて帰ってね。
+Un harmonica traîne sur le lit. ¦ There’s a harmonica on the bed. ¦ Hay una armónica en la cama. ¦ 床上有一只口琴。 ¦ ベッドにハーモニカがあるよ。
+Boire ou conduire, il faut choisir. ¦ Drink or drive: you must choose. ¦ Beber o conducir: hay que elegir. ¦ 喝酒和开车只能选一个。 ¦ 飲んだら乗らない。
+Sers-toi, les biscuits sont bons. ¦ Help yourself, the biscuits are good. ¦ Sírvete, las galletas están ricas. ¦ 请随意，饼干很好吃。 ¦ どうぞ、クッキーおいしいよ。
+Essaie la tasse sur les barreaux. ¦ Try the mug on the bars. ¦ Prueba la taza en los barrotes. ¦ 用杯子敲敲铁栏吧。 ¦ カップで鉄ごうしを鳴らしてみて。
+Tu es libre ! ¦ You’re free! ¦ ¡Eres libre! ¦ 你自由了！ ¦ 自由だよ！
+Deux minutes, c’est fait. Tu peux reprendre la voiture et le drone. La sortie est au fond. ¦ Two minutes, all done. You can use the car and the drone again. The exit is at the back. ¦ Dos minutos, listo. Ya puedes usar el coche y el dron. La salida está al fondo. ¦ 两分钟到了。你又可以开车和无人机了。出口在后面。 ¦ 2分たったよ。車もドローンもまた使えるよ。出口は奥だよ。
+deux minutes, et la porte s’ouvre ¦ two minutes, and the door opens ¦ dos minutos y se abre la puerta ¦ 两分钟后门就开 ¦ 2分でドアが開くよ
+Cent mille bienvenues ¦ A hundred thousand welcomes ¦ Cien mil bienvenidas ¦ 十万个欢迎 ¦ 十万回のようこそ
+Musique ce soir ¦ Music tonight ¦ Música esta noche ¦ 今晚有音乐 ¦ 今夜は音楽
+♫  Appuie ici  ♫ ¦ ♫  Press here  ♫ ¦ ♫  Pulsa aquí  ♫ ¦ ♫  按这里  ♫ ¦ ♫  ここを押す  ♫
+pour lancer ou arrêter la musique ¦ to start or stop the music ¦ para poner o parar la música ¦ 播放或停止音乐 ¦ 音楽を流す・止める
+Ragoût irlandais ¦ Irish stew ¦ Estofado irlandés ¦ 爱尔兰炖肉 ¦ アイリッシュシチュー
+mijoté à l’agneau ¦ slow-cooked lamb ¦ cordero a fuego lento ¦ 慢炖羊肉 ¦ 子羊の煮こみ
+morue et frites ¦ cod and chips ¦ bacalao con papas ¦ 鳕鱼薯条 ¦ たらとポテト
+chou et pommes de terre ¦ cabbage and potatoes ¦ col y papas ¦ 卷心菜和土豆 ¦ キャベツとじゃがいも
+galettes de pommes de terre ¦ potato cakes ¦ tortitas de papa ¦ 土豆饼 ¦ ポテトパンケーキ
+Pain au bicarbonate ¦ Soda bread ¦ Pan de soda ¦ 苏打面包 ¦ ソーダブレッド
+Tarte aux pommes ¦ Apple pie ¦ Tarta de manzana ¦ 苹果派 ¦ アップルパイ
+et crème ¦ and cream ¦ y crema ¦ 配奶油 ¦ クリームぞえ
+— À boire — ¦ — Drinks — ¦ — Bebidas — ¦ — 饮料 — ¦ — 飲みもの —
+FLÉCHETTES · DARTS ¦ DARTS ¦ DARDOS ¦ 飞镖 ¦ ダーツ
+STOUT SEC ¦ DRY STOUT ¦ STOUT SECA ¦ 干世涛 ¦ ドライスタウト
+RENARD ROUX ¦ RED FOX ¦ ZORRO ROJO ¦ 红狐 ¦ レッドフォックス
+ROUSSE IRLANDAISE ¦ IRISH RED ¦ ROJA IRLANDESA ¦ 爱尔兰红啤 ¦ アイリッシュレッド
+BLONDE CRÉMEUSE ¦ CREAM ALE ¦ RUBIA CREMOSA ¦ 奶油艾尔 ¦ クリームエール
+· brassée ici ¦ · brewed here ¦ · hecha aquí ¦ · 本店酿造 ¦ · 自家醸造
+Boire une gorgée ¦ Take a sip ¦ Dar un trago ¦ 喝一口 ¦ ひとくち飲む
+Le serveur arrive… ¦ The waiter is coming… ¦ El camarero ya viene… ¦ 服务员来了… ¦ 店員さんが来るよ…
+appuie sur un tabouret ou une chaise pour t’asseoir ¦ press on a stool or a chair to sit ¦ pulsa un taburete o una silla para sentarte ¦ 点凳子或椅子坐下 ¦ いすを押すとすわれるよ
+Remettre la musique ¦ Music on ¦ Poner la música ¦ 打开音乐 ¦ 音楽をつける
+Couper la musique ¦ Music off ¦ Quitar la música ¦ 关闭音乐 ¦ 音楽を消す
+Électro ¦ Electro ¦ Electro ¦ 电子 ¦ エレクトロ
+Musiques du monde ¦ World music ¦ Músicas del mundo ¦ 世界音乐 ¦ ワールドミュージック
+tabourets et banquettes pour s’asseoir ¦ stools and booths to sit ¦ taburetes y bancos para sentarse ¦ 有凳子和卡座 ¦ いすとボックス席があるよ
+TARTE · CAFÉ · LAIT FRAPPÉ ¦ PIE · COFFEE · MILKSHAKE ¦ TARTA · CAFÉ · BATIDO ¦ 派 · 咖啡 · 奶昔 ¦ パイ · コーヒー · シェイク
+AUJOURD’HUI ¦ TODAY ¦ HOY ¦ 今日 ¦ 本日
+Crêpes · # ¦ Pancakes · # ¦ Crepes · # ¦ 薄饼 · # ¦ クレープ · #
+Burger et frites · # ¦ Burger and fries · # ¦ Hamburguesa y papas · # ¦ 汉堡薯条 · # ¦ バーガーとポテト · #
+Sandwich au fromage fondant ¦ Grilled cheese ¦ Sándwich de queso fundido ¦ 芝士三明治 ¦ とろけるチーズサンド
+Lait frappé · # ¦ Milkshake · # ¦ Batido · # ¦ 奶昔 · # ¦ シェイク · #
+Tarte aux pommes · # ¦ Apple pie · # ¦ Tarta de manzana · # ¦ 苹果派 · # ¦ アップルパイ · #
+Café à volonté · # ¦ Bottomless coffee · # ¦ Café sin límite · # ¦ 咖啡无限续 · # ¦ コーヒーおかわり自由 · #
+Pizza Chez Angelo ¦ Angelo’s Pizza ¦ Pizza de Angelo ¦ 安杰洛披萨 ¦ アンジェロのピザ
+le four est au fond ¦ the oven is at the back ¦ el horno está al fondo ¦ 烤炉在后面 ¦ かまどは奥だよ
+assieds-toi à une table ¦ sit at a table ¦ siéntate a una mesa ¦ 找张桌子坐 ¦ テーブルにすわってね
+À la pointe ¦ By the slice ¦ Por porción ¦ 单片 ¦ ひと切れ
+LA CARTE ¦ MENU ¦ LA CARTA ¦ 菜单 ¦ メニュー
+Pizza entière · # ¦ Whole pizza · # ¦ Pizza entera · # ¦ 整张披萨 · # ¦ ピザ1枚 · #
+Nœuds à l’ail · # ¦ Garlic knots · # ¦ Nudos de ajo · # ¦ 蒜香结 · # ¦ ガーリックノット · #
+La Ruelle des livres ¦ Book Lane ¦ El Callejón de los libros ¦ 书巷 ¦ 本の小道
+des fauteuils au fond pour lire ¦ armchairs at the back to read ¦ sillones al fondo para leer ¦ 里面有椅子看书 ¦ 奥に読書いすがあるよ
+Salem dort sur le comptoir ¦ Salem is asleep on the counter ¦ Salem duerme en el mostrador ¦ Salem 睡在柜台上 ¦ Salemがカウンターでねてるよ
+Nouveautés ¦ New books ¦ Novedades ¦ 新书 ¦ 新着
+Disques Tourne-Ville ¦ Spin City Records ¦ Discos Gira-Ciudad ¦ 转城唱片 ¦ スピンシティ・レコード
+la platine tourne au fond ¦ the turntable spins at the back ¦ el tocadiscos gira al fondo ¦ 唱机在后面转 ¦ 奥でレコードが回ってるよ
+VINYLES ¦ VINYL ¦ VINILOS ¦ 黑胶 ¦ レコード
+Écoute ici ¦ Listen here ¦ Escucha aquí ¦ 在这里听 ¦ ここで聞く
+des fleurs partout ¦ flowers everywhere ¦ flores por todas partes ¦ 到处是花 ¦ お花がいっぱい
+Tulipes en botte ¦ Tulip bunches ¦ Ramos de tulipanes ¦ 郁金香花束 ¦ チューリップの束
+Couronnes sur commande ¦ Wreaths to order ¦ Coronas por encargo ¦ 花环可定制 ¦ リース承ります
+Barbier du Roi ¦ The King’s Barber ¦ Barbero del Rey ¦ 国王理发店 ¦ 王さまの床屋
+assieds-toi dans un fauteuil ¦ sit in a chair ¦ siéntate en un sillón ¦ 坐在椅子上 ¦ いすにすわってね
+DU ROI ¦ THE KING’S ¦ DEL REY ¦ 国王 ¦ 王さまの
+TARIFS ¦ PRICES ¦ TARIFAS ¦ 价目 ¦ 料金
+Rasage à la serviette chaude ¦ Hot towel shave ¦ Afeitado con toalla caliente ¦ 热毛巾剃须 ¦ 蒸しタオルひげそり
+Taille de barbe · # ¦ Beard trim · # ¦ Arreglo de barba · # ¦ 修胡子 · # ¦ ひげカット · #
+Sans rendez-vous ¦ No appointment ¦ Sin cita ¦ 无需预约 ¦ 予約なしOK
+Hôtel Méridien ¦ Meridien Hotel ¦ Hotel Meridiano ¦ 子午线酒店 ¦ メリディアンホテル
+le hall ¦ the lobby ¦ el vestíbulo ¦ 大堂 ¦ ロビー
+canapés pour s’asseoir, l’ascenseur fait semblant ¦ sofas to sit on, the lift only pretends ¦ sofás para sentarse, el ascensor es de mentira ¦ 有沙发可坐，电梯是假的 ¦ ソファーあり、エレベーターはふりだけ
+RÉCEPTION ¦ RECEPTION ¦ RECEPCIÓN ¦ 前台 ¦ フロント
+La Boîte à jouets ¦ The Toy Box ¦ La Caja de juguetes ¦ 玩具盒 ¦ おもちゃ箱
+un train fait le tour du magasin ¦ a train goes round the shop ¦ un tren da la vuelta a la tienda ¦ 小火车绕店一圈 ¦ 汽車がお店を一周するよ
+La Boule ¦ The Scoop ¦ La Bola ¦ 冰淇淋球 ¦ アイス玉
+glaces et bonbons ¦ ice cream and sweets ¦ helados y caramelos ¦ 冰淇淋和糖果 ¦ アイスとお菓子
+tabourets au comptoir ¦ stools at the counter ¦ taburetes en la barra ¦ 柜台有凳子 ¦ カウンター席あり
+PARFUMS ¦ FLAVOURS ¦ SABORES ¦ 口味 ¦ フレーバー
+Vanille ¦ Vanilla ¦ Vainilla ¦ 香草 ¦ バニラ
+Chocolat ¦ Chocolate ¦ Chocolate ¦ 巧克力 ¦ チョコレート
+Fraise ¦ Strawberry ¦ Fresa ¦ 草莓 ¦ いちご
+Menthe ¦ Mint ¦ Menta ¦ 薄荷 ¦ ミント
+Pistache ¦ Pistachio ¦ Pistacho ¦ 开心果 ¦ ピスタチオ
+Citron ¦ Lemon ¦ Limón ¦ 柠檬 ¦ レモン
+Caramel ¦ Caramel ¦ Caramelo ¦ 焦糖 ¦ キャラメル
+Framboise ¦ Raspberry ¦ Frambuesa ¦ 树莓 ¦ ラズベリー
+Bleuet ¦ Blueberry ¦ Arándano ¦ 蓝莓 ¦ ブルーベリー
+Pêche ¦ Peach ¦ Melocotón ¦ 桃子 ¦ もも
+Noix de coco ¦ Coconut ¦ Coco ¦ 椰子 ¦ ココナッツ
+Gomme balloune ¦ Bubble gum ¦ Chicle ¦ 泡泡糖 ¦ 風船ガム
+Érable et noix ¦ Maple walnut ¦ Arce y nuez ¦ 枫糖核桃 ¦ メープルくるみ
+Coupe glacée # ¦ Sundae # ¦ Copa helada # ¦ 圣代 # ¦ サンデー #
+Cornet # ¦ Cone # ¦ Cono # ¦ 甜筒 # ¦ コーン #
+Flotteur # ¦ Float # ¦ Flotador # ¦ 冰淇淋汽水 # ¦ フロート #
+Musée de la ville ¦ City Museum ¦ Museo de la ciudad ¦ 城市博物馆 ¦ 街の博物館
+touche le squelette du dinosaure ¦ touch the dinosaur skeleton ¦ toca el esqueleto del dinosaurio ¦ 摸摸恐龙骨架 ¦ 恐竜の骨にさわってみて
+les planètes, les vitrines ¦ the planets, the cases ¦ los planetas, las vitrinas ¦ 行星和展柜 ¦ 惑星とショーケース
+bancs pour s’asseoir ¦ benches to sit on ¦ bancos para sentarse ¦ 有长椅可坐 ¦ ベンチあり
+BRACHIOSAURE ¦ BRACHIOSAURUS ¦ BRAQUIOSAURIO ¦ 腕龙 ¦ ブラキオサウルス
+Sauropode ¦ Sauropod ¦ Saurópodo ¦ 蜥脚类 ¦ 竜脚類
+Jurassique supérieur ¦ Late Jurassic ¦ Jurásico superior ¦ 晚侏罗世 ¦ ジュラ紀後期
+# m du museau à la queue ¦ # m from nose to tail ¦ # m del hocico a la cola ¦ 从鼻到尾 # 米 ¦ 鼻先からしっぽまで#m
+On dit que ses os dorment encore. Touche-les… ¦ They say its bones are still asleep. Touch them… ¦ Dicen que sus huesos aún duermen. Tócalos… ¦ 听说骨头还在沉睡。摸摸看…… ¦ 骨はまだねむっているらしい。さわってみて…
+LE SYSTÈME SOLAIRE ¦ THE SOLAR SYSTEM ¦ EL SISTEMA SOLAR ¦ 太阳系 ¦ 太陽系
+Le système solaire ¦ The solar system ¦ El sistema solar ¦ 太阳系 ¦ 太陽系
+Huit planètes autour d’une étoile. ¦ Eight planets around one star. ¦ Ocho planetas alrededor de una estrella. ¦ 八颗行星绕着一颗恒星。 ¦ ひとつの星のまわりに8つの惑星。
+Les vraies sont bien plus éloignées. ¦ The real ones are much further apart. ¦ Los reales están mucho más lejos. ¦ 真实的距离要远得多。 ¦ 本当はもっとずっとはなれているよ。
+Aquarium des Abysses ¦ Deep Sea Aquarium ¦ Acuario de los Abismos ¦ 深海水族馆 ¦ 深海水族館
+marche sous le tunnel de verre : le requin passe au-dessus de toi ¦ walk through the glass tunnel: the shark swims over you ¦ camina por el túnel de cristal: el tiburón pasa sobre ti ¦ 走过玻璃隧道：鲨鱼从头顶游过 ¦ ガラスのトンネルを歩くと、サメが上を通るよ
+MÉDUSES ¦ JELLYFISH ¦ MEDUSAS ¦ 水母 ¦ クラゲ
+BASSIN TACTILE ¦ TOUCH POOL ¦ ESTANQUE TÁCTIL ¦ 触摸池 ¦ さわれる水そう
+assieds-toi dans un fauteuil et regarde les planètes tourner autour du Soleil ¦ sit back and watch the planets go round the Sun ¦ siéntate y mira los planetas girar alrededor del Sol ¦ 坐下看行星绕太阳转 ¦ いすにすわって、太陽のまわりを回る惑星を見よう
+Salle de quilles Le Grand Abat ¦ The Big Strike Bowling ¦ Bolera El Gran Pleno ¦ 大满贯保龄球馆 ¦ ビッグストライク・ボウリング
+les boules roulent toutes seules : regarde les abats ! ¦ the balls roll by themselves: watch the strikes! ¦ las bolas ruedan solas: ¡mira los plenos! ¦ 球会自己滚：看全中！ ¦ ボールはひとりでに転がるよ：ストライクを見てね！
+banquettes pour s’asseoir ¦ benches to sit on ¦ bancos para sentarse ¦ 有座位 ¦ 席あり
+ABAT ! ¦ STRIKE! ¦ ¡PLENO! ¦ 全中！ ¦ ストライク！
+Chocolaterie Cacao & Cie ¦ Cocoa & Co. Chocolates ¦ Chocolatería Cacao y Cía. ¦ 可可巧克力店 ¦ カカオ商会チョコレート
+la fontaine de chocolat coule au milieu ¦ the chocolate fountain flows in the middle ¦ la fuente de chocolate corre en el centro ¦ 中间是巧克力喷泉 ¦ まん中にチョコの噴水
+Truffes à l’érable ¦ Maple truffles ¦ Trufas de arce ¦ 枫糖松露 ¦ メープルトリュフ
+Guimauves trempées ¦ Dipped marshmallows ¦ Malvaviscos bañados ¦ 裹巧克力棉花糖 ¦ チョコがけマシュマロ
+Fondue pour deux ¦ Fondue for two ¦ Fondue para dos ¦ 双人巧克力锅 ¦ ふたりのフォンデュ
+Animalerie Pattes & Plumes ¦ Paws & Feathers Pet Shop ¦ Mascotas Patas y Plumas ¦ 爪与羽宠物店 ¦ ペット屋 肉球と羽
+les chiots et les chatons jouent derrière la vitre ¦ puppies and kittens play behind the glass ¦ cachorros y gatitos juegan tras el cristal ¦ 小狗小猫在玻璃后玩 ¦ 子犬と子ねこがガラスの向こうで遊んでるよ
+le perroquet te salue ¦ the parrot says hello ¦ el loro te saluda ¦ 鹦鹉向你问好 ¦ オウムがごあいさつ
+CHIOTS ¦ PUPPIES ¦ CACHORROS ¦ 小狗 ¦ 子犬
+CHATONS ¦ KITTENS ¦ GATITOS ¦ 小猫 ¦ 子ねこ
+Caserne de pompiers nº # ¦ Fire station No. # ¦ Parque de bomberos n.º # ¦ 第 # 消防站 ¦ 第#消防署
+le camion, la grande échelle, le poteau ¦ the truck, the tall ladder, the pole ¦ el camión, la escalera, el poste ¦ 消防车、云梯、滑杆 ¦ 消防車、はしご、すべり棒
+vise la cloche pour la faire sonner ¦ aim at the bell to ring it ¦ apunta a la campana para tocarla ¦ 对准钟敲响它 ¦ かねをねらって鳴らそう
+Sonner la cloche ¦ Ring the bell ¦ Tocar la campana ¦ 敲钟 ¦ かねを鳴らす
+Toujours prêts ! ¦ Always ready! ¦ ¡Siempre listos! ¦ 时刻准备！ ¦ いつでも出動！
+Lutherie Cordes & Cuivres ¦ Strings & Brass ¦ Lutería Cuerdas y Metales ¦ 弦与铜乐器店 ¦ 弦と金管の楽器店
+vise un instrument et appuie : il joue une note ¦ aim at an instrument and press: it plays a note ¦ apunta a un instrumento y pulsa: toca una nota ¦ 对准乐器按下就会响 ¦ 楽器をねらって押すと音が出るよ
+tabouret au piano ¦ stool at the piano ¦ taburete en el piano ¦ 钢琴旁有凳子 ¦ ピアノのいすあり
+Jardin d’hiver ¦ Winter garden ¦ Jardín de invierno ¦ 冬日花园 ¦ 冬の庭園
+des papillons partout, des carpes dans l’étang, une cascade au fond ¦ butterflies everywhere, koi in the pond, a waterfall at the back ¦ mariposas por todas partes, carpas en el estanque, una cascada al fondo ¦ 到处是蝴蝶，池里有锦鲤，后面有瀑布 ¦ ちょうちょ、池のこい、奥には滝
+un banc sur le pont ¦ a bench on the bridge ¦ un banco en el puente ¦ 桥上有长椅 ¦ 橋の上にベンチ
+les jouets défilent sur le tapis, les lutins les emballent ¦ toys go by on the belt, the elves wrap them ¦ los juguetes pasan por la cinta y los duendes los envuelven ¦ 玩具在传送带上，小精灵包装 ¦ おもちゃが流れて、妖精が包んでるよ
+le traîneau est prêt ¦ the sleigh is ready ¦ el trineo está listo ¦ 雪橇准备好了 ¦ そりの準備OK
+LISTE DES ENFANTS SAGES ¦ THE NICE LIST ¦ LISTA DE NIÑOS BUENOS ¦ 好孩子名单 ¦ いい子リスト
+Tous les enfants de la ville ✓ ¦ All the children in town ✓ ¦ Todos los niños de la ciudad ✓ ¦ 城里所有孩子 ✓ ¦ 街の子どもみんな ✓
+Patinoire du Carré ¦ Square Ice Rink ¦ Pista de la Plaza ¦ 广场溜冰场 ¦ 広場のスケート場
+regarde les patineurs tourner ¦ watch the skaters go round ¦ mira a los patinadores ¦ 看溜冰的人转圈 ¦ すべる人たちを見てね
+gradins pour s’asseoir, chocolat chaud au comptoir ¦ stands to sit in, hot chocolate at the counter ¦ gradas para sentarse, chocolate caliente en la barra ¦ 看台可坐，柜台有热巧克力 ¦ 観客席あり、ココアはカウンターで
+HORAIRE ¦ HOURS ¦ HORARIO ¦ 时间表 ¦ 時間
+Patin libre · tous les jours ¦ Free skating · every day ¦ Patinaje libre · todos los días ¦ 自由溜冰 · 每天 ¦ 自由スケート · 毎日
+Les petits d’abord ! ¦ Little ones first! ¦ ¡Los peques primero! ¦ 小朋友优先！ ¦ 小さい子が先だよ！
+Casque conseillé ¦ Helmet advised ¦ Se aconseja casco ¦ 建议戴头盔 ¦ ヘルメットがおすすめ
+On se relève en riant ¦ Fall, laugh, get up ¦ Nos levantamos riendo ¦ 跌倒了笑着站起来 ¦ ころんでも笑って立とう
+Cabane à sucre Chez Ti-Paul ¦ Ti-Paul’s Sugar Shack ¦ Cabaña de azúcar de Ti-Paul ¦ Ti-Paul 枫糖小屋 ¦ Ti-Paulのメープル小屋
+la tire d’érable coule sur la neige ¦ maple taffy on the snow ¦ caramelo de arce en la nieve ¦ 雪上枫糖 ¦ 雪の上のメープルキャンディー
+assieds-toi aux grandes tables ¦ sit at the big tables ¦ siéntate en las mesas grandes ¦ 坐到大桌旁 ¦ 大きなテーブルにどうぞ
+Le violon ¦ The fiddle ¦ El violín ¦ 小提琴 ¦ バイオリン
+AU MENU ¦ MENU ¦ MENÚ ¦ 菜单 ¦ メニュー
+Soupe aux pois ¦ Pea soup ¦ Sopa de guisantes ¦ 豌豆汤 ¦ 豆のスープ
+Fèves au lard ¦ Baked beans ¦ Alubias con tocino ¦ 培根焗豆 ¦ ベイクドビーンズ
+Oreilles de crisse ¦ Crispy pork rinds ¦ Cortezas crujientes ¦ 脆猪皮 ¦ カリカリベーコン
+Crêpes et sirop d’érable ¦ Pancakes and maple syrup ¦ Crepes con jarabe de arce ¦ 薄饼配枫糖浆 ¦ メープルクレープ
+Tire sur la neige ¦ Maple taffy on snow ¦ Caramelo en la nieve ¦ 雪上枫糖 ¦ 雪のメープルキャンディー
+Mini-golf Cosmos ¦ Cosmos Mini Golf ¦ Minigolf Cosmos ¦ 宇宙迷你高尔夫 ¦ コスモスミニゴルフ
+tout brille dans le noir ¦ everything glows in the dark ¦ todo brilla en la oscuridad ¦ 一切在黑暗中发光 ¦ 暗やみで光るよ
+les balles font le parcours toutes seules : suis-les ! ¦ the balls play the course by themselves: follow them! ¦ las bolas hacen el recorrido solas: ¡síguelas! ¦ 球会自己走完全程：跟着看！ ¦ ボールがひとりでに進むよ：追いかけて！
+TROU # ¦ HOLE # ¦ HOYO # ¦ 第 # 洞 ¦ #ホール
+Atelier La Tache ¦ The Splash Studio ¦ Taller La Mancha ¦ 颜料点点工作室 ¦ アトリエ・スプラッシュ
+des toiles en cours, le tour du potier qui tourne, la grande table des enfants ¦ paintings in progress, a turning potter’s wheel, the children’s big table ¦ lienzos en curso, el torno girando, la gran mesa de los niños ¦ 未完成的画、转动的陶轮、孩子们的大桌 ¦ 描きかけの絵、回るろくろ、子どもの大きな机
+tabourets libres ¦ free stools ¦ taburetes libres ¦ 有空凳 ¦ いすあり
+ATELIERS ¦ WORKSHOPS ¦ TALLERES ¦ 课程 ¦ 教室
+Les petits artistes · samedi ¦ Little artists · Saturday ¦ Pequeños artistas · sábado ¦ 小艺术家 · 星期六 ¦ ちびっこ画家 · 土曜
+On a le droit de se salir ¦ You’re allowed to get messy ¦ Se permite ensuciarse ¦ 可以弄脏哦 ¦ よごれてもOK
+Boulangerie Au Bon Pain ¦ The Good Loaf Bakery ¦ Panadería El Buen Pan ¦ 好面包店 ¦ おいしいパン屋
+le four chauffe au fond, les croissants sortent ¦ the oven is hot at the back, croissants coming out ¦ el horno al fondo, salen los cruasanes ¦ 后面炉子热着，牛角包出炉 ¦ 奥のかまどからクロワッサン
+deux tables près de la porte ¦ two tables by the door ¦ dos mesas junto a la puerta ¦ 门边两张桌子 ¦ 入口にテーブル2つ
+LES PAINS DU JOUR ¦ TODAY’S BREADS ¦ PANES DEL DÍA ¦ 今日面包 ¦ 今日のパン
+Baguette · Miche au levain ¦ Baguette · Sourdough ¦ Baguette · Masa madre ¦ 法棍 · 酸面包 ¦ バゲット · サワードウ
+Pain aux noix · Fougasse ¦ Walnut bread · Fougasse ¦ Pan de nuez · Fougasse ¦ 核桃面包 · 叶形面包 ¦ くるみパン · フーガス
+Brioche · Pets-de-sœur ¦ Brioche · Cinnamon swirls ¦ Brioche · Espirales de canela ¦ 布里欧 · 肉桂卷 ¦ ブリオッシュ · シナモンロール
+Magasin de magie Abracadabra ¦ Abracadabra Magic Shop ¦ Tienda de magia Abracadabra ¦ Abracadabra 魔术店 ¦ アブラカダブラ・マジックの店
+vise le chapeau, la boule de cristal ou la baguette et appuie : il se passe quelque chose ¦ aim at the hat, the crystal ball or the wand and press: something happens ¦ apunta al sombrero, la bola o la varita y pulsa: pasa algo ¦ 对准帽子、水晶球或魔杖按下：会有惊喜 ¦ ぼうし、水晶玉、つえをねらって押すと何かが起こるよ
+Le chapeau ¦ The hat ¦ El sombrero ¦ 帽子 ¦ ぼうし
+La baguette ¦ The wand ¦ La varita ¦ 魔杖 ¦ 魔法のつえ
+La boule de cristal ¦ The crystal ball ¦ La bola de cristal ¦ 水晶球 ¦ 水晶玉
+Théâtre de marionnettes ¦ Puppet theatre ¦ Teatro de marionetas ¦ 木偶剧场 ¦ 人形劇場
+installe-toi sur un banc : Guignolet et le Loup jouent leur petite histoire ¦ take a seat: the puppet and the Wolf play their little story ¦ siéntate: el títere y el Lobo cuentan su cuento ¦ 坐下吧：木偶和大灰狼在演故事 ¦ すわってね：人形とオオカミのお話だよ
+Guignolet et le Loup gourmand ¦ Guignolet and the Hungry Wolf ¦ Guignolet y el Lobo goloso ¦ 木偶与贪吃的狼 ¦ 人形と食いしんぼうオオカミ
+Bonjour les enfants ! ¦ Hello, children! ¦ ¡Hola, niños! ¦ 小朋友们好！ ¦ みんな、こんにちは！
+Grrr… j’ai faim ! ¦ Grrr… I’m hungry! ¦ Grrr… ¡tengo hambre! ¦ 嗷……我饿了！ ¦ ガルル…おなかすいた！
+Oh ! Le Loup ! ¦ Oh! The Wolf! ¦ ¡Oh! ¡El Lobo! ¦ 啊！大灰狼！ ¦ あっ！オオカミだ！
+Je vais tout manger ! ¦ I’ll eat everything! ¦ ¡Me lo comeré todo! ¦ 我要全吃光！ ¦ ぜんぶ食べちゃうぞ！
+Viens plutôt goûter. ¦ Come and have a snack instead. ¦ Mejor ven a merendar. ¦ 不如来吃点心吧。 ¦ それよりおやつにしよう。
+Des biscuits ? Miam ! ¦ Cookies? Yum! ¦ ¿Galletas? ¡Ñam! ¦ 饼干？好吃！ ¦ クッキー？おいしい！
+Et on partage ! ¦ And we share! ¦ ¡Y compartimos! ¦ 大家一起分享！ ¦ みんなで分けよう！
+Piscine des Dauphins ¦ Dolphin Pool ¦ Piscina de los Delfines ¦ 海豚游泳馆 ¦ イルカプール
+les nageurs font leurs longueurs, la glissade tourne jusqu’au bassin ¦ swimmers do their lengths, the slide winds down to the pool ¦ los nadadores hacen largos, el tobogán gira hasta el agua ¦ 大家在游泳，滑梯通到水里 ¦ みんな泳いでるよ、すべり台はプールまで
+chaises longues libres ¦ free deckchairs ¦ tumbonas libres ¦ 有空躺椅 ¦ デッキチェアあり
+GLISSADE ¦ SLIDE ¦ TOBOGÁN ¦ 滑梯 ¦ すべり台
+RÈGLES DU BASSIN ¦ POOL RULES ¦ NORMAS DE LA PISCINA ¦ 泳池规则 ¦ プールのルール
+On marche, on ne court pas ¦ Walk, don’t run ¦ Se camina, no se corre ¦ 走路，不要跑 ¦ 走らないで歩こう
+Douche avant la baignade ¦ Shower before swimming ¦ Ducha antes del baño ¦ 游泳前先冲澡 ¦ 泳ぐ前にシャワー
+Les petits avec un grand ¦ Little ones with a grown-up ¦ Los peques con un adulto ¦ 小朋友要有大人陪 ¦ 小さい子は大人と
+On s’amuse ! ¦ Have fun! ¦ ¡A divertirse! ¦ 玩得开心！ ¦ 楽しもう！
+Salle d’escalade Le Sommet ¦ The Summit Climbing Gym ¦ Escalada La Cumbre ¦ 顶峰攀岩馆 ¦ サミット・クライミング
+suis les grimpeurs des yeux jusqu’en haut ¦ watch the climbers go all the way up ¦ sigue a los escaladores hasta arriba ¦ 看攀岩的人一直到顶 ¦ てっぺんまで目で追ってね
+bancs et gros matelas ¦ benches and thick mats ¦ bancos y colchonetas ¦ 长椅和厚垫子 ¦ ベンチとマットあり
+LES VOIES ¦ ROUTES ¦ LAS VÍAS ¦ 路线 ¦ ルート
+Vert · ça grimpe ¦ Green · up you go ¦ Verde · a subir ¦ 绿 · 往上爬 ¦ 緑 · のぼろう
+Rouge · pour les araignées ¦ Red · for spiders ¦ Rojo · para arañas ¦ 红 · 蜘蛛专用 ¦ 赤 · クモ向け
+Toujours encordé ! ¦ Always on the rope! ¦ ¡Siempre con cuerda! ¦ 一定要系绳！ ¦ いつもロープを！
+Club des trains miniatures ¦ Model Train Club ¦ Club de trenes en miniatura ¦ 火车模型俱乐部 ¦ 鉄道模型クラブ
+trois trains tournent dans le village : suis-les sous le tunnel et sur le pont ¦ three trains run through the village: follow them under the tunnel and over the bridge ¦ tres trenes recorren el pueblo: síguelos por el túnel y el puente ¦ 三列火车在村里跑：跟着它们过隧道和桥 ¦ 3つの汽車が村を走るよ：トンネルと橋を追いかけて
+LE CLUB ¦ THE CLUB ¦ EL CLUB ¦ 俱乐部 ¦ クラブ
+Échelle HO · #/# ¦ HO scale · #/# ¦ Escala HO · #/# ¦ HO 比例 · #/# ¦ HOゲージ · #/#
+Trois trains, un village ¦ Three trains, one village ¦ Tres trenes, un pueblo ¦ 三列火车，一个村庄 ¦ 汽車3つ、村ひとつ
+Gare du Mont-Flocon ¦ Mount Snowflake Station ¦ Estación Monte Copo ¦ 雪花山站 ¦ 雪ひら山駅
+Tunnel, pont et sémaphores ¦ Tunnel, bridge and signals ¦ Túnel, puente y señales ¦ 隧道、桥和信号灯 ¦ トンネル、橋、信号
+Portes ouvertes le samedi ¦ Open house on Saturdays ¦ Puertas abiertas los sábados ¦ 星期六开放 ¦ 土曜は公開日
+Ludothèque Le Dé Géant ¦ The Giant Die Game Library ¦ Ludoteca El Dado Gigante ¦ 巨型骰子桌游馆 ¦ 巨大サイコロ・ゲーム館
+échecs géants, puissance # géant, des jeux sur toutes les tables ¦ giant chess, giant connect #, games on every table ¦ ajedrez gigante, # en raya gigante, juegos en cada mesa ¦ 巨型象棋、巨型四子棋，每桌都有游戏 ¦ 巨大チェス、巨大#目並べ、どの机にもゲーム
+coussins et chaises libres ¦ cushions and chairs free ¦ cojines y sillas libres ¦ 有坐垫和椅子 ¦ クッションといすあり
+À TOI DE JOUER ¦ YOUR TURN ¦ TE TOCA ¦ 该你了 ¦ きみの番
+ON JOUE À QUOI ? ¦ WHAT SHALL WE PLAY? ¦ ¿A QUÉ JUGAMOS? ¦ 玩什么？ ¦ 何して遊ぶ？
+Échecs géants ¦ Giant chess ¦ Ajedrez gigante ¦ 巨型象棋 ¦ 巨大チェス
+Puissance # géant ¦ Giant connect # ¦ # en raya gigante ¦ 巨型 # 子棋 ¦ 巨大#目並べ
+Jeux de société ¦ Board games ¦ Juegos de mesa ¦ 桌游 ¦ ボードゲーム
+Casse-têtes · Cartes ¦ Puzzles · Cards ¦ Rompecabezas · Cartas ¦ 拼图 · 纸牌 ¦ パズル · カード
+On range après, merci ! ¦ Please tidy up after! ¦ ¡Recoge al terminar, gracias! ¦ 玩完请收好，谢谢！ ¦ 終わったら片づけてね！
+Pharmacie du Quartier ¦ Neighbourhood Pharmacy ¦ Farmacia del Barrio ¦ 社区药店 ¦ 町の薬局
+soigne Nounours à la clinique des peluches ¦ look after Teddy at the teddy clinic ¦ cura a Osito en la clínica de peluches ¦ 在玩偶诊所照顾小熊 ¦ ぬいぐるみ診療所でくまちゃんを治そう
+mesure-toi près de la porte ¦ measure yourself by the door ¦ mídete junto a la puerta ¦ 在门边量身高 ¦ ドアのそばで身長をはかろう
+SOINS ¦ CARE ¦ CUIDADOS ¦ 护理 ¦ ケア
+DENTS ET SOURIRES ¦ TEETH AND SMILES ¦ DIENTES Y SONRISAS ¦ 牙齿与微笑 ¦ 歯と笑顔
+Nounours a chaud aux joues. Aide-le ! ¦ Teddy’s cheeks are hot. Help him! ¦ Osito tiene las mejillas calientes. ¡Ayúdalo! ¦ 小熊脸好烫，帮帮它！ ¦ くまちゃんのほっぺが熱いよ。助けて！
+Son cœur fait boum, boum : tout va bien ! ¦ His heart goes boom, boom: all is well! ¦ Su corazón hace bum, bum: ¡todo bien! ¦ 心跳咚咚：一切正常！ ¦ 心ぞうがドクン、ドクン：だいじょうぶ！
+La fièvre descend… ¦ The fever is going down… ¦ La fiebre baja… ¦ 退烧了…… ¦ 熱が下がってきたよ…
+Un beau pansement : il est guéri. Merci, docteur ! ¦ A nice plaster: he’s better. Thank you, doctor! ¦ Una linda tirita: está curado. ¡Gracias, doctor! ¦ 贴上创可贴，好了。谢谢医生！ ¦ ばんそうこうで元気になったよ。先生ありがとう！
+Écouter son cœur ¦ Listen to his heart ¦ Escuchar su corazón ¦ 听心跳 ¦ 心ぞうの音を聞く
+Prendre sa température ¦ Take his temperature ¦ Tomar su temperatura ¦ 量体温 ¦ 熱をはかる
+Mettre un pansement ¦ Put on a plaster ¦ Poner una tirita ¦ 贴创可贴 ¦ ばんそうこうをはる
+PHARMACIE ¦ PHARMACY ¦ FARMACIA ¦ 药店 ¦ 薬局
+LA RÈGLE D’OR ¦ THE GOLDEN RULE ¦ LA REGLA DE ORO ¦ 黄金法则 ¦ いちばん大事なルール
+Un médicament, on ne le prend ¦ Never take medicine ¦ Una medicina nunca se toma ¦ 药绝不能 ¦ お薬は
+jamais tout seul : ¦ on your own: ¦ a solas: ¦ 自己吃： ¦ ひとりで飲まない：
+on demande à un parent. ¦ ask a parent. ¦ se pregunta a un adulto. ¦ 要问爸爸妈妈。 ¦ おうちの人に聞こう。
+Sushi Koi ¦ Sushi Koi ¦ Sushi Koi ¦ 锦鲤寿司 ¦ すし鯉
+assieds-toi au comptoir, le tapis roulant passe devant toi ¦ sit at the bar, the belt goes by in front of you ¦ siéntate en la barra, la cinta pasa ante ti ¦ 坐在吧台，传送带从面前经过 ¦ カウンターにすわると、お皿が流れてくるよ
+commande un bol fumant ¦ order a steaming bowl ¦ pide un tazón humeante ¦ 点一碗热腾腾的面 ¦ あつあつの丼を注文しよう
+Commander un bol ¦ Order a bowl ¦ Pedir un tazón ¦ 点一碗 ¦ 丼を注文
+Maki au concombre · # ¦ Cucumber maki · # ¦ Maki de pepino · # ¦ 黄瓜卷 · # ¦ かっぱ巻き · #
+Bol de nouilles · # ¦ Noodle bowl · # ¦ Tazón de fideos · # ¦ 汤面 · # ¦ めん · #
+Thé vert · # ¦ Green tea · # ¦ Té verde · # ¦ 绿茶 · # ¦ 緑茶 · #
+Glace au sésame · # ¦ Sesame ice cream · # ¦ Helado de sésamo · # ¦ 芝麻冰淇淋 · # ¦ ごまアイス · #
+Le Labo des curieux ¦ The Curious Lab ¦ El Laboratorio de los curiosos ¦ 好奇实验室 ¦ ふしぎ実験室
+réveille le volcan, allume la foudre, gonfle la bulle géante ¦ wake the volcano, light the lightning, blow the giant bubble ¦ despierta el volcán, enciende el rayo, infla la burbuja ¦ 唤醒火山、点亮闪电、吹大泡泡 ¦ 火山を起こし、いなずまをつけ、大きなシャボン玉を作ろう
+Réveiller le volcan ¦ Wake the volcano ¦ Despertar el volcán ¦ 唤醒火山 ¦ 火山を起こす
+Allumer la foudre ¦ Light the lightning ¦ Encender el rayo ¦ 点亮闪电 ¦ いなずまをつける
+Souffler une bulle ¦ Blow a bubble ¦ Soplar una burbuja ¦ 吹泡泡 ¦ シャボン玉を作る
+LES RÈGLES DU LABO ¦ LAB RULES ¦ NORMAS DEL LABORATORIO ¦ 实验室规则 ¦ 実験室のルール
+On pose des questions. ¦ We ask questions. ¦ Hacemos preguntas. ¦ 多提问题。 ¦ 質問しよう。
+toutes les horloges donnent l’heure vraie ¦ every clock tells the real time ¦ todos los relojes dan la hora real ¦ 所有的钟都准 ¦ どの時計も本当の時間
+réveille le coucou ¦ wake the cuckoo ¦ despierta al cucú ¦ 叫醒布谷鸟 ¦ はとを起こそう
+Réveiller le coucou ¦ Wake the cuckoo ¦ Despertar al cucú ¦ 叫醒布谷鸟 ¦ はとを起こす
+Bureau de poste ¦ Post office ¦ Oficina de correos ¦ 邮局 ¦ 郵便局
+envoie une lettre dans le tube, ou écris au père Noël ¦ send a letter through the tube, or write to Santa ¦ envía una carta por el tubo o escribe a Papá Noel ¦ 用管道寄信，或写给圣诞老人 ¦ 管で手紙を送るか、サンタさんに書こう
+{} lettres envoyées ¦ {} letters sent ¦ {} cartas enviadas ¦ 已寄 {} 封信 ¦ 手紙{}通
+{} lettre envoyée ¦ {} letter sent ¦ {} carta enviada ¦ 已寄 {} 封信 ¦ 手紙{}通
+Envoyer la lettre ¦ Send the letter ¦ Enviar la carta ¦ 寄信 ¦ 手紙を送る
+PÈRE NOËL ¦ SANTA CLAUS ¦ PAPÁ NOEL ¦ 圣诞老人 ¦ サンタクロース
+Pôle Nord · H#H #H# ¦ North Pole · H#H #H# ¦ Polo Norte · H#H #H# ¦ 北极 · H#H #H# ¦ 北極 · H#H #H#
+Écrire au père Noël ¦ Write to Santa ¦ Escribir a Papá Noel ¦ 给圣诞老人写信 ¦ サンタさんに書く
+POSTE ¦ POST ¦ CORREOS ¦ 邮局 ¦ 郵便
+Télé Centre-Ville ¦ Downtown TV ¦ Tele Centro ¦ 市中心电视台 ¦ ダウンタウンTV
+assieds-toi au pupitre des nouvelles ¦ sit at the news desk ¦ siéntate en la mesa de noticias ¦ 坐到新闻台 ¦ ニュースの席にすわってね
+change la météo ¦ change the weather ¦ cambia el tiempo ¦ 改变天气 ¦ 天気を変えよう
+Orage au loin ¦ Distant storm ¦ Tormenta a lo lejos ¦ 远处雷雨 ¦ 遠くでかみなり
+Changer la météo ¦ Change the weather ¦ Cambiar el tiempo ¦ 改变天气 ¦ 天気を変える
+LES NOUVELLES DU QUARTIER ¦ LOCAL NEWS ¦ NOTICIAS DEL BARRIO ¦ 社区新闻 ¦ 町のニュース
+passe ton bras à la radio ¦ X-ray your arm ¦ hazte una radiografía del brazo ¦ 给手臂拍X光 ¦ 腕のレントゲンをとろう
+regarde battre le cœur ¦ watch the heart beat ¦ mira latir el corazón ¦ 看心脏跳动 ¦ 心ぞうの動きを見よう
+chuchote près des bébés ¦ whisper near the babies ¦ susurra junto a los bebés ¦ 在宝宝旁轻声说话 ¦ 赤ちゃんのそばでは小声でね
+ACCUEIL ¦ RECEPTION ¦ RECEPCIÓN ¦ 接待处 ¦ 受付
+Pose ta main ¦ Put your hand here ¦ Pon la mano ¦ 把手放上 ¦ 手をおいて
+et appuie ¦ and press ¦ y pulsa ¦ 然后按下 ¦ 押してね
+Faire la radio ¦ Take the X-ray ¦ Hacer la radiografía ¦ 拍X光 ¦ レントゲンをとる
+CHUT… ¦ SHH… ¦ SHH… ¦ 嘘…… ¦ しーっ…
+les bébés dorment ¦ the babies are asleep ¦ los bebés duermen ¦ 宝宝在睡觉 ¦ 赤ちゃんがねてるよ
+TROIS CONSEILS ¦ THREE TIPS ¦ TRES CONSEJOS ¦ 三个建议 ¦ 3つのアドバイス
+Lave tes mains en chantant ¦ Sing while you wash your hands ¦ Lávate las manos cantando ¦ 唱着歌洗手 ¦ 歌いながら手を洗おう
+Dis quand tu as mal ¦ Say when it hurts ¦ Di cuando te duela ¦ 疼了要说 ¦ いたい時は言おう
+Salto arrière ¦ Backflip ¦ Mortal atrás ¦ 后空翻 ¦ バク宙
+Salto avant ¦ Front flip ¦ Mortal adelante ¦ 前空翻 ¦ 前宙
+La roue ¦ Cartwheel ¦ La rueda ¦ 侧手翻 ¦ 側転
+Salto vrillé ¦ Twisting flip ¦ Mortal con giro ¦ 转体空翻 ¦ ひねり宙返り
+▼ Plus bas ¦ ▼ Lower ¦ ▼ Más bajo ¦ ▼ 低一点 ¦ ▼ 低く
+▲ PLUS HAUT ¦ ▲ HIGHER ¦ ▲ MÁS ALTO ¦ ▲ 再高点 ¦ ▲ 高く
+Arrêter ¦ Stop ¦ Parar ¦ 停止 ¦ やめる
+Choisis ta figure ! ¦ Choose your trick! ¦ ¡Elige tu truco! ¦ 选个动作！ ¦ わざをえらんで！
+saut de ¦ jump of ¦ salto de ¦ 跳起 ¦ ジャンプ
+On saute plus haut d’abord ! ¦ Jump higher first! ¦ ¡Primero salta más alto! ¦ 先跳高一点！ ¦ まずはもっと高く！
+au prochain saut ! ¦ on the next jump! ¦ ¡en el próximo salto! ¦ 下一跳！ ¦ 次のジャンプで！
+Plus haut ! ¦ Higher! ¦ ¡Más alto! ¦ 再高点！ ¦ もっと高く！
+On s’arrête ¦ Stopping ¦ Paramos ¦ 停下来 ¦ ストップ
+Plus haut, puis une figure ! ¦ Higher, then a trick! ¦ ¡Más alto y luego un truco! ¦ 跳高后做动作！ ¦ 高くとんで、わざ！
+CHASSE AUX ÉTOILES ¦ STAR HUNT ¦ CAZA DE ESTRELLAS ¦ 追星星 ¦ 星あつめ
+Chasse aux étoiles ¦ Star hunt ¦ Caza de estrellas ¦ 追星星 ¦ 星あつめ
+étoiles en # secondes ¦ stars in # seconds ¦ estrellas en # segundos ¦ 颗星，# 秒内 ¦ 個の星を#秒で
+étoiles, bravo ! ¦ stars, bravo! ¦ estrellas, ¡bravo! ¦ 颗星，真棒！ ¦ 個の星、すごい！
+PANIERS ¦ BASKETS ¦ CANASTAS ¦ 进球 ¦ ゴール
+PANIER ¦ BASKET ¦ CANASTA ¦ 进球 ¦ ゴール
+Tirer un ballon ¦ Shoot a ball ¦ Lanzar un balón ¦ 射一个球 ¦ ボールをうつ
+LE CANON À BALLONS ¦ THE BALL CANNON ¦ EL CAÑÓN DE BALONES ¦ 球炮 ¦ ボール大砲
+MUR LUMINEUX ¦ LIGHT WALL ¦ MURO DE LUZ ¦ 灯光墙 ¦ 光のかべ
+Tape la lumière ! ¦ Hit the light! ¦ ¡Toca la luz! ¦ 拍打亮灯！ ¦ 光をたたいて！
+LA PISCINE DE MOUSSE ¦ THE FOAM PIT ¦ LA PISCINA DE ESPUMA ¦ 海绵池 ¦ スポンジプール
+APPUIE POUR JOUER ¦ PRESS TO PLAY ¦ PULSA PARA JUGAR ¦ 按下开始 ¦ 押してスタート
+POUR BIEN SAUTER ¦ HOW TO JUMP ¦ PARA SALTAR BIEN ¦ 跳跃要点 ¦ じょうずにとぶには
+Monte sur un trampoline : ça rebondit ! ¦ Step on a trampoline: it bounces! ¦ Sube a un trampolín: ¡rebota! ¦ 走上蹦床就会弹起！ ¦ トランポリンに乗るとはねるよ！
+Plus haut, plus bas : c’est toi qui choisis ¦ Higher, lower: you choose ¦ Más alto, más bajo: tú eliges ¦ 高低由你选 ¦ 高さは自分でえらべるよ
+Fais une figure et regarde-toi dans le miroir ¦ Do a trick and watch yourself in the mirror ¦ Haz un truco y mírate en el espejo ¦ 做个动作，看看镜子里的你 ¦ わざをして鏡で見てみよう
+Mal au cœur ? Arrête et parle à un parent ¦ Feeling sick? Stop and tell a parent ¦ ¿Mareo? Para y habla con un adulto ¦ 头晕？停下来告诉家长 ¦ 気分が悪い？やめておうちの人に言ってね
+VAS-Y, SAUTE ! ¦ GO ON, JUMP! ¦ ¡VENGA, SALTA! ¦ 来，跳吧！ ¦ さあ、ジャンプ！
+Saute-Nuages ¦ Cloud Jumpers ¦ Saltanubes ¦ 跳云朵 ¦ くもジャンプ
+marche sur un trampoline et saute ¦ walk onto a trampoline and jump ¦ camina sobre un trampolín y salta ¦ 走上蹦床跳起来 ¦ トランポリンに乗ってジャンプ
+les figures se voient dans le miroir géant ¦ see your tricks in the giant mirror ¦ mira tus trucos en el espejo gigante ¦ 大镜子里能看到动作 ¦ 大きな鏡でわざが見えるよ
+l’arcade est à droite en entrant ¦ the arcade is on the right as you come in ¦ el arcade está a la derecha al entrar ¦ 进门右边是游戏区 ¦ 入って右がゲームコーナー
