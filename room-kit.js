@@ -1,4 +1,5 @@
 import { block } from './soft.js';
+import { roundShapes } from './round-shapes.js';
 import { roomRadio, muteKey } from './room-radio.js';
 import { softBox, soften } from './soft.js';
 import { envData, envTexture } from './photo.js';
@@ -59,8 +60,9 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }; MATS.cloth.userData.weave = 1;
   soften(Object.values(MATS));   /* soft.js: nothing blocky */
   goods(THREE, MATS); MATS.toy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, envMap: ENV, envMapIntensity: .6, side: THREE.DoubleSide }); MATS.plush = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, envMap: ENV, envMapIntensity: .25 });
-  const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 14 : 28), sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16), pot: new THREE.LatheGeometry([[0, 0], [.31, 0], [.35, .03], [.45, .80], [.5, .82], [.5, 1], [.45, 1], [.43, .88], [0, .88]].map(q => new THREE.Vector2(...q)), low ? 16 : 32), frond: frond(THREE, low ? 6 : 12), blade: (() => { const n = low ? 6 : 10, P = [], I = []; for (let i = 0; i <= n; i++) { const u = i / n, w = .5 * Math.pow(Math.sin(Math.PI * Math.pow(u, .8)), .8) + .01; for (let k = -2; k <= 2; k++) { const v = k / 2; P.push(u - .5, .5 - 1.6 * (u - .5) * (u - .5) * 2 + Math.abs(v) * .5 - .25, v * w); } } for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })() };
-  GEOS.crate = new THREE.BoxGeometry(1, 1, 1); Object.assign(GEOS, blooms(THREE, low ? 3 : 5));
+  const GEOS = { box: softBox(THREE), pill: softBox(THREE, { pill: 2 }), cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 24 : 36), cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 24 : 36), sph: new THREE.SphereGeometry(.5, low ? 18 : 28, low ? 12 : 18), pot: new THREE.LatheGeometry([[0, 0], [.31, 0], [.35, .03], [.45, .80], [.5, .82], [.5, 1], [.45, 1], [.43, .88], [0, .88]].map(q => new THREE.Vector2(...q)), low ? 16 : 32), frond: frond(THREE, low ? 6 : 12), blade: (() => { const n = low ? 6 : 10, P = [], I = []; for (let i = 0; i <= n; i++) { const u = i / n, w = .5 * Math.pow(Math.sin(Math.PI * Math.pow(u, .8)), .8) + .01; for (let k = -2; k <= 2; k++) { const v = k / 2; P.push(u - .5, .5 - 1.6 * (u - .5) * (u - .5) * 2 + Math.abs(v) * .5 - .25, v * w); } } for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })() };
+  GEOS.rock = (() => { const g = new THREE.SphereGeometry(.5, low ? 22 : 40, low ? 14 : 26), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + .10 * Math.sin(v.x * 9 + 1) * Math.cos(v.z * 8) + .07 * Math.sin(v.y * 13 + v.x * 6) + .035 * Math.sin(v.z * 27 + v.y * 19) * Math.cos(v.x * 23); p.setXYZ(i, v.x * k, v.y * k * .94, v.z * k); } g.computeVertexNormals(); return g; })();
+  GEOS.crate = new THREE.BoxGeometry(1, 1, 1); Object.assign(GEOS, roundShapes(THREE, low)); Object.assign(GEOS, blooms(THREE, low ? 3 : 5));
   /* a cut flower, its head at (x, y, z), facing up and a little outward */
   const bloom = (x, y, z, s, c, kind = pick(['rose', 'rose', 'daisy', 'tulip']), lean = .5) => { const a = rnd() * 6.283; put(kind, 'leaf', s, s, s, x, y, z, c, lean * Math.cos(a) * rnd(), a, lean * Math.sin(a) * rnd()); if (kind === 'daisy') put('sph', 'plain', s * .26, s * .14, s * .26, x, y + s * .05, z, '#e0a820'); };
   const isLeaf = (sx, sy, sz, c) => { if (sy > Math.max(sx, sz) * .2 || sx < .12) return false; const q = _lc.set(c); return q.g > q.r * 1.25 && q.g > q.b * 1.15; }, _lc = new THREE.Color();
@@ -163,7 +165,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, chair, bloom, build, audio, api, click, aniso };
 }

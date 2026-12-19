@@ -6,6 +6,7 @@
    loaded bar, plates on their tree, kettlebells, a cable machine, a heavy bag
    that swings, lockers, a water cooler, a clock that tells the real time.
    --------------------------------------------------------------------------- */
+import { playIn } from './room-games.js';
 import { roomKit } from './room-kit.js';
 const BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 
@@ -46,7 +47,7 @@ export function mount(ctx) {
   /* ---- the heavy bag swings; the belts run; the clock is right ---- */
   const bag = new THREE.Group(); bag.position.set(4.6, H, 3.6 - 6); group.add(bag); { const m = new THREE.MeshStandardMaterial({ color: '#7a1418', roughness: .6 }), b = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, 1.15, 16), m); b.position.y = -2.0; const c = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.45, 6), new THREE.MeshStandardMaterial({ color: '#888', metalness: 1, roughness: .3 })); c.position.y = -.72; bag.add(b, c); }
   const beltT = tex(64, 256, (g, w, h) => { g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.12)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 3); }, 1, 2);
-  R.build();
+  playIn(R, 'gym'); R.build();
   const beltM = new THREE.MeshBasicMaterial({ map: beltT, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); for (const w of belts) plane(.54, 1.56, beltM, w.x, w.y, w.z, 0, -Math.PI / 2);
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cg = cv.getContext('2d'), ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; plane(.9, .9, new THREE.MeshBasicMaterial({ map: ct, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), 0, 3.3, hd - .03, Math.PI);
   let sec = -1; ticks.push((t, dt) => { bag.rotation.x = Math.sin(t * 1.7) * .07; bag.rotation.z = Math.sin(t * 1.1 + 1) * .05; beltT.offset.y = (t * 1.2) % 1;

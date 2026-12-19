@@ -12,6 +12,7 @@
    pictures) take the wall's own normal: 0 on the north wall, PI on the south,
    PI/2 on the west, -PI/2 on the east.
    --------------------------------------------------------------------------- */
+import { playIn } from './room-games.js';
 import { realFloor } from './photo-room.js';
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
@@ -253,6 +254,6 @@ export function mountTown(id, ctx) {
   T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
   T.R.radio(id);
   try { S.make(T, ctx); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
-  T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.R.build();
+  T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.game = playIn(T.R, id); T.R.build();
   const api = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.dino) api.dino = T.dino; return api;
 }

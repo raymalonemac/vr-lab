@@ -7,6 +7,7 @@
    short scenes with their title cards). Press a seat to sit. The room is lit
    by the film itself. A counter at the back sells popcorn to nobody.
    --------------------------------------------------------------------------- */
+import { playIn } from './room-games.js';
 import { roomKit } from './room-kit.js';
 const SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
 
@@ -57,7 +58,7 @@ export function mount(ctx) {
     g.font = `600 26px ${SERIF}`; g.fillStyle = '#f4e6c8'; [['POPCORN', '· · · ·  petit · grand'], ['BOISSONS', '· · · ·  cola · orange · lime'], ['BONBONS', '· · · ·  à la boîte'], ['CHOCOLAT CHAUD', '· · · ·  avec crème']].forEach(([a, b], i) => { g.textAlign = 'left'; g.fillText(a, 40, 112 + i * 36); g.textAlign = 'right'; g.fillText(b, w - 40, 112 + i * 36); }); });
   plane(3.2, 1.6, new THREE.MeshBasicMaterial({ map: menu, toneMapped: false }), -hw + 2.6, 3.1, hd - .06, Math.PI);
   R.exitDoor(3, hd - .04, Math.PI, { color: '#5a1218' });
-  R.build();
+  playIn(R, 'cinema'); R.build();
 
   /* ---- the reel ---- */
   const card = (g, a, b) => { g.fillStyle = '#0a0806'; g.fillRect(0, 0, 512, 218); g.strokeStyle = '#d8c9a0'; g.lineWidth = 2; g.strokeRect(22, 16, 468, 186); g.fillStyle = '#efe4c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 700 44px ${SERIF}`; g.fillText(a, 256, 96, 440); g.font = `400 18px ${SERIF}`; g.fillText(b, 256, 148); };

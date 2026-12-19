@@ -6,6 +6,7 @@
    a sofa corner with books, plants, and the street through the front glass.
    Press a chair, a stool or the sofa to sit. Invented house, invented menu.
    --------------------------------------------------------------------------- */
+import { playIn } from './room-games.js';
 import { roomKit } from './room-kit.js';
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
@@ -57,7 +58,7 @@ export function mount(ctx) {
   /* chalk board by the door */
   plane(1.2, 1.6, new THREE.MeshBasicMaterial({ map: tex(256, 340, (g, w, h) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a5a2a'; g.lineWidth = 12; g.strokeRect(0, 0, w, h); g.fillStyle = '#f4f1e6'; g.textAlign = 'center'; g.font = `italic 700 34px ${SERIF}`; g.fillText('Aujourd’hui', w / 2, 70); g.font = `400 24px ${SERIF}`; ['latte à l’érable', 'pain à la citrouille', 'ouvert tard', '— wifi : clairdelune —'].forEach((l, i) => g.fillText(l, w / 2, 130 + i * 48)); }) }), -hw + .04, 1.6, 4.6, Math.PI / 2);
   R.exitDoor(-.0, hd - .04, Math.PI, { color: '#2a231c' });
-  R.build();
+  playIn(R, 'cafe'); R.build();
   /* steam off the machine, rising and thinning */
   { const n = 10, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: .3, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, map: tex(32, 32, (g, w) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }) })); pts.frustumCulled = false; group.add(pts);

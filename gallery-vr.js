@@ -7,6 +7,7 @@
    with its label; three pieces stand on plinths, one of them turning.
    A bench to sit on. All of it invented for this room.
    --------------------------------------------------------------------------- */
+import { playIn } from './room-games.js';
 import { roomKit } from './room-kit.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
@@ -52,7 +53,7 @@ export function mount(ctx) {
   plane(4.2, 1.05, new THREE.MeshBasicMaterial({ transparent: true, map: tex(1024, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#191919'; g.textAlign = 'left'; g.font = `300 92px ${SANS}`; try { g.letterSpacing = '10px'; } catch (_) {} g.fillText('GALERIE DU NORD', 20, 100); g.font = `400 34px ${SANS}`; try { g.letterSpacing = '3px'; } catch (_) {} g.fillText('Nouvelles œuvres  ·  R. Malone  ·  tout l’hiver', 24, 170); }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), 1.6, 3.0, hd - .02, Math.PI);
   for (const x of [-4.5, -1.5, 1.5, 4.5]) put('box', 'metal', .05, .05, D - 1, x, H - .28, 0, '#1a1a1a');
   R.exitDoor(0, hd - .04, Math.PI, { color: '#e8e7e2' });
-  R.build();
+  playIn(R, 'gallery'); R.build();
   R.radio('gallery');
   return R.api({ hud: 'Galerie du Nord · chaque tableau est peint par la page · le banc est là pour s’asseoir · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 1.7, yaw: 0 } });
 }

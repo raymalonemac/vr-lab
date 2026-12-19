@@ -17,12 +17,8 @@ import { tr, lang, wrapWords, onLang } from './lang.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", "Avenir Next", Arial, sans-serif';
 /* said aloud: whole when it has no number; otherwise in pieces, if they are all recorded */
 const say = fr => { const t = tr(String(fr)), L = parts(t, lang()); if (L.length === 1 && L[0] === t) return sayOne(fr); const me = ++saying; hush(); recorded(L).then(ok => { if (me !== saying) return; if (ok) sayAll(L, { rate: 1.06, gap: 20 }); else sayOne(fr); }); }; let saying = 0;
-export const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), one = a => a[Math.floor(Math.random() * a.length)], mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-/* words in the language of the moment, then the numbers the way that language writes them: 47 308 and 0,25 in French */
-export const words = s => { let t = tr(String(s)); if (!/^(fr|es)$/.test(lang()) || lang() === 'es') t = t.replace(/(\d),(\d)/g, '$1.$2'); return t.replace(/\d{5,}/g, m => m.replace(/\B(?=(\d{3})+$)/g, '\u00a0')); };
-/* text that fills its box: as large as it can be, on as many lines as it needs */
-export const fit = (g, s, x, y, w, h, max = 90, min = 20, weight = 800, face = SANS) => { const t = words(s); let z = max, L = [t]; for (; z >= min; z -= 3) { g.font = `${weight} ${z}px ${face}`; L = t.split('\n').flatMap(q => wrapWords(v => g.measureText(v).width, q, w)); if (L.length * z * 1.16 <= h && L.every(l => g.measureText(l).width <= w)) break; } g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, x, y + (i - (L.length - 1) / 2) * z * 1.16, w)); return z; };
-
+export { ri, one, mix, words, fit } from './fit-text.js';
+import { ri, one, mix, words, fit } from './fit-text.js';
 /* the sky, and the lake that mirrors it */
 const SKY = { vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4( position, 1. ); gl_Position = p; }',
   fragmentShader: `varying vec3 vD; uniform float t, joy; uniform vec3 top, low, ca, cb, cc, hill;
