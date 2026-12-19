@@ -1,0 +1,19 @@
+// the farm: farm-rooms.js, city-farm.js
+Ferme ¦ Farm ¦ Granja ¦ 农场 ¦ 農場
+La ferme ¦ The farm ¦ La granja ¦ 农场 ¦ 農場
+Dans la grange ¦ In the barn ¦ En el granero ¦ 在谷仓里 ¦ 納屋の中
+À la ferme ¦ At the farm ¦ En la granja ¦ 在农场 ¦ 農場にいる
+Entrer dans la grange ¦ Go into the barn ¦ Entrar en el granero ¦ 进谷仓 ¦ 納屋に入る
+Entrer dans la maison ¦ Go into the house ¦ Entrar en la casa ¦ 进屋子 ¦ 家に入る
+La grange · flatte les animaux · trouve les huit œufs · monte sur le tracteur · la porte derrière toi ramène dehors ¦ The barn · pet the animals · find the eight eggs · climb on the tractor · the door behind you leads outside ¦ El granero · acaricia a los animales · encuentra los ocho huevos · súbete al tractor · la puerta detrás de ti lleva afuera ¦ 谷仓 · 摸摸动物 · 找到八个鸡蛋 · 坐上拖拉机 · 身后的门通往外面 ¦ 納屋 · どうぶつをなでよう · 卵を8つ見つけよう · トラクターに乗ろう · うしろのドアから外へ
+La maison de la ferme · fais cuire une tarte · assieds-toi près du feu · la porte derrière toi ramène dehors ¦ The farmhouse · bake a pie · sit by the fire · the door behind you leads outside ¦ La casa de la granja · hornea una tarta · siéntate junto al fuego · la puerta detrás de ti lleva afuera ¦ 农舍 · 烤一个派 · 坐在炉火旁 · 身后的门通往外面 ¦ 農家 · パイを焼こう · 暖炉のそばにすわろう · うしろのドアから外へ
+Flatter {} ¦ Pet {} ¦ Acariciar a {} ¦ 摸摸{} ¦ {}をなでる
+Cot cot ! ¦ Cluck cluck! ¦ ¡Coc coc! ¦ 咯咯！ ¦ コッコッ！
+Un œuf ! ¦ An egg! ¦ ¡Un huevo! ¦ 一个鸡蛋！ ¦ たまご！
+Trouve les œufs ¦ Find the eggs ¦ Encuentra los huevos ¦ 找鸡蛋 ¦ たまごを見つけて
+Bravo ! Tous trouvés ! ¦ Well done! You found them all! ¦ ¡Bravo! ¡Todos encontrados! ¦ 太棒了！全找到了！ ¦ すごい！ぜんぶ見つけた！
+Pouet ! ¦ Honk! ¦ ¡Piii! ¦ 嘟嘟！ ¦ プップー！
+Faire une tarte ¦ Bake a pie ¦ Hornear una tarta ¦ 烤个派 ¦ パイを焼く
+Tarte aux petits fruits ¦ Berry pie ¦ Tarta de frutos rojos ¦ 莓果派 ¦ ベリーパイ
+Ça cuit… ¦ It’s baking… ¦ Se está horneando… ¦ 正在烤… ¦ 焼いているよ…
+Elle est prête ! ¦ It’s ready! ¦ ¡Está lista! ¦ 烤好了！ ¦ できたよ！

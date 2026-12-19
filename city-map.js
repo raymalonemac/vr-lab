@@ -23,7 +23,7 @@ export function cityMap(K, { spotOf, names = new Map() }) {
       if (lake < 1.06) { const f = cl((1.06 - lake) / .06, 0, 1); c = c.map((p, e) => p + ([112, 186, 226][e] - p) * f); } im.data.set([c[0], c[1], c[2], 255], i * 4); }
     g.putImageData(im, 0, 0); return base = cv; };
   const at = k => { try { const s = spotOf(k); return s && Number.isFinite(s.x) ? s : null; } catch (_) { return null; } };
-  const doorOf = id => { if (!id || id === 'ville') return null; const s = K.shops.find(o => o.S && o.S.go === id) || K.shops.find(o => o.id === id); if (s) return { x: s.door ? s.door.x : (s.x0 + s.x1) / 2, z: s.zf + s.side * 5 }; return at({ hopital: 'hopital', manoir: 'manoir', orbite: 'fusee' }[id] || id); };
+  const doorOf = id => { if (!id || id === 'ville') return null; const s = K.shops.find(o => o.S && o.S.go === id) || K.shops.find(o => o.id === id); if (s) return { x: s.door ? s.door.x : (s.x0 + s.x1) / 2, z: s.zf + s.side * 5 }; return at({ hopital: 'hopital', manoir: 'manoir', grange: 'ferme', fermette: 'ferme', orbite: 'fusee' }[id] || id); };
   let marks = null; const places = () => { if (marks) return marks; const c = K.coasterAt, p = K.parkAt, L = [];
     const add = (i, n, q, k = 0) => { if (q) L.push({ i, n, x: q.x, z: q.z, k }); };
     add('🎢', 'Montagnes russes', c); add('🚀', 'Base spatiale', K.baseAt); add('✈️', 'Aéroport', K.airport); add('👻', 'Manoir', K.manorAt); add('🌳', 'Grand parc', p); add('⛸️', 'Patinoire', K.rinkAt, .2); add('🔭', 'Belvédère', at('belvedere')); add('🏥', 'Hôpital', K.hospitalAt, .2); add('🚒', 'Caserne', K.stationAt, .2); add('🏗️', 'Chantier', K.siteAt, .2); add('⛵', 'Embarcadère', at('quai'), .2); add('🎯', 'Anneaux', at('anneaux'), .2);
