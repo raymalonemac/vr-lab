@@ -22,7 +22,7 @@ export function xmas(K) {
   if (!snowy()) return {}; const noel = festive();
   const SNOW = '#eef3fb', SLUSH = ['#dfe4ea', '#c9ced6', '#b4bac2'], BULB = ['#ff3b30', '#34d058', '#ffd23a', '#3aa0ff', '#fff3d6', '#ff7ad8'];
   const near = (x, m = 4.6) => CX.some(cx => Math.abs(x - cx) < CH + m);
-  const lump = (x, y, z, sx, sy, sz, c = SNOW) => put('bank', 'plain', sx, sy, sz, x, y, z, c, 0, rnd() * 3);
+  const lump = (x, y, z, sx, sy, sz, c = SNOW) => put('bank', 'snow', sx * 1.12, sy, sz * 1.12, x, y, z, c, 0, rnd() * 3);
 
   /* ---- snow ---- */
   /* the banks stop where people step off the curb: the corners, the crosswalk in the middle of the block, the cinema's doorstep, the bus shelters, the cart, the subway stairs */
@@ -36,19 +36,20 @@ export function xmas(K) {
   }
   for (const s of shops) { const xc = (s.x0 + s.x1) / 2, doors = s.id === 'cinema' ? [s.x0 + s.w * .29, s.x0 + s.w * .71] : [s.door ? s.door.x : xc];
     for (let x = s.x0 + .4; x < s.x1 - .3; x += .9 + rnd() * .5) if (!doors.some(dx => Math.abs(x - dx) < 1.5)) lump(x, .03, s.zf - s.side * (.22 + rnd() * .1), 1.2 + rnd() * .6, .2 + rnd() * .22, .46 + rnd() * .2);   /* drifted against the wall, the doorways kept clear */
-    put('box', 'plain', s.w - .1, .08, .36, xc, GF + .25, s.zf - s.side * .14, SNOW); put('box', 'plain', s.w - .1, .1, .34, xc, s.h + .54, s.zf + s.side * .15, SNOW);                                   /* on the ledge over the shop, and along the roof */
-    if (s.S && s.S.awn) put('box', 'plain', s.w - .7, .06, 1.2, xc, 3.56, s.zf - s.side * .62, SNOW, -s.side * .42);
-    if (s.id === 'cinema') { put('box', 'plain', 9.3, .12, 3, xc, 5.16, s.zf - s.side * 1.45, SNOW); for (let i = 0; i < 8; i++) lump(xc - 4 + i * 1.1 + rnd() * .4, 5.2, s.zf - s.side * (2.4 + rnd() * .3), 1 + rnd() * .5, .3, .7); }
+    put('box', 'snow', s.w - .1, .08, .36, xc, GF + .25, s.zf - s.side * .14, SNOW); put('box', 'snow', s.w - .1, .1, .34, xc, s.h + .54, s.zf + s.side * .15, SNOW);                                   /* on the ledge over the shop, and along the roof */
+    if (s.S && s.S.awn) put('box', 'snow', s.w - .7, .06, 1.2, xc, 3.56, s.zf - s.side * .62, SNOW, -s.side * .42);
+    if (s.id === 'cinema') { put('box', 'snow', 9.3, .12, 3, xc, 5.16, s.zf - s.side * 1.45, SNOW); for (let i = 0; i < 8; i++) lump(xc - 4 + i * 1.1 + rnd() * .4, 5.2, s.zf - s.side * (2.4 + rnd() * .3), 1 + rnd() * .5, .3, .7); }
     if (s.door && noel) quad('xmas', ...sheet(2, s.door.x, 2.78, s.zf - s.side * .1, .62, .62, 0, -s.side)); }
+  /* (the thin snow and slush on the ground are in the ground itself now: city-walls.js) */
   /* slush on the road: thick in the parking lanes, thinning to streaks between the wheel tracks */
   let lay = 0;   /* each patch of slush lies a hair above the one before it, so where two overlap they do not flicker */
-  for (let i = 0; i < (K.low ? 260 : 520); i++) { const x = (rnd() * 2 - 1) * (LEN + 40), k = rnd(), az = k < .5 ? 4.5 + rnd() * 1.7 : k < .72 ? 3.3 + rnd() * 1.1 : k < .86 ? rnd() * .55 : 1.2 + rnd() * .9, big = k < .5;
+  for (let i = 0; i < 0; i++) { const x = (rnd() * 2 - 1) * (LEN + 40), k = rnd(), az = k < .5 ? 4.5 + rnd() * 1.7 : k < .72 ? 3.3 + rnd() * 1.1 : k < .86 ? rnd() * .55 : 1.2 + rnd() * .9, big = k < .5;
     if (near(x, 0)) continue; put('cyl', 'paint', (big ? 1.2 : .5) + rnd() * (big ? 1.8 : 1.4), .012, (big ? .7 : .22) + rnd() * (big ? .8 : .3), x, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * az, pick(big ? [SNOW, SLUSH[0], SLUSH[0]] : SLUSH), 0, (rnd() - .5) * .2); }
-  for (const cx of CX) for (let i = 0; i < 26; i++) put('cyl', 'paint', .6 + rnd() * 1.6, .012, .3 + rnd() * .5, cx + (rnd() - .5) * 8, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * (RW + 6 + rnd() * 60), pick(SLUSH), 0, Math.PI / 2 + (rnd() - .5) * .3);
+  for (const cx of CX) for (let i = 0; i < 0; i++) put('cyl', 'paint', .6 + rnd() * 1.6, .012, .3 + rnd() * .5, cx + (rnd() - .5) * 8, RY + .012 + (lay++ % 61) * .0007, (rnd() < .5 ? -1 : 1) * (RW + 6 + rnd() * 60), pick(SLUSH), 0, Math.PI / 2 + (rnd() - .5) * .3);
   /* on parked cars, benches, shelters, trees */
-  for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('sph', 'plain', l, .17, w, x, y, 0, SNOW);
+  for (const p of (K.traffic && K.traffic.parked) || []) at(p.x, p.z, p.yaw, () => { const snow = (l, w, x, y) => put('bank', 'snow', l, .2, w, x, y, 0, SNOW);
     if (p.kind === 'truck') snow(4.7, 2.3, -1, 3.34); else if (p.kind === 'pickup') { snow(1.1, 1.3, .15, 1.87); snow(1.9, 1.5, -1.66, 1.2); snow(.9, 1.5, 2.0, 1.1); } else if (p.kind === 'suv') { snow(2.3, 1.4, -.8, 1.85); snow(.9, 1.5, 1.6, 1.11); } else { snow(1.3, 1.2, -.3, 1.5); snow(.95, 1.4, 1.5, .94); snow(.4, 1.4, -2.1, 1.0); } }, RY);
-  for (const b of spots.bench || []) put('box', 'plain', 1.7, .07, .42, b.x, .51, b.z, SNOW); for (const w of spots.wait || []) put('box', 'plain', 3.9, .12, 1.5, w.x, 2.63, w.side * (RW + 1.25), SNOW);
+  for (const b of spots.bench || []) put('box', 'snow', 1.7, .07, .42, b.x, .51, b.z, SNOW); for (const w of spots.wait || []) put('box', 'snow', 3.9, .12, 1.5, w.x, 2.63, w.side * (RW + 1.25), SNOW);
   for (const t of spots.trees || []) { const z = t.side * (RW + 1.15); lump(t.x, .1, z, 1.5, .3, 1.5); }
 
   if (!noel) return {};   /* plain winter: the snow, and nothing hung up */

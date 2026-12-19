@@ -16,6 +16,7 @@
    take everything that would be recognised twice (patches, cracks, stains,
    the odd new slab) from one long drawing of the whole avenue.
    --------------------------------------------------------------------------- */
+import { pattern, SHADE } from './photo.js';
 import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* a stream of chance from a number: the number is stirred first, so neighbouring numbers give unrelated streams */
@@ -88,12 +89,13 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
   const T = (cv, pre) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.premultiplyAlpha = !!pre;
     if (PHONE) return letGo(t, cv, renderer);
     t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { try { cv.width = cv.height = 1; } catch (_) {} }, 50); }; return t; };
+  const shadeU = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4() }, uShadeOn: { value: 0 } };
   const U = { uNight: { value: 0 }, uWall: { value: new THREE.Color(1, 1, 1) } };
   const mat = (base, lights, tinted) => { const m = new THREE.MeshBasicMaterial({ map: base, vertexColors: !!tinted, side: THREE.DoubleSide });
-    m.onBeforeCompile = sh => { sh.uniforms.uNight = U.uNight; sh.uniforms.uWall = U.uWall; sh.uniforms.uLights = { value: lights };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uvL;\nvarying vec2 vUvL;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvUvL = uvL;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uWall;\nuniform sampler2D uLights;\nvarying vec2 vUvL;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n\tvec4 wLit = texture2D( uLights, vUvL );\n\tdiffuseColor.rgb = diffuseColor.rgb * uWall * ( 1.0 - wLit.a * uNight ) + wLit.rgb * uNight;'); };
+    m.onBeforeCompile = sh => { sh.uniforms.uNight = U.uNight; sh.uniforms.uWall = U.uWall; sh.uniforms.uLights = { value: lights }; Object.assign(sh.uniforms, shadeU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uvL;\nvarying vec2 vUvL;\nvarying vec3 vShP;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvUvL = uvL;\n\tvShP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uWall;\nuniform sampler2D uLights;\nvarying vec2 vUvL;\nvarying vec3 vShP;\n' + SHADE)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n\tvec4 wLit = texture2D( uLights, vUvL );\n\tdiffuseColor.rgb = diffuseColor.rgb * uWall * ( 1.0 - wLit.a * uNight ) + wLit.rgb * uNight;\n\tfloat shS = sunAt( vShP + vec3( 0.943, 1.054, -0.333 ) );\n\tdiffuseColor.rgb *= mix( vec3( 0.6, 0.66, 0.79 ), vec3( 1.18, 1.12, 1.0 ), shS ) * step( 0.5, uShadeOn ) + step( uShadeOn, 0.5 );'); };
     return m; };
 
   /* ---------------- stuff walls are made of ---------------- */
@@ -103,8 +105,13 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     q.fillStyle = '#a8a6a2'; q.fillRect(0, 0, w, h);
     for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) { const v = 212 + Math.floor(r() * 43) - (r() < .07 ? 50 : 0); q.fillStyle = `rgb(${v},${v - Math.floor(r() * 6)},${v - Math.floor(r() * 10)})`; q.fillRect((i + (j % 2) * .5) * w / cols + gap / 2, j * h / rows + gap / 2, w / cols - gap, h / rows - gap); }
     return brickCv[key] = c; };
+  /* real brick, photographed, shrunk to this drawing's scale a half at a time so that it stays crisp: [picture, metres it covers] */
+  const REAL = [['brick-old', .95], ['brick-red', 1.28], ['brick-rose', 1.35], ['brick-old', .95], ['brick-cream', 1.6]], realCv = {}, real = (name, size, u) => { const key = name + Math.round(size * u); if (key in realCv) return realCv[key]; const im = pattern(name); if (!im) return realCv[key] = null; let c = im, n = im.width, to = Math.max(8, Math.round(size * u)); while (n / 2 > to) { const q = mk(n / 2, n / 2), k = q.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, n / 2, n / 2); c = q; n /= 2; } const q = mk(to, to), k = q.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, to, to); return realCv[key] = q; };
+  const lay = (g, x, y, w, h, c, mode) => { g.save(); g.translate(x, y); g.globalCompositeOperation = mode; g.fillStyle = g.createPattern(c, 'repeat'); g.fillRect(0, 0, w, h); g.restore(); };
   const wallMat = (g, x, y, w, h, u, m, col, r) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    if (m === 'brick') { g.fillStyle = g.createPattern(brick(u), 'repeat'); g.fillRect(x, y, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(x, y, w, h); g.globalCompositeOperation = 'source-over'; }
+    const pb = m === 'brick' ? REAL[hash(col) % REAL.length] : null, rb = pb && real(pb[0], pb[1], u);
+    if (rb) { g.fillStyle = col; g.fillRect(x, y, w, h); lay(g, x, y, w, h, rb, 'multiply'); g.fillStyle = 'rgba(255,240,220,.05)'; g.fillRect(x, y, w, h); }
+    else if (m === 'brick') { g.fillStyle = g.createPattern(brick(u), 'repeat'); g.fillRect(x, y, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(x, y, w, h); g.globalCompositeOperation = 'source-over'; }
     else { g.fillStyle = col; g.fillRect(x, y, w, h);
       if (m === 'stone') { const ch = .42 * u; for (let yy = y, j = 0; yy < y + h; yy += ch, j++) { for (let xx = x - r() * .6 * u; xx < x + w;) { const bl = (.6 + r() * .7) * u, d = r() * .13 - .065; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(0,0,0,${-d})`; g.fillRect(xx + .5, yy + .5, bl - 1, ch - 1); xx += bl; } g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, yy, w, Math.max(1, u * .014)); } }
       else if (m === 'terracotta') { const th = .3 * u, tw = .46 * u; for (let yy = y, j = 0; yy < y + h; yy += th, j++) for (let xx = x - (j % 2) * tw / 2; xx < x + w; xx += tw) { const d = r() * .08 - .03; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(60,50,40,${-d})`; g.fillRect(xx + .5, yy + .5, tw - 1, th - 1); } g.fillStyle = 'rgba(70,60,50,.12)'; for (let yy = y; yy < y + h; yy += th) g.fillRect(x, yy, w, 1); }
@@ -112,6 +119,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
       else if (m === 'concrete') { g.fillStyle = 'rgba(0,0,0,.05)'; for (let yy = y; yy < y + h; yy += .3 * u) g.fillRect(x, yy, w, 1); for (let i = 0, n = w * h / (u * u) * 1.2; i < n; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${.03 + r() * .05})`; g.fillRect(x + r() * w, y + r() * h, u * (.1 + r() * .6), u * (.05 + r() * .25)); } }
       else if (m === 'panel') { const pw = 1.3 * u, ph = .85 * u; for (let yy = y; yy < y + h; yy += ph) for (let xx = x; xx < x + w; xx += pw) { const d = r() * .12 - .06; g.fillStyle = d > 0 ? `rgba(255,255,255,${d})` : `rgba(0,0,0,${-d * 1.6})`; g.fillRect(xx + 1, yy + 1, pw - 2, ph - 2); } }
       else if (m === 'glass') { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, y, w, h); }
+      const rp = m !== 'glass' && real(m === 'concrete' || m === 'panel' ? 'concrete' : 'plaster', 3, u); if (rp) lay(g, x, y, w, h, rp, 'multiply');
     } g.restore(); };
   /* big soft differences of tone: no two stretches of the same wall weather alike */
   const mottle = (g, x, y, w, h, r, n, k = 1) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -320,7 +328,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
   const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 262, DZ = 16;
-  const ground = ({ RW, HALF, CX, CH, crossX }) => { const d = mk(DW, DH), g = d.getContext('2d'), r = R(424242), sx = DW / (DX * 2), sz = DH / (DZ * 2), X = x => (x + DX) * sx, Z = z => (z + DZ) * sz;
+  const ground = ({ snow = false, RW, HALF, CX, CH, crossX }) => { const d = mk(DW, DH), g = d.getContext('2d'), r = R(424242), sx = DW / (DX * 2), sz = DH / (DZ * 2), X = x => (x + DX) * sx, Z = z => (z + DZ) * sz;
     const grey = (v, a = 1) => `rgba(${v},${v},${v},${a})`; g.fillStyle = grey(128); g.fillRect(0, 0, DW, DH);
     const road = (x0, x1, z0, z1) => { g.save(); g.beginPath(); g.rect(X(x0), Z(z0), (x1 - x0) * sx, (z1 - z0) * sz); g.clip();
       const n = (x1 - x0) * (z1 - z0) / 26;
@@ -345,14 +353,19 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     const mt = new THREE.CanvasTexture(m); mt.flipY = false; mt.colorSpace = THREE.NoColorSpace; mt.wrapS = mt.wrapT = THREE.RepeatWrapping; letGo(mt, m, renderer);
     /* (material, metres to one turn of its grain): the grain is laid by where the ground is in the world, so slabs line up with the drawing */
     return (material, per) => { material.onBeforeCompile = sh => { sh.uniforms.uMacro = { value: mt }; sh.uniforms.uDetail = { value: dt }; sh.uniforms.uPer = { value: 1 / per };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform float uPer;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvGw = ( modelMatrix * vec4( position, 1.0 ) ).xz;\n#ifdef USE_MAP\n\tvMapUv = vGw * uPer;\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform sampler2D uMacro;\nuniform sampler2D uDetail;')
-        .replace('#include <map_fragment>', `#include <map_fragment>\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\tdiffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0 * texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;`); };
+      const SNOW = !snow ? '' : `{ float az = abs( vGw.y ), dx = 99.0; ${CX.map(c => `dx = min( dx, abs( vGw.x - ( ${c.toFixed(1)} ) ) );`).join(' ')} float av = step( ${(CH + 1).toFixed(1)}, dx ), road = step( az, ${(RW + .1).toFixed(2)} ) + ( 1.0 - av ) * step( ${(RW + .1).toFixed(2)}, az ) * step( dx, ${CH.toFixed(1)} );
+	float n = texture2D( uMacro, vGw / 23.0 ).r * .55 + texture2D( uMacro, vGw.yx / 7.3 + .3 ).r * .3 + texture2D( uMacro, vGw / 2.1 ).r * .15; n = ( n - .5 ) * 3.4;
+	float lane = road > .5 ? ( az < ${(RW + .1).toFixed(2)} ? max( smoothstep( 4.3, 5.9, az ) * .62, max( ( 1.0 - smoothstep( .1, .75, az ) ) * .34, smoothstep( 1.3, 1.9, az ) * ( 1.0 - smoothstep( 1.9, 2.5, az ) ) * .3 ) ) : smoothstep( 2.6, 4.6, dx ) * .6 ) : max( .2, smoothstep( ${(HALF - 1.1).toFixed(2)}, ${(HALF - .1).toFixed(2)}, az ) * .75 ); lane = max( lane, ( 1.0 - smoothstep( .2, 1.1, abs( az - ${(RW + .5).toFixed(2)} ) ) ) * .8 * av );
+	lane *= mix( .25, 1.0, smoothstep( 1.8, 2.8, abs( vGw.x - ( ${(crossX === undefined ? 9999 : crossX).toFixed(2)} ) ) ) ); lane *= az > 30.0 ? 1.3 : 1.0;
+	float c = lane + n * .42, s = smoothstep( .42, .56, c ), wet = smoothstep( .16, .42, c ) * ( 1.0 - s ); vec3 sn = mix( vec3( .50, .51, .54 ), vec3( .80, .84, .90 ), smoothstep( .5, .8, c ) * ( road > .5 ? .75 : 1.0 ) ) * ( .9 + .25 * n ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - wet * .45 ), sn, s * .96 ); snowAt = s; wetAt = wet; }`;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform float uPer;').replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvGw = ( modelMatrix * vec4( position, 1.0 ) ).xz;\n#ifdef USE_MAP\n\tvMapUv = vGw * uPer;\n#endif\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vGw * uPer;\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;\nuniform sampler2D uMacro;\nuniform sampler2D uDetail;\nfloat snowAt = 0.0, wetAt = 0.0;')
+        .replace('#include <map_fragment>', `#include <map_fragment>\n\tvec2 gDet = clamp( ( vGw + vec2( ${DX}.0, ${DZ}.0 ) ) / vec2( ${DX * 2}.0, ${DZ * 2}.0 ), 0.001, 0.999 );\n\tdiffuseColor.rgb *= texture2D( uDetail, gDet ).rgb * 2.0 * texture2D( uMacro, ( vGw + vec2( 256.0, 128.0 ) ) / vec2( 512.0, 256.0 ) ).rgb * 2.0;\n${SNOW}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( mix( roughnessFactor, .28, wetAt ), .95, snowAt );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = normalize( mix( normal, nonPerturbedNormal, clamp( snowAt * .75 + wetAt * .6, 0.0, 1.0 ) ) );'); };
       return material; }; };
 
   let mesh = null;
   const build = () => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UVa, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(UVb, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(IX), 1));
     mesh = new THREE.Mesh(geo, cellMat); mesh.frustumCulled = false; group.add(mesh); return nq; };
   const setDay = on => { U.uNight.value = on ? 0 : 1; if (on) U.uWall.value.setRGB(1, 1, 1); else U.uWall.value.setRGB(.2, .215, .29); };
-  return { face, shopRow, front, look, lookOf, build, setDay, ground, SPEC, get quads() { return nq; } };
+  return { shade(s) { for (const k of Object.keys(shadeU)) shadeU[k] = s[k]; }, face, shopRow, front, look, lookOf, build, setDay, ground, SPEC, get quads() { return nq; } };
 }

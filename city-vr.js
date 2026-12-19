@@ -25,7 +25,7 @@ import { traffic } from './city-traffic.js';
 import { people } from './city-people.js';
 import { xmas } from './city-xmas.js';
 import { citySeason } from './city-season.js';
-import { isDay as dayOf, keepDay, ruled } from './season.js';
+import { snowy, isDay as dayOf, keepDay, ruled } from './season.js';
 import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
@@ -39,6 +39,7 @@ import { cityWorks } from './city-works.js';
 import { cityRiders } from './city-riders.js';
 import { cityCraft } from './city-craft.js';
 import { cityHoops } from './city-hoops.js';
+import { photo, stuff, envData, canvasData, envTexture, envSwap, sunShade, SHADE } from './photo.js';
 import { cityMap } from './city-map.js';
 import { cityManor } from './city-manor.js';
 import { cityCoaster } from './city-coaster.js';
@@ -142,19 +143,21 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   }
 
   /* ---------------- light: the sky's own glow and the moon; the lamps are painted pools ---------------- */
+  const SUN = [85, 95, -30];   /* the day's sun: along the avenue, so that it reaches the street */
   const hemi = new THREE.HemisphereLight(0x9fb2e6, 0x6a4f38, low ? 1.25 : 1.1); group.add(hemi);
   const moon = new THREE.DirectionalLight(0xb9cdff, .55); moon.position.set(40, 90, -70); group.add(moon);   /* the moon by night, the sun by day */
 
   /* ---------------- four shapes, drawn as instances ---------------- */
-  const ENV = (() => { const t = tex(512, 256, (g, w, h) => {
+  let ENV_N = null; const ENV = (() => { const t = tex(512, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060a18'); gr.addColorStop(.48, '#1a2038'); gr.addColorStop(.52, '#3a2c30'); gr.addColorStop(1, '#0c0c10'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 70; i++) { const x = rnd() * w, y = h * (.42 + rnd() * .2), r = 3 + rnd() * 9, c = pick(['255,190,110', '255,236,200', '120,200,255', '255,90,120', '255,150,60']);
       const rg = g.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, `rgba(${c},1)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); }
-  }); t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
+  }); t.userData.keep = true; ENV_N = canvasData(THREE, t.image, 1.6); t.dispose(); return envTexture(THREE, ENV_N); })(), ENV_D = envData(THREE, 'day') || ENV_N;
   const MATS = {
-    plain: new THREE.MeshStandardMaterial({ roughness: .82 }),
+    plain: new THREE.MeshStandardMaterial({ roughness: .82, envMap: ENV, envMapIntensity: .55 }),
     metal: new THREE.MeshStandardMaterial({ roughness: .34, metalness: .85, envMap: ENV, envMapIntensity: 1.2 }),
     glass: new THREE.MeshStandardMaterial({ roughness: .06, metalness: .3, transparent: true, opacity: .45, envMap: ENV, envMapIntensity: 1.6 }),
+    snow: new THREE.MeshStandardMaterial({ roughness: .93, envMap: ENV, envMapIntensity: .8, normalMap: snowy() ? photo(THREE, 'snow-n', { srgb: false, aniso }) : null }),
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
     paint: new THREE.MeshStandardMaterial({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),   /* lines on the road: always drawn over the asphalt, never flickering into it */
   };
@@ -164,7 +167,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 12 : PHONE ? 16 : 24),
     cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 12 : PHONE ? 16 : 24),
     sph: new THREE.SphereGeometry(.5, low ? 12 : PHONE ? 16 : 22, low ? 8 : PHONE ? 11 : 15),
-    bank: (() => { const g = new THREE.SphereGeometry(.5, PHONE || low ? 12 : 20, PHONE || low ? 7 : 11), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 9 + 1) * Math.cos(z * 8) + .06 * Math.sin(z * 13 + y * 7); p.setXYZ(i, x * k, y * (y > 0 ? k : 1), z * k); } g.computeVertexNormals(); return g; })(),   /* a heap of snow, soft all over */
+    bank: (() => { const g = new THREE.SphereGeometry(.5, PHONE || low ? 14 : 26, PHONE || low ? 8 : 15), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 9 + 1) * Math.cos(z * 8) + .06 * Math.sin(z * 13 + y * 7); p.setXYZ(i, x * k, y * (y > 0 ? k : 1), z * k); } g.computeVertexNormals(); return g; })(),   /* a heap of snow, soft all over */
     lump: new THREE.SphereGeometry(.5, low ? 7 : 10, low ? 5 : 7),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
   };
   const lists = {};
@@ -191,8 +194,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const quad = (key, a, b, c, d, u0, v0, u1, v1) => { const B = batches[key] ??= { p: [], u: [] };
     B.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); B.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); };
   /* the walls themselves, and what makes the ground different everywhere: city-walls.js */
-  const W = cityWalls({ THREE, group, renderer, low, aniso, C: CITY, sun: [40, 90, -70] });
-  const G = W.ground({ RW, HALF, CX, CH, crossX: HOME_X });
+  const W = cityWalls({ THREE, group, renderer, low, aniso, C: CITY, sun: SUN });
+  const G = W.ground({ snow: snowy(), RW, HALF, CX, CH, crossX: HOME_X });
   const wall = () => {};   /* (nothing asks for the old tiled walls any more) */
   const TS = low || PHONE ? 512 : 1024;
   /* painted fronts are brightened by day without burning out what is already bright */
@@ -200,26 +203,19 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const dayLift = m => { m.onBeforeCompile = sh => { sh.uniforms.uDayLift = dayU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDayLift;').replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 0.62 ) ) * 1.03, uDayLift );'); }; return m; };
 
   /* ---------------- the ground ---------------- */
-  const asphaltT = held(tex(TS, TS, (g, S) => {
-    g.fillStyle = '#1d1e21'; g.fillRect(0, 0, S, S);
-    for (let i = 0; i < S * 22; i++) { const v = 20 + rnd() * 70; g.fillStyle = `rgba(${v},${v},${v + 4},${.12 + rnd() * .3})`; g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 1.6, 1 + rnd() * 1.6); }
-    /* only the grain: patches, cracks and oil are drawn once for the whole avenue (city-walls.js), never repeated */
-  }, 1, 1));
-  const walkT = held(tex(TS, TS, (g, S) => {
-    g.fillStyle = '#5f5d59'; g.fillRect(0, 0, S, S);
-    for (let i = 0; i < S * 16; i++) { const v = 60 + rnd() * 80; g.fillStyle = `rgba(${v},${v},${v - 4},${.08 + rnd() * .2})`; g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1 + rnd() * 2); }
-    g.fillStyle = 'rgba(18,17,16,.8)'; for (let i = 0; i < 4; i++) { g.fillRect(i * S / 4 - 1, 0, Math.max(2, S / 256), S); g.fillRect(0, i * S / 4 - 1, S, Math.max(2, S / 256)); }
-    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(14,13,12,${.25 + rnd() * .35})`; g.beginPath(); g.arc(rnd() * S, rnd() * S, S * (.002 + rnd() * .005), 0, 7); g.fill(); }   /* old gum */
-  }, 1, 1));
-  const flat = (t, x0, x1, z0, z1, y, per, rough) => { const m = t.clone(); m.needsUpdate = true; m.repeat.set((x1 - x0) / per, (z1 - z0) / per);
-    plane(x1 - x0, z1 - z0, G(new THREE.MeshStandardMaterial({ map: m, roughness: rough, metalness: 0, envMap: rough < .7 ? ENV : null, envMapIntensity: .35 }), per), (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
+  const shade = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uShadeOn: { value: 0 } };   /* filled in once every house stands */
+  const pics = {}, flat = (name, x0, x1, z0, z1, y, per, rough, tone = 1) => { const p = pics[name] ??= stuff(THREE, name, { aniso });
+    const m = G(new THREE.MeshStandardMaterial({ map: p.map, normalMap: p.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(tone, tone, tone), roughness: rough, metalness: 0, envMap: ENV, envMapIntensity: .6 }), per); inShade(m, 1); plane(x1 - x0, z1 - z0, m, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
+  /* a lit material that knows the town's shadows: the sun's part goes, the sky's part stays */
+  const inShade = (m, gw) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.onBeforeCompile = (sh, r) => { if (was) was(sh, r); Object.assign(sh.uniforms, shade); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 shW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n\tshW = instanceMatrix * shW;\n#endif\n\tvShP = ( modelMatrix * shW ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;\n' + SHADE).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\tfloat shS = sunAt( vShP );\n\treflectedLight.directDiffuse *= shS;\n\treflectedLight.directSpecular *= shS;'); }; m.customProgramCacheKey = () => key + 'shade'; return m; };
   const ZFAR = 96;
   /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
   const cityRect = { x0: -FAR - 25, x1: FAR + 25, z0: -135, z1: 135 };
-  flat(asphaltT, cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 8, .62);
+  flat('asphalt', cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 3.2, .86, .62);
   const EDG = [-FAR, ...CX, FAR], SLABS = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH : -FAR, i < CX.length ? e - CH : FAR]);
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
-    flat(walkT, x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .9);   /* up to the curb stone, not under it */
+    flat('slabs', x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .92, .95);   /* up to the curb stone, not under it */
     put('box', 'plain', x1 - x0, .15, .2, (x0 + x1) / 2, -.074, sd * (RW + .1), '#8b8a85');                                                   /* the curb along the avenue */
     for (const xe of [x0, x1]) if (Math.abs(xe) < FAR) put('box', 'plain', .2, .15, ZFAR - RW, xe + (xe === x0 ? .1 : -.1), -.074, sd * (RW + ZFAR) / 2, '#8b8a85');   /* and round the corner */
   }
@@ -359,6 +355,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     if (cs) warn(cs.x - 2.6, 6.95, .2); }                                                                    /* on the sidewalk by the pink car */
   K.flightOn = () => !!(parts.police && parts.police.busy) || [parts.drone && parts.drone.flight, parts.coaster && parts.coaster.ride, parts.car && parts.car.ride, parts.bike && parts.bike.ride, parts.craft && parts.craft.ride, parts.coaster2 && parts.coaster2.ride].some(f => f && f.on);
   /* ---------------- make the batches and the instances ---------------- */
+  Object.assign(shade.uShade, {}); { const q = sunShade(THREE, { x0: -250, x1: 250, z0: -135, z1: 135, solids, sun: SUN, step: low ? 1 : .7 }); for (const n of Object.keys(shade)) shade[n].value = q[n].value; } for (const n of ['plain', 'metal', 'paint', 'snow']) inShade(MATS[n]);
+  /* heaped snow: no two lumps alike, its grain laid by where it is in the world, a little blue where it is hollow, dirt low down */
+  { const m = MATS.snow, was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n\tvec3 snW = ( instanceMatrix * vec4( position, 1.0 ) ).xyz; float snK = sin( snW.x * 5.1 + snW.y * 3.0 ) * cos( snW.z * 4.3 ) * .5 + sin( snW.x * 11.3 + snW.z * 9.7 ) * .28 + sin( snW.z * 21.0 - snW.x * 17.0 + snW.y * 13.0 ) * .14; transformed *= 1.0 + snK * .16;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vShP.xz * .55 + vShP.y * vec2( .31, .43 );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat snL = smoothstep( .0, .3, vShP.y + .1 ); diffuseColor.rgb *= mix( vec3( .74, .76, .8 ), vec3( .97, .985, 1.0 ), snL );'); }; m.customProgramCacheKey = () => key + 'snow'; } W.shade(shade);
   const nWall = W.build();
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
@@ -390,14 +390,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
      It is day unless you chose the night. */
   let day = true, dayT = null;
   const readDay = dayOf;
-  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xbcd6f0 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0]; scene.fog.far = f[1]; };
+  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xb9c6d6 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0]; scene.fog.far = f[1]; };
   const setDay = on => { day = !!on;
-    if (on && !dayT) dayT = tex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#1b56c0'); gr.addColorStop(.55, '#4d93e6'); gr.addColorStop(.9, '#a9d2f8'); gr.addColorStop(1, '#dcefff'); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#9aa8b4'; g.fillRect(0, h / 2, w, h / 2);
-      const el = 44 * Math.PI / 180, sx = w * .685, sy = h / 2 * (1 - el / (Math.PI / 2)), st = 1 / Math.cos(el), gl = g.createRadialGradient(sx, sy, 0, sx, sy, 90); gl.addColorStop(0, 'rgba(255,250,225,1)'); gl.addColorStop(.12, 'rgba(255,244,200,.9)'); gl.addColorStop(.3, 'rgba(255,240,200,.3)'); gl.addColorStop(1, 'rgba(255,240,200,0)');
-      g.save(); g.translate(sx, sy); g.scale(st, 1); g.translate(-sx, -sy); g.fillStyle = gl; g.fillRect(sx - 90, sy - 90, 180, 180); g.restore(); });
+    if (on && !dayT) { dayT = photo(THREE, 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
     for (const o of dayBits.night) o.visible = !on; for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
-    dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
-    hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 2.6 : (low ? 1.25 : 1.1); moon.color.set(on ? 0xfff1d6 : 0xb9cdff); moon.intensity = on ? 2.6 : .55;
+    dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.toneMapped = !on; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
+    hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 1.55 : (low ? 1.25 : 1.1); moon.position.set(...(on ? SUN : [40, 90, -70])); moon.color.set(on ? 0xfff0dc : 0xb9cdff); moon.intensity = on ? 3.6 : .55; shade.uShadeOn.value = on ? 1 : .25; envSwap(ENV, on ? ENV_D : ENV_N);
     if (live) fogFor(on); };
   let live = false, keep = null, backAt = null, pinned = false;
   const settle = () => {   /* the night air and a long view, put back when you leave */

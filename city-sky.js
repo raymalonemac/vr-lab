@@ -1,6 +1,5 @@
 /* ---------------------------------------------------------------------------
-   THE SKY BY DAY, AND WHAT FLIES IN IT. Fat white cartoon clouds that drift
-   over town and country (day only), two airliners high up with their trails, a
+   THE SKY BY DAY, AND WHAT FLIES IN IT. (The clouds are in the photograph of the sky now.) Two airliners high up with their trails, a
    little red propeller plane, and two helicopters on their rounds, well above
    the roofs. All smooth shapes, a handful of meshes.
    --------------------------------------------------------------------------- */
@@ -18,7 +17,7 @@ export function citySky(K) {
     g.strokeStyle = 'rgba(190,214,238,.95)'; g.lineWidth = 5; g.lineCap = 'round'; for (let i = 1; i < B.length - 1; i += 2) { const [x, y, R] = B[i]; g.beginPath(); g.arc(x - 4, y - 8, R * .74, P * 1.12, P * 1.62); g.stroke(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const sky = new THREE.Group(); sky.name = 'day-sky'; group.add(sky); const geo = new THREE.PlaneGeometry(2, 1), mats = [1, 2, 3, 4, 5].map(i => new THREE.MeshBasicMaterial({ map: puff(i), transparent: true, depthWrite: false, fog: false, toneMapped: false })), clouds = [];
-  for (let i = 0, n = low ? 18 : 30; i < n; i++) { const a = i * 2.4, d = 260 + 2100 * Math.sqrt((i + .5) / n), m = new THREE.Mesh(geo, mats[i % 5]), s = (90 + r() * 110) * (.75 + d / 1900); m.scale.set(s * (i % 2 ? 1 : -1), s, 1); m.renderOrder = -7 + i * .01; m.frustumCulled = true; sky.add(m); clouds.push({ m, x: Math.cos(a) * d, z: Math.sin(a) * d, y: 250 + d * .22 + r() * 130, v: 2.2 + r() * 2.4 }); mats[i % 5].side = THREE.DoubleSide; }
+  for (let i = 0, n = 0; i < n; i++) { const a = i * 2.4, d = 260 + 2100 * Math.sqrt((i + .5) / n), m = new THREE.Mesh(geo, mats[i % 5]), s = (90 + r() * 110) * (.75 + d / 1900); m.scale.set(s * (i % 2 ? 1 : -1), s, 1); m.renderOrder = -7 + i * .01; m.frustumCulled = true; sky.add(m); clouds.push({ m, x: Math.cos(a) * d, z: Math.sin(a) * d, y: 250 + d * .22 + r() * 130, v: 2.2 + r() * 2.4 }); mats[i % 5].side = THREE.DoubleSide; }
 
   /* ---------------- what flies: nose towards +x ---------------- */
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: ENV, ...o }), M = { paint: std({ roughness: .3, metalness: .2, envMapIntensity: .8 }), dark: std({ roughness: .25, metalness: .5 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }), disc: new THREE.MeshBasicMaterial({ color: '#8d949c', transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide }) };
