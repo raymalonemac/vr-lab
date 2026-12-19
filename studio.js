@@ -188,7 +188,7 @@ export function dressStudio(THREE, K) {
    below the floor leaks in, and the plane shows it projected back. Done in
    onBeforeRender, which three calls once per eye in a headset, so each eye
    gets its own correct reflection. */
-function makeMirror(THREE, renderer, w, d, strength, scale) {
+export function makeMirror(THREE, renderer, w, d, strength, scale) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const textureMatrix = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({

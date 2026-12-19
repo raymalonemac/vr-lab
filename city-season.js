@@ -6,6 +6,7 @@
      autumn   fallen leaves, heaps at the trees, pumpkins at the doors
    The air goes along with you: a box of it round your head, wrapped at its sides.
    --------------------------------------------------------------------------- */
+import { snowfall } from './winter-look.js';
 import { season, snowy, look } from './season.js';
 import { PHONE } from './lean.js';
 export function citySeason(K) {
@@ -37,7 +38,8 @@ export function citySeason(K) {
 
   /* ---- the air ---- */
   const BX = 15, BY = 9, cp = new THREE.Vector3(), wrap = (v, c, b) => { const d = v - c; return d > b ? v - 2 * b : d < -b ? v + 2 * b : v; }, snow = snowy(), summer = S === 'ete';
-  if (snow || summer) { const N = snow ? (lite ? 420 : 1100) : (lite ? 50 : 110), P = new Float32Array(N * 3), V = []; for (let i = 0; i < N; i++) { P[i * 3] = (r() * 2 - 1) * BX; P[i * 3 + 1] = r() * BY * 2 - BY; P[i * 3 + 2] = (r() * 2 - 1) * BX; V.push([r() * 6.3, .55 + r() * .6, .4 + r()]); }
+  if (snow) snowfall(K);
+  if (summer) { const N = snow ? (lite ? 420 : 1100) : (lite ? 50 : 110), P = new Float32Array(N * 3), V = []; for (let i = 0; i < N; i++) { P[i * 3] = (r() * 2 - 1) * BX; P[i * 3 + 1] = r() * BY * 2 - BY; P[i * 3 + 2] = (r() * 2 - 1) * BX; V.push([r() * 6.3, .55 + r() * .6, .4 + r()]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const t = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
     const m = new THREE.PointsMaterial({ map: t, size: snow ? .055 : .05, transparent: true, depthWrite: false, opacity: snow ? .9 : .7, color: '#ffffff', fog: false }), pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.raycast = () => {}; pts.name = 'city-air'; group.add(pts);
     ticks.push((tm, dt) => { camera.getWorldPosition(cp); dt = Math.min(dt, .05); const day = !K.isDay || K.isDay(), fly = summer && !day; if (summer) { m.color.set(fly ? '#e8ff7a' : '#ffffff'); m.size = fly ? .07 : .045; m.blending = fly ? THREE.AdditiveBlending : THREE.NormalBlending; m.opacity = fly ? .55 + .45 * Math.sin(tm * 2.1) : .7; }

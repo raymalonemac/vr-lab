@@ -456,6 +456,7 @@ for (const k of ['fillText', 'strokeText', 'measureText']) { const was = CanvasR
 <script type="module">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
 import { setGrown } from './ads.js';
+import { rich as winterRich } from './winter-look.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
 import { season, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
@@ -1434,7 +1435,7 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-lighter(renderer);
+lighter(renderer); winterRich(THREE);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */

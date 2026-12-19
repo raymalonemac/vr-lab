@@ -18,6 +18,7 @@
    Names and signs are invented: no real brands.
    --------------------------------------------------------------------------- */
 import { say } from './voix-lab.js';
+import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
 import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
@@ -26,7 +27,7 @@ import { traffic } from './city-traffic.js';
 import { people } from './city-people.js';
 import { xmas } from './city-xmas.js';
 import { citySeason } from './city-season.js';
-import { snowy, isDay as dayOf, keepDay, ruled } from './season.js';
+import { snowy, festive, isDay as dayOf, keepDay, ruled } from './season.js';
 import { cityNoise } from './city-sound.js';
 import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
@@ -105,7 +106,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const W = low ? 1024 : 2048, H = W / 2;
     const skyT = tex(W, H, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h / 2);
-      gr.addColorStop(0, '#02040b'); gr.addColorStop(.5, '#070d1f'); gr.addColorStop(.82, '#131c38'); gr.addColorStop(.94, '#2a2a48'); gr.addColorStop(1, '#4a3644');
+      const N_ = snowy() ? NIGHT : ['#02040b', '#070d1f', '#131c38', '#2a2a48', '#4a3644']; [0, .5, .82, .94, 1].forEach((k, i) => gr.addColorStop(k, N_[i]));
       g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#0a0b12'; g.fillRect(0, h / 2, w, h / 2);
       /* a faint band of the Milky Way */
       g.save(); g.translate(w * .5, h * .2); g.rotate(-.18); const mw = g.createLinearGradient(0, -h * .09, 0, h * .09);
@@ -346,6 +347,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = say;   /* the lab's own voice (voix-lab.js) */
+  if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
   for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
@@ -386,7 +388,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .26, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
-    pts.frustumCulled = false; pts.renderOrder = 3; group.add(pts); dayBits.night.push(pts); }
+    pts.frustumCulled = false; pts.renderOrder = 3; pts.userData.halo = 1; group.add(pts); dayBits.night.push(pts); }
 
   /* ---------------- coming and going ---------------- */
   /* ---------------- day and night ---------------- */
@@ -396,12 +398,13 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
      It is day unless you chose the night. */
   let day = true, dayT = null;
   const readDay = dayOf;
-  const fogFor = on => { if (!scene.fog) return; scene.fog.color.set(on ? 0xb9c6d6 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0]; scene.fog.far = f[1]; };
+  const fogFor = on => { if (!scene.fog) return; const w = snowy(); scene.fog.color.set(on ? (w ? 0xcfe0e0 : 0xb9c6d6) : w ? 0x163541 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0] * (w ? .25 : 1); scene.fog.far = f[1] * (w ? .62 : 1); };
   const setDay = on => { day = !!on;
-    if (on && !dayT) { dayT = photo(THREE, 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
-    for (const o of dayBits.night) o.visible = !on; for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
+    const winter = snowy(); if (on && !dayT && winter) dayT = winterSky(THREE, low || PHONE ? 2048 : 4096); if (on && !dayT) { dayT = photo(THREE, 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
+    for (const o of dayBits.night) { o.visible = !on || (winter && !!o.userData.halo); if (o.userData.halo) o.material.opacity = on ? .4 : 1; } for (const o of dayBits.stars || []) { o.material.opacity = winter ? .35 : 1; } for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
     dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.toneMapped = !on; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
     hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 1.55 : (low ? 1.25 : 1.1); moon.position.set(...(on ? SUN : [40, 90, -70])); moon.color.set(on ? 0xfff0dc : 0xb9cdff); moon.intensity = on ? 3.6 : .55; shade.uShadeOn.value = on ? 1 : .25; envSwap(ENV, on ? ENV_D : ENV_N);
+    if (winter) { if (on) { hemi.color.set(0xd4ecf2); hemi.groundColor.set(0xb9c2cc); hemi.intensity = 1.5; moon.color.set(0xffecd2); moon.intensity = 1.75; shade.uShadeOn.value = .5; } else { hemi.color.set(0x8fc0d0); hemi.groundColor.set(0x6e6250); hemi.intensity = low ? 1.5 : 1.35; } }
     if (live) fogFor(on); };
   let live = false, keep = null, backAt = null, pinned = false;
   const settle = () => {   /* the night air and a long view, put back when you leave */
