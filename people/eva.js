@@ -1,6 +1,6 @@
 import { block } from '../soft.js';
 // The EVA spacesuit's hard parts, made here in three.js and fixed to the avatar's bones: the helmet
-// with its gold sun visor, lights and neck ring; the life-support backpack; the chest control module
+// with its clear visor, lights and neck ring; the life-support backpack; the chest control module
 // with its display and hoses; the cuff checklist on the left wrist. The soft suit, boots and gloves
 // are textures (pipeline/paint_eva.py). Generic: no agency names, logos or flags. Ours, CC0.
 //
@@ -137,16 +137,16 @@ export function addEva(THREE, vrm, { helmet = false, pack = false } = {}) {
     const c = new THREE.Vector3(0, eye.y + 0.012, eye.z - 0.045);
     const g = new THREE.Group(); g.position.copy(c);
     // pressure bubble inside (dark, so nothing shows through the joins) and the hard shell outside
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.985, 48, 32), new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.9, side: THREE.BackSide })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.985, 48, 32), new THREE.MeshStandardMaterial({ color: 0x6d7077, roughness: 0.95, side: THREE.BackSide })));
     const P0 = Math.PI / 2 - 1.12, PL = 2.24, T0 = 0.86, T1 = 2.08;   // the visor opening (front is +z)
     const sph = (rr, p0, pl, t0, tl, m) => g.add(new THREE.Mesh(new THREE.SphereGeometry(rr, 64, 24, p0, pl, t0, tl), m));
     sph(r, 0, Math.PI * 2, 0, T0, white);                     // crown
     sph(r, P0 + PL, Math.PI * 2 - PL, T0, T1 - T0, white);    // sides and back
     sph(r, 0, Math.PI * 2, T1, 2.42 - T1, white);             // chin
-    // the gold sun visor, a little proud of the shell, and its clear inner visor edge
-    const gold = new THREE.MeshPhysicalMaterial({ color: 0xffc35a, metalness: 1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02,
-      envMap: env, envMapIntensity: 1.5 });
-    sph(r * 1.035, P0 - 0.04, PL + 0.08, T0 - 0.05, T1 - T0 + 0.1, gold);
+    // the visor is clear glass, a little proud of the shell: the face shows, with only a faint warm reflection over it
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0xfff1d6, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02,
+      envMap: env, envMapIntensity: 0.7, transparent: true, opacity: 0.1, depthWrite: false });
+    sph(r * 1.035, P0 - 0.04, PL + 0.08, T0 - 0.05, T1 - T0 + 0.1, glass); g.children[g.children.length - 1].renderOrder = 4;
     const rim = (t) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r * 1.04 * Math.sin(t), 0.006, 8, 64, PL + 0.1), metal);
       m.rotation.x = Math.PI / 2; m.rotation.z = -(Math.PI / 2 + PL / 2 + 0.05) + Math.PI; m.position.y = r * 1.04 * Math.cos(t); g.add(m); };
     rim(T0 - 0.05); rim(T1 + 0.05);

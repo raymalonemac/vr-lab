@@ -142,7 +142,7 @@ export async function buildVRM(recipeIn, { texSize = 1024, ray = false } = {}) {
   // Items: fitted positions plus a texture canvas (hair-like ones recolored).
   const wanted = [...ALWAYS.map((s) => [s, s === "eyes" ? "low-poly" : s]),
     ...ITEM_SLOTS.map((s) => [s, s === "hair" ? recipe.hair.style : recipe[s]])
-      .filter(([s, id]) => id && !paintOf(s, id) && !entryOf(s, id)?.proc && !(s === "hair" && hat?.hidesHair))];  // made in three.js (eva.js), or under a helmet
+      .filter(([s, id]) => id && !paintOf(s, id) && !entryOf(s, id)?.proc && !(s === "hair" && hat?.hidesHair && !(hat.proc === "eva_helmet" && /^short/.test(id))))];  // made in three.js (eva.js), or under a helmet
   await Promise.all(wanted.map(async ([slot, id]) => {
     const item = await loadItem(base, id);
     const entry = { item, fitted: new Float32Array(item.info.vertexCount * 3) };
