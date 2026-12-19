@@ -6,6 +6,7 @@
 export const STOPS = [
   { id: 'centre',     n: 'Centre-Ville',        sub: 'cinéma, pub et boutiques',        c: '#e0a83a', x: 17.5, z: 1, town: -1 },
   { id: 'jardin',     n: 'Jardin d’Hiver',      sub: 'la serre aux papillons',          c: '#3fa85a', x: 119, z: 1, town: 1 },
+  { id: 'hopital',    n: 'L’Hôpital',           sub: 'des gens qui prennent soin de toi', c: '#1fa39a', x: 462, z: 134, look: [462, 66] },
   { id: 'coaster',    n: 'Montagnes Russes',    sub: 'attache ta tuque',                c: '#e8442a', near: 'coaster' },
   { id: 'dinos',      n: 'Vallée des Dinos',    sub: 'ils sont gentils',                c: '#8a9a3a', near: 'dinos' },
   { id: 'camping',    n: 'Le Camping',          sub: 'guimauves et étoiles',            c: '#e8862a', x: 300, z: -408, look: [300, -440] },
@@ -14,6 +15,7 @@ export const STOPS = [
   { id: 'cascade',    n: 'La Cascade',          sub: 'l’eau qui descend de la montagne', c: '#3a9ad8', x: -782, z: -712, look: [-840, -716] },
   { id: 'belvedere',  n: 'Le Belvédère',        sub: 'la ville et les montagnes russes', c: '#8a6ad8', x: 312, z: -1185, look: [327, -1201], fix: 1 },
   { id: 'aeroport',   n: 'L’Aéroport',          sub: 'petites ailes et hélices',        c: '#2f8fd0', x: -852, z: 152, look: [-925, 152] },
+  { id: 'fusees',     n: 'Base Spatiale',       sub: 'cinq, quatre, trois, deux…',      c: '#ff6a2a', x: -1022, z: 1010, look: [-1190, 1010] },
   { id: 'aquarium',   n: 'Aquarium',            sub: 'poissons et piscine',             c: '#2a7ae0', x: -123, z: -1, town: -1 },
   { id: 'cinema',     n: 'Place du Cinéma',     sub: 'moteur… ça tourne !',             c: '#c8243a', x: -70, z: 1, town: 1 },
   { id: 'moulin',     n: 'Le Moulin',           sub: 'le vent dans les ailes',          c: '#c9a06a', x: -118, z: 600, look: [-140, 620] },
