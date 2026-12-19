@@ -117,6 +117,9 @@ export function cityPark(K) {
     sign(IN.x1 + 60, -7, Math.PI / 2 * -1 + Math.PI); sign(IN.x0 - 60, 7, -Math.PI / 2 + Math.PI); for (const x of [CX[0], CX[CX.length - 1]]) { sign(x + 7, IN.z0 - 70, Math.PI); sign(x - 7, IN.z1 + 70, 0); } }
 
   /* ---------------- animals, at their ease ---------------- */
+  /* where no animal goes: the concrete of the space base, and the farm's rail (on either side of it, a cow's length away). The buildings add theirs (city-farm.js) */
+  const FC = Math.cos(.3), FS = Math.sin(.3); K.keepOut = [(x, z) => Math.abs(x - BA.x) < 262 && Math.abs(z - BA.z) < 262, (x, z) => { const dx = x - 120, dz = z - 770, u = dx * FC - dz * FS, v = dx * FS + dz * FC; return Math.abs(u) < 27.5 && Math.abs(v + 22) < 2; }];
+  K.noBeast = (x, z) => K.keepOut.some(f => f(x, z));
   const HERD = K.herd = [];   /* drawn and led by city-herd.js */
   const beast = (kind, x, z, ry, s = 1, graze = r() < .5) => { if (!free(x, z, 2) && kind !== 'swan') return;     if (kind === 'swan') return at(x, z, ry, () => { put('lump', 'plain', .5, .3, .8, 0, .12, 0, '#fff'); put('cyl', 'plain', .08, .5, .08, 0, .42, -.3, '#fff', .3); put('lump', 'plain', .14, .12, .2, 0, .66, -.42, snow ? '#3a6a3a' : '#fff'); }, RY + .08);
     HERD.push({ kind: kind === 'deer' && s > .95 && r() < .6 ? 'stag' : kind, x, z, yaw: ry, s: kind === 'deer' && s < .7 ? .62 : s }); };
