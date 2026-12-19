@@ -2971,7 +2971,8 @@ let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro');
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
 const landDowntown = () => { if (voixMine() || window.vrCarried) return;   /* Ray always starts in his studio */
-  if (LAND) setTimeout(() => { if (!inSpace && SPACES[LAND]) enterSpace(LAND); }, 60); };
+  if (LAND && SPACES[LAND] && !inSpace) { veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; showLab(false); showSign();   /* dark at once: the studio is never seen on the way to the street */
+    setTimeout(() => { if (!inSpace) enterSpace(LAND); }, 60); } };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
 /* sitting: a standing visitor comes down by the seat's drop; one already sitting in a real chair is set at the eye height the seat is meant for, not lower still */
 const seatY = drop => (renderer.xr.isPresenting && camera.position.y > .3 && camera.position.y < 1.45 ? (1.62 - drop) - camera.position.y : -drop);
