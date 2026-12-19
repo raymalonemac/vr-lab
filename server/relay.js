@@ -358,11 +358,11 @@ const e164 = n => { const d = String(n || '').replace(/[^\d+]/g, ''); return d.s
 const sendSMS = (t, to, text) => fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(t.sid)}/Messages.json`, { method: 'POST', headers: { authorization: 'Basic ' + Buffer.from(t.sid + ':' + t.token).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ From: t.from, To: to, Body: text }), signal: AbortSignal.timeout(10000) })
   .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) { log('could not send the SMS:', `${r.status} ${d.code || ''} ${d.message || ''}`.trim()); return 'sms failed'; } return 'sms sent (' + (d.status || 'queued') + ')'; }).catch(e => { log('could not send the SMS:', e.message); return 'sms failed'; });
 /* Some names have somebody of their own to tell (names and numbers are in notify.json on the Mini, never here).
-   Accents, capitals, spaces and hyphens do not matter. One text per name every ten minutes, whatever the device. */
+   Accents, capitals, spaces and hyphens do not matter. One text each time they come in, with no quiet time between visits. */
 const plainName = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function tellWatch(c) {
   if (DEV && !process.env.NOTIFY_IN_DEV) return; const cfg = notifyCfg(), t = cfg.twilio, n = plainName(c.name); if (!n || !Array.isArray(cfg.watch) || !t || !t.sid) return;
-  for (const w of cfg.watch) { if (!w.to || !(w.names || []).some(x => plainName(x) === n)) continue; const k = 'watch|' + w.to + '|' + n, quiet = (cfg.quietMinutes ?? 10) * 60000; if (Date.now() - (lastTold.get(k) || 0) < quiet) continue; lastTold.set(k, Date.now()); const dev = deviceOf(c.ua);
+  for (const w of cfg.watch) { if (!w.to || !(w.names || []).some(x => plainName(x) === n)) continue; const k = w.to + '|' + n; if ((c.watchTold ??= new Set()).has(k)) continue; c.watchTold.add(k); const dev = deviceOf(c.ua);
     sendSMS(t, w.to, `${c.name} vient d’entrer dans le VR Lab${dev ? ' sur ' + dev : ''}.`).then(r => log('watch:', c.name, r)); }
 }
 function notify(text, { force = false, who = '' } = {}) {
