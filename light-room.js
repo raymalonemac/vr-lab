@@ -10,8 +10,8 @@
      L.tick(t)          each frame: after a moment the room takes a picture of itself all round, and from then on chrome,
                         glass, varnish and polished floors reflect the room they are in
    --------------------------------------------------------------------------- */
-import { OLD } from './lean.js';
-const N = OLD ? 3 : 10, P = Math.PI, WHITE = { isColor: true, r: 1, g: .97, b: .92 };
+import { OLD, MID } from './lean.js';
+const N = OLD ? 3 : MID ? 6 : 10, P = Math.PI, WHITE = { isColor: true, r: 1, g: .97, b: .92 };
 export function roomLight({ THREE, renderer, scene, group, ENV, fine = false }) {
   const lamps = [], beams = [], shafts = [], C = c => c && c.isColor ? c.clone() : new THREE.Color(c), U = { uLp: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 0, 0)) }, uLc: { value: Array.from({ length: N }, () => new THREE.Color(0)) }, uBx: { value: new THREE.Vector3(50, 50, 50) }, uBo: { value: new THREE.Vector3() }, uBt: { value: 0 } }; let frames = 0, rt = null, env = null, mats = [], size = null;
   const PARS = `varying vec3 vWl; uniform vec4 uLp[${N}]; uniform vec3 uLc[${N}], uBx, uBo; uniform float uBt;

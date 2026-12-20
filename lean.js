@@ -10,22 +10,23 @@
 export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
+export const MID = PHONE && !!globalThis.vrMid;   /* the medium version, worked out at the same place */
 export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of index.html, before anything loads */
 /* A picture just painted goes to the chip at once and its canvas is let go, before the next one is painted: an iPhone also
    allows a page only so much canvas at a time (some 384 MB), and past it every new one comes out black. One step behind,
    so whoever asked for it can still say how it repeats. Not for a picture that is painted again later (userData.keep). */
 /* A hand-held screen cannot show a shop front as finely as it is painted: it goes to the chip at about 70 % each way, half the weight.
    With every shop added to the street, full size had grown past what an iPhone allows, and a quick look around closed the page. */
-const shrink = o => { const w = o.cv.width, h = o.cv.height, a = w * h; if (a < (OLD ? 90000 : 200000) || o.t.userData.full) return; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+const shrink = o => { const w = o.cv.width, h = o.cv.height, a = w * h; if (a < (OLD ? 90000 : 200000) || o.t.userData.full) return; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : MID ? Math.min(.56, Math.sqrt(300000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.cv, 0, 0, c.width, c.height); o.t.image = c; };
 /* nothing anywhere goes to the chip wider than this on a phone */
-export function lighter(renderer) { if (PHONE) renderer.capabilities.maxTextureSize = Math.min(OLD ? 1024 : 2048, renderer.capabilities.maxTextureSize); }
+export function lighter(renderer) { if (PHONE) renderer.capabilities.maxTextureSize = Math.min(OLD ? 1024 : MID ? 1536 : 2048, renderer.capabilities.maxTextureSize); }
 /* a shape that never changes: once the chip has it, the page's own copy of its numbers goes. A ray meets its box from then on */
 export function chipOnly(m) { if (!PHONE) return m; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = NONE; });
   if (!Object.hasOwn(m, 'raycast')) { const real = m.raycast; m.raycast = function (ray, hits) { if (this.geometry.attributes.position.array !== NONE) return real.call(this, ray, hits); const inv = this.matrixWorld.clone().invert(), r = ray.ray.clone().applyMatrix4(inv), p = r.intersectBox(this.geometry.boundingBox, r.origin.clone()); if (!p) return; p.applyMatrix4(this.matrixWorld); const d = ray.ray.origin.distanceTo(p); if (d >= ray.near && d <= ray.far) hits.push({ distance: d, point: p, object: this }); }; } return m; }
 const NONE = new Float32Array(0);
 /* the small ones, held in one hand: less room still, and a smaller glass to see it on */
-export const POCKET = PHONE && (OLD || Math.min(screen.width, screen.height) < 500);
+export const POCKET = PHONE && (OLD || MID || Math.min(screen.width, screen.height) < 500);
 let wait = null;
 const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
@@ -43,15 +44,15 @@ export function dismantle(root) { const seen = new Set(); each(root, t => { if (
 
 /* the old iPad draws thirty pictures a second, evenly, rather than forty one moment and twenty the next; and where even that is too
    much, the picture is made a little coarser until it keeps up (a new place starts sharp again). True: this one is skipped */
-let drawn = 0, slow = 0, seen = 0, where = null, grain = .75;
-export function rest(now, renderer, place) { if (!OLD) return false; const gap = now - drawn; if (gap < 27) return true; drawn = now;
-  if (place !== where) { where = place; seen = -60; slow = 0; if (grain !== .75) renderer.setPixelRatio(grain = .75); }
-  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > .5) renderer.setPixelRatio(grain = grain > .7 ? .6 : .5); seen = slow = 0; } } return false; }
+let drawn = 0, slow = 0, seen = 0, where = null; const TOP = OLD ? .75 : 1; let grain = TOP;
+export function rest(now, renderer, place) { if (!OLD && !MID) return false; const gap = now - drawn; if (gap < 27) return true; drawn = now;
+  if (place !== where) { where = place; seen = -60; slow = 0; if (grain !== TOP) renderer.setPixelRatio(grain = TOP); }
+  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > (OLD ? .5 : .65)) renderer.setPixelRatio(grain = OLD ? (grain > .7 ? .6 : .5) : grain > .9 ? .8 : .65); seen = slow = 0; } } return false; }
 /* THE CHEAP LIGHT, for the old iPad. A 2015 chip cannot work out a glossy reflection for every dot of the screen. There, a surface only takes
    its colour, how much it faces each lamp, and a little of the room's own colour where it is metal: no gloss, no grain in relief. The words of
    three's own shaders are changed before the first one is built, so every room and every street gets it, whatever else they add of their own.
    And what would be a few dots wide is not drawn at all. */
-export function plain(THREE, camera) { if (!OLD) return; const C = THREE.ShaderChunk;
+export function plain(THREE, camera) { if (!OLD && !MID) return; const C = THREE.ShaderChunk;
   const A = 'const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight';
   C.lights_physical_pars_fragment += `
 vec3 oldTint( const in PhysicalMaterial m ) { return m.diffuseContribution + m.specularColorBlended * m.metalness * .55; }
@@ -66,8 +67,8 @@ void oldMirror( const in vec3 radiance, const in vec3 irradiance, const in vec3 
 #define RE_IndirectSpecular oldMirror
 `;
   C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace(/(vec3 getIBLRadiance\([^{]*\{)/, '$1\n\treturn vec3( 0.0 );\n');
-  C.normal_fragment_maps = '';
+  if (OLD) C.normal_fragment_maps = '';   /* the medium one keeps the grain of brick and wood */
   const F = THREE.Frustum.prototype, real = F.intersectsObject, s = new THREE.Sphere(), eye = new THREE.Vector3(); let at = -1;
-  F.intersectsObject = function (o) { if (!real.call(this, o)) return false; const b = o.boundingSphere || o.geometry.boundingSphere; if (!b) return true; const n = performance.now(); if (n - at > 8) { at = n; eye.setFromMatrixPosition(camera.matrixWorld); } s.copy(b).applyMatrix4(o.matrixWorld); return s.radius > s.center.distanceTo(eye) * .008; }; }
+  F.intersectsObject = function (o) { if (!real.call(this, o)) return false; const b = o.boundingSphere || o.geometry.boundingSphere; if (!b) return true; const n = performance.now(); if (n - at > 8) { at = n; eye.setFromMatrixPosition(camera.matrixWorld); } s.copy(b).applyMatrix4(o.matrixWorld); return s.radius > s.center.distanceTo(eye) * (OLD ? .008 : .004); }; }
 /* in each place, only its two strongest lamps are worked out; the soft light all round makes up for the others */
-export function dim(THREE, root) { if (!OLD || root.userData.dimmed) return; root.userData.dimmed = true; const L = []; root.traverse(o => { if (o.isPointLight || o.isSpotLight) L.push(o); o.castShadow = false; }); if (L.length < 3) return; L.sort((a, b) => b.intensity * (b.distance || 20) - a.intensity * (a.distance || 20)); for (const l of L.slice(2)) l.layers.disableAll(); root.add(new THREE.AmbientLight(0xfff0e0, .5)); }
+export function dim(THREE, root) { if ((!OLD && !MID) || root.userData.dimmed) return; root.userData.dimmed = true; const L = []; root.traverse(o => { if (o.isPointLight || o.isSpotLight) L.push(o); o.castShadow = false; }); const KEEP = OLD ? 2 : 4; if (L.length <= KEEP) return; L.sort((a, b) => b.intensity * (b.distance || 20) - a.intensity * (a.distance || 20)); for (const l of L.slice(KEEP)) l.layers.disableAll(); root.add(new THREE.AmbientLight(0xfff0e0, OLD ? .5 : .25)); }

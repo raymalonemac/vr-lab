@@ -360,8 +360,11 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 <body>
 <script>/* an iPad of the fifth generation and its like: the light version (lean.js tells how it is known) */
 window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
-if (window.vrOld) try { window.OffscreenCanvas = undefined; } catch (_) {}   /* Safari 16 can hand the chip an empty picture from one of these: three then shrinks on an ordinary canvas */
-if (window.vrOld) try { (function (A) { if (A) window.AudioContext = class extends A { constructor(o) { super(Object.assign({ latencyHint: 'playback' }, o)); } }; })(window.AudioContext); } catch (_) {}   /* sound is made further ahead: a busy old chip then does not crackle */
+/* the medium version: an iPad of the sixth generation and its like, stopped at iOS 17 (Safari 18 brought URL.parse). ?ipad=moyen tries it anywhere */
+window.vrMid = !window.vrOld && (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'moyen'; var n = navigator; return (/iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('parse' in URL); })();
+if (window.vrOld || window.vrMid) try { window.OffscreenCanvas = undefined; } catch (_) {}   /* Safari 16 can hand the chip an empty picture from one of these: three then shrinks on an ordinary canvas */
+if (window.vrOld || window.vrMid) try { (function (A) { if (A) window.AudioContext = class extends A { constructor(o) { super(Object.assign({ latencyHint: 'playback' }, o)); } }; })(window.AudioContext); } catch (_) {}   /* sound is made further ahead: a busy old chip then does not crackle */
+if (window.vrMid) document.body.classList.add('moyen');
 if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink, so one sees at a glance which version this is */
 </script>
 <div id="monde" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#000;color:#e9f2ff;font:500 clamp(18px,4.6vw,30px)/1.3 'Avenir Next','Helvetica Neue',Arial,sans-serif;text-align:center;padding:24px">Un instant, le monde se dessine…</div>
@@ -378,6 +381,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
 <div id="bar" aria-hidden="true"><i></i></div>
 <style>#bar { display: none; position: fixed; left: 50%; top: calc(50% + clamp(24px, 4.6vw, 44px)); width: min(62vw, 420px); margin-left: calc(min(62vw, 420px) / -2); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.16); z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .3s .2s; } #bar.on { opacity: 1; transition: none; }
   body.leger #gate #btn-desk, body.leger.studio #gate button.primary, body.leger.booting #btn-desk { background: #ff5fa8 !important; color: #2a0616 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(255,95,168,.45) !important; }
+  body.moyen #gate #btn-desk, body.moyen.studio #gate button.primary, body.moyen.booting #btn-desk { background: #26d9cc !important; color: #032522 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(38,217,204,.45) !important; }
   #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); }</style>
 <script>
 /* THE RAINBOW BAR, while a place is being made. The page cannot count what is left (it is too busy making it), so the bar goes by how long
@@ -579,7 +583,7 @@ import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fo
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, OLD, plain, dim, rest, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { PHONE, OLD, MID, plain, dim, rest, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -774,6 +778,7 @@ const QUALITY = {
   const force = new URLSearchParams(location.search).get('quality');
   if (force === 'low') low = true; else if (force === 'high') low = false;
   if (OLD) { low = true; QUALITY.touchPixelRatio = .75; }   /* a fifth-generation iPad: lighter than a Quest 2 */
+  if (MID) { low = true; QUALITY.touchPixelRatio = 1; }   /* a sixth-generation iPad: as a Quest 2, with the simple light */
   if (low) Object.assign(QUALITY, { low: true, minScale: 1.0, maxScale: 1.15, foveation: 1, plaquePx: 768, signPx: 768 });
 })();
 

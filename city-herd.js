@@ -7,7 +7,7 @@
      K.herd = [{ kind, x, z, yaw, s, run? }]     filled by city-park.js
      run(t) → { x, z, yaw, v }                   for those always on the move
    --------------------------------------------------------------------------- */
-import { PHONE, OLD } from './lean.js';
+import { PHONE, OLD, MID } from './lean.js';
 import { snowy } from './season.js';
 import { wrapOf } from './city-rink.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
@@ -41,7 +41,7 @@ const faced = (THREE, g, name, face) => { const q0 = face || SMALL[name], lk = L
   return joined(THREE, g, B); };
 export function cityHerd(K) {
   const { THREE, group, low, camera, ticks, C } = K, L = K.herd || []; if (!L.length) return {};
-  const NEARD = OLD ? 7 : low ? 26 : PHONE ? 38 : 60, FARD = OLD ? 130 : low ? 260 : PHONE ? 420 : 700, MAXN = OLD ? 2 : low ? 6 : PHONE ? 10 : 20, MAXF = OLD ? 18 : low ? 60 : 160, Y = (x, z) => C.RY + .02 + K.heightAt(x, z), uT = { value: 0 }, cam = new THREE.Vector3(); let kinds = null, asked = false;
+  const NEARD = OLD ? 7 : MID ? 14 : low ? 26 : PHONE ? 38 : 60, FARD = OLD ? 130 : low ? 260 : PHONE ? 420 : 700, MAXN = OLD ? 2 : MID ? 3 : low ? 6 : PHONE ? 10 : 20, MAXF = OLD ? 18 : MID ? 36 : low ? 60 : 160, Y = (x, z) => C.RY + .02 + K.heightAt(x, z), uT = { value: 0 }, cam = new THREE.Vector3(); let kinds = null, asked = false;
   const load = async () => { asked = true; const r = await fetch(new URL('./beasts/herd.bin.gz', import.meta.url).href), buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new Uint32Array(buf, 0, 1)[0], M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n; const take = (T, k) => { const a = new T(buf, o, k); o += a.byteLength; o += (4 - o % 4) % 4; return a; }, out = {};
     for (const m of M) { const P = take(Int16Array, m.v * 4), pos = new Float32Array(m.v * 3); for (let i = 0; i < m.v; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = P[i * 4 + k] / 32767 * 3; let g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, m.v * 4), 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(take(Uint8Array, m.v * 4), 4, true)); g.setAttribute('aRig', new THREE.BufferAttribute(take(Uint8Array, m.v * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, m.n), 1));
       const far = m.name.endsWith('-l'), name = far ? m.name.slice(0, -2) : m.name, fc = far ? g : (g = faced(THREE, g, name, m.face)), N = Math.min(far ? MAXF : MAXN, L.filter(a => a.kind === name).length || 1), A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), T = new THREE.InstancedBufferAttribute(new Float32Array(N * 3).fill(1), 3); A.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iA', A); g.setAttribute('iT', T);
