@@ -1,4 +1,4 @@
-# One film for the front page: every place melting into the next, picture and sound together, and the end into the beginning.
+# One film for the front page: the places one after another, the picture changing at once, each sound melting into the next.
 #   python3 tools/film/collage.py      reads the pictures left in /tmp/film/<name>/ by film.js; writes accueil/collage.mp4 and .jpg, and prints where each place begins
 # The sounds are made here, from nothing but numbers (the dinosaurs' voices are the lab's own). No words, no recorded music.
 import numpy as np, subprocess, sys, glob, os, cv2
@@ -146,7 +146,7 @@ def main():
         f,g=SON[n]; k=int((d+2*EX)*SR); y=f(k); y=filt(y,28); r=np.sqrt((y**2).mean()); y*=g*.16/max(r,1e-6); e=int((X+2*EX)*SR); w=np.ones(k); q=np.sin(np.linspace(0,np.pi/2,e)); w[:e]=q; w[-e:]=q[::-1]; y*=w[:,None]
         i=(int((t0-EX)*SR)+np.arange(k))%L; np.add.at(A,i,y); print(n,t0,'peak %.2f'%np.abs(y).max())
     A=np.tanh(A*1.15)*.86; A.astype('<f4').tofile('/tmp/collage.f32')
-    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','960x540','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','28','-preset','slow','-pix_fmt','yuv420p','-g','40','-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
+    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','960x540','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','28','-preset','slow','-pix_fmt','yuv420p','-g','40','-force_key_frames',','.join('%.3f'%(t+X/2) for t in starts),'-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
     F={n:sorted(glob.glob(f'/tmp/film/{n}/*.jpg')) for n,_,_ in PLAN}; H=int(round(X*FPS)); first=None
     for j in range(N):
         t=j/FPS; im=None; live=[]
@@ -157,8 +157,8 @@ def main():
         for u,n,o,d in live:
             p=cv2.imread(F[n][min(len(F[n])-1,o+int(round(u*FPS)))]); p=cv2.resize(p,(960,540)) if p.shape[:2]!=(540,960) else p
             if im is None: im=p
-            else: a=min(1,u/X); a=a*a*(3-2*a); im=cv2.addWeighted(p,a,im,1-a,0)
+            elif u>=X/2-1e-6: im=p   # the picture changes at once; only the sounds melt
         if j==H+4: cv2.imwrite(ROOT+'/accueil/collage.jpg',cv2.resize(im,(640,360),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,82])
         P.stdin.write(im.tobytes())
-    P.stdin.close(); P.wait(); import re; H5=ROOT+'/index.html'; s=open(H5).read(); s=re.sub(r'/\*collage\*/.*?/\*end\*/',lambda m:'/*collage*/['+', '.join(f"['{n}', {round(t+X*.6,1)}]" for (n,_,_),t in zip(PLAN,starts))+']/*end*/',s); open(H5,'w').write(s); print('STARTS',[round(s+X*.6,1) for s in starts],'total',round(total,2),os.path.getsize(ROOT+'/accueil/collage.mp4')//1024,'KB')
+    P.stdin.close(); P.wait(); import re; H5=ROOT+'/index.html'; s=open(H5).read(); s=re.sub(r'/\*collage\*/.*?/\*end\*/',lambda m:'/*collage*/['+', '.join(f"['{n}', {round(t+X*.5+.05,2)}]" for (n,_,_),t in zip(PLAN,starts))+']/*end*/',s); open(H5,'w').write(s); print('STARTS',[round(s+X*.5+.05,2) for s in starts],'total',round(total,2),os.path.getsize(ROOT+'/accueil/collage.mp4')//1024,'KB')
 if __name__=='__main__': main()
