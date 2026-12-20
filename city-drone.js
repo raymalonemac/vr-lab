@@ -155,7 +155,8 @@ export function cityDrone(K) {
   /* out on a roof: you stand up there, may walk about on it, and stepping off the edge floats you slowly down to the street */
   let stand = null, roofOut = false, outNow = false; const floorAlso = K.floorAlso || [];
   const unstand = () => { if (!stand) return; const i = floorAlso.indexOf(stand.rect); if (i >= 0) floorAlso.splice(i, 1); stand = null; };
-  K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); stand.y -= 2.2 * dt; if (stand.y <= 0) { unstand(); return 0; } return stand.y; };
+  K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); const g = gh(x, z); stand.y -= Math.max(2.2, (stand.y - g) * .5) * dt; if (stand.y <= g + .02) { unstand(); return g; } return stand.y; };   /* from a very high roof you come down faster at first */
+  K.onRoof = () => !!stand;
   const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; if (!b) return leave();
     unstand(); if (K.radio) K.radio.off(); ghost(THREE, mine.g, false); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
   const drive = (inp, dt) => { if (!F.on) return null; dt = Math.min(dt, .1); F.t += dt; const rig = camera.parent;
@@ -180,7 +181,8 @@ export function cityDrone(K) {
     nx = Math.max(-LIM.x, Math.min(LIM.x, nx)); nz = Math.max(-LIM.z, Math.min(LIM.z, nz)); if (ny > LIM.top) { ny = LIM.top; F.vy = Math.min(0, F.vy); }
     if (F.edge > .15 && F.noteT <= 0) say('Fin de la ville : demi-tour', 1.6);
     /* houses are solid: below a roof you slide along its wall, above it you fly over */
-    for (const b of solids) { if (ny > b[4] - .25) continue; const x0 = b[0] - RAD, x1 = b[1] + RAD, z0 = b[2] - RAD, z1 = b[3] + RAD; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue;
+    for (const b of solids) { if (ny > b[4] - .25 || F.y > b[4] - .05) continue;   /* it was above it a moment ago: it is landing, not flying into the wall (a slow picture makes long steps) */
+      const x0 = b[0] - RAD, x1 = b[1] + RAD, z0 = b[2] - RAD, z1 = b[3] + RAD; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue;
       const dx0 = nx - x0, dx1 = x1 - nx, dz0 = nz - z0, dz1 = z1 - nz, m = Math.min(dx0, dx1, dz0, dz1);
       if (m === dx0) { nx = x0; if (F.vx > 0) F.vx *= -.2; } else if (m === dx1) { nx = x1; if (F.vx < 0) F.vx *= -.2; } else if (m === dz0) { nz = z0; if (F.vz > 0) F.vz *= -.2; } else { nz = z1; if (F.vz < 0) F.vz *= -.2; } }   /* a soft bounce off the wall */
     /* people are never bumped: near one, low down, it is eased away */
