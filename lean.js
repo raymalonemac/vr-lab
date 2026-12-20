@@ -43,7 +43,31 @@ export function dismantle(root) { const seen = new Set(); each(root, t => { if (
 
 /* the old iPad draws thirty pictures a second, evenly, rather than forty one moment and twenty the next; and where even that is too
    much, the picture is made a little coarser until it keeps up (a new place starts sharp again). True: this one is skipped */
-let drawn = 0, slow = 0, seen = 0, where = null, grain = 1;
+let drawn = 0, slow = 0, seen = 0, where = null, grain = .75;
 export function rest(now, renderer, place) { if (!OLD) return false; const gap = now - drawn; if (gap < 27) return true; drawn = now;
-  if (place !== where) { where = place; seen = -60; slow = 0; if (grain !== 1) renderer.setPixelRatio(grain = 1); }
-  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > .6) renderer.setPixelRatio(grain = grain > .9 ? .8 : .62); seen = slow = 0; } } return false; }
+  if (place !== where) { where = place; seen = -60; slow = 0; if (grain !== .75) renderer.setPixelRatio(grain = .75); }
+  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > .5) renderer.setPixelRatio(grain = grain > .7 ? .6 : .5); seen = slow = 0; } } return false; }
+/* THE CHEAP LIGHT, for the old iPad. A 2015 chip cannot work out a glossy reflection for every dot of the screen. There, a surface only takes
+   its colour, how much it faces each lamp, and a little of the room's own colour where it is metal: no gloss, no grain in relief. The words of
+   three's own shaders are changed before the first one is built, so every room and every street gets it, whatever else they add of their own.
+   And what would be a few dots wide is not drawn at all. */
+export function plain(THREE, camera) { if (!OLD) return; const C = THREE.ShaderChunk;
+  const A = 'const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight';
+  C.lights_physical_pars_fragment += `
+vec3 oldTint( const in PhysicalMaterial m ) { return m.diffuseContribution + m.specularColorBlended * m.metalness * .55; }
+void oldDirect( const in IncidentLight directLight, ${A} ) { reflectedLight.directDiffuse += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color * BRDF_Lambert( oldTint( material ) ); }
+void oldAround( const in vec3 irradiance, ${A} ) { reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( oldTint( material ) ); }
+void oldMirror( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, ${A} ) { reflectedLight.indirectDiffuse += irradiance * RECIPROCAL_PI * ( material.diffuseContribution + material.specularColorBlended ); }
+#undef RE_Direct
+#define RE_Direct oldDirect
+#undef RE_IndirectDiffuse
+#define RE_IndirectDiffuse oldAround
+#undef RE_IndirectSpecular
+#define RE_IndirectSpecular oldMirror
+`;
+  C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace(/(vec3 getIBLRadiance\([^{]*\{)/, '$1\n\treturn vec3( 0.0 );\n');
+  C.normal_fragment_maps = '';
+  const F = THREE.Frustum.prototype, real = F.intersectsObject, s = new THREE.Sphere(), eye = new THREE.Vector3(); let at = -1;
+  F.intersectsObject = function (o) { if (!real.call(this, o)) return false; const b = o.boundingSphere || o.geometry.boundingSphere; if (!b) return true; const n = performance.now(); if (n - at > 8) { at = n; eye.setFromMatrixPosition(camera.matrixWorld); } s.copy(b).applyMatrix4(o.matrixWorld); return s.radius > s.center.distanceTo(eye) * .008; }; }
+/* in each place, only its two strongest lamps are worked out; the soft light all round makes up for the others */
+export function dim(THREE, root) { if (!OLD || root.userData.dimmed) return; root.userData.dimmed = true; const L = []; root.traverse(o => { if (o.isPointLight || o.isSpotLight) L.push(o); o.castShadow = false; }); if (L.length < 3) return; L.sort((a, b) => b.intensity * (b.distance || 20) - a.intensity * (a.distance || 20)); for (const l of L.slice(2)) l.layers.disableAll(); root.add(new THREE.AmbientLight(0xfff0e0, .5)); }

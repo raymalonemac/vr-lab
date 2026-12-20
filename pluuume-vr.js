@@ -30,7 +30,7 @@
 import { familyThings } from './pluuume-family.js';
 import { block, softBox, soften } from './soft.js';
 import { dogs } from './beasts.js';
-import { PHONE as ON_PHONE } from './lean.js';
+import { PHONE as ON_PHONE, OLD } from './lean.js';
 import { envData, envTexture } from './photo.js';
 import { lineBag, LINES } from './pluuume-lines.js';
 import { pluuumeIn, allOf } from './pluuume-langues.js';
@@ -1138,7 +1138,7 @@ const aDoor = (dz, dcol, words, go) => {
   }
 
   /* ---- the frosted window pane: trace in the frost with your pointer ---- */
-  const pane = canvasTex(1024, 1024);
+  const PANE = OLD ? 512 : 1024, pane = canvasTex(PANE, PANE);
   const paneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pane.tex, transparent: true, toneMapped: false }));
   paneMesh.position.set(0, 1.42, -1.45); paneMesh.visible = false; group.add(paneMesh);
   const paneFrame = new THREE.Mesh(block(THREE, 1, 1, .03), new THREE.MeshStandardMaterial({ color: 0xf5f4f0, roughness: .5 }));
@@ -1156,10 +1156,10 @@ const aDoor = (dz, dcol, words, go) => {
     paneH = 1.3; paneW = paneH * PB.w / PB.h;
     paneMesh.scale.set(paneW, paneH, 1); paneFrame.scale.set(paneW + .08, paneH + .08, 1);
     paneMesh.visible = paneFrame.visible = true;
-    const h = Math.round(1024 * PB.h / PB.w);
+    const h = Math.round(PANE * PB.h / PB.w);
     if (pane.cv.height !== h) {
       /* a texture cannot change size once on the GPU: give the new shape a new one */
-      pane.cv.width = 1024; pane.cv.height = h;
+      pane.cv.width = PANE; pane.cv.height = h;
       pane.tex.dispose();
       pane.tex = new THREE.CanvasTexture(pane.cv); pane.tex.colorSpace = THREE.SRGBColorSpace; pane.tex.anisotropy = 8;
       paneMesh.material.map = pane.tex; paneMesh.material.needsUpdate = true;
