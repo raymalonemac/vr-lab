@@ -413,7 +413,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   var C = /*collage*/[['propulseurs', 0.65], ['rue', 7.05], ['serre', 11.85], ['pluuume', 17.45], ['patinoire', 22.25], ['pizza', 27.05], ['montagnes', 31.85], ['musee', 36.85], ['quatre', 42.45], ['pompiers', 47.25], ['danse', 53.05], ['bakery', 58.25], ['centre', 63.05], ['flash', 67.85], ['luthier', 72.65], ['cabine', 77.45], ['espace', 81.85], ['pince', 87.05], ['planetes', 93.45]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
   try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
   /* the light version: no film and no sound, the same places as still pictures, one melting into the next */
-  if (window.vrOld) { var A = document.createElement('img'), B = document.createElement('img'), tick = 0, up = 0; [A, B].forEach(function (m) { m.className = 'film'; m.alt = ''; m.setAttribute('aria-hidden', 'true'); v.parentNode.insertBefore(m, v); }); off(); v = null;
+  if (window.vrOld || window.vrMid) { var A = document.createElement('img'), B = document.createElement('img'), tick = 0, up = 0; [A, B].forEach(function (m) { m.className = 'film'; m.alt = ''; m.setAttribute('aria-hidden', 'true'); v.parentNode.insertBefore(m, v); }); off(); v = null;
     var next = function () { up++; var m = B; B = A; A = m; A.onload = function () { A.classList.add('on'); if (up > 1) B.classList.remove('on'); }; A.src = 'accueil/' + C[i][0] + '.jpg'; i = (i + 1) % C.length; }; next(); tick = setInterval(next, 5000);
     addEventListener('DOMContentLoaded', function () { var G = document.getElementById('gate'); G.classList.add('filmed'); new MutationObserver(function () { if (tick && G.classList.contains('gone')) { clearInterval(tick); tick = 0; A.classList.remove('on'); B.classList.remove('on'); setTimeout(function () { A.remove(); B.remove(); }, 1200); } }).observe(G, { attributes: true, attributeFilter: ['class'] }); }); return; }
   var gate = function () { return document.getElementById('gate'); }, icon = function () { k.className = v.muted ? 'off' : ''; k.setAttribute('aria-pressed', String(!v.muted)); };
@@ -421,7 +421,9 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   var aloud = function () { if (over || !want || !v.muted || !v.getAttribute('src')) return; try { v.volume = 0; } catch (_) {} v.muted = false; var p = v.play(); if (p) p.then(function () { to(LOUD, 1600); icon(); }, function () { v.muted = true; icon(); var q = v.play(); if (q) q.catch(function () {}); }); };
   var hushed = function () { to(0, 350, function () { v.muted = true; icon(); }); };
   v.poster = 'accueil/' + C[i][0] + '.jpg'; v.classList.add('on');   /* a still picture first; the film only starts once the lab itself is in, so that it never slows it down */
-  var begin = function () { if (over) return; if (document.body.classList.contains('booting')) return setTimeout(begin, 300); v.onloadedmetadata = function () { try { v.currentTime = C[i][1]; } catch (_) {} }; v.onplaying = function () { k.hidden = over; icon(); }; v.src = 'accueil/collage.mp4?v=2'; v.muted = true; var p = v.play(); if (p) p.then(aloud, function () {}); };
+  /* Enter pressed: the film goes at once and gives its memory back, before the world is built */
+  window.vrCut = function () { if (over) return; over = true; k.hidden = true; clearInterval(fade); v.poster = v.poster; v.classList.remove('on'); off(); };
+  var begin = function () { if (over || window.vrAsked) return; if (document.body.classList.contains('booting')) return setTimeout(begin, 300); v.onloadedmetadata = function () { try { v.currentTime = C[i][1]; } catch (_) {} }; v.onplaying = function () { k.hidden = over; icon(); }; v.src = 'accueil/collage.mp4?v=2'; v.muted = true; var p = v.play(); if (p) p.then(aloud, function () {}); };
   k.onclick = function (e) { e.stopPropagation(); want = v.muted; try { localStorage.setItem('vrlab.film.son', want ? '1' : '0'); } catch (_) {} if (want) aloud(); else hushed(); };
   ['pointerup', 'touchend', 'keydown'].forEach(function (n) { addEventListener(n, function (e) { if (k.contains(e.target) || (e.target.closest && e.target.closest('#btn-vr, #btn-desk'))) return; aloud(); }, { passive: true }); });
   document.addEventListener('visibilitychange', function () { if (over || !v.getAttribute('src')) return; if (document.hidden) v.pause(); else { var p = v.play(); if (p) p.catch(function () {}); } });
@@ -462,7 +464,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['zh', '中文'], ['ja', '日本語']].forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.lang = a[0]; b.textContent = a[1]; b.setAttribute('aria-pressed', a[0] === l); b.onclick = function () { if (a[0] === l) return; try { localStorage.setItem('vrlab.lang', a[0]); if (box.value) sessionStorage.setItem('vrlab.carry', box.value); } catch (_) {} location.reload(); }; L.appendChild(b); });
   /* Ray's name typed before the lab is in: his code's box is there at once, and what he writes in it waits for the lab */
   var ray = document.getElementById('t-raycode'), isRay = function () { return /^ray$/i.test(box.value.trim()); }, code = function () { if (B.classList.contains('booting')) ray.hidden = !isRay(); }; box.addEventListener('input', code); setTimeout(code, 0);
-  window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
+  window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message || !/SyntaxError|import|export|binding|module/i.test(e.message)) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
   var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } B.classList.add('asked');   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
   /* The lab is two hundred little files, and a browser may keep some of yesterday's beside today's: they then do not fit together and nothing
      starts. When that happens every file is fetched anew, past whatever the browser had kept, and the page starts again by itself. */
@@ -2982,10 +2984,13 @@ window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au V
 /* a place picked on the board: the board is gone at that very instant and the dark, the words and the bar are there; only then does the page
    go to work. On a screen the dark is the page's own (painted at once, however busy the lab is); in a headset it is the veil before the eyes */
 function depart(to) { if (inJail()) return notYet(); const same = inSpace && (to === spaceId || ((to === 'drone' || to === 'car' || String(to).startsWith('pays:')) && spaceId === 'ville')), id = /^pays:|^drone$|^car$/.test(to) ? 'ville' : to;
-  veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(same ? 'sur-place' : id, same || !!built[id]);
-  const on = renderer.xr.isPresenting; if (!on) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign();
+  cover(same ? 'sur-place' : id, same || !!built[id]); const on = renderer.xr.isPresenting;
   let went = false; const off = () => { if (went) return; went = true; try { placesMap.go(to); } finally { if (!veil.then && !coming && veil.to === 1) fadeTo(0); } };   /* nowhere to go after all: the light comes back */
-  if (on) setTimeout(off, 60); else { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(off, 0))); setTimeout(off, 400); } }
+  if (on) setTimeout(off, 60); else painted(off); }
+/* the dark, the words and the bar, at once. On a screen they are the page's own, above everything (the front page and its pictures too) */
+function cover(id, made) { veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(id, made); if (!renderer.xr.isPresenting) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign(); }
+/* …and only once they have really been painted does the heavy work begin: a page that is building shows nothing new until it is done */
+function painted(fn) { let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30))); setTimeout(go, 900); }
 function hopTo(id) {
   if (inJail()) return notYet();
   if (renewAt(id)) return;
@@ -3052,8 +3057,8 @@ let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro');
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
 const landDowntown = () => { if (voixMine() || window.vrCarried) return;   /* Ray always starts in his studio */
-  if (LAND && SPACES[LAND] && !inSpace) { veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; showLab(false); showSign();   /* dark at once: the studio is never seen on the way to the street */
-    setTimeout(() => { if (!inSpace) enterSpace(LAND); }, 60); } };
+  if (LAND && SPACES[LAND] && !inSpace) { showLab(false); cover(LAND, !!built[LAND]);   /* dark at once: the studio is never seen on the way to the street */
+    const go = () => { if (!inSpace) enterSpace(LAND); }; if (renderer.xr.isPresenting) setTimeout(go, 60); else painted(go); } };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
 /* sitting: a standing visitor comes down by the seat's drop; one already sitting in a real chair is set at the eye height the seat is meant for, not lower still */
 const seatY = drop => (renderer.xr.isPresenting && camera.position.y > .3 && camera.position.y < 1.45 ? (1.62 - drop) - camera.position.y : -drop);
@@ -3374,11 +3379,12 @@ let coming = null;
 function enterSpace(id) {
   if (inSpace || !SPACES[id] || coming) return;
   /* a place not made yet: the dark, the words and the bar come first, then the page goes to work */
-  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; vrBar.start(id); let went = false; const go = () => { if (went) return; went = true; coming = null; enterSpace(id); }; fadeTo(1, go); setTimeout(go, 1500); return; }
+  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; cover(id); painted(() => { coming = null; enterSpace(id); }); return; }
   vrBar.start(id, !!built[id]);
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
+  if (!built[id] && (OLD || MID)) { drop(room); plinths.forEach(q => drop(q.root)); }   /* two gigabytes for everything: the studio makes room first */
   if (!built[id]) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
   toolsOut = false; radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
@@ -4335,6 +4341,7 @@ function enterDesktop(byItself) {
   if (company.live && !company.voiceOn && byItself !== true) company.startVoice();
   mode = 'desktop';
   company.enter();                  /* past the front page: now the relay may say somebody came in */
+  if (window.vrCut) vrCut(); if (OLD || MID) { if (voixMine()) unstow(); }   /* his studio's pictures come back for him */
   gate.classList.add('gone');
   hud.classList.add('on');
   camera.position.set(0, EYE, 0);
@@ -4803,6 +4810,7 @@ btnHome.addEventListener('click', () => {
     };
     gate.addEventListener('click', go, true);
   }
+  if ((OLD || MID) && mode === 'gate' && !window.vrCarried) stow([room, ...plinths.map(q => q.root)]);   /* the studio is folded away until somebody goes there */
   document.body.classList.remove('booting', 'asked');   /* all in place */
   if (rayName() && !rayPass()) { btnDesk.textContent = window.vrEnter || T('desk'); rayShow(); if (rayEl.value.trim()) rayEl.dispatchEvent(new Event('change')); }   /* his code, written while the lab was still on its way */
   if (window.vrAsked && !ok && mode === 'gate' && (!rayName() || rayPass())) enterDesktop();   /* pressed before the lab had arrived */
@@ -4862,6 +4870,7 @@ function keepFit() {
 
 let last = 0;
 renderer.setAnimationLoop(now => {
+  if ((OLD || MID) && mode === 'gate') return;   /* behind the front page nothing is drawn: the pictures hide it all */
   if (rest(now, renderer, inSpace ? spaceId : mode)) return;   /* only ever on an old iPad */
   const t = now / 1000;
   const raw = last ? t - last : 0.016;        /* real time, for the fade */
