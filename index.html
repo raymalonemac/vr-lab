@@ -368,6 +368,9 @@ window.vrOld = (function () { var q = new URLSearchParams(location.search).get('
 /* the medium version: an iPad of the sixth generation and its like, stopped at iOS 17 (Safari 18 brought URL.parse). ?ipad=moyen tries it anywhere */
 window.vrMid = false;   /* there was a medium version for the sixth generation; it ended up so close to the light one that both are now the same (pink button) */
 if (!window.vrOld) window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'moyen'; var n = navigator; return (/iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('parse' in URL); })();
+/* the iPad of the seventh generation (2019) too. A browser will not say which iPad it is: that one has a screen of 810 by 1080 and stops at iPadOS 18, where the
+   eighth and ninth, with the same screen, go on to 26. (iPhone X and before stop at iOS 16: the first test above already has them.) */
+if (!window.vrOld) window.vrOld = (function () { if (new URLSearchParams(location.search).get('ipad')) return false; var n = navigator, pad = /iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1); if (!pad || Math.min(screen.width, screen.height) !== 810) return false; var v = /Version\/(\d+)/.exec(n.userAgent); return v ? +v[1] <= 18 : !n.gpu; })();
 if (window.vrOld) document.body.classList.add('leger');
 if (window.vrOld || window.vrMid) try { window.OffscreenCanvas = undefined; } catch (_) {}   /* Safari 16 can hand the chip an empty picture from one of these: three then shrinks on an ordinary canvas */
 if (window.vrOld || window.vrMid) try { (function (A) { if (A) window.AudioContext = class extends A { constructor(o) { super(Object.assign({ latencyHint: 'playback' }, o)); } }; })(window.AudioContext); } catch (_) {}   /* sound is made further ahead: a busy old chip then does not crackle */
@@ -798,7 +801,7 @@ const QUALITY = {
   }
   const force = new URLSearchParams(location.search).get('quality');
   if (force === 'low') low = true; else if (force === 'high') low = false;
-  if (OLD) { low = true; QUALITY.touchPixelRatio = 1; }   /* a fifth-generation iPad: lighter than a Quest 2 */
+  if (OLD) { low = true; QUALITY.touchPixelRatio = Math.min(screen.width, screen.height) < 500 ? 1.5 : 1; }   /* a fifth-generation iPad: lighter than a Quest 2 */
   if (MID) { low = true; QUALITY.touchPixelRatio = 1; }   /* a sixth-generation iPad: as a Quest 2, with the simple light */
   if (low) Object.assign(QUALITY, { low: true, minScale: 1.0, maxScale: 1.15, foveation: 1, plaquePx: 768, signPx: 768 });
 })();
