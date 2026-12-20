@@ -21,7 +21,7 @@ import { say } from './voix-lab.js';
 import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
 import { unseen } from './unseen.js';
-import { letGo, PHONE, OLD } from './lean.js';   /* phones: a painted picture is not held twice */
+import { letGo, PHONE, OLD, FLAT } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
 import { traffic } from './city-traffic.js';
@@ -415,7 +415,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const readDay = dayOf;
   const fogFor = on => { if (!scene.fog) return; const w = snowy(); scene.fog.color.set(on ? (w ? 0xcfe0e0 : 0xb9c6d6) : w ? 0x163541 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0] * (w ? .25 : 1); scene.fog.far = f[1] * (w ? .62 : 1); };
   const setDay = on => { day = !!on;
-    const winter = snowy(); if (on && !dayT && winter) dayT = winterSky(THREE, low || PHONE ? 2048 : 4096); if (on && !dayT) { dayT = photo(THREE, OLD ? 'sky-clair' : 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
+    const winter = snowy(); if (on && !dayT && winter) dayT = winterSky(THREE, low || PHONE ? 2048 : 4096); if (on && !dayT) { dayT = photo(THREE, FLAT ? 'sky-clair' : 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
     for (const o of dayBits.night) { o.visible = !on || (winter && !!o.userData.halo); if (o.userData.halo) o.material.opacity = on ? .4 : 1; } for (const o of dayBits.stars || []) { o.material.opacity = winter ? .35 : 1; } for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
     dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.toneMapped = !on; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
     hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 1.55 : (low ? 1.25 : 1.1); moon.position.set(...(on ? SUN : [40, 90, -70])); moon.color.set(on ? 0xfff0dc : 0xb9cdff); moon.intensity = on ? 3.6 : .55; shade.uShadeOn.value = on ? 1 : .25; envSwap(ENV, on ? ENV_D : ENV_N);

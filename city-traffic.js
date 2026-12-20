@@ -97,19 +97,19 @@ export function traffic(K) {
     Lr.v.sort((a, b) => a.s - b.s); lanes.push(Lr); return Lr; };
   const MIX = ['sedan', 'sedan', 'sedan', 'sedan', 'taxi', 'taxi', 'suv', 'suv', 'pickup', 'pickup', 'truck', 'bus'], nMain = OLD ? 1 : low ? 3 : 4, nSide = 1;   /* a quiet town */
   /* the avenue: east on the south side, west on the north; a red light holds the nose 4.8 m short of the crossing */
-  lane(-FAR, 1.65, 1, 0, FAR * 2, CX.map((cx, i) => ({ s: cx - CH - 4.8 + FAR, i, axis: 0 })), MIX, nMain, 11);
-  lane(FAR, -1.65, -1, 0, FAR * 2, CX.map((cx, i) => ({ s: FAR - (cx + CH + 4.8), i, axis: 0 })).reverse(), MIX, nMain, 11);
-  lane(-FAR, 3.85, 1, 0, FAR * 2, CX.map((cx, i) => ({ s: cx - CH - 4.8 + FAR, i, axis: 0 })), ['bike'], OLD ? 1 : low ? 2 : 3, 5.2);
-  lane(FAR, -3.85, -1, 0, FAR * 2, CX.map((cx, i) => ({ s: FAR - (cx + CH + 4.8), i, axis: 0 })).reverse(), ['bike'], OLD ? 1 : low ? 2 : 3, 5.2);
-  CX.forEach((cx, i) => { lane(cx + 1.6, ZL, 0, -1, ZL * 2, [{ s: ZL - (RW + 4.8), i, axis: 1 }], MIX.slice(0, 10), nSide, 9); lane(cx - 1.6, -ZL, 0, 1, ZL * 2, [{ s: ZL - (RW + 4.8), i, axis: 1 }], MIX.slice(0, 10), nSide, 9); });
+  lane(-FAR, 1.65, 1, 0, FAR * 2, CX.map((cx, i) => ({ s: cx - CH - 4.8 + FAR, i, axis: 0 })), MIX, MID ? 2 : nMain, 11);
+  lane(FAR, -1.65, -1, 0, FAR * 2, CX.map((cx, i) => ({ s: FAR - (cx + CH + 4.8), i, axis: 0 })).reverse(), MIX, MID ? 1 : nMain, 11);
+  lane(-FAR, 3.85, 1, 0, FAR * 2, CX.map((cx, i) => ({ s: cx - CH - 4.8 + FAR, i, axis: 0 })), ['bike'], OLD || MID ? 1 : low ? 2 : 3, 5.2);
+  lane(FAR, -3.85, -1, 0, FAR * 2, CX.map((cx, i) => ({ s: FAR - (cx + CH + 4.8), i, axis: 0 })).reverse(), ['bike'], OLD || MID ? 1 : low ? 2 : 3, 5.2);
+  CX.forEach((cx, i) => { lane(cx + 1.6, ZL, 0, -1, ZL * 2, [{ s: ZL - (RW + 4.8), i, axis: 1 }], MIX.slice(0, 10), nSide, 9); lane(cx - 1.6, -ZL, 0, 1, ZL * 2, [{ s: ZL - (RW + 4.8), i, axis: 1 }], MIX.slice(0, 10), MID ? 0 : nSide, 9); });
   const moving = lanes.flatMap(l => l.v);
 
   /* parked along both curbs, noses the way the traffic runs */
   const cine = (K.shops || []).find(o => o.id === 'cinema'), cineX = cine ? (cine.x0 + cine.x1) / 2 : null;
   const HOLD = (K.crossX ?? -5.5) + 16; const parked = [], noPark = (x, side) => CX.some(cx => Math.abs(x - cx) < CH + 8) || (side < 0 && Math.abs(x + 58) < 9) || (side > 0 && Math.abs(x - 62) < 9) || (side > 0 && x > -67 && x < -52) || Math.abs(x - (K.crossX ?? -5.5)) < 7 || (cineX !== null && side < 0 && Math.abs(x - cineX) < 6);   /* the crosswalk to Pluuume's door and the view across it, and the cinema's doorstep */
-  for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < (OLD ? .8 : .42)) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
+  for (const side of [-1, 1]) for (let x = -LEN - 26; x < LEN + 26; x += 6) { if (noPark(x, side) || rnd() < (OLD ? .8 : MID ? .71 : .42)) continue; const kind = pick(['sedan', 'sedan', 'sedan', 'suv', 'suv', 'pickup', 'taxi', 'truck']); if (kind === 'truck' && rnd() < .6) continue;
     const pk = { kind, x: x + (rnd() - .5) * .5, z: side * (5.42 + (kind === 'truck' ? -.05 : 0)), yaw: side > 0 ? 0 : Math.PI, col: new THREE.Color(paintOf(kind)) }; if (!(side > 0 && Math.abs(pk.x - HOLD) < 5.7)) parked.push(pk); }   /* one place kept for the pink car */
-  for (const cx of CX) for (const s of [-1, 1]) for (const sd of [-1, 1]) for (let z = 21; z < (low ? 50 : 88); z += 5.9) { if (rnd() < (OLD ? .92 : low ? .7 : .42)) continue; const kind = pick(['sedan', 'sedan', 'suv', 'sedan', 'pickup', 'suv']); parked.push({ kind, x: cx + s * 4.02, z: sd * z + (rnd() - .5) * .5, yaw: s * Math.PI / 2, col: new THREE.Color(paintOf(kind)) }); }   /* and down the side streets */
+  for (const cx of CX) for (const s of [-1, 1]) for (const sd of [-1, 1]) for (let z = 21; z < (low ? 50 : 88); z += 5.9) { if (rnd() < (OLD ? .92 : MID ? .85 : low ? .7 : .42)) continue; const kind = pick(['sedan', 'sedan', 'suv', 'sedan', 'pickup', 'suv']); parked.push({ kind, x: cx + s * 4.02, z: sd * z + (rnd() - .5) * .5, yaw: s * Math.PI / 2, col: new THREE.Color(paintOf(kind)) }); }   /* and down the side streets */
 
   /* ---------------- the meshes: one body and one set of lamps per kind ---------------- */
   const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: ENV, envMapIntensity: 1.1 }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });

@@ -8,7 +8,7 @@
    --------------------------------------------------------------------------- */
 import { snowfall } from './winter-look.js';
 import { season, snowy, look } from './season.js';
-import { PHONE, OLD } from './lean.js';
+import { PHONE, OLD, FLAT } from './lean.js';
 export function citySeason(K) {
   const { THREE, group, camera, low, ticks, shops, spots, C } = K, { RW, HALF, LEN, RY, CX, CH } = C, lite = low || PHONE, S = season(), L = look();
   let q = 77123; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, pk = a => a[Math.floor(r() * a.length)];
@@ -39,12 +39,12 @@ export function citySeason(K) {
   /* ---- the air ---- */
   const BX = 15, BY = 9, cp = new THREE.Vector3(), wrap = (v, c, b) => { const d = v - c; return d > b ? v - 2 * b : d < -b ? v + 2 * b : v; }, snow = snowy(), summer = S === 'ete';
   if (snow) snowfall(K);
-  if (summer) { const N = snow ? (OLD ? 150 : lite ? 420 : 1100) : (OLD ? 16 : lite ? 50 : 110), P = new Float32Array(N * 3), V = []; for (let i = 0; i < N; i++) { P[i * 3] = (r() * 2 - 1) * BX; P[i * 3 + 1] = r() * BY * 2 - BY; P[i * 3 + 2] = (r() * 2 - 1) * BX; V.push([r() * 6.3, .55 + r() * .6, .4 + r()]); }
+  if (summer) { const N = snow ? (FLAT ? 150 : lite ? 420 : 1100) : (FLAT ? 16 : lite ? 50 : 110), P = new Float32Array(N * 3), V = []; for (let i = 0; i < N; i++) { P[i * 3] = (r() * 2 - 1) * BX; P[i * 3 + 1] = r() * BY * 2 - BY; P[i * 3 + 2] = (r() * 2 - 1) * BX; V.push([r() * 6.3, .55 + r() * .6, .4 + r()]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const t = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
     const m = new THREE.PointsMaterial({ map: t, size: snow ? .055 : .05, transparent: true, depthWrite: false, opacity: snow ? .9 : .7, color: '#ffffff', fog: false }), pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.raycast = () => {}; pts.name = 'city-air'; group.add(pts);
     ticks.push((tm, dt) => { camera.getWorldPosition(cp); dt = Math.min(dt, .05); const day = !K.isDay || K.isDay(), fly = summer && !day; if (summer) { m.color.set(fly ? '#e8ff7a' : '#ffffff'); m.size = fly ? .07 : .045; m.blending = fly ? THREE.AdditiveBlending : THREE.NormalBlending; m.opacity = fly ? .55 + .45 * Math.sin(tm * 2.1) : .7; }
       for (let i = 0; i < N; i++) { const [a, v, w] = V[i], k = i * 3; P[k] = wrap(P[k] + (Math.sin(tm * w + a) * .3 + (snow ? .18 : .12)) * dt, cp.x, BX); P[k + 1] = wrap(P[k + 1] - (snow ? v : Math.sin(tm * .7 * w + a) * .16) * dt, cp.y, snow ? BY : 3); P[k + 2] = wrap(P[k + 2] + Math.cos(tm * w * .8 + a) * .26 * dt, cp.z, BX); } g.attributes.position.needsUpdate = true; }); }
-  if (autumn || spring) { const N = autumn ? (OLD ? 35 : lite ? 110 : 240) : OLD ? 16 : lite ? 46 : 150, c = autumn ? L.leaves : ['#f7b9d0', '#fbdde8', '#ffffff'], im = new THREE.InstancedMesh(card, mat({ map: autumn ? leafT : petalT, alphaTest: .45, side: THREE.DoubleSide }), N), A = []; im.frustumCulled = false; im.raycast = () => {}; im.name = 'city-air'; group.add(im);
+  if (autumn || spring) { const N = autumn ? (FLAT ? 35 : lite ? 110 : 240) : FLAT ? 16 : lite ? 46 : 150, c = autumn ? L.leaves : ['#f7b9d0', '#fbdde8', '#ffffff'], im = new THREE.InstancedMesh(card, mat({ map: autumn ? leafT : petalT, alphaTest: .45, side: THREE.DoubleSide }), N), A = []; im.frustumCulled = false; im.raycast = () => {}; im.name = 'city-air'; group.add(im);
     /* each leaf lets go of a real tree near you, from inside its crown, drifts down to the foot of it, lies there a moment, and another lets go.
        No tree near: no leaf. From above the trees you look down on them falling. */
     for (let i = 0; i < N; i++) { A.push({ y: -1, g: 0, rest: r() * 9, a: r() * 6.3, v: (autumn ? .55 : .35) + r() * .4, w: .8 + r() * 1.4, s: (autumn ? .13 : .045) * (.8 + r() * .6) }); im.setColorAt(i, col.set(pk(c))); }

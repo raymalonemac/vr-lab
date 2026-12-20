@@ -16,7 +16,7 @@ import { tr } from './lang.js';
 import { block } from './soft.js';
 import { roomKit } from './room-kit.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
-import { PHONE, letGo, OLD } from './lean.js';
+import { PHONE, letGo, OLD, FLAT } from './lean.js';
 import { STOPS, LINE, stopAt, RUN, DWELL, CYCLE, badge } from './metro-line.js';
 import { stationKit, LOOK, HL, ZN, ZF, EDGE, ESC } from './metro-station.js';
 import { trainKit, CAR, DOORS, BAYS } from './metro-train.js';
@@ -79,7 +79,7 @@ export function mount(ctx) {
 
   /* ---------------- the others: some waiting, some aboard, a few getting on and off at every stop ---------------- */
   const folk = crowd({ THREE, parent: group, camera, low }), IDS = [...MEN, ...WOMEN, ...KIDS.slice(0, 2), ...KIDS.slice(4)], crew = []; const rnd = Math.random, SPOTS = [[-21, 2.4], [-16.4, 3.2], [-13.5, 1.8], [-7.2, 3.4], [-2.6, 2.0], [2.9, 3.0], [6.1, 1.9], [11.6, 3.1], [18.8, 2.2], [22.4, 3.3]];
-  const enlist = () => { if (crew.length) return; const n = OLD ? 3 : low ? 7 : PHONE ? 10 : 17, ids = IDS.slice().sort(() => rnd() - .5); for (let i = 0; i < n; i++) { const on = i < n * .55, p = folk.add(ids[i % ids.length], { x: 0, z: 90, scale: KIDS.includes(ids[i % ids.length]) ? 1.1 : 1, seed: rnd(), style: Math.floor(rnd() * 4), talk: rnd() < .22 }), w = { p, on, lx: 0, z: 0, way: [], sit: false, seat: null }; crew.push(w); on ? aboard(w, i % 3 !== 2) : wait(w); } };
+  const enlist = () => { if (crew.length) return; const n = FLAT ? 3 : low ? 7 : PHONE ? 10 : 17, ids = IDS.slice().sort(() => rnd() - .5); for (let i = 0; i < n; i++) { const on = i < n * .55, p = folk.add(ids[i % ids.length], { x: 0, z: 90, scale: KIDS.includes(ids[i % ids.length]) ? 1.1 : 1, seed: rnd(), style: Math.floor(rnd() * 4), talk: rnd() < .22 }), w = { p, on, lx: 0, z: 0, way: [], sit: false, seat: null }; crew.push(w); on ? aboard(w, i % 3 !== 2) : wait(w); } };
   const aboard = (w, sit) => { w.on = true; w.way = []; if (w.seat) taken.delete(w.seat); w.seat = null; if (sit) { const free = seats.filter(s => !taken.has(s) && s !== mine && Math.abs(s.x) < 17); w.seat = free[Math.floor(rnd() * free.length)]; taken.add(w.seat); w.lx = w.seat.x; w.z = w.seat.z; Object.assign(w.p, { mode: 'sit', seat: .455, yaw: w.seat.yaw + P }); } else { w.lx = (rnd() < .5 ? -1 : 1) * (3 + rnd() * 12); w.z = TZ + (rnd() - .5) * .5; w.p.mode = 'stand'; w.p.yaw = rnd() * 6; } };
   const wait = w => { if (w.seat) { taken.delete(w.seat); w.seat = null; } w.on = false; w.way = []; const used = crew.filter(o => o !== w && !o.on).map(o => o.spot), k = SPOTS.map((_, i) => i).filter(i => !used.includes(i)); w.spot = k[Math.floor(rnd() * k.length)] ?? 0; [w.lx, w.z] = SPOTS[w.spot]; w.p.mode = 'stand'; w.p.yaw = P + (rnd() - .5) * 1.4; };
   const door = x => { let b = 0, bd = 1e9; for (let c = -1; c <= 1; c++) for (const d of DOORS) { const k = Math.abs(c * CAR + d - x); if (k < bd) { bd = k; b = c * CAR + d; } } return b; };

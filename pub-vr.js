@@ -1,4 +1,4 @@
-import { OLD } from './lean.js';
+import { OLD, FLAT } from './lean.js';
 import { ST } from './stations.js';
 import { adsToday, fit, setGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
@@ -647,7 +647,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   /* the waiter: a real person (people/crowd.js), a tray on his hand; he knows where the furniture is and walks round it */
   const folk = crowd({ THREE, parent: group, camera, low });
   /* the regulars: a few seats are theirs (press one and you get the free seat next to it) */
-  { const free = seats.slice(), who = OLD ? ['m4', 'f4'] : ['m4', 'f4', 'm2', 'f6', 'm3']; for (let i = 0; i < who.length && free.length > 6; i++) { const k = Math.floor(rnd() * free.length), st = free.splice(k, 1)[0]; st.npc = who[i]; const by = free.filter(o => Math.hypot(o.x - st.x, o.z - st.z) < 1.1)[0]; if (by && i + 1 < who.length && i % 2 === 0) { by.npc = who[++i]; by.chat = st.chat = 1; free.splice(free.indexOf(by), 1); } } }
+  { const free = seats.slice(), who = FLAT ? ['m4', 'f4'] : ['m4', 'f4', 'm2', 'f6', 'm3']; for (let i = 0; i < who.length && free.length > 6; i++) { const k = Math.floor(rnd() * free.length), st = free.splice(k, 1)[0]; st.npc = who[i]; const by = free.filter(o => Math.hypot(o.x - st.x, o.z - st.z) < 1.1)[0]; if (by && i + 1 < who.length && i % 2 === 0) { by.npc = who[++i]; by.chat = st.chat = 1; free.splice(free.indexOf(by), 1); } } }
   const waiter = (() => { const g = new THREE.Group();
     const tray = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .015, 20), new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: .3, metalness: .8, envMap: ENV })); tray.position.set(.2, 1.13, -.42); g.add(tray);
     const full = new THREE.Group(), fb = new THREE.Mesh(pintGeo, stoutM), ft = new THREE.Mesh(headGeo, creamM), fs = new THREE.Mesh(glassGeo, shellM); { const yT = topOf(1), r = pr(yT) - .0024; ft.scale.set(r, .014, r); ft.position.y = yT + .003; } full.add(fb, ft, fs); full.position.set(.2, 1.14, -.42); g.add(full);

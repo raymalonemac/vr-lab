@@ -1521,7 +1521,7 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    4. RENDERER / SCENE / PLAYER RIG
    ========================================================================= */
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !OLD, stencil: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !OLD && !MID, stencil: true, powerPreference: 'high-performance' });
 lighter(renderer); winterRich(THREE);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));

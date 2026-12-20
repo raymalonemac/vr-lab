@@ -1,6 +1,6 @@
 import { snowy as icy } from './season.js';
 import { pigeonFlock } from './pigeons.js';
-import { PHONE, OLD } from './lean.js';
+import { PHONE, OLD, FLAT } from './lean.js';
 const hash1 = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 import { adsToday, fit, onGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ export function streetThings(K) {
   /* manholes, and the steam that rises from them */
   for (const [x, z] of [[-9, -1.7], [14, 1.6], [-46, 1.8], [50, -1.6], [-22, 3.9], [70, 1.7]]) { put('cyl', 'metal', .78, .02, .78, x, RY + .012, z, '#232427'); put('cyl', 'plain', .9, .012, .9, x, RY + .007, z, '#2e2f33'); }
   steam.push([-9, RY + .1, -1.7, .6], [50, RY + .1, -1.6, .6], [-46, RY + .1, 1.8, .5]);
-  { const per = OLD ? 5 : low ? 9 : 16, n = steam.length * per, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), life = new Float32Array(n), geo = new THREE.BufferGeometry();
+  { const per = FLAT ? 5 : low ? 9 : 16, n = steam.length * per, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), life = new Float32Array(n), geo = new THREE.BufferGeometry();
     for (let i = 0; i < n; i++) life[i] = rnd();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const puff = tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
@@ -161,7 +161,7 @@ export function streetThings(K) {
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; }); }
 
   /* ---- pigeons: they peck about the sidewalk, sit on the lamps and ledges, and fly off when you walk into them ---- */
-  { const N = OLD ? 5 : low ? 14 : 30, perches = [], homes = [];
+  { const N = FLAT ? 5 : low ? 14 : 30, perches = [], homes = [];
     for (const [x, side] of lampAt) if (Math.abs(x) < LEN) perches.push([x, 9.08, side * (RW + .55 - .9 - rnd() * 1.2)]);
     for (const s of shops) for (let i = 0; i < 2; i++) perches.push([s.x0 + 1 + rnd() * (s.w - 2), GF + (icy() ? .292 : .23), s.zf - s.side * .22]);
     for (const b of spots.bench || []) homes.push([b.x + 1.6, b.z]); homes.push([6.5, -(RW + 2.4)], [-3, RW + 1.6], [-16, -(RW + 1.8)], [26, RW + 2], [-40, RW + 1.6]);
