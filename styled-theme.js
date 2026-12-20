@@ -441,7 +441,7 @@ export function makeStyledTheme(THREE, S, K) {
         if (L.stars) for (let i = 0; i < 260; i++) {
           const y = r() * HZ * 0.7;
           ctx.fillStyle = `rgba(255,255,255,${(0.3 + r() * 0.7) * (1 - y / (HZ * 0.7))})`;
-          ctx.fillRect(r() * w, y, r() < 0.1 ? 3 : 2, r() < 0.1 ? 3 : 2);
+          const x = r() * w, a = r() < 0.1 ? 3 : 2, b = r() < 0.1 ? 3 : 2; if (i % 2) ctx.fillRect(x, y, a, b);
         }
         const sx = (L.sunX ?? 0.5) * w, sy = HZ - h * (L.sunY ?? 0.06);
         if (L.sun) {
@@ -556,7 +556,7 @@ export function makeStyledTheme(THREE, S, K) {
         }
         if (sk.stars) for (let i = 0; i < 420; i++) {
           ctx.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`;
-          const s = r() < 0.08 ? 3 : 1.6; ctx.fillRect(r() * w, r() * h, s, s);
+          const s = r() < 0.08 ? 3 : 1.6; const x = r() * w, y = r() * h; if (i % 2) ctx.fillRect(x, y, s, s);
         }
         if (sk.lattice) {
           ctx.strokeStyle = sk.lattice; ctx.lineWidth = 3;

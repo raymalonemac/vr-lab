@@ -313,7 +313,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return { geo, base, ph, fr, col };
   }
-  const FAR_N = 4200, NEAR_N = 180;
+  const FAR_N = 2100, NEAR_N = 90;
   const far = shell(FAR_N, 24, 46, 0.10, 0.70);
   const near = shell(NEAR_N, 18, 32, 0.20, 0.55);
   const stars = new THREE.Points(far.geo, new THREE.PointsMaterial(additive({

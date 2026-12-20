@@ -947,7 +947,7 @@ THEMES.neumorphic = {
       for (let i = 0; i < 140; i++) {           /* the first stars */
         const y = rnd() * HZ * 0.45;
         ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.5) * (1 - y / (HZ * 0.45)) + ')';
-        ctx.fillRect(rnd() * w, y, 2, 2);
+        const x = rnd() * w; if (i % 2) ctx.fillRect(x, y, 2, 2);
       }
 
       const sx = sunX * w, sy = HZ - h * 0.05;

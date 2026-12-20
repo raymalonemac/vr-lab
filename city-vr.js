@@ -114,8 +114,8 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       const N_ = snowy() ? NIGHT : ['#02040b', '#070d1f', '#131c38', '#2a2a48', '#4a3644']; [0, .5, .82, .94, 1].forEach((k, i) => gr.addColorStop(k, N_[i]));
       g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#0a0b12'; g.fillRect(0, h / 2, w, h / 2);
       /* a faint band of the Milky Way */
-      g.save(); g.translate(w * .5, h * .2); g.rotate(-.18); const mw = g.createLinearGradient(0, -h * .09, 0, h * .09);
-      mw.addColorStop(0, 'rgba(120,140,200,0)'); mw.addColorStop(.5, 'rgba(120,140,200,.07)'); mw.addColorStop(1, 'rgba(120,140,200,0)'); g.fillStyle = mw; g.fillRect(-w, -h * .09, w * 2, h * .18); g.restore();
+      /* it waves once round the sky and meets itself: laid slanting across the sheet, it left a straight edge where the sheet closes */
+      for (let x = 0; x < w; x += 2) { const u = x / w * Math.PI * 2, y = h * (.2 + .075 * Math.sin(u + .6)), r = h * (.085 + .02 * Math.sin(u * 2 + 1)), a = .06 + .02 * Math.sin(u * 3), q = g.createLinearGradient(0, y - r, 0, y + r); q.addColorStop(0, 'rgba(120,140,200,0)'); q.addColorStop(.5, `rgba(120,140,200,${a})`); q.addColorStop(1, 'rgba(120,140,200,0)'); g.fillStyle = q; g.fillRect(x, y - r, 2, r * 2); }
       g.globalAlpha = 1;
       /* the moon, a little north-east, high enough to clear the roofs */
       const el = 44 * Math.PI / 180, mx = w * .685, my = h / 2 * (1 - el / (Math.PI / 2)), r = 13 * w / 2048, st = 1 / Math.cos(el);
@@ -128,11 +128,12 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false, depthWrite: false }));
     sky.renderOrder = -10; sky.frustumCulled = false; group.add(sky); dayBits.sky = sky; dayBits.skyT = skyT;
     /* the stars are points of light, sharp at any distance: many faint, a few bright */
+    const dot = tex(32, 32, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(255,255,255,.9)'); q.addColorStop(.7, 'rgba(255,255,255,.25)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });   /* round, not square */
     for (const [n, size] of [[low ? 1300 : 2400, 1.5], [170, 2.7]]) { const p = [], c = [];
-      for (let i = 0; i < n; i++) { const el = Math.asin(.05 + rnd() * .95), az = rnd() * Math.PI * 2, b = (size > 2 ? .7 + rnd() * .3 : .2 + Math.pow(rnd(), 2) * .7) * Math.min(1, el / .3), k = rnd();
+      for (let i = 0; i < n; i++) { const el = Math.asin(.05 + rnd() * .95), az = rnd() * Math.PI * 2, b = (size > 2 ? .7 + rnd() * .3 : .2 + Math.pow(rnd(), 2) * .7) * Math.min(1, el / .3), k = rnd(); if (i % 2) continue;   /* every second one: a calmer sky, and nothing else in town moves */
         p.push(Math.cos(el) * Math.cos(az) * 780, Math.sin(el) * 780, Math.cos(el) * Math.sin(az) * 780); c.push(b * (k < .15 ? 1 : k < .3 ? .75 : .95), b * (k < .15 ? .85 : .9), b * (k < .15 ? .68 : 1)); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); dayBits.night.push(st); (dayBits.stars ??= []).push(st); }
+      const st = new THREE.Points(geo, new THREE.PointsMaterial({ size: size * 1.5, map: dot, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, toneMapped: false })); st.renderOrder = -9.5; st.frustumCulled = false; group.add(st); dayBits.night.push(st); (dayBits.stars ??= []).push(st); }
     /* the rest of the town, far off: towers against the sky, their windows lit */
     const lineT = tex(low ? 2048 : 4096, 512, (g, w, h) => {   /* once round the horizon, no tower drawn twice */
       g.clearRect(0, 0, w, h); const kx = w / 6144;
