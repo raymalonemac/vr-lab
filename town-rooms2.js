@@ -292,7 +292,7 @@ const ROOMS = {
     shell: T => ({ floor: T.floor('wood', '#6a4a30', '#000', 2), ceil: '#f1e6d0', wall: T.wall('#e8e0c8', '#1f4a3a') }),
     make(T) { const { put, at, pool, hw, hd, pick, rnd } = T, Y0 = .95;
       trainSet(T, Y0);
-      T.shelf(-hw + .2, -1, -P / 2, 8, 2.4, 5, () => ['box', .3, .1, .08, pick(['#d8201c', '#1f5fae', '#1f5a34', '#1c1c20', '#f2c230'])], '#5a3a22', .2); at(4.9, 4.4, -.4, () => { put('box', 'plain', 1.4, .9, .7, 0, .45, 0, '#3a3a3e'); put('box', 'plain', 1.4, .06, .7, 0, .93, 0, '#1c1c20', -.25); for (let k = 0; k < 6; k++) put('cyl', 'glow', .05, .04, .05, -.5 + k * .2, .98, -.1, pick(['#34d058', '#ff3b30', '#ffd23a'])); for (let k = 0; k < 3; k++) put('cyl', 'plain', .1, .08, .1, -.4 + k * .4, .96, .14, '#c8201c'); }); T.stool(5.2, 5.1, '#1f4a3a', .6);
+      T.shelf(-hw + .2, -1, -P / 2, 8, 2.4, 5, () => ['box', .3, .1, .08, pick(['#d8201c', '#1f5fae', '#1f5a34', '#1c1c20', '#f2c230'])], '#5a3a22', .2); at(4.9, 4.4, -.4, () => { put('regie', 'prop', 1, 1, 1, 0, 0, 0, '#fff', 0, P); }); T.stool(5.2, 5.1, '#1f4a3a', .6);
       T.guy(4.6, 5, P - .4, { top: '#1f4a3a', hat: '#1f4a6a', hair: '#c8c8c8' }); T.guy(-2, 4, P, { s: .66, top: '#f2c230' }); T.guy(-.8, 4.2, P, { top: '#2a7ad8' }); bench(T, -4, 5.6, P, 2.6);
       T.neon('LE P’TIT TRAIN', '#ffd23a', 4, 0, 3.1, hd, P); T.board('LE CLUB', ['Échelle HO · 1/87', 'Trois trains, un village', 'Gare du Mont-Flocon', 'Tunnel, pont et sémaphores', 'Portes ouvertes le samedi'], 2.2, 1.9, hw, 2.2, -2, -P / 2, '#1f4a3a', '#f1e6d0');
       for (const z of [-4, 1]) { T.pend(-2, z, 2.7, '#1f4a3a'); T.pend(2, z, 2.7, '#1f4a3a'); } T.tune([[262, 330, 392], [349, 440, 523], [294, 370, 440]], 'triangle', 2.4, .014); } },

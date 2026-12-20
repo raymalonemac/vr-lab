@@ -31,7 +31,7 @@ const TEAMS = [
 export function cityFireworks(K) {
   const S0 = K.fireAt; if (!S0 || !K.heightAt) return {};
   const { THREE, group, camera, ticks, keys, click, at, seat, tex, low, C } = K, lite = low || PHONE, pocket = PHONE && Math.min(screen.width, screen.height) < 500, quest = /Quest|Oculus/.test(navigator.userAgent), snow = snowy(), Yw = C.RY + .05, gy = (x, z) => C.RY + .02 + K.heightAt(x, z);
-  const L = S0.lake, BZ = L.z + L.rz * .42, BX = L.x, max = low ? 5200 : pocket ? 6500 : PHONE ? 11000 : quest ? 14000 : 26000, q = low ? .26 : pocket ? .32 : PHONE ? .5 : quest ? .6 : 1;
+  const L = S0.lake, BZ = L.z + L.rz * .42, BX = L.x, max = low ? 6500 : pocket ? 9000 : PHONE ? 11000 : quest ? 14000 : 26000, q = low ? .33 : pocket ? .44 : PHONE ? .5 : quest ? .6 : 1;
   const root = new THREE.Group(); root.name = 'feux-du-lac'; group.add(root); const F = pyro({ THREE, group, max, seg: lite ? 2 : quest ? 3 : 5, q, px: low ? 1 / 420 : 1 / 620, water: { y: Yw, x: L.x, z: L.z, rx: L.rx * .97, rz: L.rz * .97 } });
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o }), mats = { plain: std({ roughness: .8, envMapIntensity: .3 }), metal: std({ roughness: .3, metalness: .9 }), gloss: std({ roughness: .3, envMapIntensity: .8 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
   const X = S0.x, Z = S0.z, y0 = gy(X, Z), b = bag(THREE, lite);
