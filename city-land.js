@@ -15,7 +15,7 @@
 import { photo as photoT } from './photo.js';
 import { LAY } from './photo-lay.js';
 import { snowy, season } from './season.js';
-import { PHONE, POCKET } from './lean.js';
+import { PHONE, POCKET, OLD } from './lean.js';
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* smooth noise, -1..1 */
 const T = new Float32Array(65536); { let s = 90210; for (let i = 0; i < 65536; i++) T[i] = ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1; }
@@ -73,7 +73,7 @@ export function landscape(K, plan) {
   const forest = (x, z) => { let f = ss(-.16, .26, fbm(x / 240 + 3, z / 240 + 8, 4)); if (f > 0) for (const [cx, cz, r0] of CLEAR) f *= ss(r0 - 14, r0 + 14, Math.hypot(x - cx, z - cz)); return f; };
 
   /* ---------------- what the ground is made of: one sheet painted by everybody (red asphalt, green bare earth, blue shade) ---------------- */
-  const MS = POCKET ? 1280 : lite ? 1536 : 2048, cv = document.createElement('canvas'); cv.width = cv.height = MS; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, MS, MS); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; const ux = x => (x - X0) / SX * MS, uz = z => (z - Z0) / SZ * MS, um = MS / SX;
+  const MS = OLD ? 1024 : POCKET ? 1280 : lite ? 1536 : 2048, cv = document.createElement('canvas'); cv.width = cv.height = MS; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, MS, MS); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; const ux = x => (x - X0) / SX * MS, uz = z => (z - Z0) / SZ * MS, um = MS / SX;
   const paint = { ctx: g, ux, uz, line(P, w, c, blur = 0) { g.strokeStyle = c; g.lineWidth = w * um; g.filter = blur ? `blur(${blur * um}px)` : 'none'; g.beginPath(); P.forEach(([x, z], i) => i ? g.lineTo(ux(x), uz(z)) : g.moveTo(ux(x), uz(z))); g.stroke(); g.filter = 'none'; }, spot(x, z, r, c, hard = .4) { const G = g.createRadialGradient(ux(x), uz(z), r * um * hard, ux(x), uz(z), r * um); G.addColorStop(0, c); G.addColorStop(1, '#000'); g.fillStyle = G; g.fillRect(ux(x - r), uz(z - r), r * 2 * um, r * 2 * um); }, shade(x, z, r, k = 110) { paint.spot(x + r * .28, z - r * .2, r, `rgb(0,0,${k})`, .1); } };
   ROADS.forEach((R, ri) => { let run = []; R.forEach((p, i) => { if (LV[ri].wet[i] === 2) { if (run.length > 1) paint.line(run, 7.6, '#f00'); run = []; } else run.push(p); }); if (run.length > 1) paint.line(run, 7.6, '#f00'); });
 
@@ -165,7 +165,7 @@ export function landscape(K, plan) {
               vec3 transformed = vec3( wp.x, ${(RY + .02).toFixed(3)} + gy - ( gn.x * q.x + gn.z * q.z ) / gn.y, wp.y ) + q; if ( keep < .02 ) transformed = vec3( 0., -9000., 0. ); float rr; vec3 base = landColour( vec3( wp.x, 0., wp.y ), vec3( 0., 1., 0. ), nd, mp, 0., rr );
               ${flower ? 'vec3 fc = aO.w < .3 ? vec3( .9, .88, .82 ) : aO.w < .55 ? vec3( .92, .72, .1 ) : aO.w < .78 ? vec3( .52, .36, .72 ) : vec3( .85, .34, .42 ); vC = mix( cGrass * .9, fc, step( .9, aV ) );' : 'vC = base * mix( .62, 1.5, aV ) * mix( vec3( 1. ), vec3( 1.12, 1.05, .78 ), aO.w * aV );'}`);
           sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>', 'diffuseColor.rgb = vC;').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; m.customProgramCacheKey = () => 'grass' + flower + S; const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'grass'; group.add(me); ticks.push(() => { me.visible = !inTown(cam.x, cam.z, -S / 2) && cam.y - RY - heightAt(cam.x, cam.z) < 40; }); };
-      field(tuft(lite ? 7 : 8, .34, .011, 2), lite ? 5200 : 19000, lite ? 26 : 46, 0);
+      field(tuft(lite ? 7 : 8, .34, .011, 2), OLD ? 900 : lite ? 5200 : 19000, lite ? 26 : 46, 0);
       { const p = [], v = [], I = []; p.push(-.006, 0, 0, .006, 0, 0, 0, .46, 0); v.push(0, 0, .5); I.push(0, 1, 2); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, o = p.length / 3; p.push(0, .455, 0, Math.cos(a - .42) * .045, .475, Math.sin(a - .42) * .045, Math.cos(a + .42) * .045, .475, Math.sin(a + .42) * .045); v.push(1, 1, 1); I.push(o, o + 1, o + 2); } field({ p, v, I }, lite ? 700 : 2600, lite ? 34 : 70, 1); } }
   };
   return world;
