@@ -58,6 +58,7 @@ const SHOPS = {
   labo: { n: 'LE LABO', sub: 'LA SCIENCE POUR LES CURIEUX', bg: '#101a38', fg: '#5ab8ff', f: BLACK, wall: '#e8f0ff', lit: '190,220,255', win: 'machines', door: ['glass', 190, '#3a5ad8'], go: 'labo', tag: 'Le labo des curieux', neon: 1 },
 
   horloger: { n: 'L’Horloger', sub: 'MONTRES · COUCOUS · PENDULES', bg: '#2c1c10', fg: '#ffd08a', f: SCRIPT, wall: '#4a3018', lit: '255,205,140', win: 'shelves', door: ['wood', 105, '#4a3018'], go: 'horloger', tag: 'L’horloger' },
+  detente: { n: 'LA BULLE', sub: 'FLOTTER · RESPIRER · RÊVER', bg: '#2a1c5c', fg: '#bfeaff', f: SCRIPT, wall: '#1c1440', lit: '170,170,255', win: 'lobby', door: ['glass', 110, '#3a2a78'], go: 'detente', tag: 'La salle de détente', neon: 1 },
   trampo: { n: 'SAUTE-NUAGES', sub: 'TRAMPOLINES', bg: '#ff5a1f', fg: '#ffffff', f: BLACK, wall: '#2a3a6a', lit: '255,230,200', win: 'gym', door: ['glass', 190, '#ff5a1f'], go: 'trampo', tag: 'Les trampolines' },
   poste: { n: 'BUREAU DE POSTE', sub: 'LETTRES · COLIS · PÈRE NOËL', bg: '#8a1f1a', fg: '#fff3d6', f: SERIF, wall: '#e0d0ae', lit: '255,226,170', win: 'shelves', door: ['red', 110, '#c8201c'], go: 'poste', tag: 'Le bureau de poste' },
   tele: { n: 'TÉLÉ CENTRE-VILLE', sub: 'NOUVELLES · MÉTÉO', bg: '#1a2a5a', fg: '#ffffff', f: SANS, wall: '#22283c', lit: '170,200,255', win: 'studio', door: ['glass', 190, '#1a2a5a'], go: 'tele', tag: 'Le studio de télé', blade: ['TÉLÉ', '#ff5a4a'] },
