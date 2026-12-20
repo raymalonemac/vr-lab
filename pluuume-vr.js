@@ -208,10 +208,23 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const on = v => !!+v;
   const GA = new Audio();
   let talking = false, pvQ = [], pvT = null;
+  /* On a phone or a tablet an Audio element may only speak if it was started at the very moment of a touch, and by the time the room is made that
+     moment is gone: the mouth moved and nothing was heard. There the clips go through the lab's one sound engine, awake since the first touch. */
+  const clips = new Map(); let pvS = null, pvMe = 0;
+  const engine = () => ac = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)());
+  const clip = f => { if (!clips.has(f)) { const A = engine(); clips.set(f, fetch(PV_BASE + f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).catch(e => { clips.delete(f); throw e; })); if (clips.size > 40) clips.delete(clips.keys().next().value); } return clips.get(f); };
+  const hushClip = () => { pvMe++; const s = pvS; pvS = null; if (s) { s.onended = null; try { s.stop(); } catch (_) {} } };
+  function viaEngine(it, orElse) { hushClip(); const me = pvMe, A = engine(); if (A.state !== 'running') A.resume().catch(() => {}); if (pvQ[0]) clip(pvQ[0].f).catch(() => {});
+    clip(it.f).then(b => { if (me !== pvMe) return; const s = A.createBufferSource(); s.buffer = b; s.connect(A.destination); s.onended = () => { if (pvS === s) { pvS = null; pvAfter(); } }; s.start(); pvS = s;
+      if (A.state === 'running') talking = true; else A.addEventListener('statechange', () => { if (pvS === s) talking = true; }, { once: true }); }).catch(() => { if (me === pvMe) orElse(); }); }
   GA.onplaying = () => { talking = true; };
   function pvNext() {
     const it = pvQ.shift();
     if (!it) { talking = false; return; }
+    if (ON_PHONE && !on(SET().slow)) return viaEngine(it, () => byElement(it));
+    byElement(it);
+  }
+  function byElement(it) {
     GA.src = PV_BASE + it.f;
     GA.defaultPlaybackRate = GA.playbackRate = on(SET().slow) ? .85 : 1;
     try { GA.preservesPitch = true; GA.webkitPreservesPitch = true; } catch (_) {}
@@ -224,7 +237,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     pvT = setTimeout(pvNext, pvQ[0].gap);
   }
   GA.onended = pvAfter; GA.onerror = pvAfter;
-  function pvStop() { if (LG) hush(); pvQ = []; clearTimeout(pvT); GA.pause(); talking = false; }
+  function pvStop() { if (LG) hush(); pvQ = []; clearTimeout(pvT); hushClip(); GA.pause(); talking = false; }
   /* in another language: the sentence as it is if it is one of the game's own, else translated, whole or sentence by sentence */
   const elsewhere = t => { t = noName(String(t)).trim(); if (!t) return []; if (KNOWN.has(t)) return [t]; const w = tr(t); if (w !== t) return [w]; const p = t.split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ý])|(?<=[。！？])/).map(x => x.trim()).filter(Boolean); return p.length > 1 ? p.map(x => KNOWN.has(x) ? x : tr(x)) : [t]; };
   function speak(text) {
@@ -1986,7 +1999,7 @@ const aDoor = (dz, dcol, words, go) => {
     console: pickables,
     update,
     arm: async () => {
-      try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') await ac.resume(); } catch (_) {}
+      try { engine(); if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); } catch (_) {}
       try { GA.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; GA.play().catch(() => {}); } catch (_) {}
       quietReferrer(true);
       BOX.paintLabel(dodos());
