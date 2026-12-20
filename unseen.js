@@ -9,7 +9,7 @@
    --------------------------------------------------------------------------- */
 import { PHONE, OLD } from './lean.js';
 export function unseen(K) {
-  const { THREE, group, camera, low, C } = K, lite = low || PHONE, MIN = OLD ? 1200 : lite ? 2500 : 9000, PX = OLD ? 1 / 170 : lite ? 1 / 420 : 1 / 900;
+  const { THREE, group, camera, low, C } = K, lite = low || PHONE, MIN = lite ? 2500 : 9000, PX = OLD ? 1 / 170 : lite ? 1 / 420 : 1 / 900;
   const L = [], c = new THREE.Vector3(), f = new THREE.Vector3(), inv = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0), lf = new THREE.Vector3(); let at = 0, i = 0, born = null, all = false;
   const balls = new Map(), small = r => { if (!balls.has(r)) balls.set(r, OLD ? new THREE.SphereGeometry(r, 7, 5) : new THREE.SphereGeometry(r, 10, 7)); return balls.get(r); };
   const take = () => { const keys = new Set(K.keys || []); group.traverse(m => { if (!m.isInstancedMesh || keys.has(m) || (m.userData && m.userData.onSelect) || m.instanceMatrix.version > 1 || m.instanceMatrix.usage !== THREE.StaticDrawUsage || m.morphTexture) return; const g = m.geometry, n = m.count, t = (g.index || g.attributes.position).count / 3 * n; if (t < MIN || n < 4 || Object.values(g.attributes).some(a => a.isInstancedBufferAttribute)) return;

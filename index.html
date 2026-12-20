@@ -370,21 +370,23 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
-<style>#bar { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 3px; overflow: hidden; z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .4s .25s; } #bar.on { opacity: 1; transition: none; }
-  #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); box-shadow: 0 0 8px rgba(255,255,255,.35); will-change: transform; }</style>
+<style>#bar { display: none; position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 3px; overflow: hidden; z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .4s .25s; } #bar.on { opacity: 1; transition: none; }
+  #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); box-shadow: 0 0 8px rgba(255,255,255,.35); }</style>
 <script>
 /* THE RAINBOW BAR, while a place is being made. The page cannot count what is left (it is too busy making it), so the bar goes by how long
    that same place took here last time, slows near the end, and only closes when the place is really there. It is moved by the browser
    itself (an animation of transform), so it glides on even while the page is busy. In a headset, where the page's own layer is not seen,
    index.html's strip under the waiting words reads at(). */
 window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
-window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
+window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0, gone = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
   var ease = function (u) { return u >= 1 ? .94 : .94 * (1 - Math.pow(1 - u, 1.7)); };
   var B = { get on() { return !!id; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
-    start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
+    start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; clearTimeout(gone); el.style.display = 'block'; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
     soon: function () { if (id && left < 0) left = 3; },   /* the place is made: three pictures of it, and the bar closes */
     frame: function () { if (left > 0 && --left === 0) B.end(true); },
-    end: function (ok) { if (!id) return; clearTimeout(guard); if (ok === true) { var took = performance.now() - t0; T[id] = Math.round(T[id] ? T[id] * .4 + took * .6 : took); try { localStorage.setItem(K, JSON.stringify(T)); } catch (_) {} } id = null; left = -1; var f = getComputedStyle(i).transform; if (an) an.cancel(); an = i.animate ? i.animate([{ transform: f === 'none' ? 'translateX(-10%)' : f }, { transform: 'translateX(0)' }], { duration: 180, fill: 'forwards' }) : null; el.classList.remove('on'); } };
+    end: function (ok) { if (!id) return; clearTimeout(guard); if (ok === true) { var took = performance.now() - t0; T[id] = Math.round(T[id] ? T[id] * .4 + took * .6 : took); try { localStorage.setItem(K, JSON.stringify(T)); } catch (_) {} } id = null; left = -1; var f = getComputedStyle(i).transform; if (an) an.cancel(); an = i.animate ? i.animate([{ transform: f === 'none' ? 'translateX(-10%)' : f }, { transform: 'translateX(0)' }], { duration: 180, fill: 'forwards' }) : null; el.classList.remove('on');
+      /* then it leaves the page altogether: on an iPhone a layer as wide as the screen that stays behind keeps the page at its old width when the phone is turned */
+      gone = setTimeout(function () { if (an) an.cancel(); an = null; el.style.display = 'none'; window.dispatchEvent(new Event('resize')); }, 720); } };
   if (window.vrCarried) B.start(window.vrCarried.to || 'ville'); return B; })();
 </script>
 
