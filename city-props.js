@@ -1,5 +1,6 @@
 import { snowy as icy } from './season.js';
 import { pigeonFlock } from './pigeons.js';
+import { PHONE } from './lean.js';
 const hash1 = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 import { adsToday, fit, onGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
@@ -174,7 +175,7 @@ export function streetThings(K) {
       birds.push(b); }
     const cam = new THREE.Vector3(); let toned = false;
     const fly = (b, x, y, z, then) => { b.mode = 'fly'; if (then === 'ground') z = dry(z); b.sx = b.x; b.sy = b.y; b.sz = b.z; b.ex = x; b.ey = y; b.ez = z; b.then = then; b.t = 0; b.dur = Math.max(1.1, Math.hypot(x - b.x, y - b.y, z - b.z) / 7); b.yaw = Math.atan2(x - b.x, z - b.z); };
-    ticks.push((t, dt) => { camera.getWorldPosition(cam); group.worldToLocal(cam); if (!flock.ready) return;
+    ticks.push((t, dt) => { if (!flock.near) { flock.near = new THREE.Vector3(); flock.reach = low || PHONE ? 34 : 55; } camera.getWorldPosition(flock.near); group.worldToLocal(flock.near); camera.getWorldPosition(cam); group.worldToLocal(cam); if (!flock.ready) return;
       if (cam.y < 60) for (let k = 0; k < 3; k++) { const s = spots3[k]; if (!s || Math.hypot(s[0] - cam.x, s[1] - cam.z) > 34) { const h = spots3[k] = choose(k, !!s); if (h) birds.forEach((b, i) => { if (i % 4 === 3 || i % 3 !== k) return; if (Math.hypot(b.x - cam.x, b.z - cam.z) < 26) return; b.mode = 'ground'; b.home = h; b.x = h[0] + (rnd() - .5) * 3; b.z = dry(h[1] + (rnd() - .5) * 1.8); b.y = 0; b.walk = 0; b.t = -rnd() * 3; }); } }
       birds.forEach((b, i) => { b.t += dt; let pitch = 0, flap = 0, bob = 0;
         if (b.mode === 'ground') { if (cam.y < 6 && Math.hypot(cam.x - b.x, cam.z - b.z) < 1.5) { const h = rnd() < .65 && choose(i % 3, true); if (h) { b.home = h; fly(b, h[0] + (rnd() - .5) * 2.4, 0, h[1] + (rnd() - .5) * 1.4, 'ground'); } else { const L = perches.filter(p => Math.hypot(p[0] - cam.x, p[2] - cam.z) < 30), p = pick(L.length ? L : perches); fly(b, p[0], p[1], p[2], 'perch'); } }

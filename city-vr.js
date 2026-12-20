@@ -20,6 +20,7 @@
 import { say } from './voix-lab.js';
 import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
+import { unseen } from './unseen.js';
 import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
@@ -391,6 +392,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im);
   }
+  { const hid = unseen(K); parts.unseen = hid; ticks.push(hid.tick); }   /* what nobody can see is not drawn */
   const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
     pools.forEach(([x, y, z, sx, sz, c], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); dayBits.night.push(im); }
