@@ -24,3 +24,12 @@ put('para', room(mix((voice(2.1, [(0, 118), (.18, 176), (.5, 168), (.8, 220), (1
 put('stego', room(mix((voice(1.5, [(0, 80), (.25, 92), (1, 50)], [(0, 0), (.15, 1), (.5, .8), (1, 0)], [(0, 0), (.3, .6), (1, 0)], .7, .9, 24, .7, ((260, 1), (620, .8), (1300, .3))), 0, 1),), 1.1), o)
 put('huff', mix((bp(R.randn(int(.75 * SR)), 180, 1500) * curve(.75, [(0, 0), (.18, 1), (.4, .5), (1, 0)]) ** 1.5, 0, 1), (voice(.7, [(0, 46), (1, 34)], [(0, 0), (.2, .8), (1, 0)], [(0, 0), (1, .1)], .6, .5, 19, .8, ((110, 1), (260, .6))), 0, .35)), o)
 t = np.arange(int(.6 * SR)) / SR; put('step', np.sin(2 * np.pi * (38 * t + 16 * (1 - np.exp(-t * 22)) / 22 * 4)) * np.exp(-t * 9) + lp(R.randn(len(t)), 340) * np.exp(-t * 26) * 5 + bp(R.randn(len(t)), 500, 3000) * np.exp(-t * 34) * .25, o, .004)
+# a foot coming down in long grass: the blades give way first, then the weight, soft, on earth; three of them, so that no two steps are the same
+def stepgrass(seed, T=.95, t0=.11):
+    R = np.random.RandomState(seed); n = int(T * SR); t = np.arange(n) / SR; u = t - t0; rise = np.clip(t / t0, 0, 1) ** 2; after = np.where(u > 0, np.exp(-np.maximum(u, 0) * 8.5), rise)
+    f = 46 + 26 * np.exp(-np.maximum(u, 0) * 16); thud = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.where(u > 0, (1 - np.exp(-np.maximum(u, 0) * 95)) * np.exp(-np.maximum(u, 0) * 10), 0)
+    earth = lp(lp(R.randn(n), 210), 260); earth /= earth.std(); earth *= np.where(u > 0, (1 - np.exp(-np.maximum(u, 0) * 70)) * np.exp(-np.maximum(u, 0) * 15), 0)
+    hiss = bp(R.randn(n), 1400, 5200); hiss /= hiss.std(); hiss *= after * (.5 + .5 * np.abs(slow(n, 24))) ; cr = np.zeros(n)
+    for i in range(90): k = int(np.clip(t0 + R.randn() * .07 + (R.rand() ** 2) * .3 - .03, 0, T - .02) * SR); m = int(R.uniform(.002, .009) * SR); g = R.randn(m) * np.exp(-np.arange(m) / m * 4) * R.rand() ** 2; cr[k:k + m] += g
+    cr = bp(cr, 900, 6500); cr /= np.abs(cr).max(); return np.tanh(thud * .62 + earth * .13 + hiss * .030 + cr * .20)
+for i in (1, 2, 3): put(f'herbe{i}', stepgrass(40 + i), o, .004)

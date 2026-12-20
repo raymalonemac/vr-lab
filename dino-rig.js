@@ -14,6 +14,8 @@
    --------------------------------------------------------------------------- */
 const { sin, cos, sqrt, abs, min, max, atan2, PI, hypot } = Math, TAU = PI * 2;
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), ease = t => t * t * (3 - 2 * t), to = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turn = a => a - TAU * Math.round(a / TAU);
+/* a head that weighs something: it gathers speed, slows down and stops, never past the mark */
+const soft = (b, k, x, w, dt) => { const V = b.vel, v = V[k] || 0, y = b[k] - x, e = Math.exp(-w * dt), q = (v + w * y) * dt; V[k] = (v - w * q) * e; return b[k] = x + (y + q) * e; };
 const wob = (t, p) => sin(t * 1.13 + p * 5.1) * .5 + sin(t * .47 + p * 9.7) * .35 + sin(t * 2.31 + p * 2.3) * .15;
 
 /* what is the same for all of a kind */
@@ -24,7 +26,7 @@ export function rigOf(K) {
   /* the side view of the reach: hips, then each joint of the neck, then the snout */
   const chain = [M.kind === 'biped' ? ix.hips : neck[0], ...neck].filter((v, i, a) => a.indexOf(v) === i), pts = chain.map(i => [o[i * 3], o[i * 3 + 1]]); pts.push([sn[0], sn[1]]);
   /* where the neck folds: shared out, or for a very long one mostly at its foot */
-  const m = neck.length - 1, bw = m < 1 ? [] : M.kind === 'biped' ? [.26, .5, .08] : m > 4 ? [.34, .32, .25, .1, 0, -.12, -.14].slice(0, m) : Array(m).fill(1 / m);
+  const m = neck.length - 1, bw = m < 1 ? [] : M.kind === 'biped' ? [.26, .5, .08] : m > 4 ? [.29, .25, .18, .12, .08, .04, 0].slice(0, m) : Array(m).fill(1 / m);
   return { bw, n, ix, par, o, legs, neck, tail, set, chain, pts, M, K, hip: M.hip || 1, q: new Float32Array(n * 4), l: new Float32Array(n * 4), p: new Float32Array(n * 3) }; }
 
 /* ---- turning things: quaternions as [x y z w] inside long arrays ---- */
@@ -36,7 +38,7 @@ const fromTo = (ax, ay, az, bx, by, bz, Q) => { let w = 1 + ax * bx + ay * by + 
 const a3 = [0, 0, 0], b3 = [0, 0, 0], q4 = new Float32Array(4), y4 = new Float32Array(4), t4 = new Float32Array(4), u4 = new Float32Array(4);
 
 /* an animal's own body, beyond what decides for it (city-dino.js): where its feet are, how its head is held... */
-export function bodyOf(R, seed = 0) { return { seed, cyc: seed % 1, vy: 0, lag: 0, lagV: 0, feet: R.legs.map(() => ({ x: 0, y: 0, z: 0, sx: 0, sy: 0, sz: 0, up: 0, sw: 0, set: 0 })), bend: 0, nyaw: 0, hp: 0, jaw: 0, lid: 0, blink: 2 + (seed * 7) % 3, ex: 0, ey: 0, tx: 0, ty: 0, hop: 0, head: [0, 0, 0], mouth: [0, 0, 0], fwd: [1, 0, 0], hq: new Float32Array(4) }; }
+export function bodyOf(R, seed = 0) { return { seed, cyc: seed % 1, vy: 0, lag: 0, lagV: 0, feet: R.legs.map(() => ({ x: 0, y: 0, z: 0, sx: 0, sy: 0, sz: 0, up: 0, sw: 0, set: 0 })), bend: 0, nyaw: 0, hp: 0, side: 0, vel: {}, yn: [], jaw: 0, lid: 0, blink: 2 + (seed * 7) % 3, ex: 0, ey: 0, tx: 0, ty: 0, hop: 0, head: [0, 0, 0], mouth: [0, 0, 0], fwd: [1, 0, 0], hq: new Float32Array(4) }; }
 
 /* how far the neck must fold for the snout to come to a height: 0 up .. 1 down */
 const snout = (R, f, up, O) => { const P = R.pts, m = P.length - 1, bi = R.M.kind === 'biped', trunk = bi ? .42 : 0, mx = R.M.maxBend || 1.35; let x = P[0][0], y = P[0][1] - max(0, f) * (bi ? .24 : .02) * R.hip, acc = 0; for (let i = 0; i < m; i++) { acc -= f * mx * (trunk ? (i ? (1 - trunk) * (R.bw[i - 1] || 0) : trunk) : R.bw[i] || 0); const a = i === m - 1 ? up : acc, dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1]; x += dx * cos(a) - dy * sin(a); y += dx * sin(a) + dy * cos(a); } O[0] = x; O[1] = y; return O; };
@@ -45,18 +47,18 @@ export function reachFor(R, s, height, up) { let a = -.35, b = 1; for (let i = 0
 /* h: x z yaw s v (speed) turn (its rate); want: { look:[x,y,z]|null, bend 0..1, up, jaw 0..1.2, shake, alert, chew, hush } */
 export function pose(R, h, b, want, t, dt, ground, out, row) {
   const { o, par, q, l, p, n, M, ix } = R, s = h.s, hip = R.hip, biped = M.kind === 'biped', sd = b.seed, v = abs(h.v), way = h.v < 0 ? -1 : 1; l.fill(0); for (let i = 0; i < n; i++) l[i * 4 + 3] = 1;
-  const cY = cos(h.yaw), sY = sin(h.yaw), fr = v * v / (9.8 * hip * s), stride = max(.5, 2.3 * Math.pow(max(fr, .004), .3)) * hip * s, duty = clamp(.7 - fr * .16, .36, .68);
+  const cY = cos(h.yaw), sY = sin(h.yaw), fr = v * v / (9.8 * hip * s), stride = max(.5, 2.3 * Math.pow(max(fr, .004), .3)) * hip * s, duty = clamp(biped ? .7 - fr * .16 : .63 - fr * .12, .36, .68);
   /* does it have to step? walking, turning, or a foot left behind */
   let left = 0; R.legs.forEach((g, i) => { const f = b.feet[i]; if (!f.set) return; const hx = h.x + (g.home[0] * cY + g.home[1] * sY) * s, hz = h.z + (-g.home[0] * sY + g.home[1] * cY) * s; left = max(left, hypot(f.x - hx, f.z - hz)); });
   const go = v > .05 ? v / stride : left > .16 * hip * s ? .62 / sqrt(hip * s * .5) : b.feet.some(f => f.up) ? .7 : 0; b.cyc = (b.cyc + go * dt) % 1; const C = b.cyc * TAU, mv = clamp(v / (.5 * sqrt(hip * s)), 0, 1), run = clamp((fr - .6) / 1.5, 0, 1);
   let gy = 0; R.legs.forEach((g, i) => { const f = b.feet[i], ph = (b.cyc + g.off) % 1, st = ph < duty, hx = h.x + (g.home[0] * cY + g.home[1] * sY) * s, hz = h.z + (-g.home[0] * sY + g.home[1] * cY) * s;
     if (!f.set || hypot(f.x - hx, f.z - hz) > stride * 1.2 + hip * s) { f.x = hx; f.z = hz; f.y = ground(hx, hz); f.set = 1; f.up = 0; }
-    if (!st && !f.up && go) { f.up = 1; f.sx = f.x; f.sz = f.z; f.sy = f.y; }
-    if (f.up) { if (st) { f.up = 0; f.sw = 0; f.hit = 1; f.y = ground(f.x, f.z); } else { const u = (ph - duty) / (1 - duty), e = ease(u), left_ = (1 - u) * (1 - duty) / max(go, .01), ah = (stride * duty * .5 * mv + v * left_) * way, tx = hx + cY * ah, tz = hz - sY * ah; f.x = f.sx + (tx - f.sx) * e; f.z = f.sz + (tz - f.sz) * e; f.y = f.sy + (ground(tx, tz) - f.sy) * e + sin(PI * Math.pow(u, .8)) * hip * s * (.07 + .07 * mv + .16 * run); f.sw = u; } }
+    if (!st && !f.up && go) { f.up = 1; f.told = 0; f.sx = f.x; f.sz = f.z; f.sy = f.y; }
+    if (f.up) { if (st) { f.up = 0; f.sw = 0; f.hit = 1; f.y = ground(f.x, f.z); } else { const u = (ph - duty) / (1 - duty), e = ease(u), left_ = (1 - u) * (1 - duty) / max(go, .01), ah = (stride * duty * .5 * mv + v * left_) * way, tx = hx + cY * ah, tz = hz - sY * ah; f.x = f.sx + (tx - f.sx) * e; f.z = f.sz + (tz - f.sz) * e; f.y = f.sy + (ground(tx, tz) - f.sy) * e + sin(PI * Math.pow(u, .8)) * hip * s * (.07 + .07 * mv + .16 * run); f.sw = u; f.left = left_; } }
     gy += (f.up ? ground(f.x, f.z) : f.y) / R.legs.length; });
   if (!R.legs.length) gy = h.y; b.gy = b.gy === undefined ? gy : to(b.gy, gy, 6, dt);
   /* the spine */
-  b.bend = to(b.bend, want.bend || 0, want.fast || 4, dt); const bend_ = b.bend, mx = M.maxBend || 1.35, calm = 1 - mv, br = sin(t * (1.1 + (want.alert || 0) * 1.6) * (1.6 / sqrt(hip * s)) + sd * 7);
+  soft(b, 'bend', want.bend || 0, (want.fast || 4) * 1.6, dt); const bend_ = b.bend, mx = M.maxBend || 1.35, calm = 1 - mv, br = sin(t * (1.1 + (want.alert || 0) * 1.6) * (1.6 / sqrt(hip * s)) + sd * 7);
   const trunk = biped ? .42 : 0, np = R.neck.length - 1 + (biped ? 0 : 0), roll = sin(C) * (.035 * mv + .05 * run), bob = (biped ? -cos(C * 2) : -cos(C * 2) * .4) * hip * s * (.012 * mv + .03 * run) - hip * s * (.02 * mv + .05 * run), lat = sin(C) * hip * s * .022 * mv;
   eul(h.yaw + sin(C) * .06 * mv, -bend_ * mx * trunk - .03 * run + sin(C * 2 + 1) * .012 * mv, roll + (want.bank || 0), q, 0); const hb = ix.hips; h.root = h.root || [0, 0, 0]; const ry = b.gy + (o[hb * 3 + 1] + (want.low || 0)) * s + bob - max(0, bend_) * (biped ? .24 : .02) * hip * s + br * .004 * hip * s;
   p[hb * 3] = h.x + (o[hb * 3] * cY) * s + sY * lat; p[hb * 3 + 1] = ry; p[hb * 3 + 2] = h.z - (o[hb * 3] * sY) * s + cY * lat; if (hb) { q[hb * 4] = q[0]; q[hb * 4 + 1] = q[1]; q[hb * 4 + 2] = q[2]; q[hb * 4 + 3] = q[3]; }
@@ -66,13 +68,15 @@ export function pose(R, h, b, want, t, dt, ground, out, row) {
   /* chest and neck: against the hips; down to you; towards what it looks at */
   for (const k of ['chest', 'chest2']) if (ix[k] !== undefined && !R.neck.includes(ix[k])) loc(ix[k], -sin(C) * .035 * mv, 0, -roll * .4); const L = want.look, N = R.neck, m = N.length; let yw = 0, pw = 0;
   if (L) { const hx = b.head[0] || h.x, hy = b.head[1] || ry, hz = b.head[2] || h.z, bx = p[hb * 3] + cY * R.pts[1 % R.pts.length][0] * s * .6, bz = p[hb * 3 + 2] - sY * R.pts[1 % R.pts.length][0] * s * .6; yw = clamp(turn(atan2(-(L[2] - bz), L[0] - bx) - h.yaw), -(M.maxYaw || 1.5), M.maxYaw || 1.5); pw = clamp(atan2(L[1] - hy, max(.4 * s, hypot(L[0] - hx, L[2] - hz))), -1.1, .6); } else { yw = wob(t * .23, sd + 1) * .38 * calm * (want.hush ? .2 : 1); pw = wob(t * .31, sd + 6) * .12 * calm - .05; }
-  b.nyaw = to(b.nyaw, yw, want.quick || 2.6, dt); b.hp = to(b.hp, pw + (want.up || 0), want.quick || 3, dt); const sh = want.shake || 0, j1 = sh * (sin(t * 31 + sd) * .5 + sin(t * 47) * .5);
-  N.forEach((i, k) => { const last = k === m - 1, part = k === 0 && biped ? .12 : 1; loc(i, b.nyaw * (biped ? [.12, .26, .3, .32][k + 4 - m] || 1 / m : 1 / m) + j1 * .02 + sin(C + 1.2) * .02 * mv * (last ? -1 : 1), (last ? 0 : -bend_ * mx * (1 - trunk) * (R.bw[k] || 0)) + sin(C * 2) * .012 * mv + br * .008 + j1 * .012, j1 * .012); });
+  const YM = M.maxYaw || 1.5; soft(b, 'side', want.side || 0, 4, dt); soft(b, 'nyaw', clamp(yw + b.side, -YM, YM), (want.quick || 2.6) * 1.6, dt); soft(b, 'hp', min(M.maxUp || 9, pw + (want.up || 0)), (want.quick || 3) * 1.6, dt);
+  /* the strain of a roar: a tremor in small ones, next to nothing in what weighs tons. The head of a long neck leads, the rest comes after, down to the shoulders */
+  const sh = want.shake || 0, j1 = sh * clamp(1.3 - M.len / 11, 0, .7) * (sin(t * 23 + sd) * .5 + sin(t * 34) * .5), long = m > 5; if (long) for (let k = 0; k < m; k++) b.yn[k] = to(b.yn[k] || 0, b.nyaw, .8 + 3.2 * (k / (m - 1)) ** 2, dt);
+  N.forEach((i, k) => { const last = k === m - 1, part = k === 0 && biped ? .12 : 1; loc(i, (long ? b.yn[k] : b.nyaw) * (biped ? [.12, .26, .3, .32][k + 4 - m] || 1 / m : 1 / m) + j1 * .02 + sin(C + 1.2) * .02 * mv * (last ? -1 : 1), (last ? 0 : -bend_ * mx * (1 - trunk) * (R.bw[k] || 0)) + sin(C * 2) * .012 * mv + br * .008 + j1 * .012, j1 * .012); });
   /* bones from the hips outwards; legs apart */
   const W = i => { const a = par[i]; if (a < 0) return; qm(q, a * 4, l, i * 4, q, i * 4); rv(q, a * 4, (o[i * 3] - o[a * 3]) * s, (o[i * 3 + 1] - o[a * 3 + 1]) * s, (o[i * 3 + 2] - o[a * 3 + 2]) * s, a3); p[i * 3] = p[a * 3] + a3[0]; p[i * 3 + 1] = p[a * 3 + 1] + a3[1]; p[i * 3 + 2] = p[a * 3 + 2] + a3[2]; };
   const hd = ix.head, jw = ix.jaw; b.jaw = to(b.jaw, (want.jaw || 0) + (want.chew ? max(0, sin(t * 4.2 + sd)) * .16 : 0), want.snap || 9, dt); const open = M.jawOpen || .4, jt = b.jaw + sh * sin(t * 39) * .025;
   for (let i = 0; i < n; i++) { if (R.set.has(i) || i === hb) continue;
-    if (i === hd) { /* the head keeps its own level, whatever the neck does */ const a = par[i]; rv(q, a * 4, 1, 0, 0, a3); let now = atan2(a3[1], hypot(a3[0], a3[2])); rv(q, a * 4, 0, 1, 0, a3); if (a3[1] < 0) now = (now > 0 ? PI : -PI) - now; /* a neck arched right over */ const yawp = l[i * 4 + 1]; b.side = to(b.side || 0, want.side || 0, 3, dt); loc(i, b.nyaw * (biped ? .32 : 1 / m) + b.side + j1 * .03, clamp(b.hp - now, -1.15, M.maxHead || (biped ? 1.6 : 1.9)), (want.tilt || 0) + j1 * .03 + wob(t * .3, sd + 2) * .03); }
+    if (i === hd) { /* the head keeps its own level, whatever the neck does */ const a = par[i]; rv(q, a * 4, 1, 0, 0, a3); let now = atan2(a3[1], hypot(a3[0], a3[2])); rv(q, a * 4, 0, 1, 0, a3); if (a3[1] < 0) now = (now > 0 ? PI : -PI) - now; /* a neck arched right over */ loc(i, (long ? b.yn[m - 1] : b.nyaw) * (biped ? .32 : 1 / m) + j1 * .03, clamp(b.hp - now, -1.15, M.maxHead || (biped ? 1.6 : 1.9)), (want.tilt || 0) + j1 * .03 + wob(t * .3, sd + 2) * .03); }
     else if (i === jw) loc(i, (want.chew ? sin(t * 2.1 + sd) * .03 : 0), open * (1 - jt), 0);
     else if (i === ix.tong0) loc(i, 0, jt * .10 + sh * sin(t * 17) * .05, 0); else if (i === ix.tong1) loc(i, sh * sin(t * 13) * .06, -.02 + jt * .16 + sh * sin(t * 19 + 1) * .09, 0); else if (i === ix.tong2) loc(i, sh * sin(t * 15) * .1, -.22 * jt + sh * sin(t * 23 + 2) * .14, 0);
     else if (i === ix.eyeR || i === ix.eyeL || i === ix.lidR || i === ix.lidL) { const g = i === ix.eyeR || i === ix.lidR ? 1 : -1; eyeBone(R, b, i, g, want, t, dt); }
