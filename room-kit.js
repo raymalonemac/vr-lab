@@ -186,17 +186,20 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     for (const d of doors) { d.hover += ((hovered === d.leaf ? 1 : 0) - d.hover) * (1 - Math.pow(.002, dt)); d.open += (d.want - d.open) * (1 - Math.pow(.01, dt)); d.mat.emissive.setScalar(d.hover * .10); d.tag.material.opacity = d.hover; d.tag.visible = d.hover > .02; d.piv.rotation.y = -d.open * 1.2; }
     if (mySeat && !adrift() && (seatClock += dt) > .25) { seatClock = 0; camera.getWorldPosition(_h); group.worldToLocal(_h); if (Math.hypot(_h.x - mySeat.x, _h.z - mySeat.z) > .6) { mySeat = null; standUp(); } }
   };
+  /* a room whose floor is not all at one height (a bridge, some steps): relief = { at: (x, z) => height, keep: (p, was, dy) => moves p, where somebody may not pass }. You are carried up and down by it, and can jump onto it */
+  let relief = null; const _w = new THREE.Vector3(), _was = new THREE.Vector3(1e9, 0, 0);
+  ticks.push((t, dt) => { if (!relief) return; const rig = camera.parent; if (!rig || mySeat) { _was.x = 1e9; return; } camera.getWorldPosition(_w); group.worldToLocal(_w); const x0 = _w.x, z0 = _w.z; if (relief.keep && Math.hypot(x0 - _was.x, z0 - _was.z) < .6) { relief.keep(_w, _was); rig.position.x += _w.x - x0; rig.position.z += _w.z - z0; } _was.copy(_w); const y = relief.at(_w.x, _w.z), d = y - rig.position.y; rig.position.y = Math.abs(d) > .7 || Math.abs(d) < .004 ? y : rig.position.y + d * Math.min(1, dt * 12); });
   let canvas = null;   /* something to paint on: there a finger draws, and does not turn the view */
   const api = ({ hud, start, margin = .5, extra = {} }) => Object.assign({
     drawsAt: ray => !!canvas && ray.intersectObject(canvas, false).length > 0,
     group, console: keys, update, seats,
     arm: async () => { open = true; if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
-    allOff: () => { open = false; for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } },
-    hud, start, floor: { w: W, d: D, margin },
+    allOff: () => { open = false; for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } if (relief && camera.parent) camera.parent.position.y = 0; _was.x = 1e9; },
+    hud, start, floor: { w: W, d: D, margin, ...(relief ? { at: relief.at, ok: (x, z) => Math.abs(x) < W / 2 - margin && Math.abs(z) < D / 2 - margin } : {}) },
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { low, trim, bulb, shaft, beam: (...a) => { if (AIR) AIR.beam(...a); }, lamp, filled, set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { low, trim, bulb, shaft, beam: (...a) => { if (AIR) AIR.beam(...a); }, lamp, filled, set canvas(m) { canvas = m; }, set relief(q) { relief = q; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, chair, bloom, build, audio, api, click, aniso };
 }
