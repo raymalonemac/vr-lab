@@ -229,6 +229,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #ph-out { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,7,14,.78); } #ph-out[hidden] { display: none; } #ph-out .box { width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-sizing: border-box; overflow: auto; padding: 18px 20px; border-radius: 26px; background: #141b2c; color: #f2f6ff; text-align: center; } #ph-out h3 { margin: 0 0 12px; font-size: 22px; }
   #ph-out-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 44vh; overflow: auto; } #ph-out-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; } #ph-out-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; } body #ph-out-row button { padding: 15px 24px; border-radius: 20px; font-size: 17px; font-weight: 700; color: #fff; background: #37415a; } body #ph-out-row .primary { background: #2f8cff; color: #fff; }
   #btn-sound { left: calc(148px + env(safe-area-inset-left, 0px)); } #btn-sound.off { box-shadow: inset 0 0 0 2px #ff6a6a; }
+  body.touch.entier #btn-home, body.touch.entier #btn-gyro { left: 84px; } body.touch.entier #btn-phone { left: 148px; } body.touch.entier #btn-avatar, body.touch.entier #btn-lang { left: 84px; } body.touch.entier #btn-sound { left: 212px; }   /* the whole screen on an iPad: Safari's own ✕ has the corner */
   /* in the drone: two big keys under the right thumb take it up and down */
   #btn-up, #btn-down { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); width: 74px; height: 74px; padding: 0; border-radius: 22px;
                        display: grid; place-items: center; font-size: 30px; line-height: 1; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); }
@@ -4357,6 +4358,14 @@ function rayBlocked() {
   box.hidden = false; try { box.focus(); } catch (_) {}
   return true;
 }
+/* the whole screen, on the press that brings you in: an iPad's Safari knows how (an iPhone's does not: there it is « Sur l'écran d'accueil »), and
+   Android turns the screen sideways too. Safari puts its own ✕ in the top left corner, so the lab's keys make room for it. Where the page came
+   back by itself (a new season) there was no press yet: the first touch does it. */
+const isWhole = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function wholeScreen() { try { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!TOUCH || !f || isWhole() || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+    const go = () => { try { const p = f.call(d, { navigationUI: 'hide' }); const turn = () => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (p && p.then) p.then(turn).catch(() => {}); } catch (_) {} };
+    if (navigator.userActivation && !navigator.userActivation.isActive) addEventListener('touchend', () => { if (!isWhole()) go(); }, { once: true }); else go(); } catch (_) {} }
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { document.body.classList.toggle('entier', isWhole() && /Macintosh|iPad/.test(navigator.userAgent)); for (const ms of [60, 500]) setTimeout(() => dispatchEvent(new Event('resize')), ms); });
 function enterDesktop(byItself) {
   if (rayBlocked()) return;
   /* with friends on the line, talking is on from the start (the browser asks once) */
@@ -4371,7 +4380,7 @@ function enterDesktop(byItself) {
   stand(); landDowntown();
   /* A phone has no cursor to capture, and asking for one there throws. */
   if (TOUCH) { showPad();   /* sideways: where the browser allows it, the screen is locked that way (Android); elsewhere the turn screen asks */
-    try { const d = document.documentElement; if (d.requestFullscreen && screen.orientation && screen.orientation.lock) d.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch (_) {} }
+    wholeScreen(); }
   else if (!window.vrCarried && byItself !== true) canvas.requestPointerLock();
 }
 

@@ -16,6 +16,7 @@
    pointer.
    --------------------------------------------------------------------------- */
 
+import { FLAT } from './lean.js';
 import { tr, wrapWords, lang } from './lang.js';
 /* ---- joining parts ---- */
 const cap = s => (s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s);
@@ -435,7 +436,7 @@ export function streetTalk(K, folk) {
   /* the planes: a white rounded balloon with a little tail, its foot on the speaker's head */
   const CW = 768, CH = 448, PW = 1.2, PH = PW * CH / CW, PAD = 30, TAIL = 44, INK = '#1b1f2a';
   const wrap = (g, text, maxW) => wrapWords(t => g.measureText(t).width, text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), maxW);
-  const draw = (b, text) => { if (b.text === text) return; b.text = text; const g = b.g; g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
+  const draw = (b, text) => { if (b.text === text) return; b.text = text; if (FLAT) return; const g = b.g; g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
     for (const f of [42, 38, 34, 30, 27]) { fs = f; g.font = `700 ${fs}px ${FONT}`; lines = wrap(g, text, CW - 2 * (PAD + 12)); if (lines.length * fs * 1.24 + 2 * PAD + TAIL + 10 <= CH) break; }
     const lh = fs * 1.24; let tw = 0; for (const l of lines) tw = Math.max(tw, g.measureText(l).width);
     const bw = Math.min(CW - 12, Math.max(250, tw + 2 * PAD + 8)), bh = lines.length * lh + 2 * PAD - 8, x0 = (CW - bw) / 2, y1 = CH - TAIL - 6, y0 = y1 - bh, cx = CW / 2;
@@ -446,10 +447,15 @@ export function streetTalk(K, folk) {
     g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, cx, y0 + PAD - 4 + lh * (i + .5)));
     b.tex.needsUpdate = true; };
   const pool = [];
-  for (let i = 0; i < (low ? 2 : 3); i++) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso || 4;
+  for (let i = 0; i < (low ? 2 : 3); i++) { const cv = document.createElement('canvas'); cv.width = FLAT ? 2 : CW; cv.height = FLAT ? 2 : CH; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso || 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false }));
     m.visible = false; m.renderOrder = 6; m.frustumCulled = false; m.raycast = () => {}; m.name = 'city-bubble'; group.add(m);   /* never in the way of the pointer */
     pool.push({ m, tex, g: cv.getContext('2d'), text: null, p: null, age: 0, life: 0 }); }
+  /* on the old iPads the picture is too coarse for small letters: there what people say is the page's own text, sharp and always the same size, held over their heads */
+  const PAGE = FLAT ? pool.map(b => { const d = document.createElement('div'); d.className = 'dit'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:4;display:none;max-width:min(400px,60vw);padding:12px 18px;border:3px solid #1b1f2a;border-radius:20px;background:#fffdf6;color:#1b1f2a;text-align:center;pointer-events:none;font:700 22px/1.28 "Avenir Next","Helvetica Neue",Arial,sans-serif;will-change:transform'; document.body.append(d); b.d = d; return d; }) : [];
+  if (FLAT) { const v = new THREE.Vector3(); group.userData.dits = () => PAGE.forEach(d => d.remove()); let seen = 0; pool.hang = () => { seen = performance.now(); for (const b of pool) { const p = b.p; b.m.visible = false; if (!p) { b.d.style.display = 'none'; continue; } v.set(p.x, b.top, p.z); group.localToWorld(v); v.project(camera); if (v.z > 1 || b.far > 7 || Math.abs(v.x) > 1.3 || document.body.classList.contains('phone-up')) { b.d.style.display = 'none'; continue; }
+      const W = innerWidth, H = innerHeight, d = b.d; if (d.textContent !== b.text) d.textContent = b.text; d.style.display = 'block'; const w = d.offsetWidth, h = d.offsetHeight, x = Math.max(8, Math.min(W - w - 8, (v.x * .5 + .5) * W - w / 2)), y = Math.max(8, Math.min(H - h - 8, (.5 - v.y * .5) * H - h - 10)); d.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; d.style.opacity = b.m.material.opacity; } };
+    const iv = setInterval(() => { if (!group.parent) { clearInterval(iv); PAGE.forEach(d => d.remove()); return; } if (performance.now() - seen > 350) PAGE.forEach(d => { d.style.display = 'none'; }); }, 300); }   /* the street put away: so are its words */
   for (const p of folk) p.quiet = 1 + Math.random() * 5;   /* nobody speaks the very second you land */
 
   const NEAR2 = 3.5 * 3.5, fwd = new THREE.Vector3(); let gap = 1.5;
@@ -460,7 +466,8 @@ export function streetTalk(K, folk) {
     for (let i = 0; i < pool.length; i++) { const b = pool[i], p = b.p; if (!p) continue; b.age += dt;
       if (b.age >= b.life) { b.m.visible = false; p.speaking = false; b.p = null; continue; }
       const k = Math.min(1, b.age / .22), sc = .72 + .28 * k * (2 - k), top = p.y + (p.mode === 'sit' ? p.seat + .06 : .9 * p.s) + .86 * p.s + .08;
-      b.m.material.opacity = Math.min(k, (b.life - b.age) / .5); b.m.scale.set(PW * sc, PH * sc, 1); b.m.position.set(p.x, top + PH * sc / 2, p.z); b.m.rotation.y = Math.atan2(cam.x - p.x, cam.z - p.z); }
+      b.m.material.opacity = Math.min(k, (b.life - b.age) / .5); b.m.scale.set(PW * sc, PH * sc, 1); b.m.position.set(p.x, top + PH * sc / 2, p.z); b.m.rotation.y = Math.atan2(cam.x - p.x, cam.z - p.z); b.top = top; b.far = Math.hypot(cam.x - p.x, cam.z - p.z); }
+    if (pool.hang) pool.hang();
     if (gap > 0) return;
     let free = null; for (let i = 0; i < pool.length; i++) if (!pool[i].p) { free = pool[i]; break; } if (!free) return;
     camera.getWorldDirection(fwd); let best = null, bd = NEAR2;

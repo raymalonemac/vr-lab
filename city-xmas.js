@@ -17,7 +17,7 @@
    (?noel=1 or ?noel=0 in the address forces it on or off).
    --------------------------------------------------------------------------- */
 import { snowy, festive } from './season.js';
-import { PHONE } from './lean.js';
+import { PHONE, FLAT } from './lean.js';
 export function xmas(K) {
   const { tex, rnd, pick, put, at, pool, halo, quad, batchTex, shops, lampAt, spots, C } = K, { RW, HALF, LEN, RY, GF, CX, CH } = C;
   if (!snowy()) return {}; const noel = festive();
@@ -81,7 +81,7 @@ export function xmas(K) {
     for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, z = u * (HALF - .1), y = y0 - sag * (1 - u * u); if (i) { const dy = y - py, dz = z - pz, L = Math.hypot(dy, dz); put('box', 'plain', .02, .02, L, x, (y + py) / 2, (z + pz) / 2, '#111', -Math.asin(dy / L)); } bulb(x, y - .09, z, i + k); py = y; pz = z; } }
   for (const s of shops) for (let x = s.x0 + .3, i = 0; x < s.x1 - .2; x += .55, i++) bulb(x, GF + .02 - Math.abs(Math.sin(i * .9)) * .12, s.zf - s.side * .32, i + Math.round(s.x0), .09);
   /* ---- the banner over the street ---- */
-  for (const [bx, face] of [[-23.2, 1], [40.2, 1]]) { quad('xmas', ...sheet(4, bx + .03, 7.6, 0, 12.6, 1.5, 1, 0)); quad('xmas', ...sheet(5, bx - .03, 7.6, 0, 12.6, 1.5, -1, 0)); for (const sz of [-1, 1]) put('box', 'plain', .02, .02, HALF - 6.2, bx, 8.2, sz * (HALF + 6.3) / 2, '#111', sz * .25); void face; }
+  for (const [bx, face] of FLAT ? [] : [[-23.2, 1], [40.2, 1]]) { quad('xmas', ...sheet(4, bx + .03, 7.6, 0, 12.6, 1.5, 1, 0)); quad('xmas', ...sheet(5, bx - .03, 7.6, 0, 12.6, 1.5, -1, 0)); for (const sz of [-1, 1]) put('box', 'plain', .02, .02, HALF - 6.2, bx, 8.2, sz * (HALF + 6.3) / 2, '#111', sz * .25); void face; }
   /* ---- the big tree on the corner, its presents, and a snowman by the school ---- */
   { const x = 25.3, z = -(RW + 2.5); K.bigTree = { x, z, h: 7.7, bulb };   /* a real fir, its lamps on its branches: city-street.js */
     put('lump', 'glow', .5, .5, .16, x, 7.75, z, '#ffd23a'); halo(x, 7.75, z, '#ffd23a', 'l', 1); pool(x, z, 9, 9, '#ffd9a0', .45);

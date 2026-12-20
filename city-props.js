@@ -111,7 +111,7 @@ export function streetThings(K) {
   { let G = null, asked = false, on = false; onGrown(v => { on = v; if (G) G.visible = v; else if (v && !asked) { asked = true; adsToday('rue-adultes').then(L => { G = hang(L, .024); G.name = 'ads-grown'; G.visible = on; }); } }); }
 
   /* billboards on the low roofs, lit from below */
-  const board = (id, ad, turn) => { const s = shop(id); if (!s) return; const x = (s.x0 + s.x1) / 2, y = s.h + 3.6, z = s.zf + s.side * 2.2, ry = (s.side < 0 ? 0 : Math.PI) + turn, nx = Math.sin(ry), nz = Math.cos(ry);
+  const board = (id, ad, turn) => { const s = shop(id); if (!s || FLAT) return;   /* no signs but the shops' own names on the old iPads */ const x = (s.x0 + s.x1) / 2, y = s.h + 3.6, z = s.zf + s.side * 2.2, ry = (s.side < 0 ? 0 : Math.PI) + turn, nx = Math.sin(ry), nz = Math.cos(ry);
     poster(uvW(ad), x + nx * .06, y, z + nz * .06, 9, 4.5, nx, nz); at(x, z, ry, () => { put('box', 'plain', 9.3, 4.8, .1, 0, y, -.02, '#101014'); for (const dx of [-3, 0, 3]) { put('box', 'metal', .14, 2.2, .14, dx, s.h + 1.1, -.2, IRON); put('box', 'metal', .1, .1, 1.2, dx, y - 2.5, .5, IRON); put('box', 'glow', .5, .08, .2, dx, y - 2.46, 1.1, '#fff2d8'); } });
     halo(x + nx * 1.2, y - 2.3, z + nz * 1.2, '#fff2d8', 'l', .5); };
   board('diner', 0, .25); board('pub', 1, -.2); board('barber', 4, .3); board('books', 3, -.3); board('records', 5, .2); board('rent1', 2, -.25);
@@ -119,11 +119,11 @@ export function streetThings(K) {
   /* keep clear: the cinema's doorstep under its marquee, Pluuume's doorstep, and both ends of the crosswalk that leads to it */
   { const c = shop('cinema'), p = shop('school'), hx = K.crossX ?? -5.5; if (c) take((c.x0 + c.x1) / 2, c.side, 5.6); if (p) take(p.door ? p.door.x : (p.x0 + p.x1) / 2, p.side, 4.2); take(hx, 1, 3.2); take(hx, -1, 3.2); }
   /* lit poster stands on the sidewalk */
-  for (const [x, side, ad] of [[-14.5, 1, 0], [9, -1, 2], [-47, -1, 4], [52, 1, 1], [70, -1, 3], [-70, 1, 4]]) { if (!free(x, side, 1)) continue; take(x, side, 1); const z = side * (RW + 1.0);
+  for (const [x, side, ad] of [[-14.5, 1, 0], [9, -1, 2], [-47, -1, 4], [52, 1, 1], [70, -1, 3], [-70, 1, 4]]) { if (FLAT || !free(x, side, 1)) continue; take(x, side, 1); const z = side * (RW + 1.0);
     put('box', 'metal', 1.0, 2.7, .26, x, 1.35, z, '#101014'); poster(uvT(ad), x, 1.5, z + .135, .84, 1.9, 0, 1); poster(uvT((ad + 2) % 5), x, 1.5, z - .135, .84, 1.9, 0, -1); pool(x, z, 3.4, 3.4, '#dfe8ff', .3); halo(x, 1.6, z, '#dfe8ff', 'm', .3); }
 
   /* street names at the corners */
-  CX.forEach((cx, i) => { for (const sx of [-1, 1]) for (const sd of [-1, 1]) { const x = cx + sx * (CH + .7), z = sd * (RW + .7); put('cyl', 'metal', .07, 3.4, .07, x, 1.7, z, STEEL);
+  if (!FLAT) CX.forEach((cx, i) => { for (const sx of [-1, 1]) for (const sd of [-1, 1]) { const x = cx + sx * (CH + .7), z = sd * (RW + .7); put('cyl', 'metal', .07, 3.4, .07, x, 1.7, z, STEEL);
     for (const n of [-1, 1]) { poster(uvN(0), x, 3.25, z + n * .012, .95, .22, 0, n); poster(uvN(1 + i % 2), x + n * .012, 3.02, z, .95, .22, n, 0); } } });
 
   /* ---- along every curb: trees, hydrants, meters, bins, boxes, benches, bikes ---- */
@@ -161,7 +161,7 @@ export function streetThings(K) {
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; }); }
 
   /* ---- pigeons: they peck about the sidewalk, sit on the lamps and ledges, and fly off when you walk into them ---- */
-  { const N = FLAT ? 5 : low ? 14 : 30, perches = [], homes = [];
+  { const N = FLAT ? 2 : low ? 14 : 30, perches = [], homes = [];
     for (const [x, side] of lampAt) if (Math.abs(x) < LEN) perches.push([x, 9.08, side * (RW + .55 - .9 - rnd() * 1.2)]);
     for (const s of shops) for (let i = 0; i < 2; i++) perches.push([s.x0 + 1 + rnd() * (s.w - 2), GF + (icy() ? .292 : .23), s.zf - s.side * .22]);
     for (const b of spots.bench || []) homes.push([b.x + 1.6, b.z]); homes.push([6.5, -(RW + 2.4)], [-3, RW + 1.6], [-16, -(RW + 1.8)], [26, RW + 2], [-40, RW + 1.6]);

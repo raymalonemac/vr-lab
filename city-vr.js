@@ -251,7 +251,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (let z = -RW + .5; z < RW - .2; z += 1.1) paint(HOME_X - 1.6, HOME_X + 1.6, z, z + .55, '#e4e2d8');
   paint(HOME_X - 2.5, HOME_X - 2.1, .2, RW - .2, '#d8d6cc'); paint(HOME_X + 2.1, HOME_X + 2.5, -RW + .2, -.2, '#d8d6cc');
   for (const sx of [-1, 1]) { for (let z = -RW + .7; z < RW; z += 1.4) { put('cyl', 'glow', .13, .02, .13, HOME_X + sx * 1.85, RY + .012, z, '#ffd23a'); halo(HOME_X + sx * 1.85, RY + .06, z, '#ffc21f', 's', .9); }
-    for (const sd of [-1, 1]) at(HOME_X + sx * 2.5, sd * (RW + .5), Math.PI / 2, () => {   /* a walking-person sign on a post at each corner, facing the traffic, two amber lamps over it */
+    if (!FLAT) for (const sd of [-1, 1]) at(HOME_X + sx * 2.5, sd * (RW + .5), Math.PI / 2, () => {   /* a walking-person sign on a post at each corner, facing the traffic, two amber lamps over it */
       put('cyl', 'metal', .07, 3.1, .07, 0, 1.55, 0, '#8d9399'); walkSign(HOME_X + sx * 2.5, sd * (RW + .5));
       for (const dx of [-.2, .2]) { put('sph', 'glow', .13, .13, .13, dx, 3.16, 0, '#ffb21f'); const w = world(dx, 3.16, 0); halo(w.x, w.y, w.z, '#ffa81f', 's', .22); } put('cyl', 'metal', .035, .4, .035, 0, 3.12, 0, '#8d9399', 0, 0, Math.PI / 2); }); }
   for (const cx of CX) {
