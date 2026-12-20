@@ -381,6 +381,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
 <style>#bar { display: none; position: fixed; left: 50%; top: calc(50% + clamp(24px, 4.6vw, 44px)); width: min(62vw, 420px); margin-left: calc(min(62vw, 420px) / -2); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.16); z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .12s; } #bar.on { opacity: 1; transition: none; }
+  body.leger #btn-ray, body.moyen #btn-ray { display: none !important; }
   body.leger #gate #btn-desk, body.leger.studio #gate button.primary, body.leger.booting #btn-desk { background: #ff5fa8 !important; color: #2a0616 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(255,95,168,.45) !important; }
   body.moyen #gate #btn-desk, body.moyen.studio #gate button.primary, body.moyen.booting #btn-desk { background: #26d9cc !important; color: #032522 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(38,217,204,.45) !important; }
   #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); }</style>

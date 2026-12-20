@@ -73,7 +73,8 @@ SP['moose']['hk']=.030; SP['moose']['neck']=((0,1.58,.66),.23,(0,1.78,1.0),.13)
 # eyes. On that, the relief: brow, cheek plate, cheek bone, nostrils hollowed out, the slit of the mouth.
 from scipy.interpolate import PchipInterpolator as PC
 class Head:
-    def __init__(h,P,pitch,top,bot,wid,jaw,p,bumps,mouth,eye,k):
+    def __init__(h,P,pitch,top,bot,wid,jaw,p,bumps,mouth,eye,k,su=1,sb=1):   # su: the whole head that much shorter; sb: its lower half that much deeper, more and more toward the nose
+        L=top[-1][0]; top=[(u*su,w) for u,w in top]; bot=[(u*su,w*(1+(sb-1)*min(1,u/L*1.4))) for u,w in bot]; wid=[(u*su,w) for u,w in wid]; jaw=[(u*su,w) for u,w in jaw]; mouth=[(u*su,w*(1+(sb-1)*.8)) for u,w in mouth]; bumps=[(u*su,w*(sb if t=='chin' else 1),x,a,r,t) for u,w,x,a,r,t in bumps]; eye=(eye[0]*su,*eye[1:])
         h.a=np.array([0,-np.sin(pitch),np.cos(pitch)]); h.n=np.array([0,np.cos(pitch),np.sin(pitch)]); h.P=np.array(P,float); h.U=top[-1][0]; f=lambda t:PC(*np.array(t,float).T); h.top,h.bot,h.wid,h.jaw=f(top),f(bot),f(wid),f(jaw); h.p=p; h.k=k; h.mouth=f(mouth); h.m0,h.m1=mouth[0][0],mouth[-1][0]; h.B=[]; h.pitch=pitch
         h.B=[(h.on(u,w,x),amp,np.array(r),t) for u,w,x,amp,r,t in bumps]; h.eye=eye; h.E=h.on(eye[0],eye[1],None)
     def loc(h,X): q=X-h.P; return q[:,0],q@h.a,q@h.n
@@ -109,14 +110,14 @@ HEAD['cow']=Head((0,1.405,1.055),.74,
  wid=[(0,.070),(.05,.098),(.10,.112),(.155,.116),(.21,.101),(.28,.086),(.34,.082),(.395,.090),(.438,.087),(.466,.060),(.476,.032)],
  jaw=[(0,.85),(.12,.80),(.21,.70),(.30,.66),(.39,.78),(.476,.85)],p=2.5,k=.022,
  bumps=[(.150,-.052,None,.015,(.05,.048,.034),'brow'),(.150,-.150,None,.008,(.05,.070,.055),'cheek'),(.250,-.085,None,.005,(.05,.055,.018),'bone'),(.225,-.128,None,-.005,(.05,.045,.022),'dip'),(0,-.078,.050,.008,(.030,.030,.028),'wing'),(0,-.082,.050,-.024,(.0150,.022,.0105),'nos'),(0,-.064,.060,-.011,(.009,.022,.009),'nos'),(.415,-.180,None,.005,(.06,.025,.016),'chin')],
- mouth=[(.320,-.166),(.36,-.160),(.42,-.150),(.476,-.134)],eye=(.150,-.050,.0215))
+ mouth=[(.320,-.166),(.36,-.160),(.42,-.150),(.476,-.134)],eye=(.150,-.050,.0235),su=.87,sb=1.14)
 HEAD['horse']=Head((0,1.905,.985),.86,
  top=[(0,-.010),(.06,.006),(.14,.004),(.24,-.006),(.36,-.018),(.46,-.024),(.53,-.028),(.575,-.042),(.600,-.066),(.612,-.092)],
  bot=[(0,-.175),(.05,-.232),(.11,-.272),(.17,-.274),(.235,-.234),(.32,-.188),(.41,-.160),(.48,-.152),(.53,-.160),(.565,-.158),(.595,-.134),(.612,-.104)],
  wid=[(0,.064),(.06,.086),(.13,.096),(.185,.100),(.25,.083),(.34,.064),(.44,.052),(.52,.057),(.565,.055),(.597,.040),(.612,.020)],
  jaw=[(0,.85),(.12,.80),(.22,.66),(.33,.54),(.45,.62),(.53,.74),(.612,.85)],p=2.5,k=.026,
  bumps=[(.182,-.050,None,.013,(.05,.044,.027),'brow'),(.095,-.040,None,-.007,(.05,.028,.020),'dip'),(.135,-.165,None,.009,(.05,.080,.075),'cheek'),(.300,-.085,None,.0065,(.05,.090,.011),'bone'),(.300,-.125,None,-.005,(.05,.070,.018),'dip'),(.550,-.068,None,.008,(.03,.030,.026),'wing'),(.562,-.068,None,-.021,(.016,.0165,.0105),'nos'),(.578,-.056,None,-.009,(.012,.011,.007),'nos'),(.520,-.150,None,.004,(.05,.022,.014),'chin')],
- mouth=[(.450,-.128),(.50,-.125),(.55,-.122),(.612,-.112)],eye=(.182,-.048,.0190))
+ mouth=[(.450,-.128),(.50,-.125),(.55,-.122),(.612,-.112)],eye=(.182,-.048,.0215),su=.91,sb=1.12)
 def rebuild(kind,b):
     h=HEAD[kind]; S=SP[kind]; R=lambda x,y,z:np.stack([np.array(q,float)/np.linalg.norm(q) for q in(x,y,z)],1)
     b.P=[p for p in b.P if p[8]['t'] not in('head','ear','horn')]; lo=h.P-.35; hi=h.P+np.array([.35,.2,.62]); b.P.append(('f',0,h,lo,hi,None,h.k,0,dict(t='head')))
@@ -171,10 +172,10 @@ def paint(kind,b,v,n):
             if t=='nos': nos=np.maximum(nos,np.exp(-(((hx-q[0])/(r[0]*1.5))**2+((u-q[1])/(r[1]*1.1))**2+((w-q[2])/(r[2]*1.1))**2)))
         hole=b.grad(v); deep=ss(.45,.8,nos)*hd; line=.45*np.exp(-(h.slit(u,w)/.010)**2)*hd*ss(h.m0-.004,h.m0+.012,u)
         if kind=='cow':
-            white=H('#efe9de'); c=mix(c,H('#1e1b1a'),hd*ss(.030,.052,hx+.10*np.maximum(u-.20,0)*0+.012*noise(v,17,2))*(1-ss(.30,.36,u+.02*noise(v,13,1)))*ss(-.27,-.22,w)); c=mix(c,white,hd*np.maximum(1-ss(.030,.052,hx+.012*noise(v,17,2)),ss(.30,.36,u+.02*noise(v,13,1))))
-            pink=hd*np.maximum(ss(.425,.455,u+.10*(w+.09)*0)*ss(-.150,-.130,w),ss(.46,.49,u)); c=mix(c,H('#cf9a90'),pink); c=mix(c,H('#b98078'),pink*ss(.2,.6,noise(v,60,3))*.35); c=mix(c,H('#e0a9a0'),is_('ear')*ss(.55,.95,n[:,2])*.45)
+            white=H('#efe9de'); c=mix(c,H('#1e1b1a'),hd*ss(.030,.052,hx+.10*np.maximum(u-.20,0)*0+.012*noise(v,17,2))*(1-ss(.255,.31,u+.02*noise(v,13,1)))*ss(-.27,-.22,w)); c=mix(c,white,hd*np.maximum(1-ss(.030,.052,hx+.012*noise(v,17,2)),ss(.255,.31,u+.02*noise(v,13,1))))
+            pink=hd*np.maximum(ss(.366,.392,u+.10*(w+.09)*0)*ss(-.150,-.130,w),ss(.395,.42,u)); c=mix(c,H('#cf9a90'),pink); c=mix(c,H('#b98078'),pink*ss(.2,.6,noise(v,60,3))*.35); c=mix(c,H('#e0a9a0'),is_('ear')*ss(.55,.95,n[:,2])*.45)
         else:
-            c=mix(c,H('#2a1c16'),hd*ss(.47,.56,u)); c=mix(c,H('#5d3519'),hd*ss(-.16,-.24,w)*.5); star=hd*(1-ss(.012+.010*np.clip((.22-u)/.2,0,1),.020+.014*np.clip((.22-u)/.2,0,1),hx+.004*noise(v,30,1)))*ss(.06,.09,u)*(1-ss(.46,.50,u))*ss(.2,.5,n@h.n)*ss(-.06,-.03,w); c=mix(c,H('#f1ece2'),star); c=mix(c,H('#3a2418'),is_('ear')*ss(.2,.8,n@(h.a*.8+[0,0,0]))*.8)
+            c=mix(c,H('#2a1c16'),hd*ss(.43,.51,u)); c=mix(c,H('#5d3519'),hd*ss(-.16,-.24,w)*.5); star=hd*(1-ss(.012+.010*np.clip((.22-u)/.2,0,1),.020+.014*np.clip((.22-u)/.2,0,1),hx+.004*noise(v,30,1)))*ss(.06,.09,u)*(1-ss(.42,.455,u))*ss(.2,.5,n@h.n)*ss(-.06,-.03,w); c=mix(c,H('#f1ece2'),star); c=mix(c,H('#3a2418'),is_('ear')*ss(.2,.8,n@(h.a*.8+[0,0,0]))*.8)
             lock=.5+.5*np.sin(v[:,2]*210+v[:,1]*60); c=mix(c,H('#3a2a20'),is_('mane')*lock*.45)
         c=mix(c,H('#120b09'),np.clip(deep+line*.75,0,1))
     # eyes: a dark wet bead on each side of the skull, found half way down the head
@@ -193,6 +194,15 @@ def paint(kind,b,v,n):
     for A in np.linspace(0,np.arctan2(d[1],d[2])+(.95 if kind!='rabbit' else .5),60):
         q=v[nw>.98]-n0; yy=n0[1]+q[:,1]*np.cos(A)-q[:,2]*np.sin(A); m=yy.min()
         if abs(m-.015)<best[0]: best=(abs(m-.015),A)
+    nod=0.
+    if kind in HEAD:   # the head has its own joint on the neck: the neck goes down, the head opens, and the nose comes to the grass
+        h=HEAD[kind]; best=(9,0); sel=nw>.98; q0=v[sel]; _,u,w=h.loc(q0); hw=ss(-.07,.06,u)*ss(-.44,-.30,w); po=h.P[1:]
+        for A in np.linspace(.4,2.4,160):
+            b_=max(0,h.pitch+A-1.38)*hw; q=q0[:,1:]-po; y=q[:,0]*np.cos(b_)+q[:,1]*np.sin(b_)+po[0]-n0[1]; z=q[:,1]*np.cos(b_)-q[:,0]*np.sin(b_)+po[1]-n0[2]; m=(n0[1]+y*np.cos(A)-z*np.sin(A)).min()
+            c_=abs(m-.03)+.45*max(0,A-1.45)
+            if c_<best[0]: best=(c_,A); low=m
+        nod=max(0,h.pitch+best[1]-1.38); print(kind,'graze',round(best[1],2),'nod',round(nod,2),'nose at',round(low,2))
+    paint.nod=nod
     return c,ey,np.c_[lw,lid/3,nw,tw],best[1],top
 M=[];raw=b''; pad=lambda q:q+b'\0'*((4-len(q)%4)%4); CE=dict(cow=.0215,horse=.0200,sheep=.0130,deer=.0110,stag=.0100,moose=.0240,fox=.0092,rabbit=.0062)
 ONLY=sys.argv[1].split(',') if len(sys.argv)>1 else list(SP); OUT=sys.argv[2] if len(sys.argv)>2 else 'beasts/herd.bin.gz'; OLD={}
@@ -214,6 +224,6 @@ for kind,S in SP.items():
             v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_count=46000 if lod=='' else 5200,agg=4); v=v.astype(float); G=b.grad(v,5e-4); n=G/np.linalg.norm(G,axis=1,keepdims=True)
         assert len(v)<65536
         if kind=='sheep': w=((1-np.abs(noise(v,52)))*.5+.5*(1-np.abs(noise(v,95,2)))); body=1-ss(.0,.02,np.min([b.dist(p,v) for p in b.P if p[8]['t']=='body'],0)); v=v+n*(w*.030*body)[:,None]; e=1e-3
-        c,ey,rig,A,top=paint(kind,b,v,n); M.append(dict(name=kind+lod,v=len(v),n=int(f.size),neck=[float(q) for q in S['neck'][0]],graze=float(A),top=float(top),fz=float(S['fl'][0][2]),hz=float(S['hl'][0][2]),knee=float(S['fl'][2][1] if len(S['fl'])>3 else S['fl'][1][1]),h=float(hi[1]),fore=[float(q) for q in S['fl'][2 if len(S['fl'])>3 else 1][1:3]],hock=[float(q) for q in S['hl'][2 if len(S['hl'])>3 else 1][1:3]],**({'face':dict(**(dict(fine=1,out=[float(q) for q in (lambda e:(lambda g:g/np.linalg.norm(g))(b.grad(np.array([e]))[0]))(np.array(S['eye'][:3]))],along=[float(q) for q in HEAD[kind].a],line=S['line']) if kind in HEAD else {}),eye=[float(q) for q in S['eye']],nose=[float(q) for q in S['nose']],mouth=[float(q) for q in S['mouth']],pitch=S['pitch'])} if 'eye' in S else {})))
+        c,ey,rig,A,top=paint(kind,b,v,n); M.append(dict(name=kind+lod,v=len(v),n=int(f.size),neck=[float(q) for q in S['neck'][0]],graze=float(A),top=float(top),fz=float(S['fl'][0][2]),hz=float(S['hl'][0][2]),knee=float(S['fl'][2][1] if len(S['fl'])>3 else S['fl'][1][1]),h=float(hi[1]),fore=[float(q) for q in S['fl'][2 if len(S['fl'])>3 else 1][1:3]],hock=[float(q) for q in S['hl'][2 if len(S['hl'])>3 else 1][1:3]],**(dict(nod=float(paint.nod),poll=[float(q) for q in HEAD[kind].P[1:]],axis=[float(q) for q in HEAD[kind].a[1:]]) if kind in HEAD else {}),**({'face':dict(**(dict(fine=1,out=[float(q) for q in (lambda e:(lambda g:g/np.linalg.norm(g))(b.grad(np.array([e]))[0]))(np.array(S['eye'][:3]))],along=[float(q) for q in HEAD[kind].a],line=S['line']) if kind in HEAD else {}),eye=[float(q) for q in S['eye']],nose=[float(q) for q in S['nose']],mouth=[float(q) for q in S['mouth']],pitch=S['pitch'])} if 'eye' in S else {})))
         raw+=pad(np.c_[np.round(v/3*32767),np.zeros(len(v))].astype('<i2').tobytes())+np.c_[np.round(n*127),np.zeros(len(v))].astype('i1').tobytes()+np.c_[np.round(c*255),np.round(ey*255)].astype('u1').tobytes()+np.round(rig*255).astype('u1').tobytes()+pad(f.astype('<u2').tobytes()); print(kind+lod,len(v),f.size//3,round(A,2),flush=True)
 h=json.dumps(M).encode(); h+=b' '*((4-len(h)%4)%4); out=gzip.compress(struct.pack('<I',len(h))+h+raw,9); open(OUT,'wb').write(out); print(len(out)//1024,'KB')
