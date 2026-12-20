@@ -14,7 +14,7 @@
    the same line of sight, so it can be watched from town.
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
-import { PHONE } from './lean.js';
+import { PHONE, OLD } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, Arial, sans-serif', cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, herm = (t, T, h0, v0, h1, v1) => { const s = cl(t / T), a = s * s, b = a * s; return (2 * b - 3 * a + 1) * h0 + (b - 2 * a + s) * T * v0 + (-2 * b + 3 * a) * h1 + (b - a) * T * v1; };
 export const CYCLE = 180, GO = 30, S = 2, OUT = 158;   /* OUT: the new rocket starts rolling to its pad; by then everything else is indoors */
 export function cityBase(K) {
@@ -90,7 +90,7 @@ export function cityBase(K) {
   const SHIP = 38.6, heavy = booster(34, 3.2, skinT('GÉANTE', 1), 0), giant = new THREE.Group(); bells(heavy, 2.8, 20, .34); bells(heavy, 1.2, 4, .4); giant.add(heavy);
   const cart = () => { const g = new THREE.Group(), q = bag(THREE, lite); q.add('m', q.rbox(8, 1, 8, .2), '#f2a81c', 0, .9, 0); for (const x of [-3.2, 3.2]) for (const z of [-3, -1, 1, 3]) q.add('d', q.cyl(.6, .9, 20), '#1a1c20', x, .6, z, 0, 0, P / 2); q.into(g, { m: mats.plain, d: mats.dark }); root.add(g); g.visible = false; return g; }, carts = [cart(), cart(), cart(), cart(), cart()];
   /* finished ships, standing about in the sun */
-  for (const [x, z, a] of [[98, 14, .4], [98, 30, 1.2], [-98, -62, 2.2], [-98, -80, .2]]) { const g = ship.clone(); g.position.set(x, 1.4, z); g.rotation.y = a; root.add(g); const q = bag(THREE, lite); q.add('m', q.cyl(3.6, 1.3, 40), '#5a6068', x, .65, z); q.into(root, { m: mats.metal }); }
+  for (const [x, z, a] of [[98, 14, .4], [98, 30, 1.2], [-98, -62, 2.2], [-98, -80, .2]].slice(0, OLD ? 1 : 4)) { const g = ship.clone(); g.position.set(x, 1.4, z); g.rotation.y = a; root.add(g); const q = bag(THREE, lite); q.add('m', q.cyl(3.6, 1.3, 40), '#5a6068', x, .65, z); q.into(root, { m: mats.metal }); }
   for (const m of [stack, ...sides, giant, ship]) { group.add(m); m.visible = false; m.traverse(o => { o.frustumCulled = false; }); }
 
   /* ---- smoke: big soft puffs, each with its own size; far ones pulled in like the rockets ---- */

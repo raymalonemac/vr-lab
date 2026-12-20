@@ -369,6 +369,24 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.booting #btn-desk { color: #04121c !important; background: var(--accent) !important; } body.booting.asked #btn-desk { animation: bootwait 1.1s ease-in-out infinite alternate; } @keyframes bootwait { to { opacity: .45; } }</style>
 
 <canvas id="gl"></canvas>
+<div id="bar" aria-hidden="true"><i></i></div>
+<style>#bar { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 3px; overflow: hidden; z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .4s .25s; } #bar.on { opacity: 1; transition: none; }
+  #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); box-shadow: 0 0 8px rgba(255,255,255,.35); will-change: transform; }</style>
+<script>
+/* THE RAINBOW BAR, while a place is being made. The page cannot count what is left (it is too busy making it), so the bar goes by how long
+   that same place took here last time, slows near the end, and only closes when the place is really there. It is moved by the browser
+   itself (an animation of transform), so it glides on even while the page is busy. In a headset, where the page's own layer is not seen,
+   index.html's strip under the waiting words reads at(). */
+window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
+window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
+  var ease = function (u) { return u >= 1 ? .94 : .94 * (1 - Math.pow(1 - u, 1.7)); };
+  var B = { get on() { return !!id; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
+    start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
+    soon: function () { if (id && left < 0) left = 3; },   /* the place is made: three pictures of it, and the bar closes */
+    frame: function () { if (left > 0 && --left === 0) B.end(true); },
+    end: function (ok) { if (!id) return; clearTimeout(guard); if (ok === true) { var took = performance.now() - t0; T[id] = Math.round(T[id] ? T[id] * .4 + took * .6 : took); try { localStorage.setItem(K, JSON.stringify(T)); } catch (_) {} } id = null; left = -1; var f = getComputedStyle(i).transform; if (an) an.cancel(); an = i.animate ? i.animate([{ transform: f === 'none' ? 'translateX(-10%)' : f }, { transform: 'translateX(0)' }], { duration: 180, fill: 'forwards' }) : null; el.classList.remove('on'); } };
+  if (window.vrCarried) B.start(window.vrCarried.to || 'ville'); return B; })();
+</script>
 
 <video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <button id="film-son" type="button" hidden aria-label="Le son" title="Le son"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor" stroke="none"/><path class="w" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M15.6 9.6l5 5M20.6 9.6l-5 5"/></svg></button>
@@ -549,7 +567,7 @@ import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fo
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { PHONE, OLD, rest, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -743,6 +761,7 @@ const QUALITY = {
   }
   const force = new URLSearchParams(location.search).get('quality');
   if (force === 'low') low = true; else if (force === 'high') low = false;
+  if (OLD) { low = true; QUALITY.touchPixelRatio = 1; }   /* a fifth-generation iPad: lighter than a Quest 2 */
   if (low) Object.assign(QUALITY, { low: true, minScale: 1.0, maxScale: 1.15, foveation: 1, plaquePx: 768, signPx: 768 });
 })();
 
@@ -2939,6 +2958,7 @@ function hopTo(id) {
   if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
   const from = spaceId; let back = null;
   if (from === 'ville') { viaStreet = true; streetDoor = id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine') streetDoor = id;
+  vrBar.start(id, !!built[id]);
   fadeTo(1, () => {
     finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : null;   /* a door on the street leads back to the street */
     if (id === 'ville' && !built.ville) built.ville = SPACES.ville();
@@ -3124,10 +3144,12 @@ const FADE_S = 0.32;
 const veil = { v: 0, to: 0, then: null };
 /* on the dark while a place is being built: so that nobody thinks it has stopped */
 const waitSign = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = c.getContext('2d'); g.font = '500 54px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e9f2ff'; g.fillText('Un instant, le monde se dessine…', 512, 80, 1000); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 160 / 1024), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1001; m.visible = false; m.raycast = () => {}; m.position.z = -1.2; camera.add(m); return m; })();
-const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12); waitSign.visible = k > 0; if (!k) return; waitSign.material.opacity = k; if (!renderer.xr.isPresenting) { const h = 2 * Math.tan(camera.fov * Math.PI / 360) * 1.2, w = h * camera.aspect; waitSign.scale.setScalar(Math.min(w * .84, .95)); } else waitSign.scale.setScalar(.8); };
-function fadeTo(v, then) { veil.to = v; veil.then = then || null; fade.visible = true; }
+/* the same rainbow bar in a headset: a thin strip under the words */
+const waitBar = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 256, 0); ['#ff3b5c', '#ff9a1f', '#ffe14a', '#37d67a', '#22b8ff', '#6a5cff', '#d04bff'].forEach((k, i) => q.addColorStop(i / 6, k)); g.fillStyle = q; g.fillRect(0, 0, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, .008).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1002; m.raycast = () => {}; m.position.set(-.35, -.1, .001); waitSign.add(m); return m; })();
+const showSign = () => { waitBar.visible = renderer.xr.isPresenting && vrBar.on; if (waitBar.visible) waitBar.scale.x = Math.max(.01, .7 * vrBar.at()); const k = Math.max(0, (veil.v - .88) / .12); waitSign.visible = k > 0; if (!k) return; waitSign.material.opacity = k; if (!renderer.xr.isPresenting) { const h = 2 * Math.tan(camera.fov * Math.PI / 360) * 1.2, w = h * camera.aspect; waitSign.scale.setScalar(Math.min(w * .84, .95)); } else waitSign.scale.setScalar(.8); };
+function fadeTo(v, then) { if (v === 0) vrBar.soon(); veil.to = v; veil.then = then || null; fade.visible = true; }
 function stepFade(dt) {
-  showSign();
+  vrBar.frame(); showSign();
   if (veil.v === veil.to) {
     if (veil.then) { const f = veil.then; veil.then = null; f(); }
     if (veil.v === 0) fade.visible = false;
@@ -3314,8 +3336,12 @@ function faceTheSpace(at) {
   }
 }
 
+let coming = null;
 function enterSpace(id) {
-  if (inSpace || !SPACES[id]) return;
+  if (inSpace || !SPACES[id] || coming) return;
+  /* a place not made yet: the bar first gets onto the screen (two pictures), then the page goes to work */
+  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; vrBar.start(id); let went = false; const go = () => { if (went) return; went = true; coming = null; enterSpace(id); }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 250); return; }
+  vrBar.start(id, !!built[id]);
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
@@ -3387,7 +3413,7 @@ function grabEnd() {
    and the front page should show the lab spinning behind it, not the game */
 function leaveSpaceNow() {
   if (!inSpace || !space) return;
-  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; waitSign.visible = false;
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; waitSign.visible = false; vrBar.end();
   finishLeave(space, true);
 }
 function leaveSpace() {
@@ -3412,6 +3438,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(re
 function changeSeason(k) {
   if (ruled(true)) return; if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
   const was = season(); chooseSeason(k); const said = () => phone.toast({ noel: '🎄', hiver: '❄', printemps: '🌸', ete: '🌻', automne: '🍂' }[season()], nameOf(season()), inSpace && spaceId === 'ville' ? '' : 'Va voir dehors !'); if (season() === was) return said();
+  if (inSpace && spaceId === 'ville') vrBar.start('ville');
   if (inSpace && spaceId === 'ville') return fadeTo(1, () => setTimeout(() => { rebuildPlaces(); said(); fadeTo(0); }, 60));
   if (built.ville) { dismantle(built.ville.group); delete built.ville; } said();
 }
@@ -4800,6 +4827,7 @@ function keepFit() {
 
 let last = 0;
 renderer.setAnimationLoop(now => {
+  if (rest(now, renderer, inSpace ? spaceId : mode)) return;   /* only ever on an old iPad */
   const t = now / 1000;
   const raw = last ? t - last : 0.016;        /* real time, for the fade */
   const dt = Math.min(raw, 0.05);             /* clamped, so nothing lurches */

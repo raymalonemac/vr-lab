@@ -18,7 +18,7 @@
 import { dogs as makePack } from './beasts.js';
 import { streetTalk } from './city-talk.js';
 import { crowd, castFor, COLS, lookOf, lampLit } from './people/crowd.js';
-import { PHONE } from './lean.js';
+import { PHONE, OLD } from './lean.js';
 import { snowy } from './season.js';
 import { wrapOf } from './city-rink.js';
 
@@ -36,19 +36,19 @@ export function people(K) {
     p.cast = o.apron ? 'waiter' : castFor({ kid: o.kid }, rnd, used); const c = COLS[p.cast]; if (c) { [p.skin, p.top, p.legs, p.hair] = c; p.bald = false; p.coat = false; p.long = /^f|^k[235]/.test(p.cast); p.look = seen[p.cast] = (seen[p.cast] ?? -1) + 1; const L = lookOf(p.cast, p.look); if (L) { p.hair = L.hair || p.hair; if (L.top) { const one = c[1] === c[2]; p.top = L.top; p.legs = one ? L.top : L.legs; } } } p.style = Math.floor(rnd() * 4); if (snowy() && p.cast !== 'waiter' && c) { p.wrap = wrapOf(folk.length + 7, p.cast); p.top = p.wrap.coat; p.legs = p.wrap.legs; if (p.wrap.hat) p.hair = p.wrap.hat; }   /* a coat, a hat and a scarf, in the snow */
     folk.push(p); return p; };
   const laneZ = [RW + 2.15, RW + 2.6, RW + 3.05];
-  const nWalk = low ? 14 : 30;
+  const nWalk = OLD ? 5 : low ? 14 : 30;
   for (let i = 0; i < nWalk; i++) { const side = i % 2 ? 1 : -1, dir = rnd() < .5 ? 1 : -1, lz = pick(laneZ);
     const p = person({ mode: 'walk', side, dir, lz, x: (rnd() * 2 - 1) * (LEN + 20), z: side * lz, v0: 1.05 + rnd() * .6 }); p.v = p.v0; p.yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
     if (i % 9 === 4) { p.v0 = 1.0; const k = person({ mode: 'kid', kid: 1, lead: p, top: pick(['#e84a7a', '#f2c230', '#3ad0ff', '#7dff9a', '#b04adf']) }); k.x = p.x; k.z = p.z; }
     if (i === 3 || i === 12) p.dog = { ph: 0, col: i === 3 ? '#d9a44a' : '#3a2c22' }; }
   const stand = (x, z, yaw, o = {}) => person(Object.assign({ mode: 'stand', x, z, yaw }, o));
   { const v = spots.vendor; if (v) { stand(v.x, -(RW + .78), Math.PI, { top: '#e9e6dc', apron: 1 }); stand(v.x - .25, -(RW + 2.1), 0); stand(v.x + .55, -(RW + 2.3), .25); } }
-  for (const w of spots.wait || []) { stand(w.x - w.side * .6, w.side * (RW + 1.55), w.side > 0 ? Math.PI : 0, { mode: 'sit', seat: .47 }); stand(w.x + 2.5, w.side * (RW + 1.5), w.side > 0 ? Math.PI * .9 : .2); stand(w.x - 2.9, w.side * (RW + 1.2), w.side > 0 ? Math.PI * 1.2 : -.3); }
-  (spots.bench || []).forEach((b, i) => { if (i % 2) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });   /* one place always left free, to sit */
+  for (const w of spots.wait || []) { stand(w.x - w.side * .6, w.side * (RW + 1.55), w.side > 0 ? Math.PI : 0, { mode: 'sit', seat: .47 }); if (OLD) continue; stand(w.x + 2.5, w.side * (RW + 1.5), w.side > 0 ? Math.PI * .9 : .2); stand(w.x - 2.9, w.side * (RW + 1.2), w.side > 0 ? Math.PI * 1.2 : -.3); }
+  (spots.bench || []).forEach((b, i) => { if (i % (OLD ? 5 : 2)) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });   /* one place always left free, to sit */
   const shop = id => shops.find(s => s.id === id);
   { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, Math.PI / 2 - .25, { talk: 1 }); stand(s.door.x + 2.55, z + .15, -Math.PI / 2 - .05, { talk: 1 });   /* face to face */ stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
-  { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = 0; i < 4; i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
-  for (const id of ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
+  { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = OLD ? 1 : 0; i < (OLD ? 3 : 4); i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
+  for (const id of OLD ? ['arcade'] : ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
   if (spots.subway) stand(spots.subway.x - 2.6, spots.subway.z + 1.5, Math.PI / 2);
 
   /* ---- what they say when you come near ---- */
@@ -75,7 +75,7 @@ export function people(K) {
   const part = (mesh, idx, px, py, pz, rx, sx, sy, sz, rz = 0) => { L.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, 0, rz)), sc.set(sx, sy, sz)); mesh.setMatrixAt(idx, L.premultiply(R)); };
   /* the near ones, as real people: the closest few within reach, each lent a body while it is close */
   ticks.push(() => { lampLit.value = K.isDay && !K.isDay() ? .42 : 0; });
-  const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const near = crowd({ THREE, parent: group, camera, low }), PH = PHONE, MAX = OLD ? 3 : low ? 7 : PH ? 12 : 26, REACH = low ? 13 : PH ? 20 : 36; let sortAt = 0; const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const lend = t => { if (t < sortAt && sortAt - t < 1) return; sortAt = t + .3; for (const p of folk) p.away = Math.hypot(p.x - cam.x, p.z - cam.z); const L = folk.slice().sort((a, b) => a.away - b.away); L.forEach((p, i) => { const want = i < MAX && p.away < REACH + (p.live ? 3 : 0) && cam.y < 25;
     if (want && !p.live) p.live = near.add(p.cast, { look: p.look, wrap: p.wrap, mode: p.mode === 'sit' ? 'sit' : 'stand', scale: p.kid ? p.s * 1.2 : p.s, style: p.style, seed: p.sway / 6.28, talk: p.talk, ph: p.ph }); else if (!want && p.live) { near.remove(p.live); p.live = null; } }); };
   const follow = p => { const l = p.live; l.x = p.x; l.y = p.y; l.z = p.z; l.yaw = p.yaw; l.v = p.v; l.mode = p.mode === 'sit' ? 'sit' : p.v > .05 ? 'walk' : 'stand'; l.seat = p.seat || .47; if (p.speaking) { if (p.mode !== 'sit') l.yaw = Math.atan2(cam.x - p.x, cam.z - p.z); l.talk = 1; l.told = 1; } else if (l.told) { l.told = 0; l.talk = p.talk; } };   /* whoever speaks to you turns to you */
