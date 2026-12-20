@@ -549,7 +549,7 @@ import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fo
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, drop, dismantle, lighter } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { PHONE, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -3341,7 +3341,7 @@ function enterSpace(id) {
     talkEnd(); document.getElementById('word').hidden = true;
     company.goto(id);
     hudText();
-    if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); }   /* the studio is out of sight: it comes back by itself when looked at */
+    if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root)]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
     fadeTo(0);
   });
 }
@@ -3430,6 +3430,7 @@ setInterval(() => {
   fadeTo(1, () => setTimeout(() => { if (inSpace && spaceId === 'ville') rebuildPlaces(); fadeTo(0); }, 60));
 }, 500);
 function finishLeave(going, now) {
+  if (PHONE) unstow();
   {
     inSpace = false; if (toolsOut) { toolsOut = false; for (const w of [miniPanel, miniRemote, rayUsers]) if (w && w.setOpen) w.setOpen(false); }
     grabbed = null;
