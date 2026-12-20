@@ -1,6 +1,13 @@
 // signs, shops, vehicles, rides, metro, base
 Monter à bord ¦ Board ¦ Subir a bordo ¦ 登船 ¦ 乗りこむ
 MONTER À BORD ¦ BOARD ¦ SUBIR A BORDO ¦ 登船 ¦ 乗りこむ
+LANCER UNE FUSÉE ¦ LAUNCH A ROCKET ¦ LANZAR UN COHETE ¦ 发射火箭 ¦ ロケット発射
+Lancer une fusée ¦ Launch a rocket ¦ Lanzar un cohete ¦ 发射火箭 ¦ ロケットを打ち上げる
+Décollage dans 30 secondes ¦ Liftoff in 30 seconds ¦ Despegue en 30 segundos ¦ 30 秒后升空 ¦ 30秒後に打ち上げ
+C’EST NOTÉ ! ¦ GOT IT! ¦ ¡ANOTADO! ¦ 收到！ ¦ りょうかい！
+Dès que la rampe est libre ¦ As soon as the pad is free ¦ En cuanto la rampa esté libre ¦ 发射台一空就发射 ¦ 発射台が空いたらすぐ
+C’EST PARTI ! ¦ HERE WE GO! ¦ ¡ALLÁ VAMOS! ¦ 出发！ ¦ いくよ！
+Regarde la fusée ¦ Watch the rocket ¦ Mira el cohete ¦ 看火箭 ¦ ロケットを見て
 BASE ÉTOILE ¦ STAR BASE ¦ BASE ESTRELLA ¦ 星际基地 ¦ スターベース
 FUSÉES GÉANTES ¦ GIANT ROCKETS ¦ COHETES GIGANTES ¦ 巨型火箭 ¦ 巨大ロケット
 Un tour dans l’espace · 4 minutes ¦ A trip to space · 4 minutes ¦ Un viaje al espacio · 4 minutos ¦ 太空之旅 · 4 分钟 ¦ 宇宙旅行 · 4分
