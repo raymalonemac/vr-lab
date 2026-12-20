@@ -104,7 +104,7 @@ export function makeCompany({
   let told = null;                  /* the space I last announced, if I had to */
   let tellTimer = 0;
   const placeOf = id => where.get(id) || (net && net.room) || 'lab';
-  const visible = id => !!net && placeOf(id) === net.space;
+  const visible = id => !!net && net.space !== 'detente' && placeOf(id) === net.space;   /* the relaxation room: everybody has it to themselves */
   const near = () => { let n = 0; for (const id of net.peers.keys()) if (visible(id)) n++; return n; };
 
   /* bring the bodies and voices in line with who is here */

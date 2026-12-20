@@ -146,6 +146,10 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #btn-out, #btn-view, #btn-up, #btn-down, #btn-phone, #btn-sound { transition: opacity .25s ease; }
   body.bare:not(.phone-up) #btn-out, body.bare:not(.phone-up) #btn-view, body.bare:not(.phone-up) #btn-up, body.bare:not(.phone-up) #btn-down, body.bare:not(.phone-up) #btn-phone, body.bare:not(.phone-up) #btn-sound { opacity: 0 !important; transition-duration: .12s; }
   body.bare #btn-out, body.bare #btn-view { pointer-events: none; }
+  /* the relaxation room: nothing on the screen at all, but one small key for a few seconds after a touch */
+  body.calme #pad, body.calme #hud, body.calme #btn-phone, body.calme #btn-sound, body.calme #btn-avatar, body.calme #btn-lang, body.calme .phone-key { display: none !important; }
+  #btn-calme { position: fixed; z-index: 30; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 9px 20px; border-radius: 22px; border: 1px solid rgba(255,255,255,.5); background: rgba(20,18,46,.5); color: #fff; font: 600 14px var(--face, "Avenir Next", sans-serif); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  body.calme #btn-calme.on { opacity: .9; pointer-events: auto; }
   body.bare #btn-home, body.bare #btn-gyro, body.bare #btn-avatar { pointer-events: none; }
 
   /* the avatar button: on a desk or a phone, opens the dressing room */
@@ -494,6 +498,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 <div id="idle" hidden role="status"><b>Tu es toujours là ?</b><span></span></div>
 <div id="turn"><div><i>📱</i>Tourne ton appareil à l’horizontale<br>pour entrer dans la ville.</div></div>
 <button id="btn-out" hidden>Sortir</button>
+<button id="btn-calme">Sortir</button>
 <button id="btn-view" hidden>Vue arrière</button>
 <div id="pad">
   <div id="go"></div>
@@ -3013,7 +3018,7 @@ function hopTo(id) {
     if (OLD && id === 'ville' && !built.ville) { cover('ville'); painted(on); } else on();
   });
 }
-const HEAVY = new Set(['pluuume', 'pub', 'roll', 'synapse', 'voix', 'cabine', 'caverne', 'detente', 'quatre', 'flash', 'arcade', 'metro', 'orbite']);
+const HEAVY = new Set(['pluuume', 'pub', 'roll', 'synapse', 'voix', 'cabine']);
 let streetDoor = null;   /* the door you took off the street, so you come back out of that one */
 const wayOut = () => { if (inSpace && spaceId !== 'ville' && viaStreet && SPACES.ville) hopTo('ville'); else { viaStreet = false; leaveSpace(); } };
 /* the pub's word, checked against its hash and never kept (children may use the same headset) */
@@ -3418,7 +3423,7 @@ function enterSpace(id) {
     talkEnd(); document.getElementById('word').hidden = true;
     company.goto(id);
     hudText();
-    if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root)]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
+    if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root), ...(OLD ? Object.entries(built).filter(([k, q]) => q !== space && k !== 'ville').map(([, q]) => q.group) : [])]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
     fadeTo(0);
   });
 }
@@ -4847,6 +4852,9 @@ function starWatch() {
   const key = on && padShown; if (btnRoom.hidden === key) btnRoom.hidden = !key;
   if (on !== wasDrift) { wasDrift = on; if (hud) hud.classList.remove('fade'); hudText(); }
 }
+{ const k = document.getElementById('btn-calme'); let off = 0, was = false; const show = () => { if (!document.body.classList.contains('calme')) return; k.classList.add('on'); clearTimeout(off); off = setTimeout(() => k.classList.remove('on'), 4500); };
+  for (const e of ['pointerdown', 'touchstart', 'keydown']) addEventListener(e, show, { passive: true, capture: true }); k.addEventListener('click', e => { e.stopPropagation(); if (inSpace && space && space.calm) { k.classList.remove('on'); wayOut(); } });
+  setInterval(() => { const c = !!(inSpace && space && space.calm && mode === 'desktop'); if (c !== was) { was = c; document.body.classList.toggle('calme', c); k.classList.remove('on'); } }, 200); }
 btnRoom.addEventListener('click', () => { if (drifting()) { clickSound(); backToRoom(); } });
 
 function fitCamera() {

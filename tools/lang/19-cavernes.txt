@@ -27,6 +27,4 @@ LA BULLE ¦ THE BUBBLE ¦ LA BURBUJA ¦ 泡泡屋 ¦ バブル
 FLOTTER · RESPIRER · RÊVER ¦ FLOAT · BREATHE · DREAM ¦ FLOTAR · RESPIRAR · SOÑAR ¦ 漂浮 · 呼吸 · 做梦 ¦ 浮かぶ · 息をする · 夢を見る
 La salle de détente ¦ The relaxation room ¦ La sala de relajación ¦ 放松室 ¦ リラックスルーム
 En train de flotter ¦ Floating ¦ Flotando ¦ 正在漂浮 ¦ 浮かんでいる
-regarde où tu veux flotter et avance ¦ look where you want to float and move forward ¦ mira hacia donde quieres flotar y avanza ¦ 看向想去的地方，然后前进 ¦ 行きたいほうを見て進もう
-touche une lumière ¦ touch a light ¦ toca una luz ¦ 碰一碰光球 ¦ 光にさわってみよう
 Revenir ¦ Go back ¦ Volver ¦ 返回 ¦ もどる
