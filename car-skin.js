@@ -7,7 +7,8 @@
 
      carSkin(material, { salt, flat })   flat: plain colours, not vertex ones
    --------------------------------------------------------------------------- */
-export function carSkin(m, { salt = false, dirt = 1 } = {}) { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.envMapIntensity = 1; m.onBeforeCompile = function (sh, r) { was.call(this, sh, r);
+import { FLAT } from './lean.js';
+export function carSkin(m, { salt = false, dirt = 1 } = {}) { if (FLAT) return m; const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.envMapIntensity = 1; m.onBeforeCompile = function (sh, r) { was.call(this, sh, r);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCp; varying vec3 vCn; varying float vLac;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCp = position; vCn = normal; vLac = step( 2.96, color.r + color.g + color.b );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vCp; varying vec3 vCn; varying float vLac; float ckR = .5, ckM = 0.;

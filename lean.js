@@ -11,6 +11,7 @@ export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: c
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
 export const MID = PHONE && !!globalThis.vrMid;   /* the medium version, worked out at the same place */
+export const FLAT = PHONE && (!!globalThis.vrOld || !!globalThis.vrMid);   /* both: no photographs, plain colours (photo.js, photo-lay.js) */
 export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of index.html, before anything loads */
 /* A picture just painted goes to the chip at once and its canvas is let go, before the next one is painted: an iPhone also
    allows a page only so much canvas at a time (some 384 MB), and past it every new one comes out black. One step behind,
@@ -67,7 +68,7 @@ void oldMirror( const in vec3 radiance, const in vec3 irradiance, const in vec3 
 #define RE_IndirectSpecular oldMirror
 `;
   C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace(/(vec3 getIBLRadiance\([^{]*\{)/, '$1\n\treturn vec3( 0.0 );\n');
-  if (OLD) C.normal_fragment_maps = '';   /* the medium one keeps the grain of brick and wood */
+  C.normal_fragment_maps = '';
   const F = THREE.Frustum.prototype, real = F.intersectsObject, s = new THREE.Sphere(), eye = new THREE.Vector3(); let at = -1;
   F.intersectsObject = function (o) { if (!real.call(this, o)) return false; const b = o.boundingSphere || o.geometry.boundingSphere; if (!b) return true; const n = performance.now(); if (n - at > 8) { at = n; eye.setFromMatrixPosition(camera.matrixWorld); } s.copy(b).applyMatrix4(o.matrixWorld); return s.radius > s.center.distanceTo(eye) * (OLD ? .008 : .004); }; }
 /* in each place, only its two strongest lamps are worked out; the soft light all round makes up for the others */

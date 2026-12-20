@@ -7,15 +7,15 @@
    water: the great green steel bridge, or stone arches.
    Reads the land's own plan (city-land.js): ROADS, LV (heights), BRIDGES.
    --------------------------------------------------------------------------- */
-import { photo as photoT } from './photo.js';
+import { photo as photoT, dot } from './photo.js';
 import { LAY } from './photo-lay.js';
 import { snowy, festive } from './season.js';
 import { bag } from './mesh-bag.js';
-import { PHONE } from './lean.js';
+import { PHONE, FLAT } from './lean.js';
 const P = Math.PI;
 export function cityRoads(K, W) {
   const { THREE, group, low, ticks, C, halo } = K, { RY } = C, lite = low || PHONE, snow = snowy(), { ROADS, LV, BRIDGES, raw, inTown, nearRoad } = W;
-  const L = new THREE.TextureLoader(), photo = u => { const t = L.load(new URL('./land/' + u, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lite ? 4 : K.aniso || 8; return t; }, roadT = photo('road.jpg'), detT = photo('detail.jpg');
+  const L = new THREE.TextureLoader(), photo = u => { const t = L.load(new URL('./land/' + u, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lite ? 4 : K.aniso || 8; return t; }, roadT = photo('road.jpg'), detT = FLAT ? dot(THREE, '#7f7f71', false) : photo('detail.jpg');
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o }), steel = std({ roughness: .5, metalness: .35, envMapIntensity: .5 }), galv = std({ roughness: .42, metalness: .8, envMapIntensity: .8, side: THREE.DoubleSide }), plain = std({ roughness: .9, envMapIntensity: .15 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const near = [], SEE = low ? 260 : PHONE ? 320 : 620, side = (R, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; };
 

@@ -7,14 +7,18 @@
      pattern('brick-old')                  a small neutral picture, ready at once, for painting walls with
      skyEnv(THREE, 'day')                  the sky's own light, for reflections (bright parts brighter than white)
    --------------------------------------------------------------------------- */
-import { PHONE, POCKET } from './lean.js';
+import { PHONE, POCKET, FLAT } from './lean.js';
 const url = n => new URL('./photo/' + n, import.meta.url).href, pics = new Map();
 const load = n => { let p = pics.get(n); if (!p) { const i = new Image(); p = { i, ok: false }; p.then_ = new Promise(r => { i.onload = () => { p.ok = true; r(i); }; i.onerror = () => r(null); }); i.src = url(n); pics.set(n, p); } return p; };
 /* the few small pictures the painted walls need before they can be drawn: waited for, but never longer than this */
 const CORE = [], ENVP = Promise.all(['env-day.png', 'env-room.png'].map(n => load(n).then_));
 await Promise.race([Promise.all([...CORE, ENVP]), new Promise(r => setTimeout(r, 3500))]);
 export const pattern = n => { const p = pics.get(n + '-p.jpg'); return p && p.ok ? p.i : null; };
+/* on the older iPads nothing is photographed: each stuff is its own average colour, one dot large. Nothing to fetch, nothing to keep, nothing to filter */
+const MEANS = { asphalt: '#717274', bark: '#7d6e49', 'brick-cream': '#a7a291', 'brick-old': '#7a6a64', 'brick-red': '#927664', 'brick-rose': '#90807a', 'brick-tan': '#827973', carpet: '#b2a78b', concrete: '#5e6366', 'course-old': '#8e9090', 'course-red': '#8c8c8c', grain: '#818181', grass: '#3b4f23', gravel: '#888378', litter: '#635c56', marble: '#acaeb6', parquet: '#503a2a', plaster: '#bebfb9', rock: '#8b8a87', slabs: '#727272', snow: '#d8e8f6', 'wood-dark': '#423023', 'wood-light': '#9a7f64', wood: '#846140' }, dots = new Map();
+export const dot = (THREE, c, srgb = true) => { const k = c + srgb; if (!dots.has(k)) { const v = parseInt(c.slice(1), 16), t = new THREE.DataTexture(new Uint8Array([v >> 16, v >> 8 & 255, v & 255, 255]), 1, 1); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; dots.set(k, t); } return dots.get(k); };
 export function photo(THREE, name, { srgb = true, rx = 1, ry = rx, aniso = 4, max = 0 } = {}) {
+  if (FLAT && (name.endsWith('-n') || MEANS[name])) return dot(THREE, name.endsWith('-n') ? '#8080ff' : MEANS[name], srgb && !name.endsWith('-n'));
   const c = document.createElement('canvas'); c.width = c.height = 2; { const g = c.getContext('2d'); g.fillStyle = srgb ? '#8a8a88' : '#8080ff'; g.fillRect(0, 0, 2, 2); }
   const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = aniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
   load(name + '.jpg').then_.then(i => { if (!i) return; let im = i; const m = max || (POCKET ? 384 : PHONE ? 512 : 1024); if (i.width > m) { im = document.createElement('canvas'); im.width = m; im.height = Math.round(i.height * m / i.width); const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, im.width, im.height); } t.dispose(); t.source = new (THREE.TextureSource || THREE.Source)(im); t.needsUpdate = true; });

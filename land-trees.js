@@ -10,10 +10,12 @@
    F.tint(kind, n)         → the colour of the n-th tree's leaves
    --------------------------------------------------------------------------- */
 const P = Math.PI, TAU = P * 2;
+import { dot } from './photo.js';
+import { FLAT } from './lean.js';
 export const KIND = { maple: 0, ash: 1, birch: 2, spruce: 3, pine: 4, bush: 5 };
 export function trees(THREE, { lite = false, snow = false, leaves = ['#5f7f36'], renderer = null } = {}) {
   const V = THREE.Vector3, L = new THREE.TextureLoader(), load = (u, srgb) => { const t = L.load(new URL('./land/' + u, import.meta.url).href); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = lite ? 2 : 4; return t; };
-  const leafT = load('leaves.webp'), barkT = load('bark.jpg', 1); barkT.wrapT = THREE.RepeatWrapping;
+  const leafT = load('leaves.webp'), barkT = FLAT ? dot(THREE, '#71665a') : load('bark.jpg', 1); barkT.wrapT = THREE.RepeatWrapping;
   const uBake = { value: 0 }, uWind = { value: 0 };
   /* leaves: the photograph gives the shape and the light and dark; the colour comes with each tree */
   const leafM = new THREE.MeshLambertMaterial({ map: leafT, alphaTest: .4, side: THREE.DoubleSide });

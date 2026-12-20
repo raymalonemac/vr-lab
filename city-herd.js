@@ -7,7 +7,7 @@
      K.herd = [{ kind, x, z, yaw, s, run? }]     filled by city-park.js
      run(t) → { x, z, yaw, v }                   for those always on the move
    --------------------------------------------------------------------------- */
-import { PHONE, OLD, MID } from './lean.js';
+import { PHONE, OLD, MID, FLAT } from './lean.js';
 import { snowy } from './season.js';
 import { wrapOf } from './city-rink.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
@@ -57,7 +57,7 @@ export function cityHerd(K) {
           hp.x += aRig.w * .10 * uS * sin( uT * 2.3 + instanceMatrix[3].z ); }`;
       mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCol, aRig, iA; attribute vec3 iT; uniform float uT, uS; uniform vec2 uNk; uniform vec4 uLg, uKn; varying vec4 vC; varying vec3 vB, vBn;').replace('#include <beginnormal_vertex>', 'vec3 hn = normal;\n' + deform + '\nvec3 objectNormal = hn; vC = vec4( aCol.rgb * mix( iT, vec3( 1. ), aCol.a ), aCol.a ); vB = position; vBn = normal;').replace('#include <begin_vertex>', 'vec3 transformed = hp;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC; varying vec3 vB, vBn; uniform float uWool; float hh( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); } float hn3( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3. - 2. * f ); return mix( mix( mix( hh( i ), hh( i + vec3( 1, 0, 0 ) ), f.x ), mix( hh( i + vec3( 0, 1, 0 ) ), hh( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hh( i + vec3( 0, 0, 1 ) ), hh( i + vec3( 1, 0, 1 ) ), f.x ), mix( hh( i + vec3( 0, 1, 1 ) ), hh( i + 1. ), f.x ), f.y ), f.z ); }')
-          .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec3 c = pow( vC.rgb, vec3( 2.2 ) ); float fd = 1. - smoothstep( 4., 22., length( vViewPosition ) ); float f = hn3( vB * vec3( 150., 70., 34. ) ) * .6 + hn3( vB * vec3( 330., 190., 80. ) ) * .4, b = hn3( vB * 5.5 ); if ( uWool > .5 ) f = hn3( vB * 95. ) * .6 + hn3( vB * 210. ) * .4; diffuseColor.rgb = c * mix( 1., ( .58 + .84 * f ), fd * ( 1. - vC.a ) ) * ( .88 + .24 * b ) * ( .72 + .28 * smoothstep( -.9, .4, vBn.y ) ); }`)
+          .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec3 c = pow( vC.rgb, vec3( 2.2 ) ); float fd = 1. - smoothstep( 4., 22., length( vViewPosition ) ); ${FLAT ? 'float f = .5, b = .5;' : `float f = hn3( vB * vec3( 150., 70., 34. ) ) * .6 + hn3( vB * vec3( 330., 190., 80. ) ) * .4, b = hn3( vB * 5.5 ); if ( uWool > .5 ) f = hn3( vB * 95. ) * .6 + hn3( vB * 210. ) * .4;`} diffuseColor.rgb = c * mix( 1., ( .58 + .84 * f ), fd * ( 1. - vC.a ) ) * ( .88 + .24 * b ) * ( .72 + .28 * smoothstep( -.9, .4, vBn.y ) ); }`)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, .12, step( .5, vC.a ) );'); }; mat.customProgramCacheKey = () => 'herd';
       const im = new THREE.InstancedMesh(g, mat, N); im.count = 0; im.frustumCulled = false; im.raycast = () => {}; im.name = 'herd-' + m.name; group.add(im); ((out[name] ??= {})[far ? 'far' : 'near'] = { im, A, T, N, m }); }
     if (out.stag && out.deer) for (const k of ['near', 'far']) out.stag[k].m.graze = out.deer[k].m.graze * .72; kinds = out; };

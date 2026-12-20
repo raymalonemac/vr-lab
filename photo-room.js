@@ -7,10 +7,11 @@
      plaster(THREE, material, w, h)    a wall or a ceiling gets its grain, and its corners their shade
      grain(THREE, shader)              for soft.js: every brown thing is wood, the rest is never quite smooth
    --------------------------------------------------------------------------- */
+import { FLAT } from './lean.js';
 import { photo } from './photo.js';
 import { LAY } from './photo-lay.js';
 const pics = new WeakMap(), pic = (THREE, n, o) => { let m = pics.get(THREE); if (!m) pics.set(THREE, m = {}); return m[n] ??= photo(THREE, n, o); };
-export const LIGHT = typeof navigator !== 'undefined' && (/Quest 2\b/.test(navigator.userAgent) || /quality=low/.test(location.search));
+export const LIGHT = FLAT || typeof navigator !== 'undefined' && (/Quest 2\b/.test(navigator.userAgent) || /quality=low/.test(location.search));
 const MEAN = { wood: 'vec3( .236, .120, .048 )', marble: 'vec3( .426, .434, .479 )', concrete: 'vec3( .113, .124, .132 )' };
 /* how dark it gets toward the edge of a surface: light reaches a corner badly */
 const EDGE = 'varying vec2 vEd; varying vec2 vEh; float edgeShade() { vec2 d = vEh - abs( vEd ); return ( 1. - .30 * exp( -d.x / .28 ) ) * ( 1. - .30 * exp( -d.y / .28 ) ) * ( 1. - .10 * exp( -min( d.x, d.y ) / 1.1 ) ); }\n';
@@ -21,7 +22,7 @@ export function realFloor(THREE, { kind = 'wood', c1 = '#888', c2 = '#222', per 
   const cell = kind === 'marble' ? per : per / 2;
   m.onBeforeCompile = sh => { edgeV(sh, w, d); Object.assign(sh.uniforms, { uPic: { value: map }, uPn: { value: nrm }, uA: { value: A }, uB: { value: B } });
     const HEAD = `#include <common>\nvarying vec3 vRw; uniform sampler2D uPic, uPn; uniform vec3 uA, uB; vec3 fN = vec3( 0. ); float fR = 0.;\n${LAY}${EDGE}`;
-    const body = kind === 'wood' ? `{ vec2 uv = vRw.xz / vec2( 3.6, 2.2 ); vec3 q = layCells( uPic, uv, vec2( 4., 16. ), 1. ).rgb / ${MEAN.wood}; float l = dot( q, vec3( .3, .5, .2 ) ); vec3 t = mix( vec3( l ), q, .5 ); diffuseColor.rgb = uA * 1.05 * ( .12 + .88 * t ); vec3 n = layCells( uPn, uv, vec2( 4., 16. ), 1. ).rgb * 2. - 1.; fN = vec3( n.x, 0., -n.y ) * .55; fR = ( 1. - l ) * .14; }`
+    const body = kind === 'wood' ? `{ vec2 uv = vRw.xz / vec2( 3.6, 2.2 ); vec3 q = layCells( uPic, uv, vec2( 4., 16. ), 1. ).rgb / ${MEAN.wood}; float l = dot( q, vec3( .3, .5, .2 ) ); vec3 t = mix( vec3( l ), q, .5 ); diffuseColor.rgb = uA * 1.05 * ( .12 + .88 * t )${FLAT ? ' * ( .88 + .24 * layH( floor( uv * vec2( 4., 16. ) + vec2( layH( vec2( floor( uv.y * 16. ), 17. ) ) * 7., 0. ) ) ) )' : ''}; vec3 n = layCells( uPn, uv, vec2( 4., 16. ), 1. ).rgb * 2. - 1.; fN = vec3( n.x, 0., -n.y ) * .55; fR = ( 1. - l ) * .14; }`
       : `{ vec2 p = ( vRw.xz + ${(cell / 2).toFixed(3)} ) / ${cell.toFixed(3)}, id = floor( p ), f = p - id; vec2 e = min( f, 1. - f ) * ${cell.toFixed(3)}; float a = fwidth( vRw.x ) + fwidth( vRw.z ), dd = min( e.x, e.y ), gr = ( 1. - smoothstep( .0022, .0034 + a * .7, dd ) ) * min( 1., .010 / a );
          vec2 h = layH2( id + 7. ), uv = ( h.x < .5 ? f : f.yx ) * ${(cell / (kind === 'tile' ? 2.4 : 1.9)).toFixed(3)} + h * 13.; vec2 dx = dFdx( vRw.xz ) * ${(1 / (kind === 'tile' ? 2.4 : 1.9)).toFixed(3)}, dy = dFdy( vRw.xz ) * ${(1 / (kind === 'tile' ? 2.4 : 1.9)).toFixed(3)};
          vec3 q = textureGrad( uPic, uv, dx, dy ).rgb / ${MEAN[name]}; float l = dot( q, vec3( .333 ) ); vec3 base = ${kind === 'check' ? 'mod( id.x + id.y, 2. ) > .5 ? uB : uA' : 'uA'}; base *= .95 + .10 * layH( id + 2. );
@@ -30,7 +31,7 @@ export function realFloor(THREE, { kind = 'wood', c1 = '#888', c2 = '#222', per 
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', HEAD).replace('#include <map_fragment>', body + '\ndiffuseColor.rgb *= .95 + .1 * layM( vRw.xz / 2.3 ); diffuseColor.rgb *= edgeShade();').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + fR + .10 * ( layM( vRw.xz * 1.3 + 4. ) - .5 ), .05, 1. );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( fN, 0. ) ).xyz );'); };
   m.customProgramCacheKey = () => 'floor' + kind + cell; m.userData.real = 1; return m; }
 /* a wall, its own drawing kept: fine trowelled relief, uneven tone, shaded corners */
-export function plaster(THREE, m, w, h, ENV = null) { if (!m || !m.isMeshStandardMaterial || m.userData.real || m.transparent) return m; m = m.clone(); m.userData.real = 1; if (ENV && !m.envMap) { m.envMap = ENV; m.envMapIntensity = .6; } const was = m.onBeforeCompile, pn = pic(THREE, 'plaster-n', { aniso: 4, srgb: false });
+export function plaster(THREE, m, w, h, ENV = null) { if (FLAT || !m || !m.isMeshStandardMaterial || m.userData.real || m.transparent) return m; m = m.clone(); m.userData.real = 1; if (ENV && !m.envMap) { m.envMap = ENV; m.envMapIntensity = .6; } const was = m.onBeforeCompile, pn = pic(THREE, 'plaster-n', { aniso: 4, srgb: false });
   m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); edgeV(sh, w, h); sh.uniforms.uPn = { value: pn };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRw; uniform sampler2D uPn;\n${LAY}${EDGE}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= ( .93 + .14 * layM( vEd / 1.7 + vRw.xy ) ) * edgeShade();').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 q = layFree( uPn, vEd / 1.6 ).rgb * 2. - 1.; vec3 T = normalize( dFdx( -vViewPosition ) * dFdy( vEd.y ) - dFdy( -vViewPosition ) * dFdx( vEd.y ) ); T *= sign( dFdx( vEd.x ) * dFdy( vEd.y ) - dFdy( vEd.x ) * dFdx( vEd.y ) ); vec3 Bt = cross( normal, T ); normal = normalize( normal + ( T * q.x + Bt * q.y ) * .5 ); }`); };
   m.customProgramCacheKey = () => 'plaster'; return m; }

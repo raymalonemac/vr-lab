@@ -374,7 +374,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
 (function () { var st = new URLSearchParams(location.search).get('style'); if (!st) { document.body.classList.add('studio'); document.body.style.setProperty('--accent', '#19d3ff'); document.body.style.setProperty('--accent-2', '#0a6cff'); document.documentElement.style.background = '#05060a'; }
   document.body.classList.add('booting'); })();
 </script>
-<style>body.booting #btn-vr, body.booting #t-raycode, #gate #t-code, #gate #t-codemsg { display: none !important; }
+<style>body.booting #btn-vr, #gate #t-code, #gate #t-codemsg { display: none !important; }
   body.booting #btn-desk { color: #04121c !important; background: var(--accent) !important; } body.booting.asked #btn-desk { animation: bootwait 1.1s ease-in-out infinite alternate; } @keyframes bootwait { to { opacity: .45; } }</style>
 
 <canvas id="gl"></canvas>
@@ -456,9 +456,12 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
    iPad takes ten seconds and more to fetch it again: the card used to stand there empty). Entrer pressed too early is remembered and done as
    soon as the lab is ready; if the lab could not be fetched, the page tries once more by itself. The module takes all this over. */
 (function () { var B = document.body; if (window.vrCarried) return; var l = new URLSearchParams(location.search).get('lang'), W = { fr: ['Ton nom, pour la salle', 'Entrer', 'Un instant…'], en: ['Your name', 'Enter', 'One moment…'], es: ['Tu nombre', 'Entrar', 'Un momento…'], zh: ['你的名字', '进入', '请稍等…'], ja: ['きみの名前', '入る', 'ちょっと待って…'] };
-  try { if (!W[l]) l = localStorage.getItem('vrlab.lang'); } catch (_) {} if (!W[l]) l = 'fr'; var w = W[l], box = document.getElementById('t-name'), go = document.getElementById('btn-desk'), L = document.getElementById('t-langs'); box.placeholder = w[0]; go.textContent = w[1];
+  try { if (!W[l]) l = localStorage.getItem('vrlab.lang'); } catch (_) {} if (!W[l]) l = 'fr'; var w = W[l], box = document.getElementById('t-name'), go = document.getElementById('btn-desk'), L = document.getElementById('t-langs'); box.placeholder = w[0]; go.textContent = window.vrEnter = w[1];
   [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['zh', '中文'], ['ja', '日本語']].forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.lang = a[0]; b.textContent = a[1]; b.setAttribute('aria-pressed', a[0] === l); b.onclick = function () { if (a[0] === l) return; try { localStorage.setItem('vrlab.lang', a[0]); if (box.value) sessionStorage.setItem('vrlab.carry', box.value); } catch (_) {} location.reload(); }; L.appendChild(b); });
-  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; B.classList.add('asked'); go.textContent = w[2]; }; go.addEventListener('click', ask);
+  /* Ray's name typed before the lab is in: his code's box is there at once, and what he writes in it waits for the lab */
+  var ray = document.getElementById('t-raycode'), isRay = function () { return /^ray$/i.test(box.value.trim()); }, code = function () { if (B.classList.contains('booting')) ray.hidden = !isRay(); }; box.addEventListener('input', code); setTimeout(code, 0);
+  window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (n && B.classList.contains('booting') && e.message) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
+  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } B.classList.add('asked'); go.textContent = w[2]; }; go.addEventListener('click', ask);
   var again = function () { try { if (!B.classList.contains('booting') || sessionStorage.getItem('vrlab.again')) return; sessionStorage.setItem('vrlab.again', '1'); if (box.value) sessionStorage.setItem('vrlab.carry', box.value); location.reload(); } catch (_) {} }; window.vrAgain = again; })();
 </script>
 
@@ -4560,7 +4563,7 @@ rayEl.addEventListener('change', async () => {
     const j = await r.json();
     rayEl.value = '';
     if (j.pass) {
-      rayIs(j); enrol(j.pass);   /* this device is his from now on */
+      rayIs(j); enrol(j.pass);   /* this device is his from now on */ if (window.vrAsked && !headsetHere && mode === 'gate') enterDesktop();
     } else rayEl.placeholder = j.error || 'Mauvais code';
   } catch { rayEl.placeholder = 'Le relais ne répond pas'; }
   rayEl.disabled = false;
@@ -4788,6 +4791,7 @@ btnHome.addEventListener('click', () => {
     gate.addEventListener('click', go, true);
   }
   document.body.classList.remove('booting', 'asked');   /* all in place */
+  if (rayName() && !rayPass()) { btnDesk.textContent = window.vrEnter || T('desk'); rayShow(); if (rayEl.value.trim()) rayEl.dispatchEvent(new Event('change')); }   /* his code, written while the lab was still on its way */
   if (window.vrAsked && !ok && mode === 'gate' && (!rayName() || rayPass())) enterDesktop();   /* pressed before the lab had arrived */
 })();
 
