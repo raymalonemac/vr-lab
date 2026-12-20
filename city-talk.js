@@ -369,12 +369,13 @@ const NOEL = [
 /* ---- rumours: the things there are to find, never told as fact, never with the way to them ---- */
 const RUMOUR_OPEN = ['On raconte que ', 'Il paraît que ', 'Mon voisin jure que ', 'Tu as entendu la rumeur ? ', 'Ne le répète pas, mais ', 'On m’a dit que '];
 const RUMOUR = {
-  drone: ['il y a un drone caché quelque part, et qu’on peut le piloter.', 'quelqu’un a survolé toute la ville avec un drone.', 'un drone attend son pilote au fond d’une ruelle.', 'depuis un drone, la ville est encore plus belle.'],
+  drone: ['il y a un drone caché quelque part, et qu’on peut le piloter.', 'quelqu’un a survolé toute la ville avec un drone.', 'un drone attend son pilote au fond d’une ruelle.', 'depuis un drone, la ville est encore plus belle.',
+    'le drone dort dans une petite ruelle.', 'il faut fouiller les ruelles pour trouver le drone.', 'la boutique de magie garde le secret du drone.', 'le drone se pose même sur les toits.', 'le drone vole jusqu’aux dinosaures.', 'le drone monte plus haut que les plus hautes tours.', 'le drone est parfait pour regarder décoller les fusées.', 'ceux qui trouvent le drone gardent le secret.', 'on peut monter à bord du drone, pour de vrai.'],
   car: ['la voiture rose n’attend qu’un conducteur.', 'on peut partir en balade avec la voiture rose.', 'la voiture rose connaît le chemin de la campagne.', 'la voiture rose a été vue très loin de la ville, hier soir.'],
   bike: ['les vélos du coin sont à tout le monde, il suffit de monter dessus.', 'on peut prendre un vélo et pédaler dans toute la ville.', 'le meilleur moyen de visiter, c’est à vélo.', 'les vélos garés ne sont pas là que pour décorer.'],
   dino: ['des dinosaures très gentils vivent à l’extérieur de la ville.', 'quelqu’un a vu un dinosaure se promener loin de la ville, et il avait l’air gentil.', 'les dinosaures de la campagne adorent la visite.', 'un long cou dépasse des arbres, là-bas, en dehors de la ville.'],
 };
-const SAW = ['J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure.', 'Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout !', 'Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone.', 'Moi, un jour, je piloterai le drone. Si je le trouve !', 'Cette voiture rose… J’aimerais bien l’essayer, pas toi ?', 'J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial !'];
+const SAW = ['J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure.', 'Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout !', 'Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone.', 'Moi, un jour, je piloterai le drone. Si je le trouve !', 'Chut… Le drone, c’est notre secret à nous deux.', 'Un drone vient de passer au-dessus de ma tête ! Qui le pilotait ?', 'J’ai fouillé trois ruelles. Toujours pas de drone !', 'Si tu trouves le drone, viens me le dire !', 'Ma grande sœur a trouvé le drone. Elle ne veut pas me dire où !', 'Le drone ? Regarde bien entre les boutiques… Moi, je n’ai rien dit.', 'Psst ! Tu cherches le drone, toi aussi ?', 'Cette voiture rose… J’aimerais bien l’essayer, pas toi ?', 'J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial !'];
 
 /* the sentences that place a shop, in the other languages: {} the place, {2} the other one (its name, and what awaits inside, come from lang/) */
 const ELSE = {
@@ -419,10 +420,10 @@ export function streetTalk(K, folk) {
   const book = phraseBook(K.shops || [], { season });
   const bags = { helloDay: bag(book.helloDay), helloNight: bag(book.helloNight), kind: bag(book.kind), pluuume: bag(book.pluuume), invite: bag(book.invite), where: bag(book.where),
     'side-1': bag(book.side['-1']), side1: bag(book.side['1']), games: bag(book.games), tips: bag(book.tips), warm: bag(book.warm), street: bag(book.street), xmas: bag(book.xmas), 'r-drone': bag(book.rumour.drone), 'r-car': bag(book.rumour.car), 'r-bike': bag(book.rumour.bike), 'r-dino': bag(book.rumour.dino) };
-  const tell = bag(['r-drone', 'r-car', 'r-bike', 'r-dino']);   /* each secret in turn */
+  const tell = bag(['r-drone', 'r-drone', 'r-drone', 'r-drone', 'r-car', 'r-bike', 'r-dino']);   /* each secret in turn, the drone most of all */
   const isDay = dayOf;   /* the street is in daylight unless somebody chose the night */
   /* what comes up how often; the children of the street keep to hellos, games and rumours */
-  const GROWN = [['hello', 20], ['kind', 12], ['pluuume', 13], ['invite', 16], ['where', 10], ['games', 12], ['tips', 10], ['warm', 8], ['street', 6], ['rumour', 20]], SMALL = [['hello', 40], ['pluuume', 30], ['games', 30], ['rumour', 22]];
+  const GROWN = [['hello', 20], ['kind', 12], ['pluuume', 13], ['invite', 16], ['where', 10], ['games', 12], ['tips', 10], ['warm', 8], ['street', 6], ['rumour', 46]], SMALL = [['hello', 40], ['pluuume', 30], ['games', 30], ['rumour', 60]];
   if (season) { GROWN.push(['xmas', 11]); SMALL.push(['xmas', 12]); }
   const pickKind = list => { let sum = 0; for (let i = 0; i < list.length; i++) sum += list[i][1]; let r = Math.random() * sum; for (let i = 0; i < list.length; i++) { r -= list[i][1]; if (r < 0) return list[i][0]; } return 'hello'; };
   const lately = [];

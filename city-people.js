@@ -30,7 +30,9 @@ export function people(K) {
 
   /* ---- who is out tonight ---- */
   const folk = [], used = {}, seen = {};
-  const person = (o) => { const s = o.kid ? .62 + rnd() * .1 : .93 + rnd() * .14, coat = !o.kid && rnd() < .3;
+  let heads_ = 0, small = 0;
+  /* two in three are children. `kid` says so outright; `grown` (the vendor, those outside the pub) says no; otherwise whoever is needed to keep the count */
+  const person = (o) => { o.kid = o.kid ?? (!o.apron && !o.grown && small < (heads_ + 1) * .667 ? 1 : 0); heads_++; small += o.kid ? 1 : 0; const s = o.kid ? .62 + rnd() * .1 : .93 + rnd() * .14, coat = !o.kid && rnd() < .3;
     const p = Object.assign({ x: 0, z: 0, y: 0, yaw: 0, s, v: 0, ph: rnd() * 6.28, mode: 'stand', off: 0, sway: rnd() * 6.28, coat, wide: .92 + rnd() * .2,
       skin: pick(SKIN), hair: pick(HAIR), top: pick(TOPS), legs: pick(LEGS), bald: rnd() < .08, long: rnd() < .4 }, o);
     p.cast = o.apron ? 'waiter' : castFor({ kid: o.kid }, rnd, used); const c = COLS[p.cast]; if (c) { [p.skin, p.top, p.legs, p.hair] = c; p.bald = false; p.coat = false; p.long = /^f|^k[235]/.test(p.cast); p.look = seen[p.cast] = (seen[p.cast] ?? -1) + 1; const L = lookOf(p.cast, p.look); if (L) { p.hair = L.hair || p.hair; if (L.top) { const one = c[1] === c[2]; p.top = L.top; p.legs = one ? L.top : L.legs; } } } p.style = Math.floor(rnd() * 4); if (snowy() && p.cast !== 'waiter' && c) { p.wrap = wrapOf(folk.length + 7, p.cast); p.top = p.wrap.coat; p.legs = p.wrap.legs; if (p.wrap.hat) p.hair = p.wrap.hat; }   /* a coat, a hat and a scarf, in the snow */
@@ -38,15 +40,15 @@ export function people(K) {
   const laneZ = [RW + 2.15, RW + 2.6, RW + 3.05];
   const nWalk = OLD ? 3 : MID ? 7 : low ? 14 : 30;
   for (let i = 0; i < nWalk; i++) { const side = i % 2 ? 1 : -1, dir = rnd() < .5 ? 1 : -1, lz = pick(laneZ);
-    const p = person({ mode: 'walk', side, dir, lz, x: (rnd() * 2 - 1) * (LEN + 20), z: side * lz, v0: 1.05 + rnd() * .6 }); p.v = p.v0; p.yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-    if (i % 9 === 4) { p.v0 = 1.0; const k = person({ mode: 'kid', kid: 1, lead: p, top: pick(['#e84a7a', '#f2c230', '#3ad0ff', '#7dff9a', '#b04adf']) }); k.x = p.x; k.z = p.z; }
+    const big = i % 3 === 0, p = person({ mode: 'walk', kid: big ? 0 : 1, side, dir, lz, x: (rnd() * 2 - 1) * (LEN + 20), z: side * lz, v0: big ? 1.05 + rnd() * .6 : 1.15 + rnd() * .75 }); p.v = p.v0; p.yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (i % 9 === 3 || i % 9 === 6) { p.v0 = 1.0; const k = person({ mode: 'kid', kid: 1, lead: p, top: pick(['#e84a7a', '#f2c230', '#3ad0ff', '#7dff9a', '#b04adf']) }); k.x = p.x; k.z = p.z; }
     if (i === 3 || i === 12) p.dog = { ph: 0, col: i === 3 ? '#d9a44a' : '#3a2c22' }; }
   const stand = (x, z, yaw, o = {}) => person(Object.assign({ mode: 'stand', x, z, yaw }, o));
   { const v = spots.vendor; if (v) { stand(v.x, -(RW + .78), Math.PI, { top: '#e9e6dc', apron: 1 }); if (!OLD) { stand(v.x - .25, -(RW + 2.1), 0); stand(v.x + .55, -(RW + 2.3), .25); } } }
   if (!OLD) for (const w of spots.wait || []) { stand(w.x - w.side * .6, w.side * (RW + 1.55), w.side > 0 ? Math.PI : 0, { mode: 'sit', seat: .47 }); if (FLAT) continue; stand(w.x + 2.5, w.side * (RW + 1.5), w.side > 0 ? Math.PI * .9 : .2); stand(w.x - 2.9, w.side * (RW + 1.2), w.side > 0 ? Math.PI * 1.2 : -.3); }
   (spots.bench || []).forEach((b, i) => { if (i % (OLD ? 9 : MID ? 4 : 2)) return; stand(b.x - .35, b.z + b.side * .06, b.side > 0 ? 0 : Math.PI, { mode: 'sit', seat: .47 }); });   /* one place always left free, to sit */
   const shop = id => shops.find(s => s.id === id);
-  { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, Math.PI / 2 - .25, { talk: 1 }); stand(s.door.x + 2.55, z + .15, -Math.PI / 2 - .05, { talk: 1 });   /* face to face */ stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0); } }
+  { const s = shop('pub'); if (s && s.door) { const z = s.zf - s.side * 1.3; stand(s.door.x + 1.5, z, Math.PI / 2 - .25, { talk: 1, grown: 1 }); stand(s.door.x + 2.55, z + .15, -Math.PI / 2 - .05, { talk: 1, grown: 1 });   /* face to face */ stand(s.door.x - 2.2, s.zf - s.side * .7, s.side > 0 ? Math.PI : 0, { grown: 1 }); } }
   { const s = shop('cinema'); if (s) { const xc = (s.x0 + s.x1) / 2; for (let i = FLAT ? 1 : 0; i < (OLD ? 2 : 4); i++) stand(xc + 1.1 + i * .72, s.zf - s.side * (1.0 + (i % 2) * .12), -Math.PI / 2, { talk: i === 2 }); } }   /* the line for tickets, along the wall */
   for (const id of OLD ? [] : MID ? ['arcade', 'gallery'] : ['arcade', 'clothes', 'gallery', 'records']) { const s = shop(id); if (s && s.door) stand(s.door.x + 2.6 + rnd(), s.zf - s.side * .9, s.side > 0 ? .15 : Math.PI + .15); }
   if (spots.subway) stand(spots.subway.x - 2.6, spots.subway.z + 1.5, Math.PI / 2);
