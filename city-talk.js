@@ -164,10 +164,6 @@ const PLACES = {
     'les lutins emballent les cadeaux sur le tapis roulant.',
     'le traîneau est déjà chargé.',
     'ton nom est sur la liste des enfants sages.' ] },
-  rink: { le: 'la patinoire', de: 'de la patinoire', au: 'à la patinoire', acts: [
-    'les patineurs tournent sur la glace.',
-    'on s’assoit dans les gradins avec un chocolat chaud.',
-    'la surfaceuse est garée dans le coin.' ] },
   sucre: { le: 'la cabane à sucre', de: 'de la cabane à sucre', au: 'à la cabane à sucre', acts: [
     'la tire d’érable coule sur la neige.',
     'on mange aux grandes tables à carreaux.',

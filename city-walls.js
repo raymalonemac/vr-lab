@@ -62,7 +62,6 @@ const SPEC = {
   luthier:  { mat: 'brick', wall: '#8a5a3a', trim: '#e8d8b8', frame: '#3a2a1e', kind: 'pair', ww: .72, wh: .58, cornice: 'bracket', ac: .2, lit: .4 },
   serre:    { mat: 'glass', wall: '#8ab8a0', trim: '#f4f8f4', frame: '#f4f8f4', kind: 'curtain', ww: 1, wh: 1, cornice: 'coping', fins: 1, mural: 'ivy', lit: .4, bays: 5 },
   lutins:   { mat: 'brick', wall: '#2a6a44', trim: '#c8201c', frame: '#f4f1e8', kind: 'georgian', ww: .5, wh: .64, belt: 2, cornice: 'dentil', corniceCol: '#c8201c', boxes: .4, lit: .6 },
-  rink:     { mat: 'concrete', wall: '#c8d2da', trim: '#1a4a7a', frame: '#1a4a7a', kind: 'square', ww: .6, wh: .5, cornice: 'coping', lit: .3 },
   sucre:    { mat: 'brick', wall: '#a8743c', trim: '#f1e6d0', frame: '#6a3a1a', kind: 'sash', ww: .46, wh: .6, cornice: 'bracket', ghost: 'SIROP D’ÉRABLE', ac: .2, lit: .4 },
   minigolf: { mat: 'panel', wall: '#2a1a4a', trim: '#1a1030', frame: '#0e0a1a', kind: 'slit', ww: .3, wh: .7, cornice: 'coping', neon: ['FLUO', '#c8ff3a'], lit: .5 },
   atelier:  { mat: 'iron', wall: '#e8e4da', trim: '#f8f6f0', frame: '#e8552a', kind: 'loft', ww: .82, wh: .74, piers: 1, cornice: 'bracket', lit: .4 },

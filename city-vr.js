@@ -73,7 +73,7 @@ const LOTS = {
       [['lutins', 11, 4, 0], ['choco', 10, 5, 0], ['serre', 13.5, 3, 0], ['luthier', 13, 4, 0]],
       [['rent1', 13, 4, 0], ['labo', 11, 5, 0]],
       [['pharmacie', 12, 4, 0], ['tele', 12, 6, 0]]],
-  S: [[['pool', 14, 3, 0], ['climb', 11, 6, 0], ['rink', 12.5, 3, 0], ['bowling', 10, 4, 0]],
+  S: [[['pool', 18, 3, 0], ['climb', 15, 6, 0], ['bowling', 14.5, 4, 0]],
       [['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['sucre', 11, 5, 1], ['barber', 13.5, 4, 0]],
       [['studio', 12, 6, 4], ['pub', 12, 4, 0], ['clothes', 11, 8, 2], ['coffee', 12, 5, 1]],
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['magic', 8, 5, 1], ['alley', 4, 0, 0], ['flowers', 11, 6, 5]],   /* 'alley': a gap between two houses, and what hides at the end of it (city-drone.js) */

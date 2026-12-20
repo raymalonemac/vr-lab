@@ -68,13 +68,9 @@ export function mount(ctx) {
   for (let i = 0; i < 5; i++) pin(hw - .95, -7 + i * 1.25, Math.PI / 2, i);
   claw(hw - .8, .6, Math.PI / 2, 0); claw(hw - .8, 1.8, Math.PI / 2, 3); claw(-hw + .8, 1.3, -Math.PI / 2, 1);
   /* air hockey */
-  at(-2.6, 4.6, 0, () => { put('box', 'plain', 2.3, .7, 1.25, 0, .45, 0, '#1a2a6a'); put('box', 'glow', 2.1, .02, 1.05, 0, .81, 0, '#bfefff'); for (const sz of [-.58, .58]) put('box', 'plain', 2.3, .1, .08, 0, .86, sz, '#e9e6dc'); for (const sx of [-1.12, 1.12]) put('box', 'plain', .08, .1, 1.25, sx, .86, 0, '#e9e6dc');
-    put('cyl', 'plain', .09, .02, .09, .2, .83, .1, '#ff3a3a'); for (const sx of [-.8, .8]) { put('cyl', 'plain', .14, .04, .14, sx, .84, 0, sx < 0 ? '#ff4fd8' : '#39e6ff'); put('cyl', 'plain', .06, .08, .06, sx, .9, 0, sx < 0 ? '#ff4fd8' : '#39e6ff'); }
-    put('box', 'metal', .06, 1.3, .06, 0, 1.5, .7, '#888'); put('box', 'plain', 1.0, .2, .1, 0, 2.2, .7, '#111'); put('box', 'glow', .9, .12, .02, 0, 2.2, .64, '#ff3a3a'); const w = world(0, 0, 0); pool(w.x, .012, w.z, 4, 3, '#9fe8ff', .4); });
+  at(-2.6, 4.6, 0, () => { put('hockeyair', 'prop', 1, 1, 1, 0, 0, 0, '#fff'); const w = world(0, 0, 0); pool(w.x, .012, w.z, 4, 3, '#9fe8ff', .4); });
   /* skee-ball: three lanes running up to their rings */
-  for (let i = 0; i < 3; i++) at(2.2 + i * 1.05, 6.2, Math.PI, () => { put('box', 'plain', .9, .5, 2.6, 0, .35, 0, '#2a1650'); put('box', 'plain', .7, .04, 2.6, 0, .66, 0, '#b88a4a', .08); for (const sx of [-.42, .42]) put('box', 'plain', .06, .4, 2.6, sx, .8, 0, '#ff4fd8');
-    put('box', 'plain', .9, 1.3, .5, 0, 1.25, 1.5, '#1a0e36'); [['#ffe14a', .62, 1.05], ['#39e6ff', .44, 1.2], ['#6dff7a', .28, 1.36], ['#ff4fd8', .16, 1.52]].forEach(([c, d, y]) => put('cyl', 'glow', d, .03, d, 0, y, 1.24 - (y - 1) * .2, c, 1.1));
-    put('box', 'glow', .5, .16, .02, 0, 2.0, 1.24, '#ff3a3a'); for (let k = 0; k < 4; k++) put('sph', 'plain', .08, .08, .08, -.25 + k * .12, .74, -1.15, '#8a5a34'); const w = world(0, 0, -1.7); pool(w.x, .012, w.z, 1.4, 1.6, '#ff4fd8', .25); });
+  for (let i = 0; i < 3; i++) at(2.2 + i * 1.05, 6.2, Math.PI, () => { put('boulotte', 'prop', 1, 1, 1, 0, 0, 0, ['#5a1a8a', '#1a4a9a', '#8a1a4a'][i]); const w = world(0, 0, -1.7); pool(w.x, .012, w.z, 1.4, 1.6, '#ff4fd8', .25); });
   /* the prize counter along the north wall */
   at(0, -hd + 1.1, 0, () => { put('box', 'glass', 6, .7, .6, 0, .75, 0, '#dff'); put('box', 'plain', 6, .4, .62, 0, .2, 0, '#2a1650'); put('box', 'plain', 6.1, .05, .66, 0, 1.12, 0, '#16101e'); put('box', 'glow', 5.8, .02, .5, 0, 1.08, 0, '#fff2d8');
     for (let i = 0; i < 40; i++) put(rnd() < .5 ? 'box' : 'sph', 'plain', .1 + rnd() * .08, .08 + rnd() * .1, .1 + rnd() * .08, -2.8 + rnd() * 5.6, .5 + rnd() * .2, (rnd() - .5) * .4, `hsl(${rnd() * 360},80%,60%)`);
