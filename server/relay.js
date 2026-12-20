@@ -456,13 +456,16 @@ function watchLive() {
    committed as they are: they are made small first, then put in voix/<id>.m4a). The id is the text's own hash (voix-lab.js). */
 const lineId = t => { let h = 0x811c9dc5; for (const b of Buffer.from(t, 'utf8')) h = Math.imul(h ^ b, 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
 function makeLines() {
-  const dir = join(HERE, 'voix-out'); const cannot = new Set(); let busy = false, quiet = 0;
+  const dir = join(HERE, 'voix-out'); const cannot = new Set(), tries = new Map(); let busy = false, quiet = 0;
+  /* a few words with a colon after them send the voice into an endless take: it is given a full stop instead */
+  const spoken = (t, l) => t.replace(/\s*[:：]\s*$/, l === 'zh' || l === 'ja' ? '。' : '.');
   const tick = async () => {
     if (busy || Date.now() < quiet) return; busy = true;
     try {
       const src = await git('show', 'origin/main:voix/lignes.json'), done = await git('ls-tree', '--name-only', 'origin/main', 'voix/'); if (!src || done === null) return;
-      for (const it of JSON.parse(src)) { const text = typeof it === 'string' ? it : it.t, l = typeof it === 'string' ? 'fr' : ['es', 'zh', 'ja'].includes(it.l) ? it.l : 'en', id = lineId(l === 'fr' ? text : l + '2|' + text), f = join(dir, id + '.wav'); if (typeof text !== 'string' || text.length > 400 || done.includes(id + '.m4a') || existsSync(f) || cannot.has(l)) continue;
-        const r = await fetch(`http://127.0.0.1:${VOIX_PORT}/say`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://raymalone.com' }, body: JSON.stringify({ voice: l === 'fr' ? 'a13' : 'annette', age: 17, style: 'douce', seed: 1, speed: 1, pitch: 0, take: 0, lang: l, text, stream: false }), signal: AbortSignal.timeout(290000) });
+      for (const it of JSON.parse(src)) { const text = typeof it === 'string' ? it : it.t, l = typeof it === 'string' ? 'fr' : ['es', 'zh', 'ja'].includes(it.l) ? it.l : 'en', id = lineId(l === 'fr' ? text : l + '2|' + text), f = join(dir, id + '.wav'); if (typeof text !== 'string' || text.length > 400 || done.includes(id + '.m4a') || existsSync(f) || cannot.has(l)) continue; const T = tries.get(id) || { n: 0, at: 0 }; if (Date.now() < T.at) continue;
+        const r = await fetch(`http://127.0.0.1:${VOIX_PORT}/say`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://raymalone.com' }, body: JSON.stringify({ voice: l === 'fr' ? 'a13' : 'annette', age: 17, style: 'douce', seed: 1, speed: 1, pitch: 0, take: T.n, lang: l, text: spoken(text, l), stream: false }), signal: AbortSignal.timeout(T.n ? 420000 : 120000) }).catch(e => { if (!/abort|timeout/i.test(e.message)) throw e; return null; });
+        if (!r) { T.n++; T.at = Date.now() + (T.n > 4 ? 6 * 3600000 : 10 * 60000); tries.set(id, T); log('this line does not come out, another take later:', id, l, text.slice(0, 40)); await new Promise(k => setTimeout(k, 5000)); continue; }   /* one stuck line no longer holds up the others */
         if (!r.ok) { if (l === 'zh' || l === 'ja') { cannot.add(l); setTimeout(() => cannot.delete(l), 3600000).unref(); log('the studio cannot say', l, r.status); continue; } throw new Error('the studio says ' + r.status); } mkdirSync(dir, { recursive: true }); writeFileSync(f, Buffer.from(await r.arrayBuffer())); log('said:', id, text.slice(0, 40)); }
     } catch (e) { quiet = Date.now() + 15 * 60000; log('the spoken lines:', e.message); } finally { busy = false; }
   };
