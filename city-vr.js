@@ -276,20 +276,22 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); allRoofs.push([x0, x1, z0, z1, h]); if (x1 > -240 && x0 < 240 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
   let alley = null;
   /* a named lot on the walkable blocks: a front painted for it alone, plain party walls, and on the block's two ends a wall of windows over small shops */
+  const sideLots = [], CORNER = ['shops', 'deco', 'loft', 'shops', 'deco'];   /* houses built one by one, with real relief (city-sidestreets.js) */
   const shops = []; let bn = 0;   /* bn: every house its own number, for a look of its own */
   for (const side of [-1, 1]) LOTS[side < 0 ? 'N' : 'S'].forEach((row, bi) => { let x = BLOCKS[bi];
     for (const [id, w, floors] of row) { const zf = side * HALF, h = GF + floors * FL, x0 = x, x1 = x + w; x = x1; if (id === 'alley') { alley = { x0, x1, side, zf, deep: 13, back: GF + 2 * FL }; continue; } const sp = W.SPEC[id] || W.SPEC.later, L = W.lookOf(id), zb = zf + side * DEPTH;
       if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1 }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1 }); roof(x0, x1, zf, zb, h, ++bn);
       W.front({ id, x0, x1, w, side, zf, h, floors });
-      W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1 }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1 });
+      if (bi === 5 || x0 > BLOCKS[bi] + .01) W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1 }); if (bi === 6 || id !== row[row.length - 1][0]) W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1 });
       put('box', 'plain', w + .1, .34, .5, (x0 + x1) / 2, h - .2, zf - side * .2, sp.corniceCol || sp.trim || '#3b342e'); put('box', 'plain', w, .22, .3, (x0 + x1) / 2, GF + .1, zf - side * .12, '#2e2925');   /* cornice, and the band over the shop */
       roofBits(x0, x1, zf, side, h);
       shops.push({ id, x0, x1, w, side, zf, h, floors });
     }
     /* the block's two ends look onto the side streets */
     const first = BLOCKS[bi], last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
-    if (bi !== 5) { W.shopRow(first - .03, za, first - .03, zb, 900 + bi * 4 + side); W.face(first - .03, za, first - .03, zb, GF, hA, W.lookOf(row[0][0])); }
-    if (bi !== 6) { W.shopRow(last + .03, zb, last + .03, za, 950 + bi * 4 + side); W.face(last + .03, zb, last + .03, za, GF, hB, W.lookOf(row[row.length - 1][0])); }
+    const corner = (xf, sx, h, fl, n) => sideLots.push({ cx: xf, sx, xf, z0: za, z1: zb, h, fl, n, kind: CORNER[n % CORNER.length], id: 'c' });
+    if (bi !== 5) corner(first - .03, 1, hA, row[0][2], 900 + bi * 4 + side);
+    if (bi !== 6) corner(last + .03, -1, hB, row[row.length - 1][2], 950 + bi * 4 + side);
   });
   /* the alley: the two houses' own side walls already come down to the ground (a second wall drawn over them is what used to flicker), and a low back wall closes it */
   if (alley) { const a = alley, zf = a.zf, zb = zf + a.side * a.deep, L = W.look(4242), za = Math.min(zf, zb), zc = Math.max(zf, zb);
@@ -299,11 +301,10 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = dir < 0 || side < 0 ? 193.5 : 192.5;   /* from the street after the last of the named shops */
     while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
       W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
-      if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
+      if (x < 262 && !low) sideLots.push({ av: side, x0, x1, zf, z0: zf, z1: zf, cx: dir * 1000, sx: side, xf: (x0 + x1) / 2, h, fl, n: bn, kind: fl > 7 ? (bn % 2 ? 'deco' : 'modern') : ['loft', 'shops', 'deco'][bn % 3] }); else if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
       { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
       if (x < 240) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
-  const sideLots = [];   /* the near ones are built house by house (city-sidestreets.js) */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
     while (z < ZFAR + 30) { const near = z < ZFAR - 2, sk = sideKind(cx), d = near ? sideWidth(sk, rnd) : 11 + rnd() * 10, fl = near ? sideFloors(sk, rnd) : 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
       W.face(xf + sx * DEPTH * (sx > 0 ? 1 : 0), z0 + .06, xf + sx * DEPTH * (sx > 0 ? 0 : 1), z0 + .06, 0, h, L, { blank: 1, coarse: far }); W.face(xf + sx * DEPTH * (sx > 0 ? 0 : 1), z1 - .06, xf + sx * DEPTH * (sx > 0 ? 1 : 0), z1 - .06, 0, h, L, { blank: 1, coarse: far });
