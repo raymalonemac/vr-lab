@@ -502,3 +502,5 @@ Saute-Nuages ¦ Cloud Jumpers ¦ Saltanubes ¦ 跳云朵 ¦ くもジャンプ
 marche sur un trampoline et saute ¦ walk onto a trampoline and jump ¦ camina sobre un trampolín y salta ¦ 走上蹦床跳起来 ¦ トランポリンに乗ってジャンプ
 les figures se voient dans le miroir géant ¦ see your tricks in the giant mirror ¦ mira tus trucos en el espejo gigante ¦ 大镜子里能看到动作 ¦ 大きな鏡でわざが見えるよ
 l’arcade est à droite en entrant ¦ the arcade is on the right as you come in ¦ el arcade está a la derecha al entrar ¦ 进门右边是游戏区 ¦ 入って右がゲームコーナー
+tends un doigt sans bouger : un papillon viendra s’y poser ¦ hold out a finger and keep still: a butterfly will come and land on it ¦ extiende un dedo sin moverte: una mariposa vendrá a posarse ¦ 伸出一根手指别动：会有蝴蝶停在上面 ¦ 指を出してじっとしてると、ちょうちょがとまるよ
+des carpes dans l’étang, un banc sur le pont ¦ koi in the pond, a bench on the bridge ¦ carpas en el estanque, un banco en el puente ¦ 池里有锦鲤，桥上有长椅 ¦ 池にはこい、橋の上にはベンチ

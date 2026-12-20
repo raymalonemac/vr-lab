@@ -2984,6 +2984,12 @@ function flushFiles() {
 }
 
 /* your own Quest hands, for a mirror to show your arms reaching for them */
+/* who is holding a finger out: your own two hands in the headset; on a screen, the finger (or the mouse button) kept down on the picture. For the butterflies (insects.js) */
+{ const at = [0, 1].map(() => new THREE.Vector3()), way = [0, 1].map(() => new THREE.Vector3()), fw = new THREE.Vector3(), cp = new THREE.Vector3();
+  globalThis.vrFingers = () => { const out = []; camera.getWorldPosition(cp); camera.getWorldDirection(fw);
+    if (renderer.xr.isPresenting) myHands().forEach((h, i) => { if (!h || !h.finger || !h.finger(at[i], way[i])) return; const d = at[i].clone().sub(cp), low = cp.y - at[i].y; out.push({ id: i, at: at[i], way: way[i], point: h.userData.t < .3 && low < .75 && d.dot(fw) > .08, sure: h.userData.g > .4, bent: h.userData.t > .6, feel: () => { try { const s = [...renderer.xr.getSession().inputSources].find(q => q.handedness === (i ? 'right' : 'left')), a = s && s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0]; if (a) a.pulse(.12, 30); } catch (_) {} } }); });
+    else if (mode === 'desktop') { const r = raycaster.ray, on = (touchHeld || mouseHeld) && !hovered; at[0].copy(r.origin).addScaledVector(r.direction, .52); way[0].set(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(.5).addScaledVector(fw, .5).normalize(); out.push({ id: 2, at: at[0], way: way[0], point: on, sure: true, bent: !on, glass: true }); }
+    return out; }; }
 const myHands = () => { const all = [0, 1].map(i => renderer.xr.getController(i).userData.hands).filter(Boolean); const pick = side => { for (const h of all) if (h[side].visible) return h[side]; return null; }; return [pick('l'), pick('r')]; };
 /* go straight from one space to another (Pluuume's door to the dressing
    room, and back); the dressing room's door returns where you came from */

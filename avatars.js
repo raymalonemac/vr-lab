@@ -111,6 +111,8 @@ export function makeHand(THREE, { color = 0xe8eaf0, side = 'r', tint = null } = 
   /* thumb: 1 = folded (resting on the stick, the buttons or the thumb
      rest), 0 = up. Lift it off while gripping and you get a thumbs-up. */
   h.userData.th = 0;
+  /* where the index finger ends, and which way it points, in the world (insects.js: a butterfly sits there) */
+  h.finger = (at, way) => { const a = bones['index-finger-phalanx-distal'], b = bones['index-finger-tip']; if (!a || !b) return false; a.getWorldPosition(way); b.getWorldPosition(at); way.subVectors(at, way).normalize(); return true; };
   h.curl = (grip, trig, thumb = null) => {
     h.userData.g += (grip - h.userData.g) * 0.35; h.userData.t += (trig - h.userData.t) * 0.35;
     const th = thumb == null ? grip : thumb;
