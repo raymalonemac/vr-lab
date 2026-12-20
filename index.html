@@ -3744,6 +3744,27 @@ function stickAim(hd, x, y, side) {
   return true;
 }
 
+/* The right stick does both. A quick push all the way forward aims a jump; a soft push, forward or back, is a slow walk
+   the way you look, as slow as the push is light, easing in and out. Whichever it starts as, it stays until the stick is let go. */
+const stroll = { t: 0, on: false, v: 0, shut: false };
+function strollStick(hd, x, y, dt) {
+  if (stickAimOf.right.on) return stickAim(hd, x, y, 'right');
+  const m = Math.hypot(x, y);
+  if (stroll.on) {
+    const want = m < .18 ? 0 : -Math.sign(y) * Math.min(1, (Math.abs(y) - .12) / .8) * (Math.abs(y) > .14 ? 1 : 0);
+    stroll.v += (want - stroll.v) * (1 - Math.exp(-dt * 7));
+    if (m < .18 && Math.abs(stroll.v) < .04) { stroll.on = false; stroll.v = 0; stroll.t = 0; return false; }
+    if (!staying() && !grabbed) { camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() > .001) rig.position.addScaledVector(_v.normalize(), stroll.v * STROLL * dt); }
+    return true;
+  }
+  if (Math.abs(y) < .22 || Math.abs(y) < Math.abs(x) * 1.2) { stroll.t = 0; return false; }
+  stroll.t += dt;
+  if (y < -.85) { stroll.t = 0; return stickAim(hd, x, y, 'right'); }
+  if (stroll.t > .16) { stroll.on = true; stroll.v = 0; }
+  return true;
+}
+const STROLL = 1.3;   /* metres a second with the stick right over: an easy walking pace */
+
 /* Latches: one flick must not turn twice, one squeeze must not teleport on
    every frame it is held. The trigger's own latch is per hand, in `hand`. */
 const latch = { snap: false, mic: false };
@@ -3794,8 +3815,8 @@ function pollXR(dt) {
       const x = bt[4] && bt[4].pressed;
       if (x && !latch.mic) { latch.mic = true; phone.toggle(); }
       else if (!x) latch.mic = false;
-    } else if (stickAim(hd, sx, sy, src.handedness)) {
-      /* the right stick pushed forward: aiming a jump, not turning */
+    } else if (strollStick(hd, sx, sy, dt)) {
+      /* the right stick, forward or back: a gentle walk, or aiming a jump; not turning */
     } else {
       if (Math.abs(sx) > 0.72) {
         if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; }
