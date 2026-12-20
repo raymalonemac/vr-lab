@@ -6,6 +6,7 @@
    const b = bag(THREE, low);  b.add('metal', b.rbox(1, .2, .4, .05), '#ccc', x, y, z, rx, ry, rz);
    b.into(group, { metal: material, … })
    --------------------------------------------------------------------------- */
+import { chipOnly } from './lean.js';
 export function bag(THREE, low = false) {
   const B = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color(); let F = null, shade = null;
   const self = {
@@ -23,7 +24,7 @@ export function bag(THREE, low = false) {
     rod(key, a, b, r, color, r2 = r, n = 10) { V.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = V.length(), g = self.cyl(r, L, n, r2), q = new THREE.Quaternion().setFromUnitVectors(UP, V.clone().normalize()), e = new THREE.Euler().setFromQuaternion(q); return self.add(key, g, color, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, e.x, e.y, e.z); },
     pipe(key, pts, r, color, seg = 24, closed = false) { return self.add(key, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), low ? Math.ceil(seg / 2) : seg, r, low ? 5 : 8, closed), color); },
     geo(key) { const b = B[key]; if (!b) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); delete B[key]; return g; },
-    into(group, mats, each) { const out = {}; for (const k of Object.keys(B)) { const m = new THREE.Mesh(self.geo(k), mats[k] || mats.plain); m.name = 'bag-' + k; if (each) each(m, k); group.add(m); out[k] = m; } return out; },
+    into(group, mats, each) { const out = {}; for (const k of Object.keys(B)) { const m = new THREE.Mesh(self.geo(k), mats[k] || mats.plain); m.name = 'bag-' + k; if (each) each(m, k); chipOnly(m); group.add(m); out[k] = m; } return out; },
   };
   return self;
 }

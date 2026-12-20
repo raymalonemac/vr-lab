@@ -16,6 +16,7 @@
    take everything that would be recognised twice (patches, cracks, stains,
    the odd new slab) from one long drawing of the whole avenue.
    --------------------------------------------------------------------------- */
+import { chipOnly } from './lean.js';
 import { snowy } from './season.js';
 import { photo, SHADE } from './photo.js';
 import { LAY, WALL, relay } from './photo-lay.js';
@@ -357,7 +358,7 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
 
   let mesh = null;
   const build = () => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UVa, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(UVb, 2)); geo.setAttribute('aKind', new THREE.Float32BufferAttribute(KD, 1)); geo.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(IX), 1));
-    mesh = new THREE.Mesh(geo, cellMat); mesh.frustumCulled = false; group.add(mesh); return nq; };
+    for (const a of [P, UVa, UVb, CO, IX, KD]) a.length = 0; mesh = new THREE.Mesh(geo, cellMat); mesh.raycast = () => {}; chipOnly(mesh); mesh.frustumCulled = false; group.add(mesh); return nq; };
   const setDay = on => { U.uNight.value = on ? (snowy() ? .8 : 0) : 1; if (on) U.uWall.value.setRGB(1, 1, 1); else U.uWall.value.setRGB(.2, .215, .29); };
   return { shade(s) { for (const k of Object.keys(shadeU)) shadeU[k] = s[k]; }, face, shopRow, front, look, lookOf, build, setDay, ground, SPEC, get quads() { return nq; } };
 }

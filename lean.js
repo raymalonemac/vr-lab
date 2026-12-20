@@ -16,7 +16,11 @@ export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: c
 const shrink = o => { const w = o.cv.width, h = o.cv.height, a = w * h; if (a < 200000 || o.t.userData.full) return; const f = Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.cv, 0, 0, c.width, c.height); o.t.image = c; };
 /* nothing anywhere goes to the chip wider than this on a phone */
-export function lighter(renderer) { if (PHONE) renderer.capabilities.maxTextureSize = Math.min(2048, renderer.capabilities.maxTextureSize); }
+export function lighter(renderer) { if (PHONE) renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); if (PHONE) renderer.capabilities.maxTextureSize = Math.min(2048, renderer.capabilities.maxTextureSize); }
+/* a shape that never changes: once the chip has it, the page's own copy of its numbers goes. A ray meets its box from then on */
+export function chipOnly(m) { if (!PHONE) return m; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = NONE; });
+  if (!Object.hasOwn(m, 'raycast')) { const real = m.raycast; m.raycast = function (ray, hits) { if (this.geometry.attributes.position.array !== NONE) return real.call(this, ray, hits); const inv = this.matrixWorld.clone().invert(), r = ray.ray.clone().applyMatrix4(inv), p = r.intersectBox(this.geometry.boundingBox, r.origin.clone()); if (!p) return; p.applyMatrix4(this.matrixWorld); const d = ray.ray.origin.distanceTo(p); if (d >= ray.near && d <= ray.far) hits.push({ distance: d, point: p, object: this }); }; } return m; }
+const NONE = new Float32Array(0);
 let wait = null;
 const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
