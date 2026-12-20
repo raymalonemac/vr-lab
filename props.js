@@ -12,6 +12,7 @@
    rub cer glow leather food wet.
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
+import { JEUX } from './props-jeux.js';
 const P = Math.PI, T = 'T', FIN = { wood: [.5, 0], paint: [.36, 0], lac: [.14, .05], met: [.16, 1], brass: [.24, 1], steel: [.38, .95], cloth: [.96, 0], rub: [.74, 0], cer: [.12, 0], leather: [.46, 0], food: [.62, 0], wet: [.2, 0], glow: [-1, 0] };
 export function propMat(THREE, env) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMap: env, envMapIntensity: .95 });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFin; varying vec3 vFin;').replace('#include <color_vertex>', `vFin = aFin; vColor = vec4( 1. ); vColor.rgb = color.rgb;
@@ -40,7 +41,7 @@ export function prop(THREE, name, low = false) { let k = made.get(THREE); if (!k
   for (const [g, c, m] of parts) { const p = g.attributes.position, t = c === T, L = p.count; pos.set(p.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(t ? '#ffffff' : c); for (let i = 0; i < L; i++) { const ao = m[0] < 0 ? 1 : .80 + .20 * Math.min(1, (p.getY(i) - lo) / Math.max(.02, top * .4)) - .10 * Math.max(0, -g.attributes.normal.getY(i)); c3.set([col.r * ao, col.g * ao, col.b * ao], (o + i) * 3); fin.set([m[0], m[1], t ? 1 : 0], (o + i) * 3); } o += L; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(c3, 3)); g.setAttribute('aFin', new THREE.BufferAttribute(fin, 3)); k.set(id, g); return g; }
 const ring = (n, f) => { for (let i = 0; i < n; i++) f(i / n * P * 2, i); };
-const MODELS = {
+const MODELS = { ...JEUX,
   /* ---------------------------------------------------------------- furniture */
   chair({ a, box, tube, puff, rod }) { a(puff(.44, .075, .43, .35), T, 'leather', 0, .455, 0); a(box(.42, .035, .41, .015), '#3a2a1e', 'wood', 0, .425, 0);
     for (const e of [-1, 1]) { rod([e * .185, .42, -.175], [e * .20, .0, -.195], .019, '#3a2a1e', 'wood', .013); a(tube([[e * .20, 0, .235], [e * .188, .42, .185], [e * .186, .70, .205], [e * .178, .93, .262]], .0165, 20), '#3a2a1e', 'wood'); rod([e * .193, .17, -.185], [e * .195, .17, .215], .010, '#3a2a1e', 'wood'); } rod([-.19, .22, .0], [.19, .22, .0], .010, '#3a2a1e', 'wood');

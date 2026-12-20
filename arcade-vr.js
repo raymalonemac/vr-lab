@@ -26,9 +26,9 @@ export function mount(ctx) {
     for (const [y, c] of [[h * .3, '#ff4fd8'], [h * .36, '#39e6ff']]) { g.shadowColor = c; g.shadowBlur = 14; g.fillStyle = c; g.fillRect(0, y, w, 4); g.fillRect(0, y, w, 4); } g.shadowBlur = 0;
     for (let i = 0; i < 46; i++) { g.fillStyle = pick(NEON); g.globalAlpha = .3 + rnd() * .5; const x = rnd() * w, y = rnd() * h * .25, s = 2 + rnd() * 4; g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s * .6, y - s * .6); g.lineTo(x + s * 2, y); g.lineTo(x + s * .6, y + s * .6); g.lineTo(x, y + s * 2); g.lineTo(x - s * .6, y + s * .6); g.lineTo(x - s * 2, y); g.lineTo(x - s * .6, y - s * .6); g.fill(); } g.globalAlpha = 1; }, 2, 1);
   const ceilT = tex(256, 256, (g, S) => { g.fillStyle = '#07060c'; g.fillRect(0, 0, S, S); g.strokeStyle = '#15121f'; g.lineWidth = 3; g.strokeRect(0, 0, S, S); for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(200,180,255,${rnd() * .5})`; g.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); } }, W / 1.2, D / 1.2);
-  R.shell(W, D, H, { floor: lit(carpet, { roughness: .95 }), ceil: basic(ceilT), wall: basic(wallT) });
-  group.add(new THREE.HemisphereLight(0x8a6cff, 0x2a1040, low ? .9 : .7));
-  if (!low) for (const [x, z, c] of [[-3.5, -3, 0xff4fd8], [3.5, 3, 0x39e6ff]]) { const l = new THREE.PointLight(c, 14, 14, 1.6); l.position.set(x, 3.2, z); group.add(l); }
+  R.shell(W, D, H, { floor: lit(carpet, { roughness: .95 }), ceil: basic(ceilT), wall: lit(wallT, { roughness: .6, emissive: '#ffffff', emissiveMap: wallT, emissiveIntensity: .55 }) });
+  { const h = new THREE.HemisphereLight(0x8a6cff, 0x2a1040, low ? .9 : 1.1); group.add(h); R.lamp(h); } R.trim('#17121f', false); for (const [x, z, c] of [[-3.5, -6, '#ff4fd8'], [3.5, -6, '#39e6ff'], [-3.5, 0, '#8a5cff'], [3.5, 0, '#ff7a3a'], [-3.5, 6, '#39e6ff'], [3.5, 6, '#ff4fd8']]) R.bulb(x, H - .25, z, c, 2.4, true, 1.0);
+  if (!low) for (const [x, z, c] of [[-3.5, -3, 0xff4fd8], [3.5, 3, 0x39e6ff]]) { const l = new THREE.PointLight(c, 5, 14, 1.6); l.position.set(x, 3.2, z); group.add(l); }
   for (let z = -hd + 1.5; z < hd; z += 3) for (const x of [-3.5, 3.5]) { put('box', 'glow', .08, .05, 1.6, x, H - .06, z, z % 2 ? '#b98cff' : '#7a5cff'); halo(x, H - .1, z, '#8a6cff', 'l', .35); }
   for (const [x, z, sx, sz] of [[0, -hd + .03, W, .04], [0, hd - .03, W, .04], [-hw + .03, 0, .04, D], [hw - .03, 0, .04, D]]) put('box', 'glow', sx, .04, sz, x, .05, z, '#ff4fd8');
 
@@ -53,19 +53,13 @@ export function mount(ctx) {
   const retroBits = [];   /* the seven machines of RETRO//ARCADE: each carries a game's name and opens the real games */
   const cab = (x, z, ry, n, name) => at(x, z, ry, () => { const c = NEON[n % 6], c2 = NEON[(n + 2) % 6], gi = n % 4;
     if (name) retroBits.push({ name, c, m: local(0, 1.68, -.396, 0, Math.PI, .62, .17), p: world(0, .95, -.1), ry });
-    put('box', 'plain', .72, 1.78, .82, 0, .89, .06, '#0d0a14'); for (const sx of [-.37, .37]) { put('box', 'plain', .02, 1.5, .7, sx, .95, .06, c); put('box', 'plain', .025, .5, .3, sx, 1.2, .0, c2); }
-    put('box', 'plain', .7, .5, .3, 0, 1.3, -.42, '#08060c', -.25); put('box', 'plain', .7, .08, .42, 0, .98, -.5, '#1c1626', .22); put('box', 'glow', .64, .2, .04, 0, 1.68, -.37, c); put('box', 'plain', .7, .26, .16, 0, 1.68, -.3, '#0d0a14');
-    put('cyl', 'metal', .03, .1, .03, -.16, 1.04, -.54, '#aaa', .22); put('sph', 'plain', .07, .07, .07, -.16, 1.11, -.55, '#d0202a'); for (let i = 0; i < 3; i++) put('cyl', 'glow', .05, .02, .05, .06 + i * .09, 1.0 + (i % 2) * .012, -.52 - (i % 2) * .04, pick(NEON), .22);
-    put('box', 'metal', .2, .26, .02, 0, .5, -.36, '#33303a'); put('box', 'glow', .03, .07, .01, 0, .54, -.372, '#ff9a2a');
+    put('cabinet', 'prop', 1, 1, 1, 0, 0, 0, c); put('box', 'glow', .62, .15, .02, 0, 1.70, -.352, c);
     games[gi].m.push(local(0, 1.3, -.585, -.25, Math.PI, .54, .42)); const w = world(0, 0, -.9); pool(w.x, .012, w.z, 1.6, 1.6, c, .35); const h = world(0, 1.7, -.45); halo(h.x, h.y, h.z, c, 'm', .5); });
   const pin = (x, z, ry, n) => at(x, z, ry, () => { const c = NEON[n % 6];
-    for (const [dx, dz] of [[-.3, -.6], [.3, -.6], [-.3, .6], [.3, .6]]) put('cyl', 'metal', .05, .8, .05, dx, .4, dz, '#b9bcc0'); put('box', 'plain', .72, .34, 1.4, 0, .95, 0, '#16101e', -.1); put('box', 'glow', .64, .01, 1.3, 0, 1.125, 0, c, -.1); put('box', 'glass', .66, .02, 1.32, 0, 1.15, 0, '#cfe', -.1);
-    for (let i = 0; i < 7; i++) put('cyl', 'glow', .07, .05, .07, (rnd() - .5) * .5, 1.16 + rnd() * .02, (rnd() - .7) * .9, pick(NEON), -.1); put('box', 'plain', .76, .8, .22, 0, 1.75, .72, '#16101e'); put('box', 'glow', .68, .7, .02, 0, 1.75, .6, NEON[(n + 3) % 6]); put('box', 'plain', .5, .16, .02, 0, 1.9, .585, '#0a0a10');
+    put('flipper', 'prop', 1, 1, 1, 0, 0, 0, c); put('box', 'glass', .66, .008, 1.30, 0, 1.135, 0, '#cfe', -.085);
     const w = world(0, 0, -.9); pool(w.x, .012, w.z, 1.8, 1.8, c, .3); });
-  const claw = (x, z, ry, n) => at(x, z, ry, () => { const c = NEON[n % 6]; put('box', 'plain', .95, .85, .95, 0, .43, 0, c); put('box', 'glass', .9, 1.15, .9, 0, 1.43, 0, '#dff'); put('box', 'plain', .95, .22, .95, 0, 2.1, 0, c); put('box', 'glow', .8, .12, .02, 0, 2.1, -.485, '#fff6c8');
-    for (const [dx, dz] of [[-.44, -.44], [.44, -.44], [-.44, .44], [.44, .44]]) put('box', 'metal', .05, 1.15, .05, dx, 1.43, dz, '#ddd');
-    for (let i = 0; i < 26; i++) { const px = (rnd() - .5) * .7, pz = (rnd() - .5) * .7, py = .93 + rnd() * .25, col = pick(['#ff7ab8', '#7ad0ff', '#ffe07a', '#9aff9a', '#c9a0ff', '#ffffff', '#ff9a5a']); put('sph', 'plain', .17, .16, .17, px, py, pz, col); put('sph', 'plain', .11, .11, .11, px, py + .11, pz, col); }
-    put('cyl', 'metal', .02, .5, .02, .1, 1.75, .05, '#aaa'); put('cone', 'metal', .16, .14, .16, .1, 1.46, .05, '#ccc'); put('box', 'plain', .3, .1, .2, 0, .9, -.52, '#111', .3); put('sph', 'plain', .06, .06, .06, 0, 1.0, -.54, '#d0202a');
+  const claw = (x, z, ry, n) => at(x, z, ry, () => { const c = NEON[n % 6]; put('grue', 'prop', 1, 1, 1, 0, 0, 0, c); put('box', 'glass', .9, 1.15, .9, 0, 1.43, 0, '#dff');
+    for (let i = 0; i < 26; i++) { const px = (rnd() - .5) * .7, pz = (rnd() - .5) * .7, py = .93 + rnd() * .25, col = pick(['#ff7ab8', '#7ad0ff', '#ffe07a', '#9aff9a', '#c9a0ff', '#ffffff', '#ff9a5a']); put('teddy', 'plush', .24, .24, .24, px, py - .07, pz, col, (rnd() - .5) * .9, rnd() * 6, (rnd() - .5) * .9); }
     const w = world(0, 0, -1); pool(w.x, .012, w.z, 2, 2, '#fff2c8', .3); halo(w.x, 1.5, world(0, 0, 0).z, '#fff2c8', 'l', .25); });
   /* the island down the middle, back to back; a row along the west wall; pinball along the east */
   for (let i = 0; i < 5; i++) { cab(-.47, -6.4 + i * 1.05, Math.PI / 2, i); cab(.47, -6.4 + i * 1.05, -Math.PI / 2, i + 3); }
@@ -84,7 +78,7 @@ export function mount(ctx) {
   /* the prize counter along the north wall */
   at(0, -hd + 1.1, 0, () => { put('box', 'glass', 6, .7, .6, 0, .75, 0, '#dff'); put('box', 'plain', 6, .4, .62, 0, .2, 0, '#2a1650'); put('box', 'plain', 6.1, .05, .66, 0, 1.12, 0, '#16101e'); put('box', 'glow', 5.8, .02, .5, 0, 1.08, 0, '#fff2d8');
     for (let i = 0; i < 40; i++) put(rnd() < .5 ? 'box' : 'sph', 'plain', .1 + rnd() * .08, .08 + rnd() * .1, .1 + rnd() * .08, -2.8 + rnd() * 5.6, .5 + rnd() * .2, (rnd() - .5) * .4, `hsl(${rnd() * 360},80%,60%)`);
-    for (let r = 0; r < 3; r++) { put('box', 'plain', 6.4, .05, .4, 0, 1.5 + r * .62, -.85, '#2a1650'); for (let i = 0; i < 15; i++) { const px = -3 + i * .43 + rnd() * .1, col = `hsl(${rnd() * 360},75%,${55 + rnd() * 20}%)`, s = .2 + rnd() * .12; put('sph', 'plain', s, s, s, px, 1.53 + r * .62 + s / 2, -.85, col); put('sph', 'plain', s * .7, s * .7, s * .7, px, 1.53 + r * .62 + s * 1.15, -.85, col); for (const e of [-1, 1]) put('sph', 'plain', s * .3, s * .3, s * .2, px + e * s * .3, 1.53 + r * .62 + s * 1.5, -.85, col); } }
+    for (let r = 0; r < 3; r++) { put('box', 'plain', 6.4, .05, .4, 0, 1.5 + r * .62, -.85, '#2a1650'); for (let i = 0; i < 15; i++) { const px = -3 + i * .43 + rnd() * .1, col = `hsl(${rnd() * 360},75%,${55 + rnd() * 20}%)`, s = .2 + rnd() * .12; put('teddy', 'plush', s * 1.35, s * 1.35, s * 1.35, px, 1.53 + r * .62, -.85, col, 0, Math.PI); } }
     pool(0, .012, -hd + 2.4, 7, 3, '#fff2d8', .35); });
   put('box', 'plain', .8, 1.6, .5, -5.2, .8, -hd + .4, '#1a2a6a'); put('box', 'glow', .5, .3, .02, -5.2, 1.25, -hd + .66, '#ffe14a'); put('box', 'metal', .3, .12, .02, -5.2, .7, -hd + .66, '#999');   /* the change machine */
   /* neon on the walls */
