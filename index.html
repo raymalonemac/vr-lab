@@ -4056,7 +4056,7 @@ function openPlaces() {
     b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; depart(to); }); grid.append(b); };
   tile('🏙️', 'La rue', 'ville', true); if (voixMine()) { tile('🚁', 'Drone', 'drone', false); tile('🚗', 'Voiture', 'car', false); }
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
-  for (const [icon, name, to] of placesMap.country) tile(icon, name, 'pays:' + to, false);
+  for (const [icon, name, to] of placesMap.country) if (to !== 'anneaux' || voixMine()) tile(icon, name, 'pays:' + to, false);
   const fit = () => { const n = grid.children.length + 1, w = innerWidth, h = innerHeight - 60; let best = 8, bs = 0; for (let c = 5; c <= 16; c++) { const r = Math.ceil(n / c), t = Math.min(w / c, h / r * 1.15); if (t > bs) { bs = t; best = c; } } grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`; grid.style.gridAutoRows = 'minmax(0, 1fr)'; };
   fit(); openPlaces.fit = fit; placesEl.hidden = false;
 }
@@ -4377,11 +4377,12 @@ function wholeScreen(last) { try { const d = document.documentElement, f = d.req
       try { const p = f.call(d, { navigationUI: 'hide' }); const turn = () => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (p && p.then) p.then(turn).catch(() => { if (!last) wholeLater(); }); } catch (_) { if (!last) wholeLater(); } };
     if (!last && navigator.userActivation && !navigator.userActivation.isActive) wholeLater(); else go(); } catch (_) {} }
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { document.body.classList.toggle('entier', isWhole() && /Macintosh|iPad/.test(navigator.userAgent)); for (const ms of [60, 500]) setTimeout(() => dispatchEvent(new Event('resize')), ms); });
+const whoCame = () => { try { localStorage.setItem('vrlab.qui', voixMine() ? 'ray' : 'autre'); } catch (_) {} };
 function enterDesktop(byItself) {
   if (rayBlocked()) return;
   /* with friends on the line, talking is on from the start (the browser asks once) */
   if (company.live && !company.voiceOn && byItself !== true) company.startVoice();
-  mode = 'desktop';
+  mode = 'desktop'; whoCame();
   company.enter();                  /* past the front page: now the relay may say somebody came in */
   if (window.vrCut) vrCut(); if (OLD || MID) { if (voixMine()) unstow(); }   /* his studio's pictures come back for him */
   gate.classList.add('gone');
@@ -4449,7 +4450,7 @@ function reportResolution(session, scale, native) {
 renderer.xr.addEventListener('sessionstart', () => {
   company.resume && company.resume();
   { const s = renderer.xr.getSession(), press = () => sound.wake(true); for (const e of ['select', 'selectend', 'squeeze']) s.addEventListener(e, press); s.addEventListener('visibilitychange', () => sound.wake(false)); sound.wake(false); }   /* no finger on a page in there: the triggers wake the sound */
-  mode = 'vr';
+  mode = 'vr'; whoCame();
   company.enter();
   if (gyro.on) stopGyro();          /* the headset owns the camera now */
   gate.classList.add('gone');
@@ -4610,7 +4611,9 @@ new MutationObserver(() => {
 /* his pass, however it came: by the code, or by the device itself (ray-key.js) */
 const rayIs = j => { globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
   rayEl.hidden = true; if (company.rename) company.rename(nameEl.value.slice(0, 18)); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); };   /* Ray is always in his astronaut suit */
-if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; note.classList.add('say'); rayEl.hidden = true;
+/* his own device greets him as Ray by itself only where Ray is who came in last: after a visit under another name it asks, like anybody's (type Ray to be him again) */
+const lastWho = () => { try { return localStorage.getItem('vrlab.qui') || (OLD ? 'autre' : 'ray'); } catch (_) { return 'autre'; } };
+if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || lastWho() !== 'ray' || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; note.classList.add('say'); rayEl.hidden = true;
   const j = await letIn(); if (mode !== 'gate' || !rayName()) return; if (!j || !j.pass) { note.textContent = j && j.away ? 'Tu n’es pas sur ton réseau : écris ton code.' : 'Écris ton code.'; return rayShow(); } rayIs(j); rayShow();
   let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) note.textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 60); });
 /* he has just left: one press brings him back, in a headset straight into VR. And his name typed on his own device is enough. */
@@ -4680,7 +4683,7 @@ const placesMap = (() => {
     if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
       const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
     c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 34);
-    COUNTRY.forEach(([icon, name, to], i) => { const tw = (CW - 62) / 7, x = 36 + (i % 7) * tw, y = 1136 + Math.floor(i / 7) * 126; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 42, y + 62); c.font = '650 27px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 64) / 2, y + 62, tw - 92); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
+    COUNTRY.filter(q => q[2] !== 'anneaux' || voixMine()).forEach(([icon, name, to], i) => { const tw = (CW - 62) / 7, x = 36 + (i % 7) * tw, y = 1136 + Math.floor(i / 7) * 126; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 42, y + 62); c.font = '650 27px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 64) / 2, y + 62, tw - 92); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
   const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
