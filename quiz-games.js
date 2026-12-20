@@ -10,7 +10,7 @@ const P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 import { photo, stuff } from './photo.js';
 import { small } from './bulles.js';
 /* a real surface for a made thing: photo stuff on its colour */
-const real = (S, m, name, c, rx = 1, ry = rx, o = {}) => { if (S.low) m.map = photo(S.THREE, name, { rx, ry }); else Object.assign(m, stuff(S.THREE, name, { rx, ry })); m.color.set(c).multiplyScalar(name === 'grass' ? 2 : name === 'rock' || name === 'litter' ? 1.35 : 1); m.metalness = 0; Object.assign(m, { roughness: .85, ...o }); m.needsUpdate = true; return m; };
+const real = (S, m, name, c, rx = 1, ry = rx, o = {}) => { if (S.low) m.map = photo(S.THREE, name, { rx, ry }); else Object.assign(m, stuff(S.THREE, name, { rx, ry })); m.color.set(c).multiplyScalar(name === 'grass' ? 2 : name === 'concrete' ? 2.6 : name === 'rock' || name === 'litter' ? 1.35 : 1); m.metalness = 0; Object.assign(m, { roughness: .85, ...o }); m.needsUpdate = true; return m; };
 const little = (S, fn) => small({ THREE: S.THREE, low: S.low, env: S.env || S.MATS.plain.envMap }, fn);
 const std = (S, c, o = {}) => new S.THREE.MeshStandardMaterial({ color: c, roughness: .35, metalness: .15, envMap: S.env || S.MATS.plain.envMap, envMapIntensity: .6, ...o }), glow = (S, c, o = {}) => new S.THREE.MeshBasicMaterial({ color: c, toneMapped: false, ...o });
 const mesh = (S, par, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) => { const m = new S.THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); par.add(m); return m; };
