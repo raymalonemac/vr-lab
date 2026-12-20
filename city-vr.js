@@ -34,6 +34,7 @@ import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { softBox, soften } from './soft.js';
 import { cityGarden } from './city-garden.js';
+import { citySides, sideKind, sideFloors, sideWidth } from './city-sidestreets.js';
 import { cityForest } from './city-forest.js';
 import { cityStreet } from './city-street.js';
 import { cityRink } from './city-rink.js';
@@ -302,10 +303,11 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
       { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
       if (x < 240) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
+  const sideLots = [];   /* the near ones are built house by house (city-sidestreets.js) */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
-    while (z < ZFAR + 30) { const d = 11 + rnd() * 10, fl = 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
+    while (z < ZFAR + 30) { const near = z < ZFAR - 2, sk = sideKind(cx), d = near ? sideWidth(sk, rnd) : 11 + rnd() * 10, fl = near ? sideFloors(sk, rnd) : 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
       W.face(xf + sx * DEPTH * (sx > 0 ? 1 : 0), z0 + .06, xf + sx * DEPTH * (sx > 0 ? 0 : 1), z0 + .06, 0, h, L, { blank: 1, coarse: far }); W.face(xf + sx * DEPTH * (sx > 0 ? 0 : 1), z1 - .06, xf + sx * DEPTH * (sx > 0 ? 1 : 0), z1 - .06, 0, h, L, { blank: 1, coarse: far });
-      if (sx > 0) { W.shopRow(xf, z0, xf, z1, bn); W.face(xf, z0, xf, z1, GF, h, L, o); } else { W.shopRow(xf, z1, xf, z0, bn); W.face(xf, z1, xf, z0, GF, h, L, o); }
+      if (near) sideLots.push({ cx, sx, xf, z0, z1, h, fl, n: bn, kind: sk }); else if (sx > 0) { W.shopRow(xf, z0, xf, z1, bn); W.face(xf, z0, xf, z1, GF, h, L, o); } else { W.shopRow(xf, z1, xf, z0, bn); W.face(xf, z1, xf, z0, GF, h, L, o); }
       { const xb = xf + sx * DEPTH; if (sx > 0) W.face(xb, z1, xb, z0, 0, h, L, { blank: 1, coarse: far }); else W.face(xb, z0, xb, z1, 0, h, L, { blank: 1, coarse: far }); }   /* and its back: every house has four walls, whichever way a drone comes at it */
       roof(xf, xf + sx * DEPTH, z0, z1, h, bn); z += d; } }
   /* behind the first row, more town, row on row: from above there is no bare ground between the streets */
@@ -348,14 +350,14 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
   const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
-  const K = { allRoofs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  const K = { allRoofs, sideLots, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = say;   /* the lab's own voice (voix-lab.js) */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 
