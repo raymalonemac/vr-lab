@@ -101,7 +101,7 @@ void main() { vec3 V = normalize(cameraPosition - vP); vec2 p = vP.xz; float a =
     if (!FLAT) { const S = spooks(THREE, { lite }), bats = Array.from({ length: low ? 3 : 6 }, (_, i) => { const o = S.bat(); o.g.scale.setScalar(1.3); group.add(o.g); return { ...o, k: i * 2.1, r: 7 + i * 1.6 }; }); ticks.push(t => { const on = Math.hypot(me.x - 2, me.z + 80) < 45; for (const o of bats) { o.g.visible = on; if (!on) continue; const a = t * .55 + o.k; o.g.position.set(2 + Math.cos(a) * o.r, 4.5 + Math.sin(t * .9 + o.k) * 2, -80 + Math.sin(a) * o.r * .75); o.g.rotation.y = -a + P; o.flap(t + o.k); } }); }
     ready = true; };
 
-  R.exitDoor(0, 6.86, P, { color: '#4a3220', label: 'La montagne', go: ctx.leave }); R.radio('caverne'); R.build();
+  R.exitDoor(0, 6.86, P, { color: '#4a3220', label: 'La montagne', go: ctx.leave }); R.build();
   (async () => { for (let i = 0; i < 4 && !ready; i++) try { raise(await fetchCave(low)); if (inside) R.starts[0](); } catch (e) { console.warn('cave', e); await new Promise(r => setTimeout(r, 1500)); } })();
 
   let inside = false; R.starts.push(() => { inside = true; lx = 0; lz = 3.2; }); R.stops.push(() => { inside = false; camera.parent.position.y = 0; });
