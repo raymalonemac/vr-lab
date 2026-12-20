@@ -16,6 +16,7 @@ import { adsToday, fit, setGrown } from './ads.js';
    It is décor: nothing is served.
    --------------------------------------------------------------------------- */
 import { block } from './soft.js';
+import { prop, propMat } from './props.js';
 import { softBox, soften } from './soft.js';
 import { roomLight } from './light-room.js';
 import { realFloor, plaster } from './photo-room.js';
@@ -66,6 +67,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
   };
   soften(Object.values(MATS));   /* soft.js: nothing blocky */
+  MATS.prop = propMat(THREE, ENV);
   const GEOS = {
     box: softBox(THREE),
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 14 : 28),
@@ -73,6 +75,9 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16),
   };
   const LAMPS = low || !renderer ? null : roomLight({ THREE, renderer, scene, group, ENV, fine: !(navigator.maxTouchPoints > 1) && !/Quest|Oculus/.test(navigator.userAgent) });   /* light-room.js: the lamps, the neon and the fire light the walls, and everything polished reflects the room */
+  { /* glassware: a stemmed glass, a tulip pint, what is in it, its cream. Bases at y = 0 */ const L = (p, n = low ? 14 : 30) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n);
+    GEOS.wine = L([[0, 0], [.034, .001], [.035, .003], [.006, .008], [.0038, .03], [.0038, .075], [.010, .084], [.028, .100], [.038, .125], [.039, .150], [.034, .182], [.0325, .182], [.0375, .150], [.0365, .126], [.026, .102], [0, .088]]);
+    GEOS.pint = L([[0, 0], [.030, 0], [.031, .006], [.029, .02], [.031, .06], [.039, .10], [.043, .125], [.042, .152], [.0405, .152], [.0415, .125], [.0375, .10], [.029, .06], [.027, .02], [0, .014]]); GEOS.stout = L([[0, .015], [.0265, .021], [.0285, .06], [.037, .10], [.0405, .122], [.0408, .132], [0, .132]]); GEOS.cream = L([[0, .132], [.0409, .132], [.0408, .146], [.034, .151], [0, .152]]); }
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();   /* the piece of furniture being built stands here */
@@ -118,7 +123,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     for (const x of [-2.6, 2.6]) put('box', 'wood', .3, .34, D, x, H - .17, 0, DARK);
     for (const [x, z] of [[-2.6, 1.5], [2.6, 3.2]]) { put('box', 'wood', .3, H, .3, x, H / 2, z, DARK); put('box', 'wood', .44, .2, .44, x, .1, z, DARK); put('box', 'wood', .44, .14, .44, x, H - .4, z, DARK); }
   }
-  group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? .4 : .34));   /* a dark pub: the lamps, the fire and the neon do the work */
+  group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? .4 : .62));   /* a dark pub: the lamps, the fire and the neon do the work */
   { const d = new THREE.DirectionalLight(0xffd9a8, low ? .3 : .15); d.position.set(4, 8, 6); group.add(d); }
 
   /* ---------------- seats: press one and you sit; a pint of the house stout stands before whoever is sitting ----------------
@@ -133,15 +138,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
 
   /* ---------------- furniture ---------------- */
   const stool = (x, z, seat = GREEN) => at(x, z, 0, () => {
-    put('cyl', 'plain', .37, .07, .37, 0, .77, 0, seat); put('cyl', 'wood', .39, .03, .39, 0, .725, 0, DARK);
-    put('cyl', 'metal', .05, .7, .05, 0, .37, 0, BRASS); put('cyl', 'metal', .42, .03, .42, 0, .015, 0, BRASS); put('cyl', 'metal', .3, .02, .3, 0, .28, 0, BRASS); shade(0, 0, .9);
+    put('stool', 'prop', 1, 1.06, 1, 0, 0, 0, seat); shade(0, 0, .9);
     seatHere(0, 0, 0, .04, [0, 1.125, -.62]);
   });
   const chair = (x, z, ry) => at(x, z, ry, () => {
-    put('box', 'wood', .42, .05, .42, 0, .46, 0, MID);
-    for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) put('box', 'wood', .045, .46, .045, a, .23, b, DARK);
-    for (const a of [-.18, .18]) put('box', 'wood', .045, .5, .045, a, .72, .19, DARK);
-    put('box', 'wood', .4, .1, .03, 0, .9, .19, MID); put('box', 'wood', .4, .06, .03, 0, .7, .19, MID);
+    put('chair', 'prop', 1, 1, 1, 0, 0, 0, '#5a2c1c');
     seatHere(0, 0, 0, .38, [0, .78, -.5]);
   });
   const lamp = (x, z, y = 2.35, shade = GREEN) => {
@@ -279,8 +280,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     });
     /* a few glasses left on the bar, a till, bar towels, a bell */
     for (const [x, full] of [[-4.9, 1], [-3.3, 1], [-3.0, 0], [-1.2, 1], [.1, 0]]) at(x, BZ + .22, 0, () => {
-      if (full) { put('cone', 'plain', .088, .125, .088, 0, 1.183, 0, '#120a07', Math.PI); put('cone', 'plain', .09, .03, .09, 0, 1.262, 0, '#f1e2c2', Math.PI); }
-      else put('cone', 'glass', .088, .16, .088, 0, 1.2, 0, '#f4f4f4', Math.PI);
+      if (full) { put('stout', 'plain', 1, 1, 1, 0, 1.122, 0, '#140a06'); put('cream', 'plain', 1, 1, 1, 0, 1.122, 0, '#f1e2c2'); } put('pint', 'glass', 1, 1, 1, 0, 1.122, 0, '#ffffff');
     });
     put('box', 'metal', .46, .3, .4, .35, 1.27, BZ - .05, IRON); put('box', 'metal', .4, .12, .3, .35, 1.47, BZ - .1, BRASS); put('box', 'plain', .3, .1, .02, .35, 1.47, BZ + .06, '#1d3a2a');
     for (const x of [-4.5, -1.7]) put('box', 'plain', .5, .012, .22, x, 1.126, BZ + .3, x < -3 ? GREEN : RED);
@@ -288,7 +288,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     /* the glass rack hanging over the bar */
     put('box', 'wood', BL - 1, .06, .5, BC, 2.45, BZ + .05, DARK); put('box', 'wood', BL - 1, .05, .05, BC, 2.3, BZ + .28, DARK); put('box', 'wood', BL - 1, .05, .05, BC, 2.3, BZ - .18, DARK);
     for (let x = BX0 + .7; x < BX1 - .4; x += 1.6) for (const z of [.28, -.18]) put('cyl', 'metal', .02, H - 2.45, .02, x, (H + 2.45) / 2, BZ + z, IRON);
-    for (let x = BX0 + .7; x < BX1 - .6; x += (low ? .5 : .26)) for (const z of [.2, -.1]) put('cone', 'glass', .09, .16, .09, x, 2.33, BZ + z, '#ffffff', Math.PI);
+    for (let x = BX0 + .7; x < BX1 - .6; x += (low ? .5 : .26)) for (const z of [.2, -.1]) put('wine', 'glass', 1, 1, 1, x, 2.42, BZ + z, '#ffffff', Math.PI);
     /* the back bar: cupboards, shelves, bottles, and the mirror between */
     const WZ = -hd + .28;
     { /* the little speaker on the back bar: press it and the music is off for you alone (again: back on) */
@@ -310,8 +310,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
         put('box', 'wood', b - a, .04, .3, (a + b) / 2, y, WZ - .08, MID);
         for (let x = a + .12; x < b - .08; x += (low ? .34 : .17) + rnd() * .05) {
           const c = COLS[Math.floor(rnd() * COLS.length)], h = .2 + rnd() * .09, r = .065 + rnd() * .02, z = WZ - .06 + rnd() * .06;
-          put('cyl', 'glass', r, h, r, x, y + .02 + h / 2, z, c); put('cyl', 'glass', r * .4, .09, r * .4, x, y + .02 + h + .045, z, c);
-          if (!low) put('box', 'plain', r * .9, h * .4, .004, x, y + .02 + h * .45, z + r / 2, rnd() > .5 ? CREAM : '#e9d08a');
+          put('bottle', 'prop', r * 13.5, h * 4.2, r * 13.5, x, y + .02, z, c, 0, Math.PI);
         }
       }
     }
@@ -361,7 +360,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     if (!low) { const pl = new THREE.PointLight(0xff9040, 5, 7, 1.6); pl.position.set(X - 1.2, .9, FZ); group.add(pl); fire.light = pl; }
     const rugT = tex(256, 256, (g, w, h) => { g.fillStyle = '#6b1f1f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(34, 34, w - 68, h - 68); g.fillStyle = '#1f4a3a'; g.beginPath(); g.ellipse(w / 2, h / 2, 60, 80, 0, 0, 7); g.fill(); g.strokeStyle = '#d8b56a'; g.stroke(); });
     plane(2.3, 3.2, new THREE.MeshStandardMaterial({ map: rugT, roughness: .95 }), X - 2.35, .012, FZ, 0, -Math.PI / 2);
-    const armchair = (x, z, ry) => at(x, z, ry, () => { seatHere(0, -.05, 0, .42, [.45, .775, -.1]); put('box', 'plain', .9, .34, .85, 0, .3, 0, GREEN); put('box', 'plain', .9, .75, .22, 0, .78, .36, GREEN); for (const s of [-1, 1]) put('box', 'plain', .2, .34, .85, s * .45, .6, 0, GREEN); put('box', 'plain', .62, .1, .6, 0, .5, -.06, '#2a7049'); for (const [a, b] of [[-.36, -.34], [.36, -.34], [-.36, .34], [.36, .34]]) put('cyl', 'wood', .07, .13, .07, a, .065, b, DARK); });
+    const armchair = (x, z, ry) => at(x, z, ry, () => { seatHere(0, -.05, 0, .42, [.45, .775, -.1]); put('armchair', 'prop', 1.08, 1.08, 1.08, 0, 0, 0, GREEN); shade(0, 0, 1.7); });
     armchair(X - 2.2, FZ - 1.25, 2.6); armchair(X - 2.2, FZ + 1.25, .55);
     at(X - 2.7, FZ, 0, () => { put('cyl', 'wood', .6, .05, .6, 0, .5, 0, MID); put('cyl', 'wood', .09, .48, .09, 0, .25, 0, DARK); put('box', 'plain', .26, .04, .18, .05, .545, 0, RED); });
     lamp(X - 2.5, FZ, 2.4, RED);
@@ -528,7 +527,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     g.fillStyle = b.bg; g.globalAlpha = .82; g.beginPath(); g.ellipse(w / 2, h / 2, w * .40, h * .38, 0, 0, 7); g.globalAlpha = .6; g.fill(); g.globalAlpha = 1; g.strokeStyle = b.ac; g.lineWidth = 6; g.stroke();
     g.lineWidth = 5; g.lineJoin = 'round'; b.emblem(g, w / 2, h * .36, h / 300); g.stroke();
     g.fillStyle = b.ac; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${b.name.length > 9 ? 40 : 52}px ${SERIF}`; g.fillText(b.name, w / 2, h * .66); g.fillStyle = b.fg; g.font = `italic 24px ${SERIF}`; g.fillText(b.sub.toLowerCase() + ' · brassée ici', w / 2, h * .8); };
-  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.75, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -3.55, 2.2, hd - .04, Math.PI]]) {
+  for (const [b, w, h, x, y, z, ry] of [[1, 1.0, .75, -hw + .04, 2.6, 1.05, Math.PI / 2], [0, 1.0, .75, hw - .04, 2.4, -2.1, -Math.PI / 2], [2, .9, .68, -2.98, 2.2, hd - .04, Math.PI]]) {
     const nx = Math.sin(ry), nz = Math.cos(ry);
     const fr = new THREE.Mesh(block(THREE, w + .14, h + .14, .05), new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: .3, metalness: .9, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr);
     wall[b] = wallMirror(THREE, renderer, group, { w, h, x: x + nx * .03, y, z: z + nz * .03, ry, low, reach: 3, over: tex(512, 384, mirrorSign(BRANDS[b])) });
@@ -553,7 +552,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   const SXn = hw - 2.1;
   const Nw = -hd + .02, Sw2 = hd - .02, Ww2 = -hw + .02, Ew2 = hw - .02;
   neon(2.7, .8, SXn, 2.6, -hd + .08, 0, '#ff5fae', (g, w, h, tube) => { g.font = `italic 700 150px ${SERIF}`; tube('#ff5fae', () => g.strokeText('Malone’s', w / 2, h * .46), 7); tube('#ffd86b', () => { g.beginPath(); g.moveTo(w * .12, h * .86); g.quadraticCurveTo(w / 2, h * .98, w * .88, h * .86); g.stroke(); }, 6); });
-  neon(2.0, .58, Ww2, 2.66, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
+  neon(2.0, .58, Ww2, 2.6, -hd + 2.9, Math.PI / 2, BRANDS[0].neon2, brandNeon(BRANDS[0]));
   /* the beams run into this wall at x = ±2.6: every sign hangs clear of them, and below them */
   neon(1.6, .5, 1.52, 2.74, Sw2, Math.PI, BRANDS[1].neon, brandNeon(BRANDS[1]), true);
   neon(1.6, .45, -1.52, 2.74, Sw2, Math.PI, BRANDS[2].neon, brandNeon(BRANDS[2])); tubesOf.push(neons.at(-3), neons.at(-2), neons.at(-1));
@@ -563,16 +562,16 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
       const o = wall[n] && wall[n].userData.over; if (o) o.material.map = tex(1024, 768, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.ellipse(w / 2, h / 2, w * .42, h * .42, 0, 0, 7); g.fillStyle = ad.fond || '#ffffff'; g.fill(); g.lineWidth = 12; g.strokeStyle = '#c9a24a'; g.stroke(); g.save(); g.translate(w * .22, h * .22); fit(g, ad.img, w * .56, h * .56, ''); g.restore(); });
       const k = tubesOf[n]; if (k) { k.m.visible = k.halo.visible = false; k.flicker = false; if (k.m.userData.light) k.m.userData.light.visible = false; } }
     else { const [mw, mh, x, y, z, ry] = [[.7, 1.05, 2.92, 2.28, hd - .04, Math.PI], [.68, .9, hw - .04, 2.2, 2.8, -Math.PI / 2], [.72, 1.08, -hw + .04, 2.2, 3.72, Math.PI / 2]][n], k = Math.min(mw / ad.img.width, mh / ad.img.height), w = ad.img.width * k, h = ad.img.height * k, nx = Math.sin(ry), nz = Math.cos(ry), fr = new THREE.Mesh(block(THREE, w + .1, h + .1, .06), new THREE.MeshStandardMaterial({ color: '#15171b', roughness: .35, metalness: .7, envMap: ENV })); fr.position.set(x, y, z); fr.rotation.y = ry; group.add(fr); plane(w, h, new THREE.MeshBasicMaterial({ map: tex(Math.round(768 * w / Math.max(w, h)), Math.round(768 * h / Math.max(w, h)), (g, a, b) => fit(g, ad.img, a, b, ad.fond || '#ffffff')), toneMapped: false }), x + nx * .035, y, z + nz * .035, ry).name = 'ad-' + ad.place; } } });
-  neon(1.1, .5, 4.1, 2.35, Sw2, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
+  neon(1.1, .5, 4.9, 2.62, Sw2 - .06, Math.PI, '#39ff88', (g, w, h, tube) => { g.font = `700 150px ${FONT}`; tube('#39ff88', () => g.strokeText('OUVERT', w / 2, h * .52), 8); tube('#ff3b30', () => g.strokeRect(24, 24, w - 48, h - 48), 6); });
   neon(1.2, .72, hw - .12, 2.58, -hd + 1.9, -Math.PI / 2, '#39ff88', (g, w, h, tube) => { g.font = `700 100px ${FONT}`; tube('#ffd86b', () => g.strokeText('MUSIQUE', w * .5, h * .3), 6); g.font = `300px ${FONT}`; tube('#39ff88', () => g.strokeText('☘', w * .5, h * .7), 5); });
   /* a toucan on its branch, our own drawing */
-  neon(1.15, 1.15, Ww2, 2.2, -.95, Math.PI / 2, '#ffb02a', (g, w, h, tube) => {
+  neon(1.1, 1.1, Ww2, 2.45, -.95, Math.PI / 2, '#ffb02a', (g, w, h, tube) => {
     tube('#39ff88', () => { g.beginPath(); g.moveTo(w * .08, h * .8); g.quadraticCurveTo(w * .5, h * .74, w * .92, h * .82); g.moveTo(w * .7, h * .79); g.quadraticCurveTo(w * .8, h * .66, w * .9, h * .68); g.stroke(); }, 7);                       /* the branch, a leaf */
     tube('#6fc3ff', () => { g.beginPath(); g.ellipse(w * .44, h * .5, w * .17, h * .25, -.25, 0, 7); g.stroke(); g.beginPath(); g.moveTo(w * .34, h * .7); g.quadraticCurveTo(w * .2, h * .86, w * .13, h * .96); g.moveTo(w * .4, h * .73); g.quadraticCurveTo(w * .3, h * .88, w * .26, h * .97); g.stroke(); }, 7);   /* body and tail */
     tube('#ffffff', () => { g.beginPath(); g.arc(w * .53, h * .27, w * .11, 0, 7); g.stroke(); g.beginPath(); g.arc(w * .56, h * .25, w * .018, 0, 7); g.stroke(); }, 6);                                                                                 /* head and eye */
     tube('#ffb02a', () => { g.beginPath(); g.moveTo(w * .62, h * .2); g.bezierCurveTo(w * .8, h * .1, w * .97, h * .2, w * .93, h * .42); g.bezierCurveTo(w * .86, h * .34, w * .74, h * .33, w * .63, h * .33); g.stroke(); g.beginPath(); g.moveTo(w * .64, h * .27); g.quadraticCurveTo(w * .8, h * .24, w * .91, h * .33); g.stroke(); }, 7);   /* the great beak */
     tube('#ff3b30', () => { g.beginPath(); g.moveTo(w * .88, h * .3); g.quadraticCurveTo(w * .95, h * .3, w * .93, h * .42); g.stroke(); g.beginPath(); g.moveTo(w * .42, h * .74); g.lineTo(w * .42, h * .79); g.moveTo(w * .5, h * .73); g.lineTo(w * .5, h * .78); g.stroke(); }, 5); });
-  neon(1.2, .5, Ww2, 2.6, 2.75, Math.PI / 2, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
+  neon(1.1, .46, Ww2, 2.6, 2.62, Math.PI / 2, '#6fc3ff', (g, w, h, tube) => { g.font = `italic 700 170px ${SERIF}`; tube('#6fc3ff', () => g.strokeText('Sláinte', w / 2, h * .5), 7); });
   /* the harp, Ireland's own emblem, in yellow and white neon over the fire (our own drawing: a plain Celtic harp) */
   neon(.92, 1.14, hw - .93, 2.8, FZ, -Math.PI / 2, '#ffd23f', (g, w, h, tube) => {
     const X = f => w * f, Y = f => h * f;
@@ -595,7 +594,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   /* ---------------- build the instances ---------------- */
   for (const [key, arr] of Object.entries(lists)) {
     const [mat, shape] = key.split('|');
-    const im = new THREE.InstancedMesh(GEOS[shape], MATS[mat], arr.length);
+    const im = new THREE.InstancedMesh(GEOS[shape] ??= prop(THREE, shape, low), MATS[mat], arr.length);
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.frustumCulled = false;
@@ -609,8 +608,8 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     pools.forEach(([x, z], i) => im.setMatrixAt(i, _m.compose(_p.set(x, .02, z), _q.identity(), _s.set(3.4, 1, 3.4))));
     im.frustumCulled = false; im.renderOrder = 1; group.add(im);
   }
-  if (LAMPS) for (const [x, z] of pools) { LAMPS.lamp(x, 2.05, z, '#ffc680', 1.25, true); LAMPS.beam(x, 2.08, z, .85, 2.0, '#ffc680', .20); }
-  if (LAMPS) { LAMPS.lamp(hw - 1.2, .8, FZ, '#ff8030', .9); for (const x of [-4.7, 4.9]) LAMPS.lamp(x, 2.2, hd - .5, '#ffb888', .35); LAMPS.build(W, D, H); }
+  if (LAMPS) for (const [x, z] of pools) { LAMPS.lamp(x, 2.05, z, '#ffc680', 1.9, true); LAMPS.beam(x, 2.08, z, .85, 2.0, '#ffc680', .20); }
+  if (LAMPS) { LAMPS.lamp(hw - 1.2, .8, FZ, '#ff8030', 1.3); for (const x of [-4.7, 4.9]) LAMPS.lamp(x, 2.2, hd - .5, '#ffb888', .35); LAMPS.build(W, D, H); }
 
 
   /* seat keys and their pints */
