@@ -3,6 +3,7 @@
 # The sounds are made here, from nothing but numbers (the dinosaurs' voices are the lab's own). No words, no recorded music.
 import numpy as np, subprocess, sys, glob, os, cv2
 from scipy.signal import butter, sosfilt, fftconvolve
+CW,CH=int(os.environ.get('FILM_W',960)),int(os.environ.get('FILM_H',540))
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'../..'); SR=44100; FPS=20; X=1.2; EX=.7   # X: the melt, seconds; EX: the sound begins before its picture and ends after
 R=np.random.default_rng(11)
 PLAN=[('propulseurs',22,7.6),('rue',4,6),('serre',6,6.8),('pluuume',6,6),('patinoire',4,6),('pizza',4,6),('montagnes',2,6.2),('musee',30,6.8),('quatre',6,6),('pompiers',20,7),('danse',4,6.4),('bakery',4,6),('centre',4,6),('flash',8,6),('luthier',4,6),('cabine',4,5.6),('espace',4,6.4),('pince',20,7.6),('planetes',4,6)]
@@ -146,7 +147,7 @@ def main():
         f,g=SON[n]; k=int((d+2*EX)*SR); y=f(k); y=filt(y,28); r=np.sqrt((y**2).mean()); y*=g*.16/max(r,1e-6); e=int((X+2*EX)*SR); w=np.ones(k); q=np.sin(np.linspace(0,np.pi/2,e)); w[:e]=q; w[-e:]=q[::-1]; y*=w[:,None]
         i=(int((t0-EX)*SR)+np.arange(k))%L; np.add.at(A,i,y); print(n,t0,'peak %.2f'%np.abs(y).max())
     A=np.tanh(A*1.15)*.86; A.astype('<f4').tofile('/tmp/collage.f32')
-    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','960x540','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','28','-preset','slow','-pix_fmt','yuv420p','-g','40','-force_key_frames',','.join('%.3f'%(t+X/2) for t in starts),'-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
+    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{CW}x{CH}','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','28','-preset','slow','-pix_fmt','yuv420p','-g','40','-force_key_frames',','.join('%.3f'%(t+X/2) for t in starts),'-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
     F={n:sorted(glob.glob(f'/tmp/film/{n}/*.jpg')) for n,_,_ in PLAN}; H=int(round(X*FPS)); first=None
     for j in range(N):
         t=j/FPS; im=None; live=[]
@@ -155,7 +156,7 @@ def main():
             if u<d-1e-6: live.append((u,n,o,d))
         live.sort(key=lambda q:-q[0])   # the older one beneath
         for u,n,o,d in live:
-            p=cv2.imread(F[n][min(len(F[n])-1,o+int(round(u*FPS)))]); p=cv2.resize(p,(960,540)) if p.shape[:2]!=(540,960) else p
+            p=cv2.imread(F[n][min(len(F[n])-1,o+int(round(u*FPS)))]); p=cv2.resize(p,(CW,CH),interpolation=cv2.INTER_AREA) if p.shape[:2]!=(CH,CW) else p
             if im is None: im=p
             elif u>=X/2-1e-6: im=p   # the picture changes at once; only the sounds melt
         if j==H+4: cv2.imwrite(ROOT+'/accueil/collage.jpg',cv2.resize(im,(640,360),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,82])
