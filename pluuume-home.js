@@ -1,3 +1,4 @@
+import { OLD } from './lean.js';
 /* The family's own things, and the ways round the room.
 
    - the three coin jars with the girls' names, filling with wooden coins
@@ -695,7 +696,7 @@ export function makeHome(THREE, o) {
     });
     const light = new THREE.PointLight(0xff8a3a, 2.2, 7, 1.6); light.position.set(0, .55, .55); g.add(light);
     /* sparks that rise from the fire */
-    const NS = 40, spos = new Float32Array(NS * 3), sv = [];
+    const NS = OLD ? 8 : 40, spos = new Float32Array(NS * 3), sv = [];
     for (let i = 0; i < NS; i++) { sv.push({ life: Math.random() }); spos[i * 3 + 1] = -9; }
     const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
     const sparks = new THREE.Points(sgeo, new THREE.PointsMaterial({ color: 0xffb050, size: .035, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));

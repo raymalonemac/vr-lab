@@ -497,7 +497,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
     if (!on(SET().abby)) return; abbyUntil = now + secs; abbyX = x ?? pickRaw([-1.0, -.55, .6, 1.0]); abbyHere = false; sfx.bark(); };
 
   /* ================= fairy dust ================= */
-  const NB = 220, dustPos = new Float32Array(NB * 3), dustCol = new Float32Array(NB * 3), dustVel = [], dustLife = new Float32Array(NB);
+  const NB = OLD ? 36 : 220, dustPos = new Float32Array(NB * 3), dustCol = new Float32Array(NB * 3), dustVel = [], dustLife = new Float32Array(NB);
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
@@ -505,7 +505,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   group.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: PR.dotTex, size: .06, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
   let dustAt = 0;
   const SPARK = [[1, .55, .8], [.75, .5, 1], [.4, .95, .9], [1, .85, .4], [1, 1, 1]];
-  function burst(p, n = 30) {
+  function burst(p, n = 30) { if (OLD) n = Math.min(5, n);
     for (let k = 0; k < n; k++) {
       const i = dustAt++ % NB;
       dustPos.set([p.x, p.y, p.z], i * 3);

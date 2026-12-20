@@ -3028,7 +3028,7 @@ function hopTo(id) {
     if (OLD && id === 'ville' && !built.ville) { cover('ville'); painted(on); } else on();
   });
 }
-const HEAVY = new Set(['pluuume', 'pub', 'roll', 'synapse', 'voix', 'cabine']);
+const HEAVY = new Set(['pluuume', 'pub', 'roll', 'synapse', 'voix', 'cabine', 'quatre', 'flash', 'arcade']);
 let streetDoor = null;   /* the door you took off the street, so you come back out of that one */
 const wayOut = () => { if (inSpace && spaceId !== 'ville' && viaStreet && SPACES.ville) hopTo('ville'); else { viaStreet = false; leaveSpace(); } };
 /* the pub's word, checked against its hash and never kept (children may use the same headset) */

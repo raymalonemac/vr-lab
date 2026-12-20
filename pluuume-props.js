@@ -1,3 +1,4 @@
+import { OLD } from './lean.js';
 import { block } from './soft.js';
 /* The things in Pluuume's living room, after the family's own.
 
@@ -140,7 +141,7 @@ export function makeProps(THREE) {
     const garland = new THREE.Mesh(new THREE.TubeGeometry(garlandCurve, 240, .045, 10), std({ color: 0x1f4a32, emissive: 0x0f3a1e, emissiveIntensity: .5, roughness: .9 }));
     rail.add(garland);
     /* its needles: short sprigs standing out all round, so it reads as fir and not as a tube */
-    { const N = 2600, sprig = new THREE.ConeGeometry(.0075, .1, 4); sprig.translate(0, .045, 0); const nm = new THREE.InstancedMesh(sprig, std({ color: 0xffffff, emissive: 0x0f3a1e, emissiveIntensity: .55, roughness: .85 }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), cl = new THREE.Color(), at = garlandCurve.getSpacedPoints(400);
+    { const N = OLD ? 500 : 2600, sprig = new THREE.ConeGeometry(.0075, .1, 4); sprig.translate(0, .045, 0); const nm = new THREE.InstancedMesh(sprig, std({ color: 0xffffff, emissive: 0x0f3a1e, emissiveIntensity: .55, roughness: .85 }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), cl = new THREE.Color(), at = garlandCurve.getSpacedPoints(400);
       for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, p = at[Math.floor(Math.random() * 400)]; v.set(Math.cos(a), Math.sin(a), (Math.random() - .2) * 1.3).normalize(); q.setFromUnitVectors(up, v); const k = .75 + Math.random() * .5; s.set(1, k, 1); m.compose(p.clone().addScaledVector(v, .03), q, s); nm.setMatrixAt(i, m); nm.setColorAt(i, cl.setHSL(.36 + Math.random() * .05, .45, .16 + Math.random() * .14)); } nm.raycast = () => {}; nm.frustumCulled = false; rail.add(nm); }
     for (let i = 0; i < 44; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), std({ color: i % 3 ? 0xb3162c : 0xd94b5c, roughness: .3 })); s.position.set((Math.random() - .5) * .12, 1.08 + Math.random() * .06, Math.random() * RL); rail.add(s); }
     /* points along the garland, in the room's frame, for its twinkling lights */
