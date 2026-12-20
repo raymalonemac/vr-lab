@@ -380,7 +380,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
 
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
-<style>#bar { display: none; position: fixed; left: 50%; top: calc(50% + clamp(24px, 4.6vw, 44px)); width: min(62vw, 420px); margin-left: calc(min(62vw, 420px) / -2); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.16); z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .3s .2s; } #bar.on { opacity: 1; transition: none; }
+<style>#bar { display: none; position: fixed; left: 50%; top: calc(50% + clamp(24px, 4.6vw, 44px)); width: min(62vw, 420px); margin-left: calc(min(62vw, 420px) / -2); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.16); z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .12s; } #bar.on { opacity: 1; transition: none; }
   body.leger #gate #btn-desk, body.leger.studio #gate button.primary, body.leger.booting #btn-desk { background: #ff5fa8 !important; color: #2a0616 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(255,95,168,.45) !important; }
   body.moyen #gate #btn-desk, body.moyen.studio #gate button.primary, body.moyen.booting #btn-desk { background: #26d9cc !important; color: #032522 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(38,217,204,.45) !important; }
   #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); }</style>
@@ -395,7 +395,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
     start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; clearTimeout(gone); el.style.display = 'block'; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
     soon: function () { if (id && left < 0) left = 3; },   /* the place is made: three pictures of it, and the bar closes */
     frame: function () { if (left > 0 && --left === 0) B.end(true); },
-    end: function (ok) { if (!id) return; clearTimeout(guard); if (ok === true) { var took = performance.now() - t0; T[id] = Math.round(T[id] ? T[id] * .4 + took * .6 : took); try { localStorage.setItem(K, JSON.stringify(T)); } catch (_) {} } id = null; left = -1; var f = getComputedStyle(i).transform; if (an) an.cancel(); an = i.animate ? i.animate([{ transform: f === 'none' ? 'translateX(-10%)' : f }, { transform: 'translateX(0)' }], { duration: 180, fill: 'forwards' }) : null; el.classList.remove('on');
+    end: function (ok) { if (window.vrCover) { window.vrCover = false; var c = document.getElementById('monde'); c.style.display = 'none'; } if (!id) return; clearTimeout(guard); if (ok === true) { var took = performance.now() - t0; T[id] = Math.round(T[id] ? T[id] * .4 + took * .6 : took); try { localStorage.setItem(K, JSON.stringify(T)); } catch (_) {} } id = null; left = -1; var f = getComputedStyle(i).transform; if (an) an.cancel(); an = i.animate ? i.animate([{ transform: f === 'none' ? 'translateX(-10%)' : f }, { transform: 'translateX(0)' }], { duration: 180, fill: 'forwards' }) : null; el.classList.remove('on');
       /* then it leaves the page altogether: on an iPhone a layer as wide as the screen that stays behind keeps the page at its old width when the phone is turned */
       gone = setTimeout(function () { if (an) an.cancel(); an = null; el.style.display = 'none'; window.dispatchEvent(new Event('resize')); }, 720); } };
   if (window.vrCarried) B.start(window.vrCarried.to || 'ville'); return B; })();
@@ -2978,6 +2978,13 @@ function carryOn(id, here) { const P = globalThis.__rayPass, go = () => { try { 
   window.vrNewerAt = id; fadeTo(1, go); setTimeout(go, 1500); return true;
 }
 window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au VR Lab !', mode === 'vr' ? 'Enlève le casque et reviens pour le voir' : 'Touche ici pour le voir tout de suite', () => { if (!inSpace || flying()) return; const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); renewAt(spaceId, { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); }); };
+/* a place picked on the board: the board is gone at that very instant and the dark, the words and the bar are there; only then does the page
+   go to work. On a screen the dark is the page's own (painted at once, however busy the lab is); in a headset it is the veil before the eyes */
+function depart(to) { if (inJail()) return notYet(); const same = inSpace && (to === spaceId || ((to === 'drone' || to === 'car' || String(to).startsWith('pays:')) && spaceId === 'ville')), id = /^pays:|^drone$|^car$/.test(to) ? 'ville' : to;
+  veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(same ? 'sur-place' : id, same || !!built[id]);
+  const on = renderer.xr.isPresenting; if (!on) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign();
+  let went = false; const off = () => { if (went) return; went = true; try { placesMap.go(to); } finally { if (!veil.then && !coming && veil.to === 1) fadeTo(0); } };   /* nowhere to go after all: the light comes back */
+  if (on) setTimeout(off, 60); else { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(off, 0))); setTimeout(off, 400); } }
 function hopTo(id) {
   if (inJail()) return notYet();
   if (renewAt(id)) return;
@@ -4007,7 +4014,7 @@ function openPlaces() {
   grid.textContent = '';
   const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); i.textContent = icon; b.append(i, document.createTextNode(name));
     if (wide) b.className = 'wide'; if (to === here) b.classList.add('here');
-    b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; placesMap.go(to); }); grid.append(b); };
+    b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; depart(to); }); grid.append(b); };
   tile('🏙️', 'La rue', 'ville', true); if (voixMine()) { tile('🚁', 'Drone', 'drone', false); tile('🚗', 'Voiture', 'car', false); }
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
   for (const [icon, name, to] of placesMap.country) tile(icon, name, 'pays:' + to, false);
@@ -4635,7 +4642,7 @@ const placesMap = (() => {
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
   const _mp = new THREE.Vector3(), _mf = new THREE.Vector3(), follow = () => { if (!m.visible || !flying()) return; camera.getWorldPosition(_mp); camera.getWorldDirection(_mf); m.position.copy(_mp).addScaledVector(_mf, 1.9); camera.getWorldQuaternion(m.quaternion); };   /* on a ride the board rides with you */
-  m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); go(k.to); };
+  m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); depart(k.to); };
   return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, country: COUNTRY, go, follow,
     /* for the phone: the board as a picture, and what lies under a point of it */
     paint: () => { draw(); return cv; }, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
