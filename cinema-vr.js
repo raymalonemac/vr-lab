@@ -22,7 +22,7 @@ export function mount(ctx) {
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,226,170,${.3 + rnd() * .6})`; g.beginPath(); g.arc(rnd() * S, rnd() * S, 1.6, 0, 7); g.fill(); } });
   const wallM = lit(drape, { roughness: .95, color: '#b8b0b0' });
   R.shell(W, D, H, { floor: lit(carpet, { roughness: .95 }), ceil: basic(ceilT), wall: wallM });
-  const sky = new THREE.HemisphereLight(0xffd9b0, 0x3a1010, .32); group.add(sky);
+  const sky = new THREE.HemisphereLight(0xffd9b0, 0x3a1010, low ? .4 : .62); group.add(sky);
   const glowL = new THREE.PointLight(0xdfe8ff, low ? 0 : 60, 30, 1.4); glowL.position.set(0, 4.2, -hd + 3.5); group.add(glowL);
 
   /* ---- the screen, its gilded frame, the stage and the curtains ---- */
@@ -33,7 +33,7 @@ export function mount(ctx) {
   const dm = lit(drape.clone(), { roughness: .9 }); dm.map.repeat.set(1, 1); dm.map.needsUpdate = true;
   for (const sx of [-1, 1]) plane(2.2, 6.6, dm, sx * (hw - 1.1), 4.4, -hd + .5, 0); plane(W, 1.5, dm, 0, H - .75, -hd + .55, 0);
   /* sconces down both walls, their light on the drapes */
-  for (const sx of [-1, 1]) for (let z = -6; z <= 9; z += 5) { const x = sx * (hw - .08); put('cone', 'metal', .34, .5, .34, x, 3.3, z, GOLD, Math.PI); put('sph', 'glow', .16, .16, .16, x - sx * .02, 3.5, z, '#ffd9a0'); halo(x - sx * .1, 3.5, z, '#ffc878', 'l', .5); pool(x - sx * .01, 4.2, z, 2.6, 3.4, '#ffb060', .3, Math.PI / 2, sx > 0 ? -Math.PI / 2 : Math.PI / 2); }
+  for (const sx of [-1, 1]) for (let z = -6; z <= 9; z += 5) { const x = sx * (hw - .08); put('cone', 'metal', .34, .5, .34, x, 3.3, z, GOLD, Math.PI); put('sph', 'glow', .16, .16, .16, x - sx * .02, 3.5, z, '#ffd9a0'); halo(x - sx * .1, 3.5, z, '#ffc878', 'l', .5); R.bulb(x - sx * .35, 3.6, z, '#ffc070', .8, false); pool(x - sx * .01, 4.2, z, 2.6, 3.4, '#ffb060', .3, Math.PI / 2, sx > 0 ? -Math.PI / 2 : Math.PI / 2); }
   /* ---- seats: ten rows, two blocks of six, an aisle up the middle ---- */
   const taken = new Set(); for (let i = 0; i < 16; i++) taken.add(Math.floor(rnd() * 120));
   let n = 0;
@@ -48,8 +48,8 @@ export function mount(ctx) {
   beam.position.set(0, (6.6 + SY) / 2, 0); beam.rotation.x = Math.PI / 2 - Math.atan2(6.6 - SY, beamLen); beam.scale.z = .43; beam.renderOrder = 5; group.add(beam);
   /* ---- the counter at the back: popcorn, drinks, sweets ---- */
   at(-hw + 2.6, hd - 1.5, 0, () => { put('box', 'gloss', 4.2, 1.05, .7, 0, .52, 0, '#3a0a10'); put('box', 'metal', 4.3, .05, .78, 0, 1.07, 0, GOLD);
-    put('box', 'metal', .9, .1, .7, -1.3, 1.15, 0, '#b3201c'); put('box', 'glass', .86, .9, .66, -1.3, 1.65, 0, '#fff'); put('box', 'plain', .9, .24, .7, -1.3, 2.2, 0, '#b3201c'); put('box', 'glow', .7, .14, .02, -1.3, 2.2, -.36, '#fff2c0');
-    for (let i = 0; i < 70; i++) put('sph', 'plain', .07, .06, .07, -1.3 + (rnd() - .5) * .7, 1.24 + rnd() * rnd() * .4, (rnd() - .5) * .5, pick(['#fff3c0', '#ffe9a0', '#f6d878'])); put('sph', 'glow', .1, .1, .1, -1.3, 2.0, 0, '#ffd070'); const w = world(-1.3, 1.7, -.5); halo(w.x, w.y, w.z, '#ffd070', 'l', .6);
+    put('popcorn', 'prop', 1, 1, 1, -1.3, 1.095, 0, '#fff'); put('box', 'glass', .84, .88, .62, -1.3, 1.66, 0, '#fff');
+    for (let i = 0; i < 70; i++) put('rock', 'plain', .075, .07, .075, -1.3 + (rnd() - .5) * .7, 1.24 + rnd() * rnd() * .4, (rnd() - .5) * .5, pick(['#fff3c0', '#ffe9a0', '#f6d878']), rnd() * 6, rnd() * 6); put('sph', 'glow', .1, .1, .1, -1.3, 2.0, 0, '#ffd070'); const w = world(-1.3, 1.7, -.5); halo(w.x, w.y, w.z, '#ffd070', 'l', .6);
     for (let i = 0; i < 3; i++) { put('cyl', 'metal', .16, .5, .16, .1 + i * .3, 1.35, .1, '#c8cdd2'); put('box', 'plain', .08, .1, .1, .1 + i * .3, 1.2, -.12, ['#b3201c', '#f2c230', '#19a35a'][i]); }
     for (let i = 0; i < 5; i++) { put('box', 'plain', .16, .24, .12, 1.0 + i * .2, 1.22, 0, i % 2 ? '#b3201c' : '#f1eee6'); put('sph', 'plain', .15, .1, .11, 1.0 + i * .2, 1.36, 0, '#ffe9a0'); }
     for (let i = 0; i < 12; i++) put('box', 'plain', .12, .05, .2, -1.9 + (i % 6) * .16, .3 + Math.floor(i / 6) * .3, -.37, `hsl(${rnd() * 360},70%,55%)`); const p = world(0, 0, -1.3); pool(p.x, .012, p.z, 5, 3, '#ffd9a0', .45); });
