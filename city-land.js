@@ -15,7 +15,7 @@
 import { photo as photoT } from './photo.js';
 import { LAY } from './photo-lay.js';
 import { snowy, season } from './season.js';
-import { PHONE } from './lean.js';
+import { PHONE, POCKET } from './lean.js';
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* smooth noise, -1..1 */
 const T = new Float32Array(65536); { let s = 90210; for (let i = 0; i < 65536; i++) T[i] = ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1; }
@@ -73,7 +73,7 @@ export function landscape(K, plan) {
   const forest = (x, z) => { let f = ss(-.16, .26, fbm(x / 240 + 3, z / 240 + 8, 4)); if (f > 0) for (const [cx, cz, r0] of CLEAR) f *= ss(r0 - 14, r0 + 14, Math.hypot(x - cx, z - cz)); return f; };
 
   /* ---------------- what the ground is made of: one sheet painted by everybody (red asphalt, green bare earth, blue shade) ---------------- */
-  const MS = lite ? 1536 : 2048, cv = document.createElement('canvas'); cv.width = cv.height = MS; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, MS, MS); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; const ux = x => (x - X0) / SX * MS, uz = z => (z - Z0) / SZ * MS, um = MS / SX;
+  const MS = POCKET ? 1280 : lite ? 1536 : 2048, cv = document.createElement('canvas'); cv.width = cv.height = MS; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, MS, MS); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; const ux = x => (x - X0) / SX * MS, uz = z => (z - Z0) / SZ * MS, um = MS / SX;
   const paint = { ctx: g, ux, uz, line(P, w, c, blur = 0) { g.strokeStyle = c; g.lineWidth = w * um; g.filter = blur ? `blur(${blur * um}px)` : 'none'; g.beginPath(); P.forEach(([x, z], i) => i ? g.lineTo(ux(x), uz(z)) : g.moveTo(ux(x), uz(z))); g.stroke(); g.filter = 'none'; }, spot(x, z, r, c, hard = .4) { const G = g.createRadialGradient(ux(x), uz(z), r * um * hard, ux(x), uz(z), r * um); G.addColorStop(0, c); G.addColorStop(1, '#000'); g.fillStyle = G; g.fillRect(ux(x - r), uz(z - r), r * 2 * um, r * 2 * um); }, shade(x, z, r, k = 110) { paint.spot(x + r * .28, z - r * .2, r, `rgb(0,0,${k})`, .1); } };
   ROADS.forEach((R, ri) => { let run = []; R.forEach((p, i) => { if (LV[ri].wet[i] === 2) { if (run.length > 1) paint.line(run, 7.6, '#f00'); run = []; } else run.push(p); }); if (run.length > 1) paint.line(run, 7.6, '#f00'); });
 

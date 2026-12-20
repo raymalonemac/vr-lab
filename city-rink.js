@@ -9,7 +9,7 @@
      parts.rink.ride                    like the bicycle's: { on, drive, hud, state }
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
-import { PHONE } from './lean.js';
+import { PHONE, POCKET } from './lean.js';
 import { snowy, festive } from './season.js';
 import { makeMirror } from './studio.js';
 import { photo } from './photo.js';
@@ -19,6 +19,13 @@ const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const COATS = ['#7c1f2a', '#1f4a3a', '#5a2c20', '#20232b', '#a33a2a', '#2a5a54', '#c9b299', '#6a1c34', '#8a4a22', '#2c3a5c', '#d8cfc0', '#3d5a34'], HATS = ['#9c2430', '#1f5a44', '#23262e', '#b0432a', '#e6ded0', '#2c5f7a', '#6a2a4a'];
 /* dressed for the cold (people/crowd.js: wrap). n: any number; the same number, the same clothes */
 export const wrapOf = (n, id) => { const q = k => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5; return x - Math.floor(x); }, f = /^[fk]/.test(id); return { coat: COATS[Math.floor(q(1) * COATS.length)], legs: ['#17181d', '#22252e', '#2b2420', '#1d2433'][Math.floor(q(2) * 4)], hat: q(3) < .86 ? HATS[Math.floor(q(4) * HATS.length)] : null, pom: q(5) < .6, scarf: q(6) < .75 ? HATS[Math.floor(q(7) * HATS.length)] : null, glove: ['#17181d', '#7c1f2a', '#2a2320'][Math.floor(q(8) * 3)], skirt: f ? .30 + q(9) * .12 : q(9) < .4 ? .24 : .13, trim: q(10) < .25 ? '#efe9de' : null }; };
+
+/* for the ice: as in the painted film of the Christmas village. Coats that flare to the knee, white fur at hem and wrists, cream
+   scarves, knitted caps, dark tights; white skates for the ladies, black for the gentlemen */
+const CREAM = '#f1e6d2', FUR = '#fbf8f2', INK = '#17181d', LADY = [
+  { coat: '#a3161f', hat: '#f4efe6', scarf: CREAM, fur: FUR }, { coat: '#a3161f', hat: '#a3161f', trim: FUR, pom: 1, scarf: null, fur: FUR }, { coat: '#17171c', hat: '#17171c', scarf: CREAM, fur: null }, { coat: '#8a4f1e', hat: '#1c1a1c', scarf: null, fur: FUR }, { coat: '#1f5a4c', hat: '#a3161f', trim: FUR, scarf: null, fur: FUR }, { coat: '#efe6d6', hat: '#1f4a3a', scarf: '#a3161f', fur: FUR }, { coat: '#3f9a8c', hat: '#8e1620', scarf: CREAM, fur: null }, { coat: '#8e1620', hat: '#f4efe6', scarf: CREAM, fur: FUR }],
+  GENT = [{ coat: '#2c3126', hat: '#1c1d20', scarf: CREAM }, { coat: '#b8791f', hat: '#1c1d20', scarf: null }, { coat: '#1f4636', hat: '#8e1620', scarf: CREAM }, { coat: '#7a1420', hat: '#7a1420', scarf: null, fur: FUR }, { coat: '#22252e', hat: '#23262e', scarf: '#a3161f' }, { coat: '#6a4420', hat: '#3a2a1c', scarf: CREAM }];
+export const filmOf = (n, id) => { const kid = /^k/.test(id), lady = /^f/.test(id) || (kid && n % 3 !== 0), L = lady ? LADY : GENT, o = L[n % L.length]; return { ...o, legs: INK, glove: lady ? (n % 2 ? '#8e1620' : INK) : INK, skirt: lady ? (kid ? .33 : .40) : .19, flare: lady ? 1.62 : 1.06, boot: lady ? '#f6f4ef' : '#141416' }; };
 
 export function cityRink(K) {
   const R = K.rinkAt; if (!R || !K.heightAt) return {};
@@ -109,11 +116,11 @@ export function cityRink(K) {
   b.into(root, mats);
 
   /* ---- the skaters ---- */
-  const folk = crowd({ THREE, parent: root, camera, low }), N = low ? 7 : PHONE ? 10 : 18, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
+  const folk = crowd({ THREE, parent: root, camera, low }), N = low ? 7 : POCKET ? 8 : PHONE ? 10 : 18, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
   for (let i = 0; i < N; i++) { const lane = i % 4, kid = /^k/.test(ids[i]); team.push({ id: ids[i], lane, k: [.84, .68, .52, .36][lane], a: (i / N + lane * .07) * P * 2 * 1.618, v: [2.15, 1.85, 1.5, 1.2][lane] * (kid ? .85 : 1), ph: r() * 6, spin: i === 3 && !low, kid }); }
   const mates = []; team.forEach((m, i) => { if (i && i % 3 === 1 && !low && !m.spin && !team[i - 1].spin && !team[i - 1].with) { const o = team[i - 1]; m.with = o; m.hand = -1; o.hand = 1; } });   /* some go two by two */
-  const stand = [[1.25, 1.12], [1.37, 1.14], [-.2, 1.13], [P - .55, 1.13], [P - .66, 1.15], [-1.35, 1.2], [-1.48, 1.22]].slice(0, low ? 2 : PHONE ? 4 : 7);
-  const come = () => { out = true; team.forEach((m, i) => { m.p = folk.add(m.id, { x: R.x, y: Y0, z: R.z, mode: 'skate', v: m.v, seed: r(), arms0: m.kid ? 1 : r(), scale: m.kid ? 1.1 : 1, hand: m.hand, noLook: true, skates: snow ? 'ice' : 'roll', wrap: snow ? wrapOf(i + 3, m.id) : undefined }); }); stand.forEach(([a, k], i) => { const id = ids[(N + i) % ids.length], [x, z] = on(a, k); folk.add(id, { x, y: H(x, z), z, yaw: Math.atan2(R.x - x, R.z - z) + (i % 2 ? .6 : -.5), mode: 'stand', style: i % 4, talk: i % 2 === 0, seed: r(), wrap: snow ? wrapOf(i + 40, id) : undefined }); }); };
+  const stand = [[1.25, 1.12], [1.37, 1.14], [-.2, 1.13], [P - .55, 1.13], [P - .66, 1.15], [-1.35, 1.2], [-1.48, 1.22]].slice(0, low ? 2 : POCKET ? 3 : PHONE ? 4 : 7);
+  const come = () => { out = true; team.forEach((m, i) => { m.p = folk.add(m.id, { x: R.x, y: Y0, z: R.z, mode: 'skate', v: m.v, seed: r(), arms0: m.kid ? 1 : r(), scale: m.kid ? 1.1 : 1, hand: m.hand, noLook: true, skates: snow ? 'ice' : 'roll', wrap: snow ? filmOf(i, m.id) : undefined }); }); stand.forEach(([a, k], i) => { const id = ids[(N + i) % ids.length], [x, z] = on(a, k); folk.add(id, { x, y: H(x, z), z, yaw: Math.atan2(R.x - x, R.z - z) + (i % 2 ? .6 : -.5), mode: 'stand', style: i % 4, talk: i % 2 === 0, seed: r(), wrap: snow ? { ...filmOf(i + 2, id), boot: '#241a14' } : undefined }); }); };
   const S = { on: false, quit: false, x: 0, z: 0, yaw: 0, vx: 0, vz: 0, v: 0, roll: 0, steer: 0, hx: 0, hz: 0, headY: 1.5, t: 0, k: .5 };
   ticks.push((t, dt) => { dt = Math.min(dt, .1); camera.getWorldPosition(cam); const d = Math.hypot(cam.x - R.x, cam.z - R.z); root.visible = d < 620; if (!out && d < 130) come(); else if (out && d > 190) { out = false; folk.clear(); for (const m of team) m.p = null; } if (!out) return;
     for (const m of team) { const p = m.p; if (!p) continue; if (m.spin) { m.s = (m.s || 0) + dt; const u = m.s % 11, fast = u > 6 ? Math.sin((u - 6) / 5 * P) : 0; p.twirl = fast; p.yaw += dt * (.35 + fast * 7); p.v = .6; m.a += dt * .1; p.x = R.x + Math.cos(m.a) * R.rx * .12; p.z = R.z + Math.sin(m.a) * R.rz * .14; continue; }
