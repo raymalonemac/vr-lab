@@ -13,7 +13,7 @@
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
 import { JEUX } from './props-jeux.js';
-const P = Math.PI, T = 'T', FIN = { wood: [.5, 0], paint: [.36, 0], lac: [.14, .05], met: [.16, 1], brass: [.24, 1], steel: [.38, .95], cloth: [.96, 0], rub: [.74, 0], cer: [.12, 0], leather: [.46, 0], food: [.62, 0], wet: [.2, 0], glow: [-1, 0] };
+const P = Math.PI, T = 'T', FIN = { wood: [.5, 0], paint: [.36, 0], lac: [.14, .05], met: [.16, 1], brass: [.24, 1], steel: [.38, .95], cloth: [.96, 0], rub: [.74, 0], cer: [.12, 0], leather: [.46, 0], food: [.62, 0], wet: [.2, 0], glow: [-1, 0], mir: [.05, 1] };
 export function propMat(THREE, env) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMap: env, envMapIntensity: .95 });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFin; varying vec3 vFin;').replace('#include <color_vertex>', `vFin = aFin; vColor = vec4( 1. ); vColor.rgb = color.rgb;
 #ifdef USE_INSTANCING_COLOR
