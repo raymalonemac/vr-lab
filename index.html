@@ -358,6 +358,10 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 </style>
 </head>
 <body>
+<script>/* an iPad of the fifth generation and its like: the light version (lean.js tells how it is known) */
+window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
+if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink, so one sees at a glance which version this is */
+</script>
 <div id="monde" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#000;color:#e9f2ff;font:500 clamp(18px,4.6vw,30px)/1.3 'Avenir Next','Helvetica Neue',Arial,sans-serif;text-align:center;padding:24px">Un instant, le monde se dessine…</div>
 <script>if (window.vrCarried) { var mondeEl = document.getElementById('monde'); mondeEl.hidden = false; mondeEl.style.display = 'flex'; setTimeout(function () { mondeEl.style.display = 'none'; }, 30000); }</script>
 <script>
@@ -370,14 +374,14 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
-<style>#bar { display: none; position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 3px; overflow: hidden; z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .4s .25s; } #bar.on { opacity: 1; transition: none; }
-  #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); box-shadow: 0 0 8px rgba(255,255,255,.35); }</style>
+<style>#bar { display: none; position: fixed; left: 50%; top: calc(50% + clamp(24px, 4.6vw, 44px)); width: min(62vw, 420px); margin-left: calc(min(62vw, 420px) / -2); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.16); z-index: 100001; pointer-events: none; opacity: 0; transition: opacity .3s .2s; } #bar.on { opacity: 1; transition: none; }
+  body.leger #gate #btn-desk, body.leger.studio #gate button.primary, body.leger.booting #btn-desk { background: #ff5fa8 !important; color: #2a0616 !important; border-color: transparent !important; box-shadow: 0 0 26px rgba(255,95,168,.45) !important; }
+  #bar i { display: block; height: 100%; transform: translateX(-100%); border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff); }</style>
 <script>
 /* THE RAINBOW BAR, while a place is being made. The page cannot count what is left (it is too busy making it), so the bar goes by how long
    that same place took here last time, slows near the end, and only closes when the place is really there. It is moved by the browser
    itself (an animation of transform), so it glides on even while the page is busy. In a headset, where the page's own layer is not seen,
    index.html's strip under the waiting words reads at(). */
-window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
 window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0, gone = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
   var ease = function (u) { return u >= 1 ? .94 : .94 * (1 - Math.pow(1 - u, 1.7)); };
   var B = { get on() { return !!id; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
@@ -400,6 +404,10 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 (function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
   var C = /*collage*/[['propulseurs', 0.65], ['rue', 7.05], ['serre', 11.85], ['pluuume', 17.45], ['patinoire', 22.25], ['pizza', 27.05], ['montagnes', 31.85], ['musee', 36.85], ['quatre', 42.45], ['pompiers', 47.25], ['danse', 53.05], ['bakery', 58.25], ['centre', 63.05], ['flash', 67.85], ['luthier', 72.65], ['cabine', 77.45], ['espace', 81.85], ['pince', 87.05], ['planetes', 93.45]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
   try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
+  /* the light version: no film and no sound, the same places as still pictures, one melting into the next */
+  if (window.vrOld) { var A = document.createElement('img'), B = document.createElement('img'), tick = 0, up = 0; [A, B].forEach(function (m) { m.className = 'film'; m.alt = ''; m.setAttribute('aria-hidden', 'true'); v.parentNode.insertBefore(m, v); }); off(); v = null;
+    var next = function () { up++; var m = B; B = A; A = m; A.onload = function () { A.classList.add('on'); if (up > 1) B.classList.remove('on'); }; A.src = 'accueil/' + C[i][0] + '.jpg'; i = (i + 1) % C.length; }; next(); tick = setInterval(next, 5000);
+    addEventListener('DOMContentLoaded', function () { var G = document.getElementById('gate'); G.classList.add('filmed'); new MutationObserver(function () { if (tick && G.classList.contains('gone')) { clearInterval(tick); tick = 0; A.classList.remove('on'); B.classList.remove('on'); setTimeout(function () { A.remove(); B.remove(); }, 1200); } }).observe(G, { attributes: true, attributeFilter: ['class'] }); }); return; }
   var gate = function () { return document.getElementById('gate'); }, icon = function () { k.className = v.muted ? 'off' : ''; k.setAttribute('aria-pressed', String(!v.muted)); };
   var to = function (x, ms, then) { clearInterval(fade); var a = v.volume, t0 = Date.now(); fade = setInterval(function () { var u = Math.min(1, (Date.now() - t0) / ms); try { v.volume = a + (x - a) * u; } catch (_) {} if (u >= 1) { clearInterval(fade); if (then) then(); } }, 40); };
   var aloud = function () { if (over || !want || !v.muted || !v.getAttribute('src')) return; try { v.volume = 0; } catch (_) {} v.muted = false; var p = v.play(); if (p) p.then(function () { to(LOUD, 1600); icon(); }, function () { v.muted = true; icon(); var q = v.play(); if (q) q.catch(function () {}); }); };
@@ -3341,8 +3349,8 @@ function faceTheSpace(at) {
 let coming = null;
 function enterSpace(id) {
   if (inSpace || !SPACES[id] || coming) return;
-  /* a place not made yet: the bar first gets onto the screen (two pictures), then the page goes to work */
-  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; vrBar.start(id); let went = false; const go = () => { if (went) return; went = true; coming = null; enterSpace(id); }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 250); return; }
+  /* a place not made yet: the dark, the words and the bar come first, then the page goes to work */
+  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; vrBar.start(id); let went = false; const go = () => { if (went) return; went = true; coming = null; enterSpace(id); }; fadeTo(1, go); setTimeout(go, 1500); return; }
   vrBar.start(id, !!built[id]);
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
