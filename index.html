@@ -3201,7 +3201,10 @@ const veil = { v: 0, to: 0, then: null };
 const waitSign = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = c.getContext('2d'); g.font = '500 54px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e9f2ff'; g.fillText('Un instant, le monde se dessine…', 512, 80, 1000); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 160 / 1024), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1001; m.visible = false; m.raycast = () => {}; m.position.z = -1.2; camera.add(m); return m; })();
 /* the same rainbow bar in a headset: a thin strip under the words */
 const waitBar = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 256, 0); ['#ff3b5c', '#ff9a1f', '#ffe14a', '#37d67a', '#22b8ff', '#6a5cff', '#d04bff'].forEach((k, i) => q.addColorStop(i / 6, k)); g.fillStyle = q; g.fillRect(0, 0, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, .008).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1002; m.raycast = () => {}; m.position.set(-.35, -.1, .001); waitSign.add(m); return m; })();
-const showSign = () => { waitBar.visible = renderer.xr.isPresenting && vrBar.on; if (waitBar.visible) waitBar.scale.x = Math.max(.01, .7 * vrBar.at()); const k = Math.max(0, (veil.v - .88) / .12); waitSign.visible = k > 0; if (!k) return; waitSign.material.opacity = k; if (!renderer.xr.isPresenting) { const h = 2 * Math.tan(camera.fov * Math.PI / 360) * 1.2, w = h * camera.aspect; waitSign.scale.setScalar(Math.min(w * .84, .95)); } else waitSign.scale.setScalar(.8); };
+const mots = document.createElement('div'); mots.setAttribute('aria-hidden', 'true'); mots.style.cssText = 'position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;text-align:center;padding:0 24px;color:#e9f2ff;pointer-events:none;font:500 clamp(18px,4.6vw,30px)/1.3 "Avenir Next","Helvetica Neue",Arial,sans-serif'; document.body.append(mots); let motsK = 0;
+/* in a headset the words hang in front of you; on a screen they are the page's own letters, always sharp, however coarse the picture behind them */
+const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12), xr = renderer.xr.isPresenting; waitBar.visible = xr && vrBar.on; if (waitBar.visible) waitBar.scale.x = Math.max(.01, .7 * vrBar.at()); waitSign.visible = xr && k > 0; if (waitSign.visible) { waitSign.material.opacity = k; waitSign.scale.setScalar(.8); }
+  const q = xr || window.vrCover ? 0 : k; if (q !== motsK) { motsK = q; if (q) { mots.textContent = tr('Un instant, le monde se dessine…'); mots.style.opacity = q; } mots.style.display = q ? 'flex' : 'none'; } };
 function fadeTo(v, then) { if (v === 0) vrBar.soon(); veil.to = v; veil.then = then || null; fade.visible = true; }
 function stepFade(dt) {
   vrBar.frame(); showSign();
@@ -3469,7 +3472,7 @@ function grabEnd() {
    and the front page should show the lab spinning behind it, not the game */
 function leaveSpaceNow() {
   if (!inSpace || !space) return;
-  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; waitSign.visible = false; vrBar.end();
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; showSign(); vrBar.end();
   finishLeave(space, true);
 }
 function leaveSpace() {
@@ -3494,6 +3497,8 @@ renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(re
 function changeSeason(k) {
   if (ruled(true)) return; if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
   const was = season(); chooseSeason(k); const said = () => phone.toast({ noel: '🎄', hiver: '❄', printemps: '🌸', ete: '🌻', automne: '🍂' }[season()], nameOf(season()), inSpace && spaceId === 'ville' ? '' : 'Va voir dehors !'); if (season() === was) return said();
+  /* an old iPad cannot hold the street it leaves and the one it makes: the page starts afresh in the new season, with you standing where you stood */
+  if (OLD && !presenting() && inSpace && spaceId === 'ville') { const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); cover('ville'); return carryOn('ville', { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); }
   if (inSpace && spaceId === 'ville') vrBar.start('ville');
   if (inSpace && spaceId === 'ville') return fadeTo(1, () => setTimeout(() => { rebuildPlaces(); said(); fadeTo(0); }, 60));
   if (built.ville) { dismantle(built.ville.group); delete built.ville; } said();
