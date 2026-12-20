@@ -116,7 +116,7 @@ export function cityRink(K) {
   b.into(root, mats);
 
   /* ---- the skaters ---- */
-  const folk = crowd({ THREE, parent: root, camera, low }), N = low ? 7 : POCKET ? 8 : PHONE ? 10 : 18, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
+  const folk = crowd({ THREE, parent: root, camera, low }), N = low ? 3 : POCKET ? 4 : PHONE ? 6 : 14, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
   for (let i = 0; i < N; i++) { const lane = i % 4, kid = /^k/.test(ids[i]); team.push({ id: ids[i], lane, k: [.84, .68, .52, .36][lane], a: (i / N + lane * .07) * P * 2 * 1.618, v: [2.15, 1.85, 1.5, 1.2][lane] * (kid ? .85 : 1), ph: r() * 6, spin: i === 3 && !low, kid }); }
   const mates = []; team.forEach((m, i) => { if (i && i % 3 === 1 && !low && !m.spin && !team[i - 1].spin && !team[i - 1].with) { const o = team[i - 1]; m.with = o; m.hand = -1; o.hand = 1; } });   /* some go two by two */
   const stand = [[1.25, 1.12], [1.37, 1.14], [-.2, 1.13], [P - .55, 1.13], [P - .66, 1.15], [-1.35, 1.2], [-1.48, 1.22]].slice(0, low ? 2 : POCKET ? 3 : PHONE ? 4 : 7);
