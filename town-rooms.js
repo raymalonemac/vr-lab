@@ -15,6 +15,7 @@
 import { playIn } from './room-games.js';
 import { realFloor } from './photo-room.js';
 import { block } from './soft.js';
+import { garden } from './room-wonders.js';
 import { dress } from './ceilings.js';
 import { roomKit } from './room-kit.js';
 import { museumDino } from './museum-dino.js';
@@ -146,7 +147,7 @@ const ROOMS = {
   /* ------------------------------------------------ PETAL & STEM ------------------------------------------------ */
   flowers: { W: 8, D: 10, H: 3.2, seed: 233, door: '#3d6b45', sky: [0xfff6e6, 0x6a7a5a, 1.35], hud: 'Pétale & Tige · des fleurs partout · la porte derrière toi ramène à la rue',
     shell: T => ({ floor: T.floor('tile', '#d8d2c4', 'rgba(90,80,60,.5)', 1.2), ceil: '#f1ece0', wall: T.wall('#eef2e6', '#9ab89a') }),
-    make(T) { const { put, at, pool, halo, rnd, pick, hw, hd, H } = T, BL = ['#e84a7a', '#f2c230', '#f4f1e6', '#b04adf', '#ff7a3a', '#d0202a', '#ffb3d0', '#7fb8ff'];
+    make(T, ctx) { const low0 = !!ctx.low, { put, at, pool, halo, rnd, pick, hw, hd, H } = T, BL = ['#e84a7a', '#f2c230', '#f4f1e6', '#b04adf', '#ff7a3a', '#d0202a', '#ffb3d0', '#7fb8ff'];
       const bucket = (x, z, s = 1, c = pick(BL), pot = '#5a6068') => { const kind = pick(['rose', 'rose', 'tulip', 'daisy']); put('cone', 'metal', .36 * s, .4 * s, .36 * s, x, .2 * s, z, pot, P); for (let i = 0; i < 12; i++) { const a = rnd() * 6.3, r = rnd() * .2 * s, y = (.55 + rnd() * .3) * s; put('cyl', 'plain', .012, y, .012, x + Math.cos(a) * r * .5, y / 2 + .1, z + Math.sin(a) * r * .5, '#2a6a3a'); T.bloom(x + Math.cos(a) * r, y + .09, z + Math.sin(a) * r, .135 * s, rnd() < .8 ? c : pick(BL), kind, .9); if (i % 2) put('blade', 'leaf', .2 * s, .05, .2 * s, x + Math.cos(a + 1) * r, y * .8, z + Math.sin(a + 1) * r, '#3a7a42', 0, a); } };
       for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) { const x = -hw + .5 + i * .42, z = -3.6 + k * .62; at(x, z, 0, () => bucket(0, 0, .8 + i * .08), .2 + i * .3); }
       for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) { const x = -hw + .5 + i * .42, z = -3.6 + k * .62; put('box', 'plain', .4, .2 + i * .3, .58, x, (.2 + i * .3) / 2, z, '#8a6a44'); }
@@ -158,6 +159,10 @@ const ROOMS = {
       for (const [x, z, s] of [[-1.2, 3.6, 1.2], [hw - .6, 1.2, 1], [-.4, -4.3, 1.3], [2.4, -4.4, 1.1]]) T.plant(x, z, s, '#9a8a70'); for (const [x, z] of [[-.8, 1.4], [.2, 1.9], [-1.6, 1.9]]) bucket(x, z, 1.2);
       put('cone', 'metal', .3, .3, .3, 2.8, .3, 1.2, '#3d6b45'); put('cyl', 'metal', .04, .5, .04, 3.02, .4, 1.2, '#3d6b45', 0, 0, -.9);
       for (let i = 0; i < 26; i++) { const x = -hw + .3 + i * .29; halo(x, H - .3 - Math.abs(Math.sin(i * .8)) * .2, -hd + .1, '#ffe2b0', 's', 1); halo(hw - .08, H - .3 - Math.abs(Math.sin(i * .8)) * .2, -hd + .4 + i * .36, '#ffe2b0', 's', 1); }
+      /* pots in bloom along the window wall and on a stand of steps */
+      { const L = [], pot = (k, x, y, z, s, c) => { put('cone', 'plain', .30 * s, .24 * s, .30 * s, x, y + .12 * s, z, pick(['#b0643a', '#c8784a', '#e8e2d4', '#5a6a70']), P); put('cyl', 'plain', .26 * s, .02, .26 * s, x, y + .235 * s, z, '#2a1d14'); L.push([k, x, y + .24 * s, z, s * .95, c]); };
+        for (let i = 0; i < 3; i++) put('box', 'plain', .34, .26 * (i + 1), 2.6, hw - .95 + i * .33, .13 * (i + 1), 2.6, '#a07c54'); for (let i = 0; i < 3; i++) for (let k = 0; k < 6; k++) pot(pick([['lavande', 'tulipe', 'marguerite'], ['rosier', 'lupin', 'tulipe'], ['hortensia', 'fougere', 'rosier']][i]), hw - .95 + i * .33, .26 * (i + 1), 1.5 + k * .44, .72, pick(BL));
+        for (const [k, x, z, s, c] of [['hortensia', -2.9, 1.6, 1.2, '#6f94ea'], ['hortensia', -3.4, 2.3, 1.1, '#e48ab8'], ['fougere', -2.6, 2.6, 1.2, '#fff'], ['rosier', -3.3, 3.2, 1.2, '#d81c38'], ['lupin', -2.5, 3.4, 1.2, '#8a5ae0'], ['allium', -2.0, 3.0, 1.1, '#a45ad0']]) pot(k, x, 0, z, s, c); garden({ ...T, low: low0 }, L); }
       T.neon('Pétale & Tige', '#ff9ad0', 3.2, .8, 2.6, -hd, 0, SERIF); T.board('Cette semaine', ['Pivoines', 'Tulipes en botte', 'Tournesols', 'Couronnes sur commande', 'Ruban offert'], 1.3, 1.5, 3, 1.9, hd, P, '#2a3a2a'); for (const z of [-2.5, 1.5]) T.tube(0, z, 1.8); T.tune([[330, 415, 494], [294, 370, 440], [277, 349, 415], [247, 311, 370]], 'sine', 3.6, .014); } },
   /* ------------------------------------------------ KING'S BARBER SHOP ------------------------------------------------ */
   barber: { W: 8, D: 11, H: 3.3, seed: 239, door: '#14233f', sky: [0xfff4e0, 0x5a5a60, 1.3], hud: 'Barbier du Roi · assieds-toi dans un fauteuil · la porte derrière toi ramène à la rue',

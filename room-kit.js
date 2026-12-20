@@ -186,7 +186,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { trim, bulb, shaft, beam: (...a) => { if (AIR) AIR.beam(...a); }, lamp, filled, set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { low, trim, bulb, shaft, beam: (...a) => { if (AIR) AIR.beam(...a); }, lamp, filled, set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, chair, bloom, build, audio, api, click, aniso };
 }
