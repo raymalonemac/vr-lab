@@ -375,7 +375,8 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
   document.body.classList.add('booting'); })();
 </script>
 <style>body.booting #btn-vr, #gate #t-code, #gate #t-codemsg { display: none !important; }
-  body.booting #btn-desk { color: #04121c !important; background: var(--accent) !important; } body.booting.asked #btn-desk { animation: bootwait 1.1s ease-in-out infinite alternate; } @keyframes bootwait { to { opacity: .45; } }</style>
+  body.booting #btn-desk { color: #04121c !important; background: var(--accent) !important; }
+  body.booting.asked #gate .card::after { content: ''; display: block; height: 4px; margin-top: 20px; border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff, #ff3b5c) 0 0 / 200% 100%; animation: bootrun 1.6s linear infinite; } @keyframes bootrun { to { background-position: -200% 0; } }</style>
 
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
@@ -460,9 +461,13 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['zh', '中文'], ['ja', '日本語']].forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.lang = a[0]; b.textContent = a[1]; b.setAttribute('aria-pressed', a[0] === l); b.onclick = function () { if (a[0] === l) return; try { localStorage.setItem('vrlab.lang', a[0]); if (box.value) sessionStorage.setItem('vrlab.carry', box.value); } catch (_) {} location.reload(); }; L.appendChild(b); });
   /* Ray's name typed before the lab is in: his code's box is there at once, and what he writes in it waits for the lab */
   var ray = document.getElementById('t-raycode'), isRay = function () { return /^ray$/i.test(box.value.trim()); }, code = function () { if (B.classList.contains('booting')) ray.hidden = !isRay(); }; box.addEventListener('input', code); setTimeout(code, 0);
-  window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (n && B.classList.contains('booting') && e.message) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
-  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } B.classList.add('asked'); go.textContent = w[2]; }; go.addEventListener('click', ask);
-  var again = function () { try { if (!B.classList.contains('booting') || sessionStorage.getItem('vrlab.again')) return; sessionStorage.setItem('vrlab.again', '1'); if (box.value) sessionStorage.setItem('vrlab.carry', box.value); location.reload(); } catch (_) {} }; window.vrAgain = again; })();
+  window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
+  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } B.classList.add('asked');   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
+  /* The lab is two hundred little files, and a browser may keep some of yesterday's beside today's: they then do not fit together and nothing
+     starts. When that happens every file is fetched anew, past whatever the browser had kept, and the page starts again by itself. */
+  var again = function () { try { if (!B.classList.contains('booting') || window.vrFresh) return; var K = 'vrlab.frais', t = +(sessionStorage.getItem(K) || 0); if (Date.now() - t < 90000) return; window.vrFresh = true; sessionStorage.setItem(K, Date.now()); var n = document.getElementById('t-note'); if (n) { n.textContent = { fr: 'Mise à jour…', en: 'Updating…', es: 'Actualizando…', zh: '正在更新…', ja: '更新中…' }[l]; n.classList.add('say'); }
+      var U = [].map.call(document.querySelectorAll('link[rel=modulepreload]'), function (a) { return a.href; }), k = 0, one = function () { if (k >= U.length) return Promise.resolve(); return fetch(U[k++], { cache: 'reload' }).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(one); };
+      Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]).then(function () { try { if (box.value) sessionStorage.setItem('vrlab.carry', box.value); } catch (_) {} location.reload(); }); } catch (_) {} }; window.vrAgain = again; })();
 </script>
 
 <div id="hud">
