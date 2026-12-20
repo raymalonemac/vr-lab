@@ -1,4 +1,5 @@
 import { block } from './soft.js';
+import { roomLight } from './light-room.js';
 import { prop, propMat } from './props.js';
 import { roundShapes } from './round-shapes.js';
 import { roomRadio, muteKey } from './room-radio.js';
@@ -80,7 +81,9 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const pools = [], halos = { s: [], m: [], l: [] };
   /* pool: light lying on a surface. Flat on the floor by default; give rx/ry to lay it on a wall */
   const pool = (x, y, z, sx, sz, color, k = 1, rx = 0, ry = 0) => pools.push([x, y, z, sx, sz, new THREE.Color(color).multiplyScalar(k), rx, ry]);
-  const halo = (x, y, z, color, size = 'm', k = 1) => halos[size].push([x, y, z, new THREE.Color(color).multiplyScalar(k)]);
+  const AIR = low || !renderer ? null : roomLight({ THREE, renderer, scene, group, ENV, fine: !(navigator.maxTouchPoints > 1) && !/Quest|Oculus/.test(navigator.userAgent) });   /* light-room.js */
+  const halo = (x, y, z, color, size = 'm', k = 1, lit = true) => { halos[size].push([x, y, z, new THREE.Color(color).multiplyScalar(k)]); if (AIR && lit && size !== 's' && y > .25) AIR.lamp(x, y, z, color, { m: .10, l: .42 }[size] * Math.min(k, 1.2)); };
+  const bulb = (x, y, z, color, k = 1, spot = true, r = 0) => { if (!AIR) return; AIR.lamp(x, y, z, color, k, spot); if (r) AIR.beam(x, y, z, r, y - .02, color, .20 * k); }, shaft = (...a) => { if (AIR) AIR.shaft(...a); };
 
   /* floor, ceiling and four walls, facing in. Each takes a material (see lit/basic) */
   let W = 10, D = 10, H = 3.5;
@@ -135,7 +138,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
 
   /* the lamps' light, and the shadows it throws. Drawn once: the furniture does not move. Not on the lightest headsets.
      lamp(hemisphere, k): called by a room with its own sky, whose even light gives way to one that has a direction */
-  let sunL = null, drawn = 0; const lamp = (hemi, k = 1, col = '#fff1dc', from = [.62, 1, .5]) => { if (low || !renderer) return; const I = hemi.intensity; hemi.intensity = I * .50; sunL = new THREE.DirectionalLight(col, I * 1.15 * k); sunL.userData.from = from; group.add(sunL, sunL.target); };
+  let sunL = null, drawn = 0; const lamp = (hemi, k = 1, col = '#fff1dc', from = [.62, 1, .5]) => { if (low || !renderer) return; const I = hemi.intensity; hemi.intensity = I * .40; sunL = new THREE.DirectionalLight(col, I * .85 * k); sunL.userData.from = from; group.add(sunL, sunL.target); };
   const sunny = () => { if (!sunL) return; const [a, b, c] = sunL.userData.from, R = Math.hypot(W, D) / 2 + .5; sunL.position.set(a * 6, H + b * 5, c * 6); sunL.castShadow = true; const s = sunL.shadow, q = s.camera; s.mapSize.set(2048, 2048); q.left = -R; q.right = R; q.top = R; q.bottom = -R; q.near = .5; q.far = H + 20; s.bias = -.0006; s.normalBias = .03; s.radius = 3; s.autoUpdate = false; s.needsUpdate = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; ticks.push(() => { if (drawn < 40 && drawn++ % 8 === 0) s.needsUpdate = true; }); starts.push(() => { drawn = 0; }); };
 
   /* turn the lists into meshes: call once, when everything has been put */
@@ -149,7 +152,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const build = () => { grounded();
     for (const [key, arr] of Object.entries(lists)) { const [mat, shape] = key.split('|'); if (!GEOS[shape]) { const p = prop(THREE, shape, low); if (p) GEOS[shape] = p; else Object.assign(GEOS, toyShapes(THREE, low)); } const im = new THREE.InstancedMesh(mat === 'pack' && shape === 'box' ? GEOS.crate : GEOS[shape], MATS[mat], arr.length);
       arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; else if (mat !== 'glow') { im.receiveShadow = true; im.castShadow = !/shade|lantern|rug/.test(shape); } group.add(im); }
-    sunny();
+    sunny(); if (AIR) { AIR.build(W, D, H); ticks.push(t => AIR.tick(t)); starts.push(() => AIR.again()); }
     const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
     if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), poolMat(THREE, glowT), pools.length);
       pools.forEach(([x, y, z, sx, sz, c, rx, ry], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, 0, 'YXZ')), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); }
@@ -175,7 +178,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };
-  return { lamp, filled, set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
+  return { bulb, shaft, beam: (...a) => { if (AIR) AIR.beam(...a); }, lamp, filled, set canvas(m) { canvas = m; }, lists, cast, pools, get size() { return { W, D, H }; }, greenery, mirror, radio, guy, sitters, get sitting() { return mySeat; }, setAdrift: f => { adrift = f; },
     /* on your feet again, just in front of your seat */
     riseHere: () => { const st = mySeat; if (!st) return; sitAt({ x: st.x - Math.sin(st.yaw) * .95, z: st.z - Math.cos(st.yaw) * .95, yaw: st.yaw, drop: 0 }); mySeat = null; standUp(); }, get streamed() { return st8.on; }, THREE, group, camera, low, keys, ticks, starts, stops, rnd, pick, tex, plane, basic, lit, MATS, GEOS, ENV, put, at, world, frameNow: () => frame.clone(), pool, halo, shell, exitDoor, seat, seats, chair, bloom, build, audio, api, click, aniso };
 }
