@@ -15,6 +15,7 @@
 import { playIn } from './room-games.js';
 import { realFloor } from './photo-room.js';
 import { block } from './soft.js';
+import { dress } from './ceilings.js';
 import { roomKit } from './room-kit.js';
 import { museumDino } from './museum-dino.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', P = Math.PI;
@@ -23,8 +24,8 @@ export function kit(ctx, seed, W, D, H) {
   const low0 = !!ctx.low, R = roomKit(ctx, seed), { THREE, group, tex, plane, basic, lit, put, at, pool, halo, rnd, pick } = R, hw = W / 2, hd = D / 2;
   const floor = (kind, c1, c2 = '#000', per = 2) => realFloor(THREE, { kind, c1, c2, per, w: W, d: D, ENV: R.ENV, aniso: R.aniso || 4 });   /* photographed wood, stone and tile (photo-room.js) */
   const wall = (c, band = null, stripe = null) => lit(tex(256, 256, (g, S) => { g.fillStyle = c; g.fillRect(0, 0, S, S); if (stripe) { g.fillStyle = stripe; for (let x = 0; x < S; x += 64) g.fillRect(x, 0, 32, S); } if (band) { g.fillStyle = band; g.fillRect(0, S * .7, S, S * .3); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, S * .7, S, 4); } }, 4, 1));
-  const pend = (x, z, y = 2.3, c = '#222', glow = '#ffd9a0') => { put('cyl', 'plain', .012, H - y, .012, x, (H + y) / 2, z, '#111'); put('shade', 'prop', 1, 1, 1, x, y - .16, z, c); halo(x, y - .12, z, glow, 'l', .4, false); pool(x, .012, z, 2.8, 2.8, glow, low0 ? .3 : .12); R.bulb(x, y - .1, z, glow, 1.15, true, .95); };
-  const tube = (x, z, len = 1.4, along = 0) => { put('box', 'glow', along ? .2 : len, .04, along ? len : .2, x, H - .05, z, '#f4f8ff'); pool(x, .012, z, 4, 4, '#eef4ff', low0 ? .14 : .06); R.bulb(x, H - .12, z, '#eef4ff', 1.5, false); };
+  const pend = (x, z, y = 2.3, c = '#222', glow = '#ffd9a0') => { put('cyl', 'plain', .012, H - y, .012, x, (H + y) / 2, z, '#111'); put('shade', 'prop', 1, 1, 1, x, y - .16, z, c); put('cyl', 'metal', .12, .025, .12, x, H - .012, z, '#c9a24a'); put('sph', 'metal', .06, .05, .06, x, H - .03, z, '#c9a24a'); halo(x, y - .12, z, glow, 'l', .4, false); pool(x, .012, z, 2.8, 2.8, glow, low0 ? .3 : .12); R.bulb(x, y - .1, z, glow, 1.15, true, .95); };
+  const tube = (x, z, len = 1.4, along = 0) => { const sz = (a, b, c) => along ? [c, b, a] : [a, b, c], bx = (m, a, b, c, y, col) => put('box', m, ...sz(a, b, c), x, y, z, col); bx('gloss', len + .10, .055, .30, H - .028, '#e8ebee'); for (const q of [-.065, .065]) put('cyl', 'glow', .034, len - .06, .034, x + (along ? q : 0), H - .078, z + (along ? 0 : q), '#f4f8ff', along ? P / 2 : 0, 0, along ? 0 : P / 2); for (const q of [-.145, .145]) put('box', 'metal', ...sz(len + .08, .05, .012), x + (along ? q : 0), H - .075, z + (along ? 0 : q), '#f4f6f8'); for (let i = 0, n = Math.round(len / .16); i <= n; i++) { const d = (i / n - .5) * (len + .04); put('box', 'metal', ...sz(.008, .045, .28), x + (along ? 0 : d), H - .082, z + (along ? d : 0), '#f4f6f8'); } pool(x, .012, z, 4, 4, '#eef4ff', low0 ? .14 : .06); R.bulb(x, H - .12, z, '#eef4ff', 1.5, false); };
   /* a shelf unit that fills itself: item(row, x) gives [shape, sx, sy, sz, colour, material?] or null for a gap */
   const shelf = (x, z, ry, w, h, rows, item, c = '#5a3d27', depth = .32) => at(x, z, ry, () => { put('box', 'plain', w, h, .04, 0, h / 2, depth / 2, c); for (const sx of [-w / 2, w / 2]) put('box', 'plain', .04, h, depth, sx, h / 2, 0, c);
     for (let r = 0; r < rows; r++) { const y = .12 + r * (h - .15) / rows; put('box', 'plain', w, .03, depth, 0, y, 0, c); let cx = -w / 2 + .06; while (cx < w / 2 - .1) { const it = item(r, cx); if (!it) { cx += .12; continue; } const [shape, sx, sy, sz, col, m] = it; { const t = m === 'toy' || m === 'plush', w = t ? sx * .82 : sx; put(shape, m || (shape === 'box' || shape === 'cyl' ? 'pack' : 'plain'), sx, sy, sz, cx + w / 2, y + .015 + (t ? 0 : sy / 2), -.02, col, 0, t ? (rnd() - .5) * .7 : 0); } cx += sx + .012 + rnd() * .02; } } });
@@ -268,7 +269,7 @@ const ROOMS = {
 export const TOWN = Object.keys(ROOMS);
 export function mountTown(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T);
-  T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky);
+  dress(T, id, S, sh); T.sky(...S.sky);
   T.R.radio(id);
   try { S.make(T, ctx); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.game = playIn(T.R, id); T.R.build();

@@ -17,6 +17,8 @@ import { adsToday, fit, setGrown } from './ads.js';
    --------------------------------------------------------------------------- */
 import { block } from './soft.js';
 import { softBox, soften } from './soft.js';
+import { roomLight } from './light-room.js';
+import { realFloor, plaster } from './photo-room.js';
 import { crowd } from './people/crowd.js';
 import { wallMirror } from './avatar-room.js';
 import { radioPlayer } from './radio-wake.js';
@@ -70,6 +72,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     cone: new THREE.CylinderGeometry(.22, .5, 1, low ? 14 : 28),
     sph: new THREE.SphereGeometry(.5, low ? 14 : 24, low ? 9 : 16),
   };
+  const LAMPS = low || !renderer ? null : roomLight({ THREE, renderer, scene, group, ENV, fine: !(navigator.maxTouchPoints > 1) && !/Quest|Oculus/.test(navigator.userAgent) });   /* light-room.js: the lamps, the neon and the fire light the walls, and everything polished reflects the room */
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let frame = new THREE.Matrix4();   /* the piece of furniture being built stands here */
@@ -93,7 +96,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
         const cut = rnd() * w; g.fillRect(cut, y0, 2, h / 8);
       }
     }, 6, 6);
-    const f = plane(W, D, new THREE.MeshStandardMaterial({ map: floorT, bumpMap: floorT, bumpScale: low ? 0 : .5, roughness: .5, envMap: ENV, envMapIntensity: .35 }), 0, 0, 0, 0, -Math.PI / 2);
+    const f = plane(W, D, realFloor(THREE, { kind: 'wood', c1: '#7a4a2a', w: W, d: D, ENV, aniso: 8 }), 0, 0, 0, 0, -Math.PI / 2);
     f.name = 'pub-floor';
     const wallT = tex(512, 1024, (g, w, h) => {
       g.fillStyle = '#23513c'; g.fillRect(0, 0, w, h);                         /* deep green plaster */
@@ -107,15 +110,15 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
       let sh = g.createLinearGradient(0, 0, 0, h * .3); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, w, h * .3);
       sh = g.createLinearGradient(0, h * .86, 0, h); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = sh; g.fillRect(0, h * .86, w, h * .14);
     }, 4, 1);
-    const wm = new THREE.MeshStandardMaterial({ map: wallT, roughness: .85 });
+    const wm = plaster(THREE, new THREE.MeshStandardMaterial({ map: wallT, roughness: .62 }), W, H, ENV);
     plane(W, H, wm, 0, H / 2, -hd, 0); plane(W, H, wm, 0, H / 2, hd, Math.PI);
     plane(D, H, wm, hw, H / 2, 0, -Math.PI / 2); plane(D, H, wm, -hw, H / 2, 0, Math.PI / 2);
-    plane(W, D, new THREE.MeshStandardMaterial({ color: '#2e2216', roughness: .95 }), 0, H, 0, 0, Math.PI / 2);   /* a smoke-dark ceiling */
+    plane(W, D, plaster(THREE, new THREE.MeshStandardMaterial({ color: '#8a6a48', roughness: .9 }), W, D, ENV), 0, H, 0, 0, Math.PI / 2);   /* a smoke-dark ceiling */
     for (let i = 0; i < 4; i++) put('box', 'wood', W, .28, .24, 0, H - .14, -hd + 1.5 + i * 3.4, DARK);
     for (const x of [-2.6, 2.6]) put('box', 'wood', .3, .34, D, x, H - .17, 0, DARK);
     for (const [x, z] of [[-2.6, 1.5], [2.6, 3.2]]) { put('box', 'wood', .3, H, .3, x, H / 2, z, DARK); put('box', 'wood', .44, .2, .44, x, .1, z, DARK); put('box', 'wood', .44, .14, .44, x, H - .4, z, DARK); }
   }
-  group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? .4 : .26));   /* a dark pub: the lamps, the fire and the neon do the work */
+  group.add(new THREE.HemisphereLight(0xffe6c2, 0x3a2414, low ? .4 : .34));   /* a dark pub: the lamps, the fire and the neon do the work */
   { const d = new THREE.DirectionalLight(0xffd9a8, low ? .3 : .15); d.position.set(4, 8, 6); group.add(d); }
 
   /* ---------------- seats: press one and you sit; a pint of the house stout stands before whoever is sitting ----------------
@@ -355,7 +358,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     put('box', 'wood', .06, .4, .4, X - .62, 2.36, FZ + 1.0, MID, 0, 0, 0); put('cyl', 'plain', .32, .04, .32, X - .58, 2.36, FZ + 1.0, CREAM, 0, 0, Math.PI / 2);   /* a clock */
     const flameT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w * .62, 2, w / 2, w * .55, w * .5); r.addColorStop(0, 'rgba(255,240,170,1)'); r.addColorStop(.35, 'rgba(255,150,40,.85)'); r.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
     for (let i = 0; i < (low ? 3 : 6); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); s.position.set(X - .66, .55, FZ - .35 + i * (low ? .35 : .14)); s.userData.ph = rnd() * 6; group.add(s); fire.push(s); }
-    if (!low) { const pl = new THREE.PointLight(0xff9040, 14, 9, 1.6); pl.position.set(X - 1.2, .9, FZ); group.add(pl); fire.light = pl; }
+    if (!low) { const pl = new THREE.PointLight(0xff9040, 5, 7, 1.6); pl.position.set(X - 1.2, .9, FZ); group.add(pl); fire.light = pl; }
     const rugT = tex(256, 256, (g, w, h) => { g.fillStyle = '#6b1f1f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(34, 34, w - 68, h - 68); g.fillStyle = '#1f4a3a'; g.beginPath(); g.ellipse(w / 2, h / 2, 60, 80, 0, 0, 7); g.fill(); g.strokeStyle = '#d8b56a'; g.stroke(); });
     plane(2.3, 3.2, new THREE.MeshStandardMaterial({ map: rugT, roughness: .95 }), X - 2.35, .012, FZ, 0, -Math.PI / 2);
     const armchair = (x, z, ry) => at(x, z, ry, () => { seatHere(0, -.05, 0, .42, [.45, .775, -.1]); put('box', 'plain', .9, .34, .85, 0, .3, 0, GREEN); put('box', 'plain', .9, .75, .22, 0, .78, .36, GREEN); for (const s of [-1, 1]) put('box', 'plain', .2, .34, .85, s * .45, .6, 0, GREEN); put('box', 'plain', .62, .1, .6, 0, .5, -.06, '#2a7049'); for (const [a, b] of [[-.36, -.34], [.36, -.34], [-.36, .34], [.36, .34]]) put('cyl', 'wood', .07, .13, .07, a, .065, b, DARK); });
@@ -541,7 +544,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     const halo = plane(w * 1.5, h * 1.9, new THREE.MeshBasicMaterial({ map: haloT, color, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), x + nx * .012, y, z + nz * .012, ry);
     const m = plane(w, h, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), x + nx * .07, y, z + nz * .07, ry);
     m.renderOrder = 4; halo.renderOrder = 3;
-    if (!low) { const l = new THREE.PointLight(color, 3.5, 5, 1.8); l.position.set(x + nx * .6, y, z + nz * .6); group.add(l); m.userData.light = l; }
+    if (LAMPS) LAMPS.lamp(x + nx * .35, y, z + nz * .35, color, .22);
     neons.push({ m, halo, flicker });
   };
   const word = (text, font, y = .5) => (g, w, h, tube, col) => tube(col, () => g.strokeText(text, w / 2, h * y), 7);
@@ -606,7 +609,8 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     pools.forEach(([x, z], i) => im.setMatrixAt(i, _m.compose(_p.set(x, .02, z), _q.identity(), _s.set(3.4, 1, 3.4))));
     im.frustumCulled = false; im.renderOrder = 1; group.add(im);
   }
-  if (!low) for (const [x, z] of [[-2.2, BZ + 1.5], [-2, 3.2], [hw - 2.2, -hd + 2.2]]) { const p = new THREE.PointLight(0xffc680, 3.2, 8, 1.7); p.position.set(x, 2.4, z); group.add(p); }
+  if (LAMPS) for (const [x, z] of pools) { LAMPS.lamp(x, 2.05, z, '#ffc680', 1.25, true); LAMPS.beam(x, 2.08, z, .85, 2.0, '#ffc680', .20); }
+  if (LAMPS) { LAMPS.lamp(hw - 1.2, .8, FZ, '#ff8030', .9); for (const x of [-4.7, 4.9]) LAMPS.lamp(x, 2.2, hd - .5, '#ffb888', .35); LAMPS.build(W, D, H); }
 
 
   /* seat keys and their pints */
@@ -714,11 +718,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
   /* ---------------- each frame ---------------- */
   function update(t, dt, hovered, ray) {
     lastRay = ray || lastRay;
-    street.update(t, dt); seatStep(dt); drinkStep(t, dt); folk.update(t, Math.min(dt, .1));
+    if (LAMPS) LAMPS.tick(t); street.update(t, dt); seatStep(dt); drinkStep(t, dt); folk.update(t, Math.min(dt, .1));
     for (const s of fire) { const k = t * 7 + s.userData.ph, f = .75 + Math.sin(k) * .12 + Math.sin(k * 2.3) * .1; s.scale.set(.5 * f, .8 * f + .08 * Math.sin(k * 1.7), 1); s.position.y = .5 + .1 * f; }
     for (const n of neons) if (n.flicker) { const f = (Math.sin(t * 31) > .93 || Math.sin(t * 2.3) > .985) ? .35 : 1; n.m.material.opacity = f; n.halo.material.opacity = .34 * f; if (n.m.userData.light) n.m.userData.light.intensity = 3.5 * f; }
     if (dust) { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + dt * (.02 + (i % 7) * .004); if (y > 2.6) y = .6; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * .4 + i) * dt * .02); } a.needsUpdate = true; }
-    if (fire.light) fire.light.intensity = 12 + Math.sin(t * 9) * 2.5 + Math.sin(t * 23) * 1.5;
+    if (fire.light) fire.light.intensity = 4.6 + Math.sin(t * 9) * .9 + Math.sin(t * 23) * .6;
     const k = Math.min(1, dt * 12);
     for (const m of keys) { const u = m.userData; u.hover += ((hovered === m ? 1 : 0) - u.hover) * k; if (m === musicKey) m.scale.setScalar(1 + u.hover * .06); }
   }

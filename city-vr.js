@@ -33,6 +33,7 @@ import { cityWalls } from './city-walls.js';
 import { cityDrone } from './city-drone.js';
 import { cityPark } from './city-park.js';
 import { softBox, soften } from './soft.js';
+import { cityGarden } from './city-garden.js';
 import { cityForest } from './city-forest.js';
 import { cityStreet } from './city-street.js';
 import { cityRink } from './city-rink.js';
@@ -354,7 +355,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.speak = say;   /* the lab's own voice (voix-lab.js) */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['base', cityBase], ['works', cityWorks], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
 

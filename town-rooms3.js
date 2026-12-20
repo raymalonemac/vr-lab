@@ -8,6 +8,7 @@
    Built like the thirty before them (room-kit.js, town-rooms.js). In each
    there is at least one thing to press that does something.
    --------------------------------------------------------------------------- */
+import { dress } from './ceilings.js';
 import { playIn } from './room-games.js';
 import { kit } from './town-rooms.js';
 import { swarm, note, key, bench } from './town-rooms2.js';
@@ -202,7 +203,7 @@ const ROOMS = {
 export const TOWN3 = Object.keys(ROOMS);
 export function mountTown3(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); Object.assign(T, { low: !!ctx.low, camera: ctx.camera, renderer: ctx.renderer, GEOS: T.R.GEOS, MATS: T.R.MATS, ticks: T.R.ticks, starts: T.R.starts, seat: T.R.seat, group: T.R.group });
-  T.R.shell(S.W, S.D, S.H, { floor: sh.floor, ceil: new T.THREE.MeshStandardMaterial({ color: sh.ceil, roughness: 1 }), wall: sh.wall }); T.sky(...S.sky); T.R.radio(id);
+  dress(T, id, S, sh); T.sky(...S.sky); T.R.radio(id);
   try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
   T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.game = playIn(T.R, id); T.R.build();
   return T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } });

@@ -127,6 +127,7 @@ export function cityPark(K) {
   for (let i = 0; i < (low ? 26 : 60); i++) { const x = X0 + 80 + r() * (SX - 160), z = Z0 + 80 + r() * (SZ - 160); if (forest(x, z) > .6 || heightAt(x, z) > 90 || !free(x, z, 10)) continue; const kind = pk(['deer', 'deer', 'deer', 'deer', 'moose', 'rabbit', 'rabbit', 'fox', 'deer']), n = kind === 'deer' ? 4 + Math.floor(r() * 6) : kind === 'rabbit' ? 5 : 1 + Math.floor(r() * 2);
     for (let k = 0; k < n; k++) beast(kind, x + (r() - .5) * 26, z + (r() - .5) * 26, r() * 6.3, kind === 'deer' && k > n * .6 ? .6 : .85 + r() * .3); }
   for (let i = 0, n = 0; i < 400 && n < 19; i++) { const cow = n < 11, a = r() * 6.3, d = Math.sqrt(r()) * 30, x = (cow ? 112 : 166) + Math.cos(a) * d, z = (cow ? 726 : 778) + Math.sin(a) * d; if (nearRoad(x, z, 5) || wet(x, z, 2) || inWood(x, z) || Math.hypot(x - 116, z - 772) < 19 || HERD.some(h => Math.hypot(h.x - x, h.z - z) < 3)) continue; HERD.push({ kind: cow ? 'cow' : 'sheep', x, z, yaw: r() * 6.3, s: n % 5 === 4 ? .62 : .92 + r() * .14 }); n++; }   /* the farm: cows before the barn, sheep beside it, their young */
+  K.lakes = LAKES; K.lakeShore = RY + .08;
   const BIRDS = cityBirds(K, { lakes: LAKES, water: RY + .08, snow });   /* swans and ducks on the lakes, geese and crows above */
   /* people on the kite hill, and by the pond when it is frozen */
   const KH = [-420, 120], person = (x, z, ry, c) => { (K.kiters ??= []).push([x, z, ry]); };   /* real people: city-herd.js */
