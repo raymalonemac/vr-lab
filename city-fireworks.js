@@ -95,3 +95,4 @@ export function cityFireworks(K) {
     F.tick(n); if (w > pic) { pic = w + (lite ? .25 : .1); draw(); } const k = F.flash.k; if (K.hemi) { if (k > .02) { if (!hemi) hemi = { i: K.hemi.intensity, c: K.hemi.color.clone() }; K.hemi.intensity = hemi.i + k * (snow ? .7 : 1.4); K.hemi.color.copy(hemi.c).lerp(F.flash.c, Math.min(snow ? .5 : .75, k * .6)); } else if (hemi) { K.hemi.intensity = hemi.i; K.hemi.color.copy(hemi.c); hemi = null; } } });
   return { reset() { S.mute = -1; stop(); }, start, stop, F, S, spot: { x: X, z: Z, yaw: 0 } };
 }
+/* a show for everyone, every twenty minutes */
