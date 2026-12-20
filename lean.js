@@ -45,10 +45,10 @@ export function dismantle(root) { const seen = new Set(); each(root, t => { if (
 
 /* the old iPad draws thirty pictures a second, evenly, rather than forty one moment and twenty the next; and where even that is too
    much, the picture is made a little coarser until it keeps up (a new place starts sharp again). True: this one is skipped */
-let drawn = 0, slow = 0, seen = 0, where = null; const TOP = OLD ? .75 : 1; let grain = TOP;
+let drawn = 0, slow = 0, seen = 0, where = null; const TOP = 1; let grain = TOP;
 export function rest(now, renderer, place) { if (!OLD && !MID) return false; const gap = now - drawn; if (gap < 27) return true; drawn = now;
   if (place !== where) { where = place; seen = -60; slow = 0; if (grain !== TOP) renderer.setPixelRatio(grain = TOP); }
-  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > (OLD ? .5 : .65)) renderer.setPixelRatio(grain = OLD ? (grain > .7 ? .6 : .5) : grain > .9 ? .8 : .65); seen = slow = 0; } } return false; }
+  if (gap < 1000 && ++seen > 0) { if (gap > 44) slow++; if (seen >= 60) { if (slow > 36 && grain > .7) renderer.setPixelRatio(grain = grain > .9 ? .85 : .7); seen = slow = 0; } } return false; }
 /* THE CHEAP LIGHT, for the old iPad. A 2015 chip cannot work out a glossy reflection for every dot of the screen. There, a surface only takes
    its colour, how much it faces each lamp, and a little of the room's own colour where it is metal: no gloss, no grain in relief. The words of
    three's own shaders are changed before the first one is built, so every room and every street gets it, whatever else they add of their own.

@@ -1,5 +1,6 @@
 import { SALLES, punch, salleU, SALLE } from './windows.js';
 import { block } from './soft.js';
+import { FLAT } from './lean.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the shop fronts and their doors.
 
@@ -313,7 +314,12 @@ export function shopFronts(K) {
   for (const s of shops) { const S = SHOPS[s.id] || SHOPS.later; s.S = S;
     const Wc = s.w * 100, pw = Math.min(2048, Math.round(Wc * PX)), ph = Math.round(480 * PX); let dx = Wc / 2;
     const t = tex(pw, ph, g => { g.scale(pw / Wc, ph / 480); try { dx = (s.id === 'school' ? paintSchool : s.id === 'cinema' ? paintCinema : paintFront)(g, Wc, s, S); } catch (e) { console.warn('city: shop ' + s.id, e); } });
+    if (FLAT && (s.id === 'school' || s.id === 'cinema')) { t.userData.full = 1; t.anisotropy = 8; }
     const xc = (s.x0 + s.x1) / 2, front = plane(s.w, C.GF, new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), xc, C.GF / 2, s.zf - s.side * .012, s.side < 0 ? 0 : Math.PI); front.material.transparent = false; if (K.dayLift) K.dayLift(front.material); else K.dayBits.tint.push([front.material, 1.5]); if (S.go in SALLES) seeThrough(front.material, S.go, s);
+    /* on the old iPads the front goes to the chip at less than half its size, and its name with it: there the name has a board of its own, as big as
+       it can be, in plain thick letters, at full size */
+    if (FLAT && S.n && s.id !== 'school' && s.id !== 'cinema') { const bw = s.w - .32, bh = .9, W = Math.min(1024, Math.round(bw * 96)), H = Math.round(W * bh / bw), bt = tex(W, H, (g, w, h) => { g.fillStyle = S.bg; g.fillRect(0, 0, w, h); const face = S.thin || S.f === SCRIPT ? SANS : S.f; let z = h * .76; const f = () => { g.font = `${S.f === BLACK ? 900 : 800} ${z}px ${face}`; }; f(); while (g.measureText(S.n).width > w * .95 && z > 12) { z -= 1; f(); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = S.fg; g.fillText(S.n, w / 2, h * .53); });
+      bt.userData.full = 1; bt.anisotropy = 8; const bm = new THREE.MeshBasicMaterial({ map: bt, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -16 }); plane(bw, bh, bm, xc, C.GF - .66, s.zf - s.side * .03, s.side < 0 ? 0 : Math.PI); if (K.dayLift) K.dayLift(bm); }
     const wx = c => s.side < 0 ? s.x0 + c / 100 : s.x1 - c / 100;
     addDoor(s, S, wx(dx), S.door[1]); if (s.id === 'cinema') addDoor(s, S, wx(Wc * .71), S.door[1]);
     if (!S.dark) pool(xc, s.zf - s.side * 2.3, s.w * 1.05, 6.4, `rgb(${S.lit})`, .3);
