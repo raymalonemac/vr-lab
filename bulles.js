@@ -7,8 +7,9 @@
 import { bag } from './mesh-bag.js';
 const P = Math.PI, G = -.2;
 
-export function miniature({ THREE, low, env }, hall, id) {
-  const make = MINI[hall + ':' + id] || MINI[id]; if (!make) return null;
+export function miniature(X, hall, id) { const make = MINI[hall + ':' + id] || MINI[id]; return make ? small(X, make) : null; }
+/* anything else made by the same hands: small(X, U => …) */
+export function small({ THREE, low, env }, make) {
   const b = bag(THREE, low), g = new THREE.Group(), soft = b.rbox; b.rbox = (w, h, d, r) => Math.max(w, h, d) < .11 || r < .006 ? b.box(w, h, d) : soft(w, h, d, r); let q = 17; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, pk = a => a[r() * a.length | 0];
   const M = { plain: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMap: env, envMapIntensity: 1.9 }), metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .95, envMap: env, envMapIntensity: 1.5 }), gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .12, metalness: .12, envMap: env, envMapIntensity: 1.3 }), gem: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .04, metalness: 0, envMap: env, envMapIntensity: 2, clearcoat: 1, flatShading: true, transparent: true, opacity: .88 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
   const U = {
