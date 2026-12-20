@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 CW,CH=int(os.environ.get('FILM_W',960)),int(os.environ.get('FILM_H',540))
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'../..'); SR=44100; FPS=20; X=1.2; EX=.7   # X: the melt, seconds; EX: the sound begins before its picture and ends after
 R=np.random.default_rng(11)
-PLAN=[('propulseurs',22,7.6),('rue',4,6),('serre',6,6.8),('pluuume',6,6),('patinoire',4,6),('pizza',4,6),('montagnes',2,6.2),('musee',30,6.8),('quatre',6,6),('pompiers',20,7),('danse',4,6.4),('bakery',4,6),('centre',4,6),('flash',8,6),('luthier',4,6),('cabine',4,5.6),('espace',4,6.4),('pince',20,7.6),('planetes',4,6)]
+PLAN=[('lancement',14,8.2),('rue',4,6),('papillon',int(os.environ.get('PAP',40)),8.6),('patinoire',4,6),('pizza',4,6),('montagnes',2,6.2),('rugit',int(os.environ.get('RUG',40)),7.4),('pompiers',20,7.6),('centre',4,6),('planetes',4,6.4)]   # Dec 2026: the ten he chose
 PLAN=[p for p in PLAN if len(glob.glob(f'/tmp/film/{p[0]}/*.jpg'))>=p[1]+p[2]*FPS-1]
 def filt(x,lo=None,hi=None,o=2):
     if lo and hi: s=butter(o,[lo,hi],'band',fs=SR,output='sos')
@@ -138,7 +138,14 @@ def s_espace(n): y=pad([33,45,52,57],n,700)*.5*(1+.2*np.sin(T(n)*.7))[:,None]+fi
 def s_planetes(n): y=pad([36,48,55,64,71],n,1100)*.5+filt(brown(n),28,80)*.12; [add(y,pan(bell(m,2.6),p),a,.07) for m,a,p in((84,.3,.5),(91,1.8,-.5),(95,3.3,.2),(88,4.8,-.6))]; return verb(y,4.5,.6)
 def s_prop(n): y=rocket(n,6.3-.4+EX-.2); add(y,boom(),.9,.9); add(y,boom(),1.12,.8); return verb(y,2.4,.22)
 def s_pince(n): y=rocket(n,6.2+EX-.6); add(y,boom(),.4,.8); k=6.0+EX-.4; add(y,pan(bell(38,.8),.1),k,.35); add(y,pan(bell(45,.5),.1),k,.35); return verb(y,2.6,.25)
-SON=dict(propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
+SON=dict(papillon=(s_papillon,.62),lancement=(s_lancement,.95),rugit=(s_rugit,.9),propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
+def s_papillon(n):   # the winter garden, and a little chime at each touch, a bright run for the rainbow
+    y=s_serre(n); T0=float(os.environ.get('PAPT',2.0))
+    for k,(a,m) in enumerate(zip((1.7,2.7,3.7,4.4),(79,83,86,91))): add(y,pan(bell(m,.9),.2),T0+a+EX,.22)
+    for j,m in enumerate((84,88,91,96,100,103)): add(y,pan(bell(m,1.2),-.3+j*.12),T0+4.95+EX+j*.07,.16)
+    return y
+def s_lancement(n): y=rocket(n,99); add(y,boom(),.5+EX,.9); add(y,boom(),.75+EX,.7); return verb(y,2.6,.25)
+def s_rugit(n): y=filt(brown(n),40,300)*.2+birds(n,1.4)*.25; at=float(os.environ.get('RUGT',3.)); [add(y,wav(ROOT+f'/dino/herbe{1+i%3}.mp3'),.4+i*.75,.5) for i in range(max(0,int(at/.75)))]; add(y,wav(ROOT+'/dino/rex.mp3'),at+EX,1.); return verb(y,2.,.3)
 def main():
     starts=[]; at=0.
     for n,o,d in PLAN: starts.append(round(at,2)); at+=d-X

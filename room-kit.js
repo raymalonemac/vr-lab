@@ -225,7 +225,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
     group, console: keys, update, seats,
     arm: async () => { open = true; if (ac && ac.state === 'suspended') ac.resume(); for (const f of starts) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(1, ac.currentTime + 1); } },
     allOff: () => { open = false; for (const f of stops) f(); if (out) { out.gain.cancelScheduledValues(ac.currentTime); out.gain.linearRampToValueAtTime(0, ac.currentTime + .3); } if (mySeat) { mySeat = null; standUp(); } if (relief && camera.parent) camera.parent.position.y = 0; _was.x = 1e9; },
-    hud, start, floor: { w: W, d: D, margin, ...(relief ? { at: relief.at, ok: (x, z) => Math.abs(x) < W / 2 - margin && Math.abs(z) < D / 2 - margin } : {}) },
+    hud, start, floor: { w: W, d: D, margin, ...(relief ? { at: relief.at, ok: relief.ok || ((x, z) => Math.abs(x) < W / 2 - margin && Math.abs(z) < D / 2 - margin) } : {}) },
   }, extra);
   /* a real radio stream for the room, chosen by its name (room-radio.js) */
   const st8 = { on: false }, radio = room => { st8.on = true; starts.push(() => roomRadio.start(room)); stops.push(() => roomRadio.stop()); };

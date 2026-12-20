@@ -1,0 +1,160 @@
+/* ---------------------------------------------------------------------------
+   THE AQUARIUM, after the great ones (Georgia, Dubai, Monterey, uShaka): a
+   dark hall where the water gives all the light.
+     the door, and the hall of jellies: two lit columns, sea nettles burning
+       orange in one, moon jellies glowing blue in the other; a kelp forest
+       in a tall tank on the left, sunlight coming down through it, a leopard
+       shark slipping between the stalks; on the right a reef wall of
+       anemones waving their arms, clownfish in them
+     the glass tunnel: twelve metres of it, water all round and overhead,
+       manta rays gliding over you, sharks circling, a school of silver fish
+     the great window: the whole end of the hall is one pane of water, a
+       whale shark going slowly by, sharks, mantas, a ball of sardines that
+       turns on itself, a reef along the bottom; people stand before it, and
+       there are benches
+   The water is drawn, not lit: blue that deepens with distance and with
+   depth, light shafts from the surface, the net of light on the sand.
+   Everything that swims bends as it swims (on the chip). Quest 2 and phones
+   get fewer fish.
+   --------------------------------------------------------------------------- */
+import { PHONE } from './lean.js';
+const P = Math.PI;
+const WATER_V = 'varying vec3 vW, vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }';
+/* the colour of the water at a point seen from the camera: deeper and bluer with distance; light from above */
+const FOG = `uniform float uT, uTop; uniform vec3 uO;
+  vec3 deep(float y) { return mix(vec3(.004, .03, .075), vec3(.03, .26, .42), smoothstep(-.5, uTop + .6, y)); }
+  float caus(vec2 p, float t) { vec2 a = p * 1.35 + vec2(t * .21, t * .17); float v = sin(a.x + sin(a.y * 1.3 + t * .9)) * sin(a.y + sin(a.x * 1.1 - t * .8)); vec2 b = p * 2.3 - vec2(t * .15, -t * .23); float u = sin(b.x + sin(b.y * 1.2 - t)) * sin(b.y + sin(b.x * .9 + t * .7)); return pow(1. - abs(v), 7.) * .7 + pow(1. - abs(u), 9.) * .5; }
+  vec3 under(vec3 c, vec3 w) { float d = length(w - cameraPosition); return mix(c, deep(w.y), 1. - exp(-max(d - uO.x, 0.) * uO.y)); }`;
+const WATER_F = `varying vec3 vW, vN; ${FOG}
+  void main() { vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), c;
+    float s = pow(.5 + .5 * sin(dot(vW.xz, vec2(.9, .6)) * 1.3 + sin(vW.x * .31 + uT * .2) * 2.2 + uT * .15), 10.) * smoothstep(.3, uTop, vW.y); vec3 open = deep(vW.y) * 1.05 + vec3(.25, .55, .65) * s * .3;   /* open water: shafts of light from the surface, drifting */
+    float k1 = caus(vW.xz * .8, uT); vec3 sand = vec3(.27, .27, .22) * (.6 + .2 * sin(vW.x * 3.1 + sin(vW.z * 2.3))) + vec3(.3, .62, .72) * k1 * .42;   /* sand, under the net of light */
+    float k2 = caus(vW.xz * .5, uT * 1.3); vec3 top = mix(deep(uTop) * .9, vec3(.3, .6, .72), k2 * .55);   /* the surface from below */
+    c = mix(open, sand, smoothstep(.45, .85, n.y)); c = mix(c, top, smoothstep(-.45, -.85, n.y));
+    gl_FragColor = vec4(under(c, vW), 1.);
+    #include <colorspace_fragment>
+  }`;
+
+export function aquariumHall(T) {
+  const { THREE, group, put, pool, halo, hw, hd, rnd, pick } = T, low = !!T.low, lite = low || PHONE, H = T.H || 6, ticks = T.ticks;
+  const U = { uT: { value: 0 }, uTop: { value: H }, uO: { value: new THREE.Vector3(2, .085, 0) } };
+  ticks.push(t => { U.uT.value = t % 1000; });
+  const water = () => new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_V, fragmentShader: WATER_F, side: THREE.BackSide });
+  const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.raycast = () => {}; group.add(o); return o; };
+  /* anything lit that lives in the water: fogged like the water, bending as it swims (wig: how much, by the local z) */
+  const wet = (o = {}, { wig = 0, flap = 0, glow = 0, spots = 0, tag = '' } = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .1, ...o }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; uniform float uT; varying vec3 vL; varying vec3 vWp;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vL = position; float ph = iP;
+        ${wig ? `transformed.x += sin(position.z * 5.5 - uT * (6. + fract(ph) * 3.) + ph * 6.28) * ${wig.toFixed(3)} * smoothstep(.35, -.55, position.z) * (.4 + .6 * smoothstep(.0, -.5, position.z));` : ''}
+        ${flap ? `transformed.y += sin(uT * 1.6 + ph * 6.28 - abs(position.x) * 1.4) * pow(abs(position.x), 1.4) * ${flap.toFixed(3)};` : ''}`).replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying vec3 vWp; ${FOG}`).replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb *= mix(1.25, .45, smoothstep(-.25, .3, vL.y));   /* pale below, dark on the back */
+        ${spots ? 'vec2 sp = vL.zx * vec2(9., 14.); vec2 cs = fract(sp) - .5; float dot_ = smoothstep(.22, .12, length(cs)) * step(.0, vL.y + .02) * step(.3, fract(sin(dot(floor(sp), vec2(12.9, 78.2))) * 43758.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.85, .9, .95), dot_ * .85);' : ''}`)
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb += diffuseColor.rgb * ${glow.toFixed(2)}; gl_FragColor.rgb = under(gl_FragColor.rgb, vWp);`); };
+    m.customProgramCacheKey = () => 'wet' + wig + flap + glow + spots + tag; return m; };
+  /* a school of one kind: n instances, set(i, x, y, z, yaw, pitch, roll, s) */
+  const herd = (geo, mat, n, cols) => { const m = new THREE.InstancedMesh(geo, mat, n), ip = new Float32Array(n); for (let i = 0; i < n; i++) ip[i] = rnd(); geo.setAttribute('iP', new THREE.InstancedBufferAttribute(ip, 1)); m.frustumCulled = false; m.raycast = () => {}; const C = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, C.set(typeof cols === 'function' ? cols(i) : cols)); group.add(m);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), S = new THREE.Vector3();
+    return { m, set(i, x, y, z, yaw, pitch = 0, roll = 0, s = 1) { M.compose(V.set(x, y, z), Q.setFromEuler(E.set(pitch, yaw, roll)), S.set(s, s, s)); m.setMatrixAt(i, M); }, up() { m.instanceMatrix.needsUpdate = true; } }; };
+
+  /* ---- the shapes: built once, head towards +z ---- */
+  const lathe = (pts, n = 14) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n).rotateX(P / 2);
+  const flat = (pts, th = .006) => { const s = new THREE.Shape(); pts.forEach(([u, v], i) => i ? s.lineTo(u, v) : s.moveTo(u, v)); return new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }).translate(0, 0, -th / 2).rotateY(-P / 2); };   /* (u, v) = (z, y), a thin fin in the middle plane */
+  const merge = list => { const out = new THREE.BufferGeometry(), all = list.map(g => g.index ? g.toNonIndexed() : g); let n = 0; for (const g of all) n += g.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const g of all) { if (!g.attributes.normal) g.computeVertexNormals(); pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; } out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return out; };
+  const fishG = (() => { const b = lathe([[0, .5], [.07, .46], [.15, .33], [.2, .12], [.19, -.1], [.12, -.3], [.05, -.42], [.03, -.46]], lite ? 10 : 16).scale(.42, 1, 1); return merge([b, flat([[-.42, 0], [-.66, .2], [-.6, 0], [-.66, -.2]]), flat([[.1, .17], [-.25, .23], [-.3, .1]]), flat([[0, -.15], [-.25, -.2], [-.28, -.1]])]); })();
+  const sharkG = (() => { const b = lathe([[0, .5], [.05, .46], [.085, .36], [.1, .2], [.095, 0], [.07, -.2], [.035, -.38], [.02, -.46]], lite ? 12 : 20).scale(.9, .85, 1); const pec = s => flat([[.16, 0], [-.02, 0], [.06, 0]]).rotateZ(0), pf = e => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([e * .06, -.05, .18, e * .28, -.13, .0, e * .06, -.05, .05], 3)); g.computeVertexNormals(); return g; };
+    return merge([b, flat([[.08, .08], [-.06, .26], [-.12, .08]], .012), flat([[-.44, 0], [-.66, .26], [-.6, .02], [-.6, -.04], [-.62, -.14]], .01), pf(1), pf(-1), flat([[-.28, .05], [-.33, .1], [-.36, .04]])]); })();
+  const mantaG = (() => { const s = new THREE.Shape(); s.moveTo(0, .32); s.quadraticCurveTo(.25, .2, .5, -.02); s.quadraticCurveTo(.2, -.12, .05, -.22); s.lineTo(0, -.25); s.lineTo(-.05, -.22); s.quadraticCurveTo(-.2, -.12, -.5, -.02); s.quadraticCurveTo(-.25, .2, 0, .32); const g = new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: true, bevelSize: .015, bevelThickness: .02, bevelSegments: 2, curveSegments: lite ? 6 : 12 }).rotateX(-P / 2); const tail = new THREE.CylinderGeometry(.004, .008, .5, 5).rotateX(P / 2).translate(0, 0, -.45); const horn = e => new THREE.ConeGeometry(.02, .09, 6).rotateX(P / 2).translate(e * .06, .01, .34); return merge([g, tail, horn(1), horn(-1)]); })();
+  const N = k => Math.max(2, Math.round(k * (low ? .35 : lite ? .55 : 1)));
+
+  /* ======================= the hall of jellies (z 20 → 14) ======================= */
+  const jellies = (x, z, col, glow, n, nettle) => {
+    put('cyl', 'plain', 1.6, .55, 1.6, x, .27, z, '#0a0f18'); put('cyl', 'plain', 1.6, .3, 1.6, x, H - .15, z, '#0a0f18'); put('cyl', 'plain', 1.5, .03, 1.5, x, .56, z, '#0a0f18');
+    add(new THREE.CylinderGeometry(.74, .74, H - .85, 40, 1, true), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(glow) } }, side: THREE.BackSide, vertexShader: 'varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 c; varying float vY; void main() { gl_FragColor = vec4(c * (.02 + .16 * pow(1. - vY, 2.5)), 1.); }' }), x, .55 + (H - .85) / 2, z);   /* the water, lit from below */
+    add(new THREE.CylinderGeometry(.76, .76, H - .85, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#cfeeff', transparent: true, opacity: .14, roughness: .05, metalness: .2, envMap: T.R.ENV, depthWrite: false }), x, .55 + (H - .85) / 2, z);
+    const bell = new THREE.SphereGeometry(.5, lite ? 14 : 22, 8, 0, P * 2, 0, P / 2), tent = (() => { const L = []; const k = nettle ? 10 : 18; for (let i = 0; i < k; i++) { const a = i / k * P * 2, r = nettle ? .12 : .44, g = new THREE.PlaneGeometry(nettle ? .035 : .012, nettle ? 2.4 : .35, 1, 10).translate(0, nettle ? -1.2 : -.17, 0).rotateY(a).translate(Math.cos(a) * r, 0, Math.sin(a) * r); L.push(g); } if (nettle) for (let i = 0; i < 4; i++) L.push(new THREE.PlaneGeometry(.08, 1.1, 1, 10).translate(0, -.6, 0).rotateY(i * P / 4)); return merge(L); })();
+    const JM = (op, len) => { const m = new THREE.ShaderMaterial({ uniforms: { uT: U.uT, c: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `attribute float iP; uniform float uT; varying float vY, vF; void main() { vec3 p = position; float pu = sin(uT * 1.9 + iP * 6.28); vY = p.y; ${len ? `p.x += sin(p.y * 2.6 + uT * 1.7 + iP * 6.) * p.y * p.y * .05; p.z += cos(p.y * 2.2 + uT * 1.3 + iP * 4.) * p.y * p.y * .05; p.y *= 1. + .12 * pu;` : 'p.xz *= 1. - .14 * pu * smoothstep(.5, 0., p.y); p.y *= 1. + .1 * pu;'} vec4 m = modelViewMatrix * instanceMatrix * vec4(p, 1.); vec3 n = normalize(normalMatrix * mat3(instanceMatrix) * normal); vF = abs(dot(n, normalize(-m.xyz))); gl_Position = projectionMatrix * m; }`,
+      fragmentShader: `uniform vec3 c; varying float vY, vF; void main() { float a = ${len ? `${op} * smoothstep(${-len}, 0., vY)` : `(${op} * (1. - vF * .7) + .08) * (.6 + .6 * smoothstep(.0, .45, vY))`}; gl_FragColor = vec4(c * a, a); }` }); return m; };
+    const B = herd(bell, JM(nettle ? .55 : .42, 0), n, col), Te = herd(tent, JM(nettle ? .5 : .35, nettle ? 2.4 : .4), n, col), J = Array.from({ length: n }, (_, i) => ({ r: rnd() * .42, a: rnd() * 6.3, y: rnd(), s: (nettle ? .32 : .26) + rnd() * .12, v: .035 + rnd() * .03 }));
+    halo(x, 1.0, z, glow, 'l', .5); pool(x, .012, z, 4.4, 4.4, glow, .45);
+    ticks.push((t, dt) => { for (let i = 0; i < n; i++) { const j = J[i]; j.y = (j.y + dt * j.v) % 1; const y = .9 + j.y * (H - 2.3) + (nettle ? 2.0 * j.s : 0), px = x + Math.cos(j.a + t * .05) * j.r, pz = z + Math.sin(j.a + t * .05) * j.r, tilt = Math.sin(t * .4 + i) * .2; B.set(i, px, y, pz, t * .1 + i, tilt, 0, j.s); Te.set(i, px, y, pz, t * .1 + i, tilt, 0, j.s); } B.up(); Te.up(); }); };
+  jellies(-4.4, 17, '#ff8a3a', '#ff7a3a', N(9), true); jellies(4.4, 17, '#9ad8ff', '#3a7aff', N(14), false);
+
+  /* ---- the kelp forest (left) and the reef wall (right): deep tanks in the side walls ---- */
+  const tank = (sx, z0, z1, y0 = .55, y1 = H - .9) => { const x0 = sx * (hw - .02), x1 = sx * (hw - 1.55), w = Math.abs(x1 - x0), d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const box = add(new THREE.BoxGeometry(w, y1 - y0, d), water(), cx, (y0 + y1) / 2, cz);
+    add(new THREE.PlaneGeometry(d, y1 - y0), new THREE.MeshStandardMaterial({ color: '#cfeeff', transparent: true, opacity: .1, roughness: .04, metalness: .3, envMap: T.R.ENV, depthWrite: false }), x1, (y0 + y1) / 2, cz).rotation.y = -sx * P / 2;
+    put('box', 'gloss', .3, y0, d + .4, x1 - sx * .1, y0 / 2, cz, '#0b1520'); put('box', 'gloss', .3, H - y1, d + .4, x1 - sx * .1, (y1 + H) / 2, cz, '#0b1520'); for (const e of [z0 - .1, z1 + .1]) put('box', 'gloss', .3, H, .2, x1 - sx * .1, H / 2, e, '#0b1520');
+    pool(x1 - sx * 1.2, .012, cz, 2.4, d, '#3ab8ff', .45); return { x0, x1, cx, cz, w, d, y0, y1, box }; };
+  { const k = tank(-1, 14.8, 19.2), n = N(46), stalk = new THREE.PlaneGeometry(.32, 1, 1, 14).translate(0, .5, 0), m = wet({ color: '#8a7a2a', side: THREE.DoubleSide, transparent: false }, { glow: 1.9, tag: 'kelp' });
+    m.onBeforeCompile = (f => s => { f(s); s.vertexShader = s.vertexShader.replace('vL = position;', 'vL = position; transformed.x += sin(position.y * 1.3 + uT * .7 + iP * 6.) * position.y * position.y * .045; transformed.z += cos(position.y * 1.1 + uT * .5 + iP * 4.) * position.y * .06; transformed.x *= 1. + .5 * sin(position.y * 9. + iP * 20.);'); })(m.onBeforeCompile);
+    const kelp = herd(stalk, m, n, i => pick(['#d8b848', '#c0a038', '#d0a840', '#b0a030'])); for (let i = 0; i < n; i++) { const x = k.x0 + .12 + rnd() * (k.w - .3), z = k.cz + (rnd() - .5) * (k.d - .3), s = k.y1 - k.y0 - .1 - rnd() * 1.2; kelp.m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, k.y0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * P, 0)), new THREE.Vector3(1, s, 1))); } kelp.up();
+    for (let i = 0; i < 9; i++) put('rock', 'plain', .5 + rnd() * .5, .3 + rnd() * .3, .5, k.x0 + .3 + rnd() * .9, k.y0 + .08, k.cz + (rnd() - .5) * k.d * .9, pick(['#4a4a46', '#5a5248']));
+    const lep = herd(sharkG.clone(), wet({ color: '#a89a80' }, { wig: .06, spots: 1, glow: .7 }), 1, '#b8a888'), fish = herd(fishG.clone(), wet({ color: '#fff' }, { wig: .1, glow: .6 }), N(12), i => pick(['#c8a060', '#a88a60', '#e0c890', '#2a2a2a']));
+    ticks.push(t => { const a = t * .22, z = k.cz + Math.sin(a) * (k.d / 2 - .9), x = k.cx + Math.sin(a * 2) * .2, dz = Math.cos(a); lep.set(0, x, k.y0 + .55 + Math.sin(t * .3) * .2, z, dz > 0 ? 0 : P, 0, 0, 1.3); lep.up();
+      for (let i = 0; i < fish.m.count; i++) { const b = t * (.3 + i % 3 * .1) + i * 2.1, zz = k.cz + Math.sin(b) * (k.d / 2 - .5), yy = k.y0 + .8 + (i * .37 % 1) * (k.y1 - k.y0 - 1.3) + Math.sin(b * 2) * .2; fish.set(i, k.cx + Math.sin(i * 3.1) * .35, yy, zz, Math.cos(b) > 0 ? 0 : P, 0, 0, .22); } fish.up(); });
+    halo(k.x1, H - 1.2, k.cz, '#e8f0a0', 'm', .4); }
+  { const k = tank(1, 14.8, 19.2, .55, H - 1.4), n = N(22), geo = (() => { const L = [new THREE.CylinderGeometry(.06, .08, .1, 10).translate(0, .05, 0)]; const c = lite ? 14 : 24; for (let i = 0; i < c; i++) { const a = i / c * P * 2 + (i % 2) * .2, r = .03 + (i % 3) * .015; L.push(new THREE.CylinderGeometry(.004, .009, .14, 4, 4).translate(0, .07, 0).rotateZ(.5 + (i % 3) * .25).rotateY(a).translate(Math.cos(a) * r, .1, Math.sin(a) * r)); } return merge(L); })();
+    const am = wet({ color: '#fff', roughness: .6 }, { glow: .55, tag: 'anemone' }); am.onBeforeCompile = (f => s => { f(s); s.vertexShader = s.vertexShader.replace('vL = position;', 'vL = position; float hh = max(position.y - .1, 0.); transformed.x += sin(uT * 1.3 + iP * 6. + position.z * 30.) * hh * .5; transformed.z += cos(uT * 1.1 + iP * 5. + position.x * 30.) * hh * .5;'); })(am.onBeforeCompile);
+    const an = herd(geo, am, n, i => pick(['#ff8a4a', '#ff5a8a', '#ffd0a0', '#f070c0', '#ffb040', '#ffffff']));
+    for (let i = 0; i < n; i++) { const y = k.y0 + .05 + (i % 3 === 0 ? (rnd() * (k.y1 - k.y0 - .8)) : 0), x = k.x0 - .25 - rnd() * (k.w - .5), z = k.cz + (rnd() - .5) * (k.d - .4), s = 1.3 + rnd() * 1.6; an.m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i % 3 === 0 ? 0 : 0, 0, i % 3 === 0 ? -1.2 : 0)), new THREE.Vector3(s, s, s))); } an.up();
+    for (let i = 0; i < 2; i++) { put('cyl', 'plain', .12 + rnd() * .1, k.y1 - k.y0, .12 + rnd() * .1, k.x0 - .3 - rnd() * .9, (k.y0 + k.y1) / 2, k.cz + (rnd() - .5) * k.d * .8, '#6a5040', rnd() * .2, 0, rnd() * .2); }   /* old piles, as in a harbour */
+    for (let i = 0; i < 7; i++) put('cone', 'plain', .16, .03, .16, k.x0 - .3 - rnd() * 1, k.y0 + .02, k.cz + (rnd() - .5) * k.d * .9, pick(['#ff6a2a', '#d84a8a', '#ffa040']));
+    const clown = herd(fishG.clone(), wet({ color: '#fff' }, { wig: .12, glow: .2 }), N(10), i => i % 2 ? '#ff7a1a' : '#ff9a2a');
+    ticks.push(t => { for (let i = 0; i < clown.m.count; i++) { const b = t * (.6 + i % 3 * .2) + i * 1.7, zz = k.cz + Math.sin(b * .7) * (k.d / 2 - .5), yy = k.y0 + .3 + (i * .29 % 1) * (k.y1 - k.y0 - .7) + Math.sin(b * 1.9) * .1; clown.set(i, k.cx + Math.sin(i * 2.3 + t * .3) * .4, yy, zz, Math.cos(b * .7) > 0 ? 0 : P, 0, 0, .14); } clown.up(); }); }
+
+  /* ======================= the tunnel (z 14 → 2) ======================= */
+  const T0 = 14, T1 = 2, TR = 2.35, TZ = (T0 + T1) / 2, TL = T0 - T1;
+  { const back = add(new THREE.CylinderGeometry(1, 1, TL, 40, 1, true, P / 2, P).rotateX(P / 2), water(), 0, 0, TZ); back.scale.set(hw - .1, H - .1, 1); back.rotation.z = 0;
+    const sand = add(new THREE.PlaneGeometry(2 * (hw - .1), TL).rotateX(-P / 2), water(), 0, .03, TZ); sand.material.side = THREE.FrontSide;
+    /* the ends of the water, round the tunnel's mouths: the hall side dark, the water side water */
+    for (const [z, f] of [[T0, 1], [T1, -1]]) { const s = new THREE.Shape(); s.moveTo(-hw, 0); s.lineTo(hw, 0); s.lineTo(hw, H); s.lineTo(-hw, H); s.closePath(); const h = new THREE.Path(); h.absarc(0, 0, TR + .12, 0, P, false); h.lineTo(-TR - .12, 0); s.holes.push(h); const g = new THREE.ShapeGeometry(s, 24); const wall = add(g, new THREE.MeshStandardMaterial({ color: '#08121c', roughness: .7 }), 0, 0, z + f * .02); if (f < 0) wall.rotation.y = P; const inn = add(g.clone(), water(), 0, 0, z - f * .02); inn.material.side = THREE.FrontSide; if (f > 0) inn.rotation.y = P;
+      add(new THREE.TorusGeometry(TR + .12, .1, 8, 40, P), new THREE.MeshStandardMaterial({ color: '#1a2a3a', metalness: .7, roughness: .35, envMap: T.R.ENV }), 0, 0, z + f * .05); }
+    const glass = add(new THREE.CylinderGeometry(TR, TR, TL, 48, 1, true, P / 2, P).rotateX(P / 2), new THREE.MeshStandardMaterial({ color: '#d8f4ff', transparent: true, opacity: .1, roughness: .03, metalness: .4, envMap: T.R.ENV, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false }), 0, 0, TZ); glass.rotation.z = 0;
+    for (let z = T1 + 1; z < T0; z += 2) { const r = add(new THREE.TorusGeometry(TR + .02, .022, 8, 40, P), new THREE.MeshStandardMaterial({ color: '#5a7488', metalness: .8, roughness: .3, envMap: T.R.ENV }), 0, 0, z); }
+    put('box', 'gloss', 3.2, .04, TL, 0, .02, TZ, '#0a1824'); for (const e of [-1, 1]) put('box', 'glow', .04, .02, TL, e * 1.55, .045, TZ, '#2ab8ff');
+    for (let z = T1 + 1; z < T0; z += 2) pool(0, .05, z, 3, 2.6, '#2a9aff', .35);
+    /* reef along the bottom outside the glass */
+    for (let i = 0; i < (lite ? 26 : 60); i++) { const s = rnd() < .5 ? -1 : 1, x = s * (TR + .5 + rnd() * (hw - TR - 1.2)), z = T1 + .5 + rnd() * (TL - 1); if (rnd() < .4) put('rock', 'plain', .7 + rnd() * 1.2, .4 + rnd() * .8, .7 + rnd(), x, .2, z, pick(['#3a3a40', '#4a4038', '#2e3238'])); else if (rnd() < .5) put('sph', 'plain', .35 + rnd() * .3, .25 + rnd() * .2, .35 + rnd() * .3, x, .2, z, pick(['#c8784a', '#8a6aa0', '#d8a050', '#6a9a8a'])); else for (let b = 0; b < 5; b++) put('cyl', 'plain', .05, .5 + rnd() * .5, .05, x + Math.sin(b * 2.4) * .15, .4, z + Math.cos(b * 2.4) * .15, pick(['#ff7a5a', '#ffb0c0', '#f0d060', '#c060ff']), Math.sin(b) * .4, 0, Math.cos(b) * .4); } }
+
+  /* ======================= the great window (z = -6) ======================= */
+  const WZ = -6, BZ = -hd + .05, OD = WZ - BZ, OZ = (WZ + BZ) / 2;
+  { add(new THREE.BoxGeometry(2 * hw - .1, H - .1, OD - .1), water(), 0, (H - .1) / 2 + .02, OZ);
+    add(new THREE.PlaneGeometry(2 * hw - .6, H - .7), new THREE.MeshStandardMaterial({ color: '#d8f4ff', transparent: true, opacity: .08, roughness: .02, metalness: .5, envMap: T.R.ENV, envMapIntensity: 1.6, depthWrite: false }), 0, H / 2, WZ + .02);
+    put('box', 'gloss', 2 * hw, .35, .5, 0, .17, WZ + .2, '#07101a'); put('box', 'gloss', 2 * hw, .35, .5, 0, H - .17, WZ + .2, '#07101a'); for (const e of [-1, 1]) put('box', 'gloss', .32, H, .5, e * (hw - .16), H / 2, WZ + .2, '#07101a');
+    put('box', 'glow', 2 * hw - .7, .03, .03, 0, .36, WZ + .46, '#3ab8ff');
+    for (let x = -hw + 1; x < hw; x += 2.2) pool(x, .012, WZ + 2.6, 3.4, 5.5, '#3a9aff', .55);
+    T.R.bulb(0, 2.6, WZ + 2, '#3a8aff', 1.2, false);
+    /* the reef at the bottom of it */
+    for (let i = 0; i < (lite ? 30 : 70); i++) { const x = (rnd() - .5) * (2 * hw - 1.2), z = WZ - .8 - rnd() * (OD - 2), big = z < WZ - 6; if (rnd() < .45) put('rock', 'plain', (1 + rnd() * 2) * (big ? 1.5 : 1), .5 + rnd() * (big ? 2 : 1), 1 + rnd() * 1.5, x, .25, z, pick(['#2e3238', '#3a3a40', '#443a34'])); else if (rnd() < .5) put('sph', 'plain', .4 + rnd() * .4, .3 + rnd() * .3, .4 + rnd() * .4, x, .25, z, pick(['#c8784a', '#8a6aa0', '#d8a050', '#5a9a8a', '#e0c0a0'])); else for (let b = 0; b < 6; b++) put('cyl', 'plain', .06, .6 + rnd() * .7, .06, x + Math.sin(b * 2.4) * .2, .5, z + Math.cos(b * 2.4) * .2, pick(['#ff7a5a', '#ffb0c0', '#f0d060', '#c060ff', '#ff4a6a']), Math.sin(b) * .45, 0, Math.cos(b) * .45); }
+    for (const [x, ry, kid, c] of [[-4.6, .1, 0, '#2a3a4a'], [-3.9, -.05, 1, '#c84a3a'], [-1.2, 0, 0, '#3a3a3a'], [1.7, .08, 0, '#4a6a8a'], [2.3, -.1, 1, '#e8c84a'], [5.2, 0, 0, '#2a2a30']]) T.guy(x, WZ + 1.15 + rnd() * .4, ry, { s: kid ? .72 : 1, top: c });
+    for (const x of [-4, 0, 4]) T.bench ? T.bench(x, WZ + 4.4, 0) : put('box', 'gloss', 2.4, .42, .5, x, .21, WZ + 4.4, '#1a2a3a');
+  }
+  /* ---- who swims in the great tank and round the tunnel ---- */
+  const tankBox = { x: hw - 1, y0: .8, y1: H - .8, z0: WZ - 1.2, z1: BZ + 1.2 };
+  const sharks = herd(sharkG.clone(), wet({ color: '#8c98a4' }, { wig: .05, glow: .45 }), N(5), i => pick(['#8a96a2', '#7a8692', '#98a2ac'])),
+    whale = herd(sharkG.clone().scale(1.35, 1.1, 1), wet({ color: '#3c5066' }, { wig: .03, spots: 1, glow: .6 }), 1, '#3e5470'),
+    mantas = herd(mantaG, wet({ color: '#4a5866' }, { flap: .22, glow: .4 }), N(5), i => pick(['#3a4654', '#4a5664', '#2e3a48'])),
+    school = herd(fishG.clone(), wet({ color: '#fff', metalness: .6, roughness: .3, envMap: T.R.ENV }, { wig: .14, glow: .5 }), N(220), i => pick(['#c8d4e0', '#b0c0d0', '#dfe8f0'])),
+    reef = herd(fishG.clone(), wet({ color: '#fff' }, { wig: .12, glow: .7 }), N(70), i => pick(['#ffd23a', '#2a8aff', '#ff7a2a', '#ff5a8a', '#3ae0ff', '#ffe07a', '#9a5aff']));
+  const SP = Array.from({ length: school.m.count }, (_, i) => ({ a: rnd() * P * 2, r: .4 + Math.sqrt(rnd()) * 1.6, y: (rnd() - .5) * 1.8, w: .8 + rnd() * .3, g: i < school.m.count * .55 ? 0 : 1 })), RF = Array.from({ length: reef.m.count }, (_, i) => ({ x: (rnd() - .5) * (2 * hw - 2), z: rnd() < .55 ? WZ - 1 - rnd() * (OD - 3) : T1 + .6 + rnd() * (TL - 1.2), y: .6 + rnd() * 1.3, p: rnd() * 6.3, w: .25 + rnd() * .4, r: .4 + rnd() * 1.2 }));
+  for (const r of RF) if (r.z > 0 && Math.abs(r.x) < TR + .6) r.x = Math.sign(r.x || 1) * (TR + .6 + rnd() * 3);
+  ticks.push(t => {
+    /* the whale shark: a slow wide loop, all the way across the window */
+    { const a = t * .085, x = Math.sin(a) * (hw - 3.4), z = OZ + Math.cos(a) * (OD / 2 - 3.4), dx = Math.cos(a), dz = -Math.sin(a) * (OD / 2 - 3.4) / (hw - 3.4); whale.set(0, x, 2.6 + Math.sin(t * .1) * .5, z, Math.atan2(dx, dz), Math.sin(t * .1) * .06, -.08, 6.5); whale.up(); }
+    /* sharks: two round the tunnel, the rest in the great tank */
+    for (let i = 0; i < sharks.m.count; i++) { let x, y, z, yaw; if (i < 2) { const a = t * (.16 + i * .03) + i * 3, R = TL / 2 - 1; z = TZ + Math.sin(a) * R; x = Math.cos(a) * (TR + 1.8 + i * 1.2); y = 2.9 + i * .9 + Math.sin(t * .3 + i) * .3; yaw = Math.atan2(-Math.sin(a) * (TR + 1.8 + i * 1.2), Math.cos(a) * R); } else { const a = t * (.13 + i * .02) + i * 2, rx = hw - 2 - (i % 3), rz = OD / 2 - 2 - (i % 2) * 2; x = Math.cos(a) * rx; z = OZ + Math.sin(a) * rz; y = 1.2 + (i * .7 % 3) + Math.sin(t * .2 + i) * .4; yaw = Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz); } sharks.set(i, x, y, z, yaw, 0, Math.sin(t * .5 + i) * .08, 2.4 + (i % 2) * .5); } sharks.up();
+    /* mantas: over the tunnel, and over the window */
+    for (let i = 0; i < mantas.m.count; i++) { let x, y, z, yaw; if (i % 2 === 0) { const a = t * .14 + i; z = TZ + Math.sin(a) * (TL / 2 - 1.5); x = Math.sin(a * 2) * 1.6; y = TR + 1.1 + i * .25; yaw = Math.cos(a) > 0 ? 0 : P; yaw += Math.cos(a * 2) * .4 * Math.sign(Math.cos(a)); } else { const a = t * .1 + i * 1.3; x = Math.sin(a) * (hw - 3); z = OZ + Math.sin(a * 2) * (OD / 2 - 3); y = H - 1.6 - (i % 3) * .6; const dx = Math.cos(a) * (hw - 3), dz = 2 * Math.cos(a * 2) * (OD / 2 - 3); yaw = Math.atan2(dx, dz); } mantas.set(i, x, y, z, yaw, 0, Math.sin(t * .4 + i) * .15, 3.2); } mantas.up();
+    /* the school: a ball that turns on itself, and a river over the tunnel */
+    const c0x = Math.sin(t * .05) * 3, c0z = OZ + Math.cos(t * .07) * 3, c0y = 3.1 + Math.sin(t * .11) * .6;
+    for (let i = 0; i < SP.length; i++) { const s = SP[i]; if (s.g === 0) { const a = s.a + t * s.w, x = c0x + Math.cos(a) * s.r * 1.4, z = c0z + Math.sin(a) * s.r, y = c0y + s.y + Math.sin(a * 2 + s.r) * .2; school.set(i, x, y, z, Math.atan2(-Math.sin(a) * 1.4, Math.cos(a)), 0, -.3, .2); } else { const u = ((s.a / 6.283 + t * .045 * s.w) % 1), z = T1 + .6 + u * (TL - 1.2), ang = s.r / 2 * .9 - .45 + Math.sin(u * 9 + s.y) * .1, rr = TR + .45 + s.y * .25 + .35, x = Math.sin(ang * 2.2) * rr, y = Math.cos(ang * 2.2) * rr; school.set(i, x, Math.max(.4, y), z, 0, 0, 0, .19); } } school.up();
+    for (let i = 0; i < RF.length; i++) { const r = RF[i], a = r.p + t * r.w; reef.set(i, r.x + Math.cos(a) * r.r, r.y + Math.sin(a * 1.7) * .15, r.z + Math.sin(a) * r.r * .6, Math.atan2(-Math.sin(a) * r.r, Math.cos(a) * r.r * .6), 0, 0, .22 + (i % 4) * .03); } reef.up(); });
+
+  /* ---- the hall: dark; blue from the water; signs ---- */
+  T.neon('AQUARIUM DES ABYSSES', '#3ae0ff', 6, 0, H - .7, T0 + .06, 0); T.neon('MÉDUSES', '#ff9a5a', 2, -hw + .02, H - 1.3, 17, P / 2);
+  /* where feet may go: the halls, the tunnel's floor; never into the water */
+  const ok = (x, z) => { if (z > hd - .45 || z < WZ + .45 || Math.abs(x) > hw - .45) return false; if (z > T0 + .2) { if (Math.abs(x) > hw - 1.95 && z > 14.6 && z < 19.4) return false; for (const cx of [-4.4, 4.4]) if (Math.hypot(x - cx, z - 17) < 1.15) return false; return true; } if (z > T1 - .2) return Math.abs(x) < 1.6; return true; };
+  T.R.relief = { at: () => 0, ok, keep: (p, was) => { if (!ok(p.x, p.z)) { if (ok(was.x, p.z)) p.x = was.x; else if (ok(p.x, was.z)) p.z = was.z; else { p.x = was.x; p.z = was.z; } } } };
+}

@@ -23,12 +23,12 @@ const W = +process.env.FILM_W || 960, H = +process.env.FILM_H || 540, FPS = 20, 
     for (let i = 0; i < 2400 && far() > .5 && !hero(); i++) run(1);   /* until one is on its way */
     const q = new T.PerspectiveCamera(38, W / H, .01, 300); q.layers.mask = LAB.camera.layers.mask; window.__film = { T, R, h2, at, at2, side, back, UP, q, run, hero, get t() { return t; } }; }, [W, H]);
   /* the film: f is the frame; the taps are planned in seconds from the landing */
-  let landed = -1, i = 0; const taps = [2.2, 3.4, 4.6, 5.4, 5.75, 6.1, 6.45, 6.8], LEN = 10.5;
+  let landed = -1, i = 0; const taps = [1.7, 2.7, 3.7, 4.4, 4.95, 5.5], LEN = 10.5;   /* four colours, and the fifth touch in a row turns it to rainbow */
   for (; i < FPS * 16; i++) { const s = i / FPS; const r = await p.evaluate(([s, landed, taps, LEN]) => { const { T, R, h2, at, at2, side, back, UP, q, run, hero } = window.__film; run(3);
       const b = hero(); let near = b ? b.distanceTo(at) : 9;
       /* the other hand: away, unless a touch is under way; then its fingertip goes to the butterfly's back and away again */
-      const u = landed < 0 ? -1 : s - landed; let k = 0; for (const a of taps) { const d = u - a; if (d > -.35 && d < .35) k = Math.max(k, Math.cos(d / .35 * Math.PI / 2) ** 2); } const near2 = landed >= 0 && u > 1.4 && u < 7.4;
-      if (b && near2) { const tg = b.clone().add(new T.Vector3(0, .028, 0)), from = tg.clone().addScaledVector(side, -.13).addScaledVector(back, -.04).add(new T.Vector3(0, .05, 0)), want = from.lerp(tg, k); h2.updateMatrixWorld(true); h2.finger(at2, new T.Vector3()); h2.position.add(want.sub(at2)); } else h2.position.set(0, -50, 0);
+      const u = landed < 0 ? -1 : s - landed; let k = 0; for (const a of taps) { const d = u - a; if (d > -.24 && d < .24) k = Math.max(k, Math.cos(d / .24 * Math.PI / 2) ** 2); } const near2 = landed >= 0 && u > 1.2 && u < 6.2;
+      if (b && near2) { const tg = b.clone().add(new T.Vector3(0, .028, 0)), from = tg.clone().addScaledVector(side, -.2).addScaledVector(back, -.02).add(new T.Vector3(0, .06, 0)), want = from.lerp(tg, k); h2.updateMatrixWorld(true); h2.finger(at2, new T.Vector3()); h2.position.add(want.sub(at2)); } else h2.position.set(0, -50, 0);
       /* the camera: wide while it comes, then close, slowly round */
       const z = Math.min(1, Math.max(0, (landed < 0 ? 0 : u + 1) / 3)), e = z * z * (3 - 2 * z), sp = s / LEN; const off = back.clone().multiplyScalar(.5 - .26 * e).addScaledVector(side, .2 - .26 * sp).addScaledVector(UP, .14 - .07 * e);
       q.position.copy(at).add(off); q.lookAt(at.clone().add(new T.Vector3(0, .03 + (1 - e) * .05, 0))); q.updateMatrixWorld(); R.render(LAB.scene, q); return { near, img: R.domElement.toDataURL('image/jpeg', .9) }; }, [s, landed, taps, LEN]);
