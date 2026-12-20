@@ -478,7 +478,9 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   /* Ray's name typed before the lab is in: his code's box is there at once, and what he writes in it waits for the lab */
   var ray = document.getElementById('t-raycode'), isRay = function () { return /^ray$/i.test(box.value.trim()); }, code = function () { if (B.classList.contains('booting')) ray.hidden = !isRay(); }; box.addEventListener('input', code); setTimeout(code, 0);
   window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message || !/SyntaxError|import|export|binding|module/i.test(e.message)) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
-  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } B.classList.add('asked');   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
+  /* pressed while the lab is still arriving: the whole screen at once, on this press, not when the world is ready */
+  var whole = function () { try { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || !matchMedia('(pointer: coarse)').matches || /OculusBrowser|Quest/.test(navigator.userAgent) || document.fullscreenElement || document.webkitFullscreenElement || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return; var p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (_) {} };
+  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } whole(); B.classList.add('asked');   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
   /* The lab is two hundred little files, and a browser may keep some of yesterday's beside today's: they then do not fit together and nothing
      starts. When that happens every file is fetched anew, past whatever the browser had kept, and the page starts again by itself. */
   var again = function () { try { if (!B.classList.contains('booting') || window.vrFresh) return; var K = 'vrlab.frais', t = +(sessionStorage.getItem(K) || 0); if (Date.now() - t < 90000) return; window.vrFresh = true; sessionStorage.setItem(K, Date.now()); var n = document.getElementById('t-note'); if (n) { n.textContent = { fr: 'Mise à jour…', en: 'Updating…', es: 'Actualizando…', zh: '正在更新…', ja: '更新中…' }[l]; n.classList.add('say'); }
@@ -2999,16 +3001,17 @@ function carryOn(id, here) { const P = globalThis.__rayPass, go = () => { try { 
 window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au VR Lab !', mode === 'vr' ? 'Enlève le casque et reviens pour le voir' : 'Touche ici pour le voir tout de suite', () => { if (!inSpace || flying()) return; const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); renewAt(spaceId, { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); }); };
 /* a place picked on the board: the board is gone at that very instant and the dark, the words and the bar are there; only then does the page
    go to work. On a screen the dark is the page's own (painted at once, however busy the lab is); in a headset it is the veil before the eyes */
-function depart(to) { if (inJail()) return notYet(); const same = inSpace && (to === spaceId || ((to === 'drone' || to === 'car' || String(to).startsWith('pays:')) && spaceId === 'ville')), id = /^pays:|^drone$|^car$/.test(to) ? 'ville' : to;
+function depart(to) { if (inJail()) return notYet(); wholeScreen(); const same = inSpace && (to === spaceId || ((to === 'drone' || to === 'car' || String(to).startsWith('pays:')) && spaceId === 'ville')), id = /^pays:|^drone$|^car$/.test(to) ? 'ville' : to;
   cover(same ? 'sur-place' : id, same || !!built[id]); const on = renderer.xr.isPresenting;
   let went = false; const off = () => { if (went) return; went = true; try { placesMap.go(to); } finally { if (!veil.then && !coming && veil.to === 1) fadeTo(0); } };   /* nowhere to go after all: the light comes back */
   if (on) setTimeout(off, 60); else painted(off); }
 /* the dark, the words and the bar, at once. On a screen they are the page's own, above everything (the front page and its pictures too) */
 function cover(id, made) { veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(id, made); if (!renderer.xr.isPresenting) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign(); }
 /* …and only once they have really been painted does the heavy work begin: a page that is building shows nothing new until it is done */
-function painted(fn) { let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30))); setTimeout(go, 900); }
+function painted(fn) { if (wholeWait) { const w = wholeWait; wholeWait = null; w.then(() => painted(fn)); return; } let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30))); setTimeout(go, 900); }
 function hopTo(id) {
   if (inJail()) return notYet();
+  if (mode === 'desktop') wholeScreen();   /* a swipe down brings Safari's bars back: every time you go somewhere, the whole screen again */
   if (renewAt(id)) return;
   if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
   const from = spaceId; let back = null;
@@ -4368,9 +4371,11 @@ function rayBlocked() {
    Android turns the screen sideways too. Safari puts its own ✕ in the top left corner, so the lab's keys make room for it. Where the page came
    back by itself (a new season) there was no press yet: the first touch does it. */
 const isWhole = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-function wholeScreen() { try { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!TOUCH || !f || isWhole() || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
-    const go = () => { try { const p = f.call(d, { navigationUI: 'hide' }); const turn = () => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (p && p.then) p.then(turn).catch(() => {}); } catch (_) {} };
-    if (navigator.userActivation && !navigator.userActivation.isActive) addEventListener('touchend', () => { if (!isWhole()) go(); }, { once: true }); else go(); } catch (_) {} }
+let wholeWait = null, wholeSoon = false; const wholeLater = () => { if (wholeSoon) return; wholeSoon = true; addEventListener('touchend', () => { wholeSoon = false; if (mode === 'desktop') wholeScreen(true); }, { once: true }); };
+function wholeScreen(last) { try { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!TOUCH || !f || isWhole() || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+    const go = () => { wholeWait = new Promise(res => { const ok = () => setTimeout(res, 380); for (const e of ['fullscreenchange', 'webkitfullscreenchange', 'fullscreenerror', 'webkitfullscreenerror']) document.addEventListener(e, ok, { once: true }); setTimeout(res, 1100); });   /* the page is left free while the screen opens out; building starts after (painted) */
+      try { const p = f.call(d, { navigationUI: 'hide' }); const turn = () => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (p && p.then) p.then(turn).catch(() => { if (!last) wholeLater(); }); } catch (_) { if (!last) wholeLater(); } };
+    if (!last && navigator.userActivation && !navigator.userActivation.isActive) wholeLater(); else go(); } catch (_) {} }
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { document.body.classList.toggle('entier', isWhole() && /Macintosh|iPad/.test(navigator.userAgent)); for (const ms of [60, 500]) setTimeout(() => dispatchEvent(new Event('resize')), ms); });
 function enterDesktop(byItself) {
   if (rayBlocked()) return;
@@ -4383,10 +4388,11 @@ function enterDesktop(byItself) {
   hud.classList.add('on');
   camera.position.set(0, EYE, 0);
   camera.rotation.set(0, 0, 0);
+  if (TOUCH) wholeScreen();   /* asked for first, so that the screen is whole before the world is built */
   stand(); landDowntown();
   /* A phone has no cursor to capture, and asking for one there throws. */
   if (TOUCH) { showPad();   /* sideways: where the browser allows it, the screen is locked that way (Android); elsewhere the turn screen asks */
-    wholeScreen(); }
+    }
   else if (!window.vrCarried && byItself !== true) canvas.requestPointerLock();
 }
 
