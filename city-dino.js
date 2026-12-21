@@ -126,7 +126,8 @@ export function cityDino(K) {
 
   /* ---- every frame ---- */
   let frame = 0, wait = 0; const lod = { 0: [], 1: [], 2: [] };
-  ticks.push((t, dt) => { camera.getWorldPosition(cp); group.worldToLocal(cp); const far = Math.hypot(cp.x - CO.x, cp.z - CO.z); if (far > 1500) return; dt = Math.min(dt, .1); frame++;
+  let lastT = 0;
+  ticks.push((t, dt) => { lastT = t; camera.getWorldPosition(cp); group.worldToLocal(cp); const far = Math.hypot(cp.x - CO.x, cp.z - CO.z); if (far > 1500) return; dt = Math.min(dt, .1); frame++;
     if ((wait -= dt) < 0) { wait = .3; const S = order.map(k => sets[k]); if (!S.some(q => q.state === 1)) { const q = S.find(q => q.state === 0); if (q) load(q); } for (const q of S) if (q.state === 2 && !q.sheet && q.list.some(h => h.d < (lite ? 60 : 110))) { sheet(q); break; } }
     camera.getWorldDirection(cd); { const l = Math.hypot(cd.x, cd.z) || 1; ear[0] = -cd.z / l; ear[1] = cd.x / l; } P3[0] = cp.x; P3[1] = cp.y; P3[2] = cp.z; const hy = cp.y - ground(cp.x, cp.z); onFoot = hy > -.5 && hy < 3.4; let si = 0;
     for (const k of order) { const S = sets[k]; if (S.state !== 2) continue; const { R, skin, list, draw } = S, data = skin.tex.image.data, rows = []; let dirty = false;
@@ -143,5 +144,5 @@ export function cityDino(K) {
     apart(dt); shadows.count = si; shadows.instanceMatrix.needsUpdate = true; mist.step(dt); { const S = star && sets[star.kind], on = S && S.state === 2 && star.d < 25 && (star.st === 'roar' || star.st === 'sniff' || star.st === 'come'); spit.step(dt, t, on ? S : null, on ? star : null, on ? star.want.blow || 0 : 0, cp); }
     /* one of them calls across the valley */
     if ((callT -= dt) < 0) { callT = 14 + Math.random() * 22; const L = herd.filter(h => h.b && h.st === 'roam' && h !== star && h.d < 260 && h.d > 12); if (L.length) open(L[Math.floor(Math.random() * L.length)], 'call', t); } });
-  return { herd, flyers, sets, count: herd.length + flyers.length, get star() { return star; }, KINDS };
+  return { herd, flyers, sets, count: herd.length + flyers.length, get star() { return star; }, KINDS, call: h => { star = h; h.cool = 0; open(h, 'face', lastT); } };   /* call: for the front-page film, that one comes to you */
 }
