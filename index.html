@@ -66,6 +66,8 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
     transition: opacity .55s ease;
   }
   #gate.gone { opacity: 0; pointer-events: none; }
+  /* nobody at the keys: the card steps aside and leaves the film alone, until the mouse moves or a finger touches */
+  #gate .card { transition: opacity .9s ease; } #gate.rest .card { opacity: 0; pointer-events: none; } #gate.rest, body.studio #gate.rest, body #gate.filmed.rest { background: transparent; transition: background .9s ease; } #gate.rest ~ #film-son { opacity: .35; }
   .card {
     width: min(540px, calc(100vw - 44px));
     padding: 38px 40px 30px;
@@ -468,6 +470,11 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   </div>
 </div>
 
+<script>
+(function () { var g = document.getElementById('gate'), box = document.getElementById('t-name'), tm = 0, REST = 8000; if (!g || !box) return;
+  var wake = function () { g.classList.remove('rest'); clearTimeout(tm); tm = setTimeout(function () { if (g.classList.contains('gone') || g.classList.contains('auto') || document.activeElement === box || window.vrAsked) return; g.classList.add('rest'); }, REST); };
+  ['mousemove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (e) { addEventListener(e, wake, { passive: true, capture: true }); }); box.addEventListener('focus', wake); box.addEventListener('blur', wake); addEventListener('load', wake); wake(); })();
+</script>
 <script>
 /* the card has its words from the very first moment, in the visitor's language, long before the lab itself has arrived (after leaving, an
    iPad takes ten seconds and more to fetch it again: the card used to stand there empty). Entrer pressed too early is remembered and done as
