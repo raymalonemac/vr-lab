@@ -22,7 +22,14 @@
    --------------------------------------------------------------------------- */
 const P = Math.PI;
 /* a body: rings along z, each [z, half-width, half-height, centre y] */
-function body(THREE, prof, seg) { const pos = [], idx = [], n = prof.length; for (let i = 0; i < n; i++) { const [z, w, h, yc] = prof[i]; for (let j = 0; j <= seg; j++) { const a = j / seg * P * 2, s = Math.sin(a), c = Math.cos(a); pos.push(s * w, yc + c * h * (c < 0 ? .92 : 1), z); } }
+/* rings resampled smoothly (Catmull-Rom on each column), so a body has no corners along its length */
+function smooth(prof, k) { const out = [], n = prof.length; for (let i = 0; i < n - 1; i++) { const a = prof[Math.max(0, i - 1)], b = prof[i], c = prof[i + 1], d = prof[Math.min(n - 1, i + 2)]; for (let s = 0; s < k; s++) { const t = s / k, t2 = t * t, t3 = t2 * t; out.push(b.map((_, j) => .5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t3))); } } out.push(prof[n - 1]); return out.map(r => [r[0], Math.max(0, r[1]), Math.max(0, r[2]), r[3]]); }
+/* a fin that is thick at its root and thins to nothing at its edge: lead and trail are its two edges, root to tip, in (z, y) */
+function finT(THREE, lead, trail, th, f = g => g, lite) { const NS = lite ? 6 : 10, NV = lite ? 4 : 7, at = (L, s) => { const x = s * (L.length - 1), i = Math.min(L.length - 2, Math.floor(x)), u = x - i; return [L[i][0] + (L[i + 1][0] - L[i][0]) * u, L[i][1] + (L[i + 1][1] - L[i][1]) * u]; }, pos = [], idx = [];
+  for (const sd of [1, -1]) { const o = pos.length / 3; for (let i = 0; i <= NS; i++) { const s = i / NS, A = at(lead, s), B = at(trail, s); for (let j = 0; j <= NV; j++) { const v = j / NV, t = th * Math.pow(1 - s, .7) * Math.pow(Math.sin(Math.PI * v), .6) * (1 - .35 * v); pos.push(sd * t, A[1] + (B[1] - A[1]) * v, A[0] + (B[0] - A[0]) * v); } }
+    for (let i = 0; i < NS; i++) for (let j = 0; j < NV; j++) { const a = o + i * (NV + 1) + j, b = a + NV + 1; sd > 0 ? idx.push(a, b, a + 1, a + 1, b, b + 1) : idx.push(a, a + 1, b, a + 1, b + 1, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return f(g); }
+function body(THREE, prof0, seg) { const prof = smooth(prof0, seg > 14 ? 3 : 2), pos = [], idx = [], n = prof.length; for (let i = 0; i < n; i++) { const [z, w, h, yc] = prof[i]; for (let j = 0; j <= seg; j++) { const a = j / seg * P * 2, s = Math.sin(a), c = Math.cos(a); pos.push(s * w, yc + c * h * (c < 0 ? .92 : 1), z); } }
   for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 /* a fin: outline in (z, y), a little thickness, then turned and put in place */
@@ -31,16 +38,19 @@ function merge(THREE, list) { const all = list.map(g => g.index ? g.toNonIndexed
 /* smooth the outline points of a curve */
 const curve = (pts, k = 6) => { const out = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let s = 0; s < k; s++) { const u = s / k; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } } out.push(pts[pts.length - 1]); return out; };
 
-export function seaShapes(THREE, lite) { const S = lite ? 12 : 22;
+export function seaShapes(THREE, lite) { const S = lite ? 18 : 28;
   const shark = (() => { const b = body(THREE, [[.5, 0, 0, -.01], [.485, .012, .009, -.011], [.46, .03, .022, -.012], [.42, .048, .036, -.01], [.35, .068, .056, -.006], [.25, .085, .074, -.002], [.12, .094, .084, .002], [0, .092, .084, .005], [-.12, .08, .074, .008], [-.24, .06, .056, .01], [-.34, .038, .036, .012], [-.41, .022, .024, .013], [-.45, .016, .02, .014], [-.47, 0, 0, .014]], S);
-    const th = .008, dor = fin(THREE, [[.13, .07], [.06, .16], [.0, .245], [-.025, .24], [-.03, .21], [-.05, .12], [-.075, .075]], th), d2 = fin(THREE, [[-.27, .035], [-.3, .075], [-.315, .07], [-.33, .03]], th * .7), an = fin(THREE, [[-.28, -.03], [-.31, -.07], [-.33, -.065], [-.34, -.025]], th * .7);
-    const tail = fin(THREE, [[-.44, .02], [-.5, .07], [-.58, .17], [-.64, .25], [-.645, .24], [-.6, .13], [-.565, .05], [-.555, .0], [-.585, -.08], [-.6, -.13], [-.59, -.135], [-.53, -.07], [-.46, -.015]], th * 1.2);
-    const pec = e => fin(THREE, [[.23, 0], [.17, .08], [.07, .2], [.04, .215], [.035, .2], [.09, .05], [.11, 0]], th, g => g.rotateZ(e * (P / 2 + .42)).translate(e * .06, -.045, 0));
-    const pel = e => fin(THREE, [[-.16, 0], [-.2, .05], [-.22, .05], [-.21, 0]], th * .7, g => g.rotateZ(e * (P / 2 + .7)).translate(e * .035, -.06, 0));
+    const F = (l, t, th, f) => finT(THREE, l, t, th, f, lite), th = .012;
+    const dor = F([[.13, .07], [.07, .15], [.015, .225], [-.015, .245]], [[-.075, .07], [-.05, .12], [-.032, .2], [-.015, .245]], th), d2 = F([[-.27, .03], [-.3, .065], [-.318, .078]], [[-.335, .03], [-.328, .058], [-.318, .078]], th * .6), an = F([[-.28, -.03], [-.31, -.06], [-.33, -.072]], [[-.345, -.025], [-.338, -.05], [-.33, -.072]], th * .6);
+    const tail = merge(THREE, [F([[-.43, .02], [-.52, .085], [-.6, .18], [-.645, .25]], [[-.47, .005], [-.55, .035], [-.605, .125], [-.645, .25]], th), F([[-.44, -.005], [-.52, -.055], [-.6, -.135]], [[-.47, .0], [-.55, -.02], [-.6, -.135]], th * .9)]);
+    const pec = e => F([[.23, 0], [.16, .09], [.085, .18], [.045, .22]], [[.11, 0], [.09, .06], [.065, .15], [.045, .22]], th * 1.1, g => g.rotateZ(e * (P / 2 + .42)).translate(e * .062, -.045, 0));
+    const pel = e => F([[-.16, 0], [-.19, .035], [-.215, .05]], [[-.215, 0], [-.218, .03], [-.215, .05]], th * .6, g => g.rotateZ(e * (P / 2 + .7)).translate(e * .035, -.058, 0));
     return merge(THREE, [b, dor, d2, an, tail, pec(1), pec(-1), pel(1), pel(-1)]); })();
   const whale = (() => { const b = body(THREE, [[.5, 0, 0, -.004], [.497, .06, .018, -.006], [.485, .095, .036, -.004], [.45, .115, .055, 0], [.36, .125, .072, .004], [.22, .126, .086, .008], [.06, .118, .092, .012], [-.1, .1, .084, .014], [-.24, .072, .064, .015], [-.35, .045, .042, .015], [-.43, .025, .026, .015], [-.47, .02, .022, .015], [-.49, 0, 0, .015]], S);
-    const th = .01, dor = fin(THREE, [[-.02, .085], [-.08, .17], [-.12, .2], [-.135, .19], [-.13, .14], [-.16, .08]], th), tail = fin(THREE, [[-.45, .015], [-.52, .08], [-.6, .2], [-.64, .27], [-.63, .25], [-.58, .1], [-.55, .015], [-.58, -.08], [-.62, -.17], [-.615, -.18], [-.55, -.08], [-.46, -.01]], th * 1.3);
-    const pec = e => fin(THREE, [[.24, 0], [.16, .1], [.06, .24], [.035, .245], [.05, .17], [.1, 0]], th, g => g.rotateZ(e * (P / 2 + .38)).translate(e * .09, -.06, 0)), d2 = fin(THREE, [[-.31, .04], [-.34, .08], [-.36, .075], [-.37, .035]], th * .7);
+    const F = (l, t, th, f) => finT(THREE, l, t, th, f, lite), th = .016;
+    const dor = F([[-.02, .08], [-.07, .14], [-.11, .19], [-.128, .2]], [[-.17, .07], [-.15, .11], [-.135, .17], [-.128, .2]], th), d2 = F([[-.31, .035], [-.34, .07], [-.36, .078]], [[-.375, .03], [-.368, .06], [-.36, .078]], th * .6);
+    const tail = merge(THREE, [F([[-.44, .015], [-.52, .08], [-.6, .19], [-.64, .27]], [[-.48, .005], [-.56, .03], [-.61, .13], [-.64, .27]], th), F([[-.45, -.005], [-.53, -.07], [-.6, -.15], [-.62, -.18]], [[-.48, 0], [-.56, -.03], [-.6, -.1], [-.62, -.18]], th)]);
+    const pec = e => F([[.24, 0], [.17, .1], [.08, .21], [.04, .245]], [[.1, 0], [.085, .08], [.06, .18], [.04, .245]], th, g => g.rotateZ(e * (P / 2 + .38)).translate(e * .1, -.06, 0));
     const ridge = e => new THREE.CylinderGeometry(.004, .004, .6, 4, 1).rotateX(P / 2).translate(e * .045, .085, .02);
     return merge(THREE, [b, dor, tail, pec(1), pec(-1), d2, ridge(1), ridge(-1), ridge(0)]); })();
   /* a ray: a grid laid on the outline, thick in the middle, nothing at the edge (so the wings can bend) */
@@ -53,8 +63,10 @@ export function seaShapes(THREE, lite) { const S = lite ? 12 : 22;
   const manta = ray(a => .2 - Math.pow(a, 1.15) * .3 + (a < .12 ? .03 * (1 - a / .12) : 0), a => -.2 + Math.pow(a, 2.2) * .1, .5, .055, .22, true);
   const sting = ray(a => .32 - a * .32, a => -.3 + a * .3, .3, .04, .62, false);
   const reef = (() => { const b = body(THREE, [[.5, 0, 0, -.02], [.48, .02, .03, -.025], [.43, .045, .1, -.02], [.33, .062, .19, 0], [.18, .07, .235, .01], [.02, .066, .23, .015], [-.14, .052, .18, .015], [-.27, .034, .11, .012], [-.36, .022, .06, .01], [-.4, .018, .045, .01], [-.42, 0, 0, .01]], S);
-    const th = .006, dor = fin(THREE, [[.26, .19], [.18, .29], [.0, .32], [-.2, .27], [-.33, .14], [-.36, .05]], th), anal = fin(THREE, [[.02, -.2], [-.15, -.27], [-.3, -.17], [-.36, -.05]], th), tail = fin(THREE, [[-.39, .01], [-.5, .14], [-.62, .22], [-.6, .12], [-.56, .0], [-.6, -.12], [-.62, -.22], [-.5, -.14], [-.39, -.01]], th);
-    const pec = e => fin(THREE, [[.2, -.02], [.1, .05], [.05, .04], [.1, -.04]], th * .7, g => g.rotateY(e * .35).translate(e * .06, -.02, 0));
+    const F = (l, t, th, f) => finT(THREE, l, t, th, f, lite), th = .012;
+    const dor = F([[.26, .18], [.14, .27], [-.05, .31], [-.25, .25], [-.36, .1]], [[.22, .2], [.1, .22], [-.08, .22], [-.24, .16], [-.36, .1]], th), anal = F([[.0, -.2], [-.12, -.26], [-.27, -.2], [-.36, -.07]], [[-.02, -.18], [-.12, -.17], [-.25, -.12], [-.36, -.07]], th);
+    const tail = F([[-.4, .02], [-.5, .12], [-.6, .21], [-.625, .22]], [[-.4, -.02], [-.5, -.12], [-.6, -.21], [-.625, -.22]], th);
+    const pec = e => F([[.2, -.02], [.14, .02], [.07, .05]], [[.16, -.05], [.11, -.03], [.07, .05]], th * .7, g => g.rotateY(e * .35).translate(e * .06, -.02, 0));
     return merge(THREE, [b, dor, anal, tail, pec(1), pec(-1)]); })();
   const sardine = (() => { const b = body(THREE, [[.5, 0, 0, 0], [.46, .02, .03, 0], [.36, .045, .07, 0], [.15, .055, .09, .005], [-.1, .05, .08, .005], [-.3, .03, .05, .005], [-.4, .016, .025, .005], [-.42, 0, 0, .005]], lite ? 8 : 12); return merge(THREE, [b, fin(THREE, [[-.39, 0], [-.52, .12], [-.58, .16], [-.5, 0], [-.58, -.16], [-.52, -.12]], .004), fin(THREE, [[.08, .08], [-.04, .15], [-.1, .08]], .004)]); })();
   const seahorse = (() => { const C = new THREE.CatmullRomCurve3([[0, -.46, -.02], [.05, -.5, .02], [.03, -.55, .05], [-.01, -.52, .04], [0, -.42, 0], [.02, -.26, -.02], [.05, -.08, .02], [.04, .08, .05], [0, .2, .04], [-.01, .27, .01]].map(p => new THREE.Vector3(p[0] * 0, p[1], p[2] + p[0]))), n = lite ? 40 : 80, g = new THREE.TubeGeometry(C, n, .05, lite ? 6 : 10), q = g.attributes.position, nT = lite ? 6 : 10;
