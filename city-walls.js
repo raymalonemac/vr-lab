@@ -32,6 +32,9 @@ const pk = (r, a) => a[Math.floor(r() * a.length)];
 /* the twenty-four fronts: stuff, colours, kind of window, and what makes each one itself */
 const SPEC = {
   gym:      { mat: 'brick', wall: '#7b4a3b', trim: '#b6a892', frame: '#1b1c1e', kind: 'loft', ww: .8, wh: .66, piers: 1, cornice: 'corbel', ghost: 'LA FORGE · DEPUIS 1924', lit: .34 },
+  premiere: { mat: 'brick', wall: '#b87ac8', trim: '#f4f1e8', frame: '#5a3a9a', kind: 'sash', ww: .46, wh: .58, cornice: 'bracket', corniceCol: '#f4f1e8', mural: 'numbers', lit: .3 },
+  trois:    { mat: 'brick', wall: '#c88a5a', trim: '#f4f1e8', frame: '#8a3a2a', kind: 'sash', ww: .46, wh: .58, cornice: 'bracket', corniceCol: '#f4f1e8', mural: 'numbers', lit: .3 },
+  cinq:     { mat: 'brick', wall: '#6a8ac8', trim: '#f4f1e8', frame: '#2a4a9a', kind: 'sash', ww: .46, wh: .58, cornice: 'bracket', corniceCol: '#f4f1e8', mural: 'numbers', lit: .3 },
   deux:     { mat: 'brick', wall: '#c8604a', trim: '#f4f1e8', frame: '#2a7a5a', kind: 'sash', ww: .46, wh: .58, cornice: 'bracket', corniceCol: '#f4f1e8', mural: 'numbers', lit: .3 },
   rent1:    { mat: 'brick', wall: '#d8cdb4', trim: '#8a8474', frame: '#2f5a44', kind: 'sash', ww: .44, wh: .58, cornice: 'bracket', ghost: 'MEUBLES ET TAPIS', ac: .2, lit: .2 },
   laundry:  { mat: 'brick', wall: '#c99a4a', trim: '#f1ebdc', frame: '#f4f1e8', kind: 'arch', ww: .5, wh: .62, belt: 2, quoins: 1, cornice: 'dentil', boxes: .3, lit: .36 },
