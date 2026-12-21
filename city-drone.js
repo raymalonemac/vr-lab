@@ -127,7 +127,7 @@ export function cityDrone(K) {
   let respawn = 0;
   /* at the airport: a row of drones in colours, each on its own pad, free for anybody to fly */
   const fleet = []; let fleetMade = false;
-  const makeFleet = () => { fleetMade = true; const AP = K.airport; if (!AP) return; const COLS = ['#e8402c', '#f2c230', '#1fb5a8', '#7a5cff', '#ff7ab8'].slice(0, low ? 3 : 5), y = RY + (AP.h || 0) + .02;
+  const makeFleet = () => { if (fleetMade) return; fleetMade = true; const AP = K.airport; if (!AP) return; const COLS = ['#e8402c', '#f2c230', '#1fb5a8', '#7a5cff', '#ff7ab8'].slice(0, low ? 3 : 5), y = RY + (AP.h || 0) + .02;
     COLS.forEach((col, i) => { const x = AP.x + 6 + (i - (COLS.length - 1) / 2) * 4.6, z = AP.z + 18, d = makeDrone(false, col); d.g.position.set(x, y, z); d.g.rotation.y = 0;
       const pt = tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = col; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 2, 0, 7); g.fill(); g.fillStyle = '#2c2d31'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 14, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(w * .26, w * .46, w * .48, w * .08); g.fillRect(w * .46, w * .26, w * .08, w * .48); });
       const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pt, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); pad.position.set(x, y + .012, z); pad.renderOrder = 2; pad.raycast = () => {}; group.add(pad);
@@ -262,5 +262,5 @@ export function cityDrone(K) {
   const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
-  return { come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }
