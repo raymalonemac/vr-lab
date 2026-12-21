@@ -246,6 +246,33 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   /* in anything you ride: the way out, always in sight */
   #btn-out { position: fixed; z-index: 12; border: 0; font-family: inherit; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 13px 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; pointer-events: auto; touch-action: manipulation; }
   body #btn-out, body.studio #btn-out { background: rgba(24,104,66,.86); box-shadow: inset 0 0 0 1.5px rgba(190,255,215,.75); }
+
+  /* ---------- flying the drone on a screen: nothing but Exit and Music at the top, the iPad and the gyro, and the stick and the two lift keys as bare outlines ---------- */
+  body.in-drone #btn-view, body.in-drone #btn-sound, body.in-drone #btn-home, body.in-drone #btn-avatar, body.in-drone #btn-lang, body.in-drone #hud, body.in-drone #btn-calme, body.in-drone .phone-key { display: none !important; }
+  body.in-drone #stick, body.in-drone #btn-up, body.in-drone #btn-down { background: none !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.8), 0 0 3px rgba(0,0,0,.45) !important; color: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; opacity: .55 !important; }
+  body.in-drone #btn-up, body.in-drone #btn-down { border-radius: 50%; }
+  body.in-drone #knob { background: none !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85) !important; }
+  body.in-drone #btn-out { transform: translateX(calc(-50% - 34px)); }
+  #btn-music { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 34px); height: 48px; min-width: 56px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; gap: 8px; color: #fff; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+    background: linear-gradient(135deg, rgba(255,64,160,.88), rgba(124,77,255,.88)); box-shadow: 0 6px 22px rgba(124,77,255,.35), inset 0 0 0 1.5px rgba(255,255,255,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  #btn-music[hidden], body.phone-up #btn-music { display: none; }
+  #btn-music .eq { display: none; align-items: flex-end; gap: 2px; height: 16px; } #btn-music.on .eq { display: flex; }
+  #btn-music .eq i { width: 3px; background: #fff; border-radius: 2px; animation: eqb .9s ease-in-out infinite; } #btn-music .eq i:nth-child(2) { animation-delay: -.3s; } #btn-music .eq i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes eqb { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+  #music-sheet { position: fixed; inset: 0; z-index: 30; display: grid; place-items: start center; padding-top: calc(74px + env(safe-area-inset-top, 0px)); background: rgba(4,6,14,.25); pointer-events: auto; }
+  #music-sheet[hidden] { display: none; }
+  #music-sheet .ms-card { width: min(560px, 92vw); max-height: 70vh; overflow: auto; border-radius: 26px; padding: 18px; color: #fff; font: 500 16px/1.3 "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    background: rgba(18,16,34,.78); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.14); animation: msin .22s ease-out; }
+  @keyframes msin { from { transform: translateY(-10px) scale(.98); opacity: 0; } }
+  #music-sheet .ms-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } #music-sheet .ms-top b { flex: 1; font-size: 20px; letter-spacing: .02em; }
+  #music-sheet .ms-top button { border: 0; width: 44px; height: 44px; border-radius: 50%; color: #fff; font-size: 18px; background: rgba(255,255,255,.12); cursor: pointer; }
+  #music-sheet .ms-pow { position: relative; } #music-sheet .ms-pow::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; border: 2.5px solid #fff; border-top-color: transparent; } #music-sheet .ms-pow::after { content: ''; position: absolute; left: 20.5px; top: 9px; width: 3px; height: 13px; border-radius: 2px; background: #fff; }
+  #music-sheet .ms-pow.on { background: linear-gradient(135deg, #2bd47a, #16a35e); }
+  #music-sheet .ms-now { font-size: 14px; opacity: .75; margin: 0 4px 12px; }
+  #music-sheet .ms-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  #music-sheet .ms-list button { border: 0; border-radius: 18px; padding: 14px 12px; min-height: 64px; text-align: left; color: #fff; font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: transform .12s ease, background .2s; }
+  #music-sheet .ms-list button:active { transform: scale(.97); }
+  #music-sheet .ms-list button.on { background: linear-gradient(135deg, rgba(255,64,160,.85), rgba(124,77,255,.85)); box-shadow: 0 6px 18px rgba(124,77,255,.35); }
   #btn-out[hidden], body.phone-up #btn-out, #btn-view[hidden], body.phone-up #btn-view { display: none; }
   #btn-view { position: fixed; z-index: 12; border: 0; font-family: inherit; left: calc(50% + 74px); top: calc(14px + env(safe-area-inset-top, 0px)); padding: 13px 22px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; white-space: nowrap; pointer-events: auto; touch-action: manipulation; }
   body #btn-view, body.studio #btn-view { background: rgba(18,64,138,.86); box-shadow: inset 0 0 0 1.5px rgba(160,205,255,.75); }
@@ -479,7 +506,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v353</span>
+    <span id="t-ver">v354</span>
   </div>
 </div>
 
@@ -529,6 +556,8 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 <button id="btn-out" hidden>Sortir</button>
 <button id="btn-calme">Sortir</button>
 <button id="btn-view" hidden>Vue arrière</button>
+<button id="btn-music" hidden aria-label="Musique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2.2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><span class="eq"><i></i><i></i><i></i></span></button>
+<div id="music-sheet" hidden><div class="ms-card"><div class="ms-top"><b>Musique</b><button class="ms-pow" aria-label="Allumer ou éteindre"></button><button class="ms-x" aria-label="Fermer">✕</button></div><div class="ms-now"></div><div class="ms-list"></div></div></div>
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -4118,7 +4147,20 @@ function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (bt
   { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
-  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); { const dr = !!(fl && space && space.droneOn && !presenting()); document.body.classList.toggle('in-drone', dr); musicBtn.hidden = !dr; if (!dr) musicSheet.hidden = true; musicPaint(); } clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+
+/* MUSIC, flying the drone on a screen: a round key beside Exit, and a sheet of the stations to choose from (the street's own radio, city-radio.js) */
+const musicBtn = document.getElementById('btn-music'), musicSheet = document.getElementById('music-sheet');
+const musicR = () => (inSpace && space && space.radio) || null;
+function musicPaint() { const R = musicR(); musicBtn.classList.toggle('on', !!(R && R.on)); if (musicSheet.hidden || !R) return;
+  musicSheet.querySelector('.ms-pow').classList.toggle('on', R.on); musicSheet.querySelector('.ms-now').textContent = R.on ? 'En écoute : ' + R.STATIONS[R.st][0] : 'Radio éteinte : choisis une station';
+  const L = musicSheet.querySelector('.ms-list'); if (L.childElementCount !== R.STATIONS.length) { L.textContent = ''; R.STATIONS.forEach((st, i) => { const b = document.createElement('button'); b.textContent = st[0]; b.addEventListener('click', e => { e.stopPropagation(); clickSound(); R.st = i; R.on = true; R.tune(); musicPaint(); }); L.appendChild(b); }); }
+  [...L.children].forEach((b, i) => b.classList.toggle('on', R.on && i === R.st)); }
+musicBtn.addEventListener('click', e => { e.stopPropagation(); clickSound(); const R = musicR(); if (!R) return; if (!R.__ui) { R.__ui = 1; R.onChange.push(musicPaint); } musicSheet.hidden = !musicSheet.hidden; musicPaint(); });
+musicSheet.addEventListener('click', e => { if (e.target === musicSheet) musicSheet.hidden = true; });
+musicSheet.querySelector('.ms-x').addEventListener('click', e => { e.stopPropagation(); musicSheet.hidden = true; });
+musicSheet.querySelector('.ms-pow').addEventListener('click', e => { e.stopPropagation(); clickSound(); const R = musicR(); if (!R) return; R.on = !R.on; R.tune(); musicPaint(); });
+for (const el of [musicBtn, musicSheet]) for (const ev of ['touchstart', 'touchend', 'pointerdown', 'mousedown']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 /* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';

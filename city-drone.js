@@ -252,6 +252,7 @@ export function cityDrone(K) {
     const hot = hovered === hit && !F.on ? 1 : 0; tag.material.opacity += (hot - tag.material.opacity) * (1 - Math.pow(.002, dt)); tag.visible = tag.material.opacity > .02;
     MAT.white.color.setScalar(Math.sin(t * 5.2) > .82 ? 1 : .25);
     if (rest && !F.on) { camera.getWorldPosition(_p); if (Math.hypot(_p.x - F.x, _p.z - F.z) > 45) { rest = false; mine.g.visible = false; shadow.visible = false; } }
+    { const flat = F.on && !(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting); if (mine.tilt.visible === flat) mine.tilt.visible = !flat; }   /* on a screen, flying it: nothing of the drone in front of you, the page's own keys do it all */
     if (F.on) { mine.turn(dt); if ((dashT -= dt) <= 0) { dashT = low ? .22 : .12; dash(); } }
     /* other people in the air: a machine under each of them */
     const hs = heads ? heads() : []; let n = 0;
@@ -259,7 +260,7 @@ export function cityDrone(K) {
       d.px = h.x; d.pz = h.z; if (h.ride) d.yaw = h.ride.yaw; d.g.position.set(h.x, h.y - SEAT.y, h.z - .1); d.g.rotation.y = d.yaw; d.turn(dt); }
     for (; n < others.length; n++) others[n].g.visible = false;
   });
-  const reset = () => { if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
+  const reset = () => { mine.tilt.visible = true; if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
   return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
