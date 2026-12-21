@@ -70,6 +70,11 @@ def s_rue(n):
     for i in range(16): add(y,pan(filt(R.standard_normal(1800),300,2200)*env(1800,.001,.010),.25*(-1)**i),.2+i*.52,.35)
     return verb(y+birds(n,.5)*.12,1.3,.2)
 def s_centre(n): y=filt(brown(n),35,300)*.5+filt(wn(n),200,900)*.05+sum(carpass(n,a,s,.55) for a,s in((.8,1),(2.6,-1),(4.4,1),(6,-1))); return verb(y+birds(n,1.2)*.22,2.4,.4)
+def s_vitre(n):   # the aquarium: the deep hum of the water, people murmuring at the glass, bubbles rising
+    t=T(n); y=filt(brown(n),30,260)*.9*(1+.15*np.sin(t*.4))[:,None]+filt(wn(n),280,1400)*.05*(1+.4*np.sin(t*.9))[:,None]; R=np.random.RandomState(4); b=np.zeros(n)
+    for _ in range(int(n/SR*7)):
+        a=R.randint(0,max(1,n-SR//4)); L=int(SR*R.uniform(.03,.08)); tt=np.arange(L)/SR; f0=R.uniform(500,1600); b[a:a+L]+=np.sin(2*np.pi*(f0*tt+f0*2.5*tt*tt/ (2*tt[-1]+1e-6)))*np.exp(-tt*40)*R.uniform(.1,.3)
+    return verb(y+np.stack([b,b],1)*.5,2.2,.35)
 def s_serre(n): w=filt(wn(n),350,6500)*.34+filt(brown(n),80,700)*.5; w*=(1+.1*np.sin(T(n)*1.7))[:,None]; return verb(w+birds(n,2.4)*.42,1.8,.25)
 def s_pluuume(n):
     y=crackle(n,9)*.35; mel=[76,79,84,83,79,76,74,76,79,81,79,76]; 
@@ -145,7 +150,7 @@ def s_papillon(n):   # the winter garden, and a little chime at each touch, a br
     return y
 def s_lancement(n): y=rocket(n,99); add(y,boom(),.5+EX,.9); add(y,boom(),.75+EX,.7); return verb(y,2.6,.25)
 def s_rugit(n): y=filt(brown(n),40,300)*.2+birds(n,1.4)*.25; at=float(os.environ.get('RUGT',3.)); [add(y,wav(ROOT+f'/dino/herbe{1+i%3}.mp3'),.4+i*.75,.5) for i in range(max(0,int(at/.75)))]; add(y,wav(ROOT+'/dino/rex.mp3'),at+EX,1.); return verb(y,2.,.3)
-SON=dict(atterrit=(s_prop,.95),boucle=(s_montagnes,.85),papillon=(s_papillon,.62),lancement=(s_lancement,.95),rugit=(s_rugit,.9),propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
+SON=dict(vitre=(s_vitre,.6),atterrit=(s_prop,.95),boucle=(s_montagnes,.85),papillon=(s_papillon,.62),lancement=(s_lancement,.95),rugit=(s_rugit,.9),propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
 def main():
     starts=[]; at=0.
     for n,o,d in PLAN: starts.append(round(at,2)); at+=d-X
@@ -154,7 +159,7 @@ def main():
         f,g=SON[n]; k=int((d+2*EX)*SR); y=f(k); y=filt(y,28); r=np.sqrt((y**2).mean()); y*=g*.16/max(r,1e-6); e=int((X+2*EX)*SR); w=np.ones(k); q=np.sin(np.linspace(0,np.pi/2,e)); w[:e]=q; w[-e:]=q[::-1]; y*=w[:,None]
         i=(int((t0-EX)*SR)+np.arange(k))%L; np.add.at(A,i,y); print(n,t0,'peak %.2f'%np.abs(y).max())
     A=np.tanh(A*1.15)*.86; A.astype('<f4').tofile('/tmp/collage.f32')
-    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{CW}x{CH}','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','28','-preset','slow','-pix_fmt','yuv420p','-g','40','-force_key_frames',','.join('%.3f'%(t+X/2) for t in starts),'-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
+    P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{CW}x{CH}','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/collage.f32','-c:v','libx264','-crf','30','-preset','slow','-pix_fmt','yuv420p','-g','40','-force_key_frames',','.join('%.3f'%(t+X/2) for t in starts),'-c:a','aac','-b:a','112k','-movflags','+faststart','-shortest',ROOT+'/accueil/collage.mp4'],stdin=subprocess.PIPE)
     F={n:sorted(glob.glob(f'/tmp/film/{n}/*.jpg')) for n,_,_ in PLAN}; H=int(round(X*FPS)); first=None
     for j in range(N):
         t=j/FPS; im=None; live=[]
