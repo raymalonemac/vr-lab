@@ -35,15 +35,22 @@ void main() { vec3 N = normalize(vN), E = cameraPosition - vP; float D = length(
 #ifdef DET
   vec3 w = pow(abs(N), vec3(4.)); w /= w.x + w.y + w.z; vec3 q = vP * .30; vec3 a = texture2D(grain, q.zy).rgb, b = texture2D(grain, q.xz).rgb, c = texture2D(grain, q.xy).rgb; h = a.r * w.x + b.r * w.y + c.r * w.z; vec3 d = vec3(0., a.b - .5, a.g - .5) * w.x + vec3(b.g - .5, 0., b.b - .5) * w.y + vec3(c.g - .5, c.b - .5, 0.) * w.z; float k = smoothstep(26., 4., D);
 #if DET > 1
-  q *= 4.3; a = texture2D(grain, q.zy).rgb; b = texture2D(grain, q.xz).rgb; c = texture2D(grain, q.xy).rgb; float f = smoothstep(11., 2., D); h = mix(h, h * .6 + .4 * (a.r * w.x + b.r * w.y + c.r * w.z), f); d += f * .8 * (vec3(0., a.b - .5, a.g - .5) * w.x + vec3(b.g - .5, 0., b.b - .5) * w.y + vec3(c.g - .5, c.b - .5, 0.) * w.z);
+  q *= 4.3; a = texture2D(grain, q.zy).rgb; b = texture2D(grain, q.xz).rgb; c = texture2D(grain, q.xy).rgb; float f = smoothstep(18., 2., D); h = mix(h, h * .6 + .4 * (a.r * w.x + b.r * w.y + c.r * w.z), f); d += f * .8 * (vec3(0., a.b - .5, a.g - .5) * w.x + vec3(b.g - .5, 0., b.b - .5) * w.y + vec3(c.g - .5, c.b - .5, 0.) * w.z);
 #endif
-  N = normalize(N - d * 1.5 * k);
+  N = normalize(N - d * 2.7 * k);   /* deep relief: every bump and fracture of the stone */
 #endif
-  float nv = max(dot(N, V), 0.), side = 1. + .9 * dot(N - normalize(vN), vec3(.4, .7, .3)); vec3 col = vA * vL * (.55 + .9 * h) * side;
-  col += vA * vec3(1., .82, .6) * nv * (.35 + 1.3 * h) * 1.15 / (1. + D * D * .16) * (.3 + .7 * vO);   /* your lamp */
-  float wet = smoothstep(.35, .7, h); col += vL * pow(1. - nv, 4.) * .22 * (.4 + wet) * vO + vec3(1., .9, .75) * pow(nv, 38.) * .16 * wet / (1. + D * D * .12);   /* damp stone */
+  float nv = max(dot(N, V), 0.), side = 1. + .9 * dot(N - normalize(vN), vec3(.4, .7, .3)), up = normalize(vN).y;
+  /* the stone itself, as in a real limestone cave: beds of ochre, grey and cream laid in layers, white calcite run down the walls where water has flowed, the hollows deep and dark */
+  float bed = texture2D(grain, vec2(vP.y * .11 + texture2D(grain, vP.xz * .012).r * .5, .37)).r, run = smoothstep(.55, .85, texture2D(grain, vec2((vP.x + vP.z) * .35, vP.y * .025)).g) * (1. - abs(up)), big = texture2D(grain, vP.xz * .02 + vP.y * .01).g;
+  vec3 alb = vA * mix(vec3(.78, .7, .62), vec3(1.12, .98, .84), bed) * mix(vec3(.92, .95, 1.), vec3(1.08, .98, .86), big); alb = mix(alb, vec3(.92, .9, .86) * dot(vA, vec3(.4)) * 2.2, run * .55);
+  alb = mix(alb, vec3(dot(alb, vec3(.333))), .32);   /* stone is not that orange */
+  float cav = pow(clamp(h, 0., 1.), 1.6), ao = .28 + 1.05 * cav; vec3 L = pow(vL, vec3(1.25)) * .95;
+  vec3 col = alb * L * ao * side; col *= mix(vec3(.82, .88, 1.), vec3(1.), smoothstep(.0, .5, dot(L, vec3(.33))));   /* cool in the shadows */
+  float fall = 1. / (1. + D * D * .22); col += alb * vec3(1., .8, .55) * nv * (.3 + 1.4 * cav) * 1.35 * fall * (.3 + .7 * vO);   /* your lamp, warm, dying off fast */
+  float wet = clamp(smoothstep(.3, .65, h) * (.35 + .65 * max(run, smoothstep(.2, -.6, up) * .0 + smoothstep(.6, .95, up) * .6)) + run * .5, 0., 1.);
+  col += L * pow(1. - nv, 4.) * .16 * (.3 + wet) * vO + vec3(1., .92, .8) * (pow(nv, 60.) * .55 + pow(nv, 14.) * .08) * wet * fall * 2.2;   /* damp stone, glistening in your light */
   col *= 1. + glow * (.5 + .5 * sin(t * 1.6 + vP.x * .2 + vP.z * .15));
-  col = mix(col, vec3(.010, .013, .022), 1. - exp(-D * D * .00022)); gl_FragColor = vec4(1. - exp(-col * 1.9), 1.);
+  col = mix(col, vec3(.006, .007, .01), 1. - exp(-D * D * .0009)); gl_FragColor = vec4(1. - exp(-col * 1.7), 1.);   /* the dark closes in fast */
   #include <colorspace_fragment>
 }` });
   /* ---- water: still, clear, lit from below ---- */
