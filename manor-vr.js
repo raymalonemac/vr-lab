@@ -12,6 +12,7 @@ import { spooks } from './spooks.js';
 import { bag } from './mesh-bag.js';
 import { block } from './soft.js';
 import { PHONE } from './lean.js';
+import { manorAir } from './manor-air.js';
 const P = Math.PI, SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', KEEP = 'vrlab.frissons';
 export function mount(ctx) {
   let MTS = null;
@@ -101,6 +102,7 @@ export function mount(ctx) {
   /* dust on the boards, rugs in the passages */
   for (const [x, z, w, d] of [[0, -9.5, 1.3, 10.6], [9, -19.5, 8.6, 1.2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-P / 2), new THREE.MeshStandardMaterial({ roughness: 1, color: '#3a0f18', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.position.set(x, .01, z); group.add(m); for (const e of [-1, 1]) { const long = d > w, g = new THREE.Mesh(new THREE.PlaneGeometry(long ? .05 : w, long ? d : .05).rotateX(-P / 2), new THREE.MeshStandardMaterial({ roughness: 1, color: '#a8863a', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); g.position.set(x + (long ? e * (w / 2 - .07) : 0), .013, z + (long ? 0 : e * (d / 2 - .07))); group.add(g); } }
   b.into(group, { ...MT(), bone: MT().wax, dark: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }) }); R.exitDoor(0, 3.5 - .05, P, { color: '#2c1a26', label: 'La forêt', go: ctx.leave }); R.build();
+  { const air = manorAir(THREE, { group, RM, H, lite, tex }); ticks.push(t => air(t, camera)); }   /* dust, floor mist, cobwebs */
 
   /* ---------------- every frame ---------------- */
   const _m = new THREE.Matrix4(), v = new THREE.Vector3(); let wind = 0; ticks.push((t, dt) => { dt = Math.min(dt, .1); camera.getWorldPosition(me); group.worldToLocal(me); for (const f of spin) f(t, dt); flames.forEach(([x, y, z, s, k], i) => { const f = 1 + .22 * Math.sin(t * 13 + k) + .14 * Math.sin(t * 29 + k * 3); _m.makeScale(s * .8, s * 1.8 * f, s * .8).setPosition(x + Math.sin(t * 9 + k) * .003, y + s * .4 * f, z); fl.setMatrixAt(i, _m); }); fl.count = Math.min(120, flames.length); fl.instanceMatrix.needsUpdate = true;
