@@ -165,6 +165,8 @@ function account(c, m) {
   if (m.k === 'block') { const r = ACC.block(c.acc, w, !!m.on); if (r.w) for (const o of onlineAs(w)) if (c.call === o.id) endCall(c, 'end'); return done(r); }
   if (m.k === 'pic') return ACC.repic(c.acc, m.pic) ? send(c, { t: 'acc', k: 'ok', of: 'pic', say: 'C’est ta nouvelle image. Retiens-la bien !' }) : no('Choisis une image.');
   if (m.k === 'lang') return ACC.lang(c.acc, m.l);
+  if (m.k === 'keep') return send(c, { t: 'acc', k: 'kept', key: String(m.key || ''), ok: ACC.keep(c.acc, String(m.key || ''), m.val) });
+  if (m.k === 'kept') return send(c, { t: 'acc', k: 'kept', key: String(m.key || ''), val: ACC.kept(c.acc, String(m.key || '')) });
   if (m.k === 'read') return ACC.read(c.acc, w);
   if (m.k === 'wipe') { if (!c.ray) return no('Ray seulement.'); ACC.wipe(c.acc); return send(c, { t: 'acc', k: 'log', l: [] }); }   /* his own conversations; the others keep theirs */
 }

@@ -68,6 +68,9 @@ export function accounts(file) {
     read(u, w) { const a = get(u); let n = 0; for (const m of a.log) if (m.w === w && m.fresh) { m.fresh = 0; n++; } if (n) save(); },
     wipe(u) { const a = get(u); if (a) { a.log = []; save(); } },
     /* the language everything is shown in */
+    /* a small box per account for an app's own things (Bassliner's presets): one key, at most 24 kB of JSON text */
+    keep(u, key, val) { const a = get(u); if (!a || !/^[a-z0-9]{1,16}$/.test(key) || typeof val !== 'string' || val.length > 24000) return false; (a.kept ||= {})[key] = val; save(); return true; },
+    kept(u, key) { const a = get(u); return a && a.kept && typeof a.kept[key] === 'string' ? a.kept[key] : null; },
     lang(u, l) { const a = get(u); if (a && /^(fr|en|es|zh|ja)$/.test(l) && a.lang !== l) { a.lang = l; save(); } },
     /* everything the phone shows about you */
     view(u) { const a = get(u), who = l => l.map(w => ({ u: w, name: (get(w) || {}).name || '?' })); return { u, name: a.name, lang: a.lang, friends: who(a.friends), asks: who(a.asks), blocks: who(a.blocks) }; },

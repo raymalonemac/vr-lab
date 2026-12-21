@@ -26,6 +26,7 @@ import * as Midi from './bass-midi.js';
 import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
 import { bassWorld } from './bass-world.js';
+import { make303, PX as MPX, PY as MPY, KNOBS as MKNOBS } from './bass-303.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
   learnedStyle, styleScale, describe
@@ -435,6 +436,88 @@ export function mount({
   let hotId = null, hotFace = null, page = null, pageSig = '';
   let grabbed = null, rayRef = null;
 
+  /* ---- the machine: the main way to play (bass-303.js) ------------------
+     A real bass line box on a stand at desk height, where the transport bar
+     used to be. Its knobs, keys and buttons do what the bar and the
+     GENERATOR and SYNTH pages did, and the eight PATTERN keys keep your
+     presets. The old bar is kept, hidden, so nothing that pressed it breaks. */
+  const MW = 1.42, MH = MW * MPY / MPX;
+  const machine = surface('machine', MW, MH, MPX, MPY, { x: 0, y: 0.98, z: -0.92, aimY: 1.75, aimZ: 0.25 });
+  machine.mesh.material.transparent = false;
+  const m303 = make303({ THREE, face: machine, W: MW, H: MH, lite });
+  bar.grp.visible = false;
+  const MHOT = machine.hot;
+  let presetSay = '', presetSayT = 0, machineStep = -1, presets = new Array(8).fill(null);
+  let writing = false, grabKnob = null, lastPreset = -1;
+  const KN = Object.fromEntries(MKNOBS.map(k => [k.id, k]));
+  const knobN = k => k.p === 'root' ? (root - 36) / 11 : toNorm(FADERS[k.p], P[k.p]);
+  const setKnob = (k, n) => { if (k.p === 'root') { const r = 36 + Math.round(clamp(n, 0, 1) * 11); if (r !== root) { root = r; reshape(); paint(); } } else setParam(k.p, n); };
+  const playKey = () => { Bass.init(); if (!transport.playing && !claim()) return; transport.toggle(); if (!transport.playing) release(); };
+  m303.hits((id, x, y, w, h, o = {}) => {
+    if (o.knob) {
+      const k = o.knob; let u0 = 0, v0 = 0, n0 = 0;
+      box(MHOT, id, x, y, w, h, () => {}, { drag: (u, v, first) => { if (first) { u0 = u; v0 = v; n0 = knobN(k); grabKnob = id; } setKnob(k, n0 + ((u - u0) - (v - v0)) / 320); } });
+      return;
+    }
+    let act = () => {};
+    if (id.startsWith('pat:')) { const i = +id.slice(4); act = () => { if (writing) { writing = false; savePreset(i); } else recallPreset(i); paint(); }; }
+    else if (id === 'write') act = () => { writing = !writing; paint(); };
+    else if (id.startsWith('page:')) act = () => togglePage(id.slice(5));
+    else if (id.startsWith('bars:')) act = () => setParam('bars', toNorm(FADERS.bars, +id.slice(5)));
+    else if (id === 'wave') act = () => { Bass.setWave(Bass.waveType === 'square' ? 'sawtooth' : 'square'); paint(); };
+    else if (id === 'scale:dn') act = () => { scaleIdx = (scaleIdx + NSC - 1) % NSC; reshape(); paint(); };
+    else if (id === 'scale:up') act = () => { scaleIdx = (scaleIdx + 1) % NSC; reshape(); paint(); };
+    else if (id.startsWith('key:')) act = () => { root = 36 + +id.slice(4); reshape(); paint(); };
+    else if (id === 'back') act = () => goHistory(hpos - 1);
+    else if (id === 'next') act = () => goHistory(hpos + 1);
+    else if (id === 'run') act = playKey;
+    else if (id === 'gen') act = () => { if (claim()) generate(); };
+    box(MHOT, id, x, y, w, h, act);
+  });
+  function paintMachine() {
+    const lk = locked();
+    const who = lk ? String((net && net.name && net.name(owner)) || 'QUELQU’UN').toUpperCase().slice(0, 14) + ' JOUE' : '';
+    m303.paint(machine.g, {
+      bpm: P.tempo, key: ROOTS[(root % 12 + 12) % 12], scale: SCALES[Math.min(scaleIdx, SCALES.length - 1)].n,
+      bars: P.bars, take: (hpos + 1) + '/' + history.length, playing: transport.playing, step: transport.view.cur | 0,
+      line2: writing ? 'WRITE: PRESS 1-8 TO SAVE' : presetSay ? presetSay : lk ? who : chainOn ? 'CHAIN PLAYING' : transport.playing ? 'RUNNING' : 'READY',
+    });
+    machine.tex.needsUpdate = true;
+  }
+  const say303 = t => { presetSay = t; presetSayT = 2.4; paint(); };
+  function machineFrame(dt) {
+    if (presetSayT > 0 && (presetSayT -= dt) <= 0) { presetSay = ''; paint(); }
+    const knob = {}; for (const k of MKNOBS) knob[k.id] = clamp(knobN(k), 0, 1);
+    const blink = (performance.now() / 260 | 0) % 2 === 0;
+    m303.update(dt, {
+      knob, hot: hotFace === machine ? hotId : null, grab: grabbed ? grabKnob : null, down: downFace === machine ? downId : null, wave: Bass.waveType,
+      led: id => id === 'power' ? true : id === 'run' ? transport.playing : id === 'write' ? writing && blink
+        : id.startsWith('pat:') ? (+id.slice(4) === lastPreset ? true : writing ? blink : !!presets[+id.slice(4)])
+        : id.startsWith('page:') ? open.has(id.slice(5)) : id.startsWith('bars:') ? P.bars === +id.slice(5)
+        : id.startsWith('key:') ? (+id.slice(4) % 12) === ((root - 36) % 12 + 12) % 12 && (+id.slice(4) !== 12 || root === 48) : false,
+    });
+    if (transport.playing) { const c = transport.view.cur | 0; if (c !== machineStep) { machineStep = c; paintMachine(); } }
+  }
+
+  /* ---- presets: eight per person, kept with your account if you have one ---- */
+  const PKEY = 'b303presets';
+  try { const l = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (Array.isArray(l)) presets = l.slice(0, 8).concat(new Array(8).fill(null)).slice(0, 8); } catch (_) {}
+  const keepPresets = () => { const txt = JSON.stringify(presets); try { localStorage.setItem(PKEY, txt); } catch (_) {} if (net && net.keep) net.keep('b303', txt); };
+  if (net && net.kept) net.kept('b303').then(txt => { if (!txt) return; try { const l = JSON.parse(txt); if (Array.isArray(l)) { presets = l.slice(0, 8).concat(new Array(8).fill(null)).slice(0, 8); try { localStorage.setItem(PKEY, txt); } catch (_) {} paint(); } } catch (_) {} }).catch(() => {});
+  function presetOf() {
+    return { p: { ...P }, root, scale: scaleIdx, wave: Bass.waveType, quirks: !!Bass.QUIRKS, key: seed.key, sty: style(), sky: sky.mode,
+             ...(seed.__steps ? { steps: seed.__steps } : {}), show: showState ? showState() : null, at: Date.now() };
+  }
+  function savePreset(i) { presets[i] = presetOf(); lastPreset = i; keepPresets(); say303('SAVED IN ' + (i + 1)); }
+  function recallPreset(i) {
+    const pr = presets[i]; if (!pr) { say303('PATTERN ' + (i + 1) + ' IS EMPTY'); return; }
+    if (locked()) { watchNudge(); return; }
+    apply({ ...pr, playing: transport.playing, pos: Math.round(transport.view.pos) });
+    if (pr.show && showApply) showApply(pr.show, true);
+    lastPreset = i; say303('PATTERN ' + (i + 1));
+  }
+  let showState = null, showApply = null;   /* the light show joins in (bass-show.js) */
+
   function hitFor(face, ray) {
     if (!ray) return null;
     const hit = ray.intersectObject(face.pick, false)[0];
@@ -529,7 +612,7 @@ export function mount({
     clearTimeout(layoutTimer);
     layoutTimer = setTimeout(() => { layoutMsg = ''; paint(); }, 2600);
   };
-  const LAYOUT_FACES = () => ({ bar, roll, rack, ...Object.fromEntries(PAGES.map(n => ['pane:' + n, panes[n]])) });
+  const LAYOUT_FACES = () => ({ machine, bar, roll, rack, ...Object.fromEntries(PAGES.map(n => ['pane:' + n, panes[n]])) });
   const savedMe = d => (d && d.me && [d.me.x, d.me.z, d.me.yaw].every(v => typeof v === 'number' && isFinite(v))) ? { x: d.me.x, z: d.me.z, yaw: d.me.yaw } : null;
   const hasLayout = () => { try { return !!localStorage.getItem(LAYOUT_KEY); } catch (_) { return false; } };
 
@@ -1086,7 +1169,7 @@ export function mount({
     pn.tex.needsUpdate = true;
   }
   function paintSheet() { for (const n of open) paintPane(n); }
-  function paint() { paintBar(); paintSheet(); paintRack(); }
+  function paint() { paintBar(); paintMachine(); paintSheet(); paintRack(); }
 
   /* ---- the four slots ----------------------------------------------- */
 
@@ -1505,7 +1588,8 @@ export function mount({
   }
   bar.pick.userData.onSelect = () => press(bar, rayRef);
 
-  const FACES = () => [bar, roll, rack, ...PAGES.map(n => panes[n])];
+  const FACES = () => [machine, bar, roll, rack, ...PAGES.map(n => panes[n])];
+  machine.pick.userData.onSelect = () => press(machine, rayRef);
   const MOVERS = () => FACES().map(f => f.mv);
   let held = null;                      /* the panel being carried, if any */
 
@@ -1706,6 +1790,7 @@ export function mount({
 
     const v = transport.view;
     paintRoll();                       /* it scrolls, so it repaints every frame */
+    machineFrame(dt);
 
     /* the kick, read off the line rather than off a callback: a
        scheduler fires a quarter second early and the flash would
@@ -1760,7 +1845,10 @@ export function mount({
     group, update, arm, allOff,
     /* where you start: where you stood when you saved your layout, if you did */
     get start() { try { return savedMe(JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null')) || undefined; } catch (_) { return undefined; } }, aim, grabConsole, releaseConsole, push, tiltBy,
-    surfaces: { bar, roll, rack, panes, get sheet() { return sheet; } },
+    surfaces: { machine, bar, roll, rack, panes, get sheet() { return sheet; } },
+    /* for a test: press or turn the machine by id ('gen', 'run', 'key:5', 'pat:0', 'write', 'k:cutoff' with n) */
+    _press303(id, n) { const r = MHOT.find(q => q.id === id); if (!r) return false; if (locked() && !FREE.test(id)) { watchNudge(); return false; } if (r.drag) { const k = KN[id.slice(2)]; setKnob(k, n); } else r.act(r.x + 1, r.y + 1); return true; },
+    get presets() { return presets; },
     get carrying() { return !!held; },
     console: [...FACES().map(f => f.pick),
               ...FACES().map(f => f.mv.pick),

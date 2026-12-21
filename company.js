@@ -150,8 +150,6 @@ export function makeCompany({
         onChange(co);
       },
 
-      folk(list) { if (co.onFolk) co.onFolk(list); },
-
       join(m) {
         where.delete(m.id);
         if (told) net.act('@where', net.space);   /* the newcomer needs to know too */
@@ -183,7 +181,7 @@ export function makeCompany({
       },
 
       sig(m) { if (voice) voice.signal(m); },
-      folk(l) { co.onPhone.folk && co.onPhone.folk(l); }, text(m) { co.onPhone.text && co.onPhone.text(m); }, call(m) { co.onPhone.call && co.onPhone.call(m); }, acc(m) { co.onPhone.acc && co.onPhone.acc(m); co.onAcc && co.onAcc(m); },
+      folk(l) { co.onPhone.folk && co.onPhone.folk(l); co.onFolk && co.onFolk(l); }, text(m) { co.onPhone.text && co.onPhone.text(m); }, call(m) { co.onPhone.call && co.onPhone.call(m); }, acc(m) { co.onPhone.acc && co.onPhone.acc(m); co.onAcc && co.onAcc(m); if (m.k === 'kept' && co.onKept) co.onKept(m); },
     },
   });
 

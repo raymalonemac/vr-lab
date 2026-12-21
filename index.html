@@ -479,7 +479,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v351</span>
+    <span id="t-ver">v352</span>
   </div>
 </div>
 
@@ -3132,6 +3132,11 @@ const SPACES = {
                                  sees: id => !!(company.sees && company.sees(id)),
                                  name: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; },
                                  act: (a, v) => company.act(a, v),
+                                 /* a small box kept with your account on the relay (Bassliner's presets) */
+                                 keep: (key, val) => { if (company.net && company.net.me) company.net.account('keep', { key, val }); },
+                                 kept: key => new Promise(res => { if (!(company.net && company.net.me)) return res(null); const t = setTimeout(() => res(null), 5000); company.onKept = m => { if (m.key === key) { clearTimeout(t); res(m.val || null); } }; company.net.account('kept', { key }); }),
+                                 /* where everybody's head and hands are, for the sparkle trails */
+                                 people: () => { const out = []; const g = company.avatars && company.avatars.group; if (g) for (const v of g.children) if (v.visible && /^visitor:/.test(v.name)) out.push(v); return out; },
                                } }),
   pluuume: () => mountPluuume({ THREE, scene, camera, low: QUALITY.low, leave: url => requestLeave(url), renderer, ownHands: myHands, isRay: () => voixMine(),
                                goCabine: () => hopTo('cabine'), goStreet: () => { if (SPACES.ville) hopTo('ville'); },
