@@ -3949,9 +3949,10 @@ function deskStep(dt) {
   rig.rotation.y = yaw;
   if (!gyroStep()) camera.rotation.x = pitch;
   if (flying()) {   /* W A S D or the thumb pad fly it, Space and C (or the two arrows on a phone) take it up and down; it heads where you look */
-    const kf = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0), ks = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    const al = !!(space.flight && space.flight.arrowsLift), au = keys.has('ArrowUp') ? 1 : 0, ad = keys.has('ArrowDown') ? 1 : 0;   /* in a plane or the helicopter the arrows take it up and down */
+    const kf = (keys.has('KeyW') || (!al && au) ? 1 : 0) - (keys.has('KeyS') || (!al && ad) ? 1 : 0), ks = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     camera.getWorldDirection(_fv);
-    flyStep({ s: dead(ks + pad.x), f: dead(kf - pad.y), lift: dead((keys.has('Space') || keys.has('KeyE') ? 1 : 0) - (keys.has('KeyC') || keys.has('KeyQ') ? 1 : 0) + fly.touch), yaw: Math.atan2(-_fv.x, -_fv.z) }, dt);
+    flyStep({ s: dead(ks + pad.x), f: dead(kf - pad.y), lift: dead((keys.has('Space') || keys.has('KeyE') || (al && au) ? 1 : 0) - (keys.has('KeyC') || keys.has('KeyQ') || (al && ad) ? 1 : 0) + fly.touch), yaw: Math.atan2(-_fv.x, -_fv.z) }, dt);
     return;
   }
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
@@ -4101,7 +4102,7 @@ function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (bt
   { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
-  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!(typeof space.flight.noLift === 'function' ? space.flight.noLift() : space.flight.noLift); hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 /* the places as a sheet of big tiles (the phone's own map is for a mouse or a headset) */
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
