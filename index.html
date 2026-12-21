@@ -67,7 +67,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   }
   #gate.gone { opacity: 0; pointer-events: none; }
   /* nobody at the keys: the card steps aside and leaves the film alone, until the mouse moves or a finger touches */
-  #gate .card { transition: opacity .9s ease; } #gate.rest .card { opacity: 0; pointer-events: none; } #gate.rest, body.studio #gate.rest, body #gate.filmed.rest { background: transparent; transition: background .9s ease; } #gate.rest ~ #film-son { opacity: .35; }
+  #gate .card { transition: opacity .9s ease; position: relative; } #t-ver { position: absolute; right: 14px; bottom: 9px; font-size: 11px; letter-spacing: .04em; opacity: .5; pointer-events: none; font-variant-numeric: tabular-nums; }   /* the version, bottom right of the card: which one this device is really running */ #gate.rest .card { opacity: 0; pointer-events: none; } #gate.rest, body.studio #gate.rest, body #gate.filmed.rest { background: transparent; transition: background .9s ease; } #gate.rest ~ #film-son { opacity: .35; }
   .card {
     width: min(540px, calc(100vw - 44px));
     padding: 38px 40px 30px;
@@ -479,6 +479,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
+    <span id="t-ver">v343</span>
   </div>
 </div>
 
