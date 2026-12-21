@@ -174,7 +174,7 @@ export function mount({
   const me = () => (net && net.me()) || null;
   const together = () => !!(net && net.live());
   const locked = () => !!(owner && together() && owner !== me() && net.sees(owner));
-  const FREE = /^(close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
+  const FREE = /^(lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
   function claim() {
     if (locked()) return false;
     if (owner === me() && owner) return true;
@@ -451,7 +451,8 @@ export function mount({
   let writing = false, grabKnob = null, lastPreset = -1;
   const KN = Object.fromEntries(MKNOBS.map(k => [k.id, k]));
   const knobN = k => k.p === 'root' ? (root - 36) / 11 : toNorm(FADERS[k.p], P[k.p]);
-  const setKnob = (k, n) => { if (k.p === 'root') { const r = 36 + Math.round(clamp(n, 0, 1) * 11); if (r !== root) { root = r; reshape(); paint(); } } else setParam(k.p, n); };
+  const LKEY = 'b303locks'; let locks = { tune: false, tempo: false }; try { Object.assign(locks, JSON.parse(localStorage.getItem(LKEY) || '{}')); } catch (_) {}
+  const setKnob = (k, n) => { if ((k.id === 'tune' && locks.tune) || (k.id === 'tempo' && locks.tempo)) return; if (k.p === 'root') { const r = 36 + Math.round(clamp(n, 0, 1) * 11); if (r !== root) { root = r; reshape(); paint(); } } else setParam(k.p, n); };
   const playKey = () => { Bass.init(); if (!transport.playing && !claim()) return; transport.toggle(); if (!transport.playing) release(); };
   m303.hits((id, x, y, w, h, o = {}) => {
     if (o.knob) {
@@ -467,7 +468,8 @@ export function mount({
     else if (id === 'wave') act = () => { Bass.setWave(Bass.waveType === 'square' ? 'sawtooth' : 'square'); paint(); };
     else if (id === 'scale:dn') act = () => { scaleIdx = (scaleIdx + NSC - 1) % NSC; reshape(); paint(); };
     else if (id === 'scale:up') act = () => { scaleIdx = (scaleIdx + 1) % NSC; reshape(); paint(); };
-    else if (id.startsWith('key:')) act = () => { root = 36 + +id.slice(4); reshape(); paint(); };
+    else if (id.startsWith('key:')) act = () => { if (locks.tune) { say303('TUNING LOCKED'); return; } root = 36 + +id.slice(4); reshape(); paint(); };
+    else if (id.startsWith('lock:')) act = () => { const k = id.slice(5); locks[k] = !locks[k]; try { localStorage.setItem(LKEY, JSON.stringify(locks)); } catch (_) {} say303((k === 'tune' ? 'TUNING ' : 'TEMPO ') + (locks[k] ? 'LOCKED' : 'UNLOCKED')); };
     else if (id === 'back') act = () => goHistory(hpos - 1);
     else if (id === 'next') act = () => goHistory(hpos + 1);
     else if (id === 'run') act = playKey;
@@ -478,6 +480,7 @@ export function mount({
     const lk = locked();
     const who = lk ? String((net && net.name && net.name(owner)) || 'QUELQU’UN').toUpperCase().slice(0, 14) + ' JOUE' : '';
     m303.paint(machine.g, {
+      locks,
       bpm: P.tempo, key: ROOTS[(root % 12 + 12) % 12], scale: SCALES[Math.min(scaleIdx, SCALES.length - 1)].n,
       bars: P.bars, take: (hpos + 1) + '/' + history.length, playing: transport.playing, step: transport.view.cur | 0,
       line2: writing ? 'WRITE: PRESS 1-8 TO SAVE' : presetSay ? presetSay : lk ? who : chainOn ? 'CHAIN PLAYING' : transport.playing ? 'RUNNING' : 'READY',
@@ -512,7 +515,7 @@ export function mount({
   function recallPreset(i) {
     const pr = presets[i]; if (!pr) { say303('PATTERN ' + (i + 1) + ' IS EMPTY'); return; }
     if (locked()) { watchNudge(); return; }
-    apply({ ...pr, playing: transport.playing, pos: Math.round(transport.view.pos) });
+    apply({ ...pr, ...(locks.tune ? { root } : {}), p: { ...pr.p, ...(locks.tempo ? { tempo: P.tempo } : {}) }, playing: transport.playing, pos: Math.round(transport.view.pos) });
     if (pr.show && showApply) showApply(pr.show, true);
     lastPreset = i; say303('PATTERN ' + (i + 1));
   }

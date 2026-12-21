@@ -39,6 +39,8 @@ export const KNOBS = [
   { id: 'reverb',   p: 'revsend',  label: 'REVERB',        x: 1890, y: 410, r: 46, gen: true },
 ];
 export const BARS = [1, 4, 8, 16];
+/* a lock on TUNING and on TEMPO: locked, the knob stays where it is, and the keys and presets leave it alone */
+export const LOCKS = { tune: { x: 196, y: 112 }, tempo: { x: 1276, y: 104 } };
 export const SPOTS = {
   bars:   { x: 690,  y: 382, w: 360, h: 60 },     /* four keys */
   wave:   { x: 1090, y: 370, w: 170, h: 84 },     /* the slide switch */
@@ -218,9 +220,18 @@ export function make303({ THREE, face, W, H, lite = false }) {
     g.fillText(`BARS ${st.bars}  TAKE ${st.take}`, L.x + 24, L.y + 140);
     g.fillText(st.line2.slice(0, 30), L.x + 24, L.y + 180);
     /* step lights along the bottom edge of the screen: sixteen dots, the playing one dark */
+    for (const k in LOCKS) lockIcon(g, LOCKS[k].x, LOCKS[k].y, !!(st.locks && st.locks[k]));
     for (let i = 0; i < 16; i++) { g.fillStyle = i === st.step % 16 && st.playing ? '#1d2a06' : 'rgba(29,42,6,.22)'; g.fillRect(L.x + 24 + i * 29, L.y + L.h - 18, 20, 8); }
   }
 
+  function lockIcon(g, x, y, on) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = on ? '#e8322a' : 'rgba(22,23,26,.18)'; UIrr(g, -4, -4, 44, 44, 10); g.fill();
+    g.strokeStyle = on ? '#fff' : '#16171a'; g.lineWidth = 3.4; g.lineCap = 'round';
+    g.beginPath(); if (on) g.arc(18, 17, 8, Math.PI, 0); else g.arc(18, 13, 8, Math.PI, -.25); g.stroke();
+    g.fillStyle = on ? '#fff' : '#16171a'; UIrr(g, 7, 16, 22, 17, 4); g.fill();
+    g.restore();
+  }
   /* ---- each frame: knobs turn to their values, buttons go down and come up, lights ---- */
   const ang = n => (0.5 - n) * (300 * Math.PI / 180);
   function update(dt, st) {
@@ -245,6 +256,7 @@ export function make303({ THREE, face, W, H, lite = false }) {
     /* black keys after white, so a press on a black key finds it first (the list is searched from the end) */
     for (const k of keyRects()) add('key:' + k.n, k.x, k.y, k.w, k.h);
     for (const id of ['back', 'next', 'run', 'gen']) add(id, SPOTS[id].x, SPOTS[id].y, SPOTS[id].w, SPOTS[id].h);
+    for (const k in LOCKS) add('lock:' + k, LOCKS[k].x - 10, LOCKS[k].y - 10, 56, 56);   /* last, so a press on a lock is found before the knob under it */
   }
 
   return { paint, update, hits, knobs, buttons, leds, body };

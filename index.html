@@ -253,6 +253,10 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.in-drone #btn-up, body.in-drone #btn-down { border-radius: 50%; }
   body.in-drone #knob { background: none !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85) !important; }
   body.in-drone #btn-out { transform: translateX(calc(-50% - 34px)); }
+  body.in-drone #btn-up { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } body.in-drone #btn-down { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  #btn-turbo { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 100px); width: 48px; height: 48px; border: 0; border-radius: 50%; font-size: 22px; color: #fff; cursor: pointer; pointer-events: auto; touch-action: manipulation; background: rgba(40,40,52,.7); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  #btn-turbo.on { background: linear-gradient(135deg, #ffd21a, #ff6a00); box-shadow: 0 0 18px rgba(255,170,0,.6), inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  #btn-turbo[hidden], body.phone-up #btn-turbo { display: none; }
   #btn-music { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 34px); height: 48px; min-width: 56px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; gap: 8px; color: #fff; cursor: pointer; pointer-events: auto; touch-action: manipulation;
     background: linear-gradient(135deg, rgba(255,64,160,.88), rgba(124,77,255,.88)); box-shadow: 0 6px 22px rgba(124,77,255,.35), inset 0 0 0 1.5px rgba(255,255,255,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   #btn-music[hidden], body.phone-up #btn-music { display: none; }
@@ -506,7 +510,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v354</span>
+    <span id="t-ver">v355</span>
   </div>
 </div>
 
@@ -557,6 +561,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 <button id="btn-calme">Sortir</button>
 <button id="btn-view" hidden>Vue arrière</button>
 <button id="btn-music" hidden aria-label="Musique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2.2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><span class="eq"><i></i><i></i><i></i></span></button>
+<button id="btn-turbo" hidden aria-label="Super rapide">⚡</button>
 <div id="music-sheet" hidden><div class="ms-card"><div class="ms-top"><b>Musique</b><button class="ms-pow" aria-label="Allumer ou éteindre"></button><button class="ms-x" aria-label="Fermer">✕</button></div><div class="ms-now"></div><div class="ms-list"></div></div></div>
 <div id="pad">
   <div id="go"></div>
@@ -4147,7 +4152,7 @@ function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (bt
   { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
-  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); { const dr = !!(fl && space && space.droneOn && !presenting()); document.body.classList.toggle('in-drone', dr); musicBtn.hidden = !dr; if (!dr) musicSheet.hidden = true; musicPaint(); } clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); { const dr = !!(fl && space && space.droneOn && !presenting()); document.body.classList.toggle('in-drone', dr); musicBtn.hidden = !dr; turboBtn.hidden = !(dr && voixMine()); if (!dr) musicSheet.hidden = true; musicPaint(); turboPaint(); } clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 
 /* MUSIC, flying the drone on a screen: a round key beside Exit, and a sheet of the stations to choose from (the street's own radio, city-radio.js) */
 const musicBtn = document.getElementById('btn-music'), musicSheet = document.getElementById('music-sheet');
@@ -4156,6 +4161,10 @@ function musicPaint() { const R = musicR(); musicBtn.classList.toggle('on', !!(R
   musicSheet.querySelector('.ms-pow').classList.toggle('on', R.on); musicSheet.querySelector('.ms-now').textContent = R.on ? 'En écoute : ' + R.STATIONS[R.st][0] : 'Radio éteinte : choisis une station';
   const L = musicSheet.querySelector('.ms-list'); if (L.childElementCount !== R.STATIONS.length) { L.textContent = ''; R.STATIONS.forEach((st, i) => { const b = document.createElement('button'); b.textContent = st[0]; b.addEventListener('click', e => { e.stopPropagation(); clickSound(); R.st = i; R.on = true; R.tune(); musicPaint(); }); L.appendChild(b); }); }
   [...L.children].forEach((b, i) => b.classList.toggle('on', R.on && i === R.st)); }
+const turboBtn = document.getElementById('btn-turbo'), droneF = () => (inSpace && space && space.flight && space.droneOn ? space.flight : null);
+function turboPaint() { const f = droneF(); turboBtn.classList.toggle('on', !!(f && f.turbo)); }
+turboBtn.addEventListener('click', e => { e.stopPropagation(); if (!voixMine()) return; const f = droneF(); if (!f) return; clickSound(); f.turbo = !f.turbo; turboPaint(); });
+for (const ev of ['touchstart', 'touchend', 'pointerdown', 'mousedown']) turboBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 musicBtn.addEventListener('click', e => { e.stopPropagation(); clickSound(); const R = musicR(); if (!R) return; if (!R.__ui) { R.__ui = 1; R.onChange.push(musicPaint); } musicSheet.hidden = !musicSheet.hidden; musicPaint(); });
 musicSheet.addEventListener('click', e => { if (e.target === musicSheet) musicSheet.hidden = true; });
 musicSheet.querySelector('.ms-x').addEventListener('click', e => { e.stopPropagation(); musicSheet.hidden = true; });

@@ -143,6 +143,7 @@ export function cityDrone(K) {
 
   /* ---------------- flying ---------------- */
   const gh = (x, z) => (K.heightAt ? K.heightAt(x, z) : 0), top = (x, z) => Math.max(under(x, z), gh(x, z)), wet = (x, z) => !!(K.lakeAt && K.lakeAt(x, z));
+  let turbo = false;   /* Ray's super fast mode: five times the speed, three times the climb */
   const LIM = { x: 125, z: 58, top: 75 }, RAD = 1.6, VMAX = 24, VLIFT = 8.5, TURN = 1.15, SEAT = { y: 1.5, z: .1 };
   const F = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, t: 0, armed: false, auto: false, hx: 0, hz: 0, headY: 1.6, pitch: 0, roll: 0, note: '', noteT: 0, edge: 0 };
   /* what is under (x, z): the top of a roof, or the ground */
@@ -196,8 +197,8 @@ export function cityDrone(K) {
         const c = Math.cos(F.yaw), sn = Math.sin(F.yaw); s = (bx * c - bz * sn) * .5; f = -(bx * sn + bz * c) * .5; lift = agl < 3 ? .4 : 0; } }   /* over a roof: off its nearest edge first, then down */
     if (!up) { s = f = 0; lift = 0; }
     const c = Math.cos(F.yaw), sn = Math.sin(F.yaw), k = 1 - Math.exp(-dt / .85), kv = 1 - Math.exp(-dt / .5);
-    const tx = (s * c - f * sn) * VMAX, tz = (-s * sn - f * c) * VMAX, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
-    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT - F.vy) * kv;
+    const VM = VMAX * (turbo ? 5 : 1), tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
+    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * (turbo ? 3 : 1) - F.vy) * kv;
     let nx = F.x + F.vx * dt, nz = F.z + F.vz * dt, ny = F.y + F.vy * dt;
     /* the edge of town turns you back, gently; the ceiling holds */
     F.edge = 0; for (const [v, lim, set] of [[nx, LIM.x, 'vx'], [nz, LIM.z, 'vz']]) if (Math.abs(v) > lim - 12) { const over = (Math.abs(v) - (lim - 12)) / 12; F.edge = Math.max(F.edge, over); if (Math.sign(F[set]) === Math.sign(v)) F[set] *= Math.max(0, 1 - over * over * 1.2); }
@@ -263,5 +264,5 @@ export function cityDrone(K) {
   const reset = () => { mine.tilt.visible = true; if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
-  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; }, get turbo() { return turbo; }, set turbo(v) { turbo = !!v; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }
