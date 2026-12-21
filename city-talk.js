@@ -37,7 +37,7 @@ const PLACES = {
     'Abby et Salem le chat noir t’y attendent.',
     'on y compte, on y calcule, on y lit, et on rit beaucoup.',
     'il y a même un labyrinthe et un jeu de miroir.' ] },
-  flash: { le: 'le club FlashMath', de: 'du club FlashMath', au: 'au club FlashMath', acts: [
+  flash: { le: 'la Salle des 6e', de: 'de la Salle des 6e', au: 'à la Salle des 6e', acts: [
     'tu y défies le chrono avec les multiplications et les divisions.',
     'Fredja l’ourson t’y encourage à chaque carte.',
     'douze cartes, un chrono, et des étoiles à gagner.',
@@ -296,8 +296,8 @@ const GAME_REC = [
   'La Magie de Pluuume est le jeu le plus complet de la ville.', 'Commence par La Magie de Pluuume, tu ne le regretteras pas.', 'À La Magie de Pluuume, il y a onze jeux pour toi.',
   'Pluuume le paresseux adore les nouveaux joueurs.', 'À La Magie de Pluuume, on compte des cadeaux et on résout des labyrinthes.', 'Le jeu des syllabes de Pluuume est un régal.',
   'La dictée de Pluuume, c’est bien plus drôle qu’à l’école.', 'Chez Pluuume, il y a même un livre à colorier.',
-  'Au club FlashMath, tu défies le chrono.', 'Au club FlashMath, Fredja l’ourson compte sur toi.', 'Les Fractions jumelles du club FlashMath sont un super jeu de paires.',
-  'Va voir si tu peux battre le chrono au club FlashMath.', 'Le club FlashMath, c’est douze cartes et un chrono.',
+  'À la Salle des 6e, tu défies le chrono.', 'À la Salle des 6e, Fredja l’ourson compte sur toi.', 'Les Fractions jumelles de la Salle des 6e sont un super jeu de paires.',
+  'Va voir si tu peux battre le chrono à la Salle des 6e.', 'La Salle des 6e, c’est douze cartes et un chrono.',
   'À l’école de danse, Bassliner 303 te laisse créer ta musique.', 'Derrière la porte de l’école de danse, c’est la fête de Bassliner 303.',
   'À La Cabine, tu habilles ton avatar comme tu veux.', 'À La Cabine, il y a des costumes de fée et de licorne.',
   'L’arcade du Palais des Pixels brille de mille feux.', 'Au magasin de jouets, un train tourne sans s’arrêter.' ];
