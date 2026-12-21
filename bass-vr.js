@@ -25,6 +25,7 @@ import { makeLasers } from './bass-lasers.js';
 import * as Midi from './bass-midi.js';
 import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
+import { bassWorld } from './bass-world.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
   learnedStyle, styleScale, describe
@@ -93,7 +94,7 @@ export function mount({
      and decides for itself whether that means now or on the way out. */
   saveFile = null, pickFile = null, filesNow = () => true,
   /* a Quest 2: no reflections in the floor, no lighting effects */
-  low = false,
+  low = false, lite = low,
   /* put you somewhere in the room, facing some way: {x, z, yaw} */
   standAt = null,
   /* the others in the space: who plays, who watches */
@@ -1727,6 +1728,7 @@ export function mount({
                      bass: lv.bass, bright: lv.bright });
     rave.update(dt, lv, sky.uniforms.uHue.value, v.playing);
     lasers.update(dt, lv, sky.uniforms.uHue.value, v.playing);
+    world(dt, { flash, bass: lv.bass, hue: sky.uniforms.uHue.value, playing: v.playing, eye: camera.getWorldPosition(_p) });
 
     /* The sphere rides on the eye. If its centre is anywhere else the
        interpolated vDir stops being the view direction and the floor
@@ -1737,6 +1739,8 @@ export function mount({
     sky.mesh.position.copy(cw).sub(group.position);
     sky.uniforms.uEye.value = Math.max(0.2, cw.y);
   }
+
+  const world = bassWorld(THREE, { group, low: lite });   /* the sound system and the smileys */
 
   /* ---- coming and going -------------------------------------------- */
   async function arm() {
