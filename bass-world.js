@@ -64,7 +64,7 @@ export function bassWorld(THREE, { group, low = false, leave = null }) {
   const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#062a12'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#3aff7a'; g.font = 'bold 40px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE', 128, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(.7, .175), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); })(); sign.position.set(0, 2.55, .02); door.add(sign);
   leaf.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (leave) leave(); } };
 
- let pump = 0, t = 0, lastFlash = 0;
+  let pump = 0, t = 0, lastFlash = 0; const hue = new THREE.Color();
   const tick = function (dt, { flash = 0, bass = 0, hue: h = 0, playing = false, eye = null } = {}) {
     t += dt; pump += ((playing ? Math.min(1, bass * 2.2) : 0) - pump) * Math.min(1, dt * 18);
     hue.setHSL(((h % 1) + 1) % 1, 1, .55); rimM.color.copy(hue).multiplyScalar(.25 + 1.1 * pump + .6 * flash);
