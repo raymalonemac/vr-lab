@@ -16,6 +16,7 @@
    same way (fixed steps); after it stops, the one who putted sends the whole
    game, so nobody drifts. Only the player whose turn it is can putt.
    --------------------------------------------------------------------------- */
+import { PHONE, OLD } from './lean.js';
 const P = Math.PI, STEP = 1 / 120, R0 = .045, MAXS = 6;
 const COLS = ['#ff4fd8', '#39e6ff', '#c8ff3a', '#ff7a3a', '#b98cff', '#ffe14a'];
 /* the holes: green (centre x z, width, depth), tee, cup, round obstacles [x z r], par, name */
@@ -53,16 +54,16 @@ export function glowGolf(T, net = null) {
   const beacon = new THREE.Mesh(new THREE.ConeGeometry(.09, .2, 16).rotateX(P), new THREE.MeshBasicMaterial({ color: COLS[0], toneMapped: false })); beacon.raycast = () => {}; group.add(beacon);
   const dots = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, transparent: true })); m.raycast = () => {}; m.visible = false; group.add(m); return m; });
   /* little sparks for a ball in the cup */
-  const sparks = Array.from({ length: 36 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 4), new THREE.MeshBasicMaterial({ color: '#fff', toneMapped: false, transparent: true })); m.raycast = () => {}; m.visible = false; group.add(m); return { m, v: new THREE.Vector3(), life: 0 }; });
+  const sparks = Array.from({ length: OLD ? 16 : PHONE ? 24 : 36 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 4), new THREE.MeshBasicMaterial({ color: '#fff', toneMapped: false, transparent: true })); m.raycast = () => {}; m.visible = false; group.add(m); return { m, v: new THREE.Vector3(), life: 0 }; });
   const burst = (x, z, c) => { sparks.forEach((s, i) => { const a = i / sparks.length * P * 2; s.m.position.set(x, .1, z); s.v.set(Math.cos(a) * (.6 + (i % 3) * .3), 2 + (i % 5) * .35, Math.sin(a) * (.6 + (i % 3) * .3)); s.life = 1.4; s.m.material.color.set(COLS[i % COLS.length]); s.m.visible = true; }); };
 
   /* ---------------- the scoreboard and its keys, on a stand by the door ---------------- */
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 600; const bt = new THREE.CanvasTexture(cv); bt.colorSpace = THREE.SRGBColorSpace; bt.userData.keep = true;
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 600; const K = OLD ? .6 : PHONE ? .8 : 1; cv.width = 1024 * K | 0; cv.height = 600 * K | 0; const bt = new THREE.CanvasTexture(cv); bt.colorSpace = THREE.SRGBColorSpace; bt.userData.keep = true;
   const stand = new THREE.Group(); stand.position.set(0, 0, 5.4); group.add(stand);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.29), new THREE.MeshBasicMaterial({ map: bt, toneMapped: false })); board.position.set(0, 2.05, .05); board.raycast = () => {}; stand.add(board);
   put('box', 'gloss', 2.34, 1.42, .06, 0, 2.05, 5.37, '#120828'); for (const s of [-1, 1]) put('cyl', 'glow', .03, 2.0, .03, s * 1.17, 1.0, 5.37, '#c8ff3a');
   let msg = 'Appuie sur « Je joue ! » pour commencer', flash = 0;
-  const draw = () => { const g = cv.getContext('2d'), W = 1024; g.fillStyle = '#0a0418'; g.fillRect(0, 0, W, 600); g.strokeStyle = '#c8ff3a'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, 588);
+  const draw = () => { const g = cv.getContext('2d'), W = 1024; g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#0a0418'; g.fillRect(0, 0, W, 600); g.strokeStyle = '#c8ff3a'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, 588);
     g.shadowColor = '#ff4fd8'; g.shadowBlur = 24; g.fillStyle = '#ff9af0'; g.font = 'bold 66px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('GLOW GOLF', W / 2, 78); g.shadowBlur = 0;
     const H = HOLES, x0 = 250, cw = 112; g.font = 'bold 26px Arial, sans-serif'; g.fillStyle = '#9fe8ff'; H.forEach((h, i) => { g.fillStyle = i === S.h && !S.over ? '#c8ff3a' : '#9fe8ff'; g.fillText(String(i + 1), x0 + cw * i + cw / 2, 128); g.font = '18px Arial, sans-serif'; g.fillText('par ' + h.par, x0 + cw * i + cw / 2, 150); g.font = 'bold 26px Arial, sans-serif'; }); g.fillStyle = '#fff'; g.fillText('TOTAL', x0 + cw * 5 + 70, 128);
     if (!S.pl.length) { g.fillStyle = '#fff'; g.font = '30px Arial, sans-serif'; g.fillText('Personne ne joue encore.', W / 2, 300); }
