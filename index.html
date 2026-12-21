@@ -3105,7 +3105,7 @@ const sitDown = st => { faceTheSpace(st); rig.position.y = seatY(st.drop || 0); 
 const streetRoom = () => ({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => hopTo('ville'),
   sitAt: sitDown, standUp: getUp });
 const SPACES = {
-  synapse: () => mountSynapse({ THREE, scene, camera, T, watching, low: QUALITY.low }),
+  synapse: () => mountSynapse({ THREE, scene, camera, T, watching, low: QUALITY.low || PHONE_LITE }),
   roll:    () => mountBass   ({ THREE, scene, camera, T, watching, low: QUALITY.low,
                                saveFile, pickFile, filesNow: () => !presenting(),
                                standAt: st => faceTheSpace(st),
