@@ -479,7 +479,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v347</span>
+    <span id="t-ver">v348</span>
   </div>
 </div>
 
@@ -500,7 +500,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message || !/SyntaxError|import|export|binding|module/i.test(e.message)) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
   /* pressed while the lab is still arriving: the whole screen at once, on this press, not when the world is ready */
   var whole = function () { try { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || /OculusBrowser|Quest/.test(navigator.userAgent) || document.fullscreenElement || document.webkitFullscreenElement || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return; var p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (_) {} };
-  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } whole(); B.classList.add('asked');   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
+  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } whole(); B.classList.add('asked'); clearTimeout(window.vrStuck); window.vrStuck = setTimeout(function () { if (!B.classList.contains('booting')) return; try { if (sessionStorage.getItem('vrlab.stuck')) { var n = document.getElementById('t-note'); if (n) { n.textContent = 'Le chargement est long. Vérifie le réseau, puis recharge la page.'; n.classList.add('say'); } return; } sessionStorage.setItem('vrlab.stuck', '1'); sessionStorage.removeItem('vrlab.frais'); } catch (_) {} again(); }, 45000);   /* still not in after 45 s: once, fetch every file fresh and start again (old and new files mixed after an update) */   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
   /* The lab is two hundred little files, and a browser may keep some of yesterday's beside today's: they then do not fit together and nothing
      starts. When that happens every file is fetched anew, past whatever the browser had kept, and the page starts again by itself. */
   var again = function () { try { if (!B.classList.contains('booting') || window.vrFresh) return; var K = 'vrlab.frais', t = +(sessionStorage.getItem(K) || 0); if (Date.now() - t < 90000) return; window.vrFresh = true; sessionStorage.setItem(K, Date.now()); var n = document.getElementById('t-note'); if (n) { n.textContent = { fr: 'Mise à jour…', en: 'Updating…', es: 'Actualizando…', zh: '正在更新…', ja: '更新中…' }[l]; n.classList.add('say'); }
