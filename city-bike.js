@@ -49,7 +49,7 @@ export function cityBike(K) {
   const board = (x, z, yaw) => { if (B.on || (K.flightOn && K.flightOn())) return; click(); const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); Object.assign(B, { on: true, rest: false, x, z, yaw, v: 0, steer: 0, roll: 0, quit: false }); bike.visible = true;
     { const y = rig.rotation.y + yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
     ghost(THREE, bike, true); B.hx = camera.position.x; B.hz = camera.position.z; B.headY = camera.position.y || 1.5; place(rig);
-    if (K.speak) K.speak('En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux.'); };
+    if (K.coach) K.coach('En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux.'); };
   for (const r of racks) { const h = new THREE.Mesh(block(THREE, 3.2, 1.3, 1.9), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); h.position.set(r.x, RY + .7, r.z); h.name = 'bike-stand'; group.add(h); keys.push(h);
     h.userData = { hover: 0, label: 'Prendre un vélo', onSelect: () => board(r.x, r.z + r.side * 1.5, r.x < 0 === r.side > 0 ? -Math.PI / 2 : -Math.PI / 2) }; }
   off.userData = { hover: 0, label: 'Descendre du vélo', onSelect: () => { if (B.on) { click(); B.quit = true; } } };

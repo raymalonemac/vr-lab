@@ -87,7 +87,7 @@ const LOTS = {
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
 const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
-export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, metro = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {}, act = null }) {
+export function mount({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, metro = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {}, act = null, isRay = () => false }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -361,7 +361,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
-  K.speak = say;   /* the lab's own voice (voix-lab.js) */
+  K.speak = say;   /* the lab's own voice (voix-lab.js) */ K.isRay = isRay; K.coach = t => { if (!isRay()) say(t); };   /* how to drive it, aloud: not for Ray, who knows */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
   for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }

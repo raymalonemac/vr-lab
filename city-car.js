@@ -114,7 +114,7 @@ export function cityCar(K) {
   const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
     { const y = rig.rotation.y + D.yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
    
-    ghost(THREE, tilt, true); D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.speak) K.speak('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
+    ghost(THREE, tilt, true); D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.coach) K.coach('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
   /* left in a lane in town, it tucks itself in at the nearest curb so nobody is held up */
   const curb = () => { const T = K.traffic, CXs = (K.C && K.C.CX) || [], CH = (K.C && K.C.CH) || 5, taken = (x, z, ax) => T && T.parked.some(p => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 5.6);
     let cx = null; for (const x of CXs) if (Math.abs(D.x - x) < CH + 1) cx = x;
