@@ -366,7 +366,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
 </head>
 <body>
 <script>/* an iPad of the fifth generation and its like: the light version (lean.js tells how it is known) */
-window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; return (/iPad|iPhone|iPod/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('canParse' in URL); })();
+window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'vieux'; var n = navigator; var pad = /iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1); return (pad || /iPhone|iPod/.test(n.userAgent + n.platform)) && !('canParse' in URL) && !(pad && Math.min(screen.width, screen.height) > 768); })();   /* an iPad Pro keeps the full version, whatever its iPadOS */
 /* the medium version: an iPad of the sixth generation and its like, stopped at iOS 17 (Safari 18 brought URL.parse). ?ipad=moyen tries it anywhere */
 window.vrMid = false;   /* there was a medium version for the sixth generation; it ended up so close to the light one that both are now the same (pink button) */
 if (!window.vrOld) window.vrOld = (function () { var q = new URLSearchParams(location.search).get('ipad'); if (q) return q === 'moyen'; var n = navigator; return (/iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1)) && !('parse' in URL) && Math.min(screen.width, screen.height) <= 768; })();   /* an iPad Pro (or any bigger screen) on iPadOS 17 gets the full version */
