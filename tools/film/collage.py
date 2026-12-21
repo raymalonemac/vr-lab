@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 CW,CH=int(os.environ.get('FILM_W',960)),int(os.environ.get('FILM_H',540))
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'../..'); SR=44100; FPS=20; X=1.2; EX=.7   # X: the melt, seconds; EX: the sound begins before its picture and ends after
 R=np.random.default_rng(11)
-PLAN=[('lancement',14,8.2),('rue',4,6),('papillon',int(os.environ.get('PAP',40)),8.6),('patinoire',4,6),('pizza',4,6),('montagnes',2,6.2),('rugit',int(os.environ.get('RUG',40)),7.4),('pompiers',20,7.6),('centre',4,6),('planetes',4,6.4)]   # Dec 2026: the ten he chose
+PLAN=[('atterrit',26,8.6),('rue',4,6),('papillon',int(os.environ.get('PAP',40)),8.6),('patinoire',4,6),('pizza',4,6),('boucle',20,6.6),('rugit',int(os.environ.get('RUG',40)),7.4),('pompiers',20,7.6),('pluuume',6,6),('centre',4,6),('planetes',4,6.4)]   # Dec 2026: the ones he chose
 PLAN=[p for p in PLAN if len(glob.glob(f'/tmp/film/{p[0]}/*.jpg'))>=p[1]+p[2]*FPS-1]
 def filt(x,lo=None,hi=None,o=2):
     if lo and hi: s=butter(o,[lo,hi],'band',fs=SR,output='sos')
@@ -145,7 +145,7 @@ def s_papillon(n):   # the winter garden, and a little chime at each touch, a br
     return y
 def s_lancement(n): y=rocket(n,99); add(y,boom(),.5+EX,.9); add(y,boom(),.75+EX,.7); return verb(y,2.6,.25)
 def s_rugit(n): y=filt(brown(n),40,300)*.2+birds(n,1.4)*.25; at=float(os.environ.get('RUGT',3.)); [add(y,wav(ROOT+f'/dino/herbe{1+i%3}.mp3'),.4+i*.75,.5) for i in range(max(0,int(at/.75)))]; add(y,wav(ROOT+'/dino/rex.mp3'),at+EX,1.); return verb(y,2.,.3)
-SON=dict(papillon=(s_papillon,.62),lancement=(s_lancement,.95),rugit=(s_rugit,.9),propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
+SON=dict(atterrit=(s_prop,.95),boucle=(s_montagnes,.85),papillon=(s_papillon,.62),lancement=(s_lancement,.95),rugit=(s_rugit,.9),propulseurs=(s_prop,.95),pince=(s_pince,.95),rue=(s_rue,.62),centre=(s_centre,.55),serre=(s_serre,.6),pluuume=(s_pluuume,.6),patinoire=(s_patinoire,.62),pizza=(s_pizza,.66),montagnes=(s_montagnes,.85),musee=(s_musee,.8),quatre=(lambda n:quiz(n,48,1500),.66),flash=(lambda n:quiz(n,51,1300),.66),pompiers=(s_pompiers,.8),danse=(s_danse,.85),bakery=(s_bakery,.62),luthier=(s_luthier,.68),cabine=(s_cabine,.52),espace=(s_espace,.6),planetes=(s_planetes,.6))
 def main():
     starts=[]; at=0.
     for n,o,d in PLAN: starts.append(round(at,2)); at+=d-X
