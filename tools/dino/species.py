@@ -89,12 +89,13 @@ def spittle(d, xs, w=.0035, seed=5):
 def claws(d, tips, bone, r, L, col='#2b241d', down=.5, lods=(0, 1)):
     for p, dr in tips: dr = nrm(A(dr, float)); p = A(p, float); g = horn(p - dr * r * .8, p + dr * L * .6 + [0, r * .5, 0], p + dr * L - [0, L * down, 0], r, 8, 9, flat=.75); t = np.clip(((g[0] - p) @ dr) / L, 0, 1)[:, None]; extra(d, g, bone, hexc(col) * (1 + 1.6 * t ** 2), rough=.45, lods=lods)
 
+def spino(): return rex('spino', sail=True)
 def build(name, out, quick=False): d = globals()[name](); make(d, out, tri=d.tri, sheet=d.sheet, quick=quick)
 
 # ------------------------------------------------------------------ TYRANNOSAURUS
-def rex():
-    d = Dino('rex'); c = d.c; d.tri = (30000, 8000, 1600); d.sheet = 2048; d.bodyg = ['body']; d.jawsoft = .05; d.limbbias = {}; d.eps = .004; d.aosteps = (.04, .1, .22, .5)
-    d.S = S = dict(back='#4a3d27', flank='#7a5f3a', belly='#b5a07a', mark='#17130c', mouth='#6b332c', grain=.024, bump=.2, big=4.6, rare=.8, bigh=.5, marks=stripes(2.3), size=1, dust=.9,
+def rex(name='rex', sail=False):
+    d = Dino(name); c = d.c; d.tri = (30000, 8000, 1600); d.sheet = 2048; d.bodyg = ['body']; d.jawsoft = .05; d.limbbias = {}; d.eps = .004; d.aosteps = (.04, .1, .22, .5)
+    d.S = S = dict(back='#3a4433' if sail else '#4a3d27', flank='#6a7550' if sail else '#7a5f3a', belly='#c9bf98' if sail else '#b5a07a', mark='#8a2e18' if sail else '#17130c', mouth='#6b332c', grain=.024, bump=.2, big=4.6, rare=.8, bigh=.5, marks=stripes(2.3), size=1, dust=.9,
         folds=[((7, 1.6, 1.6), .016, .05), ((1.5, 7, 2), .012, .045)], where=lambda d, v: .22 + sm(1.3, .2, np.abs(v[:, 0] - 2.75)) + .8 * sm(.5, .1, np.abs(v[:, 1] - 1.05)) + .9 * sm(.5, .1, np.abs(v[:, 1] - 2.2)) * (v[:, 2] > .3) + .6 * sm(.5, .1, np.abs(v[:, 0] - 1.7)))
     d.trunk = [[-7.3, 3.02, .02, .02, .02], [-6.2, 3.12, .075, .085, .07], [-4.9, 3.26, .15, .18, .145], [-3.5, 3.42, .26, .33, .25], [-2.2, 3.55, .4, .52, .38], [-1.1, 3.6, .52, .74, .5], [0, 3.6, .6, .86, .57], [.8, 3.56, .58, 1.0, .66], [1.5, 3.58, .58, 1.02, .66], [2.1, 3.78, .6, .9, .58], [2.6, 4.12, .56, .74, .5], [3.0, 4.46, .52, .6, .46], [3.35, 4.7, .42, .46, .41], [3.62, 4.72, .2, .2, .22]]
     coat(d, S); d.meta = dict(kind='biped'); c.loft('body', [[x, y, 0, u, w, s, 2.1] for x, y, u, w, s in d.trunk], .1, n=90)
@@ -113,6 +114,11 @@ def rex():
     for i in range(9): x = 4.12 + i * .105; c.ell('body', [x, 5.11 - (x - 4.1) * .12, .03 + .04 * (i % 2)], [.05, .035, .045], .035)
     c.ell('body', [3.96, 5.1, .31], [.2, .06, .07], .07, rz=-.22); c.ell('body', [3.8, 5.02, .42], [.1, .06, .06], .06, rz=.5); c.ell('socket', [5.08, 4.79, .19], [.045, .024, .06], .02, op=1, rz=.6)
     eye(d, [3.96, 4.885, .398], .07, '#d08a1e', .62, [.66, .06, 1.]); carve(d)
+    if sail:   # SPINOSAURUS: a tall sail of long spines down the back, skin stretched between them, highest over the hips and shoulders
+        for i in range(19):
+            x = -2.9 + i * .3; t = np.interp(x, [p[0] for p in d.trunk], [p[1] + p[2] for p in d.trunk]); h = 2.3 * math.sin(math.pi * (i + .5) / 19) ** .8 * (1 - .15 * math.cos(i * 1.7))
+            c.cone('body', [x, t - .05, 0], [x - .12, t + h, 0], .055, .02, .04)
+            c.ell('body', [x - .05, t + h * .5, 0], [.2, h * .5, .022], .03)
     # hind leg
     H, K, N, M = A([0, 3.4, .5]), A([.82, 2.2, .66]), A([-.12, 1.12, .66]), A([.3, .22, .66])
     c.ell('leg', [.18, 2.98, .56], [.62, .86, .3], .25, rz=.42); c.loft('leg', [[.1, 3.3, .5, .55, .6, .3, 2.2], [.5, 2.75, .6, .44, .5, .28, 2.2], [.78, 2.25, .66, .27, .3, .21, 2.2], [.74, 2.05, .66, .24, .28, .18, 2.2]], .16)
