@@ -150,6 +150,8 @@ export function makeCompany({
         onChange(co);
       },
 
+      folk(list) { if (co.onFolk) co.onFolk(list); },
+
       join(m) {
         where.delete(m.id);
         if (told) net.act('@where', net.space);   /* the newcomer needs to know too */
