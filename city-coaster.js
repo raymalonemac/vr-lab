@@ -162,5 +162,5 @@ export function cityCoaster(K) {
     if (R.s >= k.L + HOME - .5) { off(rig); return { ok: false, x: PLAT.x + 26, z: PLAT.z + 12 }; }
     train(R.s); seat(rig); return null; };
   ticks.push((t, dt, hovered) => { btn.scale.setScalar(hovered === btn ? 1.25 : 1 + Math.sin(t * 3) * .06); });
-  return { ride: { get on() { return R.on; }, drive, noLift: true, hud: 'Tonnerre Boréal · tiens-toi bien ! · trop fort ? vise le bouton rouge devant toi pour arrêter', get state() { return R; } }, reset() { R.quit = false; if (R.on) off(camera.parent); }, track: k, pad: PAD, board };
+  return { ride: { get on() { return R.on; }, drive, noLift: true, hud: 'Tonnerre Boréal · tiens-toi bien ! · trop fort ? vise le bouton rouge devant toi pour arrêter', get state() { return R; } }, reset() { R.quit = false; if (R.on) off(camera.parent); }, track: k, pad: PAD, board, _train: train, _frame: frameAt };   /* _train(s): the empty train at s metres along (the front-page film) */
 }
