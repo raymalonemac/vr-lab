@@ -198,7 +198,7 @@ export function cityDrone(K) {
     if (!up) { s = f = 0; lift = 0; }
     const c = Math.cos(F.yaw), sn = Math.sin(F.yaw), k = 1 - Math.exp(-dt / .85), kv = 1 - Math.exp(-dt / .5);
     const VM = VMAX * (turbo ? 8 : 1), tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
-    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * (turbo ? 4 : 1) - F.vy) * kv;
+    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * (turbo ? 8 : 1) - F.vy) * kv;
     let nx = F.x + F.vx * dt, nz = F.z + F.vz * dt, ny = F.y + F.vy * dt;
     /* the edge of town turns you back, gently; the ceiling holds */
     F.edge = 0; for (const [v, lim, set] of [[nx, LIM.x, 'vx'], [nz, LIM.z, 'vz']]) if (Math.abs(v) > lim - 12) { const over = (Math.abs(v) - (lim - 12)) / 12; F.edge = Math.max(F.edge, over); if (Math.sign(F[set]) === Math.sign(v)) F[set] *= Math.max(0, 1 - over * over * 1.2); }
@@ -216,7 +216,7 @@ export function cityDrone(K) {
     /* it leans into what it is doing, and never sits quite still in the air */
     const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .38), bank = Math.max(-.16, Math.min(.16, (F.w || 0) * .12)) * air;
     F.pitch += (Math.max(-.3, Math.min(.3, -fa * .03 - (F.vx * -sn + F.vz * -c) * .012)) * air + Math.sin(F.t * 1.7) * .006 * air - F.pitch) * kt; F.roll += (Math.max(-.3, Math.min(.3, -sa * .03 - (F.vx * c - F.vz * sn) * .012)) * air + Math.sin(F.t * 1.3 + 1) * .006 * air + bank - F.roll) * kt;
-    const sp = Math.hypot(F.vx, F.vz), tv = turbo ? 8 : 1, tl = turbo ? 4 : 1, want = Math.min(1, !up ? F.t / 1.5 * .42 : .5 + Math.max(0, F.vy) / (VLIFT * tl) * .3 + sp / (VMAX * tv) * .2 - Math.max(0, -F.vy) / (VLIFT * tl) * .1);   /* super fast sounds like normal flying, not a jet */ mine.rpm += (want - mine.rpm) * (1 - Math.exp(-dt / .3)); sound.set(mine.rpm);
+    const sp = Math.hypot(F.vx, F.vz), tv = turbo ? 8 : 1, tl = turbo ? 8 : 1, want = Math.min(1, !up ? F.t / 1.5 * .42 : .5 + Math.max(0, F.vy) / (VLIFT * tl) * .3 + sp / (VMAX * tv) * .2 - Math.max(0, -F.vy) / (VLIFT * tl) * .1);   /* super fast sounds like normal flying, not a jet */ mine.rpm += (want - mine.rpm) * (1 - Math.exp(-dt / .3)); sound.set(mine.rpm);
     place(rig);
     const sy = g2 > 0 ? g2 : RY + .02 + B, h = Math.max(0, F.y - Math.max(g2, B)), w = 3.2 + h * .06; shadow.position.set(F.x, sy + .03, F.z); shadow.scale.set(w, 1, w); shadow.material.opacity = Math.max(.12, .85 - h * .02);
     const night = !(K.isDay && K.isDay()); lamp.visible = night && h < 40; if (lamp.visible) { const lw = 2.5 + h * .5; lamp.position.set(F.x - sn * h * .25, sy + .035, F.z - c * h * .25); lamp.scale.set(lw, 1, lw); lamp.material.opacity = Math.max(0, .5 - h * .012); }

@@ -174,11 +174,14 @@ export function mount({
      Watchers can still open and move their own panels, keep lines in
      their own slots and build their own chain; they just cannot play. */
   let owner = null, claimedAt = 0;
+  /* your own 303: while somebody else plays, GENERATE gives you a line of your own, heard only by you; touch the screen to rejoin the room */
+  let solo = false, localApply = false;
   const me = () => (net && net.me()) || null;
   const together = () => !!(net && net.live());
-  const locked = () => !!(owner && together() && owner !== me() && net.sees(owner));
-  const FREE = /^(ls:|lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
+  const locked = () => !solo && !!(owner && together() && owner !== me() && net.sees(owner));
+  const FREE = /^(lcd$|ls:|lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
   function claim() {
+    if (solo) return true;
     if (locked()) return false;
     if (owner === me() && owner) return true;
     owner = me(); claimedAt = performance.now();
@@ -186,6 +189,7 @@ export function mount({
     return true;
   }
   function release() {
+    if (solo) return;
     if (!owner || owner !== me()) { if (!together()) owner = null; return; }
     owner = null;
     if (together()) net.act('b303:free', 1);
@@ -468,7 +472,7 @@ export function mount({
   let writing = false, grabKnob = null, lastPreset = -1;
   const KN = Object.fromEntries(MKNOBS.map(k => [k.id, k]));
   const knobN = k => k.p === 'root' ? (root - 36) / 11 : toNorm(FADERS[k.p], P[k.p]);
-  const LKEY = 'b303locks'; let locks = { tune: false, tempo: false }; try { Object.assign(locks, JSON.parse(localStorage.getItem(LKEY) || '{}')); } catch (_) {}
+  const LKEY = 'b303locks'; let locks = { tune: true, tempo: true };   /* locked to start with (asked) */ try { Object.assign(locks, JSON.parse(localStorage.getItem(LKEY) || '{}')); } catch (_) {}
   const setKnob = (k, n) => { if ((k.id === 'tune' && locks.tune) || (k.id === 'tempo' && locks.tempo)) return; if (k.p === 'root') { const r = 36 + Math.round(clamp(n, 0, 1) * 11); if (r !== root) { root = r; reshape(); paint(); } } else setParam(k.p, n); };
   const playKey = () => { Bass.init(); if (!transport.playing && !claim()) return; transport.toggle(); if (!transport.playing) release(); };
   m303.hits((id, x, y, w, h, o = {}) => {
@@ -493,6 +497,9 @@ export function mount({
     else if (id === 'gen') act = () => { if (claim()) generate(); };
     box(MHOT, id, x, y, w, h, act);
   });
+  function goSolo() { solo = true; say303('YOUR OWN 303 · TOUCH HERE TO REJOIN'); generate(); }
+  function rejoin() { solo = false; transport.stop(); say303('BACK WITH THE ROOM'); window.dispatchEvent(new CustomEvent('vrlab:state')); }
+  box(MHOT, 'lcd', 1480, 100, 510, 210, () => { if (solo) rejoin(); });
   function paintMachine() {
     const lk = locked();
     const who = lk ? String((net && net.name && net.name(owner)) || 'QUELQU’UN').toUpperCase().slice(0, 14) + ' JOUE' : '';
@@ -500,7 +507,7 @@ export function mount({
       locks,
       bpm: P.tempo, key: ROOTS[(root % 12 + 12) % 12], scale: SCALES[Math.min(scaleIdx, SCALES.length - 1)].n,
       bars: P.bars, take: (hpos + 1) + '/' + history.length, playing: transport.playing, step: transport.view.cur | 0,
-      line2: writing ? 'WRITE: PRESS 1-8 TO SAVE' : presetSay ? presetSay : lk ? who : chainOn ? 'CHAIN PLAYING' : transport.playing ? 'RUNNING' : 'READY',
+      line2: writing ? 'WRITE: PRESS 1-8 TO SAVE' : presetSay ? presetSay : solo ? 'MY OWN 303 · TAP TO REJOIN' : lk ? who + ' · GENERATE = YOURS' : chainOn ? 'CHAIN PLAYING' : transport.playing ? 'RUNNING' : 'READY',
     });
     machine.tex.needsUpdate = true;
   }
@@ -532,7 +539,7 @@ export function mount({
   function recallPreset(i) {
     const pr = presets[i]; if (!pr) { say303('PATTERN ' + (i + 1) + ' IS EMPTY'); return; }
     if (locked()) { watchNudge(); return; }
-    apply({ ...pr, ...(locks.tune ? { root } : {}), p: { ...pr.p, ...(locks.tempo ? { tempo: P.tempo } : {}) }, playing: transport.playing, pos: Math.round(transport.view.pos) });
+    localApply = true; try { apply({ ...pr, ...(locks.tune ? { root } : {}), p: { ...pr.p, ...(locks.tempo ? { tempo: P.tempo } : {}) }, playing: transport.playing, pos: Math.round(transport.view.pos) }); } finally { localApply = false; }
     if (pr.show) showApply(pr.show);
     lastPreset = i; say303('PATTERN ' + (i + 1));
   }
@@ -735,6 +742,7 @@ export function mount({
 
   function apply(st) {
     if (!st || typeof st !== 'object') return;
+    if (solo && !localApply) { if ('own' in st) owner = st.own || null; if (st.show) show.set(st.show); paint(); return; }   /* playing my own: the room's line does not change mine */
     if ('own' in st) owner = st.own || null;
 
     if (st.sty !== undefined) { STYLE = st.sty || STYLE; styleOn = !!st.sty; }
@@ -1656,7 +1664,7 @@ export function mount({
   function press(face, ray) {
     const h = hitFor(face, ray);
     if (!h || !h.r) return false;
-    if (locked() && !FREE.test(h.r.id)) { watchNudge(); return true; }   /* somebody else is playing */
+    if (locked() && !FREE.test(h.r.id)) { if (h.r.id === 'gen' || h.r.id === 'generate') { goSolo(); return true; } watchNudge(); return true; }   /* somebody else is playing: GENERATE gives you your own */
     hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
     else { downId = h.r.id; downFace = face; downAt = performance.now(); h.r.act(h.u, h.v); }
@@ -1857,7 +1865,7 @@ export function mount({
        remember to tell them at each of the twenty places that can change
        it. A fader being dragged settles into one message per frame, which
        at twenty-odd bytes is nothing. */
-    if (watching()) {
+    if (watching() && !solo) {
       const sh = shareOf();
       if (sh !== shareSig) {
         shareSig = sh;
