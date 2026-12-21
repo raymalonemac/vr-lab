@@ -223,7 +223,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(52, 48, 32),
       new THREE.ShaderMaterial({
-        side: THREE.BackSide, depthWrite: false, fog: false,
+        side: THREE.BackSide, depthWrite: false, fog: false, defines: low ? { LOW: 1 } : {},
         uniforms: {},
         vertexShader: `
           varying vec3 vDir;
@@ -267,6 +267,11 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
               col += C[i].rgb / 255.0 * P[i].w * f * f;
             }
 
+            #ifndef LOW
+            /* wisps of glowing gas drawn out across the sky, tinted by the clouds behind them */
+            { vec2 q = uv * vec2(7.0, 4.0); float f = 0.0, amp = 0.5; for (int o = 0; o < 4; o++) { vec2 i = floor(q), w = fract(q); w = w * w * (3.0 - 2.0 * w); float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), e = hash(i + vec2(1.0, 1.0)); f += amp * mix(mix(a, b, w.x), mix(c, e, w.x), w.y); q = q * 2.03 + vec2(1.7, 9.2); amp *= 0.5; }
+              float wisp = smoothstep(0.52, 0.85, f) * (1.0 - abs(d.y) * 0.6); col += wisp * (vec3(0.20, 0.10, 0.34) + col * 4.0); }
+            #endif
             /* grain: a gradient this wide bands without it */
             float n = hash(gl_FragCoord.xy) - 0.5;
             col += n * 0.012;
