@@ -45,7 +45,7 @@ const S = {
   bakery: { room: 'bakery', from: [-2.6, 1.6, 1.9, .6, 1.2, -4], to: [.2, 1.55, 1.2, .9, 1.15, -4], before: 3 },
   luthier: { room: 'luthier', from: [-3.4, 1.65, 4.6, .6, 1.1, -2], to: [-1.0, 1.5, 4.0, 1.0, 1.2, -2.4], before: 3 },
   dinos: { room: 'ville', season: 'ete', before: 3, secs: 8, view: 'const h = LAB.space._parts.dino.herd, p = h[0], q = p.g ? p.g.position : p.o ? p.o.position : p; const y = LAB.space._K.heightAt(q.x + 11, q.z + 11); return [[q.x + 13, y + 2.4, q.z + 13, q.x, q.y + 2.6, q.z], [q.x + 11, y + 2.2, q.z + 13.5, q.x, q.y + 2.8, q.z]]' },
-  aquarium: { room: 'aquarium', from: null, before: 4 }, piscine: { room: 'pool', from: [-3, 2, 5, 0, .6, -5], to: [-1.5, 2.2, 4, .6, .7, -5], before: 6 },
+  aquarium: { room: 'aquarium', from: null, before: 4 }, vitre: { room: 'aquarium', from: [0, 1.62, 3.2, 0, 1.55, -10], to: [0, 1.6, -3.6, .2, 1.35, -10], before: 6, secs: 9 },   /* out of the tunnel, up to the great window */ piscine: { room: 'pool', from: [-3, 2, 5, 0, .6, -5], to: [-1.5, 2.2, 4, .6, .7, -5], before: 6 },
   trains: { room: 'trains', from: [2.6, 1.75, 2.8, -.2, .9, -2.4], to: [1.4, 1.6, 3.2, -.4, .9, -2.4], before: 4 },
   arcade: { room: 'arcade', from: null, before: 4 }, planetes: { room: 'planet', from: null, before: 4 },
 };

@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 CW,CH=int(os.environ.get('FILM_W',960)),int(os.environ.get('FILM_H',540))
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'../..'); SR=44100; FPS=20; X=1.2; EX=.7   # X: the melt, seconds; EX: the sound begins before its picture and ends after
 R=np.random.default_rng(11)
-PLAN=[('atterrit',26,8.6),('rue',4,6),('papillon',int(os.environ.get('PAP',40)),8.6),('patinoire',4,6),('pizza',4,6),('boucle',20,6.6),('rugit',int(os.environ.get('RUG',40)),7.4),('pompiers',20,7.6),('pluuume',6,6),('centre',4,6),('planetes',4,6.4)]   # Dec 2026: the ones he chose
+PLAN=[('atterrit',26,8.6),('rue',4,6),('papillon',int(os.environ.get('PAP',40)),8.6),('patinoire',4,6),('vitre',4,8.4),('pizza',4,6),('boucle',20,6.6),('rugit',int(os.environ.get('RUG',40)),7.4),('pompiers',20,7.6),('pluuume',6,6),('centre',4,6),('planetes',4,6.4)]   # Dec 2026: the ones he chose
 PLAN=[p for p in PLAN if len(glob.glob(f'/tmp/film/{p[0]}/*.jpg'))>=p[1]+p[2]*FPS-1]
 def filt(x,lo=None,hi=None,o=2):
     if lo and hi: s=butter(o,[lo,hi],'band',fs=SR,output='sos')
