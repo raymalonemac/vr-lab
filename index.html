@@ -479,7 +479,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v345</span>
+    <span id="t-ver">v346</span>
   </div>
 </div>
 
@@ -3708,7 +3708,7 @@ function jumpStick(x, y) {
    nothing else moves you: s right, f forward, lift up, turn right (each -1..1); on a screen it flies the way you look. */
 const flying = () => !!(inSpace && space && space.flight && space.flight.on);
 const fly = { s: 0, f: 0, lift: 0, turn: 0, touch: 0 };
-const dead = v => (Math.abs(v) < .16 ? 0 : Math.max(-1, Math.min(1, v)));
+const dead = v => (Math.abs(v) < .2 ? 0 : Math.max(-1, Math.min(1, v)));
 function flyStep(inp, dt) {
   const out = space.flight.drive(inp, dt);
   if (!out) return;
@@ -3906,8 +3906,15 @@ let yaw = 0, pitch = 0, locked = false;
 function setYaw(v) { yaw = v; }
 function setPitch(v) { pitch = v; }   /* for a test: aim a phone without leaving its mode */
 
-addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
+/* Keys typed into a box are words, not walking: the headset's keyboard sends a key down for every letter and does not always
+   send it back up, and a W left 'held' walked you off by itself. So letters in a box are left out, and every held key is let
+   go when the page loses focus, is hidden, or goes into or out of the headset. */
+const typing = () => /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+addEventListener('keydown', e => { if (typing()) return; keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
+const letGo = () => keys.clear();
+addEventListener('blur', letGo); document.addEventListener('visibilitychange', letGo); document.addEventListener('focusin', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) letGo(); });
+renderer.xr.addEventListener('sessionstart', letGo); renderer.xr.addEventListener('sessionend', letGo);
 /* Out in the expanse a press is held, so the mouse is taken at the button
    rather than at the click. If it did not land on a neuron, the click
    below still does what it always did. */
@@ -4665,8 +4672,11 @@ nameEl.addEventListener('input', rayShow);
 rayEl.addEventListener('keydown', e => { if (e.key === 'Enter') rayEl.blur(); });
 /* Back on the front page (out of VR or the room): Ray's code is forgotten and
    both code boxes are empty, so whoever picks up the headset is asked again. */
+let gateWasGone = gate.classList.contains('gone');
 new MutationObserver(() => {
-  if (gate.classList.contains('gone')) return;
+  /* only on the way BACK to the front page: the card's other classes change all the time (it rests, wakes on every key), and
+     clearing the boxes then emptied Ray's code as fast as the headset's keyboard typed it */
+  const gone = gate.classList.contains('gone'), back = gateWasGone && !gone; gateWasGone = gone; if (!back) return;
   setGrown(false); codeEl.value = ''; rayEl.value = ''; if (company.net && company.net.me) { company.net.account('out'); askPics(); }   /* the next one at this screen says who they are */
   if (globalThis.__rayPass) { globalThis.__rayPass = null; suitOff(); company.setLook && company.setLook(); setGrown(false); if (company.rename) company.rename(nameEl.value.slice(0, 18)); }
   rayShow();
