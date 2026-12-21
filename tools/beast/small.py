@@ -16,6 +16,16 @@ def tube(b,P,k,t,n=10,sq=(1,1,1)):
     C=curve(P,n)
     for p,q in zip(C,C[1:]): b.cone('a',tuple(p[:3]),max(p[3],.0008),tuple(q[:3]),max(q[3],.0008),k,t=t,sq=sq)
 two=lambda f:[f(q) for q in(1,-1)]
+def bushy(b,P,k,n=14,puff=.85):
+    # a squirrel's tail: the core made fat, and tufts of fur all round it, so its edge is soft and lumpy, not a smooth sausage
+    P=[(x,y,z,r*puff) for x,y,z,r in P]; tube(b,P,k,'tail',n,(1.15,1,1))
+    rs=np.random.RandomState(7); C=curve(P,n*2)
+    for i,(p,q) in enumerate(zip(C,C[1:])):
+        d=np.array(q[:3])-np.array(p[:3]); L=np.linalg.norm(d)+1e-9; d=d/L; u=np.cross(d,[1,0,0]); u=u/(np.linalg.norm(u)+1e-9); w=np.cross(d,u); r=max(p[3],.004)
+        for j in range(7):
+            a=j/7*2*np.pi+rs.rand()*.8; off=(np.cos(a)*u+np.sin(a)*w)*r*(.5+rs.rand()*.25)+d*r*rs.rand()*.4
+            c=np.array(p[:3])+off; s=r*(.34+rs.rand()*.16)
+            b.ell('a',tuple(c),(s,s,s*1.5),.004,t='tail')
 def hen(cock=False):
     b=Beast(); b.bone('a',(0,0,0))
     b.ell('a',(0,.235,0),(.092,.095,.145),.04,t='body'); b.ell('a',(0,.235,.085),(.076,.086,.075),.04,t='body'); b.ell('a',(0,.285,-.125),(.062,.066,.085),.04,t='body'); b.ell('a',(0,.165,-.04),(.07,.05,.08),.04,t='fluff')
@@ -62,12 +72,12 @@ def squirrel(run=0):
     b=Beast(); b.bone('a',(0,0,0))
     if run:
         b.ell('a',(0,.072,-.050),(.034,.036,.052),.022,t='body'); b.ell('a',(0,.074,.030),(.027,.030,.052),.022,t='body'); b.cone('a',(0,.080,.062),.022,(0,.092,.088),.018,.012,t='body'); sqhead(b,(0,.101,.112),.15)
-        tube(b,[(0,.078,-.095,.014),(0,.088,-.130,.024),(0,.112,-.180,.029),(0,.118,-.235,.027),(0,.104,-.285,.014)],.012,'tail',12,(1.15,.85,1))
+        bushy(b,[(0,.078,-.095,.014),(0,.088,-.130,.024),(0,.112,-.180,.029),(0,.118,-.235,.027),(0,.104,-.285,.016)],.012,12)
         for q in(1,-1):
             b.ell('a',(q*.026,.058,-.052),(.016,.030,.030),.012,t='body'); tube(b,[(q*.030,.044,-.060,.013),(q*.033,.026,-.084,.0075),(q*.033,.007,-.068,.0055),(q*.034,.005,-.034,.005)],.006,'leg',8); tube(b,[(q*.019,.058,.058,.012),(q*.021,.032,.070,.0072),(q*.021,.006,.084,.0048),(q*.021,.004,.100,.0044)],.006,'leg',8)
     else:
         b.ell('a',(0,.046,-.012),(.037,.042,.040),.02,t='body'); b.ell('a',(0,.086,.004),(.028,.042,.028),.022,rot=Rx(.18),t='body'); b.cone('a',(0,.112,.012),.020,(0,.130,.022),.017,.012,t='body'); sqhead(b,(0,.149,.034),.10)
-        tube(b,[(0,.018,-.045,.015),(0,.030,-.085,.025),(0,.085,-.098,.032),(0,.145,-.082,.033),(0,.188,-.088,.029),(0,.196,-.125,.020),(0,.172,-.140,.010)],.010,'tail',16,(1.1,1,.82))
+        bushy(b,[(0,.018,-.045,.015),(0,.030,-.085,.025),(0,.085,-.098,.032),(0,.145,-.082,.033),(0,.188,-.088,.029),(0,.196,-.125,.020),(0,.172,-.140,.012)],.010,16)
         for q in(1,-1):
             b.ell('a',(q*.030,.036,.004),(.015,.031,.032),.010,rot=Rx(-.3),t='body'); b.cone('a',(q*.030,.008,-.010),.0078,(q*.033,.0055,.046),.0056,.005,t='leg',sq=(1,.8,1)); tube(b,[(q*.022,.105,.018,.010),(q*.027,.083,.034,.0066),(q*.016,.090,.053,.0048),(q*.007,.098,.056,.0042)],.005,'arm',8)
         b.ell('a',(0,.104,.060),(.0095,.0115,.0095),.001,t='nut'); b.ell('a',(0,.113,.060),(.0105,.0052,.0105),.001,t='cap')
@@ -122,6 +132,7 @@ KIND=dict(hen=(hen,.0055),henw=(hen,.0055),henb=(hen,.0055),rooster=(lambda:hen(
 FILES=dict(farm=['hen','henw','henb','rooster','chick'],wood=['robin','jay','chickadee','cardinal','squirrel','squirrelr'],pets=['budgie','budgieb','rabbit','rabbitw','rabbitg','cavy'])
 pad=lambda q:q+b'\0'*((4-len(q)%4)%4); geo={}
 for file,names in FILES.items():
+  if len(sys.argv)>1 and file not in sys.argv[1:]: continue
   M=[];raw=b''
   for kind in names:
     mk,cs=KIND[kind]

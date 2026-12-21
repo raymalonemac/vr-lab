@@ -850,7 +850,7 @@ function serve() {
   };
   learnHome(); setInterval(learnHome, 10 * 60000).unref();
   if (!DEV) makeLines();
-  if (!DEV || process.env.NOTIFY_IN_DEV) watchLive();   /* a text each time a new version of the site is live */
+  if (process.env.VERSION_TEXTS) watchLive();   /* a text each time a new version is live: OFF unless VERSION_TEXTS=1 (asked, Dec 2026) */
   const vncWss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024, handleProtocols: () => 'binary' });
   /* Ray's pass rides in the socket's protocol list ("ray.<pass>"), not in the address */
   const vncPass = req => (String(req.headers['sec-websocket-protocol'] || '').split(',').map(x => x.trim()).find(x => x.startsWith('ray.')) || '').slice(4);

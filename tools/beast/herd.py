@@ -103,6 +103,8 @@ def axis(lo,hi,marks):   # marks: (from, step), the steps easing from one to the
     a=[lo]
     while a[-1]<hi: a.append(a[-1]+np.interp(a[-1],[m[0] for m in marks],[m[1] for m in marks]))
     return np.array(a)
+import copy
+SP['unicorn']=copy.deepcopy(SP['horse'])   # Milane's unicorn: the horse, white, with a horn and a rainbow mane
 HEAD={}
 HEAD['cow']=Head((0,1.405,1.055),.74,
  top=[(0,-.012),(.05,.004),(.12,.002),(.19,-.010),(.27,-.018),(.34,-.018),(.40,-.020),(.440,-.034),(.466,-.068),(.476,-.098)],
@@ -118,6 +120,7 @@ HEAD['horse']=Head((0,1.905,.985),.86,
  jaw=[(0,.85),(.12,.80),(.22,.66),(.33,.54),(.45,.62),(.53,.74),(.612,.85)],p=2.5,k=.026,
  bumps=[(.182,-.050,None,.013,(.05,.044,.027),'brow'),(.095,-.040,None,-.007,(.05,.028,.020),'dip'),(.135,-.165,None,.009,(.05,.080,.075),'cheek'),(.300,-.085,None,.0065,(.05,.090,.011),'bone'),(.300,-.125,None,-.005,(.05,.070,.018),'dip'),(.550,-.068,None,.008,(.03,.030,.026),'wing'),(.562,-.068,None,-.021,(.016,.0165,.0105),'nos'),(.578,-.056,None,-.009,(.012,.011,.007),'nos'),(.520,-.150,None,.004,(.05,.022,.014),'chin')],
  mouth=[(.450,-.128),(.50,-.125),(.55,-.122),(.612,-.112)],eye=(.182,-.048,.0215),su=.91,sb=1.12)
+HEAD['unicorn']=HEAD['horse']
 def rebuild(kind,b):
     h=HEAD[kind]; S=SP[kind]; R=lambda x,y,z:np.stack([np.array(q,float)/np.linalg.norm(q) for q in(x,y,z)],1)
     b.P=[p for p in b.P if p[8]['t'] not in('head','ear','horn')]; lo=h.P-.35; hi=h.P+np.array([.35,.2,.62]); b.P.append(('f',0,h,lo,hi,None,h.k,0,dict(t='head')))
@@ -136,6 +139,8 @@ def rebuild(kind,b):
             b.cone('a',a,.018,m,.019,.016,t='mane'); b.cone('a',m,.019,e,.015,.010,t='mane'); b.cone('a',e,.015,z,.003,.008,t='mane')
         for i,x in enumerate((-.018,-.006,.007,.019,.001)):   # the forelock, down between the eyes
             L=(.15,.19,.17,.14,.20)[i]; a=h.w((x*.5,-.012,.012)); m=h.w((x*1.1,L*.45,.016+.003*(i%2))); e=h.w((x*1.5,L,.004)); b.cone('a',a,.016,m,.011,.010,t='mane'); b.cone('a',m,.011,e,.0025,.006,t='mane')
+        if kind=='unicorn':   # the horn, out of the forehead, up and a little forward
+            base=h.w((0,.15,.006)); tip=base+h.n*.30+h.a*.11; b.cone('a',tuple(base),.031,tuple(tip),.0035,.006,t='horn')
     
     def skin(u,w):   # where the finished skin is, straight out to the side
         xs=np.linspace(0,.16,321); d=b.field(np.stack([h.w((x,u,w)) for x in xs])); i=np.nonzero(d<0)[0]; return h.w((xs[i[-1]] if len(i) else 0,u,w))
@@ -154,6 +159,8 @@ def paint(kind,b,v,n):
     S=SP[kind]; mz=S['muz'] if 'muz' in S else S['head'][2][0] if len(S['head'])>2 else S['head'][-1][0]; muz=lambda r:1-ss(r*.7,r,np.linalg.norm(v-mz,axis=1)); belly=ss(-.1,-.8,n[:,1])
     if kind=='cow':
         q=noise(v,4.1,1)+.35*noise(v,9,3); c=mix(np.tile(H('#ece6da'),(len(v),1)),H('#1c1a1a'),ss(-.02,.02,q+.05)*(1-ss(.30,.22,y))); bl=0*is_('head'); c=mix(c,H('#f1ebe0'),bl); c=mix(c,H('#c98f86'),np.maximum(muz(.11),is_('udder'))); c=mix(c,H('#2a2522'),is_('hoof')); c=mix(c,H('#b9ad95'),is_('horn')); c=mix(c,H('#1c1a1a'),is_('ear')*.9)
+    elif kind=='unicorn':
+        c=np.tile(H('#f7f4fa'),(len(v),1)); c=mix(c,H('#e4dcf0'),belly*.6); c=mix(c,H('#d8b04a'),is_('hoof'))
     elif kind=='horse':
         c=np.tile(H('#7a4a28'),(len(v),1)); c=mix(c,H('#5a3218'),ss(1.2,1.5,y)*.5); c=mix(c,H('#1a1310'),np.maximum.reduce([is_('mane'),is_('tail'),is_('leg')*ss(.58,.40,y)])); c=mix(c,H('#1d1714'),is_('hoof')); c=mix(c,H('#2b1c16'),muz(.14)); bl=0*is_('head')*ss(.1,.4,n[:,2])*(1-muz(.10)); c=mix(c,H('#f1ece2'),bl)
     elif kind=='sheep':
@@ -177,6 +184,11 @@ def paint(kind,b,v,n):
         else:
             c=mix(c,H('#2a1c16'),hd*ss(.43,.51,u)); c=mix(c,H('#5d3519'),hd*ss(-.16,-.24,w)*.5); star=hd*(1-ss(.012+.010*np.clip((.22-u)/.2,0,1),.020+.014*np.clip((.22-u)/.2,0,1),hx+.004*noise(v,30,1)))*ss(.06,.09,u)*(1-ss(.42,.455,u))*ss(.2,.5,n@h.n)*ss(-.06,-.03,w); c=mix(c,H('#f1ece2'),star); c=mix(c,H('#3a2418'),is_('ear')*ss(.2,.8,n@(h.a*.8+[0,0,0]))*.8)
             lock=.5+.5*np.sin(v[:,2]*210+v[:,1]*60); c=mix(c,H('#3a2a20'),is_('mane')*lock*.45)
+        if kind=='unicorn':
+            rbw=lambda q:np.clip(np.abs(np.mod(q[:,None]+np.array([0,2/3,1/3]),1)*6-3)-1,0,1)*.85+.15
+            c=mix(c,H('#f7f4fa'),hd*(1-ss(.43,.56,u))); c=mix(c,H('#efc6d8'),hd*ss(.43,.56,u)); c=mix(c,H('#f3d2e2'),is_('ear')*ss(.3,.8,n[:,2])*.7)
+            mt=np.maximum(is_('mane'),is_('tail')); c=mix(c,rbw(np.mod(y*2.6+z*1.4,1)),mt)
+            hp=(v-h.w((0,.15,.006)))@h.n; c=mix(c,mix(np.tile(H('#f4c542'),(len(v),1)),H('#fff4c8'),.5+.5*np.sin(hp*150)),is_('horn'))
         c=mix(c,H('#120b09'),np.clip(deep+line*.75,0,1))
     # eyes: a dark wet bead on each side of the skull, found half way down the head
     if 'eye' in S and kind not in HEAD:
@@ -204,13 +216,14 @@ def paint(kind,b,v,n):
         nod=max(0,h.pitch+best[1]-1.38); print(kind,'graze',round(best[1],2),'nod',round(nod,2),'nose at',round(low,2))
     paint.nod=nod
     return c,ey,np.c_[lw,lid/3,nw,tw],best[1],top
-M=[];raw=b''; pad=lambda q:q+b'\0'*((4-len(q)%4)%4); CE=dict(cow=.0215,horse=.0200,sheep=.0130,deer=.0110,stag=.0100,moose=.0240,fox=.0092,rabbit=.0062)
-ONLY=sys.argv[1].split(',') if len(sys.argv)>1 else list(SP); OUT=sys.argv[2] if len(sys.argv)>2 else 'beasts/herd.bin.gz'; OLD={}
-if len(ONLY)<len(SP):
+M=[];raw=b''; pad=lambda q:q+b'\0'*((4-len(q)%4)%4); CE=dict(cow=.0215,horse=.0200,unicorn=.0200,sheep=.0130,deer=.0110,stag=.0100,moose=.0240,fox=.0092,rabbit=.0062)
+ONLY=sys.argv[1].split(',') if len(sys.argv)>1 else [k for k in SP if k!='unicorn']; OUT=sys.argv[2] if len(sys.argv)>2 else 'beasts/herd.bin.gz'; OLD={}
+if len(ONLY)<len(SP) and OUT=='beasts/herd.bin.gz':
     d=gzip.open('beasts/herd.bin.gz').read(); n=struct.unpack('<I',d[:4])[0]; o=4+n
     for m in json.loads(d[4:4+n]): L=m['v']*8+m['v']*12+m['n']*2; L+=(4-L%4)%4; OLD[m['name']]=(m,d[o:o+L]); o+=L
 for kind,S in SP.items():
     if kind not in ONLY:
+        if OUT!='beasts/herd.bin.gz' or kind=='unicorn': continue   # a file of its own holds only what was asked; the shared herd never carries the unicorn
         for lod in('','-l'): m,r=OLD[kind+lod]; M.append(m); raw+=r
         continue
     b=quad(S); P=[]

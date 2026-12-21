@@ -283,6 +283,8 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
 
   return {
     group,
+    /* is anybody here in a headset right now? (the iPad's rainbow frame) */
+    anyVR() { const t = performance.now(); for (const b of people.values()) if (b.vrAt && t - b.vrAt < 3000) return true; return false; },
 
     /* somebody arrived */
     add(id, name) {
@@ -361,6 +363,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
         /* and above those, what they are riding (city-riders.js); 100000s digit: 1 = a page new enough to say */
         b.said = Math.floor(k / 100000) % 10 > 0; b.ride = b.said ? rideOf(Math.floor(k / 1000000)) : null;
         b.thumbs = tb ? [(tb - 1) >> 1 & 1, (tb - 1) & 1] : null;
+        b.vrAt = tb ? performance.now() : (b.vrAt || 0);   /* thumbs come only from real controllers: they are in a headset */
         b.fresh = true;
       }
     },
