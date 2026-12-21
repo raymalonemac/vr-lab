@@ -288,12 +288,14 @@ export function mount({
   }
   const rowY = p => ROLLH - PAD_B - (p - pLo) / Math.max(1, pHi - pLo) * (ROLLH - PAD_T - PAD_B);
 
-  const INKA = a => 'rgba(16,17,19,' + a + ')';
+  const INKA = a => 'rgba(16,17,19,' + a + ')', LITA = a => 'rgba(255,255,255,' + a + ')';
 
   function paintRoll() {
     const g = roll.g;
     g.clearRect(0, 0, ROLLW, ROLLH);
     backPlate(g, ROLLW, ROLLH);
+    /* dark glass behind the notes, so they glow */
+    { const bg = g.createLinearGradient(0, 0, 0, ROLLH); bg.addColorStop(0, 'rgba(14,10,30,.82)'); bg.addColorStop(1, 'rgba(6,6,14,.9)'); g.fillStyle = bg; UI.rr(g, 0, 0, ROLLW, ROLLH, 26); g.fill(); }
     const L = pattern.length;
     if (!L) {
       UI.word(g, 'APPUIE SUR GÉNÉRER', ROLLW / 2, ROLLH / 2, { size: 34, track: 0.3, colour: UI.MUT });
@@ -320,12 +322,12 @@ export function mount({
       const x = Math.round((k - s0) * sw);
       if (((k % L) + L) % L % BAR === 0) {
         const barNo = (((k % L) + L) % L) / BAR + 1;
-        g.fillStyle = INKA(barNo === 1 ? 0.85 : 0.34);
+        g.fillStyle = LITA(barNo === 1 ? 0.6 : 0.25);
         g.fillRect(x, 0, barNo === 1 ? 5 : 2, ROLLH);
         UI.word(g, 'MES. ' + barNo, x + 14, 26, { size: 22, track: 0.2, align: 'left',
-                                                 colour: barNo === 1 ? UI.INK : UI.MUT });
-      } else if (k % 4 === 0) { g.fillStyle = INKA(0.16); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
-      else                    { g.fillStyle = INKA(0.07); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
+                                                 colour: barNo === 1 ? '#ffffff' : '#9a9fc0', halo: false });
+      } else if (k % 4 === 0) { g.fillStyle = LITA(0.12); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
+      else                    { g.fillStyle = LITA(0.05); g.fillRect(x, PAD_T, 1, ROLLH - PAD_T); }
     }
 
     /* one faint rule per semitone, the root's picked out */
@@ -333,41 +335,51 @@ export function mount({
     for (let p = Math.ceil(pLo); p <= pHi; p++) {
       if (every > 1 && ((p - root) % 12 + 12) % 12 !== 0) continue;
       const isRoot = ((p - root) % 12 + 12) % 12 === 0;
-      g.fillStyle = isRoot ? nowCol(0.42) : INKA(0.10);
+      g.fillStyle = isRoot ? nowCol(0.42) : LITA(0.07);
       g.fillRect(0, Math.round(rowY(p)) + 0.5, ROLLW, isRoot ? 2 : 1);
     }
 
-    /* the notes, and the cable that sags into a slide */
+    /* the notes, made to shine: each pitch its own colour, a soft glow behind, a bright top edge; slides are glowing ribbons;
+       accents wear a little star; the note at the playhead swells and throws a ring of light as it sounds */
     const rowH = (ROLLH - PAD_T - PAD_B) / Math.max(1, span);
-    const ph = Math.max(14, Math.min(30, rowH * 0.9));
+    const ph = Math.max(26, Math.min(48, rowH * 0.95));
+    const frac = pos - cur, now = performance.now() / 1000;
+    const hueP = p => (((p - pLo) / Math.max(1, span)) * 290 + 330) % 360;
+    for (let k = k0; k <= k1; k++) {
+      const st = at(k), nx = at(k + 1);
+      if (!st || !st.a || !st.s || !nx || !nx.a) continue;
+      const x = (k - s0) * sw, y = rowY(st.p), w = sw * 0.8, x2 = (k + 1 - s0) * sw, y2 = rowY(nx.p), sag = Math.min(34, 8 + Math.abs(y2 - y) * 0.16), past = v.playing && k < cur;
+      g.lineCap = 'round';
+      for (const [lw, al] of [[16, .18], [7, .55], [3, 1]]) { g.strokeStyle = `hsla(${hueP(st.p)},100%,${lw === 3 ? 88 : 62}%,${al * (past ? .4 : 1)})`; g.lineWidth = lw; g.beginPath(); g.moveTo(x + w, y); g.quadraticCurveTo((x + w + x2) / 2, (y + y2) / 2 + sag, x2, y2); g.stroke(); }
+    }
     for (let k = k0; k <= k1; k++) {
       const st = at(k);
       if (!st || !st.a) continue;
-      const x = (k - s0) * sw, y = rowY(st.p), w = sw * 0.62;
-      const nx = at(k + 1);
-      if (st.s && nx && nx.a) {
-        const x2 = (k + 1 - s0) * sw, y2 = rowY(nx.p);
-        const sag = Math.min(34, 8 + Math.abs(y2 - y) * 0.16);
-        g.strokeStyle = UI.INK; g.lineWidth = 4; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(x + w, y);
-        g.quadraticCurveTo((x + w + x2) / 2, (y + y2) / 2 + sag, x2, y2);
-        g.stroke();
-      }
-      g.globalAlpha = (v.playing && k < cur) ? 0.42 : 1;
-      UI.rr(g, x, y - ph / 2, w, ph, Math.min(8, ph / 2));
-      /* an accent carries its own phrase's colour, so the four-bar lines
-         are visible in the notes and not only in the grid */
-      g.fillStyle = st.x ? UI.wheelAt(phraseOf(k)) : UI.WHITE; g.fill();
-      g.strokeStyle = UI.INK; g.lineWidth = 2.6; g.stroke();
+      const here = v.playing && k === cur, past = v.playing && k < cur, hue = hueP(st.p);
+      const sw2 = here ? 1 + 0.35 * Math.max(0, 1 - frac * 2.2) : 1;
+      const w = sw * 0.8 * sw2, hgt = ph * sw2, x = (k - s0) * sw - (w - sw * 0.8) / 2, y = rowY(st.p);
+      g.globalAlpha = past ? 0.38 : 1;
+      /* the glow */
+      g.fillStyle = `hsla(${hue},100%,60%,${here ? .45 : st.x ? .32 : .2})`; UI.rr(g, x - 9, y - hgt / 2 - 9, w + 18, hgt + 18, Math.min(16, hgt / 2 + 9)); g.fill();
+      /* the body: light on top, deep below */
+      const gr = g.createLinearGradient(0, y - hgt / 2, 0, y + hgt / 2); gr.addColorStop(0, `hsl(${hue},100%,${here ? 92 : 78}%)`); gr.addColorStop(.55, `hsl(${hue},95%,${here ? 70 : 56}%)`); gr.addColorStop(1, `hsl(${hue},90%,${here ? 52 : 38}%)`);
+      UI.rr(g, x, y - hgt / 2, w, hgt, Math.min(9, hgt / 2)); g.fillStyle = gr; g.fill();
+      g.strokeStyle = `hsla(${hue},100%,20%,.9)`; g.lineWidth = 2.2; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.55)'; UI.rr(g, x + 4, y - hgt / 2 + 3, w - 8, Math.max(2, hgt * .18), 3); g.fill();
+      /* an accent: a four-point star that twinkles */
+      if (st.x) { const cx = x + w - 4, cy = y - hgt / 2 - 4, r = (here ? 14 : 9) * (.8 + .2 * Math.sin(now * 6 + k)); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx, cy - r); g.quadraticCurveTo(cx, cy, cx + r, cy); g.quadraticCurveTo(cx, cy, cx, cy + r); g.quadraticCurveTo(cx, cy, cx - r, cy); g.quadraticCurveTo(cx, cy, cx, cy - r); g.fill(); }
+      /* sounding now: a ring of light going out */
+      if (here) { const rr = 10 + frac * 90, al = Math.max(0, 1 - frac * 1.4); g.strokeStyle = `hsla(${hue},100%,75%,${al})`; g.lineWidth = 5 * al + 1; g.beginPath(); g.ellipse(x + w / 2, y, rr * 1.4, rr * .9, 0, 0, 7); g.stroke(); }
       g.globalAlpha = 1;
     }
 
-    /* the playhead, a quarter in, where the line meets now */
+    /* the playhead: a beam of light where the line meets now */
     const px = RLEAD * sw;
     g.globalAlpha = v.playing ? 1 : 0.4;
-    g.fillStyle = nowCol(0.55); g.fillRect(px - 9, 0, 19, ROLLH);
-    g.fillStyle = UI.INK; g.fillRect(px - 2, 0, 4, ROLLH);
-    g.beginPath(); g.moveTo(px - 13, 0); g.lineTo(px + 15, 0); g.lineTo(px + 1, 18); g.closePath(); g.fill();
+    const bm = g.createLinearGradient(px - 40, 0, px + 40, 0); bm.addColorStop(0, 'rgba(255,255,255,0)'); bm.addColorStop(.5, nowCol(0.55)); bm.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = bm; g.fillRect(px - 40, 0, 80, ROLLH);
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(px - 2, 0, 4, ROLLH);
+    g.fillStyle = UI.INK; g.beginPath(); g.moveTo(px - 13, 0); g.lineTo(px + 15, 0); g.lineTo(px + 1, 18); g.closePath(); g.fill();
     g.globalAlpha = 1;
     roll.tex.needsUpdate = true;
   }
