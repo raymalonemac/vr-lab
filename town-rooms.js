@@ -12,6 +12,7 @@
    pictures) take the wall's own normal: 0 on the north wall, PI on the south,
    PI/2 on the west, -PI/2 on the east.
    --------------------------------------------------------------------------- */
+import { pizzaOven } from './pizza-oven.js';
 import { playIn } from './room-games.js';
 import { realFloor } from './photo-room.js';
 import { prop } from './props.js';
@@ -92,7 +93,7 @@ const ROOMS = {
   pizza: { W: 9, D: 12, H: 3.3, seed: 211, door: '#4a372c', sky: [0xffe2b8, 0x5a3a24, 1.1], hud: 'Pizza Chez Angelo · le four est au fond · assieds-toi à une table · la porte derrière toi ramène à la rue',
     shell: T => ({ floor: T.floor('tile', '#b0643a', 'rgba(60,30,14,.6)', 1), ceil: '#2a1c12', wall: T.wall('#e8dcc0', '#7a1418') }),
     make(T) { const { put, at, pool, halo, rnd, pick, hw, hd, THREE, group, ticks } = T;
-      at(2.4, -hd + .9, 0, () => { put('box', 'plain', 2.5, .95, 1.6, 0, .475, 0, '#8a4a34'); put('box', 'gloss', 2.64, .07, 1.74, 0, .97, .02, '#5a5650'); put('sph', 'plain', 2.5, 2.5, 1.9, 0, 1.0, -.1, '#b05a3c'); const BR = ['#a8482c', '#b85a38', '#964028', '#c06a44']; for (let i = 0; i <= 14; i++) { const a = i / 14 * P; put('box', 'plain', .13, .20, .16, Math.cos(a) * .64, 1.06 + Math.sin(a) * .58, .80, BR[i % 4], 0, 0, a - P / 2); } for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) put('box', 'plain', .262, .10, .03, -1.12 + i * .28 + (r % 2 ? .07 : -.07), .2 + r * .115 + .06, .81, BR[(i * 3 + r) % 4]); put('cyl', 'plain', 1.08, .10, .98, 0, 1.28, .775, '#0c0705', P / 2); put('cyl', 'glow', .86, .02, .62, 0, 1.22, .828, '#ff7a1a', P / 2); for (let i = 0; i < 4; i++) put('flame', 'glow', .20, .34 + (i % 2) * .12, .08, -.27 + i * .18, 1.22, .84, ['#ff8a2a', '#ffc04a'][i % 2]); put('cyl', 'plain', .42, 1.3, .42, 0, 2.85, -.2, '#a8482c'); put('cyl', 'plain', .52, .10, .52, 0, 2.5, -.2, '#8a4a34'); put('box', 'plain', 1.3, .34, .04, 0, .30, .815, '#140c08'); for (let i = 0; i < 11; i++) put('cyl', 'plain', .12, .42, .12, -.52 + (i % 6) * .21 + Math.floor(i / 6) * .1, .20 + Math.floor(i / 6) * .12, .86, i % 2 ? '#7a5230' : '#6a4628', P / 2); });
+      pizzaOven(T, 2.4, -hd + .9);   /* the wood-fired oven (pizza-oven.js) */
       const fire = new THREE.PointLight(0xff7a1a, 30, 9, 1.5); fire.position.set(2.4, 1.4, -hd + 2.2); group.add(fire); ticks.push(t => { fire.intensity = 24 + Math.sin(t * 9) * 5 + Math.sin(t * 23) * 3; }); halo(2.4, 1.3, -hd + 1.8, '#ff7a1a', 'l', .8); pool(2.4, .012, -hd + 2.8, 4, 3, '#ff8a2a', .5);
       T.counter(-1.4, -hd + 2.6, 0, 4.6, '#7a1418', '#e8e2d6'); T.glassCase(-2.2, -hd + 2.6, 0, 2.2);
       for (let i = 0; i < 4; i++) { const x = -3 + i * .55; put('cyl', 'plain', .46, .016, .46, x, 1.063, -hd + 2.6, '#a8743c'); put('pizza', 'prop', 1.05, 1.05, 1.05, x, 1.072, -hd + 2.6, ['#a81c18', '#e8dcc0', '#8a2a1a', '#f2c230'][i], 0, i); }
