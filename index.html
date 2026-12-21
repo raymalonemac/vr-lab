@@ -3457,8 +3457,8 @@ function enterSpace(id) {
     spaceReturn = { x: rig.position.x, z: rig.position.z, ry: rig.rotation.y };
     showLab(false);
     space.group.visible = true; dim(THREE, space.group);
-    exitPlate.visible = true;
-    arm([exitPlate], true);
+    exitPlate.visible = !space.ownDoor;
+    arm([exitPlate], !space.ownDoor);
     arm(orbs(space).map(n => n.mesh), true);
     arm(faces(space), true);
     arm(pads(space), true);
@@ -5006,7 +5006,7 @@ renderer.setAnimationLoop(now => {
   if (labDoor) labDoor.update(dt);
   /* in the dressing room nobody else is drawn: each has a room of their own (voices still carry) */
   if (company && company.avatars) company.avatars.group.visible = !(inSpace && (spaceId === 'cabine' || (space && space.alone)));   /* alone: out among the planets, from a planetarium seat */
-  if (inSpace && space && 'alone' in space) exitPlate.visible = !space.alone;
+  if (inSpace && space && 'alone' in space) exitPlate.visible = !space.alone && !space.ownDoor;
   if (miniPanel) miniPanel.update(dt, hovered, rayTools(), held);
   if (miniRemote) miniRemote.update(dt, hovered, rayTools(), held);
   if (rayUsers) rayUsers.update(dt, hovered, rayTools());
