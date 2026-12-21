@@ -22,19 +22,47 @@ export function bassWorld(THREE, { group, low = false, leave = null }) {
   /* its own light: the sky is a painting and lights nothing */
   const hemi = new THREE.HemisphereLight('#ffd9ff', '#2a0a3a', 1.6), key = new THREE.DirectionalLight('#ffffff', low ? 1.2 : 2.2); key.position.set(3, 8, 4); root.add(hemi, key);
 
-  /* ---- the sound system ---- */
-  const cabM = M({ color: '#1d1d22', roughness: .55, metalness: .1 }), grilleM = M({ color: '#050506', roughness: .9 }), coneM = M({ color: '#1c1c20', roughness: .35, metalness: .3 }),
-    rimM = new THREE.MeshBasicMaterial({ color: '#ff00cc', toneMapped: false }), dustCap = M({ color: '#2a2a30', roughness: .2, metalness: .6 });
-  const cab = new THREE.BoxGeometry(1.25, .95, .8), cone = new THREE.CylinderGeometry(.36, .14, .12, low ? 16 : 28, 1, true).rotateX(Math.PI / 2), cap = new THREE.SphereGeometry(.11, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2),
-    rim = new THREE.TorusGeometry(.37, .025, 6, low ? 20 : 36), horn = new THREE.CylinderGeometry(.18, .07, .2, 12, 1, true).rotateX(Math.PI / 2);
+  /* ---- the sound system: real cabinets, Dec 2026 ----
+     Black pebbled tolex on rounded boxes with chrome corners and handles, a matte baffle, and real drivers: a curved paper cone
+     with its ribs, a soft rubber surround, a dome dust cap and a cast basket with its bolts; a horn on top with its throat; two
+     bass ports. The coloured ring behind each surround still breathes with the music. The cones push out on every bass note. */
+  const T = (w, h, f, rep = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; return t; };
+  const tolex = T(256, 256, (g, w, h) => { g.fillStyle = '#34343c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { const v = 40 + r() * 40; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.beginPath(); g.arc(r() * w, r() * h, .8 + r() * 1.8, 0, 7); g.fill(); } }, 3);
+  const paper = T(256, 256, (g, w, h) => { const c = w / 2; g.fillStyle = '#3a3a40'; g.fillRect(0, 0, w, h); for (let k = 0; k < 9; k++) { g.strokeStyle = `rgba(255,255,255,${.03 + (k % 2) * .03})`; g.lineWidth = 3; g.beginPath(); g.arc(c, c, 30 + k * 11, 0, 7); g.stroke(); } for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${r() * .04})`; g.fillRect(r() * w, r() * h, 2, 2); } });
+  /* a club to reflect: dark, with coloured lights round it, so chrome, cones and domes catch them */
+  const club = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const bg = g.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, '#2a1040'); bg.addColorStop(.5, '#14081e'); bg.addColorStop(1, '#06040a'); g.fillStyle = bg; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 26; i++) { const x = r() * 512, y = 20 + r() * 110, rr = 10 + r() * 34, col = ['#ff2bd6', '#00e5ff', '#ffe600', '#39ff14', '#a24bff', '#ffffff'][i % 6], gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+    const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const cabM = M({ color: '#ffffff', map: tolex, bumpMap: low ? null : tolex, bumpScale: 1.2, roughness: .78, metalness: 0, ...(low ? {} : { envMap: club, envMapIntensity: .6 }) }), baffleM = M({ color: '#1c1c22', roughness: .9 }),
+    coneM = M({ color: '#ffffff', map: paper, roughness: .6, metalness: 0, side: THREE.DoubleSide, ...(low ? {} : { envMap: club, envMapIntensity: .8 }) }), surM = M({ color: '#121214', roughness: .45, metalness: 0 , ...(low ? {} : { envMap: club, envMapIntensity: 1.4 }) }), capM = M({ color: '#202024', roughness: .25, metalness: .35 , ...(low ? {} : { envMap: club, envMapIntensity: 1.4 }) }),
+    basketM = M({ color: '#2a2b30', roughness: .4, metalness: .8 , ...(low ? {} : { envMap: club, envMapIntensity: 1.4 }) }), chromeM = M({ color: '#d8dbe0', roughness: .18, metalness: 1 , ...(low ? {} : { envMap: club, envMapIntensity: 1.4 }) }), portM = M({ color: '#050506', roughness: 1 }),
+    rimM = new THREE.MeshBasicMaterial({ color: '#ff00cc', toneMapped: false }), dustCap = capM;
+  const rbox = (w, h, d, rad) => { const sh = new THREE.Shape(), x = -w / 2, y = -h / 2; sh.moveTo(x + rad, y); sh.lineTo(x + w - rad, y); sh.quadraticCurveTo(x + w, y, x + w, y + rad); sh.lineTo(x + w, y + h - rad); sh.quadraticCurveTo(x + w, y + h, x + w - rad, y + h); sh.lineTo(x + rad, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - rad); sh.lineTo(x, y + rad); sh.quadraticCurveTo(x, y, x + rad, y); const g = new THREE.ExtrudeGeometry(sh, { depth: d - rad * 2, bevelEnabled: true, bevelThickness: rad, bevelSize: rad, bevelSegments: low ? 1 : 3, curveSegments: low ? 3 : 6 }); g.translate(0, 0, -(d - rad * 2) / 2); return g; };
+  const SEG = low ? 18 : 36;
+  const cab = rbox(1.25, .95, .8, .035), baffle = new THREE.PlaneGeometry(1.15, .86);
+  const coneG = new THREE.LatheGeometry([[.335, .0], [.30, -.018], [.24, -.045], [.17, -.075], [.115, -.095]].map(([x, y]) => new THREE.Vector2(x * .8, y)), SEG).rotateX(Math.PI / 2);
+  const surG = new THREE.TorusGeometry(.278, .02, 8, SEG, Math.PI * 2), capG = new THREE.SphereGeometry(.1, 18, 8, 0, Math.PI * 2, 0, Math.PI * .42).rotateX(Math.PI / 2).translate(0, 0, -.13);
+  const basketG = new THREE.TorusGeometry(.305, .016, 6, SEG), boltG = new THREE.CylinderGeometry(.012, .012, .012, 8).rotateX(Math.PI / 2);
+  const cone = coneG, cap = capG, rim = new THREE.TorusGeometry(.322, .008, 6, SEG);
+  const hornG = new THREE.LatheGeometry([[.03, -.16], [.04, -.1], [.07, -.04], [.13, 0], [.15, .012]].map(([x, y]) => new THREE.Vector2(x, y)), SEG).rotateX(Math.PI / 2);
+  const horn = hornG, cornerG = new THREE.SphereGeometry(.045, 10, 8), handleG = new THREE.TorusGeometry(.07, .012, 6, 14, Math.PI), portG = new THREE.CylinderGeometry(.06, .06, .02, 18).rotateX(Math.PI / 2);
   const STACKS = low ? 4 : 8, cones = [], rims = [];
   for (let k = 0; k < STACKS; k++) {
     const a = (k + .5) / STACKS * Math.PI * 2 + .2, R = 11, st = new THREE.Group(); st.scale.setScalar(1.55); st.position.set(Math.sin(a) * R, 0, -Math.cos(a) * R); st.lookAt(0, 0, 0); root.add(st);
     for (let row = 0; row < 3; row++) {
       const y = .48 + row * .97, c = new THREE.Mesh(cab, cabM); c.position.y = y; st.add(c);
-      const g = new THREE.Mesh(new THREE.PlaneGeometry(1.13, .85), grilleM); g.position.set(0, y, .401); st.add(g);
-      if (row < 2) for (const x of [-.3, .3]) { const cn = new THREE.Group(); cn.position.set(x, y, .4); const body = new THREE.Mesh(cone, coneM); body.position.z = -.02; cn.add(body); const cp = new THREE.Mesh(cap, dustCap); cp.position.z = -.06; cn.add(cp); const rr = new THREE.Mesh(rim, rimM); rr.position.z = .04; cn.add(rr); rims.push(rr); st.add(cn); cones.push(cn); }
-      else for (const x of [-.36, 0, .36]) { const h = new THREE.Mesh(horn, coneM); h.position.set(x, y, .45); st.add(h); }
+      const bf = new THREE.Mesh(baffle, baffleM); bf.position.set(0, y, .401); st.add(bf);
+      if (!low) for (const cx of [-.6, .6]) for (const cy of [-.44, .44]) { const cm = new THREE.Mesh(cornerG, chromeM); cm.position.set(cx, y + cy, .38); cm.scale.set(1, 1, .6); st.add(cm); }
+      if (!low) for (const sx of [-1, 1]) { const hd = new THREE.Mesh(handleG, chromeM); hd.position.set(sx * .63, y + .05, 0); hd.rotation.set(0, sx * Math.PI / 2, Math.PI / 2); st.add(hd); }
+      if (row < 2) for (const x of [-.3, .3]) {
+        const cn = new THREE.Group(); cn.position.set(x, y, .4);
+        const body = new THREE.Mesh(cone, coneM); cn.add(body); const sr = new THREE.Mesh(surG, surM); sr.scale.z = .6; cn.add(sr); const cp = new THREE.Mesh(cap, capM); cn.add(cp);
+        const bk = new THREE.Mesh(basketG, basketM); bk.position.z = -.004; bk.userData.fixed = 1; st.add(bk); bk.position.set(x, y, .405);
+        if (!low) for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2, bo = new THREE.Mesh(boltG, chromeM); bo.position.set(x + Math.cos(an) * .305, y + Math.sin(an) * .305, .415); st.add(bo); }
+        const rr = new THREE.Mesh(rim, rimM); rr.position.set(x, y, .403); rims.push(rr); st.add(rr); st.add(cn); cones.push(cn);
+      }
+      else { for (const x of [-.36, 0, .36]) { const h = new THREE.Mesh(horn, basketM); h.position.set(x, y + .08, .41); st.add(h); const th = new THREE.Mesh(new THREE.CircleGeometry(.03, 12), portM); th.position.set(x, y + .08, .25); st.add(th); }
+        for (const x of [-.3, .3]) { const pt = new THREE.Mesh(portG, portM); pt.position.set(x, y - .3, .405); st.add(pt); const pr = new THREE.Mesh(new THREE.TorusGeometry(.062, .008, 6, 18), surM); pr.position.set(x, y - .3, .41); st.add(pr); } }
     }
   }
   root.traverse(o => { if (o.isMesh) o.raycast = () => {}; });
