@@ -14,7 +14,7 @@
    fewer stacks and balloons, no shine.
    --------------------------------------------------------------------------- */
 
-export function bassWorld(THREE, { group, low = false }) {
+export function bassWorld(THREE, { group, low = false, leave = null }) {
   const root = new THREE.Group(); root.name = 'bass-world'; group.add(root);
   let s = 3031; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const M = o => low ? new THREE.MeshLambertMaterial(o) : new THREE.MeshStandardMaterial(o);
@@ -55,8 +55,17 @@ export function bassWorld(THREE, { group, low = false }) {
     b.raycast = () => {}; str.raycast = () => {}; root.add(b); balls.push(o);
   }
 
-  const hue = new THREE.Color(), tmp = new THREE.Vector3(); let pump = 0, t = 0, lastFlash = 0;
-  return function tick(dt, { flash = 0, bass = 0, hue: h = 0, playing = false, eye = null } = {}) {
+  /* ---- the way out: a real door behind you, its sign lit green ---- */
+  const door = new THREE.Group(); door.position.set(0, 0, 6.5); door.rotation.y = Math.PI; root.add(door);
+  const frameM = M({ color: '#22222a', roughness: .5, metalness: .4 }), leafM = M({ color: '#3a3a46', roughness: .45, metalness: .3, emissive: '#000000' });
+  for (const [x, w, h, y] of [[-.62, .12, 2.3, 1.15], [.62, .12, 2.3, 1.15], [0, 1.36, .12, 2.3]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, .16), frameM); f.position.set(x, y, 0); door.add(f); }
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.22, .06), leafM); leaf.position.set(0, 1.11, 0); door.add(leaf);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(.8, .05, .06), M({ color: '#c8c8d0', metalness: .8, roughness: .25 })); bar.position.set(0, 1.05, .06); door.add(bar);
+  const sign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#062a12'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#3aff7a'; g.font = 'bold 40px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE', 128, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(.7, .175), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); })(); sign.position.set(0, 2.55, .02); door.add(sign);
+  leaf.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (leave) leave(); } };
+
+ let pump = 0, t = 0, lastFlash = 0;
+  const tick = function (dt, { flash = 0, bass = 0, hue: h = 0, playing = false, eye = null } = {}) {
     t += dt; pump += ((playing ? Math.min(1, bass * 2.2) : 0) - pump) * Math.min(1, dt * 18);
     hue.setHSL(((h % 1) + 1) % 1, 1, .55); rimM.color.copy(hue).multiplyScalar(.25 + 1.1 * pump + .6 * flash);
     for (let i = 0; i < cones.length; i++) cones[i].position.z = .4 + .045 * pump * (1 + .3 * Math.sin(i));
@@ -72,4 +81,5 @@ export function bassWorld(THREE, { group, low = false }) {
       if (o.b.material.emissiveIntensity !== undefined) o.b.material.emissiveIntensity = .1 + .4 * o.jump;
     }
   };
+  tick.door = leaf; return tick;
 }

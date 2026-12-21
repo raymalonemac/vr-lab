@@ -94,7 +94,7 @@ export function mount({
      and decides for itself whether that means now or on the way out. */
   saveFile = null, pickFile = null, filesNow = () => true,
   /* a Quest 2: no reflections in the floor, no lighting effects */
-  low = false, lite = low,
+  low = false, lite = low, leave = null,
   /* put you somewhere in the room, facing some way: {x, z, yaw} */
   standAt = null,
   /* the others in the space: who plays, who watches */
@@ -1740,7 +1740,7 @@ export function mount({
     sky.uniforms.uEye.value = Math.max(0.2, cw.y);
   }
 
-  const world = bassWorld(THREE, { group, low: lite });   /* the sound system and the smileys */
+  const world = bassWorld(THREE, { group, low: lite, leave });   /* the sound system and the smileys */
 
   /* ---- coming and going -------------------------------------------- */
   async function arm() {
@@ -1765,7 +1765,7 @@ export function mount({
     console: [...FACES().map(f => f.pick),
               ...FACES().map(f => f.mv.pick),
               ...FACES().map(f => f.mv.grip),
-              markPick],
+              markPick, world.door],
     touch: [],
     transport, P, Bass, sky, rave, lasers,
     get pattern() { return pattern; },
