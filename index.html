@@ -518,7 +518,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v357</span>
+    <span id="t-ver">v358</span>
   </div>
 </div>
 
@@ -4406,7 +4406,13 @@ function onOrientation(e) {
   if (e.alpha === null || e.alpha === undefined) return;
   const d = THREE.MathUtils.degToRad;
   gyro.a = d(e.alpha); gyro.b = d(e.beta || 0); gyro.g = d(e.gamma || 0);
-  gyro.o = d((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  /* which way the screen is turned. iOS has two answers that do not always agree, and right after its permission sheet one of them can
+     still say 0 (upright) while the tablet is on its side: the view then swung round as if it were held upright. The shape of the window
+     settles it: wider than tall is never 0. */
+  const wo = typeof window.orientation === 'number' ? window.orientation : null, sa = screen.orientation && typeof screen.orientation.angle === 'number' ? (screen.orientation.angle > 180 ? screen.orientation.angle - 360 : screen.orientation.angle) : null;
+  let o = wo !== null ? wo : sa !== null ? sa : 0; const wide = innerWidth > innerHeight;
+  if (wide && o === 0) o = sa ? sa : 90;
+  gyro.o = d(o);
   gyro.live = true;
 }
 
