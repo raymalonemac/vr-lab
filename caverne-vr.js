@@ -12,7 +12,7 @@ import { bag } from './mesh-bag.js';
 import { spooks } from './spooks.js';
 import { PHONE, FLAT } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', NAME = { porche: 'La sortie', colonnes: 'La salle des colonnes', lac: 'Le lac bleu', cristaux: 'La grotte aux cristaux', cathedrale: 'La cathédrale', arc: 'La grotte arc-en-ciel', lucioles: 'La grotte aux lucioles', foret: 'La forêt de pierre', puits: 'Le puits de lumière' };
-let file = null; const V = 2;
+let file = null; const V = 3;
 /* asked for as soon as you come near the mountain's gate, so that it is there when you go in */
 export const fetchCave = low => file ??= (async () => { const r = await fetch(new URL(`./cave/${low || PHONE ? 'lo' : 'hi'}.bin.gz?v=${V}`, import.meta.url).href); if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })().catch(e => { file = null; throw e; });
 const NOISE = /* glsl */`float hs(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float ns(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + 1.), f.x), f.y); }`;

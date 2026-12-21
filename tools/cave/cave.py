@@ -53,7 +53,7 @@ for k, (x, z, rx, rz, f, h) in ROOMS.items():
         else: big += [[X, c, Z, r * .8, min(H0 * R.uniform(.25, .6), H0 - 2.2 if not wet else H0 * .7, 7), -1]]
         got += 1
 big = np.array([b for b in big if b[4] > .4], F); setup(big); print('rooms', len(rooms), 'stones', len(big))
-S = .27; G = grid(S); print('grid', G.shape)
+S = .2; G = grid(S); print('grid', G.shape)
 V, T, _, _ = marching_cubes(G, 0, spacing=(S, S, S)); V = V[:, ::-1] + B0; T = T[:, ::-1]; print('raw', len(V), len(T))
 # only what is joined to the way in
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -196,4 +196,4 @@ for k in ['colonnes', 'lac', 'lac', 'cristaux', 'cathedrale', 'cathedrale', 'arc
     while True:
         a = R.random() * 6.283; q = R.uniform(.45, .95); X0, Z0 = x + np.cos(a) * rx * q, z + np.sin(a) * rz * q
         if near_ok(X0, Z0) and way(X0, Z0) > 1.6 and all(np.hypot(X0 - g[0], Z0 - g[2]) > 7 for g in GEM): GEM.append([round(X0, 2), round(gr(X0, Z0), 2), round(Z0, 2)]); break
-print('crystals', len(CRY), 'worms', len(WORM)); write('hi', 170000, 7, 4, 1, 28, 16); write('lo', 60000, 5, 3, 3, 28, 20)
+print('crystals', len(CRY), 'worms', len(WORM)); write('hi', 280000, 7, 4, 1, 28, 16); write('lo', 85000, 5, 3, 3, 28, 20)

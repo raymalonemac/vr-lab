@@ -23,7 +23,7 @@ f sd(f x,f y,f z){f g=1e9f,u;
   for(int i=0;i<NT;i++){f*t=TN[i],d=segd(t,wx,wz,&u),fy=t[1]+(t[4]-t[1])*u,Y=wy-fy-t[6]*.72f;f q=sqrtf(d*d+Y*Y*.72f);a=smax(a,t[6]-q,1.1f);}
   if(a<-3.2f)return a;
   /* beds of rock, harder and softer, worn back in turn, and the roughness of the walls */
-  f bed=ns(3,y*1.1f+.35f*ns(x*.12f,0,z*.12f),5)*.30f+ns(9,y*2.9f,2)*.10f,ro=ns(x*.9f,y*.9f,z*.9f)*.26f+ns(x*2.1f,y*2.1f,z*2.1f)*.11f;
+  f bed=ns(3,y*1.1f+.35f*ns(x*.12f,0,z*.12f),5)*.30f+ns(9,y*2.9f,2)*.10f,ro=ns(x*.9f,y*.9f,z*.9f)*.26f+ns(x*2.1f,y*2.1f,z*2.1f)*.11f+(.5f-fabsf(ns(x*3.7f,y*3.7f*1.6f,z*3.7f)))*.085f+(.5f-fabsf(ns(x*7.9f+3,y*7.9f,z*7.9f)))*.035f+ns(x*1.4f+5,y*6.f,z*1.4f)*.05f;   /* fractures, ledges and the grain of the stone */
   g=ground(x,z);f up=y-g;f wall=ss(.2f,1.8f,up);a+=(bed+ro)*wall;
   f s=1e3f;for(int i=0;i<NC;i++){f d=cone(CN[i],x,y,z,2);if(d<s)s=smin(s,d,.18f);}
   if(s<50)a=smin(a,s,.42f);
