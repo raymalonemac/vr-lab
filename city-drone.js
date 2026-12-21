@@ -60,35 +60,51 @@ export function cityDrone(K) {
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   const PODS = [[-1.12, -1.08], [1.12, -1.08], [-1.12, 1.08], [1.12, 1.08]], RR = .5;
   /* the one you sit in: everything ahead of your knees is see-through, so it never hides where you are going */
-  const clear = {}; for (const k in MAT) { const m = clear[k] = MAT[k].clone(); m.transparent = true; m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAhead = position.z;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= mix(.2, 1., smoothstep(-.42, .12, vAhead));'); }; m.customProgramCacheKey = () => 'drone-clear'; }
-  function makeDrone(withDash) {
+  const clearOf = src => { const m = src.clone(); m.transparent = true; m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAhead = position.z;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= mix(.2, 1., smoothstep(-.42, .12, vAhead));'); }; m.customProgramCacheKey = () => 'drone-clear'; return m; }, clear = {}; for (const k in MAT) clear[k] = clearOf(MAT[k]);
+  /* the colours: a body of its own for each, and for the one you fly (it takes the colour of the one you took) */
+  const tint = {}, tinted = c => tint[c] ??= Object.assign(MAT.body.clone(), { color: new THREE.Color(c) }), myBody = clearOf(MAT.body);
+  function makeDrone(withDash, col = null) {
     const parts = {};
     const add = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s)); (parts[mat] ??= []).push(g); };
     const box = (mat, w, h, d, x, y, z, rx, ry, rz) => add(mat, block(THREE, w, h, d), x, y, z, rx, ry, rz);
     const tube = (mat, a, b, r) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length(), g = new THREE.CylinderGeometry(r, r, len, 8).toNonIndexed(); g.applyMatrix4(_m.compose(_p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _q.setFromUnitVectors(UP, d.normalize()), _s)); (parts[mat] ??= []).push(g); };
-    /* skids and the pan you put your feet on */
-    for (const sx of [-.56, .56]) { tube('frame', [sx, .05, -.95], [sx, .05, .95], .035); tube('frame', [sx, .05, -.95], [sx, .14, -1.08], .035); for (const z of [-.5, .55]) tube('frame', [sx, .05, z], [sx * .7, .4, z], .028); }
-    box('frame', 1.0, .04, 1.5, 0, .42, -.05); box('seat', .86, .012, .5, 0, .445, -.5);
-    /* the seat: shell, cushions, belts, head rest; a hoop behind the head */
-    box('body', .6, .1, .56, 0, .66, .14); box('seat', .5, .1, .48, 0, .75, .12); box('body', .6, .82, .1, 0, 1.12, .46, -.16); box('seat', .5, .72, .08, 0, 1.13, .4, -.16); box('seat', .26, .2, .09, 0, 1.6, .5, -.1);
-    for (const sx of [-.27, .27]) { box('body', .07, .26, .5, sx, .8, .12); box('accent', .05, .7, .02, sx * .55, 1.14, .355, -.16); }
-    for (const sx of [-.36, .36]) tube('frame', [sx, .44, .56], [sx * .9, 1.82, .62], .03); tube('frame', [-.324, 1.82, .62], [.324, 1.82, .62], .03); tube('frame', [-.36, .9, .58], [.36, .9, .58], .022);
+    /* Dec 2026: sleek, not blocky. A smooth hull you sit down into, a curved shell of a seat, carbon arms that taper out to slim motor pods,
+       airfoil ducts round the rotors, skids and hoop bent as one tube each. Same seat, same rotors, same places as before. */
+    const geo = (g, sx = 1, sy = 1, sz = 1) => g.scale(sx, sy, sz), V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const curve = (mat, pts, r, n = 28) => { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => V(...q))), n, r, low ? 8 : 12, false); (parts[mat] ??= []).push(g.toNonIndexed()); };
+    const taper = (mat, a, b, r0, r1) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length(), g = new THREE.CylinderGeometry(r1, r0, len, 14).toNonIndexed(); g.scale(1, 1, .62); g.applyMatrix4(_m.compose(_p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _q.setFromUnitVectors(UP, d.normalize()), _s)); (parts[mat] ??= []).push(g); };
+    const SEG = low ? 20 : 32;
+    /* the hull: the lower half of an egg, its rim banded in colour, a dark floor for your feet */
+    add('body', geo(new THREE.SphereGeometry(1, SEG, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), .54, .3, .98), 0, .64, -.06);
+    add('accent', geo(new THREE.TorusGeometry(1, .022, 8, SEG * 2).rotateX(Math.PI / 2), .545, 1, .985), 0, .64, -.06);
+    add('seat', geo(new THREE.CircleGeometry(1, SEG).rotateX(-Math.PI / 2), .5, 1, .93), 0, .615, -.06);
+    /* the nose: a smooth cowl rising to the dash, with the lamp in its chin */
+    add('body', geo(new THREE.SphereGeometry(1, SEG, 10, 0, Math.PI * 2, 0, Math.PI / 2), .36, .3, .3), 0, .62, -.8);
+    for (const sx of [-1, 1]) curve('frame', [[sx * .3, .64, -.74], [sx * .29, .86, -.72], [sx * .26, 1.04, -.66]], .02, 10);
+    add('body', new THREE.CapsuleGeometry(.045, .52, 6, 14).rotateZ(Math.PI / 2), 0, 1.05, -.66); add('seat', geo(new THREE.CapsuleGeometry(.07, .46, 6, 14).rotateZ(Math.PI / 2), 1, .3, 1), 0, 1.14, -.66, .5);
+    add('white', new THREE.SphereGeometry(.05, 12, 8), 0, .44, -1.02);
+    /* the seat: a curved shell, soft cushions, a head rest; the hoop behind bent in one piece */
+    add('body', geo(new THREE.CapsuleGeometry(.26, .5, 8, 18), 1, 1, .26), 0, 1.12, .46, -.16); add('seat', geo(new THREE.CapsuleGeometry(.21, .46, 8, 16), 1, 1, .2), 0, 1.13, .4, -.16);
+    add('seat', geo(new THREE.SphereGeometry(1, 20, 10), .27, .07, .27), 0, .76, .12); add('body', geo(new THREE.SphereGeometry(1, 20, 10), .31, .1, .31), 0, .69, .13);
+    add('seat', geo(new THREE.SphereGeometry(1, 16, 10), .14, .1, .055), 0, 1.62, .5, -.1);
+    for (const sx of [-.28, .28]) { add('body', new THREE.CapsuleGeometry(.045, .38, 6, 12).rotateX(Math.PI / 2), sx, .82, .12); add('accent', geo(new THREE.CapsuleGeometry(.02, .62, 4, 8), 1, 1, .5), sx * .55, 1.14, .355, -.16); }
+    curve('frame', [[-.36, .62, .56], [-.38, 1.42, .62], [0, 1.86, .64], [.38, 1.42, .62], [.36, .62, .56]], .028, 40); curve('frame', [[-.37, .92, .59], [0, .96, .61], [.37, .92, .59]], .018, 10);
     /* arm rests and the two sticks */
-    for (const sx of [-.4, .4]) { box('frame', .09, .04, .46, sx, .98, -.02); tube('frame', [sx, .44, .1], [sx, .98, .1], .022); add('seat', new THREE.CylinderGeometry(.02, .024, .15, 8), sx, 1.07, -.2, -.25); add('accent', new THREE.SphereGeometry(.03, 10, 8), sx, 1.15, -.22); }
-    /* the nose: a dash, a small screen of glass, a lamp under it */
-    tube('frame', [-.3, .44, -.72], [-.26, 1.02, -.66], .024); tube('frame', [.3, .44, -.72], [.26, 1.02, -.66], .024); box('body', .62, .2, .1, 0, 1.04, -.66, .5); box('seat', .6, .03, .16, 0, 1.15, -.67, .5);
-    add('glass', new THREE.CylinderGeometry(.5, .56, .4, 16, 1, true, Math.PI - .8, 1.6), 0, 1.34, -.28, -.18);
-    box('body', .5, .16, .34, 0, .52, -.86); add('white', new THREE.SphereGeometry(.05, 10, 8), 0, .47, -1.04);
-    /* the battery behind the seat, an orange band round it */
-    box('body', .66, .3, .34, 0, .62, .66); box('accent', .68, .05, .36, 0, .7, .66); box('seat', .5, .04, .02, 0, .56, .835);
-    /* four arms out to the motors, each motor with a ring round its two rotors */
-    for (const [px, pz] of PODS) { tube('frame', [px * .3, .5, pz * .42], [px, .6, pz], .042); tube('frame', [px * .3, .78, pz * .42], [px, .62, pz], .02); add('frame', new THREE.CylinderGeometry(.075, .075, .44, 12), px, .62, pz);
-      add('body', new THREE.CylinderGeometry(.085, .085, .1, 12), px, .62, pz); add('frame', new THREE.TorusGeometry(RR + .05, .018, 6, low ? 20 : 32), px, .62, pz, Math.PI / 2);
-      for (let k = 0; k < 3; k++) { const a = k * 2.094 + .5; tube('frame', [px, .62, pz], [px + Math.cos(a) * (RR + .05), .62, pz + Math.sin(a) * (RR + .05)], .012); } }
-    add('red', new THREE.SphereGeometry(.04, 8, 6), -1.12, .88, -1.08); add('green', new THREE.SphereGeometry(.04, 8, 6), 1.12, .88, -1.08); add('white', new THREE.SphereGeometry(.035, 8, 6), 0, 1.86, .64);
+    for (const sx of [-.4, .4]) { add('frame', new THREE.CapsuleGeometry(.032, .4, 6, 12).rotateX(Math.PI / 2), sx, .98, -.02); curve('frame', [[sx * .9, .66, .1], [sx, .82, .1], [sx, .96, .08]], .02, 8); add('seat', new THREE.CylinderGeometry(.018, .024, .15, 12), sx, 1.07, -.2, -.25); add('accent', new THREE.SphereGeometry(.03, 12, 10), sx, 1.15, -.22); }
+    /* the canopy */
+    add('glass', new THREE.CylinderGeometry(.5, .56, .4, 24, 1, true, Math.PI - .8, 1.6), 0, 1.34, -.28, -.18);
+    /* the battery behind the seat: a capsule with a coloured band, and a pod under it */
+    add('body', new THREE.CapsuleGeometry(.15, .42, 8, 18).rotateZ(Math.PI / 2), 0, .7, .72); add('accent', new THREE.TorusGeometry(.153, .018, 8, 28).rotateY(Math.PI / 2), 0, .7, .72);
+    /* skids: each one tube, curling up at both ends, on two swept struts */
+    for (const sx of [-.6, .6]) { curve('frame', [[sx, .17, -1.1], [sx, .06, -.92], [sx, .05, 0], [sx, .06, .92], [sx, .15, 1.06]], .032, 32); for (const z of [-.52, .56]) curve('frame', [[sx, .05, z], [sx * .92, .24, z], [sx * .72, .42, z * .96]], .026, 10); }
+    /* four arms, carbon and tapered, to four slim motor pods; airfoil ducts round the rotors */
+    const duct = new THREE.LatheGeometry([[RR + .02, -.045], [RR + .055, -.05], [RR + .08, -.02], [RR + .085, .015], [RR + .06, .045], [RR + .025, .035], [RR + .02, -.045]].map(([x, y]) => new THREE.Vector2(x, y)), low ? 28 : 48);
+    for (const [px, pz] of PODS) { taper('frame', [px * .34, .6, pz * .5], [px, .62, pz], .06, .035); add('frame', new THREE.CapsuleGeometry(.068, .34, 8, 16), px, .62, pz); add('accent', new THREE.TorusGeometry(.072, .014, 6, 20).rotateX(Math.PI / 2), px, .7, pz); add('body', new THREE.SphereGeometry(.05, 12, 8), px, .9, pz);
+      add('body', duct.clone(), px, .62, pz); for (let k = 0; k < 3; k++) { const a = k * 2.094 + .5; taper('frame', [px, .62, pz], [px + Math.cos(a) * (RR + .03), .62, pz + Math.sin(a) * (RR + .03)], .016, .01); } }
+    add('red', new THREE.SphereGeometry(.04, 10, 8), -1.12 - .4, .64, -1.08); add('green', new THREE.SphereGeometry(.04, 10, 8), 1.12 + .4, .64, -1.08); add('white', new THREE.SphereGeometry(.035, 10, 8), 0, 1.89, .64);
     const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt);
     for (const [k, list] of Object.entries(parts)) { let n = 0; for (const q of list) n += q.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, (withDash ? clear : MAT)[k]); m.renderOrder = k === 'glass' ? 5 : withDash ? 4 : 0; tilt.add(m); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, k === 'body' && withDash === true ? myBody : k === 'body' && col ? tinted(col) : (withDash ? clear : MAT)[k]); m.renderOrder = k === 'glass' ? 5 : withDash ? 4 : 0; tilt.add(m); }
     /* eight rotors, two to a motor, turning opposite ways; at speed they are discs */
     const props = new THREE.InstancedMesh(block(THREE, RR * 2, .012, .075), MAT.seat, 8), discM = new THREE.MeshBasicMaterial({ map: blurT, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), discs = new THREE.InstancedMesh(new THREE.CircleGeometry(RR, low ? 18 : 28).rotateX(-Math.PI / 2), discM, 8);
     discs.renderOrder = 6; props.frustumCulled = discs.frustumCulled = false; tilt.add(props, discs);
@@ -105,10 +121,17 @@ export function cityDrone(K) {
 
   /* the one on the pad: it stands there for anybody, and stands there again a moment after it is taken */
   const parked = makeDrone(false); parked.g.position.set(PAD.x, .02, PAD.z); parked.g.rotation.y = OUT;
-  const hit = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.set(0, 1.0, 0); hit.name = 'city-drone'; parked.g.add(hit); keys.push(hit);
+  const hitGeo = block(THREE, 2.6, 1.9, 2.6), hitMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), hit = new THREE.Mesh(hitGeo, hitMat); hit.position.set(0, 1.0, 0); hit.name = 'city-drone'; parked.g.add(hit); keys.push(hit);
   const tagT = tex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 28); g.fillStyle = 'rgba(8,12,22,.92)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#4aa8ff'; g.stroke(); g.fillStyle = '#eaf6ff'; g.font = `700 54px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Monter à bord', w / 2, h / 2 + 3); });
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .275), new THREE.MeshBasicMaterial({ map: tagT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); tag.position.set(PAD.x, 2.25, PAD.z - sd * .4); tag.rotation.y = OUT; tag.renderOrder = 8; tag.visible = false; group.add(tag);
   let respawn = 0;
+  /* at the airport: a row of drones in colours, each on its own pad, free for anybody to fly */
+  const fleet = []; let fleetMade = false;
+  const makeFleet = () => { fleetMade = true; const AP = K.airport; if (!AP) return; const COLS = ['#e8402c', '#f2c230', '#1fb5a8', '#7a5cff', '#ff7ab8'].slice(0, low ? 3 : 5), y = RY + (AP.h || 0) + .02;
+    COLS.forEach((col, i) => { const x = AP.x + 6 + (i - (COLS.length - 1) / 2) * 4.6, z = AP.z + 18, d = makeDrone(false, col); d.g.position.set(x, y, z); d.g.rotation.y = 0;
+      const pt = tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = col; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 2, 0, 7); g.fill(); g.fillStyle = '#2c2d31'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 14, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(w * .26, w * .46, w * .48, w * .08); g.fillRect(w * .46, w * .26, w * .08, w * .48); });
+      const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pt, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); pad.position.set(x, y + .012, z); pad.renderOrder = 2; pad.raycast = () => {}; group.add(pad);
+      const h = new THREE.Mesh(hitGeo, hitMat); h.position.set(0, 1.0, 0); h.name = 'city-drone-ap'; d.g.add(h); keys.push(h); const spot = { x, y, z, yaw: 0, col, d, back: 0 }; h.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board(false, spot) }; fleet.push(spot); }); };
   /* the one you fly, and the ones seen under other people who are in the air */
   const mine = makeDrone(true); mine.g.visible = false;
   const others = [0, 1, 2].slice(0, low ? 2 : 3).map(() => { const d = makeDrone('clear'); d.g.visible = false; d.px = d.pz = 0; d.yaw = 0; return d; });
@@ -136,12 +159,12 @@ export function cityDrone(K) {
   { const t = tex(512, 320, (g, w, h) => { g.fillStyle = '#f1ecdc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f7a4e'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#1f7a4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 46px ${SANS}`; g.fillText('Retour en ville ?', w / 2, 70); g.fillStyle = '#1c1c20'; g.font = `600 32px ${SANS}`; g.fillText('Appuie sur X (manette gauche)', w / 2, 140); g.fillText('ou sur 🗺️ au téléphone,', w / 2, 186); g.fillText('puis choisis « La rue ».', w / 2, 232); g.fillStyle = '#7a6a4a'; g.font = `italic 500 24px ${SANS}`; g.fillText('Bonne promenade !', w / 2, 284); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); { const bk = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: '#f1ecdc', roughness: .8 })); bk.rotation.y = Math.PI; bk.position.z = -.006; m.add(bk); }   /* a plain back in the sign's own colour: nothing reads backwards from behind */ const st = new THREE.Mesh(block(THREE, .08, 1.1, .08), MAT.frame); st.position.set(0, .5, -.03); post.add(st); }
   const say = (text, secs = 2.6) => { F.note = text; F.noteT = secs; };
-  const board = here => { if (F.on || (K.mayDrive && !K.mayDrive())) return; here = here === true && rest; rest = false; unstand(); click(); if (K.coach) K.coach('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
+  const board = (here, from = null) => { if (F.on || (K.mayDrive && !K.mayDrive())) return; here = here === true && rest; const S = here ? null : from || { x: PAD.x, z: PAD.z, y: .02, yaw: OUT }, OUT = S ? S.yaw : F.yaw; if (S) myBody.color.set(S.col || '#eef0f2'); rest = false; unstand(); click(); if (K.coach) K.coach('Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux.'); post.visible = false; if (K.country) { LIM.x = K.country.x1 - 12; LIM.z = K.country.z1 - 12; LIM.top = 320; } const rig = camera.parent, e = _e.setFromQuaternion(camera.getWorldQuaternion(_q), 'YXZ');
     /* the machine looks out to the avenue, and so do you: a headset is turned to face that way, a screen is asked to look that way */
     if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += OUT - e.y; else if (K.setYaw) { const y = rig.rotation.y + OUT - e.y; K.setYaw(y); rig.rotation.y = y; }
     if (here) { const dy = F.yaw - OUT; if (K.renderer && K.renderer.xr && K.renderer.xr.isPresenting) rig.rotation.y += dy; else if (K.setYaw) { const y = rig.rotation.y + dy; K.setYaw(y); rig.rotation.y = y; } }
-    Object.assign(F, { on: true, x: here ? F.x : PAD.x, y: here ? F.y : .02, z: here ? F.z : PAD.z, vx: 0, vy: 0, vz: 0, w: 0, yaw: here ? F.yaw : OUT, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
-    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { parked.g.visible = false; respawn = 1.6; } tag.visible = false; ghost(THREE, mine.g, true, 0); say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
+    Object.assign(F, { on: true, x: here ? F.x : S.x, y: here ? F.y : S.y, z: here ? F.z : S.z, vx: 0, vy: 0, vz: 0, w: 0, yaw: here ? F.yaw : S.yaw, t: 0, armed: false, auto: false, pitch: 0, roll: 0, hx: camera.position.x, hz: camera.position.z, headY: camera.position.y || 1.6 });
+    mine.rpm = 0; mine.g.visible = true; shadow.visible = true; if (!here) { if (from) { from.d.g.visible = false; from.back = 1.6; } else { parked.g.visible = false; respawn = 1.6; } } tag.visible = false; ghost(THREE, mine.g, true, 0); say('Les rotors se lancent…', 2.2); place(rig); dash(true); };
   /* the rig rides the machine: your head stays where it was over the seat when you got in, lean as you like */
   const place = rig => { const sx = F.x + Math.sin(F.yaw) * SEAT.z, sz = F.z + Math.cos(F.yaw) * SEAT.z, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
     rig.position.set(sx - (F.hx * cr + F.hz * sr), F.y + SEAT.y - F.headY, sz - (-F.hx * sr + F.hz * cr));
@@ -224,6 +247,8 @@ export function cityDrone(K) {
     /* the parked one: back on its pad a moment after it was taken; a slow blue wink so it is found */
     if (respawn > 0) { respawn -= dt; if (respawn <= 0) { parked.g.visible = true; parked.g.scale.setScalar(.01); } }
     if (parked.g.visible && parked.g.scale.x < 1) parked.g.scale.setScalar(Math.min(1, parked.g.scale.x + dt * 2.2));
+    if (!fleetMade) makeFleet();
+    for (const q of fleet) { if (q.back > 0 && (q.back -= dt) <= 0) { q.d.g.visible = true; q.d.g.scale.setScalar(.01); } if (q.d.g.visible && q.d.g.scale.x < 1) q.d.g.scale.setScalar(Math.min(1, q.d.g.scale.x + dt * 2.2)); }
     const hot = hovered === hit && !F.on ? 1 : 0; tag.material.opacity += (hot - tag.material.opacity) * (1 - Math.pow(.002, dt)); tag.visible = tag.material.opacity > .02;
     MAT.white.color.setScalar(Math.sin(t * 5.2) > .82 ? 1 : .25);
     if (rest && !F.on) { camera.getWorldPosition(_p); if (Math.hypot(_p.x - F.x, _p.z - F.z) > 45) { rest = false; mine.g.visible = false; shadow.visible = false; } }
