@@ -479,7 +479,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v352</span>
+    <span id="t-ver">v353</span>
   </div>
 </div>
 
@@ -3102,7 +3102,11 @@ const onPint = () => { if (++bar.pints !== 3) return; bar.until = Date.now() + b
   setTimeout(() => talkTo('Trois pintes !', 'Dis-moi… tu comptes conduire la voiture ou piloter le drone, après ça ?', [
     ['Oui, pourquoi ?', () => talkTo('Pas question !', 'On ne conduit jamais après avoir bu. Rentre à pied, sinon la police va s’en mêler !', [['D’accord']])],
     ['Non, je marche', () => talkTo('Bravo !', 'Excellente décision. Bonne promenade !', [['Merci !']])]]), 900); };
-const mayDrive = () => { if (bar.until && Date.now() >= bar.until) { bar.until = 0; bar.pints = 0; } return !bar.until; };
+let driveSaid = 0;
+const mayDrive = () => { if (bar.until && Date.now() >= bar.until) { bar.until = 0; bar.pints = 0; } if (!bar.until) return true;
+  /* say WHY, every time: a drone or a car that silently does nothing looks broken */
+  if (Date.now() - driveSaid > 2500) { driveSaid = Date.now(); const n = Math.max(1, Math.ceil((bar.until - Date.now()) / 60000)); clickSound(); talkTo('Pas après trois pintes !', 'Pas de voiture, d’avion ni de drone pendant encore ' + n + (n > 1 ? ' minutes' : ' minute') + '. Va marcher un peu !', [['D’accord']]); }
+  return false; };
 const notYet = () => { clickSound(); const n = Math.ceil((jail.until - Date.now()) / 1000); talkTo('Pas si vite !', 'Encore ' + n + (n > 1 ? ' secondes' : ' seconde') + ' au poste, et tu seras libre.', [['D’accord']]); };
 /* the subway: which stop you went down at; and up again, in front of the stop's own stairs */
 let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro'); }, goUp = id => { const v = built.ville || (built.ville = SPACES.ville()); v.arriveAt(v.surface(id)); hopTo('ville'); };

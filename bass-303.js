@@ -166,9 +166,10 @@ export function make303({ THREE, face, W, H, lite = false }) {
       const R = k.r * 1.32;
       g.strokeStyle = '#16171a'; g.lineWidth = 3;
       for (let i = 0; i <= 10; i++) { const a = (-150 + i * 30 - 90) * Math.PI / 180, r0 = R, r1 = R + (i % 5 ? 9 : 16); g.beginPath(); g.moveTo(k.x + Math.cos(a) * r0, k.y + Math.sin(a) * r0); g.lineTo(k.x + Math.cos(a) * r1, k.y + Math.sin(a) * r1); g.stroke(); }
-      g.fillStyle = '#16171a'; g.font = `700 ${k.gen ? 19 : 22}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.fillText(k.label, k.x, k.y + R + (k.gen ? 30 : 38));
-      g.font = '500 14px "Helvetica Neue", Arial, sans-serif'; const lo = k.id === 'tune' ? 'C' : 'MIN', hi = k.id === 'tune' ? 'B' : 'MAX';
-      g.fillText(lo, k.x - R * .95, k.y + R * .95); g.fillText(hi, k.x + R * .95, k.y + R * .95); g.textAlign = 'left';
+      g.fillStyle = '#16171a'; g.font = `700 ${k.gen ? 19 : 22}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center';
+      if (k.big) { g.save(); g.translate(k.x - R - 30, k.y); g.rotate(-Math.PI / 2); g.fillText(k.label, 0, 0); g.restore(); } else g.fillText(k.label, k.x, k.y + R + (k.gen ? 30 : 38));
+      if (k.id === 'tune') { g.font = '600 15px "Helvetica Neue", Arial, sans-serif'; g.fillText('C', k.x - R * .95, k.y + R * .95); g.fillText('B', k.x + R * .95, k.y + R * .95); }
+      g.textAlign = 'left';
     }
     /* the generator strip, a darker plate screwed on */
     g.fillStyle = 'rgba(30,32,36,.10)'; g.fillRect(40, 322, 1968, 160); g.strokeStyle = 'rgba(20,20,24,.35)'; g.lineWidth = 2; g.strokeRect(40, 322, 1968, 160);
