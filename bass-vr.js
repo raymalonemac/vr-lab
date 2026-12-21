@@ -1939,7 +1939,7 @@ export function mount({
               ...FACES().map(f => f.mv.grip),
               markPick, world.door],
     touch: [],
-    transport, P, Bass, sky, rave, lasers,
+    transport, P, Bass, sky, rave, lasers, show,
     get pattern() { return pattern; },
     get page() { return page; },
     get pages() { return [...open]; },

@@ -11,6 +11,10 @@ const W = +process.env.FILM_W || 960, H = +process.env.FILM_H || 540, FPS = 20, 
 const S = {
   patinoire: { room: 'ville', season: 'noel', night: 1, from: [-238, 2.0, -190, -230, 2.6, -218], to: [-229, 1.7, -192, -231, 2.4, -218], before: 4 },
   danse: { room: 'roll', from: null, before: 6 },
+  /* Dec 2026: the new Bassliner: the machine, the shining roll, and the light desk going (spots, wash, floor, sparkles) */
+  bassliner: { room: 'roll', from: [1.7, 1.85, 1.2, 0, 1.25, -2.2], to: [-1.5, 1.65, .6, 0, 1.35, -2.4], before: 4, secs: 9, late: "(() => { const S = LAB.space; S.generate(); const st = S.show.state; for (const k of ['lasers', 'lights', 'spots', 'tex', 'spark']) st[k].on = 1; st.spots.c = -1; st.tex.m = 4; st.tex.c = .78; st.wash.on = 1; st.wash.v = .25; st.always = 1; })()" },
+  /* the new classrooms: La Salle des 2e */
+  deux: { room: 'deux', from: [-1.4, 1.7, 3.6, -1.8, 1.8, -3.4], to: [1.4, 1.7, 3.0, 1.8, 1.8, -3.4], before: 5, secs: 8 },
   trampoline: { room: 'trampo', from: null, before: 5 },
   cabine: { room: 'cabine', from: null, before: 4 },
   espace: { room: 'orbite', from: [0, 1.5, .4, .3, 1.75, -3], to: [0, 1.5, .1, .3, 1.8, -3], before: 2, go: 'LAB.space._ride.jump(99)' },
