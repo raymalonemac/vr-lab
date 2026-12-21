@@ -111,7 +111,7 @@ vec3 raveLit(vec3 c) {
   const col = new THREE.Color(), wtmp = new THREE.Vector3();
 
   /* lv: Bass.levels(); hue: where the sky's wheel is; playing: bool */
-  function update(dt, lv, hue = 0, playing = false) {
+  function update(dt, lv, hue = 0, playing = false, o = {}) {   /* o from the light desk: mono (one colour), level (0..1.5), off */
     const brightness = lv.bright || 0;
     t += dt * (0.6 + 1.6 * brightness + (playing ? 0.4 : 0));
     /* the kick: an edge on the low band, then a fall over ~0.25 s */
@@ -134,13 +134,13 @@ vec3 raveLit(vec3 c) {
       b.m.scale.set(spread * len, spread * len, len);
 
       const I = 0.14 + 0.36 * bassEnv + 0.45 * kickEnv + 0.12 * hiEnv * (i % 2);
-      neon(hue + i * 0.25 + step * 0.125, col);
+      neon(o.mono ? hue : hue + i * 0.25 + step * 0.125, col);
       b.mat.uniforms.uC.value.copy(col);
-      b.mat.uniforms.uI.value = Math.min(1, I * 1.5);
+      b.mat.uniforms.uI.value = o.off ? 0 : Math.min(1, I * 1.5 * (o.level ?? 1));
 
       shared.uRaveP.value[i].copy(b.tgt).applyMatrix4(group.matrixWorld);
       shared.uRaveC.value[i].copy(col);
-      shared.uRaveI.value[i] = Math.min(0.9, I * 1.15);
+      shared.uRaveI.value[i] = o.off ? 0 : Math.min(0.9, I * 1.15 * (o.level ?? 1));
     });
   }
 

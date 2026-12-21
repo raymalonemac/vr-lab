@@ -105,15 +105,17 @@ export function makeLasers({ THREE }) {
     return out.copy(aim).addScaledVector(right, Math.tan(yaw)).addScaledVector(upv, Math.tan(pitch)).normalize();
   }
 
-  function update(dt, lv = {}, hue = 0, playing = false) {
-    t += dt;
+  function update(dt, lv = {}, hue = 0, playing = false, o = {}) {
+    t += dt * (o.speed || 1);   /* the light desk (bass-show.js): o.fig fixes the figure, o.mono one colour, o.speed how fast */
     /* the kick: an edge on the low band, then a fall over ~0.25 s */
     const low = lv.low || 0;
     if (low > 0.45 && low - lastLow > 0.12) {
       kickEnv = 1; kicks++;
-      if (kicks % 8 === 0) fig = (fig + 1) % FIGURES.length;
+      if (kicks % 8 === 0 && !(o.fig >= 0)) fig = (fig + 1) % FIGURES.length;
     }
     lastLow = low;
+    if (o.fig >= 0) fig = o.fig % FIGURES.length;
+    const spread = o.mono ? 0 : 1;
     kickEnv = Math.max(0, kickEnv - dt * 4);
     level += ((lv.bass || 0) - level) * Math.min(1, dt * 6);
     /* up while it plays, down over a second when it stops */
@@ -135,7 +137,7 @@ export function makeLasers({ THREE }) {
         m4.compose(EM[e], q, sc); core.setMatrixAt(i, m4);
         sc.set(0.05 + 0.03 * level, LEN, 0.05 + 0.03 * level);
         m4.compose(EM[e], q, sc); glow.setMatrixAt(i, m4);
-        neon(hue + e * 0.125 + b * 0.025, col).multiplyScalar(I);
+        neon(hue + (e * 0.125 + b * 0.025) * spread, col).multiplyScalar(I * (o.level ?? 1));
         core.setColorAt(i, col); glow.setColorAt(i, col);
       }
       m4.makeTranslation(EM[e].x, EM[e].y, EM[e].z);

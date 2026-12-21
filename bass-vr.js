@@ -26,6 +26,7 @@ import * as Midi from './bass-midi.js';
 import * as Shelf from './bass-shelf.js';
 import { makeTransport } from './bass-transport.js';
 import { bassWorld } from './bass-world.js';
+import { makeShow, CH, CH_NAME, MODES as SHOW_MODES, COLOURS as SHOW_COLS } from './bass-show.js';
 import { make303, PX as MPX, PY as MPY, KNOBS as MKNOBS } from './bass-303.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
@@ -114,6 +115,8 @@ export function mount({
   /* the lasers: forty-eight beams riding the music (none on a Quest 2) */
   const lasers = low ? { group: new THREE.Group(), update() {} } : makeLasers({ THREE });
   group.add(lasers.group);
+  /* the light desk drives both of those, and the spots, wash, floor and sparkles (bass-show.js) */
+  const show = makeShow({ THREE, group, rave, lasers, sky, low: lite, people: () => (net && net.people ? net.people() : []), camera });
 
   /* The face is worked out per pixel on the sphere, so there is nothing
      there for a ray to hit. This disc is where it is: a 28-degree cone
@@ -174,7 +177,7 @@ export function mount({
   const me = () => (net && net.me()) || null;
   const together = () => !!(net && net.live());
   const locked = () => !!(owner && together() && owner !== me() && net.sees(owner));
-  const FREE = /^(lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
+  const FREE = /^(ls:|lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
   function claim() {
     if (locked()) return false;
     if (owner === me() && owner) return true;
@@ -194,6 +197,8 @@ export function mount({
       owner = from;
     } else if (what === 'b303:free') {
       if (owner === from) owner = null;
+    } else if (what === 'b303:show') {
+      try { show.set(JSON.parse(v)); showBy = (net && net.name && net.name(from)) || ''; } catch (_) {}
     } else return;
     paint();
   }                 /* the chain is what is playing */
@@ -516,10 +521,10 @@ export function mount({
     const pr = presets[i]; if (!pr) { say303('PATTERN ' + (i + 1) + ' IS EMPTY'); return; }
     if (locked()) { watchNudge(); return; }
     apply({ ...pr, ...(locks.tune ? { root } : {}), p: { ...pr.p, ...(locks.tempo ? { tempo: P.tempo } : {}) }, playing: transport.playing, pos: Math.round(transport.view.pos) });
-    if (pr.show && showApply) showApply(pr.show, true);
+    if (pr.show) showApply(pr.show);
     lastPreset = i; say303('PATTERN ' + (i + 1));
   }
-  let showState = null, showApply = null;   /* the light show joins in (bass-show.js) */
+  const showState = () => show.get(), showApply = st => { show.set(st); showSend(); };
 
   function hitFor(face, ray) {
     if (!ray) return null;
@@ -535,9 +540,9 @@ export function mount({
   }
 
   /* ---- the bar: transport, then the four pages --------------------- */
-  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'DRUMS', 'SETUP'];
-  const PAGE_FR = { GENERATOR: 'GÉNÉRATEUR', SYNTH: 'SYNTHÉ', MIXER: 'MIXEUR', DRUMS: 'BATTERIE', SETUP: 'RÉGLAGES' };   /* what the visitor reads; the keys stay as they are saved */
-  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', DRUMS: 'kick', SETUP: 'gear' };
+  const PAGES = ['GENERATOR', 'SYNTH', 'MIXER', 'DRUMS', 'SETUP', 'LIGHTS'];
+  const PAGE_FR = { GENERATOR: 'GÉNÉRATEUR', SYNTH: 'SYNTHÉ', MIXER: 'MIXEUR', DRUMS: 'BATTERIE', SETUP: 'RÉGLAGES', LIGHTS: 'LUMIÈRES' };   /* what the visitor reads; the keys stay as they are saved */
+  const PAGE_IC = { GENERATOR: 'roll', SYNTH: 'synth', MIXER: 'mix', DRUMS: 'kick', SETUP: 'gear', LIGHTS: 'color' };
 
   /* ---- four panes, not one sheet ------------------------------------
      It used to be one surface that swapped its contents, so looking at
@@ -564,6 +569,8 @@ export function mount({
     SETUP:     { x:  0.70, y: 0.66, z: -1.52 },
     /* off to your left, turned toward you, mirroring the slots on the right */
     DRUMS:     { x: -1.55, y: 1.05, z: -0.95, aimX: 0 },
+    /* the light desk: up on your left, above the drums */
+    LIGHTS:    { x: -1.50, y: 1.78, z: -1.05, aimX: 0 },
   };
   const panes = {};
   for (const n of PAGES) {
@@ -705,6 +712,7 @@ export function mount({
       sty: style(),                 /* a learned style must travel, or the
                                        same key gives two different lines */
       sky: sky.mode,                /* the weather is part of the take */
+      show: show.get(),             /* and so is the light show */
       /* An imported line has no key to rebuild it from, so it is the one
          thing that has to travel as notes. Four bars is about 2 KB. */
       ...(seed.__steps ? { steps: seed.__steps } : {}),
@@ -747,6 +755,7 @@ export function mount({
       delete seed.__steps;
     }
     if (typeof st.sky === 'number' && st.sky !== sky.mode) sky.set(st.sky);
+    if (st.show) show.set(st.show);
     chainOn = false;
     pattern = resolve(seed, root, sci(), Q(), style());
     transport.setPattern(pattern, true);
@@ -975,6 +984,9 @@ export function mount({
      about a degree of arc, which is what a Quest 2 can actually resolve. */
   const RX = 1215, RW = 520, RY = 112, RH = 596;
 
+  /* the light desk's changes go to everybody in the room; while a level is being dragged, at most a few times a second */
+  let showBy = '', showSentAt = 0, showLater = null;
+  function showSend(soft) { showBy = 'YOU'; paint(); if (!together()) return; clearTimeout(showLater); const go = () => { showSentAt = performance.now(); net.act('b303:show', JSON.stringify(show.get())); }; if (soft && performance.now() - showSentAt < 150) showLater = setTimeout(go, 160); else go(); }
   const BUILD = {
     GENERATOR() {
       padR(SHOT, 'pad:groove', 'slides', 'accents', 64, 124, 392, 392);
@@ -1150,7 +1162,57 @@ export function mount({
         UI.key(g, RX + RW - 250, 752, 250, 84, { hot: hotId === 'layload', r: 14, disabled: !hasLayout() });
         UI.word(g, 'CHARGER', RX + RW - 125, 794, { size: 26, track: 0.2, colour: hasLayout() ? UI.INK : UI.MUT });
       };
-    }
+    },
+    /* THE LIGHT DESK: one strip per kind of light, on/off, its colour, its mode, its level; along the foot: always on, blackout,
+       all on, surprise, and a line saying what is on and who last touched it. Anybody may play it; everybody sees the same. */
+    LIGHTS() {
+      const X0 = 50, CW = 211, Y0 = 108;
+      CH.forEach((k, i) => {
+        const x = X0 + i * CW, w = CW - 14;
+        box(SHOT, 'ls:' + k + ':on', x, Y0 + 44, w, 78, () => { const q = show.state[k]; q.on = q.on ? 0 : 1; showSend(); });
+        SHOW_COLS.forEach((c, j) => box(SHOT, 'ls:' + k + ':c:' + j, x + (j % 3) * (w / 3) + 3, Y0 + 136 + Math.floor(j / 3) * 52, w / 3 - 6, 46, () => { const q = show.state[k]; q.c = c; q.on = 1; showSend(); }));
+        box(SHOT, 'ls:' + k + ':m', x, Y0 + 300, w, 70, () => { const q = show.state[k]; q.m = (q.m + 1) % SHOW_MODES[k].length; q.on = 1; showSend(); });
+        box(SHOT, 'ls:' + k + ':v', x + w / 2 - 44, Y0 + 386, 88, 250, () => {}, { drag: (u, v) => { show.state[k].v = clamp(1 - (v - Y0 - 396) / 230, 0, 1); showSend(true); } });
+      });
+      const FY = 770;
+      box(SHOT, 'ls:always', 50, FY, 280, 72, () => { show.state.always = show.state.always ? 0 : 1; showSend(); });
+      box(SHOT, 'ls:black', 350, FY, 230, 72, () => { for (const k of CH) show.state[k].on = 0; showSend(); });
+      box(SHOT, 'ls:all', 600, FY, 200, 72, () => { for (const k of CH) if (k !== 'theme') show.state[k].on = 1; showSend(); });
+      box(SHOT, 'ls:rand', 820, FY, 230, 72, () => { for (const k of CH) { const q = show.state[k]; q.on = k === 'theme' ? q.on : Math.random() < .6 ? 1 : 0; q.c = SHOW_COLS[Math.floor(Math.random() * SHOW_COLS.length)]; q.m = Math.floor(Math.random() * SHOW_MODES[k].length); q.v = .45 + Math.random() * .5; } showSend(); });
+      return () => {
+        const g = sheet.g, S = show.state, hueRGB = h => { const f = q => { const c = .5 + .5 * Math.cos(Math.PI * 2 * (h + q)); return Math.round(255 * Math.min(1, Math.pow(c, 1.5) * 1.35)); }; return `rgb(${f(0)},${f(.33)},${f(.67)})`; };
+        /* a dark desk under the strips */
+        g.fillStyle = '#0d0e14'; UI.rr(g, 30, 92, SHW - 60, SHH - 110, 28); g.fill();
+        const glow = (x, y, w, h, c, a = 1) => { g.save(); g.shadowColor = c; g.shadowBlur = 26 * a; g.fillStyle = c; UI.rr(g, x, y, w, h, 16); g.fill(); g.restore(); };
+        CH.forEach((k, i) => {
+          const x = X0 + i * CW, w = CW - 14, q = S[k], cc = q.c < 0 ? null : hueRGB(q.c), on = !!q.on, hot = id => hotId === 'ls:' + k + id;
+          UI.word(g, CH_NAME[k], x + w / 2, Y0 + 22, { size: 22, track: .18, colour: on ? '#ffffff' : '#7d8190', halo: false });
+          /* the big on pad */
+          if (on) { if (cc) glow(x, Y0 + 44, w, 78, cc); else { const lg = g.createLinearGradient(x, 0, x + w, 0); ['#ff3b5c', '#ffb21a', '#37d67a', '#22b8ff', '#a64dff'].forEach((c, j) => lg.addColorStop(j / 4, c)); g.save(); g.shadowColor = '#ffffff'; g.shadowBlur = 18; g.fillStyle = lg; UI.rr(g, x, Y0 + 44, w, 78, 16); g.fill(); g.restore(); } }
+          else { g.fillStyle = hot(':on') ? '#2a2d3a' : '#1c1e28'; UI.rr(g, x, Y0 + 44, w, 78, 16); g.fill(); }
+          UI.word(g, on ? 'ON' : 'OFF', x + w / 2, Y0 + 84, { size: 30, track: .2, colour: on ? '#0d0e14' : '#9aa0b4', halo: false });
+          /* the colours: rainbow first */
+          SHOW_COLS.forEach((c, j) => { const bx = x + (j % 3) * (w / 3) + 3, by = Y0 + 136 + Math.floor(j / 3) * 52, bw = w / 3 - 6, sel = q.c === c;
+            if (c < 0) { const lg = g.createLinearGradient(bx, 0, bx + bw, 0); ['#ff3b5c', '#ffe14a', '#37d67a', '#22b8ff', '#a64dff'].forEach((cl, n) => lg.addColorStop(n / 4, cl)); g.fillStyle = lg; } else g.fillStyle = hueRGB(c);
+            g.globalAlpha = k === 'theme' ? .25 : sel ? 1 : .55; UI.rr(g, bx, by, bw, 46, 10); g.fill(); g.globalAlpha = 1;
+            if (sel && k !== 'theme') { g.strokeStyle = '#ffffff'; g.lineWidth = 4; UI.rr(g, bx - 2, by - 2, bw + 4, 50, 12); g.stroke(); } });
+          /* the mode */
+          g.fillStyle = hot(':m') ? '#2e3242' : '#1f2230'; UI.rr(g, x, Y0 + 300, w, 70, 14); g.fill();
+          UI.word(g, SHOW_MODES[k][q.m] || '', x + w / 2, Y0 + 336, { size: 22, track: .12, colour: '#e8ecff', halo: false, max: w - 16 });
+          UI.word(g, '◂ MODE ▸', x + w / 2, Y0 + 360, { size: 12, track: .3, colour: '#6d7287', halo: false });
+          /* the level: a glowing column */
+          const fx = x + w / 2 - 22, fy = Y0 + 396, fh = 230; g.fillStyle = '#1a1c26'; UI.rr(g, fx, fy, 44, fh, 22); g.fill();
+          const lv = fh * q.v; if (lv > 2) { const lg = g.createLinearGradient(0, fy + fh, 0, fy + fh - lv); lg.addColorStop(0, cc || '#ff3b5c'); lg.addColorStop(1, cc ? '#ffffff' : '#22b8ff'); g.save(); if (on) { g.shadowColor = cc || '#22b8ff'; g.shadowBlur = 18; } g.globalAlpha = on ? 1 : .35; g.fillStyle = lg; UI.rr(g, fx, fy + fh - lv, 44, lv, 22); g.fill(); g.restore(); }
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(fx + 22, fy + fh - lv, hot(':v') ? 26 : 22, 0, 7); g.fill();
+          UI.word(g, Math.round(q.v * 100) + '%', x + w / 2, fy + fh + 28, { size: 18, track: .1, colour: '#9aa0b4', halo: false });
+        });
+        const FY = 770, foot = (id, x, w, label, on, col) => { if (on) glow(x, FY, w, 72, col, .8); else { g.fillStyle = hotId === id ? '#2e3242' : '#1f2230'; UI.rr(g, x, FY, w, 72, 16); g.fill(); } UI.word(g, label, x + w / 2, FY + 37, { size: 22, track: .18, colour: on ? '#0d0e14' : '#e8ecff', halo: false }); };
+        foot('ls:always', 50, 280, S.always ? 'ALWAYS ON' : 'WITH THE MUSIC', !!S.always, '#ffe14a');
+        foot('ls:black', 350, 230, 'BLACKOUT', false); foot('ls:all', 600, 200, 'ALL ON', false); foot('ls:rand', 820, 230, 'SURPRISE ✦', false);
+        const onl = show.onNames(); UI.word(g, onl.length ? 'ON: ' + onl.join(' · ') : 'ALL LIGHTS OFF', 1700, FY + 26, { size: 18, track: .1, colour: '#e8ecff', halo: false, align: 'right', max: 600 });
+        UI.word(g, showBy ? 'LAST CHANGED BY ' + String(showBy).toUpperCase() : 'ANYBODY CAN PLAY THE LIGHTS', 1700, FY + 54, { size: 15, track: .16, colour: '#7d8190', halo: false, align: 'right', max: 600 });
+      };
+    },
   };
 
   function paintPane(name) {
@@ -1814,8 +1876,7 @@ export function mount({
     const lv = Bass.levels();
     sky.update(dt, { cut: v.playing ? Bass.lastCut : toNorm(FADERS.cutoff, P.cutoff), flash, road,
                      bass: lv.bass, bright: lv.bright });
-    rave.update(dt, lv, sky.uniforms.uHue.value, v.playing);
-    lasers.update(dt, lv, sky.uniforms.uHue.value, v.playing);
+    show.update(dt, lv, sky.uniforms.uHue.value, v.playing);
     world(dt, { flash, bass: lv.bass, hue: sky.uniforms.uHue.value, playing: v.playing, eye: camera.getWorldPosition(_p) });
 
     /* The sphere rides on the eye. If its centre is anywhere else the
