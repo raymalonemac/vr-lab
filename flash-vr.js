@@ -72,6 +72,48 @@ const feed = (bank, gen) => { let a = [], b = []; return r => { if (!a.length) a
 const gem = (S, g, n, r) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * P, m = new S.THREE.Mesh(new S.THREE.OctahedronGeometry(.11, 0), new S.THREE.MeshStandardMaterial({ color: S.C.ring[i % 9], emissive: S.C.ring[i % 9], emissiveIntensity: .5, flatShading: true, roughness: .1 })); m.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); m.scale.y = 1.6; g.add(m); } };
 const solid = (S, g, geo, c, wire) => { g.add(new S.THREE.Mesh(geo, new S.THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .55, flatShading: true, roughness: .1, metalness: .3 }))); if (wire) g.add(new S.THREE.LineSegments(new S.THREE.EdgesGeometry(geo, 10), new S.THREE.LineBasicMaterial({ color: '#ffffff', toneMapped: false }))); };
 const GL = { glow: 1 }, sign = (S, g, kind, y = 0, k = 1) => { const c = '#f0d8ff'; if (kind === '×') for (const s of [-1, 1]) toy(S, g, 'pill', c, 0, y, 0, .1 * k, .46 * k, .1 * k, { ...GL, rz: s * P / 4 }); else { toy(S, g, 'pill', c, 0, y, 0, .44 * k, .09 * k, .1 * k, GL); for (const s of [-1, 1]) toy(S, g, 'sph', c, 0, y + s * .16 * k, 0, .1 * k, .1 * k, .1 * k, GL); } };
+/* beyond maths and history: French, science and technology, culture and citizenship, English */
+const FRA = [
+  ['Quel mot complète : « Elle ___ partie à huit heures. » ?', 'est', ['et', 'ait', 'es'], 'On peut le remplacer par « était ».'],
+  ['Choisis le bon homophone : « Il ___ trois chats. »', 'a', ['à', 'as', 'ah'], 'On peut dire « avait ».'],
+  ['« Les filles sont ___ au parc. »', 'allées', ['allé', 'allés', 'aller'], 'Avec « être », le participe s’accorde avec le sujet.'],
+  ['Quel est le pluriel de « cheval » ?', 'chevaux', ['chevals', 'chevaus', 'chevales'], 'Les mots en -al font souvent -aux.'],
+  ['Dans « Le petit chien jappe », quel mot est un adjectif ?', 'petit', ['chien', 'jappe', 'le'], 'Il dit comment est le chien.'],
+  ['Choisis : « ___ amis arrivent demain. » (les amis à lui)', 'Ses', ['Ces', 'C’est', 'S’est'], 'On peut dire « les siens ».'],
+  ['Conjugue « finir » au futur : nous…', 'finirons', ['finissions', 'finirions', 'finissons'], 'Le futur se termine par -rons avec « nous ».'],
+  ['Quel mot est un verbe ?', 'courir', ['rapide', 'coureur', 'vite'], 'C’est une action.'],
+  ['Choisis : « Ils ___ contents. »', 'sont', ['son', 'sons', 'sonts'], 'On peut dire « étaient ».'],
+  ['Quel est le féminin de « acteur » ?', 'actrice', ['acteuse', 'acteure', 'actresse'], 'Comme « directeur, directrice ».'],
+];
+const TENSES = [['je chantais', 0], ['je chanterai', 1], ['nous finissions', 0], ['nous finirons', 1], ['tu allais', 0], ['tu iras', 1], ['ils voyaient', 0], ['ils verront', 1], ['elle faisait', 0], ['elle fera', 1]];
+const SCI = [
+  ['Quelle est la seule étoile de notre système solaire ?', 'Le Soleil', ['La Lune', 'Mars', 'L’étoile Polaire'], 'Elle nous donne la lumière du jour.'],
+  ['Comment s’appelle le passage de l’eau liquide à la vapeur ?', 'L’évaporation', ['La condensation', 'La solidification', 'La fusion'], 'Une flaque disparaît au soleil.'],
+  ['Que fabriquent les plantes grâce à la lumière ?', 'Leur nourriture (la photosynthèse)', ['Du pétrole', 'Du sable', 'De l’électricité'], 'Elles utilisent l’eau, l’air et la lumière.'],
+  ['Qu’est-ce qui laisse bien passer le courant électrique ?', 'Le cuivre', ['Le plastique', 'Le bois sec', 'Le caoutchouc'], 'On en trouve dans les fils.'],
+  ['Quelle machine simple aide à soulever une charge avec une barre et un appui ?', 'Le levier', ['La poulie', 'La vis', 'La roue'], 'Comme une balançoire à bascule.'],
+  ['Combien de temps la Terre met-elle pour faire le tour du Soleil ?', 'Environ un an', ['Un jour', 'Un mois', 'Dix ans'], 'C’est ce qui fait les saisons revenir.'],
+  ['Quel organe pompe le sang dans le corps ?', 'Le cœur', ['Les poumons', 'L’estomac', 'Le cerveau'], 'Tu le sens battre.'],
+  ['Pourquoi a-t-on le jour et la nuit ?', 'La Terre tourne sur elle-même', ['Le Soleil s’éteint', 'La Lune cache le Soleil', 'Les nuages bougent'], 'Un tour complet prend 24 heures.'],
+];
+const ENERGY = [['Le vent', 0], ['Le pétrole', 1], ['Le soleil', 0], ['Le charbon', 1], ['L’eau d’une rivière', 0], ['Le gaz naturel', 1], ['La biomasse (le bois qui repousse)', 0], ['L’uranium', 1]];
+const CIT = [
+  ['Au Québec, à quel âge peut-on voter aux élections ?', '18 ans', ['12 ans', '16 ans', '21 ans'], 'C’est l’âge de la majorité.'],
+  ['Comment appelle-t-on les personnes élues à l’Assemblée nationale ?', 'Les députés', ['Les juges', 'Les maires', 'Les ministres seulement'], 'Chacun représente une circonscription.'],
+  ['Quel document protège les droits et libertés au Québec depuis 1975 ?', 'La Charte des droits et libertés de la personne', ['Le Code de la route', 'La Constitution des États-Unis', 'Le Code civil'], 'Son nom contient le mot « Charte ».'],
+  ['Dans un bon dialogue, que fait-on ?', 'On écoute l’autre et on donne ses raisons', ['On coupe la parole', 'On crie plus fort', 'On se moque'], 'Chacun a son tour de parole.'],
+  ['Qui dirige une municipalité ?', 'Le maire ou la mairesse, avec le conseil municipal', ['Le premier ministre du Canada', 'La directrice de l’école', 'Le juge'], 'Il ou elle est élu par les citoyens de la ville.'],
+  ['Quelle est la langue officielle du Québec ?', 'Le français', ['L’anglais', 'L’espagnol', 'L’inuktitut'], 'La Charte de la langue française date de 1977.'],
+];
+const ENG = [
+  ['How do you say « chien » in English?', 'dog', ['cat', 'bird', 'horse'], 'Woof!'],
+  ['Choose: « She ___ to school every day. »', 'goes', ['go', 'going', 'gone'], 'With « she », add -es.'],
+  ['What is the opposite of « hot »?', 'cold', ['warm', 'big', 'fast'], 'Think of winter.'],
+  ['How do you say « mercredi » in English?', 'Wednesday', ['Tuesday', 'Thursday', 'Monday'], 'The middle of the week.'],
+  ['Choose: « They ___ playing hockey. »', 'are', ['is', 'am', 'be'], 'With « they », use « are ».'],
+  ['What colour is the sky on a sunny day?', 'blue', ['green', 'red', 'brown'], 'Look up!'],
+];
+const bank = B => { let a = []; return () => { if (!a.length) a = mix(B); const [q, r, l, h] = a.pop(); return { q, r, l, h }; }; };
 const GAMES = [
   { id: 'barrage', name: 'Construire le barrage', rounds: 5, start: dam, bubble(S, g) { for (let x = 0; x < 4; x++) for (let y = 0; y < 3; y++) toy(S, g, 'box', (x + y) % 2 ? '#c9b4ea' : '#a88ad8', (x - 1.5) * .14, (y - 1) * .13, 0, .125, .115, .16); toy(S, g, 'box', '#6a8aff', 0, -.04, -.18, .6, .24, .16, GL); } },
   { id: 'campagnes', name: 'Allumer les campagnes', rounds: 6, start: S => canoe(S, { min: -5, max: 5, bulb: true, go: s => `Allume la ferme au point ${s}.`, where: 'À quel point brille la ferme ?', block: 'Un lac ! On passe à côté.' }), bubble(S, g) { toy(S, g, 'sph', '#fff0b0', 0, .08, 0, .34, .34, .34, GL); toy(S, g, 'cyl', '#c9b0e8', 0, -.14, 0, .16, .14, .16, { m: { metalness: .8 } }); for (let i = 0; i < 6; i++) toy(S, g, 'sph', '#ff9af4', Math.sin(i * 1.05) * .34, Math.sin(i * 2) * .1, Math.cos(i * 1.05) * .34, .05, .05, .05, GL); } },
@@ -87,10 +129,16 @@ const GAMES = [
   { id: 'defi', name: 'FlashMath Défi', rounds: 12, clock: true, start: S => crystals(S, () => (Math.random() < .5 ? mul : div)()), bubble(S, g) { sign(S, g, '×', .12, .6); sign(S, g, '÷', -.16, .6); const t = new S.THREE.Mesh(new S.THREE.TorusGeometry(.35, .025, 10, 48), new S.THREE.MeshBasicMaterial({ color: '#ff9af4', toneMapped: false })); g.add(t); } },
   { id: 'jumelles', name: 'Fractions jumelles', rounds: 5, start: S => crystals(S, (r, lv) => twins(lv)), bubble(S, g) { for (const s of [-1, 1]) { toy(S, g, 'sph', '#c08aff', s * .16, .12, 0, .2); toy(S, g, 'pill', '#f0d8ff', s * .16, 0, 0, .24, .04, .06, GL); toy(S, g, 'sph', '#8a5aff', s * .16, -.13, 0, .2); } } },
   { id: 'amethystes', name: 'La pluie d’améthystes', rounds: 8, start: S => crystals(S, HUNT), bubble(S, g) { gem(S, g, 6, .22); gem(S, g, 1, 0); } },
+  { id: 'francais', name: 'L’atelier de français', rounds: 8, start: S => quiz(S, bank(FRA)), bubble(S, g) { toy(S, g, 'box', '#f4f0ff', 0, 0, 0, .44, .32, .06); toy(S, g, 'box', '#c46aff', 0, 0, -.04, .48, .36, .04); toy(S, g, 'cyl', '#ffd75a', .2, .12, .1, .025, .38, .025, { rz: .6 }); } },
+  { id: 'temps-verbes', name: 'Imparfait ou futur ?', rounds: 10, start: S => sorting(S, { q: 'À quel temps est ce verbe ?', gates: ['L’imparfait', 'Le futur simple'], cards: TENSES }), bubble(S, g) { for (let i = 0; i < 3; i++) toy(S, g, 'pill', ['#ff8af0', '#a06aff', '#e0b0ff'][i], 0, -.12 + i * .12, 0, .5 - i * .08, .08, .1, { glow: 1 }); } },
+  { id: 'sciences', name: 'Le labo des sciences', rounds: 8, start: S => quiz(S, bank(SCI)), bubble(S, g) { toy(S, g, 'sph', '#ffd75a', 0, 0, 0, .2, .2, .2, { glow: 1 }); for (let i = 0; i < 3; i++) { const t = new S.THREE.Mesh(new S.THREE.TorusGeometry(.18 + i * .09, .01, 8, 40), new S.THREE.MeshBasicMaterial({ color: '#c99aff', toneMapped: false })); t.rotation.x = P / 2; g.add(t); toy(S, g, 'sph', S.C.ring[i], .18 + i * .09, 0, 0, .05, .05, .05, { glow: 1 }); } } },
+  { id: 'energie', name: 'Renouvelable ou pas ?', rounds: 8, start: S => sorting(S, { q: 'Cette source d’énergie est…', gates: ['Renouvelable', 'Non renouvelable'], cards: ENERGY }), bubble(S, g) { toy(S, g, 'cyl', '#f0e8ff', 0, -.05, 0, .04, .5, .04); for (let i = 0; i < 3; i++) toy(S, g, 'pill', '#ffffff', Math.sin(i * 2.09) * .12, .2 + Math.cos(i * 2.09) * .12, .03, .05, .24, .03, { rz: i * 2.09 }); } },
+  { id: 'citoyens', name: 'Culture et citoyenneté', rounds: 6, start: S => quiz(S, bank(CIT)), bubble(S, g) { toy(S, g, 'box', '#8a5ae0', 0, -.08, 0, .42, .34, .3); toy(S, g, 'box', '#ffffff', 0, .2, 0, .2, .24, .015, { glow: 1, rz: .12 }); } },
+  { id: 'english', name: 'English Corner', rounds: 6, start: S => quiz(S, bank(ENG)), bubble(S, g) { toy(S, g, 'sph', '#ff8af0', -.12, 0, 0, .22, .18, .1); toy(S, g, 'sph', '#8a5aff', .14, .06, 0, .2, .16, .1); toy(S, g, 'cone', '#ff8af0', -.2, -.12, 0, .06, .1, .06); } },
   { id: 'grand', name: 'Le grand quiz de 6e', rounds: 12, start: S => quiz(S, feed(BANK, GEN)), bubble(S, g) { solid(S, g, new S.THREE.IcosahedronGeometry(.26, 0), '#d06aff'); for (let i = 0; i < 8; i++) toy(S, g, 'sph', '#fff', Math.sin(i * .785) * .36, Math.cos(i * 1.57) * .1, Math.cos(i * .785) * .36, .04, .04, .04, GL); } },
 ];
 /* Fredja: a cream bear cub with chocolate points and blue eyes */
 const fredja = ({ T, ticks, group }) => { const X = T.THREE, f = new X.Group(); group.add(f); const M = c => new X.MeshStandardMaterial({ color: c, roughness: .9 }), cream = M('#f3e4c8'), choc = M('#4a2c1c'), blue = new X.MeshStandardMaterial({ color: '#3a9aff', roughness: .1 }), bow = M('#a04aff'), ball = (m, sx, sy, sz, x, y, z) => { const b = new X.Mesh(T.GEOS.sph, m); b.scale.set(sx, sy, sz); b.position.set(x, y, z); f.add(b); return b; };
   ball(cream, .5, .56, .44, 0, .34, 0); ball(cream, .42, .4, .4, 0, .78, 0); ball(choc, .2, .16, .16, 0, .73, .17); ball(choc, .06, .05, .05, 0, .77, .25); for (const s of [-1, 1]) { ball(choc, .15, .15, .08, s * .15, .98, 0); ball(blue, .07, .08, .04, s * .085, .84, .175); ball(choc, .17, .15, .24, s * .15, .09, .12); ball(choc, .13, .26, .13, s * .26, .42, .06); ball(bow, .13, .1, .06, s * .07, .58, .2); } ball(bow, .06, .06, .06, 0, .58, .22);
   let last = globalThis.__hallRight | 0, hop = 0; ticks.push((t, dt) => { const st = globalThis.__hallRight | 0; if (st !== last) { last = st; hop = 1; } hop = Math.max(0, hop - dt * .7); const x = -3.5 + Math.sin(t * .23) * .5, z = .1 + Math.sin(t * .17) * 1.1; f.position.set(x, Math.abs(Math.sin(t * (hop ? 8 : 5))) * (.03 + hop * .45), z); f.rotation.y = Math.atan2(-x, 2.2 - z) + (hop ? t * 6 * hop : 0); f.rotation.z = Math.sin(t * 5) * .04; }); };
-export const mount = ctx => mountHall(ctx, { id: 'flash', seed: 277, title: 'La Salle des 6e', sub: '6e année · Mathématique · Univers social', hud: 'La Salle des 6e · choisis un monde dans sa bulle · chaque étoile gagnée s’allume dans le ciel · la porte derrière toi ramène à la rue', col: COL, figure: HEART, games: GAMES, extra: fredja });
+export const mount = ctx => mountHall(ctx, { id: 'flash', seed: 277, title: 'La Salle des 6e', sub: '6e année · Maths · Français · Sciences · Univers social · Citoyenneté · English', hud: 'La Salle des 6e · choisis un monde dans sa bulle · chaque étoile gagnée s’allume dans le ciel · la porte derrière toi ramène à la rue', col: COL, figure: HEART, games: GAMES, extra: fredja });
