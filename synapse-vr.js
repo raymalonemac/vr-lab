@@ -28,6 +28,7 @@ import { Harmony, Synth, rgbOfPc } from './synapse-engine.js';
 import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX, MAX_BARS } from './synapse-transport.js';
 import * as UI from './synapse-ui.js';
 import { movable } from './panel-move.js';
+import { synapseWorld } from './synapse-world.js';
 import {
   NEBULA, VOICE_ART, VOICE_GLYPHS, PULSE_ART, PULSE_GLYPHS,
   rateArt, octsArt, heightArt, heightGlyph, spreadArt, spreadGlyph,
@@ -137,7 +138,7 @@ function grow(p, dir, len, depth, out) {
   out.push({ pts, depth, ph: Math.random() * 6.28 });
 }
 
-export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => k, watching = () => false }) {
+export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => k, watching = () => false, low = false }) {
   const group = new THREE.Group();
   group.visible = false;                 /* nobody is in here until they are */
   scene.add(group);
@@ -2170,6 +2171,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const _cw = new THREE.Vector3();
   let _lastPaint = -1;
   function update(t, dt = 0.016, hovered = null, raycaster = null) {
+    if (world) world(t, dt);
     if (clock.visible) clock.quaternion.copy(camera.quaternion);
 
     /* The console is read from the room's own ray — the same one that
@@ -2605,6 +2607,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   }
 
   neurons.forEach(n => { n.mesh.userData.onSelect = () => { hold(n); }; });
+  const world = synapseWorld(THREE, { group, neurons, low });   /* the place around it: membrane, far forest, bubbles */
 
   return {
     group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
