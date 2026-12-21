@@ -4109,9 +4109,12 @@ function openPlaces() {
   const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); i.textContent = icon; b.append(i, document.createTextNode(name));
     if (wide) b.className = 'wide'; if (to === here) b.classList.add('here');
     b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; depart(to); }); grid.append(b); };
-  tile('🏙️', 'La rue', 'ville', true); if (voixMine()) { tile('🚁', 'Drone', 'drone', false); tile('🚗', 'Voiture', 'car', false); }
-  for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) tile(icon, name, to, false);
-  for (const [icon, name, to] of placesMap.country) if (to !== 'anneaux' || voixMine()) tile(icon, name, 'pays:' + to, false);
+  /* the classrooms first, from 1re to 6e; then every other place in alphabetical order */
+  const all = [['🏙️', 'La rue', 'ville', true]]; if (voixMine()) all.push(['🚁', 'Drone', 'drone'], ['🚗', 'Voiture', 'car']);
+  for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) all.push([icon, name, to]);
+  for (const [icon, name, to] of placesMap.country) if (to !== 'anneaux' || voixMine()) all.push([icon, name, 'pays:' + to]);
+  const grade = n => { const m = /^Salle (?:de|des) (\d)/.exec(n); return m ? +m[1] : 0; }, seen = new Set();
+  all.filter(t => !seen.has(t[2]) && seen.add(t[2])).sort((A, B) => { const a = grade(A[1]), b = grade(B[1]); if (a || b) return (a || 99) - (b || 99); return A[1].localeCompare(B[1], 'fr', { sensitivity: 'base' }); }).forEach(t => tile(t[0], t[1], t[2], !!t[3]));
   const fit = () => { const n = grid.children.length + 1, w = innerWidth, h = innerHeight - 60; let best = 8, bs = 0; for (let c = 5; c <= 16; c++) { const r = Math.ceil(n / c), t = Math.min(w / c, h / r * 1.15); if (t > bs) { bs = t; best = c; } } grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`; grid.style.gridAutoRows = 'minmax(0, 1fr)'; };
   fit(); openPlaces.fit = fit; placesEl.hidden = false;
 }
