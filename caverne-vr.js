@@ -29,20 +29,30 @@ export function mount(ctx) {
   const grain = (() => { const n = 256, d = new Uint8Array(n * n * 4), h = new Float32Array(n * n), lat = (f, sd) => { const L = Array.from({ length: f * f }, (_, i) => { const q = Math.sin(i * 127.1 + sd * 311.7) * 43758.5; return q - Math.floor(q); }); return (x, y) => { const X = x * f / n, Y = y * f / n, i = Math.floor(X), j = Math.floor(Y); let u = X - i, v = Y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const q = (a, b) => L[(b % f) * f + a % f]; return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; }; };
     let a = .5; for (const f of [6, 13, 29, 61, 127]) { const L = lat(f, f); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = L(x, y); h[y * n + x] += a * (f === 13 ? q * q : q); } a *= .56; } for (let i = 0; i < n * n; i++) { const y = (i / n) | 0, x = i % n, v = h[i]; d[i * 4] = Math.min(255, v * 215); d[i * 4 + 1] = Math.max(0, Math.min(255, 128 + (h[y * n + (x + 1) % n] - v) * 760)); d[i * 4 + 2] = Math.max(0, Math.min(255, 128 + (h[((y + 1) % n) * n + x] - v) * 760)); d[i * 4 + 3] = 255; }
     const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = lite ? 2 : 8; t.needsUpdate = true; return t; })();
-  const rock = new THREE.ShaderMaterial({ defines: FLAT ? {} : low ? { DET: 1 } : { DET: 2 }, uniforms: { grain: { value: grain }, t: T, glow: GLOW }, vertexShader: 'attribute vec3 lit, alb; attribute vec4 nrm; varying vec3 vP, vN, vL, vA; varying float vO; void main() { vP = (modelMatrix * vec4(position, 1.)).xyz; vN = nrm.xyz; vO = nrm.w; vL = lit * lit * 4. * (.4 + .6 * vO); vA = pow(alb, vec3(2.2)); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
-    fragmentShader: `varying vec3 vP, vN, vL, vA; varying float vO; uniform sampler2D grain; uniform float t, glow;
+  /* real-looking limestone (tools/cave/rock.py): its colour, and its relief (normal in r g, height in b), laid on from three sides */
+  const rockTex = (f, srgb) => { const t = new THREE.TextureLoader().load(new URL(`./cave/${f}?v=1`, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lite ? 2 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const rockA = FLAT ? null : rockTex('rock_a.jpg', true), rockN = FLAT ? null : rockTex('rock_n.jpg', false);
+  const rock = new THREE.ShaderMaterial({ defines: FLAT ? {} : low ? { DET: 1 } : { DET: 2 }, uniforms: { grain: { value: grain }, rockA: { value: rockA }, rockN: { value: rockN }, t: T, glow: GLOW }, vertexShader: 'attribute vec3 lit, alb; attribute vec4 nrm; varying vec3 vP, vN, vL, vA; varying float vO; void main() { vP = (modelMatrix * vec4(position, 1.)).xyz; vN = nrm.xyz; vO = nrm.w; vL = lit * lit * 4. * (.4 + .6 * vO); vA = pow(alb, vec3(2.2)); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
+    fragmentShader: `varying vec3 vP, vN, vL, vA; varying float vO; uniform sampler2D grain, rockA, rockN; uniform float t, glow;
 void main() { vec3 N = normalize(vN), E = cameraPosition - vP; float D = length(E), h = .5; vec3 V = E / D;
 #ifdef DET
   vec3 w = pow(abs(N), vec3(4.)); w /= w.x + w.y + w.z; vec3 q = vP * .30; vec3 a = texture2D(grain, q.zy).rgb, b = texture2D(grain, q.xz).rgb, c = texture2D(grain, q.xy).rgb; h = a.r * w.x + b.r * w.y + c.r * w.z; vec3 d = vec3(0., a.b - .5, a.g - .5) * w.x + vec3(b.g - .5, 0., b.b - .5) * w.y + vec3(c.g - .5, c.b - .5, 0.) * w.z; float k = smoothstep(26., 4., D);
 #if DET > 1
   q *= 4.3; a = texture2D(grain, q.zy).rgb; b = texture2D(grain, q.xz).rgb; c = texture2D(grain, q.xy).rgb; float f = smoothstep(18., 2., D); h = mix(h, h * .6 + .4 * (a.r * w.x + b.r * w.y + c.r * w.z), f); d += f * .8 * (vec3(0., a.b - .5, a.g - .5) * w.x + vec3(b.g - .5, 0., b.b - .5) * w.y + vec3(c.g - .5, c.b - .5, 0.) * w.z);
 #endif
-  N = normalize(N - d * 2.7 * k);   /* deep relief: every bump and fracture of the stone */
+  N = normalize(N - d * 2.0 * k);   /* deep relief: every bump of the stone */
+  vec3 qa = vP * .42; vec4 na = texture2D(rockN, qa.zy), nb = texture2D(rockN, qa.xz), nc = texture2D(rockN, qa.xy); vec3 dd = vec3(0., na.g - .5, na.r - .5) * w.x + vec3(nb.r - .5, 0., nb.g - .5) * w.y + vec3(nc.r - .5, nc.g - .5, 0.) * w.z;
+  float kk = smoothstep(16., 2., D); N = normalize(N - dd * 2.4 * kk); h = mix(h, na.b * w.x + nb.b * w.y + nc.b * w.z, .55);   /* the cracks, pits and grain of real limestone */
+  vec3 RA = pow(texture2D(rockA, qa.zy).rgb * w.x + texture2D(rockA, qa.xz).rgb * w.y + texture2D(rockA, qa.xy).rgb * w.z, vec3(2.2)) / vec3(.40, .32, .23);
 #endif
   float nv = max(dot(N, V), 0.), side = 1. + .9 * dot(N - normalize(vN), vec3(.4, .7, .3)), up = normalize(vN).y;
   /* the stone itself, as in a real limestone cave: beds of ochre, grey and cream laid in layers, white calcite run down the walls where water has flowed, the hollows deep and dark */
   float bed = texture2D(grain, vec2(vP.y * .11 + texture2D(grain, vP.xz * .012).r * .5, .37)).r, run = smoothstep(.55, .85, texture2D(grain, vec2((vP.x + vP.z) * .35, vP.y * .025)).g) * (1. - abs(up)), big = texture2D(grain, vP.xz * .02 + vP.y * .01).g;
-  vec3 alb = vA * mix(vec3(.78, .7, .62), vec3(1.12, .98, .84), bed) * mix(vec3(.92, .95, 1.), vec3(1.08, .98, .86), big); alb = mix(alb, vec3(.92, .9, .86) * dot(vA, vec3(.4)) * 2.2, run * .55);
+  vec3 alb = vA * mix(vec3(.78, .7, .62), vec3(1.12, .98, .84), bed) * mix(vec3(.92, .95, 1.), vec3(1.08, .98, .86), big);
+#ifdef DET
+  alb *= mix(vec3(1.), mix(vec3(dot(RA, vec3(.33))), RA, .6), .75 * kk + .1);
+#endif
+  alb = mix(alb, vec3(.92, .9, .86) * dot(vA, vec3(.4)) * 2.2, run * .55);
   alb = mix(alb, vec3(dot(alb, vec3(.333))), .32);   /* stone is not that orange */
   float cav = pow(clamp(h, 0., 1.), 1.6), ao = .28 + 1.05 * cav; vec3 L = pow(vL, vec3(1.25)) * .95;
   vec3 col = alb * L * ao * side; col *= mix(vec3(.82, .88, 1.), vec3(1.), smoothstep(.0, .5, dot(L, vec3(.33))));   /* cool in the shadows */
@@ -106,6 +116,12 @@ void main() { vec3 V = normalize(cameraPosition - vP); vec2 p = vP.xz; float a =
       hit.userData = { hover: 0, onSelect: () => { if (o.at) return; o.at = T.value || .01; hit.visible = false; found++; chime(found); click(); tell(found >= 12 ? 'Les douze gemmes !' : `${found} / 12`, x, y + 1.75, z); } }; keys.push(hit); });
     b.into(group, { wood: std({ roughness: .85 }), iron: std({ roughness: .5, metalness: .5 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) });
     if (!FLAT) { const S = spooks(THREE, { lite }), bats = Array.from({ length: low ? 3 : 6 }, (_, i) => { const o = S.bat(); o.g.scale.setScalar(1.3); group.add(o.g); return { ...o, k: i * 2.1, r: 7 + i * 1.6 }; }); ticks.push(t => { const on = Math.hypot(me.x - 2, me.z + 80) < 45; for (const o of bats) { o.g.visible = on; if (!on) continue; const a = t * .55 + o.k; o.g.position.set(2 + Math.cos(a) * o.r, 4.5 + Math.sin(t * .9 + o.k) * 2, -80 + Math.sin(a) * o.r * .75); o.g.rotation.y = -a + P; o.flap(t + o.k); } }); }
+    /* loose stone along the foot of the walls: boulders fallen from the roof, and rubble, where nobody walks */
+    if (!FLAT) { const geo = (() => { const g = new THREE.IcosahedronGeometry(1, lite ? 1 : 2), q = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const k = 1 + .22 * Math.sin(v.x * 3.1 + 1) * Math.sin(v.y * 2.7 + 2) + .14 * Math.sin(v.z * 5.3 + v.x * 2) + (v.y < -.3 ? -.25 * (v.y + .3) : 0); v.multiplyScalar(k); v.y = Math.max(v.y, -.55); q.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; })();
+      const n = lite ? 180 : 420, stones = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map: rockA, color: '#b8a894', roughness: .88, envMapIntensity: .3 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Sv = new THREE.Vector3(), Pv = new THREE.Vector3(); let c = 0;
+      for (let tries = 0; tries < 60000 && c < n; tries++) { const x = map.x + rnd() * map.w * map.s, z = map.z + rnd() * map.h * map.s; if (!ok(x, z)) continue; const big = rnd() < .18, e = big ? .7 : 1.1; let edge = false, open = 0; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!ok(x + dx * e, z + dz * e)) edge = true; if (ok(x + dx * 3.2, z + dz * 3.2)) open++; } if (!edge || open < 3) continue;   /* against a wall, never across a passage */
+        const s = big ? .4 + rnd() * .45 : .08 + rnd() * .2; Sv.set(s * (.8 + rnd() * .5), s * (.55 + rnd() * .4), s * (.8 + rnd() * .5)); Q.setFromEuler(E.set(rnd() * .4, rnd() * 6.3, rnd() * .4)); Pv.set(x, heightAt(x, z) + Sv.y * .25, z); M.compose(Pv, Q, Sv); stones.setMatrixAt(c, M); stones.setColorAt(c, new THREE.Color().setHSL(.08 + rnd() * .04, .12 + rnd() * .12, .55 + rnd() * .3)); c++; }
+      stones.count = c; stones.raycast = () => {}; group.add(stones); }
     ready = true; };
 
   R.exitDoor(0, 6.86, P, { color: '#4a3220', label: 'La montagne', go: ctx.leave }); R.build();
