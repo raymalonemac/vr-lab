@@ -10,6 +10,7 @@
    seat…); what moves in each is a handful of instances stepped every frame.
    Every word in them is French.
    --------------------------------------------------------------------------- */
+import { glowGolf } from './glow-golf.js';
 import { fireflies } from './fireflies.js';
 import { prop } from './props.js';
 import { pond, cascade, caustics, sea, dome, skyLid, gardenWall, garden } from './room-wonders.js';
@@ -182,9 +183,9 @@ const ROOMS = {
       const st = swarm(T, 12, 'sph', false); st.mesh.material.transparent = true; st.mesh.material.opacity = .10; st.mesh.material.depthWrite = false; for (let i = 0; i < 12; i++) st.col(i, '#ffffff'); T.ticks.push(t => { for (let i = 0; i < 12; i++) { const u = (t * .25 + i / 12) % 1; st.set(i, -3.4 + Math.sin(i * 3) * .9 + Math.sin(t + i) * .1, 1.3 + u * 1.8, -hd + 1.4 + Math.cos(i * 2) * .4, .2 + u * .5, .2 + u * .5, .2 + u * .5); } st.up(); });
       for (const z of [-1.5, 2]) { T.pend(-2, z, 2.6, '#3a2412'); T.pend(2, z, 2.6, '#3a2412'); } T.tune([[294, 370, 440], [392, 494, 587], [330, 415, 494], [294, 370, 440]], 'triangle', 1.6, .016); } },
   /* ------------------------------------------------ MINI-GOLF FLUO ------------------------------------------------ */
-  minigolf: { W: 14, D: 18, H: 3.8, seed: 367, door: '#1a0a2a', sky: [0x8a5cff, 0x10062a, .5], hud: 'Mini-golf Cosmos · tout brille dans le noir · les balles font le parcours toutes seules : suis-les !',
+  minigolf: { W: 14, D: 18, H: 3.8, seed: 367, door: '#1a0a2a', sky: [0x8a5cff, 0x10062a, .5], hud: 'Glow Golf · appuie sur « Je joue ! » au pupitre, puis deux fois sur ta balle : une fois pour la force, une fois pour frapper',
     shell: T => ({ floor: T.floor('tile', '#0e0820', '#160c30', 2), ceil: '#06030e', wall: T.wall('#0c0620', '#1a0c3a') }),
-    make(T) { const { put, at, pool, halo, hw, hd, pick, rnd } = T, NE = ['#ff4fd8', '#39e6ff', '#c8ff3a', '#ff7a3a', '#b98cff', '#ffe14a'];
+    make(T, ctx) { const { put, at, pool, halo, hw, hd, pick, rnd } = T, NE = ['#ff4fd8', '#39e6ff', '#c8ff3a', '#ff7a3a', '#b98cff', '#ffe14a'];
       const hole = (x, z, w, d, c, cx, cz) => { put('box', 'cloth', w, .05, d, x, .03, z, '#1d7a42'); for (const [dx, dz, ww, dd] of [[0, -d / 2, w + .12, .12], [0, d / 2, w + .12, .12], [-w / 2, 0, .12, d], [w / 2, 0, .12, d]]) { put('box', 'gloss', ww, .15, dd, x + dx, .08, z + dz, '#2a1a44'); put('cyl', 'glow', .03, Math.max(ww, dd) - .05, .03, x + dx, .16, z + dz, c, ww > dd ? 0 : P / 2, 0, ww > dd ? P / 2 : 0); } put('cyl', 'plain', .13, .012, .13, x + cx, .056, z + cz, '#050505'); put('cyl', 'metal', .145, .008, .145, x + cx, .056, z + cz, '#e8ecf0'); put('cyl', 'gloss', .014, 1.1, .014, x + cx, .6, z + cz, '#f4f4f4'); put('box', 'cloth', .26, .17, .008, x + cx + .135, 1.05, z + cz, c); pool(x, .012, z, w + 1, d + 1, c, .25); T.R.bulb(x, 3.2, z, '#f4f0ff', .9, true, 1.1); };
       const planet = (c, k) => { const t = T.tex(256, 128, (g, W, H2) => { const base = new T.THREE.Color(c); g.fillStyle = '#' + base.clone().multiplyScalar(.35).getHexString(); g.fillRect(0, 0, W, H2); for (let b = 0; b < 9; b++) { g.fillStyle = (b + k) % 2 ? c : '#' + base.clone().lerp(new T.THREE.Color('#ffffff'), .35).getHexString(); g.globalAlpha = .35 + ((b * 37 + k * 11) % 10) / 20; const y = (b + .3 * Math.sin(b * 3 + k)) * H2 / 9; g.beginPath(); for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x * .05 + b + k) * 4); g.lineTo(W, y + 10); g.lineTo(0, y + 10); g.fill(); } g.globalAlpha = 1; if (k % 2) { g.fillStyle = '#fff'; g.globalAlpha = .5; g.beginPath(); g.ellipse(W * .6, H2 * .55, 14, 8, 0, 0, 7); g.fill(); g.globalAlpha = 1; } });
         const m = new T.THREE.Mesh(new T.THREE.SphereGeometry(1, 32, 20), new T.THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .75, roughness: .6 })); m.raycast = () => {}; return m; };
@@ -197,9 +198,9 @@ const ROOMS = {
       for (let i = 0; i < 9; i++) { const a = rnd() * 6.3, y = 1.4 + rnd() * 1.6, s = .5 + rnd() * .9, onW = i % 2, x = onW ? (rnd() < .5 ? -1 : 1) * (hw - .1) : -6 + rnd() * 12, z = onW ? -8 + rnd() * 14 : -hd + .1; const c = pick(NE), pl = planet(c, i); pl.scale.setScalar(s * .5); pl.position.set(x - (onW ? Math.sign(x) * s * .6 : 0), y, z + (onW ? 0 : s * .6)); pl.rotation.set(.3, rnd() * 6, .2); T.group.add(pl); if (i % 3 === 0) { const rg = new T.THREE.Mesh(new T.THREE.TorusGeometry(1.55, .05, 6, 48), new T.THREE.MeshBasicMaterial({ color: pick(NE), toneMapped: false })); rg.rotation.x = 1.25; rg.raycast = () => {}; pl.add(rg); } }   /* real round planets, painted to glow under the black light */
       for (let i = 0; i < 40; i++) put('sph', 'glow', .05, .05, .05, -7 + rnd() * 14, 3.7, -9 + rnd() * 18, pick(['#fff', '#39e6ff', '#ff4fd8']));
       T.counter(-3, 7.4, P, 3, '#1a0c3a', '#c8ff3a'); for (let i = 0; i < 6; i++) put('cyl', 'glow', .03, .9, .03, -4.2 + i * .2, 1.5, 7.3, pick(NE), .2); T.guy(-3, 8.1, P, { grown: 1, top: '#c8ff3a' }); T.guy(-2.6, 5.4, 1, { s: .7, top: '#ff4fd8' }); T.guy(2.4, 5.6, -1, { top: '#39e6ff' }); bench(T, -5.8, 7, -P / 2, 2, '#1a0c3a'); bench(T, 5.8, 7, P / 2, 2, '#1a0c3a');
-      T.neon('MINI-GOLF COSMOS', '#c8ff3a', 6, 0, 3.2, -hd, 0); T.neon('TROU 1', NE[0], 1.4, -hw, 2.6, -4, P / 2); T.neon('VOLCAN', '#ff7a3a', 1.6, hw, 2.6, -4, -P / 2);
+      T.neon('GLOW GOLF', '#c8ff3a', 5, 0, 3.2, -hd, 0); T.golf = glowGolf(T, ctx && ctx.net);   /* the real game: glow-golf.js */ T.neon('TROU 1', NE[0], 1.4, -hw, 2.6, -4, P / 2); T.neon('VOLCAN', '#ff7a3a', 1.6, hw, 2.6, -4, -P / 2);
       const b = swarm(T, 9, 'sph', true), wm = swarm(T, 44, 'box', true); for (let i = 0; i < 9; i++) b.col(i, '#ffffff'); for (let i = 0; i < 44; i++) wm.col(i, i < 4 ? '#8a5a34' : '#f4ead0');
-      T.ticks.push(t => { const u = (t * .12) % 1, v = (t * .12 + .5) % 1; b.set(0, -4 + Math.sin(u * 6) * .6, .1, -.8 - u * 6.2, .09, .09, .09); b.set(1, 0, .1 + (u > .35 && u < .65 ? Math.sin((u - .35) / .3 * P) * 1.6 : 0), -2.8 - u * 4.2, .09, .09, .09); b.set(2, 4 + Math.sin(v * 9) * .8, .1 + (v > .7 ? (v - .7) * 5 : 0), -.8 - v * 3.6, .09, .09, .09); b.set(3, -5.2 + v * 3.8, .1 + Math.sin(v * P) * .5, 3, .09, .09, .09); b.set(4, 1.6 + u * 3.6, .1, 3 + Math.sin(u * 14) * .9, .09, .09, .09);
+      T.ticks.push(t => { const u = (t * .12) % 1, v = (t * .12 + .5) % 1; for (let i = 0; i < 9; i++) b.set(i, 0, -99, 0, 0, 0, 0);   /* the balls that played by themselves: the game has its own now */
         for (let i = 0; i < 4; i++) { const a = t * .8 + i * P / 2, c = Math.cos(a), s = Math.sin(a); wm.set(i, -4 + c * .75, 2 + s * .75, -3.36, .05, 1.5, .04, 0, 0, a + P / 2); for (let j = 0; j < 10; j++) { const r0 = .35 + j * .12; if (j < 9) wm.set(4 + i * 10 + j, -4 + c * r0 - s * .13, 2 + s * r0 + c * .13, -3.38, .26, .018, .014, 0, 0, a + P / 2); else wm.set(4 + i * 10 + j, -4 + c * .83 - s * .255, 2 + s * .83 + c * .255, -3.38, .018, 1.0, .014, 0, 0, a + P / 2); } } b.up(); wm.up(); });
       T.tune([[196, 294, 392], [233, 349, 466], [175, 262, 349]], 'square', 2.6, .008); } },
   /* ------------------------------------------------ ATELIER D'ART ------------------------------------------------ */
@@ -323,8 +324,9 @@ export function mountTown2(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.renderer = ctx.renderer; T.leaveStars = ctx.leaveStars; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
   dress(T, id, S, sh); T.sky(...S.sky);
   T.R.radio(id);
-  try { S.make(T); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
-  T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.game = playIn(T.R, id); T.R.build();
+  try { S.make(T, ctx); } catch (e) { console.warn('town: ' + id + ' is unfinished', e); }
+  T.R.exitDoor(0, T.hd - .04, P, { color: S.door }); T.game = T.golf ? null : playIn(T.R, id); T.R.build();
   const A = T.R.api({ hud: S.hud, start: { x: 0, z: T.hd - 1.7, yaw: 0 } }); if (T.alone) { Object.defineProperty(A, 'alone', { get: T.alone }); A.drift = T.drift; }   /* sitting out among the planets: the lab hides its own things too */
+  if (T.golf) A.follow = T.golf.follow;   /* the others' putts and scores */
   return A;
 }
