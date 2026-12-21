@@ -34,7 +34,7 @@ const bend = (sh, U) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.ve
 export function skinOf(THREE, K, { env = null, map = null, relief = null, rows }) {
   const tex = new THREE.DataTexture(new Float32Array(K.bones.length * 3 * rows * 4), K.bones.length * 3, rows, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
   const U = { uBones: { value: tex }, uLo: { value: new THREE.Vector3(...K.box[0]) }, uHi: { value: new THREE.Vector3(...K.box[1]) }, uGrain: { value: grainOf(THREE) }, uTime: { value: 0 } };
-  const make = near => { const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, envMapIntensity: .55, map: near ? map : null, normalMap: near ? relief : null }); if (relief) m.normalScale.set(1.15, 1.15);
+  const make = near => { const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env, envMapIntensity: 1.05, map: near ? map : null, normalMap: near ? relief : null }); if (relief) m.normalScale.set(1.15, 1.15);
     m.onBeforeCompile = sh => { bend(sh, U); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vKind; varying vec3 vTint; varying vec3 vBind; uniform sampler2D uGrain; uniform float uTime; float gWet, gEye;\nfloat h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }')
       .replace('#include <map_fragment>', `gWet = vKind.a; gEye = step(.02, vKind.b); vec3 hide = vTint;
         #ifdef USE_MAP
@@ -48,7 +48,7 @@ export function skinOf(THREE, K, { env = null, map = null, relief = null, rows }
           vec3 scl = vec3(.10, .065, .045); hide = mix(iris, scl, smoothstep(.52, .58, q)); hide *= smoothstep(.17, .215, slit); }
         #endif
         diffuseColor.rgb = hide;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vKind.r; if (gWet > .02 && gEye < .5) { float w = texture2D(uGrain, vBind.xz * 3.1 + vBind.y * 1.7).b; roughnessFactor = mix(roughnessFactor, .16 + .3 * w, gWet); }')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vKind.r; if (gEye < .5) roughnessFactor = min(roughnessFactor, .34 + .16 * texture2D(uGrain, vBind.xz * 1.3 + vBind.y * .9).g); /* a sheen on the hide, as asked */ if (gWet > .02 && gEye < .5) { float w = texture2D(uGrain, vBind.xz * 3.1 + vBind.y * 1.7).b; roughnessFactor = mix(roughnessFactor, .16 + .3 * w, gWet); }')
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
           vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2. - 1.; float dc = clamp(1.4 - length(vViewPosition) * .16, 0., 1.); mapN.xy = mapN.xy * normalScale + (texture2D(uGrain, vNormalMapUv * 26.).xy * 2. - 1.) * .34 * dc; if (vKind.g > .5) normal = normalize(tbn * mapN);
         #endif`)
