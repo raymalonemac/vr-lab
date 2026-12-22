@@ -333,8 +333,11 @@ def brachio_os():
     # legs: long bones with their knuckles, toes
     for g, (H, K, N, M), r, hd in (('legh', ([-2.7, 4.62, 1.0], [-2.25, 2.55, 1.15], [-2.75, .85, 1.15], [-2.6, .36, 1.15]), .17, 1), ('legf', ([2.5, 5.22, 1.05], [2.3, 2.9, 1.2], [2.55, 1.0, 1.15], [2.62, .36, 1.15]), .145, 0)):
         H, K, N, M = map(A, (H, K, N, M)); mix = lambda a, b, t: a + (b - a) * t
-        c.cone(g, H, mix(H, K, .5), r * 1.15, r * .82, .08); c.cone(g, mix(H, K, .5), mix(H, K, .97), r * .82, r * 1.05, .08); c.ell(g, H, [r * 1.6, r * 1.3, r * 1.6], .08); c.ell(g, mix(H, K, .96) + [.06, 0, .1], [r * 1.25, r * .95, r * .8], .06); c.ell(g, mix(H, K, .96) + [.06, 0, -.1], [r * 1.25, r * .95, r * .8], .06)
-        for o, q in ((-.1, 1.), (.12, .62)): a, b = mix(K, N, .07) + [0, 0, o], mix(K, N, .95) + [0, 0, o * .9]; c.cone(g, a, mix(a, b, .5), r * .92 * q, r * .6 * q, .05); c.cone(g, mix(a, b, .5), b, r * .6 * q, r * .85 * q, .05)
+        def long(a, b, r0, rm, r1, bow, k=.06, n=8):   # Dec 2026: a real long bone: wide at both ends, waisted in the shaft, gently bowed
+            a, b = A(a, float), A(b, float); P_ = [a + (b - a) * (i / n) + A([bow * math.sin(math.pi * i / n), 0, 0]) for i in range(n + 1)]; rr = lambda t: rm + (r0 - rm) * max(0, 1 - t / .3) ** 2 + (r1 - rm) * max(0, (t - .7) / .3) ** 2
+            for i in range(n): c.cone(g, P_[i], P_[i + 1], rr(i / n), rr((i + 1) / n), k)
+        long(H, mix(H, K, .97), r * 1.25, r * .72, r * 1.1, .07 if hd else -.05); c.ell(g, mix(H, K, .12) + [-.12, .05, 0], [r * .7, r * .55, r * .6], .06); c.ell(g, H, [r * 1.6, r * 1.3, r * 1.6], .08); c.ell(g, mix(H, K, .96) + [.06, 0, .1], [r * 1.25, r * .95, r * .8], .06); c.ell(g, mix(H, K, .96) + [.06, 0, -.1], [r * 1.25, r * .95, r * .8], .06)
+        for o, q in ((-.1, 1.), (.12, .62)): a, b = mix(K, N, .07) + [0, 0, o], mix(K, N, .95) + [0, 0, o * .9]; long(a, b, r * 1.0 * q, r * .55 * q, r * .9 * q, -.04 * q, .05, 7)
         c.ell(g, mix(K, N, .06), [r * 1.35, r * .62, r * 1.5], .06); c.ell(g, N, [r * 1.25, r * .75, r * 1.45], .06)
         for a in np.linspace(-.95, .95, 5): b = N + [math.cos(a) * .12, -.12, math.sin(a) * .2]; e = A([M[0] + math.cos(a) * .24, .2, M[2] + math.sin(a) * .3]); c.cone(g, b, e, .062, .058, .03); f = e + [math.cos(a) * .17, -.1, math.sin(a) * .15]; c.ell(g, e, [.075, .07, .07], .03); c.cone(g, e, f, .06, .05, .03); c.cone(g, f, f + [math.cos(a) * .12, -.02, math.sin(a) * .1], .05, .02, .02)
     # the skull: the living head's own outline, thinned, with its windows
