@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v390</span>
+    <span id="t-ver">v391</span>
   </div>
 </div>
 
@@ -4840,24 +4840,26 @@ const placesMap = (() => {
                 [['🖍️', 'Salle de 1re', 'premiere'], ['✏️', 'Salle des 2e', 'deux'], ['📐', 'Salle des 3e', 'trois'], ['🧭', 'Salle des 5e', 'cinq'], ['🌌', 'Salle de 4e', 'quatre'], ['💊', 'Pharmacie', 'pharmacie'], ['🧪', 'Le labo', 'labo'], ['🤸', 'Trampolines', 'trampo'], ['🍣', 'Sushi', 'sushi'], ['🕰️', 'Horloger', 'horloger'], ['📮', 'Poste', 'poste'], ['📺', 'Télé', 'tele'], ['🫧', 'Détente', 'detente']]];
   /* out in the country: you are set down on the spot (city-vr.js, spotOf) */
   const COUNTRY = [['✈️', 'Aéroport', 'aeroport'], ['⛵', 'Embarcadère', 'quai'], ['🎯', 'Anneaux', 'anneaux'], ['🔭', 'Belvédère', 'belvedere'], ['🐄', 'Ferme', 'ferme'], ['👻', 'Manoir', 'manoir'], ['🪨', 'Cavernes', 'cavernes'], ['🚀', 'Fusées', 'fusee'], ['🏥', 'Hôpital', 'hopital'], ['🚒', 'Caserne', 'caserne'], ['🏗️', 'Chantier', 'chantier'], ['⛸️', 'Patinoire', 'patinoire'], ['🎆', 'Grands feux', 'feux']];
-  const CW = 1500, CH = 1460, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  /* Dec 2026: the board is the very sheet the iPhone shows: La rue first (wide), the classrooms 1re to 6e, then every place in alphabetical order, as big tiles filling it all */
+  const CW = 1528, CH = 700, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * CH / CW), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.renderOrder = 60; m.visible = false; m.name = 'places-map'; m.userData.hover = 0; scene.add(m); interactive.push(m);
   let hits = [];
-  const draw = () => { const c = cv.getContext('2d'); hits = []; c.clearRect(0, 0, CW, CH); c.beginPath(); c.roundRect(6, 6, CW - 12, CH - 12, 40); c.fillStyle = 'rgba(8,12,22,0.95)'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#7fd4ff'; c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#eaf6ff'; c.font = '700 46px ' + UI_FACE; c.fillText('Où veux-tu aller ?', CW / 2, 58);
-    c.fillStyle = '#23262c'; c.fillRect(30, 468, CW - 60, 100); c.fillStyle = '#c9a227'; c.fillRect(30, 515, CW - 60, 6);
-    const here = inSpace ? spaceId : 'lab', TH = 172;
-    ROWS.forEach((row, r) => row.forEach(([icon, name, to], i) => { const tw = (CW - 62) / row.length, x = 36 + i * tw, y = [100, 284, 580, 764, 948][r], on = to && (to === 'lab' || SPACES[to]), cur = to === here;
-      c.beginPath(); c.roundRect(x, y, tw - 10, TH, 18); c.fillStyle = cur ? '#1f6f5a' : on ? 'rgba(127,212,255,0.16)' : 'rgba(255,255,255,0.05)'; c.fill(); c.lineWidth = 3; c.strokeStyle = cur ? '#7dffc8' : on ? '#7fd4ff' : '#3a4250'; c.stroke();
-      c.globalAlpha = on ? 1 : .4; c.font = '64px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + (tw - 10) / 2, y + 70); c.font = '600 22px ' + UI_FACE; c.fillStyle = '#eaf6ff'; c.fillText(name, x + (tw - 10) / 2, y + 140, tw - 18); c.globalAlpha = 1;
-      if (on) hits.push({ x, y, w: tw - 10, h: TH, to }); }));
-    const bw = 360, bx = CW / 2 - bw / 2; c.beginPath(); c.roundRect(bx, 480, bw, 76, 22); c.fillStyle = here === 'ville' ? '#1f6f5a' : '#12408a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fd4ff'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 34px ' + UI_FACE; c.fillText('🏙️  La rue', CW / 2, 520); hits.push({ x: bx, y: 480, w: bw, h: 76, to: 'ville' });
-    { const mx = bx + bw + 24, mw = 224; c.beginPath(); c.roundRect(mx, 480, mw, 76, 22); c.fillStyle = here === 'metro' ? '#1f6f5a' : '#5a2a08'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff9a4a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚇  Métro', mx + mw / 2, 520); hits.push({ x: mx, y: 480, w: mw, h: 76, to: 'metro' }); }
-    if (voixMine()) { const dx = 60, dw = 250; c.beginPath(); c.roundRect(dx, 480, dw, 76, 22); c.fillStyle = '#3a2a12'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffb44a'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚁  Drone', dx + dw / 2, 520); hits.push({ x: dx, y: 480, w: dw, h: 76, to: 'drone' });
-      const cx = CW - 60 - dw; c.beginPath(); c.roundRect(cx, 480, dw, 76, 22); c.fillStyle = '#3a1230'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ff7ad8'; c.stroke(); c.fillStyle = '#fff'; c.font = '700 32px ' + UI_FACE; c.fillText('🚗  Voiture', cx + dw / 2, 520); hits.push({ x: cx, y: 480, w: dw, h: 76, to: 'car' }); }   /* the alley's secret, for Ray alone */
-    c.fillStyle = '#9fb4c8'; c.font = '500 26px ' + UI_FACE; c.fillText('Choisis un endroit', CW / 2, CH - 34);
-    COUNTRY.filter(q => q[2] !== 'anneaux' || voixMine()).forEach(([icon, name, to], i) => { const tw = (CW - 62) / 7, x = 36 + (i % 7) * tw, y = 1136 + Math.floor(i / 7) * 126; c.beginPath(); c.roundRect(x, y, tw - 10, 118, 18); c.fillStyle = 'rgba(95,200,110,.2)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#7fe08a'; c.stroke(); c.fillStyle = '#fff'; c.font = '52px ' + UI_FACE; c.fillText(icon, x + 42, y + 62); c.font = '650 27px ' + UI_FACE; c.fillStyle = '#eafff0'; c.fillText(name, x + (tw + 64) / 2, y + 62, tw - 92); hits.push({ x, y, w: tw - 10, h: 118, to: 'pays:' + to }); }); tx.needsUpdate = true; };
+  const list = () => { const all = [['🏙️', 'La rue', 'ville', true]]; if (voixMine()) all.push(['🚁', 'Drone', 'drone'], ['🚗', 'Voiture', 'car']);
+    for (const row of ROWS) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) all.push([icon, name, to]);
+    for (const [icon, name, to] of COUNTRY) if (to !== 'anneaux' || voixMine()) all.push([icon, name, 'pays:' + to]);
+    const grade = n => { const r = /^Salle (?:de|des) (\d)/.exec(n); return r ? +r[1] : 0; }, seen = new Set();
+    return all.filter(t => !seen.has(t[2]) && seen.add(t[2])).sort((A, B) => { const a = grade(A[1]), b = grade(B[1]); if (a || b) return (a || 99) - (b || 99); return A[1].localeCompare(B[1], 'fr', { sensitivity: 'base' }); }); };
+  let cv2 = null; const draw = (title = true, into = cv) => { const c = into.getContext('2d'), CH = into.height; hits = []; c.clearRect(0, 0, CW, CH); c.beginPath(); c.roundRect(3, 3, CW - 6, CH - 6, 34); c.fillStyle = 'rgba(7,11,20,.97)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(150,215,255,.2)'; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; const here = inSpace ? spaceId : 'lab', top = title ? 70 : 14, P = 14, G = 8;
+    if (title) { c.fillStyle = '#e9f4ff'; c.font = '600 36px ' + UI_FACE; c.fillText('Où veux-tu aller ?', CW / 2, 38); const xr = CW - 50; c.beginPath(); c.arc(xr, 38, 26, 0, 7); c.fillStyle = '#0b1017'; c.fill(); c.strokeStyle = 'rgba(150,215,255,.2)'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#7f8c9d'; c.font = '500 26px ' + UI_FACE; c.fillText('✕', xr, 39); hits.push({ x: xr - 30, y: 8, w: 60, h: 60, to: '' }); }
+    const L = list(), n = L.length + 1, w = CW - P * 2, h = CH - top - P; let cols = 8, bs = 0; for (let k = 5; k <= 16; k++) { const r = Math.ceil(n / k), t = Math.min(w / k, h / r * 1.15); if (t > bs) { bs = t; cols = k; } }
+    const rows = Math.ceil(n / cols), tw = (w - G * (cols - 1)) / cols, th = (h - G * (rows - 1)) / rows; let slot = 0;
+    for (const [icon, name, to, wide] of L) { const span = wide ? 2 : 1; if (slot % cols + span > cols) slot += cols - slot % cols; const x = P + (slot % cols) * (tw + G), y = top + Math.floor(slot / cols) * (th + G), ww = tw * span + G * (span - 1), cur = to === here; slot += span;
+      c.beginPath(); c.roundRect(x, y, ww, th, Math.min(18, th * .2)); c.fillStyle = cur ? '#081018' : '#0f1520'; c.fill(); c.lineWidth = cur ? 3 : 1.5; c.strokeStyle = cur ? '#14a394' : 'rgba(150,215,255,.2)'; c.stroke();
+      const fs = Math.min(th * .4, tw * .42); c.font = Math.round(fs) + 'px ' + UI_FACE; c.fillStyle = '#fff'; c.fillText(icon, x + ww / 2, y + th * .4); c.font = '600 ' + Math.round(Math.min(th * .17, 22)) + 'px ' + UI_FACE; c.fillStyle = cur ? '#14a394' : wide ? '#9d86ff' : '#e9f4ff'; c.fillText(name, x + ww / 2, y + th * .8, ww - 8);
+      hits.push({ x, y, w: ww, h: th, to }); }
+    if (into === cv) tx.needsUpdate = true; };
   const goDrone = (what = 'droneSpot') => { if (!voixMine() || !SPACES.ville || flying()) return; const v = built.ville || (built.ville = SPACES.ville()), st = v[what]; if (!st) return;
     if (inSpace && spaceId === 'ville') { fadeTo(.85, () => { faceTheSpace(st); fadeTo(0); }); return; }
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
@@ -4870,10 +4872,10 @@ const placesMap = (() => {
   const show = on => { m.visible = on; if (!on) return; draw(); const p = new THREE.Vector3(), f = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(f); f.y = 0; f.normalize();
     m.position.copy(p).addScaledVector(f, 1.9); m.position.y = p.y - .05; m.rotation.set(0, Math.atan2(-f.x, -f.z), 0); };
   const _mp = new THREE.Vector3(), _mf = new THREE.Vector3(), follow = () => { if (!m.visible || !flying()) return; camera.getWorldPosition(_mp); camera.getWorldDirection(_mf); m.position.copy(_mp).addScaledVector(_mf, 1.9); camera.getWorldQuaternion(m.quaternion); };   /* on a ride the board rides with you */
-  m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); depart(k.to); };
+  m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); if (k.to) depart(k.to); };
   return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, country: COUNTRY, go, follow,
     /* for the phone: the board as a picture, and what lies under a point of it */
-    paint: () => { draw(); return cv; }, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
+    paint: () => { if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = 646; } draw(false, cv2); return cv2; }, list, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
 })();
 addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) phone.toggle(); });
 /* =========================================================================
