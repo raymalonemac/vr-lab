@@ -10,6 +10,7 @@
    seat…); what moves in each is a handful of instances stepped every frame.
    Every word in them is French.
    --------------------------------------------------------------------------- */
+import { AIRPORT } from './airport-rooms.js';
 import { coralBed } from './tank-life.js';
 import { PHONE, OLD } from './lean.js';
 import { glowGolf } from './glow-golf.js';
@@ -330,6 +331,7 @@ const ROOMS = {
       const d = swarm(T, 2, 'box', true); d.col(0, '#f4f1e8'); d.col(1, '#d8201c'); T.ticks.push(t => { const u = (t * .25) % 1, h = Math.abs(Math.sin(u * P * 3)) * (1 - u) * .8; d.set(0, .4 + u * 1.2, .16 + h, 4.6, .3, .3, .3, t * 4 * (1 - u), t * 5 * (1 - u)); d.set(1, .1 + u * .9, .16 + h * .8, 5.1, .3, .3, .3, t * 3 * (1 - u), t * 6 * (1 - u)); d.up(); });
       for (const z of [-4, 0, 4]) T.tube(0, z, 2, 1); T.tune([[330, 415, 494], [370, 440, 554], [294, 370, 440]], 'triangle', 2.4, .014); } },
 };
+Object.assign(ROOMS, AIRPORT({ key, bench }));   /* the airport's hall and its tower (airport-rooms.js) */
 export const TOWN2 = Object.keys(ROOMS);
 export function mountTown2(id, ctx) {
   const S = ROOMS[id], T = kit(ctx, S.seed, S.W, S.D, S.H), sh = S.shell(T); T.low = !!ctx.low; T.camera = ctx.camera; T.renderer = ctx.renderer; T.leaveStars = ctx.leaveStars; T.GEOS = T.R.GEOS; T.ticks = T.R.ticks; T.seat = T.R.seat; T.group = T.R.group;
