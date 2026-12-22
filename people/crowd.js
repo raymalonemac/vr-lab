@@ -157,7 +157,7 @@ export function crowd({ THREE, parent, camera, low = false }) {
       ex(B[THL], L[0], 0, -.075 - side - sway * .9 - kL * .05); rx(B[CAL], L[1]); ex(B[FTL], L[2], p.toe + kL * .25, side * .5); ex(B[THR], R2[0], 0, .075 - side - sway * .9 + kR * .05); rx(B[CAR], R2[1]); ex(B[FTR], R2[2], -p.toe - kR * .25, side * .5);
       y = Math.max(reach(p.R, ...L), reach(p.R, ...R2)) - p.R.dh - Math.abs(side) * .06; lean = p.stoop * .7 + br;
       /* what the hands are up to, changing now and then */
-      if (p.style !== undefined && !p.carry && !p.talk && !p.still) { const n = Math.floor(t / (14 + p.h01[0] * 12) + s * 9); if (p.actN !== n) { p.actN = n; const q0 = Math.sin(n * 91.7 + s * 57) * 1e4, r = q0 - Math.floor(q0); p.act = r < .42 ? p.style : r < .66 ? 0 : r < .8 ? 3 : r < .9 ? 1 : 4; } }
+      if (p.style !== undefined && !p.carry && !p.talk && !p.still) { const n = Math.floor(t / (14 + p.h01[0] * 12) + s * 9); if (p.actN !== n) { p.actN = n; const q0 = Math.sin(n * 91.7 + s * 57) * 1e4, r = q0 - Math.floor(q0); p.act = p.job ? (r < .8 ? p.job : r < .9 ? 0 : 4) : r < .42 ? p.style : r < .66 ? 0 : r < .8 ? 3 : r < .9 ? 1 : 4; } }
       const st = p.act ?? p.style; if (p.ph1) p.ph1.visible = st === 2 && !p.carry && !p.talk; if (p.carry) { arm(B, p.carry, -.25 + wob * .02, .12, 1.45, .05); arm(B, -p.carry, .04, .07, .28, .1); }
       else if (p.talk) { /* one hand speaks at a time, close to the body, the other rests; slow arcs, never a jerk */ const on = flow(t, .23, s) , g = Math.max(0, on) * (.75 + .25 * flow(t, .8, s + .3)), h = Math.max(0, -on) * (.75 + .25 * flow(t, .8, s + .6)), b = flow(t, 1.1, s + .1) * .12; arm(B, 1, -.02 - g * .34, .07 + g * .05, .34 + g * (1.02 + b), .18 + g * .28); arm(B, -1, -.02 - h * .34, .07 + h * .05, .34 + h * (1.02 - b), .18 + h * .28); lean += .02 + (g + h) * .02; twist += on * .06; }
       else if (st === 1) { arm(B, 1, -.3 + br, .1, 1.62, 1.3); arm(B, -1, -.22 + br, .1, 1.5, 1.3); }                              /* arms folded */
@@ -165,6 +165,14 @@ export function crowd({ THREE, parent, camera, low = false }) {
       else if (st === 3) { arm(B, 1, .42, .42, 1.15, 1.0); arm(B, -1, .05 + wob * .02, .07, .28, .12); }                                   /* a hand at the waist */
       else if (st === 5) { const w = Math.sin(t * 7 + s) * .02; arm(B, 1, -.72 + w, .05, .72, .5); arm(B, -1, -.5 + w, .05, 1.0, .35); lean += .08; }                                   /* both hands on a hose */
       else if (st === 4) { arm(B, 1, -.16, .04, .5, .85); arm(B, -1, -.2, .04, .55, .85); }                                   /* hands joined in front */
+      /* Dec 2026: the work that goes with the place: given by the room as job */
+      else if (st === 6) { const u = t * 2.6 + s * 5; arm(B, 1, -.78 + Math.sin(u) * .1, .16 + Math.cos(u) * .1, .62 + Math.sin(u) * .12, .5); arm(B, -1, -.55, .1, .5, .4); lean += .14; twist += Math.sin(u) * .05; }        /* wiping the counter */
+      else if (st === 7) { const u = t * 3.6 + s * 5; arm(B, 1, -.62 + Math.sin(u) * .06, .12, 1.1 + Math.cos(u) * .14, .6); arm(B, -1, -.56, .06, .92, .5); lean += .06; }        /* stirring a pot */
+      else if (st === 8) { const u = t * 11 + s * 7; arm(B, 1, -.5, .08, 1.1 + Math.sin(u) * .05, .6); arm(B, -1, -.5, .08, 1.1 + Math.sin(u + 2.1) * .05, .6); lean += .1; }        /* at the till, keying */
+      else if (st === 9) { const u = Math.sin(t * 1.6 + s * 3); arm(B, 1, -.5 + u * .16, .1, .55, .6); arm(B, -1, -.32 + u * .16, .12, .95, .6); twist += u * .22; lean += .1; }        /* sweeping */
+      else if (st === 10) { const u = t * 9 + s; arm(B, 1, -1.05 + Math.sin(t * .7 + s) * .12, .28, 1.38 + Math.sin(u) * .1, .3); arm(B, -1, -.98, .22, 1.3 + Math.sin(t * .9) * .08, .3); lean += .06; }        /* scissors and comb */
+      else if (st === 11) { arm(B, 1, -.9 + Math.sin(t * 1.3 + s) * .18, .16, .9 + Math.cos(t * 1.7 + s) * .2, .3); arm(B, -1, -.35, .25, 1.5, .9); lean += .03; }        /* painting, the palette in the other hand */
+      else if (st === 12) { const u = Math.sin(t * 2.4 + s * 3); arm(B, 1, -.72 + u * .12, .1, .5 - u * .18, .5); arm(B, -1, -.72 - u * .12, .1, .5 + u * .18, .5); lean += .16 + u * .05; }        /* kneading dough */
       else { arm(B, 1, .03 + wob * .035 + br + twist * .3, .03, .2, .16); arm(B, -1, .03 - wob * .035 - br - twist * .3, .03, .23, .16); }
       if (p.wave > 0) { p.wave -= dt; arm(B, -1, -.2, 1.5, 1.1 + Math.sin(t * 9) * .35, -.9); } }
     B[HIP].position.y = y; B[HIP].position.x = sway; ex(B[HIP], 0, hipYaw, side); ex(B[SP1], lean * .45, -hipYaw * .6 + twist * .25, -side * .75); ex(B[SP2], lean * .35 + br, twist * .4, -side * .45); ex(B[SP3], lean * .1 + br * .8, twist * .35, 0);
