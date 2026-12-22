@@ -101,13 +101,17 @@ export function seaSkin(THREE, { U, FOG, ENV }, kind, { wig = 0, flap = 0, metal
     sardine: `col = mix(vec3(.88, .92, .96), vec3(.16, .3, .42), smoothstep(.0, .05, vL.y)); col += vec3(.25) * (1. - smoothstep(.0, .012, abs(vL.y - .005)));`,
     seahorse: `col = vec3(1., .7, .12) * (.8 + .3 * sin(vL.y * 140.)); col = mix(col, vec3(1., .45, .1), smoothstep(.0, .2, vL.y) * .5);`,
   };
+  /* Dec 2026: what makes a fish look alive up close: a darker back and paler belly, rows of fine scales that catch the light, a real eye (dark, with a gold ring) */
+  const SCALES = `{ vec2 q = vec2(vL.z * 95., vL.y * 95.); q.y += step(.5, fract(q.x * .5)) * .5; float sc = smoothstep(.32, .5, length(fract(q) - .5)); col *= 1. - sc * .13; col *= mix(1.14, .8, smoothstep(-.05, .07, vL.y)); }`;
+  const EYE = (z, y, r) => `{ float d = length(vec2(vL.z - ${z}, vL.y - ${y})); float on = step(.012, abs(vL.x)); col = mix(col, vec3(.85, .62, .18), (1. - smoothstep(${r}, ${r} * 1.25, d)) * on); col = mix(col, vec3(.02), (1. - smoothstep(${r} * .62, ${r} * .78, d)) * on); col = mix(col, vec3(.9), (1. - smoothstep(.0, ${r} * .22, length(vec2(vL.z - ${z} - ${r} * .25, vL.y - ${y} - ${r} * .25)))) * on); }`;
+  const LIFE = { reef: SCALES + EYE('.405', '.03', '.022'), sardine: SCALES + EYE('.43', '.012', '.014') };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; attribute float iK; uniform float uT; varying vec3 vL; varying vec3 vWp; varying float vK;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vL = position; vK = iK; float ph = iP;
       ${wig ? `float wz = smoothstep(.25, -.5, position.z); transformed.x += sin(position.z * 5.2 - uT * (5.5 + fract(ph * 7.) * 2.) + ph * 6.28) * ${wig.toFixed(3)} * wz * wz;` : ''}
       ${flap ? `float ax = abs(position.x); transformed.y += sin(uT * 1.25 + ph * 6.28 - ax * 2.6) * pow(ax, 1.5) * ${flap.toFixed(3)} + sin(uT * 1.25 + ph * 6.28 - ax * 2.6 - 1.2) * ax * (position.z + .1) * .25 * ${flap.toFixed(3)};` : ''}`)
       .replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying vec3 vWp; varying float vK; ${FOG}`).replace('#include <color_fragment>', `#include <color_fragment>\n { vec3 col = diffuseColor.rgb; ${PAINT[kind]} diffuseColor.rgb = col; }`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying vec3 vWp; varying float vK; ${FOG}`).replace('#include <color_fragment>', `#include <color_fragment>\n { vec3 col = diffuseColor.rgb; ${PAINT[kind]} ${LIFE[kind] || ''} diffuseColor.rgb = col; }`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         { vec3 upV = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float sun = max(dot(normal, upV), 0.), fr = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
           float rip = .75 + .5 * caus(vWp.xz * .9, uT);   /* the surface's light, moving over their backs */
