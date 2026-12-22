@@ -42,11 +42,31 @@ function anemone(THREE, low) { const parts = [new THREE.CylinderGeometry(.16, .2
   for (const g of parts) g.deleteAttribute('uv'); const m = mergeGeometries(parts); parts.forEach(g => g.dispose()); return m; }
 
 /* a reef rock: a lumpy stone, its colour mottled with pink coralline crust and green film */
-export function reefRock(THREE, seed = 1, lite = false) { const g0 = new THREE.IcosahedronGeometry(1, lite ? 3 : 4); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0), p = g.attributes.position, c = [], A = new THREE.Color('#857c70'), B = new THREE.Color('#d88a98'), Gn = new THREE.Color('#7a9a62'), D = new THREE.Color('#4a4440'), v = new THREE.Vector3();
-  const n3 = (x, y, z) => Math.sin(x * 1.7 + seed) * Math.cos(y * 2.3 - seed * .7) * Math.sin(z * 1.9 + seed * 1.3) + .5 * Math.sin(x * 4.1 + z * 3.7 + seed) * Math.sin(y * 4.7 - seed);
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + .28 * n3(v.x, v.y, v.z) + .08 * Math.sin(v.x * 11 + v.y * 9 + seed); v.multiplyScalar(k); if (v.y < -.2) v.y = -.2 + (v.y + .2) * .25; p.setXYZ(i, v.x, v.y, v.z);
-    const m = n3(v.x * 2, v.y * 2, v.z * 2), col = A.clone().lerp(D, Math.max(0, -v.y) * .8); if (m > .35 && v.y > 0) col.lerp(B, Math.min(1, (m - .35) * 2.2)); else if (m < -.4) col.lerp(Gn, Math.min(.8, (-m - .4) * 2)); c.push(col.r, col.g, col.b); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; }
+/* Dec 2026: a real reef stone: worn limestone in layers of noise, deep cracks and pits, dark in its hollows, crusted on top with pink coralline and green-brown algae, speckled */
+const hsh = (x, y, z) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+const vnz = (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x - ix, fy = y - iy, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz), L = (a, b, t) => a + (b - a) * t;
+  return L(L(L(hsh(ix, iy, iz), hsh(ix + 1, iy, iz), u), L(hsh(ix, iy + 1, iz), hsh(ix + 1, iy + 1, iz), u), v), L(L(hsh(ix, iy, iz + 1), hsh(ix + 1, iy, iz + 1), u), L(hsh(ix, iy + 1, iz + 1), hsh(ix + 1, iy + 1, iz + 1), u), v), w) * 2 - 1; };
+const fbm = (x, y, z, o) => { let a = .5, f = 1, t = 0; for (let k = 0; k < o; k++) { t += a * vnz(x * f, y * f, z * f); f *= 2.03; a *= .5; } return t; };
+/* Dec 2026: the stone's fine grain, drawn by the graphics chip: pits, pores and grit that catch the light, so a rock up close is not a smooth lump */
+export function rocky(m) { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (f) f(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRk; float rkH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float rkN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(rkH(i), rkH(i + vec3(1,0,0)), f.x), mix(rkH(i + vec3(0,1,0)), rkH(i + vec3(1,1,0)), f.x), f.y), mix(mix(rkH(i + vec3(0,0,1)), rkH(i + vec3(1,0,1)), f.x), mix(rkH(i + vec3(0,1,1)), rkH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float rkF(vec3 p) { return rkN(p * 3.) * .45 + rkN(p * 7.) * .35 + rkN(p * 16.) * .2; }`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat rkh = rkF(vRk); diffuseColor.rgb *= .86 + .3 * rkh;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 vp = -vViewPosition, sx = dFdx(vp), sy = dFdy(vp), nn = normalize(normal), r1 = cross(sy, nn), r2 = cross(nn, sx); float det = dot(sx, r1); float hx = dFdx(rkh), hy = dFdy(rkh); vec3 gr = sign(det) * (hx * r1 + hy * r2) * .45; normal = normalize(abs(det) * nn - gr); }`); };
+  const k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; m.customProgramCacheKey = () => k() + '|rocky'; return m; }
+const ROCKS = new Map();
+export function reefRock(THREE, seed = 1, lite = false) { const key = (Math.abs(Math.round(seed)) % 6) + (lite ? 'l' : 'h'); if (ROCKS.has(key)) return ROCKS.get(key); seed = Math.abs(Math.round(seed)) % 6 + 1; const g0 = new THREE.IcosahedronGeometry(1, lite ? 4 : 5); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0), p = g.attributes.position, c = [], v = new THREE.Vector3(), o = seed * 3.7;
+  const LIME = new THREE.Color('#b9ad9a'), DARK = new THREE.Color('#2e2a28'), PINK = new THREE.Color('#c97a8e'), MAUVE = new THREE.Color('#8a6a86'), ALG = new THREE.Color('#6b7a46'), BRN = new THREE.Color('#6a5640'), SND = new THREE.Color('#c8b898');
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const x = v.x + o, y = v.y, z = v.z - o;
+    const big = fbm(x * .9, y * .9, z * .9, 3), ridge = 1 - Math.abs(fbm(x * 2.4 + 9, y * 2.4, z * 2.4, 3)), pit = Math.max(0, vnz(x * 7, y * 7, z * 7) - .35), fine = fbm(x * 9, y * 9, z * 9, 2);
+    const lump = fbm(x * 1.6 + 5, y * 1.6, z * 1.6, 2), k = 1 + .42 * big + .16 * lump + .12 * ridge * ridge - .14 * pit + .045 * fine; v.multiplyScalar(k); if (v.y < -.15) v.y = -.15 + (v.y + .15) * .2; v.y *= .85; p.setXYZ(i, v.x, v.y, v.z);
+    const cav = Math.max(0, Math.min(1, .55 - big * .9 + pit * 1.6 - ridge * .25)), up = Math.max(0, v.y / Math.max(.3, v.length())), col = LIME.clone();
+    const crust = fbm(x * 3.1 + 40, y * 3.1, z * 3.1, 3); if (crust > .08) col.lerp(crust > .25 ? PINK : MAUVE, Math.min(1, (crust - .08) * 3) * .85); const alg = fbm(x * 2.2 - 30, y * 2.2, z * 2.2, 2); if (up > .35 && alg > .1) col.lerp(alg > .25 ? ALG : BRN, Math.min(.8, (alg - .1) * 3));
+    if (v.y < .02) col.lerp(SND, Math.min(.6, (.02 - v.y) * 6)); col.lerp(DARK, cav * .6); const sp = .86 + .28 * hsh(i, seed, 3); col.multiplyScalar(sp); c.push(col.r, col.g, col.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); ROCKS.set(key, g); return g; }
 
 /* a brain coral: a dome whose skin winds in grooves */
 function brain(THREE, low) { const g = new THREE.SphereGeometry(1, low ? 24 : 40, low ? 12 : 20, 0, Math.PI * 2, 0, Math.PI * .55), p = g.attributes.position, c = [], v = new THREE.Vector3();
@@ -56,12 +76,15 @@ function brain(THREE, low) { const g = new THREE.SphereGeometry(1, low ? 24 : 40
 function plate(THREE, low) { const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(.05 + t * .95, .35 + Math.pow(t, 1.6) * .18)); } for (let i = 10; i >= 0; i--) { const t = i / 10; pts.push(new THREE.Vector2(.05 + t * .95, .33 + Math.pow(t, 1.6) * .18 - .02)); } pts.push(new THREE.Vector2(.08, 0));
   const g = new THREE.LatheGeometry(pts, low ? 24 : 40), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const r = Math.hypot(v.x, v.z), a = Math.atan2(v.z, v.x); v.y += Math.sin(a * 7) * .05 * r * r; p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
 /* tube sponges: a few open pipes of different heights, dark inside */
-function tubes(THREE, low) { const L = []; for (let i = 0; i < 5; i++) { const h = .45 + (i * .37 % 1) * .55, a = i * 2.4, r = i ? .09 : 0, g = new THREE.CylinderGeometry(.075, .06, h, low ? 10 : 16, 4, true).translate(Math.cos(a) * r, h / 2, Math.sin(a) * r); const p = g.attributes.position, c = []; for (let k = 0; k < p.count; k++) { const y = p.getY(k) / h; c.push(1, 1 - y * .1, 1 - y * .2); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.deleteAttribute('uv'); L.push(g); } const m = mergeGeometries(L); L.forEach(g => g.dispose()); return m; }
+function tubes(THREE, low) { const L = []; for (let i = 0; i < 5; i++) { const h = .45 + (i * .37 % 1) * .55, a = i * 2.4, r = i ? .09 : 0, pts = [], N = low ? 6 : 10, w = 1 + (i % 3) * .08;
+    for (let k = 0; k <= N; k++) { const t = k / N; pts.push(new THREE.Vector2((.05 + .022 * t + .016 * Math.sin(t * 9 + i)) * w, t * h)); } pts.push(new THREE.Vector2(.084 * w, h + .012), new THREE.Vector2(.074 * w, h + .02), new THREE.Vector2(.058 * w, h), new THREE.Vector2(.052 * w, h * .4));
+    const g = new THREE.LatheGeometry(pts, low ? 12 : 20).translate(Math.cos(a) * r, 0, Math.sin(a) * r), q = g.attributes.position, c = []; for (let k = 0; k < q.count; k++) { const y = q.getY(k) / h, rr = Math.hypot(q.getX(k) - Math.cos(a) * r, q.getZ(k) - Math.sin(a) * r), inner = rr < .062 * w && y > .35, n = .9 + .2 * Math.sin(q.getX(k) * 90 + q.getY(k) * 70) * Math.sin(q.getZ(k) * 80);
+      const kk = inner ? .3 : (.62 + y * .45) * n; c.push(kk, kk * (inner ? .9 : 1), kk * (inner ? .85 : .96)); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.deleteAttribute('uv'); L.push(g); } const m = mergeGeometries(L); L.forEach(g => g.dispose()); return m; }
 
 export function coralBed(THREE, { w = 1.6, d = .5, n = 9, seed = 7, low = false, env = null, glow = 0, mk = null, rich = false } = {}) {
   MK = mk; const group = new THREE.Group(), U = { value: 0 }; let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(r() * a.length)];
   const spot = k => [(k / Math.max(1, n - 1) - .5) * w * .9 + (r() - .5) * w * .08, (r() - .5) * d * .7];
-  const C = ['#ff5a8a', '#c85ae0', '#ff8a3a', '#5ad0e0', '#ffcf4a', '#e8406a'];
+  const C = rich ? ['#d27a92', '#9a6aa8', '#d8a074', '#e8cfa8', '#7a92b8', '#b8645a', '#e894aa', '#c8b06a'] : ['#ff5a8a', '#c85ae0', '#ff8a3a', '#5ad0e0', '#ffcf4a', '#e8406a'];
   /* the corals: three shapes, each one instanced mesh with its own colours */
   const shapes = [0, 1, 2].map(i => staghorn(THREE, seed * 31 + i * 97, '#ffffff', low)), sm = swayMat(THREE, { vertexColors: true, roughness: .5, envMap: env, envMapIntensity: .4, emissive: '#000', }, .06, U);
   const byShape = [[], [], []]; for (let k = 0; k < n; k++) { const [x, z] = spot(k); if (k % 3 === 2) continue; byShape[k % 3].push([x, z, .12 + r() * .1, pick(C)]); }
@@ -77,9 +100,9 @@ export function coralBed(THREE, { w = 1.6, d = .5, n = 9, seed = 7, low = false,
   if (rich) { const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color(), mat = o => MK ? MK(o) : new THREE.MeshStandardMaterial(o);
     const lay = (geo, m, count, f) => { const im = new THREE.InstancedMesh(geo, m, count); for (let i = 0; i < count; i++) { const [x, y, z, sx, sy, sz, ry, c] = f(i); im.setMatrixAt(i, M4.compose(V3.set(x, y, z), Q.setFromEuler(E.set((r() - .5) * .2, ry, (r() - .5) * .2)), S3.set(sx, sy, sz))); im.setColorAt(i, col.set(c)); } im.raycast = () => {}; group.add(im); };
     const at = () => [(r() - .5) * w, (r() - .5) * d];
-    lay(reefRock(THREE, seed, low), mat({ vertexColors: true, roughness: .9, color: '#fff' }), Math.max(3, Math.round(n * .6)), () => { const [x, z] = at(), s = .14 + r() * .22; return [x, -.02, z, s * (1 + r() * .8), s * (.5 + r() * .5), s * (1 + r() * .6), r() * 6.3, '#ffffff']; });
+    lay(reefRock(THREE, seed, low), rocky(mat({ vertexColors: true, roughness: .9, color: '#fff' })), Math.max(3, Math.round(n * .6)), () => { const [x, z] = at(), s = .14 + r() * .22; return [x, -.02, z, s * (1 + r() * .8), s * (.5 + r() * .5), s * (1 + r() * .6), r() * 6.3, '#ffffff']; });
     lay(brain(THREE, low), mat({ vertexColors: true, roughness: .7, color: '#fff' }), Math.max(2, Math.round(n * .35)), () => { const [x, z] = at(), s = .07 + r() * .09; return [x, 0, z, s, s, s, r() * 6.3, pick(['#d8b070', '#b8d080', '#e0a0b0', '#a0c0d8', '#c8c090'])]; });
-    lay(plate(THREE, low), mat({ roughness: .6, color: '#fff', side: THREE.DoubleSide }), Math.max(2, Math.round(n * .25)), () => { const [x, z] = at(), s = .12 + r() * .14; return [x, 0, z, s, s * (.8 + r() * .6), s, r() * 6.3, pick(['#c8a070', '#8ab0a0', '#d0a0c0', '#b0b870'])]; });
-    lay(tubes(THREE, low), swayMat(THREE, { vertexColors: true, roughness: .75, color: '#fff' }, .02, U), Math.max(2, Math.round(n * .25)), () => { const [x, z] = at(), s = .2 + r() * .2; return [x, 0, z, s, s * (.8 + r() * .7), s, r() * 6.3, pick(['#e07a3a', '#a05ad0', '#e8c040', '#d05a70', '#5a8ad8'])]; }); }
+    lay(plate(THREE, low), mat({ roughness: .75, color: '#fff', side: THREE.DoubleSide }), Math.max(2, Math.round(n * .25)), () => { const [x, z] = at(), s = .12 + r() * .14; return [x, 0, z, s, s * (.8 + r() * .6), s, r() * 6.3, pick(['#c8a070', '#8ab0a0', '#d0a0c0', '#b0b870'])]; });
+    lay(tubes(THREE, low), swayMat(THREE, { vertexColors: true, roughness: .75, color: '#fff' }, .02, U), Math.max(2, Math.round(n * .25)), () => { const [x, z] = at(), s = .2 + r() * .2; return [x, 0, z, s, s * (.8 + r() * .7), s, r() * 6.3, pick(['#c86a3a', '#7a4a9a', '#d0a040', '#a84a5a', '#4a6a9a', '#b8784a'])]; }); }
   MK = null; return { group, tick(t) { U.value = t; } };
 }
