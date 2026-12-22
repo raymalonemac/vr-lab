@@ -108,7 +108,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   const held = t => { t.userData.keep = true; return t; };   /* laid down several times over, each with its own repeat: its canvas stays */
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };
 
-  let moonDiscG = null;
+  let moonDiscG = null; const moonEye = new THREE.Vector3(); ticks.push(() => { if (!moonDiscG || !moonDiscG.visible) return; camera.getWorldPosition(moonEye); for (const m of moonDiscG.children) m.lookAt(moonEye); });   /* always square to your eye: a perfect circle, never an oval */
   /* ---------------- the sky: clear, deep, full of stars, a moon over the cinema ---------------- */
   {
     const W = low ? 1024 : 2048, H = W / 2;
@@ -226,14 +226,21 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   /* ---------------- the ground ---------------- */
   const shade = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uShadeOn: { value: 0 } };   /* filled in once every house stands */
   const pics = {}, flat = (name, x0, x1, z0, z1, y, per, rough, tone = 1) => { const p = pics[name] ??= stuff(THREE, name, { aniso });
-    const m = G(new THREE.MeshStandardMaterial({ map: p.map, normalMap: p.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(tone, tone, tone), roughness: rough, metalness: 0, envMap: ENV, envMapIntensity: .6 }), per, name === 'slabs' ? 'laySlabs( T, UV, 4. )' : undefined); m.customProgramCacheKey = () => 'ground' + name; inShade(m, 1); plane(x1 - x0, z1 - z0, m, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
+    const m = G(new THREE.MeshStandardMaterial({ map: p.map, normalMap: p.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(tone, tone, tone), roughness: rough, metalness: 0, envMap: ENV, envMapIntensity: .6 }), per, name === 'slabs' ? 'laySlabs( T, UV, 4. )' : undefined); m.customProgramCacheKey = () => 'ground' + name; inShade(m, 1); return plane(x1 - x0, z1 - z0, m, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
   /* a lit material that knows the town's shadows: the sun's part goes, the sky's part stays */
   const inShade = (m, gw) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.onBeforeCompile = (sh, r) => { if (was) was(sh, r); Object.assign(sh.uniforms, shade); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 shW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n\tshW = instanceMatrix * shW;\n#endif\n\tvShP = ( modelMatrix * shW ).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;\n' + SHADE).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\tfloat shS = sunAt( vShP );\n\treflectedLight.directDiffuse *= shS;\n\treflectedLight.directSpecular *= shS;'); }; m.customProgramCacheKey = () => key + 'shade'; return m; };
   const ZFAR = 96;
   /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
   const cityRect = { x0: -FAR - 25, x1: FAR + 25, z0: -135, z1: 135 };
-  flat('asphalt', cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 3.2, .86, .62);
+  /* Dec 2026: the town is no longer a rectangle: its edge wanders like a real town's. townIn(x, z): inside the town's own shape; the streets and the first rows along them always are */
+  const XR = FAR + 12, ZR = 130, blobR = a => 1 + .13 * Math.sin(3 * a + .7) + .08 * Math.sin(5 * a + 2.1) + .05 * Math.sin(8 * a + .3);
+  const townBlob = (x, z) => { const u = x / XR, v = z / ZR, a = Math.atan2(v, u), r = blobR(a); return u * u + v * v < r * r; };
+  const townNeed = (x, z) => (Math.abs(z) < HALF + DEPTH * 2 + 4 && Math.abs(x) < FAR + 6) || CX.some(cx => Math.abs(x - cx) < CH + 3.5 + DEPTH + 3 && Math.abs(z) < ZFAR + DEPTH + 14);
+  const townIn = (x, z) => townNeed(x, z) || townBlob(x, z);
+  { const plate = flat('asphalt', cityRect.x0, cityRect.x1, cityRect.z0, cityRect.z1, RY, 3.2, .86, .62), sh = new THREE.Shape(), N = 360;
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a); let r = 0; for (let q = 0; q < 420; q += 1.5) if (townIn(c * q, sn * q)) r = q; r += 5; const x = c * r, z = sn * r; if (i) sh.lineTo(x, -z); else sh.moveTo(x, -z); }
+    plate.geometry.dispose(); plate.geometry = new THREE.ShapeGeometry(sh, 1); plate.position.set(0, RY, 0); }
   const EDG = [-FAR, ...CX, FAR], SLABS = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH : -FAR, i < CX.length ? e - CH : FAR]);
   for (const [x0, x1] of SLABS) for (const sd of [-1, 1]) {
     flat('slabs', x0 + (Math.abs(x0) < FAR ? .2 : 0), x1 - (Math.abs(x1) < FAR ? .2 : 0), sd < 0 ? -ZFAR : RW + .2, sd < 0 ? -RW - .2 : ZFAR, 0, 6, .92, .95);   /* up to the curb stone, not under it */
@@ -319,7 +326,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
       if (x < 240) roofBits(x0, x1, zf, side, h); x += w; } }
   /* the side streets, lined both sides */
   for (const cx of CX) for (const sx of [-1, 1]) for (const sd of [-1, 1]) { let z = HALF + DEPTH; const xf = cx + sx * (CH + 3.5);
-    while (z < ZFAR + 30) { const near = z < ZFAR - 2, sk = sideKind(cx), d = near ? sideWidth(sk, rnd) : 11 + rnd() * 10, fl = near ? sideFloors(sk, rnd) : 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
+    while (z < ZFAR + 30) { if (z > 60 && !townBlob(xf, sd * (z + 10))) break;   /* the town's edge */ const near = z < ZFAR - 2, sk = sideKind(cx), d = near ? sideWidth(sk, rnd) : 11 + rnd() * 10, fl = near ? sideFloors(sk, rnd) : 4 + Math.floor(rnd() * 12), h = GF + fl * FL, za = sd * z, zb = sd * (z + d), z0 = Math.min(za, zb), z1 = Math.max(za, zb), L = W.look(++bn, fl > 12), far = z > (low ? 45 : 70), o = { coarse: far };
       W.face(xf + sx * DEPTH * (sx > 0 ? 1 : 0), z0 + .06, xf + sx * DEPTH * (sx > 0 ? 0 : 1), z0 + .06, 0, h, L, { blank: 1, coarse: far }); W.face(xf + sx * DEPTH * (sx > 0 ? 0 : 1), z1 - .06, xf + sx * DEPTH * (sx > 0 ? 1 : 0), z1 - .06, 0, h, L, { blank: 1, coarse: far });
       if (near) sideLots.push({ cx, sx, xf, z0, z1, h, fl, n: bn, kind: sk }); else if (sx > 0) { W.shopRow(xf, z0, xf, z1, bn); W.face(xf, z0, xf, z1, GF, h, L, o); } else { W.shopRow(xf, z1, xf, z0, bn); W.face(xf, z1, xf, z0, GF, h, L, o); }
       { const xb = xf + sx * DEPTH; if (sx > 0) W.face(xb, z1, xb, z0, 0, h, L, { blank: 1, coarse: far }); else W.face(xb, z0, xb, z1, 0, h, L, { blank: 1, coarse: far }); }   /* and its back: every house has four walls, whichever way a drone comes at it */
@@ -327,12 +334,12 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   /* behind the first row, more town, row on row: from above there is no bare ground between the streets */
   { const gaps = EDG.slice(1).map((e, i) => [i ? EDG[i] + CH + 3.5 + DEPTH : -FAR, i < CX.length ? e - CH - 3.5 - DEPTH : FAR]);
     for (const sd of [-1, 1]) for (let row = 0; row < 5; row++) for (const [ga, gb] of gaps) { let x = ga; const za = sd * (HALF + DEPTH * (row + 1) + .2), zb = sd * (HALF + DEPTH * (row + 2) - .2), z0 = Math.min(za, zb), z1 = Math.max(za, zb);
-      while (x < gb - 1) { let w = 11 + rnd() * 12; if (gb - x - w < 9) w = gb - x; const x0 = x, x1 = x + w; x = x1; if (row > 1 && (Math.abs(x0) > 260 || rnd() < .12)) continue;
+      while (x < gb - 1) { let w = 11 + rnd() * 12; if (gb - x - w < 9) w = gb - x; const x0 = x, x1 = x + w; x = x1; if ((row > 0 && !(townBlob(x0, z0) && townBlob(x1, z1) && townBlob(x0, z1) && townBlob(x1, z0))) || (row > 1 && (Math.abs(x0) > 260 || rnd() < .12))) continue;
         const fl = 3 + Math.floor(rnd() * (row ? 12 : 8)), h = GF + fl * FL, L = W.look(++bn, fl > 11), o = { coarse: row < 2 && Math.abs(x0) < 120 ? 2 : 3 };
         W.face(x0, z1, x1, z1, 0, h, L, o); W.face(x1, z0, x0, z0, 0, h, L, o); W.face(x0, z0, x0, z1, 0, h, L, o); W.face(x1, z1, x1, z0, 0, h, L, o); roof(x0, x1, z0, z1, h, bn); } } }
   /* towers further back, over the roofs: the three sides that can be seen from the avenue */
   for (let i = 0; i < (low ? 30 : 56); i++) {
-    const x = (rnd() - .5) * 700, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 62); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue;
+    const x = (rnd() - .5) * 700, z = (rnd() < .5 ? -1 : 1) * (60 + rnd() * 62); if (CX.some(cx => Math.abs(x - cx) < 26) && Math.abs(z) < 140) continue; if (!townBlob(x * 1.06, z * 1.12)) continue;
     const w = 16 + rnd() * 22, d = 16 + rnd() * 22, h = 46 + rnd() * rnd() * 190, L = W.look(++bn, true), o = { coarse: 2 };
     if (z < 0) W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o); else W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o);
     W.face(x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h, L, o); W.face(x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h, L, o);
