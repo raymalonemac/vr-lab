@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v374</span>
+    <span id="t-ver">v375</span>
   </div>
 </div>
 
@@ -3307,8 +3307,8 @@ const waitBar = (() => { const c = document.createElement('canvas'); c.width = 2
 const mots = document.createElement('div'); mots.setAttribute('aria-hidden', 'true'); mots.style.cssText = 'position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;text-align:center;padding:0 24px;color:#e9f2ff;pointer-events:none;font:500 clamp(18px,4.6vw,30px)/1.3 "Avenir Next","Helvetica Neue",Arial,sans-serif'; document.body.append(mots); let motsK = 0;
 /* in a headset the words hang in front of you; on a screen they are the page's own letters, always sharp, however coarse the picture behind them */
 /* in a headset the words stand still in the room, in front of where you looked, and not stuck to your face: a frame that comes late then does not swim */
-const pinSign = (fresh = true) => { const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); d.y = 0; if (d.lengthSq() < 1e-4) d.set(0, 0, -1); d.normalize(); if (waitSign.parent !== scene) scene.add(waitSign); waitSign.position.copy(p).addScaledVector(d, 1.2); waitSign.lookAt(p.x, waitSign.position.y, p.z); if (fresh) waitBar.scale.x = .01; };
-const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12), xr = renderer.xr.isPresenting; waitBar.visible = xr && vrBar.on; if (waitBar.visible) { const want = Math.max(.01, .7 * vrBar.at()); waitBar.scale.x = want < waitBar.scale.x - .05 ? want : waitBar.scale.x + (want - waitBar.scale.x) * .12; }   /* glides, never jumps back */ const was = waitSign.visible; waitSign.visible = xr && k > 0; if (waitSign.visible) { waitSign.material.opacity = k; waitSign.scale.setScalar(.8); if (!was) pinSign(); else { const c = camera.getWorldPosition(new THREE.Vector3()); if (c.distanceTo(waitSign.position) > 2.6) pinSign(false); } }
+const pinSign = (fresh = true) => { const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); d.y = 0; if (d.lengthSq() < 1e-4) d.set(0, 0, -1); d.normalize(); if (waitSign.parent !== scene) scene.add(waitSign); waitSign.position.copy(p).addScaledVector(d, 1.2); waitSign.lookAt(p.x, waitSign.position.y, p.z); if (fresh) waitBar.scale.x = Math.max(.01, .7 * vrBar.at()); };
+const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12), xr = renderer.xr.isPresenting; waitBar.visible = xr && vrBar.on; if (waitBar.visible) { const want = Math.max(.04, .7 * vrBar.at()); waitBar.scale.x = want < waitBar.scale.x - .05 ? want : Math.max(waitBar.scale.x + (want - waitBar.scale.x) * .35, Math.min(want, waitBar.scale.x + .02)); }   /* glides, never jumps back */ const was = waitSign.visible; waitSign.visible = xr && k > 0; if (waitSign.visible) { waitSign.material.opacity = k; waitSign.scale.setScalar(.8); if (!was) pinSign(); else { const c = camera.getWorldPosition(new THREE.Vector3()); if (c.distanceTo(waitSign.position) > 2.6) pinSign(false); } }
   const q = xr || window.vrCover ? 0 : k; if (q !== motsK) { motsK = q; if (q) { mots.textContent = tr('Un instant, le monde se dessine…'); mots.style.opacity = q; } mots.style.display = q ? 'flex' : 'none'; } };
 /* the sound waits for the picture: the context is held, and the page's own players muted, while the veil is down for a place being made */
 let hushed = false, hushT = 0; const hushEls = new Set();
