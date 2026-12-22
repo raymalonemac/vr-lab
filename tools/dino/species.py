@@ -318,11 +318,14 @@ def brachio_os():
         if x < -3.6 and i % 1 == 0: c.cone('body', [x, y, 0], [x - r * .8, y - ny * r * 2.6, 0], r * .3, r * .18, .04)
         if x > 3.3: c.cone('body', [x, y, r * .6], [x - math.cos(t) * step * 1.5, y - math.sin(t) * step * 1.5 - r * .9, r * 1.15], r * .2, r * .09, .03)
         q += step; i += 1
-    # ribs
-    for k, x in enumerate(np.linspace(-1.55, 2.75, 11)):
-        a = at(x); x0, y0 = x, a[1] + a[2] * float(np.interp(x, [-1, 2.4], [.62, .55])); R = a[4] * .9; u, w = a[2], a[3] * (.86 if k not in (0, 10) else .6); pts = []
-        for j in range(11): th = j / 10 * 2.75; pts.append(A([x0 - .06 + (j / 10) ** 2 * .42, a[1] + (math.cos(th * .98) * (u * .66 if th < 1.57 else w * .94)), R * math.sin(th) ** .8 + .1 * (j == 0)]))
-        for j in range(10): c.cone('body', pts[j], pts[j + 1], .088 - j * .0035, .088 - (j + 1) * .0035, .03)
+    # ribs (Dec 2026): fourteen real ribs, longest in the middle; each one grows from a knobbed head on the spine in one smooth sweep, curving out and down and leaning back, thick and flat near the spine, thin at the tip
+    nr = 14
+    for k, x in enumerate(np.linspace(-1.75, 2.85, nr)):
+        a = at(x); x0, y0 = x, a[1] + a[2] * float(np.interp(x, [-1, 2.4], [.62, .55])); R = a[4] * .92; mid = math.sin(math.pi * (k + .6) / (nr + .2)) ** .6; u, w = a[2] * (.75 + .25 * mid), a[3] * (.88 if 0 < k < nr - 1 else .6) * (.7 + .3 * mid); pts = []; m = 18; wob = .02 * math.sin(k * 2.3)
+        for j in range(m + 1): t = j / m; th = t * 2.75; pts.append(A([x0 - .04 - .38 * t ** 1.6 + wob * math.sin(t * 6), a[1] + (math.cos(th * .98) * (u * .66 if th < 1.57 else w * .94)), (R * math.sin(th) ** .8 + .1 * (j == 0)) * (1 - .04 * t)]))
+        rad = lambda t: .1 * (1 - t) ** .55 * (1 + .25 * math.exp(-t * 14)) + .022
+        for j in range(m): c.cone('body', pts[j], pts[j + 1], rad(j / m), rad((j + 1) / m), .045)
+        c.ell('body', pts[0] + [.02, .05, -.02], [.1, .08, .09], .04); c.ell('body', pts[1] + [0, .06, 0], [.075, .06, .07], .04)
     c.loft('body', [[1.1, 3.75, .22, .07, .07, .3, 2], [1.9, 4.2, .25, .09, .09, .36, 2], [2.75, 4.85, .2, .08, .08, .28, 2]], .05)                       # breastbone
     # hips, shoulder blades
     c.ell('body', [-2.55, 5.5, .62], [.95, .42, .09], .12, rz=.1); c.cone('body', [-2.7, 5.3, .2], [-2.7, 5.3, .8], .16, .14, .1); c.cone('body', [-2.2, 5.1, .66], [-1.5, 3.9, .34], .16, .1, .1); c.cone('body', [-2.95, 5.1, .66], [-3.75, 4.0, .3], .13, .085, .1); c.ell('body', [-1.48, 3.88, .3], [.2, .12, .2], .08); c.cone('body', [-2.66, 5.15, .68], [-2.7, 4.75, .95], .2, .2, .1)
