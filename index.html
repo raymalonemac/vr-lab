@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v373</span>
+    <span id="t-ver">v374</span>
   </div>
 </div>
 
@@ -3901,7 +3901,7 @@ function pollXR(dt) {
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
       if (src.handedness === 'right') { const a = !!(bt[4] && bt[4].pressed); if (a && !latch.view) { latch.view = true; swapView(); } else if (!a) latch.view = false; }
-      if (src.handedness === 'left') { const x = !!(bt[4] && bt[4].pressed); if (x && !latch.speed) { latch.speed = true; vrSpeed(); } else if (!x) latch.speed = false; }   /* Ray, in the drone: X goes through the speeds */
+      if (src.handedness === 'left') { const x = !!(bt[4] && bt[4].pressed); if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (!x) latch.mic = false; const c = !!(bt[3] && bt[3].pressed); if (c && !latch.speed) { latch.speed = true; vrSpeed(); } else if (!c) latch.speed = false; }   /* in the drone: X is the tablet, as everywhere; Ray presses the left stick in to go through the speeds */
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
