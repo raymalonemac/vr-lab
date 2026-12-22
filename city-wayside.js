@@ -6,6 +6,7 @@
    --------------------------------------------------------------------------- */
 import { PHONE, OLD } from './lean.js';
 import { critters } from './city-critters.js';
+import { grainy } from './grain.js';
 const P = Math.PI;
 export function wayside(K) {
   const { THREE, group, low, C } = K, lite = low || PHONE || OLD, RY = C.RY, H = K.heightAt; if (!H) return {}; let s = 4242; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -60,7 +61,7 @@ export function wayside(K) {
   if (!parts.length) return {};
   const pos = [], nor = [], col = []; parts.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cols[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); });
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.raycast = () => {}; group.add(m);
+  const m = new THREE.Mesh(G, grainy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { bump: lite ? 0 : 1 })); m.raycast = () => {}; group.add(m);
   /* kites over the beach lakes on a fine day: diamonds with tails, tugging at their lines */
   if (K.beaches && K.ticks) { const kg = new THREE.BufferGeometry(); kg.setAttribute('position', new THREE.Float32BufferAttribute([0, .7, 0, -.45, .1, 0, 0, -.6, 0, 0, .7, 0, 0, -.6, 0, .45, .1, 0, 0, -.6, 0, -.05, -1.6, 0, .05, -1.6, 0], 3)); kg.computeVertexNormals(); const kites = [], CL = ['#e8483a', '#f2c230', '#3a8ad8', '#58b86a'];
     K.beaches.forEach((b, bi) => { for (let j = 0; j < (lite ? 1 : 2); j++) { const a = rnd() * P * 2, d = 95 + rnd() * 30, x = b[0] + Math.cos(a) * d, z = b[1] + Math.sin(a) * d; if (!dry(x, z)) continue; const m = new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ color: CL[(bi * 2 + j) % 4], side: THREE.DoubleSide })); m.scale.setScalar(1.6); m.raycast = () => {}; m.frustumCulled = false; group.add(m); kites.push({ m, x, z, y: RY + H(x, z) + 16 + rnd() * 8, p: rnd() * 9 }); } });

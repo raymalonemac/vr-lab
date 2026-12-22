@@ -3,6 +3,7 @@
    its greenhouse, and a great lone oak with a tyre swing.
    --------------------------------------------------------------------------- */
 import { PHONE, OLD } from './lean.js';
+import { grainy } from './grain.js';
 const P = Math.PI;
 export function wayside3(K) {
   const { THREE, group, low, C } = K, lite = low || PHONE || OLD, RY = C.RY, H = K.heightAt, W = K.land; if (!H || !W) return {}; let s = 31337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -10,7 +11,7 @@ export function wayside3(K) {
   const taken = ['chapelAt', 'baseAt', 'airport', 'lookoutAt', 'stonesAt', 'hayAt', 'campAt', 'truckStopAt', 'restStopAt', 'manorAt', 'cavernAt', 'standAt', 'rinkAt', 'coasterAt', 'parkAt', 'fireAt', 'hospitalAt', 'stationAt', 'siteAt', 'farmAt', 'gravesAt', 'sunflowersAt', 'wellAt', 'ruinAt', 'vineyardAt', 'hutAt', 'pumpkinsAt'].map(k => K[k] && { x: K[k].x, z: K[k].z, r: /base|airport|coaster/.test(k) ? 520 : /manor|cavern|truck|rink|park|fire|farm|site/.test(k) ? 260 : 170 }).filter(Boolean);
   const spot = (r, hmin, hmax) => { for (let i = 0; i < 3000; i++) { const x = W.X0 + 150 + rnd() * (W.X1 - W.X0 - 300), z = W.Z0 + 150 + rnd() * (W.Z1 - W.Z0 - 300), h = H(x, z); if (h < hmin || h > hmax || Math.hypot(x, z) < 420 || (K.nearRoad && K.nearRoad(x, z, r + 14)) || taken.some(q => Math.hypot(q.x - x, q.z - z) < q.r)) continue; let ok = true; for (let a = 0; a < 6.28 && ok; a += .8) { const hh = H(x + Math.cos(a) * r, z + Math.sin(a) * r); if (hh < .6 || Math.abs(hh - h) > r * .09) ok = false; } if (!ok) continue; taken.push({ x, z, r: 170 }); if (K.trees) for (let t = K.trees.length - 1; t >= 0; t--) if (Math.hypot(K.trees[t][0] - x, K.trees[t][2] - z) < r + 2) K.trees.splice(t, 1); return { x, z, h }; } return null; };
   const merge = (ps, cs) => { const pos = [], nor = [], col = []; ps.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cs[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); return G; };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const mat = grainy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { bump: lite ? 0 : 1 });
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   /* lavender: long purple rows, low and bushy */
   { const F = spot(20, 1, 40); if (F && !K.snow) { const g = merge([new THREE.SphereGeometry(.42, 7, 4, 0, P * 2, 0, P / 2).scale(1.25, .8, 1), new THREE.SphereGeometry(.38, 7, 5).scale(1.2, .8, 1).translate(0, .4, 0), new THREE.SphereGeometry(.22, 6, 4).translate(.34, .42, .1), new THREE.SphereGeometry(.22, 6, 4).translate(-.34, .4, -.1)], ['#5e7a52', '#8a62c8', '#7a52b8', '#9a72d8']), N = lite ? 130 : 520, im = new THREE.InstancedMesh(g, mat, N); let k = 0; const row = lite ? 3 : 1.8, st = lite ? 1.6 : .85, ang = rnd() * P, ca = Math.cos(ang), sa = Math.sin(ang);
