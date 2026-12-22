@@ -4,6 +4,7 @@
    --------------------------------------------------------------------------- */
 import { PHONE, OLD } from './lean.js';
 import { grainy } from './grain.js';
+import { critters } from './city-critters.js';
 const P = Math.PI;
 export function wayside3(K) {
   const { THREE, group, low, C } = K, lite = low || PHONE || OLD, RY = C.RY, H = K.heightAt, W = K.land; if (!H || !W) return {}; let s = 31337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -37,6 +38,8 @@ export function wayside3(K) {
   if (K.outland && K.outland.H && K.ticks && W) { const OH = K.outland.H, out = (x, z) => Math.hypot(Math.max(0, W.X0 - x, x - W.X1), Math.max(0, W.Z0 - z, z - W.Z1)), far = (q, x, z) => !q || Math.hypot(q.x - x, q.z - z) > 700; let at = null; for (let i = 0; i < 800 && !at; i++) { const a = rnd() * P * 2, r = 1900 + rnd() * 900, x = Math.cos(a) * r, z = Math.sin(a) * r, d = out(x, z); if (d < 250 || d > 700 || OH(x, z) < 8 || !far(K.windmillAt, x, z) || !far(K.barnAt, x, z)) continue; at = [x, z]; }
     if (at) { const wm = new THREE.MeshLambertMaterial({ color: '#f0f0ee' }), bg = new THREE.BufferGeometry(), bp = []; for (let k = 0; k < 3; k++) { const a = k * P * 2 / 3, c = Math.cos(a), n = Math.sin(a), pt = (u, v) => [u * c - v * n, u * n + v * c, 0]; bp.push(...pt(-.9, 1), ...pt(.9, 1), ...pt(.25, 26), ...pt(-.9, 1), ...pt(.25, 26), ...pt(-.25, 26)); } bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.computeVertexNormals(); const rot = [];
       for (const e of [0, 1]) { const x = at[0] + e * 110, z = at[1] + e * 60, y = RY - 2.5 + OH(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(-x, -z); g.add(new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.7, 56, 10).translate(0, 28, 0), wm)); g.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 5).translate(0, 56.5, .8), wm)); const r = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ color: '#f0f0ee', side: THREE.DoubleSide })); r.position.set(0, 56.5, 3.5); g.add(r); g.traverse(m => { m.raycast = () => {}; m.frustumCulled = false; }); group.add(g); rot.push(r); } K.turbinesAt = { x: at[0], z: at[1] }; K.ticks.push((t, dt) => { rot[0].rotation.z -= dt * .55; rot[1].rotation.z -= dt * .48; }); } }
+  /* foxes: one by the ruin, one near the standing stones, one watching the shepherd's hut */
+  { const CR = K.critters || critters(THREE); [[K.ruinAt, 7, 3, 2.4], [K.stonesAt, -9, 4, .6], [K.hutAt, 7, -6, 3.6], [K.lookoutAt, -8, -7, 5]].forEach(([q, dx, dz, ry], i) => { if (!q || (lite && i > 1)) return; const x = q.x + dx, z = q.z + dz, h = H(x, z); if (!(h > .4) || (K.nearRoad && K.nearRoad(x, z, 6))) return; for (const [g, col] of CR.fox()) add(g, col, x, RY + h - .02, z, ry); (K.foxAt ||= []).push({ x, z }); }); }
   if (parts.length) { const m = new THREE.Mesh(merge(parts, cols), mat); m.raycast = () => {}; group.add(m); }
   return {};
 }

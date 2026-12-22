@@ -26,5 +26,11 @@ export function critters(THREE) {
     for (const s of [-1, 1]) { o.push([sph(.028, 1, 1, 1, 1.28, 1.42 + Y, s * .16, 5, 4), '#0c0a08'], [sph(.02, 1, 1, 1, 1.5, 1.28 + Y, s * .05, 4, 3), h], [new THREE.SphereGeometry(.1, 6, 4).scale(.5, .4, 1.3).rotateX(s * -.25).translate(1.08, 1.44 + Y, s * .25), brown ? c : p], [limb(.03, .012, 1.12, 1.5 + Y, s * .12, 1.18, 1.62 + Y, s * .2, 4), '#e8e0cc']);
       if (lie) { o.push([limb(.08, .06, .5, .32, s * .3, .95, .1, s * .34), c], [limb(.09, .06, -.45, .3, s * .36, -.05, .1, s * .44), c]); } else { leg(o, .55, s * .22, .9, .48, .055, c, h, false); leg(o, -.55, s * .24, .92, .5, .058, c, h, true); } }
     if (!lie) o.push([sph(.16, 1.1, .8, 1, -.3, .72, 0, 7, 5), pink]); o.push([limb(.03, .018, -.78, 1.4 + Y, 0, -.9, .6 + Y * .6, 0, 4), c], [sph(.05, 1, 1.6, 1, -.9, .52 + Y * .6, 0, 5, 4), p]); return o; };
-  return { deer, sheep, cow };
+  /* a red fox, standing alert: russet coat, white bib and tail tip, black stockings and ear backs, a long brush of a tail */
+  const fox = () => { const c = '#b85a24', c2 = '#9c4a1c', w = '#f2ece2', k = '#1c1614', o = [];
+    o.push([sph(.16, 1.9, 1, .85, 0, .44, 0, 10, 7), c], [sph(.15, 1.05, 1.05, .9, .2, .46, 0), c], [sph(.15, 1.1, 1.05, .95, -.2, .45, 0), c2], [sph(.12, 1.6, .6, .7, .02, .36, 0), w], [sph(.1, .9, 1.1, .8, .3, .42, 0, 7, 5), w]);
+    o.push([limb(.1, .07, .28, .5, 0, .42, .66, 0, 7), c], [sph(.095, 1.2, 1, 1.05, .47, .72, 0, 9, 7), c], [new THREE.ConeGeometry(.06, .2, 8).rotateZ(-P / 2).translate(.62, .69, 0), c], [new THREE.ConeGeometry(.045, .12, 7).rotateZ(-P / 2).scale(1, .8, 1.1).translate(.63, .665, 0), w], [sph(.02, 1, 1, 1, .72, .69, 0, 5, 4), k], [sph(.07, 1, .8, 1.5, .44, .67, 0, 7, 5), w]);
+    for (const s of [-1, 1]) { o.push([sph(.016, 1, 1, 1, .53, .75, s * .06, 5, 4), '#2a1a0c'], [new THREE.ConeGeometry(.05, .14, 4).scale(.6, 1, 1).rotateX(s * .2).translate(.42, .86, s * .065), k], [new THREE.ConeGeometry(.035, .1, 4).scale(.5, 1, 1).rotateX(s * .2).translate(.435, .85, s * .065), '#e8c8b0']); leg(o, .2, s * .08, .4, .22, .022, k, k, false); leg(o, -.22, s * .085, .42, .23, .024, k, k, true); }
+    const tail = (g, col) => { g.rotateZ(.5); g.translate(-.52, .36, 0); return [g, col]; }; o.push(tail(new THREE.SphereGeometry(.11, 9, 7).scale(2.4, 1, 1), c), tail(new THREE.SphereGeometry(.085, 7, 5).scale(1.2, 1, 1).translate(-.26, 0, 0), w)); return o; };
+  return { deer, sheep, cow, fox };
 }
