@@ -108,6 +108,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   const held = t => { t.userData.keep = true; return t; };   /* laid down several times over, each with its own repeat: its canvas stays */
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };
 
+  let moonDiscG = null;
   /* ---------------- the sky: clear, deep, full of stars, a moon over the cinema ---------------- */
   {
     const W = low ? 1024 : 2048, H = W / 2;
@@ -123,11 +124,17 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
       const el = 44 * Math.PI / 180, mx = w * .685, my = h / 2 * (1 - el / (Math.PI / 2)), r = 13 * w / 2048, st = 1 / Math.cos(el);
       const halo = g.createRadialGradient(mx, my, 0, mx, my, r * 9); halo.addColorStop(0, 'rgba(190,205,255,.42)'); halo.addColorStop(.25, 'rgba(150,170,240,.14)'); halo.addColorStop(1, 'rgba(120,140,220,0)');
       g.fillStyle = halo; g.fillRect(mx - r * 12, my - r * 9, r * 24, r * 18);
-      g.save(); g.translate(mx, my); g.scale(st, 1); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#f4f1e4'; g.fill(); g.clip();
-      g.fillStyle = 'rgba(150,150,160,.35)'; for (const [x, y, q] of [[-.3, -.25, .36], [.25, -.4, .22], [.1, .3, .3], [-.45, .3, .18], [.5, .1, .16]]) { g.beginPath(); g.arc(x * r, y * r, q * r, 0, 7); g.fill(); }
-      g.restore();
+      /* the moon itself is no longer painted here: a real one hangs in front of the sky (below) */
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false, depthWrite: false }));
+    /* Dec 2026: the moon, from photographs of it, sharp and shining: a disc of its near side where the painted one was, a soft glow round it */
+    { const el = 44 * Math.PI / 180, phi = .685 * Math.PI * 2, th = Math.PI / 2 - el, D = 760, dir = new THREE.Vector3(-Math.cos(phi) * Math.sin(th), Math.cos(th), Math.sin(phi) * Math.sin(th)), R = D * Math.tan(.034);
+      const mt = new THREE.TextureLoader().load(new URL('./land/moon.webp', import.meta.url).href); mt.colorSpace = THREE.SRGBColorSpace; mt.anisotropy = 8;
+      const disc = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), new THREE.MeshBasicMaterial({ map: mt, transparent: true, fog: false, depthWrite: false, toneMapped: false, color: new THREE.Color(1.18, 1.18, 1.22) }));
+      const gc = document.createElement('canvas'); gc.width = gc.height = 256; { const q = gc.getContext('2d'), rg = q.createRadialGradient(128, 128, 20, 128, 128, 128); rg.addColorStop(0, 'rgba(210,222,255,.55)'); rg.addColorStop(.3, 'rgba(170,190,255,.16)'); rg.addColorStop(1, 'rgba(120,140,220,0)'); q.fillStyle = rg; q.fillRect(0, 0, 256, 256); } const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(R * 7, R * 7), new THREE.MeshBasicMaterial({ map: gt, transparent: true, fog: false, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+      for (const [m, k] of [[glow, 1.004], [disc, 1]]) { m.position.copy(dir).multiplyScalar(D * k); m.lookAt(0, 0, 0); m.renderOrder = -1; m.raycast = () => {}; }
+      const moonDisc = new THREE.Group(); moonDisc.add(glow, disc); moonDisc.name = 'moon'; sky.add(moonDisc); moonDiscG = moonDisc; }
     sky.renderOrder = -10; sky.frustumCulled = false; group.add(sky); dayBits.sky = sky; dayBits.skyT = skyT;
     /* the stars are points of light, sharp at any distance: many faint, a few bright */
     const dot = tex(32, 32, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(255,255,255,.9)'); q.addColorStop(.7, 'rgba(255,255,255,.25)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });   /* round, not square */
@@ -356,6 +363,12 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     const hit = new THREE.Mesh(block(THREE, w, .7, .6), seatM); hit.position.set(p.x, p.y + .6, p.z); hit.rotation.y = st.yaw; hit.name = 'street-seat'; group.add(hit); keys.push(hit);
     hit.userData = { hover: 0, onSelect: () => { if (!sitAt) return; click(); mySeat = st; sitAt({ x: st.x, z: st.z, yaw: st.yaw, drop: st.drop - st.y, ground: st.y }); } }; return st; };
   const rise = () => { if (!mySeat) return; mySeat = null; standUp(); };
+  /* Dec 2026: above the sky (Ray's drone goes that high): no black hole up there, a field of stars without end, made only the first time someone gets there, and it goes along with you */
+  { let field = null; const cw = new THREE.Vector3(); ticks.push(() => { camera.getWorldPosition(cw); group.worldToLocal(cw); const SR = 800 * (dayBits.sky ? dayBits.sky.scale.x : 1), k = Math.min(1, Math.max(0, (cw.length() - SR * .985) / (SR * .05)));   /* only once you are through the dome of the sky */ if (!field && k <= 0) return;
+      if (!field) { const R = Math.max(200, Math.min(1400, camera.far * .8)), mk = (n, sz, seed) => { let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, P3 = new Float32Array(n * 3), C3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * 6.2832, band = r() < .45, y = band ? (r() + r() + r() - 1.5) * .09 : u, rr = Math.sqrt(1 - y * y); P3.set([Math.cos(a) * rr * R, y * R, Math.sin(a) * rr * R], i * 3); const w = .55 + r() * .45, tint = r(); C3.set(tint < .15 ? [w, w * .85, w * .7] : tint < .3 ? [w * .75, w * .85, w] : [w, w, w], i * 3); }
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P3, 3)); g.setAttribute('color', new THREE.BufferAttribute(C3, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size: sz, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.frustumCulled = false; m.renderOrder = -11; return m; };   /* drawn before the sky, so the dome below covers them */
+        field = new THREE.Group(); field.add(mk(low ? 5000 : 14000, low ? 1.6 : 1.3, 11), mk(low ? 300 : 700, low ? 3 : 2.6, 23)); field.name = 'star-field'; field.rotation.set(.55, 0, .35); group.add(field); }
+      field.visible = k > 0; if (!field.visible) return; field.position.copy(cw); for (const m of field.children) m.material.opacity = k; }); }
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
   const K = { act, hemi, allRoofs, sideLots, reliefs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
@@ -420,6 +433,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   const setDay = on => { day = !!on;
     const winter = snowy(); if (on && !dayT && winter) dayT = winterSky(THREE, low || PHONE ? 2048 : 4096); if (on && !dayT) { dayT = photo(THREE, FLAT ? 'sky-clair' : 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
     for (const o of dayBits.night) { o.visible = !on || (winter && !!o.userData.halo); if (o.userData.halo) o.material.opacity = on ? .4 : 1; } for (const o of dayBits.stars || []) { o.material.opacity = winter ? .35 : 1; } for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
+    if (moonDiscG) moonDiscG.visible = !on;
     dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.toneMapped = !on; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
     hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 1.55 : (low ? 1.25 : 1.1); moon.position.set(...(on ? SUN : [40, 90, -70])); moon.color.set(on ? 0xfff0dc : 0xb9cdff); moon.intensity = on ? 3.6 : .55; shade.uShadeOn.value = on ? 1 : .25; envSwap(ENV, on ? ENV_D : ENV_N);
     if (winter) { if (on) { hemi.color.set(0xd4ecf2); hemi.groundColor.set(0xb9c2cc); hemi.intensity = 1.5; moon.color.set(0xffecd2); moon.intensity = 1.75; shade.uShadeOn.value = .5; } else { hemi.color.set(0x8fc0d0); hemi.groundColor.set(0x6e6250); hemi.intensity = low ? 1.5 : 1.35; } }

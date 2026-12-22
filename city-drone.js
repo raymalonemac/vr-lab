@@ -240,7 +240,7 @@ export function cityDrone(K) {
     I.key(186, 184, 306, 60, 'SORTIR');
     g.textAlign = 'center'; g.font = `600 19px ${SANS}`; g.fillStyle = F.noteT > 0 ? '#ffd23a' : '#7f93a8'; g.fillText(F.noteT > 0 ? F.note : 'touche pour sortir', 92, 224, 168);
     mine.tx.needsUpdate = true; };
-  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } outNow = true; } }; keys.push(mine.screen);
+  mine.screen.name = 'city-drone-dash'; mine.screen.userData = { hover: 0, label: 'Sortir', onSelect: () => { if (!F.on) return; click(); const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .35) { roofOut = true; return; } if (F.y - top(F.x, F.z) < .3 && gnd === 0) { F.armed = true; F.y = gh(F.x, F.z); return; } outNow = true; } }; mine.screen.visible = false;   /* Dec 2026: no dashboard in the air, the view is clear (B or Y to get out) */
   hit.userData = { hover: 0, label: 'Monter à bord', onSelect: () => board() };
   const rp = K.radio ? K.radio.panel(mine.tilt, 0, 1.44, -.76, -.3, .42) : null; if (mine.note) { mine.note.name = 'city-drone-radio'; keys.push(mine.note); mine.note.userData = { hover: 0, label: 'Radio', onSelect: () => { if (F.on && rp) { click(); rp.toggle(); } } }; }
   const hit2 = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
@@ -255,7 +255,7 @@ export function cityDrone(K) {
     MAT.white.color.setScalar(Math.sin(t * 5.2) > .82 ? 1 : .25);
     if (rest && !F.on) { camera.getWorldPosition(_p); if (Math.hypot(_p.x - F.x, _p.z - F.z) > 45) { rest = false; mine.g.visible = false; shadow.visible = false; } }
     { const flat = F.on && !(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting); if (mine.tilt.visible === flat) mine.tilt.visible = !flat; }   /* on a screen, flying it: nothing of the drone in front of you, the page's own keys do it all */
-    if (F.on) { mine.turn(dt); if ((dashT -= dt) <= 0) { dashT = low ? .22 : .12; dash(); } }
+    if (F.on) { mine.turn(dt); }
     /* other people in the air: a machine under each of them */
     const hs = heads ? heads() : []; let n = 0;
     for (const h of hs) { if (!h || (h.ride ? h.ride.k !== 'drone' : h.said || h.y - gh(h.x, h.z) < 2.7) || n >= others.length) continue; const d = others[n++], mvx = h.x - d.px, mvz = h.z - d.pz; if (!d.g.visible) { d.g.visible = true; d.rpm = .7; } else if (mvx * mvx + mvz * mvz > 1e-5) { let da = Math.atan2(-mvx, -mvz) - d.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); d.yaw += da * Math.min(1, dt * 3); }
