@@ -143,7 +143,7 @@ export function cityDrone(K) {
 
   /* ---------------- flying ---------------- */
   const gh = (x, z) => (K.heightAt ? K.heightAt(x, z) : 0), top = (x, z) => Math.max(under(x, z), gh(x, z)), wet = (x, z) => !!(K.lakeAt && K.lakeAt(x, z));
-  let turbo = false;   /* Ray's super fast mode: eight times the speed, four times the climb */
+  let turbo = 1;   /* Ray's speeds: 1, 8, 20 or 100 times */   /* Ray's super fast mode: eight times the speed, four times the climb */
   const LIM = { x: 125, z: 58, top: 75 }, RAD = 1.6, VMAX = 24, VLIFT = 8.5, TURN = 1.15, SEAT = { y: 1.5, z: .1 };
   const F = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, t: 0, armed: false, auto: false, hx: 0, hz: 0, headY: 1.6, pitch: 0, roll: 0, note: '', noteT: 0, edge: 0 };
   /* what is under (x, z): the top of a roof, or the ground */
@@ -197,12 +197,13 @@ export function cityDrone(K) {
         const c = Math.cos(F.yaw), sn = Math.sin(F.yaw); s = (bx * c - bz * sn) * .5; f = -(bx * sn + bz * c) * .5; lift = agl < 3 ? .4 : 0; } }   /* over a roof: off its nearest edge first, then down */
     if (!up) { s = f = 0; lift = 0; }
     const c = Math.cos(F.yaw), sn = Math.sin(F.yaw), k = 1 - Math.exp(-dt / .85), kv = 1 - Math.exp(-dt / .5);
-    const VM = VMAX * (turbo ? 8 : 1), tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
-    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * (turbo ? 8 : 1) - F.vy) * kv;
+    const VM = VMAX * turbo, tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
+    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * turbo - F.vy) * kv;
     let nx = F.x + F.vx * dt, nz = F.z + F.vz * dt, ny = F.y + F.vy * dt;
     /* the edge of town turns you back, gently; the ceiling holds */
-    F.edge = 0; for (const [v, lim, set] of [[nx, LIM.x, 'vx'], [nz, LIM.z, 'vz']]) if (Math.abs(v) > lim - 12) { const over = (Math.abs(v) - (lim - 12)) / 12; F.edge = Math.max(F.edge, over); if (Math.sign(F[set]) === Math.sign(v)) F[set] *= Math.max(0, 1 - over * over * 1.2); }
-    nx = Math.max(-LIM.x, Math.min(LIM.x, nx)); nz = Math.max(-LIM.z, Math.min(LIM.z, nz)); if (ny > LIM.top && !(K.isRay && K.isRay())) { ny = LIM.top; F.vy = Math.min(0, F.vy); }   /* Ray has no ceiling */
+    const RAYW = K.isRay && K.isRay() && turbo > 1 ? 2600 : 0;   /* Ray at speed: the whole country is his, no walls */
+    F.edge = 0; if (!RAYW) for (const [v, lim, set] of [[nx, LIM.x, 'vx'], [nz, LIM.z, 'vz']]) if (Math.abs(v) > lim - 12) { const over = (Math.abs(v) - (lim - 12)) / 12; F.edge = Math.max(F.edge, over); if (Math.sign(F[set]) === Math.sign(v)) F[set] *= Math.max(0, 1 - over * over * 1.2); }
+    const LX = RAYW || LIM.x, LZ = RAYW || LIM.z; nx = Math.max(-LX, Math.min(LX, nx)); nz = Math.max(-LZ, Math.min(LZ, nz)); if (ny > LIM.top && !(K.isRay && K.isRay())) { ny = LIM.top; F.vy = Math.min(0, F.vy); }   /* Ray has no ceiling */
     if (F.edge > .15 && F.noteT <= 0) say('Fin de la ville : demi-tour', 1.6);
     /* houses are solid: below a roof you slide along its wall, above it you fly over */
     for (const b of solids) { if (ny > b[4] - .25 || F.y > b[4] - .05) continue;   /* it was above it a moment ago: it is landing, not flying into the wall (a slow picture makes long steps) */
@@ -216,7 +217,7 @@ export function cityDrone(K) {
     /* it leans into what it is doing, and never sits quite still in the air */
     const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .38), bank = Math.max(-.16, Math.min(.16, (F.w || 0) * .12)) * air;
     F.pitch += (Math.max(-.3, Math.min(.3, -fa * .03 - (F.vx * -sn + F.vz * -c) * .012)) * air + Math.sin(F.t * 1.7) * .006 * air - F.pitch) * kt; F.roll += (Math.max(-.3, Math.min(.3, -sa * .03 - (F.vx * c - F.vz * sn) * .012)) * air + Math.sin(F.t * 1.3 + 1) * .006 * air + bank - F.roll) * kt;
-    const sp = Math.hypot(F.vx, F.vz), tv = turbo ? 8 : 1, tl = turbo ? 8 : 1, want = Math.min(1, !up ? F.t / 1.5 * .42 : .5 + Math.max(0, F.vy) / (VLIFT * tl) * .3 + sp / (VMAX * tv) * .2 - Math.max(0, -F.vy) / (VLIFT * tl) * .1);   /* super fast sounds like normal flying, not a jet */ mine.rpm += (want - mine.rpm) * (1 - Math.exp(-dt / .3)); sound.set(mine.rpm);
+    const sp = Math.hypot(F.vx, F.vz), tv = turbo, tl = turbo, want = Math.min(1, !up ? F.t / 1.5 * .42 : .5 + Math.max(0, F.vy) / (VLIFT * tl) * .3 + sp / (VMAX * tv) * .2 - Math.max(0, -F.vy) / (VLIFT * tl) * .1);   /* super fast sounds like normal flying, not a jet */ mine.rpm += (want - mine.rpm) * (1 - Math.exp(-dt / .3)); sound.set(mine.rpm);
     place(rig);
     const sy = g2 > 0 ? g2 : RY + .02 + B, h = Math.max(0, F.y - Math.max(g2, B)), w = 3.2 + h * .06; shadow.position.set(F.x, sy + .03, F.z); shadow.scale.set(w, 1, w); shadow.material.opacity = Math.max(.12, .85 - h * .02);
     const night = !(K.isDay && K.isDay()); lamp.visible = night && h < 40; if (lamp.visible) { const lw = 2.5 + h * .5; lamp.position.set(F.x - sn * h * .25, sy + .035, F.z - c * h * .25); lamp.scale.set(lw, 1, lw); lamp.material.opacity = Math.max(0, .5 - h * .012); }
@@ -264,5 +265,5 @@ export function cityDrone(K) {
   const reset = () => { mine.tilt.visible = true; if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
-  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; }, get turbo() { return turbo; }, set turbo(v) { turbo = !!v; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; }, get turbo() { return turbo; }, set turbo(v) { turbo = v === true ? 8 : [1, 8, 20, 100].includes(+v) ? +v : 1; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }

@@ -212,7 +212,12 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
     pointer-events: auto; opacity: .95; touch-action: manipulation;
   }
   #btn-phone { position: fixed; z-index: 6; left: calc(20px + env(safe-area-inset-left, 0px)); } #btn-phone[hidden] { display: none; } body.touch #btn-phone { left: calc(84px + env(safe-area-inset-left, 0px)); }
-  #btn-phone.tab { font-size: 0 !important; align-content: center; } #btn-phone.tab::before { content: ''; width: 34px; height: 24px; box-sizing: border-box; border: 3px solid #e8eefc; border-radius: 6px; background: linear-gradient(135deg, #4a7cff, #9a5cff 55%, #2fd0b0); }
+  #btn-phone svg { width: 26px; height: 26px; grid-area: 1 / 1; } #btn-phone .i-tab, #btn-phone.tab .i-ph { display: none; } #btn-phone.tab .i-tab { display: block; }
+  /* the round keys: dark frosted glass, a fine light rim, clean white line icons */
+  body #btn-gyro, body #btn-home, body #btn-phone, body #btn-sound, body #btn-lang, body #btn-avatar { background: rgba(16,20,34,.5) !important; color: #f2f6ff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.24), 0 6px 18px rgba(0,0,0,.22) !important; -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); transition: transform .14s ease, background .18s ease; }
+  body #btn-gyro svg, body #btn-home svg { width: 26px; height: 26px; }
+  body #btn-gyro:active, body #btn-home:active, body #btn-phone:active, body #btn-sound:active { transform: scale(.92); }
+  body #btn-gyro.on { color: #fff !important; background: linear-gradient(135deg, #22b8ff, #6a5cff) !important; box-shadow: 0 0 16px rgba(60,150,255,.5), inset 0 0 0 1px rgba(255,255,255,.4) !important; }
   #btn-phone[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; display: grid; place-items: center; font: 800 14px system-ui, sans-serif; background: #ff4b4b; color: #fff; }
   /* the phone in your hand: phone.js draws it, these only place it */
   #phone { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(4,7,14,.38); touch-action: none; } #phone[hidden] { display: none; }
@@ -248,7 +253,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body #btn-out, body.studio #btn-out { background: rgba(24,104,66,.86); box-shadow: inset 0 0 0 1.5px rgba(190,255,215,.75); }
 
   /* ---------- flying the drone on a screen: nothing but Exit and Music at the top, the iPad and the gyro, and the stick and the two lift keys as bare outlines ---------- */
-  body.in-drone #btn-view, body.in-drone #btn-sound, body.in-drone #btn-home, body.in-drone #btn-avatar, body.in-drone #btn-lang, body.in-drone #hud, body.in-drone #btn-calme, body.in-drone .phone-key { display: none !important; }
+  body.in-drone #btn-view, body.in-drone #btn-sound, body.in-drone #btn-home, body.in-drone #btn-avatar, body.in-drone #btn-lang, body.in-drone #hud, body.in-drone #btn-calme { display: none !important; }
   body.in-drone #stick, body.in-drone #btn-up, body.in-drone #btn-down { background: none !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.8), 0 0 3px rgba(0,0,0,.45) !important; color: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; opacity: .55 !important; }
   body.in-drone #btn-up, body.in-drone #btn-down { border-radius: 50%; }
   body.in-drone #knob { background: none !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85) !important; }
@@ -262,8 +267,11 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.touch.vr-near:not(.phone-up) #vr-rainbow { display: block; }
   @property --rb { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
   @keyframes rbspin { to { --rb: 360deg; } } @keyframes rbpulse { 0%, 100% { opacity: .55; padding: 5px; } 50% { opacity: 1; padding: 9px; } }
-  #btn-turbo { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 100px); width: 48px; height: 48px; border: 0; border-radius: 50%; font-size: 22px; color: #fff; cursor: pointer; pointer-events: auto; touch-action: manipulation; background: rgba(40,40,52,.7); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  #btn-turbo.on { background: linear-gradient(135deg, #ffd21a, #ff6a00); box-shadow: 0 0 18px rgba(255,170,0,.6), inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  #btn-turbo { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 100px); height: 48px; display: flex; gap: 2px; padding: 4px; box-sizing: border-box; border-radius: 24px; pointer-events: auto; touch-action: manipulation; background: rgba(16,20,34,.58); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.25); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+  #btn-turbo button { all: unset; cursor: pointer; min-width: 40px; height: 40px; padding: 0 9px; box-sizing: border-box; border-radius: 20px; display: grid; place-items: center; font: 800 14px system-ui, -apple-system, sans-serif; letter-spacing: .02em; color: rgba(255,255,255,.78); transition: background .18s, color .18s, box-shadow .18s; }
+  #btn-turbo button svg { width: 18px; height: 18px; }
+  #btn-turbo button.on { color: #fff; background: linear-gradient(135deg, #ffcc2a, #ff6a00); box-shadow: 0 0 14px rgba(255,160,0,.55); }
+  #btn-turbo button[data-x="1"].on { background: rgba(255,255,255,.2); box-shadow: none; }
   #btn-turbo[hidden], body.phone-up #btn-turbo { display: none; }
   #btn-music { position: fixed; z-index: 12; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(50% + 34px); height: 48px; min-width: 56px; padding: 0 16px; border: 0; border-radius: 24px; display: flex; align-items: center; gap: 8px; color: #fff; cursor: pointer; pointer-events: auto; touch-action: manipulation;
     background: linear-gradient(135deg, rgba(255,64,160,.88), rgba(124,77,255,.88)); box-shadow: 0 6px 22px rgba(124,77,255,.35), inset 0 0 0 1.5px rgba(255,255,255,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -462,7 +470,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
    one after. A browser lets a page make a sound only once it has been touched: the sound rises with the first touch, and the speaker
    puts it out (kept for next time). Nothing is fetched for somebody who is being carried from one place to another. */
 (function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
-  var C = /*collage*/[['atterrit', 0.65], ['rue', 8.05], ['papillon', 12.85], ['patinoire', 20.25], ['vitre', 25.05], ['pizza', 32.25], ['boucle', 37.05], ['rugit', 42.45], ['pompiers', 48.65], ['pluuume', 55.05], ['centre', 59.85], ['planetes', 64.65]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
+  var C = /*collage*/[['atterrit', 0.65], ['rue', 8.05], ['papillon', 12.85], ['patinoire', 20.25], ['vitre', 25.05], ['pizza', 32.25], ['bassliner', 37.05], ['boucle', 42.85], ['rugit', 48.25], ['pompiers', 54.45], ['pluuume', 60.85], ['deux', 65.65], ['centre', 70.45], ['planetes', 75.25]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
   try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
   /* the light version: no film and no sound, the same places as still pictures, one melting into the next */
   if (window.vrOld || window.vrMid) { var A = document.createElement('img'), B = document.createElement('img'), tick = 0, up = 0; [A, B].forEach(function (m) { m.className = 'film'; m.alt = ''; m.setAttribute('aria-hidden', 'true'); v.parentNode.insertBefore(m, v); }); off(); v = null;
@@ -485,7 +493,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   var begin = function () { if (over || window.vrAsked) return; if (document.body.classList.contains('booting') && (waited += 300) < 6000) return setTimeout(begin, 300); v.onplaying = function () { k.hidden = over; icon(); }; var lastT = -1; v.ontimeupdate = function () { if (v.currentTime !== lastT) { lastT = v.currentTime; v.moved = Date.now(); } };
     /* where to begin rides in the address (#t=), as Safari likes it, rather than a jump made before the film has started */
     var hevc = false; try { hevc = !!v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"'); } catch (_) {}
-    v.src = (hevc ? 'accueil/collage-h.mp4' : 'accueil/collage.mp4') + '?v=4#t=' + C[i][1];   /* the same film half the weight (HEVC) where it plays: Apple devices, most computers */
+    v.src = (hevc ? 'accueil/collage-h.mp4' : 'accueil/collage.mp4') + '?v=5#t=' + C[i][1];   /* the same film half the weight (HEVC) where it plays: Apple devices, most computers */
     /* held back? ask again now and then: an iPad may let it go a moment later */
     var retry = setInterval(function () { if (over || !v || !v.getAttribute('src')) return clearInterval(retry); if (v.moved && Date.now() - v.moved < 1500) return; var q = v.play(); if (q) q.catch(function () {}); }, 2500); v.muted = true; v.defaultMuted = true; v.preload = 'auto'; v.autoplay = true; v.setAttribute('autoplay', ''); var p = v.play(); if (p) p.catch(function () {}); };   /* sound only comes on with a touch: unmuting by itself makes an iPad stop the film */
   k.onclick = function (e) { e.stopPropagation(); want = v.muted; try { localStorage.setItem('vrlab.film.son', want ? '1' : '0'); } catch (_) {} if (want) aloud(); else hushed(); };
@@ -518,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v364</span>
+    <span id="t-ver">v365</span>
   </div>
 </div>
 
@@ -570,17 +578,16 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 <button id="btn-view" hidden>Vue arrière</button>
 <button id="btn-music" hidden aria-label="Musique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2.2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><span class="eq"><i></i><i></i><i></i></span></button>
 <div id="vr-rainbow" aria-hidden="true"></div><span id="ver-tag" aria-hidden="true"></span>
-<button id="btn-turbo" hidden aria-label="Super rapide">⚡</button>
+<div id="btn-turbo" hidden role="group" aria-label="Vitesse du drone"><button data-x="1" aria-label="Vitesse normale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></button><button data-x="8">×8</button><button data-x="20">×20</button><button data-x="100">×100</button></div>
 <div id="music-sheet" hidden><div class="ms-card"><div class="ms-top"><b>Musique</b><button class="ms-pow" aria-label="Allumer ou éteindre"></button><button class="ms-x" aria-label="Fermer">✕</button></div><div class="ms-now"></div><div class="ms-list"></div></div></div>
 <div id="pad">
   <div id="go"></div>
   <div id="stick"><div id="knob"></div></div>
-  <button id="btn-gyro" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-         stroke-width="1.6" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.4"/>
-      <ellipse cx="12" cy="12" rx="3.6" ry="8.4"/>
-      <path d="M3.6 12h16.8"/>
+  <button id="btn-gyro" hidden aria-label="Bouger avec l’appareil">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8.2" y="6" width="7.6" height="12" rx="1.8"/>
+      <path d="M4.6 8.2A8.6 8.6 0 0 0 4.6 15.8M2.6 14.2l2 1.8 1.6-2.2"/>
+      <path d="M19.4 15.8A8.6 8.6 0 0 0 19.4 8.2M21.4 9.8l-2-1.8-1.6 2.2"/>
     </svg>
   </button>
   <button id="btn-room" hidden>Revenir</button>
@@ -595,7 +602,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   </button>
 </div>
 
-<button id="btn-phone" class="phone-key" hidden title="Ton téléphone (X)" aria-label="Ouvrir ton téléphone">📱</button>
+<button id="btn-phone" class="phone-key" hidden title="Ton téléphone (X)" aria-label="Ouvrir ton téléphone"><svg class="i-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 5.3h3"/><circle cx="12" cy="18.3" r=".9" fill="currentColor" stroke="none"/></svg><svg class="i-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><circle cx="19" cy="12" r=".9" fill="currentColor" stroke="none"/></svg></button>
 <div id="ph-out" hidden><div class="box"><h3 id="ph-out-t">Tes photos</h3><div id="ph-out-grid"></div><div id="ph-out-row"><button class="primary" id="ph-out-save">Enregistrer les photos</button><button id="ph-out-no">Sortir sans les garder</button></div></div></div>
 
 <div id="places" hidden>
@@ -4174,8 +4181,8 @@ function musicPaint() { const R = musicR(); musicBtn.classList.toggle('on', !!(R
 { const tag = document.getElementById('ver-tag'), vEl = document.getElementById('t-ver'); tag.textContent = vEl ? vEl.textContent : '';
   setInterval(() => { const on = mode === 'desktop' && !!(company.avatars && company.avatars.anyVR && company.avatars.anyVR()); document.body.classList.toggle('vr-near', on); }, 500); }
 const turboBtn = document.getElementById('btn-turbo'), droneF = () => (inSpace && space && space.flight && space.droneOn ? space.flight : null);
-function turboPaint() { const f = droneF(); turboBtn.classList.toggle('on', !!(f && f.turbo)); }
-turboBtn.addEventListener('click', e => { e.stopPropagation(); if (!voixMine()) return; const f = droneF(); if (!f) return; clickSound(); f.turbo = !f.turbo; turboPaint(); });
+function turboPaint() { const f = droneF(), x = (f && +f.turbo) || 1; for (const b of turboBtn.children) b.classList.toggle('on', +b.dataset.x === x); }
+turboBtn.addEventListener('click', e => { e.stopPropagation(); if (!voixMine()) return; const f = droneF(), b = e.target.closest('button'); if (!f || !b) return; clickSound(); f.turbo = +b.dataset.x; turboPaint(); });   /* Ray's speeds: 1, 8, 20, 100 times, along and up and down */
 for (const ev of ['touchstart', 'touchend', 'pointerdown', 'mousedown']) turboBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 musicBtn.addEventListener('click', e => { e.stopPropagation(); clickSound(); const R = musicR(); if (!R) return; if (!R.__ui) { R.__ui = 1; R.onChange.push(musicPaint); } musicSheet.hidden = !musicSheet.hidden; musicPaint(); });
 musicSheet.addEventListener('click', e => { if (e.target === musicSheet) musicSheet.hidden = true; });

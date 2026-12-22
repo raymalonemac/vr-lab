@@ -9,6 +9,7 @@
 import { snowfall } from './winter-look.js';
 import { season, snowy, look } from './season.js';
 import { PHONE, OLD, FLAT } from './lean.js';
+import { flowerKinds, stemGeo, footLeaf } from './flower-geo.js';
 export function citySeason(K) {
   const { THREE, group, camera, low, ticks, shops, spots, C } = K, { RW, HALF, LEN, RY, CX, CH } = C, lite = low || PHONE, S = season(), L = look();
   let q = 77123; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, pk = a => a[Math.floor(r() * a.length)];
@@ -31,10 +32,15 @@ export function citySeason(K) {
     const B = [], ST = []; for (const s of shops) { if (!s.door || s.id === 'cinema') continue; for (const d of [-1, 1]) { const x0 = s.door.x + d * 1.15; if (x0 < s.x0 + .5 || x0 > s.x1 - .5 || r() < .25) continue; for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const k = i ? .2 + r() * .12 : .36 + r() * .14, x = x0 + d * (i ? .34 : 0) * (i === 2 ? .2 : 1), z = s.zf - s.side * (.34 + (i === 2 ? .34 : 0)); B.push([x, k * .37, z, 0, r() * 6, 0, k, pk(['#e8761c', '#f08a24', '#d8641a', '#f2a23a', '#efe0c0'])]); ST.push([x, k * .37 + k * .36, z, .25, r() * 6, .2, k, '#5a7a34']); } } }
     many(g, mat({ roughness: .45, envMapIntensity: .5 }), B); many(new THREE.CylinderGeometry(.035, .075, .2, 10), mat({}), ST); }
 
-  if (spring || S === 'ete') { /* flowers round the foot of every tree */
-    const stem = new THREE.CylinderGeometry(.006, .008, 1, 5).translate(0, .5, 0), leaf = new THREE.SphereGeometry(.5, 8, 6).scale(.07, 1, .22).translate(0, .42, 0), head = spring ? new THREE.SphereGeometry(.5, 12, 10).scale(.82, 1.15, .82) : new THREE.SphereGeometry(.5, 12, 8).scale(1, .42, 1), F = [], SM = [], LF = [], EY = [], c = spring ? ['#ff5a6a', '#ffd23a', '#ff8ac0', '#ffffff', '#c86ae0', '#ff8a3a'] : ['#ff5aa0', '#ffffff', '#ffb02e', '#ff6a3a', '#b06af0', '#ffe04a'];
-    for (const t of T) { const hue = pk(c), hue2 = pk(c); for (let i = 0, n = lite ? 14 : 30; i < n; i++) { const a = i * 2.4, d = .24 + .34 * Math.sqrt((i + .5) / n), x = t.x + Math.cos(a) * d, z = t.side * (RW + 1.15) + Math.sin(a) * d, h = (spring ? .2 : .16) + r() * .12; SM.push([x, .02, z, 0, 0, 0, 1, '#5a9a3c', h]); F.push([x, .02 + h, z, spring ? 0 : .3 * r(), a, spring ? 0 : .3 * r(), spring ? .062 : .085, i % 3 ? hue : hue2]); if (!spring) EY.push([x, .042 + h, z, 0, 0, 0, .03, '#ffd23a']); if (i % 2) LF.push([x, .01, z, 0, a, .25, 1, pk(['#5a9a3c', '#6aac48']), .24]); } }
-    many(stem, mat({}), SM); many(leaf, mat({}), LF); many(head, mat({ roughness: .55 }), F); many(new THREE.SphereGeometry(.5, 8, 6), mat({}), EY); }
+  if (spring || S === 'ete') { /* flowers round the foot of every tree: real petals and pointed leaves, tulips in spring, daisies, cosmos and poppies in summer (flower-geo.js) */
+    const FK = flowerKinds(THREE, lite), stem = stemGeo(THREE), leaf = footLeaf(THREE), two = { side: THREE.DoubleSide }, kinds = spring ? ['tulip', 'tulip', 'tulip', 'poppy'] : ['daisy', 'cosmos', 'poppy', 'daisy'];
+    const c = { tulip: ['#e8203a', '#ffcc1a', '#ff6aa8', '#fff4e8', '#9a3ad0', '#ff7a1a'], poppy: ['#e0201a', '#ff5a1a', '#f2f0ea', '#ff9ab8'], daisy: ['#ffffff', '#fff6e8', '#ffffff'], cosmos: ['#ff5aa0', '#d850c0', '#ffffff', '#ff8ac8'] };
+    const heart = { tulip: '#2a2410', poppy: '#1c1a14', daisy: '#ffc61a', cosmos: '#ffd23a' }, H = {}, Ht = {}, SM = [], LF = [];
+    T.forEach((t, ti) => { const kind = kinds[ti % kinds.length], hue = pk(c[kind]), hue2 = pk(c[kind]); for (let i = 0, n = lite ? 12 : 26; i < n; i++) { const a = i * 2.4, d = .24 + .34 * Math.sqrt((i + .5) / n), x = t.x + Math.cos(a) * d, z = t.side * (RW + 1.15) + Math.sin(a) * d, h = (kind === 'tulip' ? .24 : .18) + r() * .14, sz = kind === 'tulip' ? .075 : kind === 'daisy' ? .07 : .085, tl = kind === 'tulip' ? 0 : .25 + r() * .35, ry = r() * 6.3;
+      SM.push([x, .02, z, 0, ry, 0, 1, '#4f8a34', h]); (H[kind] ??= []).push([x, .02 + h, z, tl, ry, 0, sz, i % 3 ? hue : hue2]); (Ht[kind] ??= []).push([x, .02 + h + (kind === 'tulip' ? .01 : .004), z, tl, ry, 0, sz, heart[kind]]);
+      if (i % 2 === 0) LF.push([x, .015, z, 0, a + r(), 0, .17 + r() * .1, pk(['#4f8a34', '#5e9c3e', '#3f7a2c'])]); } });
+    many(stem, mat({}), SM); many(leaf, mat({ ...two, roughness: .7 }), LF);
+    for (const k in H) { many(FK[k].head, mat({ ...two, roughness: .6 }), H[k]); many(FK[k].heart, mat({ roughness: .8 }), Ht[k]); } }
 
   /* ---- the air ---- */
   const BX = 15, BY = 9, cp = new THREE.Vector3(), wrap = (v, c, b) => { const d = v - c; return d > b ? v - 2 * b : d < -b ? v + 2 * b : v; }, snow = snowy(), summer = S === 'ete';
