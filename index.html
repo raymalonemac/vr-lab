@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v365</span>
+    <span id="t-ver">v366</span>
   </div>
 </div>
 
@@ -3226,7 +3226,7 @@ const SPACES = {
   gym:     () => mountGym    (streetRoom()),
   metro:   () => mountMetro  ({ ...streetRoom(), at: () => metroStop, surface: goUp, goto: name => { if (spaceId === 'metro') company.goto(name); } }),
   prison:  () => mountPrison ({ ...streetRoom(), talkTo, until: () => jail.until, free: () => { jail.until = 0; bar.pints = 0; bar.until = 0; } }),
-  ville:   () => (villeIn = season(), mountCity)({ THREE, scene, camera, renderer, low: QUALITY.low, act: (a, v) => { if (company.live) company.act(a, v); }, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
+  ville:   () => (villeIn = season(), mountCity)({ THREE, scene, camera, renderer, low: QUALITY.low, veil: (v, then) => fadeTo(v, then), act: (a, v) => { if (company.live) company.act(a, v); }, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                setYaw: v => { setYaw(v); rig.rotation.y = v; }, isRay: () => voixMine(), isMilane: () => /^milane$/i.test(String(myName() || '').trim()), sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), askWord, mayDrive, talkTo, metro: goDown, jailed: () => { jail.until = Date.now() + jail.time + 1500; hopTo('prison'); }, unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   pub:     () => mountPub    ({ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
