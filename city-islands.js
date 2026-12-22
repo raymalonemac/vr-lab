@@ -41,6 +41,15 @@ export function islands(K) {
     for (let i = 0; i < 6; i++) { const a = best.a + 1 + i * .9, r = best.shore - 1.5 - (i % 2), x = Math.cos(a) * r, z = Math.sin(a) * r; b.add('plain', b.ball(.5 + (i % 3) * .25, 10), ['#8a8478', '#6e6a62', '#9a948a'][i % 3], x, RY + .1, z, i, i * 2, 0, [1.3, .7, 1]); }
     b.into(root, mats, m => { m.raycast = () => {}; }); void y0;
   }
+  /* Dec 2026: beaches on two lakes: a crescent of sand down to the water, parasols, towels, a lifeguard chair, a kayak pulled up */
+  for (const [lx, lz, a0] of K.beaches || []) { const dx = Math.cos(a0), dz = Math.sin(a0); let r = 10; while (r < 400 && raw(lx + dx * r, lz + dz * r) < -.02) r += 1; const sx = lx + dx * r, sz = lz + dz * r, yaw = Math.atan2(-dx, -dz), root = new THREE.Group(); root.position.set(sx, RY, sz); root.rotation.y = yaw; group.add(root); roots.push({ o: root, x: sx, z: sz });
+    const b = bag(THREE, lite), Yl = (x, z) => { const c = Math.cos(yaw), s = Math.sin(yaw); return Math.max(.05, raw(sx + x * c + z * s, sz - x * s + z * c)); };
+    { const sh = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const t = i / 40 * P, x = Math.cos(t) * 22, z = Math.sin(t) * 9 * (1 + .1 * Math.sin(t * 5)); i ? sh.lineTo(x, -z + 4) : sh.moveTo(x, -z + 4); } const g = new THREE.ShapeGeometry(sh, 3).rotateX(-P / 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, Yl(q.getX(i), q.getZ(i)) + .06); b.add('plain', g, '#c4ae80'); }
+    const CP = ['#e8342a', '#f2c230', '#2a7ad8', '#ff7ad8', '#2aa87a'];
+    for (let i = 0; i < 5; i++) { const x = -15 + i * 7.5, z = -3 - (i % 2) * 2.5, y = Yl(x, z); b.add('metal', b.cyl(.03, 2.2, 8), '#e8e8e8', x, y + 1.1, z); const cone = new THREE.ConeGeometry(1.4, .5, 12, 1, true); b.add('paint', cone, CP[i], x, y + 2.3, z); b.add('plain', b.box(.8, .03, 1.8), CP[(i + 2) % 5], x + .9, y + .05, z + .6, 0, .3 * i, 0); }
+    { const x = 14, z = -6, y = Yl(x, z); for (const [px, pz] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) b.add('wood', b.cyl(.06, 2.4, 6), '#f4f4f0', x + px, y + 1.2, z + pz); b.add('wood', b.box(1, .08, 1), '#f4f4f0', x, y + 2.4, z); b.add('paint', b.box(.9, .6, .06), '#e8342a', x, y + 2.75, z - .45); }
+    { const x = -6, z = 2, y = Yl(x, z); b.add('paint', b.rbox(.7, .3, 3.8, .3), '#f28a1a', x, y + .15, z, 0, .4, 0); }
+    b.into(root, mats, m => { m.raycast = () => {}; }); }
   /* far off, they are just trees on an island: the cabin and dock wait till you are within 500 m */
   const cw = new THREE.Vector3(); ticks.push(() => { camera.getWorldPosition(cw); group.worldToLocal(cw); for (const r of roots) r.o.visible = Math.hypot(cw.x - r.x, cw.z - r.z) < 500; });
   return { count: roots.length };

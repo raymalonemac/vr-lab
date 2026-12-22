@@ -42,6 +42,7 @@ export function cityPark(K) {
   const BA = K.baseAt = { x: -1190, z: 1010, h: 4 }, HO = K.hospitalAt = { x: 462, z: 66, h: 2 }, SN = K.stationAt = { x: 436, z: -46, h: 1.6 }, SI = K.siteAt = { x: -424, z: -58, h: 1.8 };   /* city-base.js, city-works.js */
   const CV = K.cavernAt = { x: -834, z: -798, h: 147, yaw: 1.0 };   /* the mouth of the caverns, on the mountain by the waterfall: city-cavern.js */
   K.islands = [[440, 765, 52, 34, 3.6], [-770, -545, 44, 30, 3.2], [-445, -935, 50, 32, 4], [1045, 370, 38, 52, 3.4]];   /* Dec 2026: islands in four lakes, each with its own little dock: city-islands.js */
+  K.beaches = [[345, -570, -1.2], [-380, 420, .4]];   /* Dec 2026: a sandy beach on two lakes (city-islands.js) */
   K.restStopAt = { x: -1050, z: -40, ry: 0 };   /* Dec 2026: the rest area west of town: city-reststop.js */
   K.truckStopAt = { x: 680, z: -6, ry: 0 };   /* Dec 2026: the truck stop on the highway east of town: city-truckstop.js */
   K.docks = [[-700, -500, .5], [345, -570, 1.9], [-380, 420, 3.6], [500, 700, 5.2], [1000, 300, 3.0]];   /* a dock on five of the lakes: its centre, and which way the shore is */
