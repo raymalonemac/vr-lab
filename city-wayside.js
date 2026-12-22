@@ -5,10 +5,11 @@
    and a signpost on the way. A few merged shapes; nothing to load.
    --------------------------------------------------------------------------- */
 import { PHONE, OLD } from './lean.js';
+import { critters } from './city-critters.js';
 const P = Math.PI;
 export function wayside(K) {
   const { THREE, group, low, C } = K, lite = low || PHONE || OLD, RY = C.RY, H = K.heightAt; if (!H) return {}; let s = 4242; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const parts = [], cols = [], add = (g, c, x, y, z, ry = 0) => { parts.push(g.rotateY(ry).translate(x, y, z)); cols.push(c); };
+  const CR = critters(THREE); K.critters = CR; const parts = [], cols = [], add = (g, c, x, y, z, ry = 0) => { parts.push(g.rotateY(ry).translate(x, y, z)); cols.push(c); };
   const dry = (x, z) => H(x, z) > .4;
   /* beehives: white boxes on little stands, in a row */
   for (const [cx, cz] of K.orchards || []) { const a = rnd() * P * 2, bx = cx + Math.cos(a) * 30, bz = cz + Math.sin(a) * 30; K.hivesAt ??= { x: bx, z: bz }; for (let i = 0; i < (lite ? 3 : 5); i++) { const x = bx - Math.sin(a) * i * 1.5, z = bz + Math.cos(a) * i * 1.5; if (!dry(x, z)) continue; const y = RY + H(x, z); add(new THREE.BoxGeometry(.6, .12, .6), '#6a5238', x, y + .3, z, -a); add(new THREE.BoxGeometry(.52, .34, .52), i % 2 ? '#f2eee2' : '#e8d98a', x, y + .53, z, -a); add(new THREE.BoxGeometry(.52, .3, .52), '#f2eee2', x, y + .86, z, -a); add(new THREE.BoxGeometry(.64, .07, .64), '#9a9a9a', x, y + 1.05, z, -a); for (const [ox, oz] of [[-.24, -.24], [.24, -.24], [-.24, .24], [.24, .24]]) add(new THREE.BoxGeometry(.06, .3, .06), '#6a5238', x + ox, y + .15, z + oz); } }
@@ -40,8 +41,7 @@ export function wayside(K) {
       { const q = L(2.3, -.6); add(new THREE.CylinderGeometry(.04, .04, 1.4, 5), '#6a5238', q[0], y + .7, q[1]); add(new THREE.BoxGeometry(.06, .5, .9), '#f2ece0', q[0], y + 1.3, q[1], ry); } K.standAt = { x, z }; } }
   /* cows in the meadow below the old windmill: black and white, some lying down */
   if (K.windmillAt && K.outland && K.outland.H) { const B = K.windmillAt, OH = K.outland.H; for (let i = 0; i < (lite ? 5 : 12); i++) { const a = rnd() * P * 2, d = 14 + rnd() * 34, x = B.x + Math.cos(a) * d, z = B.z + Math.sin(a) * d, gh = OH(x, z); if (gh < .5) continue; const lie = i % 4 === 3, y = RY - 2.5 + gh - (lie ? .55 : 0), ry = rnd() * P * 2, c = Math.cos(ry), n = Math.sin(ry), brown = i % 3 === 0;
-      add(new THREE.CapsuleGeometry(.42, 1.1, 3, 8).rotateZ(P / 2), brown ? '#8a5a38' : '#f2efe8', x, y + 1.05, z, ry); add(new THREE.SphereGeometry(.36, 7, 5).scale(1.2, .9, 1.05), brown ? '#6a4228' : '#1e1c1c', x - c * .3, y + 1.2, z + n * .3, ry); add(new THREE.BoxGeometry(.5, .34, .3), brown ? '#8a5a38' : '#1e1c1c', x + c * 1.15, y + (i % 2 ? .75 : 1.3), z - n * 1.15, ry); add(new THREE.BoxGeometry(.16, .2, .26), '#e8b8a8', x + c * 1.42, y + (i % 2 ? .7 : 1.25), z - n * 1.42, ry);
-      if (!lie) for (const [lx, lz] of [[.6, .22], [.6, -.22], [-.6, .22], [-.6, -.22]]) add(new THREE.CylinderGeometry(.07, .06, .75, 5), brown ? '#6a4228' : '#f2efe8', x + c * lx + n * lz, y + .37, z - n * lx + c * lz); } }
+      for (const [g, col] of CR.cow(brown, lie)) add(g, col, x, y + (lie ? .55 : 0) - .03, z, ry); } }
   /* at the foot of the lookout: a trail sign with two arrows, and a bench facing the view */
   if (K.lookoutAt) { const T = K.lookoutAt, x = T.x - 4, z = T.z + 3.5, y = RY + H(x, z); add(new THREE.CylinderGeometry(.06, .07, 2.3, 6), '#6a5238', x, y + 1.15, z); add(new THREE.BoxGeometry(1, .2, .05), '#e8d98a', x + .35, y + 2.05, z, .3); add(new THREE.BoxGeometry(.9, .2, .05), '#f2ece0', x - .3, y + 1.75, z, -1.1); const bx = T.x + 5, bz = T.z - 1, by = RY + H(bx, bz); add(new THREE.BoxGeometry(.45, .07, 1.6), '#8a6a44', bx, by + .46, bz); add(new THREE.BoxGeometry(.06, .42, 1.6), '#8a6a44', bx - .24, by + .78, bz); for (const e of [-.65, .65]) add(new THREE.BoxGeometry(.4, .45, .08), '#4a4a4e', bx, by + .22, bz + e); }
   /* a few old graves behind the chapel, on the side away from the town: leaning headstones, two crosses, a low rail */
@@ -56,7 +56,7 @@ export function wayside(K) {
   if (K.lakes && K.lakes[4]) { const L = K.lakes[4], x = L[0] + L[2] * .25, z = L[1] - L[3] * .3; if (H(x, z) < -.2) { const y = (K.lakeShore || RY + .08); add(new THREE.SphereGeometry(1, 12, 6, 0, P * 2, P / 2, P / 2).scale(.62, .5, 1.9), '#3f7a9a', x, y + .47, z, .7); add(new THREE.BoxGeometry(1.05, .05, .25), '#c8a878', x, y + .4, z, .7); for (const e of [-1, 1]) add(new THREE.BoxGeometry(.05, .04, 2.2), '#c8a878', x + e * .42 * Math.cos(.7), y + .5, z - e * .42 * Math.sin(.7), .7 + e * .12); K.boatAt = { x, z }; } }
   /* sheep grazing in the yard and the meadow by the old barn */
   if (K.barnAt && K.outland && K.outland.H) { const B = K.barnAt, OH = K.outland.H; for (let i = 0; i < (lite ? 6 : 16); i++) { const a = rnd() * P * 2, d = 9 + rnd() * 26, x = B.x + Math.cos(a) * d, z = B.z + Math.sin(a) * d, y = RY - 2.5 + OH(x, z), ry = rnd() * P * 2, c = Math.cos(ry), n = Math.sin(ry), dark = i % 5 === 0;
-      add(new THREE.SphereGeometry(.34, 8, 6).scale(1.45, 1, 1), dark ? '#4a4038' : '#efeadf', x, y + .62, z, ry); add(new THREE.SphereGeometry(.15, 7, 5).scale(1.3, 1, .9), '#2a2622', x + c * .58, y + (i % 2 ? .42 : .74), z - n * .58, ry); for (const [lx, lz] of [[.28, .14], [.28, -.14], [-.28, .14], [-.28, -.14]]) add(new THREE.CylinderGeometry(.04, .035, .4, 4), '#2a2622', x + c * lx + n * lz, y + .2, z - n * lx + c * lz); } }
+      for (const [g, col] of CR.sheep(dark)) add(g, col, x, y - .03, z, ry); } }
   if (!parts.length) return {};
   const pos = [], nor = [], col = []; parts.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cols[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); });
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
