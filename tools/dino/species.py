@@ -313,7 +313,8 @@ def brachio_os():
     while q < L_ - .25:
         x, y, a = col(q); x2, y2, _ = col(q + .05); t = math.atan2(y2 - y, x2 - x); r = max(.035, min(.2, a[2] * .27)); step = max(.22, min(.46, r * 2.5)); nx, ny = -math.sin(t), math.cos(t); trunk = -3.4 < x < 3.1
         for e in (-.36, .36): c.ell('body', [x + math.cos(t) * step * e, y + math.sin(t) * step * e, 0], [r * .34, r * 1.22, r * 1.22], .04, rz=t)
-        h = r * (2.6 if trunk else 1.5 if x < 3.4 else .85); lean = -.35 if x < 0 else .1; c.cone('body', [x, y, 0], [x + nx * h + lean * h * .5, y + ny * h, 0], r * .42, r * .3, .05); c.ell('body', [x + nx * h + lean * h * .5, y + ny * h, 0], [r * .5, r * .3, r * .3], .04, rz=t)
+        h = r * (2.6 if trunk else 1.5 if x < 3.4 else .85); lean = -.35 if x < 0 else .1; tip = [x + nx * h + lean * h * .5, y + ny * h, 0]; bend = [x + nx * h * .55 + lean * h * .12, y + ny * h * .55, 0]; c.cone('body', [x, y, 0], bend, r * .5, r * .3, .05); c.cone('body', bend, tip, r * .3, r * .22, .04); c.ell('body', tip, [r * .55, r * .26, r * .2], .04, rz=t + lean * .6)   # Dec 2026: the spine on each vertebra curves back and ends in a flat blade
+        c.cone('body', [x - math.cos(t) * step * .38, y - math.sin(t) * step * .38, 0], [x, y, 0], r * 1.05, r * .72, .05); c.cone('body', [x, y, 0], [x + math.cos(t) * step * .38, y + math.sin(t) * step * .38, 0], r * .72, r * 1.05, .05)   # and its body is a spool, waisted in the middle
         c.cone('body', [x, y, 0], [x - .05, y + r * .5, r * (2.6 if trunk else 1.9)], r * .36, r * .22, .05)
         if x < -3.6 and i % 1 == 0: c.cone('body', [x, y, 0], [x - r * .8, y - ny * r * 2.6, 0], r * .3, r * .18, .04)
         if x > 3.3: c.cone('body', [x, y, r * .6], [x - math.cos(t) * step * 1.5, y - math.sin(t) * step * 1.5 - r * .9, r * 1.15], r * .2, r * .09, .03)
