@@ -20,6 +20,7 @@ import { photo } from './photo.js';
 import { garden } from './room-wonders.js';
 import { dress } from './ceilings.js';
 import { roomKit } from './room-kit.js';
+import { roomRadio } from './room-radio.js';
 import { museumDino } from './museum-dino.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', P = Math.PI;
 
@@ -84,6 +85,12 @@ const ROOMS = {
         for (const s of [-1, 1]) at(hw - 1.15, z + s * .78, s > 0 ? 0 : P, () => { T.booth(1.2, '#b3201c'); for (const dx of [-.3, .3]) T.seat(dx, -.03, 0, .4); }); }
       T.guy(hw - 1.45, -2.6 + .78, 0, { sit: .46 }); T.guy(hw - .85, -2.6 - .78, P, { sit: .46, s: .7, top: '#f2c230' });
       put('jukebox', 'prop', 1, 1, 1, 3.3, 0, hd - .42, '#6a2014');
+      /* Dec 2026: the jukebox plays: touch it and the record changes, and its lights jump with it */
+      { const THREE = T.THREE, key = (T, x, y, z, sx, sy, sz, label, fn) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.userData = { hover: 0, label, onSelect: () => { T.R.click(); fn(); } }; T.group.add(m); T.R.keys.push(m); return m; }; const SETS = [['pop', 'Succès d’hier'], ['groove', 'Groove'], ['fiprock', 'Rock’n’roll'], ['fipjazz', 'Jazz du dimanche'], ['doux', 'Tout doux']]; let k = 0, kick = 0; const lamp = T.R.bulb ? T.R.bulb(3.3, 1.5, hd - .8, '#ff9a4a', .6, false) : null, glowM = new THREE.MeshBasicMaterial({ color: '#ffb84a', transparent: true, opacity: .0, blending: THREE.AdditiveBlending, depthWrite: false }), arc = new THREE.Mesh(new THREE.TorusGeometry(.42, .05, 10, 36, Math.PI), glowM); arc.position.set(3.3, 1.18, hd - .66); arc.rotation.y = Math.PI; T.group.add(arc);
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const card = new THREE.Mesh(new THREE.PlaneGeometry(.7, .175), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false })); card.position.set(3.3, 1.62, hd - .66); card.rotation.y = Math.PI; T.group.add(card);
+        const paint = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 512, 128); g.beginPath(); g.roundRect(6, 6, 500, 116, 50); g.fillStyle = 'rgba(40,10,6,.88)'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#ffb84a'; g.stroke(); g.fillStyle = '#fff2d8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 46px "Avenir Next", Arial, sans-serif'; g.fillText('♪ ' + SETS[k][1], 256, 66, 470); tx.needsUpdate = true; }; paint();
+        key(T, 3.3, .8, hd - .45, .9, 1.6, .6, 'Changer la musique', () => { k = (k + 1) % SETS.length; roomRadio.start(SETS[k][0]); kick = 1; paint(); });
+        T.ticks.push((t, dt) => { kick = Math.max(0, kick - dt * .8); glowM.opacity = .25 + .2 * Math.sin(t * 4) + kick * .5; glowM.color.setHSL((t * .05) % 1, .9, .6); }); }
       halo(3.3, 1.2, hd - .9, '#ffb84a', 'l', .5); pool(3.3, .012, hd - 1.4, 3, 2.4, '#ff9ad8', .3);
       T.neon('Casse-croûte de l’Érable', '#ff4a4a', 4.2, 1.6, 2.85, -hd, 0, SERIF); T.neon('OUVERT 24 H', '#39e6ff', 2.6, hw, 2.85, 4.6, -P / 2); T.neon('TARTE · CAFÉ · LAIT FRAPPÉ', '#ff7ab8', 4, -hw, 2.9, -1, P / 2);
       T.board('AUJOURD’HUI', ['Crêpes · 6', 'Burger et frites · 9', 'Sandwich au fromage fondant · 7', 'Lait frappé · 5', 'Tarte aux pommes · 4', 'Café à volonté · 2'], 1.9, 1.9, 1.6, 1.55, -hd, 0);
