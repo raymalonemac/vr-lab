@@ -55,7 +55,7 @@ float rkN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
 float rkF(vec3 p) { return rkN(p * 3.) * .45 + rkN(p * 7.) * .35 + rkN(p * 16.) * .2; }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat rkh = rkF(vRk); diffuseColor.rgb *= .86 + .3 * rkh;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec3 vp = -vViewPosition, sx = dFdx(vp), sy = dFdy(vp), nn = normalize(normal), r1 = cross(sy, nn), r2 = cross(nn, sx); float det = dot(sx, r1); float hx = dFdx(rkh), hy = dFdy(rkh); vec3 gr = sign(det) * (hx * r1 + hy * r2) * .45; normal = normalize(abs(det) * nn - gr); }`); };
+{ vec3 vp = -vViewPosition, sx = dFdx(vp), sy = dFdy(vp), nn = normalize(normal), r1 = cross(sy, nn), r2 = cross(nn, sx); float det = dot(sx, r1); float hx = dFdx(rkh), hy = dFdy(rkh); vec3 gr = sign(det) * (hx * r1 + hy * r2) * .22; normal = normalize(abs(det) * nn - gr); }`); };
   const k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; m.customProgramCacheKey = () => k() + '|rocky'; return m; }
 const ROCKS = new Map();
 export function reefRock(THREE, seed = 1, lite = false) { const key = (Math.abs(Math.round(seed)) % 6) + (lite ? 'l' : 'h'); if (ROCKS.has(key)) return ROCKS.get(key); seed = Math.abs(Math.round(seed)) % 6 + 1; const g0 = new THREE.IcosahedronGeometry(1, lite ? 4 : 5); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0), p = g.attributes.position, c = [], v = new THREE.Vector3(), o = seed * 3.7;
