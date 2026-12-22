@@ -38,7 +38,7 @@ export function mount(ctx) {
   [[[['Espresso', '3'], ['Americano', '3.5'], ['Cortado', '4'], ['Cappuccino', '4.5'], ['Latte', '5'], ['Mocha', '5.5'], ['Le Clair de lune', '5']], 'Cafés'], [[['Infusé à froid', '4.5'], ['Latte glacé', '5.5'], ['Chai', '4.5'], ['Matcha', '5.5'], ['Chocolat chaud', '4'], ['Limonade', '4'], ['Lait chaud des petits', '3']], 'Sans café'], [[['Croissant', '3.5'], ['Pain au chocolat', '4'], ['Muffin', '3.5'], ['Biscuit', '2.5'], ['Pain aux bananes', '4'], ['Sandwich au fromage fondant', '7'], ['Soupe du jour', '6']], 'À manger']].forEach(([l, t], i) => { plane(1.5, 1.5, new THREE.MeshBasicMaterial({ map: menu(l, t) }), 1.9 + i * 1.6, 2.45, -hd + .04, 0); });
   for (const x of [-4, -2.2, -.4, 1.4]) pendant(x, BZ + .2, 2.3, '#8a5a2a');
   /* the barista */
-  R.guy(-2.2, BZ - .75, Math.PI, { apron: 1, talk: 0 });
+  R.guy(-2.2, BZ - .75, Math.PI, { apron: 1, talk: false, more: { job: 6 } });   /* Dec 2026: the barista wipes the bar */
 
   /* ---- tables and chairs ---- */
   const chair = (x, z, ry, free = true) => R.chair(x, z, ry, WOOD, .36, '#1c1c1e', free);
