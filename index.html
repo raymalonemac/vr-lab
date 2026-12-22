@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v366</span>
+    <span id="t-ver">v367</span>
   </div>
 </div>
 
@@ -3306,11 +3306,18 @@ const waitSign = (() => { const c = document.createElement('canvas'); c.width = 
 const waitBar = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 256, 0); ['#ff3b5c', '#ff9a1f', '#ffe14a', '#37d67a', '#22b8ff', '#6a5cff', '#d04bff'].forEach((k, i) => q.addColorStop(i / 6, k)); g.fillStyle = q; g.fillRect(0, 0, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, .008).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1002; m.raycast = () => {}; m.position.set(-.35, -.1, .001); waitSign.add(m); return m; })();
 const mots = document.createElement('div'); mots.setAttribute('aria-hidden', 'true'); mots.style.cssText = 'position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;text-align:center;padding:0 24px;color:#e9f2ff;pointer-events:none;font:500 clamp(18px,4.6vw,30px)/1.3 "Avenir Next","Helvetica Neue",Arial,sans-serif'; document.body.append(mots); let motsK = 0;
 /* in a headset the words hang in front of you; on a screen they are the page's own letters, always sharp, however coarse the picture behind them */
-const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12), xr = renderer.xr.isPresenting; waitBar.visible = xr && vrBar.on; if (waitBar.visible) waitBar.scale.x = Math.max(.01, .7 * vrBar.at()); waitSign.visible = xr && k > 0; if (waitSign.visible) { waitSign.material.opacity = k; waitSign.scale.setScalar(.8); }
+/* in a headset the words stand still in the room, in front of where you looked, and not stuck to your face: a frame that comes late then does not swim */
+const pinSign = (fresh = true) => { const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); d.y = 0; if (d.lengthSq() < 1e-4) d.set(0, 0, -1); d.normalize(); if (waitSign.parent !== scene) scene.add(waitSign); waitSign.position.copy(p).addScaledVector(d, 1.2); waitSign.lookAt(p.x, waitSign.position.y, p.z); if (fresh) waitBar.scale.x = .01; };
+const showSign = () => { const k = Math.max(0, (veil.v - .88) / .12), xr = renderer.xr.isPresenting; waitBar.visible = xr && vrBar.on; if (waitBar.visible) { const want = Math.max(.01, .7 * vrBar.at()); waitBar.scale.x = want < waitBar.scale.x - .05 ? want : waitBar.scale.x + (want - waitBar.scale.x) * .12; }   /* glides, never jumps back */ const was = waitSign.visible; waitSign.visible = xr && k > 0; if (waitSign.visible) { waitSign.material.opacity = k; waitSign.scale.setScalar(.8); if (!was) pinSign(); else { const c = camera.getWorldPosition(new THREE.Vector3()); if (c.distanceTo(waitSign.position) > 2.6) pinSign(false); } }
   const q = xr || window.vrCover ? 0 : k; if (q !== motsK) { motsK = q; if (q) { mots.textContent = tr('Un instant, le monde se dessine…'); mots.style.opacity = q; } mots.style.display = q ? 'flex' : 'none'; } };
+/* the sound waits for the picture: the context is held, and the page's own players muted, while the veil is down for a place being made */
+let hushed = false, hushT = 0; const hushEls = new Set();
+function hush(on) { const ac = globalThis.__vrlabAC; if (on) { hushed = true; clearTimeout(hushT); hushT = setTimeout(() => hush(false), 25000); setTimeout(() => { if (hushed && ac && ac.state === 'running') ac.suspend().catch(() => {}); }, 120); for (const e of document.querySelectorAll('audio, video')) if (!e.muted && e.id !== 'film') { e.muted = true; hushEls.add(e); } return; }
+  if (!hushed) return; hushed = false; clearTimeout(hushT); if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); for (const e of hushEls) e.muted = false; hushEls.clear(); }
 function fadeTo(v, then) { if (v === 0) vrBar.soon(); veil.to = v; veil.then = then || null; fade.visible = true; }
 function stepFade(dt) {
   vrBar.frame(); showSign();
+  if (hushed && veil.v < .5 && veil.to === 0) hush(false);
   if (veil.v === veil.to) {
     if (veil.then) { const f = veil.then; veil.then = null; f(); }
     if (veil.v === 0) fade.visible = false;
@@ -3510,7 +3517,7 @@ function enterSpace(id) {
   if (!built[id]) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
   toolsOut = false; radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
-  space.arm().catch(() => {});
+  space.arm().catch(() => {}); hush(true);   /* Dec 2026: armed in the press, but heard only once the place is seen */
   closePanel();
   fadeTo(1, () => {
     inSpace = true;
@@ -3575,7 +3582,7 @@ function grabEnd() {
    and the front page should show the lab spinning behind it, not the game */
 function leaveSpaceNow() {
   if (!inSpace || !space) return;
-  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; showSign(); vrBar.end();
+  veil.v = veil.to = 0; veil.then = null; fade.material.opacity = 0; fade.visible = false; showSign(); vrBar.end(); hush(false);
   finishLeave(space, true);
 }
 function leaveSpace() {
@@ -4181,9 +4188,11 @@ function musicPaint() { const R = musicR(); musicBtn.classList.toggle('on', !!(R
 { const tag = document.getElementById('ver-tag'), vEl = document.getElementById('t-ver'); tag.textContent = vEl ? vEl.textContent : '';
   setInterval(() => { const on = mode === 'desktop' && !!(company.avatars && company.avatars.anyVR && company.avatars.anyVR()); document.body.classList.toggle('vr-near', on); }, 500); }
 const turboBtn = document.getElementById('btn-turbo'), droneF = () => (inSpace && space && space.flight && space.droneOn ? space.flight : null);
-function turboPaint() { const f = droneF(), x = (f && +f.turbo) || 1; for (const b of turboBtn.children) b.classList.toggle('on', +b.dataset.x === x); }
-turboBtn.addEventListener('click', e => { e.stopPropagation(); if (!voixMine()) return; const f = droneF(), b = e.target.closest('button'); if (!f || !b) return; clickSound(); f.turbo = +b.dataset.x; turboPaint(); });   /* Ray's speeds: 1, 8, 20, 100 times, along and up and down */
-for (const ev of ['touchstart', 'touchend', 'pointerdown', 'mousedown']) turboBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+let turboX = 1, turboAt = 0;
+function turboPaint() { const f = droneF(), v = f && f.turbo, x = typeof v === 'number' ? v : v === true ? turboX : 1; for (const b of turboBtn.children) b.classList.toggle('on', +b.dataset.x === x); }
+const turboPick = e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const now = performance.now(); if (now - turboAt < 350) return; turboAt = now; if (!voixMine()) return; const f = droneF(), t = e.changedTouches ? document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY) : e.target, b = t && t.closest && t.closest('#btn-turbo button'); if (!f || !b) return; clickSound(); turboX = +b.dataset.x; f.turbo = turboX; turboPaint(); };   /* acts on the touch itself: in the drone the screen's own touch handling can eat the click */
+turboBtn.addEventListener('touchstart', turboPick, { passive: false }); turboBtn.addEventListener('mousedown', turboPick); turboBtn.addEventListener('click', e => e.stopPropagation());   /* Ray's speeds: 1, 8, 20, 100 times, along and up and down */
+for (const ev of ['touchend', 'pointerdown']) turboBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 musicBtn.addEventListener('click', e => { e.stopPropagation(); clickSound(); const R = musicR(); if (!R) return; if (!R.__ui) { R.__ui = 1; R.onChange.push(musicPaint); } musicSheet.hidden = !musicSheet.hidden; musicPaint(); });
 musicSheet.addEventListener('click', e => { if (e.target === musicSheet) musicSheet.hidden = true; });
 musicSheet.querySelector('.ms-x').addEventListener('click', e => { e.stopPropagation(); musicSheet.hidden = true; });
