@@ -30,6 +30,9 @@ export function cityForest(K) {
   const last = new THREE.Vector3(1e9, 0, 0), sort = () => { last.copy(cam); const c = []; if (cam.y - K.heightAt(cam.x, cam.z) < 60) { const n = Math.ceil(REACH / GR); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const q of grid.get(gk(cam.x + i * GR, cam.z + j * GR)) || []) { const t = TL[q], d = Math.hypot(t[0] - cam.x, t[2] - cam.z); if (d < REACH) c.push([d, q]); } } c.sort((a, b) => a[0] - b[0]); const R = c.length > MOST ? c[MOST][0] - .001 : REACH; c.length = Math.min(c.length, MOST); const n = new Array(KN).fill(0);
     for (const [d, q] of c) { if (d >= R) break; const t = TL[q], k = t[4], i = n[k]++, s = t[3]; M.compose(V.set(t[0], t[1], t[2]), Q.setFromAxisAngle(UP, t[5]), S.set(s, s, s)); for (const m of near[k]) { m.setMatrixAt(i, M); if (m.userData.leaf) m.setColorAt(i, t[6] || F.tint(k, q)); } }
     near.forEach((L, k) => { for (const m of L) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); FM.U.uEye.value.copy(cam); FM.U.uNear.value = c.length ? R : 0; };
+  /* felling: whatever is built later in a wood (a tower, a camp, a maze) asks for the trees on its ground to go. The list keeps its order (the far sheet and the
+     grid both count by it), so a felled tree simply shrinks to nothing, near and far */
+  K.fellTrees = (x, z, r, keep = null) => { const A = FM.mesh.geometry.attributes.aPos; let n = 0; for (let i = 0; i < TL.length; i++) { const t = TL[i]; if (t === keep || t[3] === 0 || Math.hypot(t[0] - x, t[2] - z) > r) continue; t[3] = 0; A.setW(i, 0); n++; } if (n) { A.needsUpdate = true; last.set(1e9, 0, 0); } return n; };
   ticks.push(t => { FM.U.uCam.value.copy(cam); F.uWind.value = t; if (!painted) { painted = F.paintFar(); FM.mesh.visible = painted; } });
 
   /* ---------------- boulders, on the slopes and the shores ---------------- */
