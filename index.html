@@ -526,7 +526,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v372</span>
+    <span id="t-ver">v373</span>
   </div>
 </div>
 
@@ -3901,6 +3901,7 @@ function pollXR(dt) {
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
       if (src.handedness === 'right') { const a = !!(bt[4] && bt[4].pressed); if (a && !latch.view) { latch.view = true; swapView(); } else if (!a) latch.view = false; }
+      if (src.handedness === 'left') { const x = !!(bt[4] && bt[4].pressed); if (x && !latch.speed) { latch.speed = true; vrSpeed(); } else if (!x) latch.speed = false; }   /* Ray, in the drone: X goes through the speeds */
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
       /* While a panel is in your hand the whole left stick belongs to
@@ -4187,6 +4188,10 @@ function musicPaint() { const R = musicR(); musicBtn.classList.toggle('on', !!(R
 /* the tablet's frame and version: checked twice a second */
 { const tag = document.getElementById('ver-tag'), vEl = document.getElementById('t-ver'); tag.textContent = vEl ? vEl.textContent : '';
   setInterval(() => { const on = mode === 'desktop' && !!(company.avatars && company.avatars.anyVR && company.avatars.anyVR()); document.body.classList.toggle('vr-near', on); }, 500); }
+/* the speeds in a headset: X steps through them, and a tag in front of you says which (Ray only) */
+const speedTag = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .156), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); m.renderOrder = 1003; m.position.set(0, -.18, -1); m.visible = false; m.raycast = () => {}; camera.add(m); let hideT = 0;
+  return x => { const g = c.getContext('2d'); g.clearRect(0, 0, 512, 160); g.beginPath(); g.roundRect(8, 8, 496, 144, 72); const l = g.createLinearGradient(0, 0, 512, 0); l.addColorStop(0, x > 1 ? '#ffcc2a' : '#3a4a66'); l.addColorStop(1, x > 1 ? '#ff6a00' : '#1c2436'); g.fillStyle = l; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 84px "Avenir Next", Arial, sans-serif'; g.fillText(x > 1 ? '⚡ ×' + x : 'Vitesse normale', 256, 84, 470); t.needsUpdate = true; m.visible = true; clearTimeout(hideT); hideT = setTimeout(() => { m.visible = false; }, 1800); }; })();
+function vrSpeed() { if (!voixMine()) return; const f = droneF(); if (!f) return; const L = [1, 8, 20, 100], v = typeof f.turbo === 'number' ? f.turbo : f.turbo ? 8 : 1, x = L[(L.indexOf(v) + 1) % L.length]; f.turbo = x; turboX = x; clickSound(); speedTag(x); try { turboPaint(); } catch (_) {} }
 const turboBtn = document.getElementById('btn-turbo'), droneF = () => (inSpace && space && space.flight && space.droneOn ? space.flight : null);
 let turboX = 1, turboAt = 0;
 function turboPaint() { const f = droneF(), v = f && f.turbo, x = typeof v === 'number' ? v : v === true ? turboX : 1; for (const b of turboBtn.children) b.classList.toggle('on', +b.dataset.x === x); }
