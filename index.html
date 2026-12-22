@@ -420,23 +420,8 @@ if (!window.vrOld) window.vrOld = (function () { var q = new URLSearchParams(loc
 /* the iPad of the seventh generation (2019) too. A browser will not say which iPad it is: that one has a screen of 810 by 1080 and stops at iPadOS 18, where the
    eighth and ninth, with the same screen, go on to 26. (iPhone X and before stop at iOS 16: the first test above already has them.) */
 if (!window.vrOld) window.vrOld = (function () { if (new URLSearchParams(location.search).get('ipad')) return false; var n = navigator, pad = /iPad/.test(n.userAgent + n.platform) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1); if (!pad || Math.min(screen.width, screen.height) !== 810) return false; var v = /Version\/(\d+)/.exec(n.userAgent); return v ? +v[1] <= 18 : !n.gpu; })();
-/* ANY PHONE OR TABLET GETS IN (Dec 2026). Three checks, all before anything heavy loads, so nobody is left with a page that will not open:
-   1. what the device says of itself: little memory, few cores, an old or small graphics chip, no WebGL 2 -> the light version;
-   2. a watch on the last visit: if the page died while it was open (a phone closes a page that takes too much, without a word), the next
-      visit is light, and stays light for a month;
-   3. the graphics chip giving up in mid-visit (context lost) -> the same, and the page opens again by itself, light.
-   ?ipad=neuf turns all of it off, ?ipad=vieux forces the light version. */
-window.vrWhy = '';
-(function () { try { var n = navigator, q = new URLSearchParams(location.search).get('ipad'), touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(n.userAgent); if (q || !touch) return;
-  var LS = window.localStorage, now = Date.now(), DAY = 864e5, light = function (why) { window.vrWhy = window.vrWhy || why; window.vrOld = true; };
-  /* 2. the last visit */ var until = +LS.getItem('vrlab_light') || 0, open = +LS.getItem('vrlab_open') || 0; if (open && now - open < DAY) { until = now + 30 * DAY; LS.setItem('vrlab_light', until); window.vrFell = true; } if (until > now) light('visite');
-  var mark = function () { try { if (document.visibilityState === 'visible') LS.setItem('vrlab_open', Date.now()); else LS.removeItem('vrlab_open'); } catch (_) {} }; mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', function () { try { LS.removeItem('vrlab_open'); } catch (_) {} }); addEventListener('pageshow', mark);
-  /* 3. the chip gives up */ addEventListener('webglcontextlost', function () { try { if (window.vrOld) return; LS.setItem('vrlab_light', Date.now() + 30 * DAY); LS.removeItem('vrlab_open'); setTimeout(function () { location.reload(); }, 400); } catch (_) {} }, true);
-  if (window.vrOld) return;
-  /* 1. what it says of itself */ if (n.deviceMemory && n.deviceMemory <= 3) light('memoire'); if (n.hardwareConcurrency && n.hardwareConcurrency <= 4 && /Android/.test(n.userAgent)) light('coeurs');
-  var c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) { light('webgl'); return; } var ext = g.getExtension('WEBGL_debug_renderer_info'), r = ext ? String(g.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
-  if (g.getParameter(g.MAX_TEXTURE_SIZE) < 4096) light('textures'); if (/Adreno \(TM\) [345]\d\d|Adreno \(TM\) 6[01]\d|Mali-[4T]|Mali-G[357][12]\b|Mali-G5[27]|PowerVR|Tegra|VideoCore/i.test(r) && /Android|Linux/.test(n.userAgent)) light('puce');
-  var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (_) {} })();
+/* The automatic device check of 22 Dec 2026 (memory, cores, graphics chip, and a month in the light version after a page that died) is gone: it sent good phones to the light version. What it left behind on a device is cleared here. */
+try { localStorage.removeItem('vrlab_light'); localStorage.removeItem('vrlab_open'); } catch (_) {}
 if (window.vrOld) document.body.classList.add('leger');
 if (window.vrOld || window.vrMid) try { window.OffscreenCanvas = undefined; } catch (_) {}   /* Safari 16 can hand the chip an empty picture from one of these: three then shrinks on an ordinary canvas */
 if (window.vrOld || window.vrMid) try { (function (A) { if (A) window.AudioContext = class extends A { constructor(o) { super(Object.assign({ latencyHint: 'playback' }, o)); } }; })(window.AudioContext); } catch (_) {}   /* sound is made further ahead: a busy old chip then does not crackle */
@@ -543,7 +528,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v475</span>
+    <span id="t-ver">v476</span>
   </div>
 </div>
 
