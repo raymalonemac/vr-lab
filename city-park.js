@@ -16,6 +16,7 @@
    grain over it; everything else is instances.
    --------------------------------------------------------------------------- */
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
+import { outland } from './city-outland.js';
 import { snowy, festive, look, season } from './season.js';
 import { landscape, segD, fbm } from './city-land.js';
 import { cityRoads } from './city-roads.js';
@@ -72,7 +73,7 @@ export function cityPark(K) {
   { const { ctx, ux, uz } = W.paint, box = (x0, x1, z0, z1, c) => { ctx.fillStyle = c; ctx.fillRect(ux(x0), uz(z0), ux(x1) - ux(x0), uz(z1) - uz(z0)); }, hw = AP.w / 2, hd = AP.d / 2, hl = AP.len / 2, r0 = AP.z + AP.run; box(AP.x - hl - 2, AP.x + hl + 2, r0 - 12.5, r0 + 12.5, '#0f0'); box(AP.x - hw - 1, AP.x + hw + 1, AP.z - hd - 21, AP.z + hd + 1, '#0f0'); for (const e of [-.25, .25]) box(AP.x + AP.w * e - 7.5, AP.x + AP.w * e + 7.5, AP.z + hd, r0 - 10, '#0f0'); }
   for (const [x, z, rad] of [[120, 770, 20], [210, 840, 40], [300, -440, 10]]) W.paint.spot(x, z, rad, '#080', .5);
 
-  { const far = new THREE.Mesh(new THREE.RingGeometry(900, 4300, 64, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: snow ? '#dfe6ef' : { printemps: '#5f7a3c', automne: '#7d7140' }[season()] || '#56703a', roughness: 1 })); far.position.y = RY - 2.5; far.frustumCulled = false; group.add(far); }   /* the land goes on to the mountains */
+  outland(K, W, { RY, snow, season: season(), low });   /* Dec 2026: the land goes on to the mountains, rolling, quilted with fields and woods: city-outland.js */
   /* ---------------- the cascade down the mountain ---------------- */
   { const fallT = cvT(256, 512, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 620; i++) { const x = w / 2 + (r() + r() - 1) * w * .5, y = r() * h, l = 40 + r() * 150, c = g.createLinearGradient(0, y, 0, y + l), v = 205 + r() * 50; c.addColorStop(0, `rgba(${v},${v + 4},255,0)`); c.addColorStop(.5, `rgba(${v},${v + 4},255,${.1 + r() * .34})`); c.addColorStop(1, `rgba(${v},${v + 4},255,0)`); g.strokeStyle = c; g.lineWidth = 1 + r() * 4; for (const o of [0, -h]) { g.beginPath(); g.moveTo(x, y + o); g.bezierCurveTo(x + (r() - .5) * 8, y + o + l * .3, x + (r() - .5) * 8, y + o + l * .6, x + (r() - .5) * 6, y + o + l); g.stroke(); } } }, 1);
     const line = W.samp(FL, 2), P0 = [], U0 = [], I0 = []; let n = 0, v = 0, py = null; line.forEach(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, wd = 4.4 + 1.4 * Math.sin(i * .33) + i / line.length * 3, y = Math.max(0, heightAt(x, z)); if (py !== null) v += Math.hypot(2, y - py); py = y; for (let k = 0; k < 5; k++) { const c = (k / 4 - .5) * 2, X = x + nx * c * wd, Z = z + nz * c * wd; P0.push(X, RY + .02 + Math.max(heightAt(X, Z), y - .6) + .35 * (1 - c * c) + .12, Z); U0.push(k / 4, -v / 26); } if (i) for (let k = 0; k < 4; k++) { const o = n + k; I0.push(o - 5, o - 4, o, o - 4, o + 1, o); } n += 5; });
