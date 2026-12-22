@@ -341,7 +341,7 @@ const ROOMS = {
       at(4.6, 6.2, -.4, () => { put('sarcophage', 'prop', 1, 1, 1, 0, 0, 0, '#fff'); });
       for (let i = 0; i < 5; i++) T.art(-6 + i * 3, 3.6, -hd, 0, 2, 1.4, 180 + i * 30); for (const x of [-5, 5]) put('box', 'plain', 1.2, 3.6, .04, x, 4.6, hd - .1, x < 0 ? '#7a1418' : '#1f3f8c');
       for (const z of [-7, -4.7, 1, 5]) for (const x of [-3, 3]) { put('cyl', 'metal', .16, .3, .16, x, H - .3, z, '#111'); put('sph', 'glow', .1, .1, .1, x, H - .46, z, '#fff6e0'); halo(x, H - .5, z, '#fff2dc', 'l', .5); }
-      T.neon('MUSÉE DE LA VILLE', '#ffd98a', 4.6, 0, 5.6, -hd, 0, SERIF); T.guy(4.5, .5, P, { s: .66, top: '#e84a7a' }); T.guy(5.1, .3, P, {}); T.guy(-5.6, 5.6, P / 2, { top: '#2a2f3a', hat: '#2a2f3a' }); T.tune([[131, 196, 262], [147, 220, 294], [123, 185, 247], [110, 165, 220]], 'sine', 5, .02); } },
+      T.neon('MUSÉE DE LA VILLE', '#ffd98a', 4.6, 0, 5.6, -hd, 0, SERIF); T.guy(4.5, .5, P, { s: .66, top: '#e84a7a' }); T.guy(5.1, .3, P, { grown: 1, talk: false, more: { job: 4 } }); T.guy(-5.6, 5.6, P / 2, { top: '#2a2f3a', hat: '#2a2f3a' }); T.tune([[131, 196, 262], [147, 220, 294], [123, 185, 247], [110, 165, 220]], 'sine', 5, .02); } },
 };
 
 export const TOWN = Object.keys(ROOMS);
