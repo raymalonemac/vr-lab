@@ -154,7 +154,7 @@ const gift = c => [['pill', c, .14, .12, .14, 0, .06], ['pill', '#ffffff', .03, 
 const abstract = k => (g, w) => { let s = k * 7919 + 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.fillStyle = `hsl(${k * 47},60%,88%)`; g.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) { g.fillStyle = `hsl(${k * 47 + r() * 160},75%,${38 + r() * 30}%)`; g.beginPath(); if (r() < .5) g.arc(r() * w, r() * w, 14 + r() * 44, 0, 7); else { g.moveTo(r() * w, r() * w); g.lineTo(r() * w, r() * w); g.lineTo(r() * w, r() * w); } g.fill(); } g.lineWidth = 12; g.strokeStyle = '#b8862a'; g.strokeRect(6, 6, w - 12, w - 12); };
 /* Dec 2026: real fire for the firemen's game: tongues of flame licking up through moving noise, white-gold at the heart, red at the tips, added light (one shared material) */
 const FIRE = new WeakMap();
-function fireMat(X) { if (FIRE.has(X)) return FIRE.get(X); const m = new X.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: X.AdditiveBlending, side: X.DoubleSide, toneMapped: false,
+export function fireMat(X) { if (FIRE.has(X)) return FIRE.get(X); const m = new X.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: X.AdditiveBlending, side: X.DoubleSide, toneMapped: false,
   vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: `uniform float uT; varying vec2 vU;
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
