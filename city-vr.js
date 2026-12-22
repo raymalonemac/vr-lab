@@ -60,6 +60,7 @@ import { cityPolice } from './city-police.js';
 import { cityCar } from './city-car.js';
 import { cityCoaster2 } from './city-coaster2.js';
 import { cityDino } from './city-dino.js';
+import { wetPlants } from './wet-plants.js';
 import { cityBike } from './city-bike.js';
 import { cityRadio } from './city-radio.js';
 
@@ -363,7 +364,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.veil = arguments[0].veil;   /* the lab's fade to black and back */ K.speak = say;   /* the lab's own voice (voix-lab.js) */ K.isRay = isRay; K.isMilane = isMilane; K.coach = t => { if (!isRay()) say(t); };   /* how to drive it, aloud: not for Ray, who knows */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
+  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['wet', wetPlants], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
   }
   try { if (parts.drone && parts.drone.makeFleet) parts.drone.makeFleet(); } catch (e) { console.warn('city: the airport drones did not build', e); }   /* the airport is only known once the park is built */
