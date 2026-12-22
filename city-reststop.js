@@ -5,6 +5,7 @@
    lookout tower over the meadows. Merged meshes, two small painted signs.
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
+import { vehicles } from './cars.js';
 import { PHONE } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
@@ -14,16 +15,18 @@ export function restStop(K) {
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o });
   const mats = { plain: std({ roughness: .9, envMapIntensity: .15 }), wood: std({ roughness: .8, envMapIntensity: .2 }), paint: std({ roughness: .3, metalness: .2, envMapIntensity: .8 }), metal: std({ roughness: .4, metalness: .6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
   const b = bag(THREE, lite);
+  (K.noGrass ||= []).push([RS.x, RS.z + 12, 0, 27, 11.5], [RS.x, RS.z + 12, 0, 19, 14.5]);   /* no grass or flowers up through the lot */
   /* the gravel lot, soft at the edges */
   { const sh = new THREE.Shape(); for (let i = 0; i <= 60; i++) { const a = i / 60 * P * 2, r = 1 + .08 * Math.sin(a * 3 + .4), x = Math.cos(a) * 30 * r, z = Math.sin(a) * 15 * r; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } b.add('plain', new THREE.ShapeGeometry(sh, 2).rotateX(-P / 2), '#9a9284', 0, .14, 12); }
   /* cars parked on it */
-  const car = (x, z, ry, c) => b.at(x, 0, z, ry, () => { b.add('paint', b.rbox(1.8, .7, 4.3, .3), c, 0, .65, 0); b.add('paint', b.rbox(1.6, .6, 2.3, .28), c, 0, 1.2, -.2); b.add('glow', b.box(1.5, .45, .05), '#2a3a4a', 0, 1.22, .96); b.add('glow', b.box(1.5, .45, .05), '#2a3a4a', 0, 1.22, -1.36); for (const s of [-1, 1]) for (const zz of [-1.35, 1.35]) b.add('plain', b.cyl(.34, .24, 16), '#16161a', s * .86, .34, zz, 0, 0, P / 2); });
-  car(-14, 12, P / 2, '#c8201c'); car(-9, 12, P / 2, '#e8ecf0'); car(-4, 12.4, P / 2 + .1, '#1f4fa8'); car(10, 13, -P / 2, '#2a6a4a');
+  /* the town's own cars (cars.js), parked nose in: three sedans and a pickup */
+  { const KD = vehicles(THREE, { lite }), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: K.ENV, envMapIntensity: 1.1 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
+    for (const [kind, L] of [['sedan', [[-14, 12, 0, '#c8201c'], [-9, 12, 0, '#e8ecf0'], [-3.6, 12.3, .08, '#1f4fa8']]], ['pickup', [[10, 13, P, '#2a6a4a']]]]) { const G = KD[kind]; if (!G) continue; const im = new THREE.InstancedMesh(G.body, mat, L.length); L.forEach(([x, z, ry, c], i) => { im.setMatrixAt(i, M4.compose(V.set(x, .15, z), Q.setFromAxisAngle(UP, ry), ONE)); im.setColorAt(i, col.set(c)); }); im.raycast = () => {}; im.frustumCulled = false; root.add(im); } }
   /* the cabin */
   b.at(16, 0, -4, P, () => { for (let i = 0; i < 8; i++) for (const [w, x, z, ry] of [[5, 0, 1.8, 0], [5, 0, -1.8, 0], [3.9, 2.4, 0, P / 2], [3.9, -2.4, 0, P / 2]]) b.add('wood', b.cyl(.14, w + .4, 8), ['#8a6440', '#7a5634', '#946c46'][(i + (x ? 1 : 0)) % 3], x, .16 + i * .27, z, 0, ry, P / 2);
     for (const s of [-1, 1]) b.add('plain', b.box(5.8, .1, 2.4), '#3a4a3a', 0, 2.7, s * 1.02, s * .6, 0, 0); b.add('wood', b.box(.9, 1.8, .06), '#2a5a7a', -1, .95, 1.95); b.add('wood', b.box(.9, 1.8, .06), '#7a2a5a', 1, .95, 1.95); });
   /* picnic tables in the grass, under the trees round the lot */
-  for (let i = 0; i < 6; i++) { const a = -2.2 + i * .55, x = Math.cos(a) * 26, z = -6 + Math.sin(a) * 10; b.at(x, 0, z, a, () => { b.add('wood', b.box(2, .07, .8), '#8a5a34', 0, .76, 0); for (const s of [-1, 1]) { b.add('wood', b.box(2, .06, .3), '#8a5a34', 0, .46, s * .62); b.add('wood', b.box(.08, .76, 1.6), '#6a4428', s * .8, .38, 0, s * .35); } }); }
+  for (let i = 0; i < 6; i++) { const a = -2.2 + i * .55, x = Math.cos(a) * 26, z = -6 + Math.sin(a) * 10; b.at(x, 0, z, a, () => { for (const z of [-.3, -.1, .1, .3]) b.add('wood', b.box(1.9, .045, .185), '#9a6e44', 0, .76, z); for (const e of [-1, 1]) { for (const z of [-.09, .09]) b.add('wood', b.box(1.9, .045, .17), '#8a5a34', 0, .46, e * .72 + z); } for (const x of [-.72, .72]) { b.add('wood', b.box(.07, .05, 1.7), '#6a4428', x, .42, 0); b.add('wood', b.box(.07, .05, .7), '#6a4428', x, .72, 0); for (const e of [-1, 1]) b.add('wood', b.box(.07, .82, .09), '#6a4428', x, .37, e * .42, e * .42, 0, 0); } });   /* plank top, two benches, trestle legs that stay under the top */ }
   for (const [x, z] of [[-20, 2], [4, 2], [22, 8]]) { b.add('metal', b.cyl(.28, .9, 14), '#2a5a3a', x, .45, z); b.add('metal', b.cyl(.3, .06, 14), '#1c1c20', x, .92, z); }
   /* the lookout: four legs, two landings, a roof */
   b.at(-26, 0, -12, .3, () => { for (const [x, z] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) b.add('wood', b.cyl(.14, 8, 8), '#6a4a2c', x, 4, z); for (const y of [3.6, 7]) { b.add('wood', b.box(3.4, .12, 3.4), '#8a6a44', 0, y, 0); for (const [x, z, w, d] of [[0, 1.7, 3.4, .08], [0, -1.7, 3.4, .08], [1.7, 0, .08, 3.4], [-1.7, 0, .08, 3.4]]) b.add('wood', b.box(w, .08, d), '#6a4a2c', x, y + 1, z); }

@@ -20,6 +20,7 @@ export function truckStop(K) {
   const card = (t, w, h, x, y, z, ry = 0, lit = true) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); m.position.set(x, y, z); m.rotation.y = ry; m.raycast = () => {}; root.add(m); return m; };
   const b = bag(THREE, lite);
 
+  if (K.truckStopAt) (K.noGrass ||= []).push([K.truckStopAt.x, K.truckStopAt.z, 0, 58, 26], [K.truckStopAt.x, K.truckStopAt.z, 0, 48, 31]);   /* no grass up through the asphalt */
   /* the apron: asphalt with painted bays, kerbs round it */
   { const sh = new THREE.Shape(); for (let i = 0; i <= 72; i++) { const a = i / 72 * P * 2, c = Math.cos(a), s2 = Math.sin(a), r = 1 + .05 * Math.sin(a * 3 + 1), x = Math.sign(c) * Math.pow(Math.abs(c), .45) * 62 * r, z = Math.sign(s2) * Math.pow(Math.abs(s2), .45) * 33 * r; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } b.add('tar', new THREE.ShapeGeometry(sh, 2).rotateX(-P / 2), '#3c3e42', 0, .01, 0); }   /* an apron with soft, rounded edges */
   for (let i = 0; i < 7; i++) b.add('plain', b.box(.15, .02, 5), '#e8e4d8', 30 + i * 3.4, .03, -24);
