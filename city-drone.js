@@ -197,8 +197,11 @@ export function cityDrone(K) {
         const c = Math.cos(F.yaw), sn = Math.sin(F.yaw); s = (bx * c - bz * sn) * .5; f = -(bx * sn + bz * c) * .5; lift = agl < 3 ? .4 : 0; } }   /* over a roof: off its nearest edge first, then down */
     if (!up) { s = f = 0; lift = 0; }
     const c = Math.cos(F.yaw), sn = Math.sin(F.yaw), k = 1 - Math.exp(-dt / .85), kv = 1 - Math.exp(-dt / .5);
-    const VM = VMAX * turbo, tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
-    F.vx += (tx - F.vx) * k; F.vz += (tz - F.vz) * k; F.vy += (lift * VLIFT * turbo - F.vy) * kv;
+    /* Dec 2026: whatever the speed chosen (8, 20, 100 times), any roof can be landed on. Over a roof and within a few metres of it the drone flies at its ordinary
+       speed, sideways and down; let go of the stick at speed and it brakes hard instead of coasting a kilometre; and once its feet are on a roof it stays put */
+    const rfU = under(F.x, F.z, 1.5 + Math.min(45, Math.hypot(F.vx, F.vz) * .4)), hrU = rfU > 0 ? F.y - rfU : 99, easeU = rfU > 0 && hrU > -.5 ? Math.max(0, Math.min(1, (hrU - 1.2) / 20)) : 1, tH = 1 + (turbo - 1) * easeU * easeU, tV = lift < 0 ? tH : turbo, idle = s === 0 && f === 0, kh = idle && turbo > 1 ? 1 - Math.exp(-dt / (.85 / Math.min(7, Math.sqrt(turbo) * 1.6))) : k;
+    const VM = VMAX * tH, tx = (s * c - f * sn) * VM, tz = (-s * sn - f * c) * VM, ax = (tx - F.vx) * k / dt, az = (tz - F.vz) * k / dt;
+    F.vx += (tx - F.vx) * kh; F.vz += (tz - F.vz) * kh; F.vy += (lift * VLIFT * tV - F.vy) * kv; if (tH < turbo) { const vm = Math.hypot(F.vx, F.vz), cap = VMAX * tH * 1.15; if (vm > cap) { const q = Math.max(cap / vm, Math.exp(-dt * 5)); F.vx *= q; F.vz *= q; } if (F.vy < -VLIFT * tH * 1.15) F.vy += (-VLIFT * tH * 1.15 - F.vy) * Math.min(1, dt * 6); }
     let nx = F.x + F.vx * dt, nz = F.z + F.vz * dt, ny = F.y + F.vy * dt;
     /* the edge of town turns you back, gently; the ceiling holds */
     const RAYW = K.isRay && K.isRay() && turbo > 1 ? 2600 : 0;   /* Ray at speed: the whole country is his, no walls */
@@ -212,7 +215,7 @@ export function cityDrone(K) {
       if (m === dx0) { nx = x0; if (F.vx > 0) F.vx *= -.2; } else if (m === dx1) { nx = x1; if (F.vx < 0) F.vx *= -.2; } else if (m === dz0) { nz = z0; if (F.vz > 0) F.vz *= -.2; } else { nz = z1; if (F.vz < 0) F.vz *= -.2; } }   /* a soft bounce off the wall */
     /* people are never bumped: near one, low down, it is eased away */
     if (ny - gh(nx, nz) < 3) { const P = K.parts && K.parts.people, hs = heads ? heads() : []; for (const q of [P && P.folk ? P.folk : [], hs]) for (const o of q) { if (!o) continue; const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); if (d < 2.4 && d > .001) { nx = o.x + dx / d * 2.4; nz = o.z + dz / d * 2.4; F.vx *= .3; F.vz *= .3; } } }
-    const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .05 : water ? B + 1.3 : B + .02;   /* it can set down on a roof now */ if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); }
+    const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .05 : water ? B + 1.3 : B + .02;   /* it can set down on a roof now */ if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); if (g2 > 0 && idle) { const q = Math.exp(-dt * 8); F.vx *= q; F.vz *= q; } }   /* feet on a roof, hands off the stick: it does not slide off */
     F.x = nx; F.y = ny; F.z = nz;
     /* it leans into what it is doing, and never sits quite still in the air */
     const fa = ax * -sn + az * -c, sa = ax * c - az * sn, air = F.y - Math.max(g2, B) > .3 ? 1 : 0, kt = 1 - Math.exp(-dt / .38), bank = Math.max(-.16, Math.min(.16, (F.w || 0) * .12)) * air;
