@@ -528,7 +528,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v482</span>
+    <span id="t-ver">v483</span>
   </div>
 </div>
 
@@ -3084,7 +3084,7 @@ window.vrTell = () => { if (mode !== 'gate') phone.toast('✨', 'Du nouveau au V
 function depart(to) { if (inJail()) return notYet(); wholeScreen(); const same = inSpace && (to === spaceId || ((to === 'drone' || to === 'car' || String(to).startsWith('pays:')) && spaceId === 'ville')), id = /^pays:|^drone$|^car$/.test(to) ? 'ville' : to;
   cover(same ? 'sur-place' : id, same || !!built[id]); const on = renderer.xr.isPresenting;
   let went = false; const off = () => { if (went) return; went = true; try { placesMap.go(to); } finally { if (!veil.then && !coming && veil.to === 1) fadeTo(0); } };   /* nowhere to go after all: the light comes back */
-  if (on) setTimeout(off, 60); else painted(off); }
+  if (on) setTimeout(off, 150); else painted(off); }
 /* the dark, the words and the bar, at once. On a screen they are the page's own, above everything (the front page and its pictures too) */
 function cover(id, made) { veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(id, made); if (!renderer.xr.isPresenting) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign(); }
 /* …and only once they have really been painted does the heavy work begin: a page that is building shows nothing new until it is done */
@@ -3510,7 +3510,10 @@ let coming = null;
 function enterSpace(id) {
   if (inSpace || !SPACES[id] || coming) return;
   /* a place not made yet: the dark, the words and the bar come first, then the page goes to work */
-  if (!built[id] && !vrBar.on && !renderer.xr.isPresenting) { coming = id; cover(id); painted(() => { coming = null; enterSpace(id); }); return; }
+  /* Dec 2026: in a headset too. A place being made stops every picture, and what stays before the eyes is the last one drawn: it used to be the
+     room you were leaving, frozen, and the dark and its bar only came once the work was over. Now they are drawn first, a few pictures of them,
+     and only then does the page go to work */
+  if (!built[id] && !vrBar.on) { coming = id; cover(id); (renderer.xr.isPresenting ? fn => setTimeout(fn, 150) : painted)(() => { coming = null; enterSpace(id); }); return; }
   vrBar.start(id, !!built[id]);
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
@@ -4956,7 +4959,7 @@ const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️',
   /* opened before you have set foot in the street: the town is built then and there, behind the picture, so that there is something to draw */
   let waking = 0; const wake = () => { if (built.ville || waking) return; waking = 1; setTimeout(() => { try { if (!built.ville) built.ville = SPACES.ville(); } catch (e) { console.warn('map', e); } waking = 0; phone.fresh(); }, 120); };
   return { M, me, folk, go, wake, get ready() { return !!M(); } }; })();
-const phone = makePhone({ carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
+const phone = makePhone({ depart: to => depart(to), carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: dayOf, toggle: () => { if (ruled(true)) return dayOf(); if (inSpace && space && space.toggleDay) return space.toggleDay(); const d = !dayOf(); keepDay(d); return d; } },
   relang: l => { try { localStorage.setItem('vrlab.lang', l); } catch (_) {} if (mode !== 'desktop' || presenting() || flying() || inJail()) return pickLang(l); const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); phone.show(false); carryOn(inSpace ? spaceId : 'ville', { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); },   /* every sign is drawn again in the new language */
