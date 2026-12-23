@@ -21,6 +21,7 @@ import { say } from './voix-lab.js';
 import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
 import { unseen } from './unseen.js';
+import { lineWorld } from './bubble.js';
 import { letGo, PHONE, OLD, FLAT } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
@@ -98,7 +99,7 @@ const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS
 
 export function mount({ THREE, scene, camera, renderer, isMilane = () => false, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, metro = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {}, act = null, isRay = () => false }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
-  const group = new THREE.Group(); group.visible = false; scene.add(group);
+  const group = new THREE.Group(); group.visible = false; scene.add(group); const born = performance.now(), steps = {}; let stepAt = born; const step = n => { const t = performance.now(); steps[n] = Math.round(t - stepAt); stepAt = t; };   /* how long each stretch of the building took (K.took), for whoever tunes the arrival */
   const keys = [], ticks = [];
   const dayRing = { value: 0 };
   /* how far you see, which the parts may widen before the first frame (the country round the town needs a long view): [near, far] of the fog by day and by night */
@@ -171,6 +172,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     ring.material.onBeforeCompile = sh => { sh.uniforms.uDayLift = dayRing; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDayLift;').replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.60, 0.69, 0.80 ) + diffuseColor.rgb * 0.22, uDayLift );'); };
   }
 
+  step('sky');
   /* ---------------- light: the sky's own glow and the moon; the lamps are painted pools ---------------- */
   const SUN = [85, 95, -30];   /* the day's sun: along the avenue, so that it reaches the street */
   const hemi = new THREE.HemisphereLight(0x9fb2e6, 0x6a4f38, low ? 1.25 : 1.1); group.add(hemi);
@@ -231,12 +233,13 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   const dayU = { value: 0 };
   const dayLift = m => { m.onBeforeCompile = sh => { sh.uniforms.uDayLift = dayU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDayLift;').replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 0.62 ) ) * 1.03, uDayLift );'); }; return m; };
 
+  step('shapes');
   /* ---------------- the ground ---------------- */
   const shade = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uShadeOn: { value: 0 } };   /* filled in once every house stands */
   const pics = {}, flat = (name, x0, x1, z0, z1, y, per, rough, tone = 1) => { const p = pics[name] ??= stuff(THREE, name, { aniso });
     const m = G(new THREE.MeshStandardMaterial({ map: p.map, normalMap: p.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(tone, tone, tone), roughness: rough, metalness: 0, envMap: ENV, envMapIntensity: .6 }), per, name === 'slabs' ? 'laySlabs( T, UV, 4. )' : undefined); m.customProgramCacheKey = () => 'ground' + name; inShade(m, 1); return plane(x1 - x0, z1 - z0, m, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, -Math.PI / 2); };
   /* a lit material that knows the town's shadows: the sun's part goes, the sky's part stays */
-  const inShade = (m, gw) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.onBeforeCompile = (sh, r) => { if (was) was(sh, r); Object.assign(sh.uniforms, shade); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 shW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n\tshW = instanceMatrix * shW;\n#endif\n\tvShP = ( modelMatrix * shW ).xyz;');
+  const inShade = (m, gw) => { m.userData.plainShape = true;   /* (bubble.js) its corners stay where they are: it can be drawn as distance alone */ const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.onBeforeCompile = (sh, r) => { if (was) was(sh, r); Object.assign(sh.uniforms, shade); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 shW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n\tshW = instanceMatrix * shW;\n#endif\n\tvShP = ( modelMatrix * shW ).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP;\n' + SHADE).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\tfloat shS = sunAt( vShP );\n\treflectedLight.directDiffuse *= shS;\n\treflectedLight.directSpecular *= shS;'); }; m.customProgramCacheKey = () => key + 'shade'; return m; };
   const ZFAR = 96;
   /* the town's own ground: tarmac under everything built. Beyond this rectangle is the country (city-park.js) */
@@ -286,6 +289,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
       paint(sd > 0 ? cx + .2 : cx - CH + .2, sd > 0 ? cx + CH - .2 : cx - .2, sd * (RW + 4.3) - .2, sd * (RW + 4.3) + .2, '#d8d6cc'); }
   }
 
+  step('ground');
   /* ---------------- buildings ---------------- */
   /* a building is its front and a wall down each side: nothing solid behind the front for it to flicker against */
   const roofBits = (x0, x1, zf, side, h) => {   /* what stands on a roof: a parapet, a water tank, vents, an aerial */
@@ -356,6 +360,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     if (h > 90) { put('cyl', 'metal', .3, 16, .3, x, h + 8, z, '#3a3d42'); halo(x, h + 16.2, z, '#ff2a1c', 'l', 1); }
   }
 
+  step('buildings');
   /* ---------------- street lamps: tall posts, an arm over the road, a warm pool under each ---------------- */
   const LAMP = '#ffb872';
   const lampAt = [];
@@ -370,6 +375,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     if (Math.abs(x) < LEN + 40) { pool(x, side * (RW - 2.4), 17, 9.5, LAMP, .5, RY + .014); pool(x, side * (RW + 2.3), 11, 4.4, LAMP, .42); }
   }
 
+  step('lamps');
   /* ---------------- the rest of the street, each in its own file ---------------- */
   if (alley) floorAlso.push({ x0: alley.x0 + .5, x1: alley.x1 - .5, z0: Math.min(alley.zf, alley.zf + alley.side * (alley.deep - .8)), z1: Math.max(alley.zf, alley.zf + alley.side * (alley.deep - .8)) });
   /* the benches: press one and you sit, walk off and you stand. yaw 0 faces the piece's own -z; y0: the ground there */
@@ -394,10 +400,21 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
   K.veil = arguments[0].veil;   /* the lab's fade to black and back */ K.speak = say;   /* the lab's own voice (voix-lab.js) */ K.isRay = isRay; K.isMilane = isMilane; K.coach = t => { if (!isRay()) say(t); };   /* how to drive it, aloud: not for Ray, who knows */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
-  for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['wet', wetPlants], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['truckstop', truckStop], ['islands', islands], ['reststop', restStop], ['chapel', chapel], ['fieldlife', fieldLife], ['wayside', wayside], ['wayside2', wayside2], ['wayside3', wayside3], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
-    try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
-  }
-  try { if (parts.drone && parts.drone.makeFleet) parts.drone.makeFleet(); } catch (e) { console.warn('city: the airport drones did not build', e); }   /* the airport is only known once the park is built */
+  /* THE GROWING BUBBLE (Dec 2026, bubble.js). You are let in as soon as the town itself stands: the avenue, its side streets, the land and its trees.
+     The far country (LATE, below) is made behind your back, one piece between two pictures, in the order it always was, while the bubble grows.
+     Not on the Quest 2 nor the old iPads: there everything is made first, as before. The Quest 3 has its own way of drawing it (shellWorld), and its far pieces come less often. */
+  const LIST = [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['wet', wetPlants], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['truckstop', truckStop], ['islands', islands], ['reststop', restStop], ['chapel', chapel], ['fieldlife', fieldLife], ['wayside', wayside], ['wayside2', wayside2], ['wayside3', wayside3], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]], took = { _before: Math.round(performance.now() - born), _steps: steps }; K.took = took;   /* how long each piece took to make, in thousandths of a second (for whoever tunes the arrival) */
+  /* where the line world and its bubble run (bubble.js): phones in full detail, the one path that was tried.
+     and the Quest 3. ?bulle=1 tries it on a computer, ?bulle=0 turns it off. Never on the light
+     versions: there the whole place is made before landing, as before. */
+  const QUEST = /OculusBrowser|Quest/.test(navigator.userAgent);
+  const BUBBLE = !!(renderer && scene) && (QUEST || !renderer.xr.isPresenting) && !low && !OLD && !globalThis.vrMid && !/[?&]bulle=0/.test(location.search) && (PHONE || QUEST || /[?&]bulle=1/.test(location.search));
+  const LATE = !BUBBLE ? new Set() : new Set(['coaster', 'coaster2', 'metro', 'scenery', 'garden', 'wet', 'rink', 'herd', 'farm', 'sky', 'dino', 'craft', 'riders', 'hoops', 'manor', 'cavern', 'base', 'works', 'truckstop', 'islands', 'reststop', 'chapel', 'fieldlife', 'wayside', 'wayside2', 'wayside3', 'fires', 'glows']);
+  const fleet = () => { try { if (parts.drone && parts.drone.makeFleet) parts.drone.makeFleet(); } catch (e) { console.warn('city: the airport drones did not build', e); } };   /* the airport is only known once the park is built, and stands there once the aircraft are (city-craft.js) */
+  let tmAt = 0; K.tm = n => { const t = performance.now(); if (n) took[n] = Math.round(t - tmAt) + (took[n] || 0); tmAt = t; };   /* a stopwatch the pieces may press as they go (K.took) */
+  const mountPart = ([name, make]) => { const t0 = performance.now(); try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; } took[name] = Math.round(performance.now() - t0); if (name === 'craft' && LATE.has('craft')) fleet(); };
+  const late = []; for (const q of LIST) { if (LATE.has(q[0])) late.push(q); else mountPart(q); } took._parts = Math.round(performance.now() - born) - took._before; stepAt = performance.now();
+  if (!LATE.has('craft')) fleet();
 
   /* ---- a word about dizziness: where you arrive, by the drone, by the car ---- */
   { const t = tex(640, 500, (g, w, h) => { g.fillStyle = '#ffe14a'; g.fillRect(0, 0, w, h); g.lineWidth = 18; g.strokeStyle = '#1c1c20'; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = '#1c1c20'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 72px "Arial Black", Impact, Arial, sans-serif'; g.fillText('IMPORTANT', w / 2, 84, w - 60);   /* nothing here names the rides: they are there to be found */
@@ -415,28 +432,30 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   { const m = MATS.snow, was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n\tvec3 snW = ( instanceMatrix * vec4( position, 1.0 ) ).xyz; float snK = sin( snW.x * 5.1 + snW.y * 3.0 ) * cos( snW.z * 4.3 ) * .5 + sin( snW.x * 11.3 + snW.z * 9.7 ) * .28 + sin( snW.z * 21.0 - snW.x * 17.0 + snW.y * 13.0 ) * .14; transformed *= 1.0 + snK * .16;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vShP.xz * .55 + vShP.y * vec2( .31, .43 );\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat snL = smoothstep( .0, .3, vShP.y + .1 ); diffuseColor.rgb *= mix( vec3( .74, .76, .8 ), vec3( .97, .985, 1.0 ), snL );'); }; m.customProgramCacheKey = () => key + 'snow'; } W.shade(shade);
   const nWall = W.build();
-  for (const [key, B] of Object.entries(batches)) {
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
-    const t = batchTex[key]; if (!t) continue;
-    const lit = key === 'xmas';   /* the decorations glow of themselves, with clear glass between their tubes */
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8, transparent: lit, depthWrite: !lit, toneMapped: !lit })); m.frustumCulled = false; if (lit) m.renderOrder = 4; group.add(m); if (key !== 'ads' && !lit) dayBits.tint.push([m.material, 2.3]);
-  }
+  const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  /* what the parts asked for (quads off a sheet, the four shapes, pools and halos of light) becomes meshes here: once for the town, and again, for what is
+     new only, each time a piece of the far country has been made (the growing bubble, below) */
+  const made = { b: {}, l: {}, p: 0, h: { s: 0, m: 0, l: 0 } };
+  const flush = () => {
+    for (const [key, B] of Object.entries(batches)) { const from = made.b[key] || 0, n = B.p.length / 3; if (n <= from) continue; const t = batchTex[key]; if (!t) continue; made.b[key] = n;
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(from ? B.p.slice(from * 3) : B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(from ? B.u.slice(from * 2) : B.u, 2));
+      const lit = key === 'xmas';   /* the decorations glow of themselves, with clear glass between their tubes */
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, polygonOffset: key === 'ads', polygonOffsetFactor: -2, polygonOffsetUnits: -8, transparent: lit, depthWrite: !lit, toneMapped: !lit })); m.frustumCulled = false; if (lit) m.renderOrder = 4; group.add(m); if (key !== 'ads' && !lit) dayBits.tint.push([m.material, 2.3]); }
+    for (const [key, arr] of Object.entries(lists)) { const from = made.l[key] || 0; if (arr.length <= from) continue; made.l[key] = arr.length;
+      const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(shape === 'box' && mat === 'paint' ? GEOS.flat : GEOS[shape], MATS[mat], arr.length - from);
+      for (let i = from; i < arr.length; i++) { im.setMatrixAt(i - from, arr[i].m); im.setColorAt(i - from, arr[i].c); }
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im); }
+    if (pools.length > made.p) { const from = made.p; made.p = pools.length; const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length - from);
+      for (let i = from; i < pools.length; i++) { const [x, y, z, sx, sz, c] = pools[i]; im.setMatrixAt(i - from, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i - from, c); } im.frustumCulled = false; im.renderOrder = 1; group.add(im); dayBits.night.push(im); }
+    for (const [size, arr] of Object.entries(halos)) { const from = made.h[size]; if (arr.length <= from) continue; made.h[size] = arr.length;
+      const geo = new THREE.BufferGeometry(), p = [], c = []; for (let i = from; i < arr.length; i++) { const [x, y, z, col] = arr[i]; p.push(x, y, z); c.push(col.r, col.g, col.b); }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .26, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
+      pts.frustumCulled = false; pts.renderOrder = 3; pts.userData.halo = 1; group.add(pts); dayBits.night.push(pts); } };
   /* what stands on the ground, as footprints [x, z, half width, half depth, …]: whoever walks in the street can go round it (city-police.js) */
   { const F = []; for (const arr of Object.values(lists)) for (const o of arr) { const e = o.m.elements, hy = (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])) / 2; if (e[13] + hy < .34 || e[13] - hy > 1.75) continue; const hx = (Math.abs(e[0]) + Math.abs(e[4]) + Math.abs(e[8])) / 2, hz = (Math.abs(e[2]) + Math.abs(e[6]) + Math.abs(e[10])) / 2; if (hx < 6 && hz < 6) F.push(e[12], e[14], hx, hz); } F.push(...(K.standing || [])); K.things = new Float32Array(F); }
-  for (const [key, arr] of Object.entries(lists)) {
-    const [mat, shape] = key.split('|'), im = new THREE.InstancedMesh(shape === 'box' && mat === 'paint' ? GEOS.flat : GEOS[shape], MATS[mat], arr.length);
-    arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
-    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im);
-  }
+  flush();
   { const hid = unseen(K); parts.unseen = hid; ticks.push(hid.tick); }   /* what nobody can see is not drawn */
-  const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-  if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
-    pools.forEach(([x, y, z, sx, sz, c], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.identity(), _s.set(sx, 1, sz))); im.setColorAt(i, c); }); im.frustumCulled = false; im.renderOrder = 1; group.add(im); dayBits.night.push(im); }
-  for (const [size, arr] of Object.entries(halos)) { if (!arr.length) continue;
-    const geo = new THREE.BufferGeometry(), p = [], c = []; arr.forEach(([x, y, z, col]) => { p.push(x, y, z); c.push(col.r, col.g, col.b); });
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowT, size: { s: .26, m: 2.2, l: 5.5 }[size], vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true }));
-    pts.frustumCulled = false; pts.renderOrder = 3; pts.userData.halo = 1; group.add(pts); dayBits.night.push(pts); }
 
   /* ---------------- coming and going ---------------- */
   /* ---------------- day and night ---------------- */
@@ -447,6 +466,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   let day = true, dayT = null;
   const readDay = dayOf;
   const fogFor = on => { if (!scene.fog) return; const w = snowy(); scene.fog.color.set(on ? (w ? 0xcfe0e0 : 0xb9c6d6) : w ? 0x163541 : 0x0c1020); const f = on ? view.fogDay : view.fogNight; scene.fog.near = f[0] * (w ? .25 : 1); scene.fog.far = f[1] * (w ? .62 : 1); };
+  let nNight = 0, nTint = 0;   /* how much of the day's lists has been given the hour it is (dayLate) */
   const setDay = on => { day = !!on;
     const winter = snowy(); if (on && !dayT && winter) dayT = winterSky(THREE, low || PHONE ? 2048 : 4096); if (on && !dayT) { dayT = photo(THREE, FLAT ? 'sky-clair' : 'sky-day', { aniso: 2, max: PHONE || low ? 2048 : 4096 }); dayT.wrapT = THREE.ClampToEdgeWrapping; const k = 792 / 1536; dayT.repeat.set(1, 1 / k); dayT.offset.set(.5947 - .554, -(1 - k) / k); }   /* a real sky, turned so that its sun stands where ours does */
     for (const o of dayBits.night) { o.visible = !on || (winter && !!o.userData.halo); if (o.userData.halo) o.material.opacity = on ? .4 : 1; } for (const o of dayBits.stars || []) { o.material.opacity = winter ? .35 : 1; } for (const [m, k] of dayBits.tint) m.color.setScalar(on ? k : 1); W.setDay(on); dayU.value = on ? 1 : 0;
@@ -454,7 +474,10 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     dayBits.sky.material.map = on ? dayT : dayBits.skyT; dayBits.sky.material.toneMapped = !on; dayBits.sky.material.needsUpdate = true; dayRing.value = on ? 1 : 0;
     hemi.color.set(on ? 0xdcebff : 0x9fb2e6); hemi.groundColor.set(on ? 0xa09a8e : 0x6a4f38); hemi.intensity = on ? 1.55 : (low ? 1.25 : 1.1); moon.position.set(...(on ? SUN : [40, 90, -70])); moon.color.set(on ? 0xfff0dc : 0xb9cdff); moon.intensity = on ? 3.6 : .55; shade.uShadeOn.value = on ? 1 : .25; envSwap(ENV, on ? ENV_D : ENV_N);
     if (winter) { if (on) { hemi.color.set(0xd4ecf2); hemi.groundColor.set(0xb9c2cc); hemi.intensity = 1.5; moon.color.set(0xffecd2); moon.intensity = 1.75; shade.uShadeOn.value = .5; } else { hemi.color.set(0x8fc0d0); hemi.groundColor.set(0x6e6250); hemi.intensity = low ? 1.5 : 1.35; } }
+    nNight = dayBits.night.length; nTint = dayBits.tint.length;
     if (live) fogFor(on); };
+  /* what a late piece of the country adds to the day's lists gets the hour it is, without the whole change of light being done again */
+  const dayLate = () => { const winter = snowy(); for (; nNight < dayBits.night.length; nNight++) { const o = dayBits.night[nNight]; o.visible = !day || (winter && !!o.userData.halo); if (o.userData.halo) o.material.opacity = day ? .4 : 1; } for (; nTint < dayBits.tint.length; nTint++) { const [m, k] = dayBits.tint[nTint]; m.color.setScalar(day ? k : 1); } };
   let live = false, keep = null, backAt = null, pinned = false, dark = false;
   K.nightFor = on => { dark = on; const want = on ? false : readDay(); if (want !== day) { setDay(want); fogFor(day); } };   /* night for a while, for a show: your own choice comes back after it */
   const settle = () => {   /* the night air and a long view, put back when you leave */
@@ -462,14 +485,26 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     camera.far = view.far; camera.near = view.near;   /* a long view needs the near plane further out, or far walls shimmer */ camera.updateProjectionMatrix(); setDay(readDay()); fogFor(day);
   };
   const unsettle = () => { if (!keep) return; camera.far = keep.far; camera.near = keep.cnear; camera.updateProjectionMatrix(); if (scene.fog) { scene.fog.color.setHex(keep.color); scene.fog.near = keep.near; } keep = null; };
+  step('after'); took._head = Math.round(performance.now() - born);
+  /* ---------------- arriving: the line world and the growing bubble (bubble.js) ---------------- */
+  const LW = BUBBLE ? lineWorld({ THREE, renderer, scene, camera, shell: QUEST }) : null; let lateAt = 0, lateWait = 8, landed = 0;
+  const pending = () => lateAt < late.length; K.pending = pending;
+  /* one more piece of the far country: made, its quads and shapes turned into meshes, given the hour it is, and, where the bubble has not reached it yet, drawn as lines only */
+  const lateOne = () => { const n0 = group.children.length; mountPart(late[lateAt++]); flush(); dayLate(); if (LW && LW.on) LW.hold(group.children.slice(n0)); if (parts.unseen && parts.unseen.again) parts.unseen.again(); };
+  /* somebody asks for a place out there before it is made (the map, a door of the subway, a jump): the rest of the country is made at once */
+  const need = () => { while (pending()) lateOne(); };
+  /* the whole town waits for the bubble too: its first picture is lines only, and what it is made of goes to the chip as the bubble reaches it */
+  const arrive = () => { landed++; if (LW && LW.begin(landed > 1 || !late.length ? { start: 10, double: .55, far: view.far } : { start: 5, double: 1.25, far: view.far })) LW.hold(group.children); };
+  ticks.push((t, dt) => { if (LW && LW.on) LW.tick(dt, pending() ? 380 + (view.far - 380) * .9 * lateAt / late.length : 1e9);   /* the horizon comes last, as the country gets made */
+    if (pending() && --lateWait <= 0) { lateOne(); lateWait = QUEST ? 12 : 2; } });
   function update(t, dt, hovered, ray, held) {
-    if (!live) { live = true; settle(); }
+    if (!live) { live = true; settle(); arrive(); }
     for (const f of ticks) f(t, dt, hovered, ray, held);
   }
   return {
     group, console: keys, update,
     arm: async () => { if (parts.noise.start) parts.noise.start(); },
-    allOff: () => { live = false; rise(); unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
+    allOff: () => { live = false; if (LW) LW.end(); rise(); unsettle(); if (parts.noise.stop) parts.noise.stop(); for (const q of Object.values(parts)) if (q && q.reset) q.reset(); },
     hud: 'Centre-ville · vise une porte et appuie pour entrer · Y (manette gauche ou clavier) : jour / nuit',
     map(names) { return this._map ??= cityMap(K, { spotOf: k => this.spotOf(k), names }); },
     toggleDay() { if (dark || ruled(true)) return day; setDay(!day); keepDay(day); click(); return day; },
@@ -479,14 +514,14 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     /* arrive somewhere in particular (the alley's pad, for the one who knows): { x, z, yaw } */
     get fires() { return parts.fires; }, get droneOn() { return !!(parts.drone && parts.drone.flight && parts.drone.flight.on); }, get radio() { return K.radio; }, get droneSpot() { return parts.drone && parts.drone.spot; }, get carSpot() { return parts.car && parts.car.spot; }, get view() { return (parts.craft && parts.craft.view) || 0; }, swapView() { return !!(parts.craft && parts.craft.swap && parts.craft.swap()); }, get seatAt() { return parts.craft && parts.craft.seatAt; }, get riding() { const one = (q, k, s) => q && q.on ? { k, yaw: s.yaw, roll: s.roll } : null, p = parts; return one(p.craft && p.craft.ride, p.craft && p.craft.ride && p.craft.ride.state.k, (p.craft && p.craft.ride && p.craft.ride.state) || {}) || one(p.drone && p.drone.flight, 'drone', (p.drone && p.drone.flight && p.drone.flight.state) || {}) || one(p.car && p.car.ride, 'auto', (p.car && p.car.ride && p.car.ride.state) || {}) || one(p.bike && p.bike.ride, 'velo', (p.bike && p.bike.ride && p.bike.ride.state) || {}); }, getOut() { for (const k of ['coaster', 'coaster2', 'car', 'bike', 'rink', 'craft', 'drone']) { const q = parts[k], f = q && (q.ride || q.flight); if (!f || !f.on) continue; if (q.out) q.out(); else f.state.quit = true; return true; } return false; }, stopRides() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.rink, parts.craft, parts.drone]) if (q && q.reset) try { q.reset(); } catch (_) {} }, arriveAt(st) { backAt = st; pinned = true; setTimeout(() => { backAt = null; pinned = false; }, 4000); },
     /* places out in the country that the map can take you to */
-    spotOf(k) { const c = parts.craft, ws = (parts.works && parts.works.spots) || {}, p = { orbite: () => parts.base && parts.base.spot, fusee: () => parts.base && parts.base.spot, hopital: () => ws.hopital, caserne: () => ws.caserne, chantier: () => ws.chantier, manoir: () => parts.manor && parts.manor.spot, cavernes: () => parts.cavern && parts.cavern.spot, caverne: () => parts.cavern && parts.cavern.spot, ferme: () => K.farmSpots && K.farmSpots.ferme, grange: () => K.farmSpots && K.farmSpots.grange, fermette: () => K.farmSpots && K.farmSpots.fermette, patinoire: () => parts.rink && parts.rink.spot, feux: () => parts.fires && parts.fires.spot, aeroport: () => K.airport && { x: K.airport.x + 6, z: K.airport.z + 24, yaw: 0 }, aerogare: () => K.airport && { x: K.airport.x + K.airport.w / 2 - 18, z: K.airport.z - K.airport.d / 2 - 9 + 7.5, yaw: 0 }, tour: () => K.airport && { x: K.airport.x + K.airport.w / 2 - 12, z: K.airport.z - K.airport.d / 2 - 10.2 + 4.5, yaw: 0 }, quai: () => c && c.docks && c.docks[2] && { x: c.docks[2].hx, z: c.docks[2].hz, yaw: c.docks[2].yaw }, anneaux: () => parts.hoops && parts.hoops.at && { x: parts.hoops.at.x + 4, z: parts.hoops.at.z + 4.5, yaw: .72 }, belvedere: () => { const s = K.metroSpots && K.metroSpots.belvedere; return s && { x: 336, z: -1169, yaw: -2.87 }; } }[k]; return p ? p() : null; },
+    spotOf(k) { const c = parts.craft, ws = (parts.works && parts.works.spots) || {}, p = { orbite: () => parts.base && parts.base.spot, fusee: () => parts.base && parts.base.spot, hopital: () => ws.hopital, caserne: () => ws.caserne, chantier: () => ws.chantier, manoir: () => parts.manor && parts.manor.spot, cavernes: () => parts.cavern && parts.cavern.spot, caverne: () => parts.cavern && parts.cavern.spot, ferme: () => K.farmSpots && K.farmSpots.ferme, grange: () => K.farmSpots && K.farmSpots.grange, fermette: () => K.farmSpots && K.farmSpots.fermette, patinoire: () => parts.rink && parts.rink.spot, feux: () => parts.fires && parts.fires.spot, aeroport: () => K.airport && { x: K.airport.x + 6, z: K.airport.z + 24, yaw: 0 }, aerogare: () => K.airport && { x: K.airport.x + K.airport.w / 2 - 18, z: K.airport.z - K.airport.d / 2 - 9 + 7.5, yaw: 0 }, tour: () => K.airport && { x: K.airport.x + K.airport.w / 2 - 12, z: K.airport.z - K.airport.d / 2 - 10.2 + 4.5, yaw: 0 }, quai: () => c && c.docks && c.docks[2] && { x: c.docks[2].hx, z: c.docks[2].hz, yaw: c.docks[2].yaw }, anneaux: () => parts.hoops && parts.hoops.at && { x: parts.hoops.at.x + 4, z: parts.hoops.at.z + 4.5, yaw: .72 }, belvedere: () => { const s = K.metroSpots && K.metroSpots.belvedere; return s && { x: 336, z: -1169, yaw: -2.87 }; } }[k]; if (pending() && /^(aeroport|aerogare|tour|quai|belvedere)$/.test(k)) { need(); return this.spotOf(k); } const s = p ? p() : null; if (!s && p && pending()) { need(); return this.spotOf(k); } return s; },
     comingBack(from) { if (pinned) return; if (from === 'manoir' || from === 'caverne' || from === 'hopital' || from === 'orbite' || from === 'grange' || from === 'fermette') { backAt = this.spotOf(from); setTimeout(() => { backAt = null; }, 4000); return; } const s = shops.find(o => o.id === from || (o.S && o.S.go === from)); if (s && s.door) { backAt = { x: s.door.x, z: s.zf - s.side * 2.2, yaw: s.side > 0 ? 0 : Math.PI }; setTimeout(() => { backAt = null; }, 4000); } },
     floor: { w: LEN * 2, d: HALF * 2, margin: .5, also: floorAlso },   /* also: pockets off the main floor (the alley; whatever the parts add) */
     /* the police are having a word: you stay where you are */
     get stay() { return !!(parts.police && parts.police.busy); }, get noTeleport() { return this.stay; },
     /* whatever is carrying you: the coaster while you ride it, otherwise the drone */
     get flight() { for (const q of [parts.coaster, parts.coaster2, parts.car, parts.bike, parts.rink, parts.craft]) if (q && q.ride && q.ride.on) return q.ride; return parts.drone && parts.drone.flight; },
-    follow(what, v) { if (what === 'ville:fusee' && parts.base && parts.base.follow) parts.base.follow(v); },
-    surface: id => parts.metro.spot(id), _K: K, _shops: shops, _parts: parts, _walls: nWall,
+    follow(what, v) { if (what !== 'ville:fusee') return; if (!parts.base) need(); if (parts.base && parts.base.follow) parts.base.follow(v); },
+    surface: id => { if (!parts.metro) need(); return parts.metro.spot(id); }, _K: K, _bubble: LW, _need: need, _shops: shops, _parts: parts, _walls: nWall,
   };
 }

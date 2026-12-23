@@ -452,7 +452,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
    that same place took here last time, slows near the end, and only closes when the place is really there. It is moved by the browser
    itself (an animation of transform), so it glides on even while the page is busy. In a headset, where the page's own layer is not seen,
    index.html's strip under the waiting words reads at(). */
-window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0, gone = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
+window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar2', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0, gone = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
   var ease = function (u) { return u >= 1 ? .94 : .94 * (1 - Math.pow(1 - u, 1.7)); };
   var B = { get on() { return !!id; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
     start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; clearTimeout(gone); el.style.display = 'block'; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
@@ -528,7 +528,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v487</span>
+    <span id="t-ver">v488</span>
   </div>
 </div>
 
@@ -684,6 +684,7 @@ import { mount as mountDeux } from './quiz-2e.js';
 import { mountUn, mountTrois, mountCinq } from './quiz-grades.js';   /* the rooms of the 1st, 3rd and 5th years */   /* La Salle des 2e: the second year's quiz hall */
 import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fourth year's quiz hall */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
+import { bubbleRoom } from './bubble.js';                         /* arriving in a room: its lines first, then the bubble that paints it */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
 import { PHONE, OLD, MID, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
@@ -3506,7 +3507,7 @@ function faceTheSpace(at) {
   }
 }
 
-let coming = null;
+let coming = null; const NO_BUBBLE = new Set(['pluuume', 'flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq']);
 function enterSpace(id) {
   if (inSpace || !SPACES[id] || coming) return;
   /* a place not made yet: the dark, the words and the bar come first, then the page goes to work */
@@ -3519,7 +3520,9 @@ function enterSpace(id) {
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
   if (!built[id] && (OLD || MID)) { drop(room); plinths.forEach(q => drop(q.root)); }   /* two gigabytes for everything: the studio makes room first */
-  if (!built[id]) built[id] = SPACES[id]();
+  /* Dec 2026: a room is arrived in the way the town is (bubble.js): drawn in thin teal lines, and painted by a bubble that grows from where you stand.
+     Not Pluuume's nor the six classrooms, which stay exactly as they are; on the phones in full detail and the Quest 3 */
+  if (!built[id]) { built[id] = SPACES[id](); const quest = !!QUALITY.headset && !QUALITY.low; if (id !== 'ville' && (PHONE || quest) && !OLD && !MID && !NO_BUBBLE.has(id) && !/[?&]bulle=0/.test(location.search)) bubbleRoom(THREE, built[id], { renderer, scene, camera, shell: quest, ...(quest ? { double: .42 } : {}) }); }
   space = built[id]; spaceId = id;
   toolsOut = false; radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
   space.arm().catch(() => {}); hush(true);   /* Dec 2026: armed in the press, but heard only once the place is seen */
@@ -4885,7 +4888,7 @@ const placesMap = (() => {
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); if (k.to) depart(k.to); };
   return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, country: COUNTRY, go, follow,
     /* for the phone: the board as a picture, and what lies under a point of it */
-    paint: () => { if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = 646; } draw(false, cv2); return cv2; }, list, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
+    paint: () => { if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = 646; } draw(false, cv2); return cv2; }, list, here: () => inSpace ? spaceId : 'lab', at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
 })();
 addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) phone.toggle(); });
 /* =========================================================================
