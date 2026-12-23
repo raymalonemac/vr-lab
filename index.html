@@ -540,7 +540,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v491</span>
+    <span id="t-ver">v492</span>
   </div>
 </div>
 
@@ -655,7 +655,8 @@ import { rich as winterRich } from './winter-look.js';
 import { placeTint } from './phone-icons.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
-import { season, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
+import { planLoad, planned } from './city-map.js';
+import { season, snowy, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
 import { suitUp, suitOff, readPerson, canOff, setCanOff } from './my-person.js';
 import { makeCan } from './held-can.js';
 import { photos } from './photos.js';
@@ -4962,15 +4963,17 @@ function callRide(k) { if (inJail()) return notYet(); if (flying()) { if (!getOu
 const goPlace = id => { if (inSpace && spaceId === id) return phone.toast('📍', 'Tu y es déjà', ''); hopTo(id); };
 /* the real map (city-map.js): only to look at. You, and everybody you could meet: those out in town where they stand, the others at the door of the place they are in */
 const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️', 'Gas Station']], ['pub', ['🍺', 'Malone’s']]]); for (const r of placesMap.rows) for (const [i, n, to] of r) if (to) names.set(to, [i, n]);
-  const M = () => built.ville && built.ville.map ? built.ville.map(names) : null, _p = new THREE.Vector3(), _d = new THREE.Vector3();
+  const real = () => built.ville && built.ville.map ? built.ville.map(names) : null, M = () => { const p = planned(), t = real(); if (p && t) p.follow(t.places()); return p || t; },   /* a few small places (the chapel, the swing, the watch tower) stand elsewhere in each town: their names come with it */
+     _p = new THREE.Vector3(), _d = new THREE.Vector3();
   const me = () => { const m = M(), id = inSpace ? spaceId : 'lab'; if (!m) return null; if (id === 'ville') { camera.getWorldPosition(_p); camera.getWorldDirection(_d); return { x: _p.x, z: _p.z, yaw: Math.atan2(-_d.x, -_d.z) }; } return m.doorOf(id); };
   const folk = () => { const m = M(), n = company.net, L = []; if (!m) return L; if (n) { const now = performance.now(); if (now - asked > 1500 && n.askWhere && company.status === 'in') { asked = now; n.askWhere(); } const near = inSpace && spaceId === 'ville' ? new Map(company.spots().map(p => [p.id, p])) : new Map(), far = new Map((n.where || []).map(p => [p.id, p]));
       for (const p of n.folk || []) { if (p.no) continue; const q = p.space === 'ville' ? near.get(p.id) || far.get(p.id) : m.doorOf(p.space); if (q) L.push({ name: p.name, x: q.x, z: q.z, yaw: p.space === 'ville' ? q.yaw : undefined }); } }
     const s = me(); if (s) L.push({ me: 1, name: myName() || 'Toi', ...s }); return L; };
   /* Ray alone: straight to a spot he touched on the map */
-  const go = (x, z) => { if (!voixMine()) return false; if (inJail()) { notYet(); return false; } if (flying()) { phone.toast('🚁', 'Descends d’abord', 'Puis touche la carte'); return false; } const m = M(), p = m && m.landing(x, z); if (!p) return false; camera.getWorldDirection(_d); const st = { x: p.x, z: p.z, yaw: Math.atan2(-_d.x, -_d.z) }; if (inSpace && spaceId === 'ville') fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(st); fadeTo(0); }); else { built.ville.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); } return true; };
-  /* opened before you have set foot in the street: the town is built then and there, behind the picture, so that there is something to draw */
-  let waking = 0; const wake = () => { if (built.ville || waking) return; waking = 1; setTimeout(() => { try { if (!built.ville) built.ville = SPACES.ville(); } catch (e) { console.warn('map', e); } waking = 0; phone.fresh(); }, 120); };
+  const go = (x, z) => { if (!voixMine()) return false; if (inJail()) { notYet(); return false; } if (flying()) { phone.toast('🚁', 'Descends d’abord', 'Puis touche la carte'); return false; } if (!built.ville) built.ville = SPACES.ville(); const m = real(), p = m && m.landing(x, z); if (!p) return false; camera.getWorldDirection(_d); const st = { x: p.x, z: p.z, yaw: Math.atan2(-_d.x, -_d.z) }; if (inSpace && spaceId === 'ville') fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(st); fadeTo(0); }); else { built.ville.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); } return true; };
+  /* the map is kept ready (city-map.js) and fetched as the lab opens; only if it cannot be had is the town built to draw it from */
+  const bring = () => planLoad(snowy()).then(() => phone.fresh()); setTimeout(() => { bring().catch(() => {}); }, 2500);
+  let waking = 0; const wake = () => { if (M() || waking) return; waking = 1; bring().then(() => { waking = 0; }, () => { try { if (!built.ville) built.ville = SPACES.ville(); } catch (e) { console.warn('map', e); } waking = 0; phone.fresh(); }); };
   return { M, me, folk, go, wake, get ready() { return !!M(); } }; })();
 const phone = makePhone({ depart: to => depart(to), carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
@@ -5244,7 +5247,7 @@ if (window.vrCarried) { const c = window.vrCarried; globalThis.__carryCred = nul
   setTimeout(() => { window.vrCarried = null; if (inSpace) return; if (!SPACES[c.to]) return fadeTo(0); viaStreet = !!c.street || c.from === 'ville'; if (viaStreet) streetDoor = c.to; if (c.to === 'ville') { viaStreet = false; const v = built.ville || (built.ville = SPACES.ville()); if (c.here && v.arriveAt) v.arriveAt(c.here); else if (v.comingBack) v.comingBack(c.from); } enterSpace(c.to); }, 120); }
 window.vrInside = () => mode !== 'gate' || presenting();   /* for the version check at the top of the page: never once somebody is in */
 
-window.LAB = { openPlaces, _beam: (x, y, z) => beamAt(new THREE.Vector3(x, y, z), true), _call: k => callRide(k), changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
+window.LAB = { planBake: () => built.ville.map().bake(placesMap.rows.flat().map(q => q && q[2]).concat('lab', 'pub', 'metro')), openPlaces, _beam: (x, y, z) => beamAt(new THREE.Vector3(x, y, z), true), _call: k => callRide(k), changeSeason, sound, phone, photos, joinFriend, placesMap, THREE, scene, camera, rig, renderer, ROOM, THEME, THEMES, enterSpace, leaveSpace, company, toggleMic, shareState, get inSpace() { return inSpace; }, get space() { return space; }, get spaceId() { return spaceId; }, get synapse() { return built.synapse; }, get bass() { return built.roll; }, get pluuume() { return built.pluuume; }, SPACES, built, room, get mini() { return miniPanel; }, get remote() { return miniRemote; }, get who() { return rayUsers; }, voixMic, plinths, PROJECTS, QUALITY, openPanel, closePanel, pinWindow, unpinAll, get pinned() { return plinths.findIndex(q => q.pinned); }, interactive, pickAt, pickNear, pad, gyro, hold, finger, walk, setYaw, setPitch, exit: exitPlate,
                IDLE, goDown, goUp, bar, jail, onPint, mayDrive, askWord, get mode() { return mode; }, enterDesktop,
                look: (x, y, z, tx = 0, ty = 1.3, tz = 0) => {
                  mode = 'free';
