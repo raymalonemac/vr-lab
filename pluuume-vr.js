@@ -107,7 +107,6 @@ function near(n, k, lo, hi) {
 const FONT = '"Andika", "Lexend", "Chalkboard SE", "Comic Sans MS", "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif';
 const INK = '#5b2a86';
 
-import { makeMirror } from './avatar-room.js';
 import { makePersonSelf } from './people/self.js';
 
 export function mount({ THREE, scene, camera, leave, low = false, net = null, standAt = null, renderer = null, goCabine = null, goStreet = null, ownHands = () => [null, null], isRay = () => false }) {
@@ -538,12 +537,7 @@ const aDoor = (dz, dcol, words, go) => {
     aDoor(DOORZ, 0xe86a92, '👗 Cabine d’essayage', () => goCabine && goCabine());
     /* and the way out, always there: a green door beside it, back to the street */
     { const out = aDoor(DOORZ + 1.75, 0x2f8f5b, '🚪 Sortie · la rue', () => goStreet && goStreet()); const pane = new THREE.Mesh(block(THREE, .62, .7, .02), new THREE.MeshBasicMaterial({ color: 0xffe9b8, toneMapped: false })); pane.position.set(0, 1.62, .02); out.add(pane); for (const [w, h] of [[.03, .7], [.62, .03]]) { const b = new THREE.Mesh(block(THREE, w, h, .03), new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: .5 })); b.position.set(0, 1.62, .03); out.add(b); } }
-    /* a tall mirror between the door and the guitar: walk past and see yourself */
-    if (renderer) {
-      const mg = new THREE.Group(); mg.position.set(ROOMP.W / 2 - .78, 0, -ROOMP.D / 2 + .1); group.add(mg);   /* on the back wall, in the corner by the door */
-      const fr = new THREE.Mesh(block(THREE, 1.0, 2.0, .05), new THREE.MeshStandardMaterial({ color: 0xd4b06a, metalness: .6, roughness: .3 })); fr.position.set(0, 1.2, -.02); mg.add(fr);
-      const glass = makeMirror(THREE, renderer, .88, 1.88, low ? .4 : .7); glass.position.set(0, 1.2, .01); mg.add(glass);
-    }
+    /* Dec 2026: the tall mirror that stood between the door and the guitar is gone (one true mirror only, the dressing room's) */
   }
 
   /* ================= the board, on the wall ================= */
