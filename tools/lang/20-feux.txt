@@ -1,0 +1,13 @@
+// Les Grands Feux, on the lake (city-fireworks.js)
+Lancer le concours ¦ Start the contest ¦ Lanzar el concurso ¦ 开始比赛 ¦ コンテスト開始
+Arrêter les feux ¦ Stop the fireworks ¦ Parar los fuegos ¦ 停止烟花 ¦ 花火を止める
+Le béraq ¦ The beraq ¦ El beraq ¦ 贝拉克连环弹 ¦ ベラック
+Le géant d’or ¦ The golden giant ¦ El gigante de oro ¦ 金色巨人 ¦ 黄金の巨人
+Ton pays préféré : ¦ Your favourite country: ¦ Tu país favorito: ¦ 你最喜欢的国家： ¦ 好きな国：
+Regarde le lac. Tu votes à la fin. ¦ Watch the lake. You vote at the end. ¦ Mira el lago. Votas al final. ¦ 看着湖面，最后投票。 ¦ 湖を見てね。最後に投票。
+Le béraq, coup sur coup ¦ The beraq, blast after blast ¦ El beraq, golpe tras golpe ¦ 贝拉克，连环爆响 ¦ ベラック、連続の轟き
+Malte ¦ Malta ¦ Malta ¦ 马耳他 ¦ マルタ
+Japon ¦ Japan ¦ Japón ¦ 日本 ¦ 日本
+Italie ¦ Italy ¦ Italia ¦ 意大利 ¦ イタリア
+Brésil ¦ Brazil ¦ Brasil ¦ 巴西 ¦ ブラジル
+Canada ¦ Canada ¦ Canadá ¦ 加拿大 ¦ カナダ
