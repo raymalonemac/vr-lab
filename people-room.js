@@ -19,7 +19,7 @@ import { makePuppet } from './people/puppet.js';
 
 const SELF = 5;                 /* your own body: mirrors see it, your eyes do not */
 import { isDay as dayOf, keepDay, ruled } from './season.js';
-import { readPerson, writePerson } from './my-person.js';   /* 'vrlab.person' */
+import { readPerson, writePerson, canOff } from './my-person.js';   /* 'vrlab.person' */
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const ACC = '#4fd6ff';
 
@@ -413,7 +413,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
     building = true; dirty = true;
     try {
       const clean = await cleanRecipe(recipe, { ray: isRay() });
-      const opts = { ray: isRay(), texSize: low ? 512 : 1024 };
+      const opts = { ray: isRay(), texSize: low ? 512 : 1024, can: !canOff() };
       const [a, b] = await Promise.all([makePerson(clean, opts), low ? null : makePerson(clean, opts)]);   /* no double on Quest 2 */
       if (my !== job) { disposePerson(a); if (b) disposePerson(b); return; }
       if (me) { selfG.remove(me.scene); disposePerson(me); }

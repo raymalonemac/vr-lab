@@ -25,7 +25,7 @@
 
 import { connect, readInvite, myName, setMyName } from './net.js';
 import { loadLook } from './avatar-room.js';
-import { readPerson } from './my-person.js';
+import { readPerson, canOff } from './my-person.js';
 import { makeAvatars } from './avatars.js';
 import { rideCode } from './city-riders.js';
 export { makeHand } from './avatars.js';
@@ -43,7 +43,7 @@ export const thumbDown = b => !!b && [3, 4, 5, 6].some(i => b[i] && (b[i].touche
 
 /* your realistic person (the dressing room keeps it in 'vrlab.person') rides inside the look */
 let worldOf = () => null;   /* Ray's season and hour, in his look only */
-const withPerson = L => { const p = readPerson(), w = worldOf(); return { ...L, ...(p ? { person: p } : {}), ...(w ? { world: w } : {}) }; };
+const withPerson = L => { const p = readPerson(), w = worldOf(); if (p) { if (canOff()) p.nocan = 1; else delete p.nocan; }   /* Ray's can put down: the others' machines leave it out of his hand */ return { ...L, ...(p ? { person: p } : {}), ...(w ? { world: w } : {}) }; };
 
 export function makeCompany({
   THREE, scene, camera, controllers = [], theme = {}, low = false,

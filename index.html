@@ -528,7 +528,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v481</span>
+    <span id="t-ver">v482</span>
   </div>
 </div>
 
@@ -643,7 +643,7 @@ import { rich as winterRich } from './winter-look.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
 import { season, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
-import { suitUp, suitOff, readPerson } from './my-person.js';
+import { suitUp, suitOff, readPerson, canOff, setCanOff } from './my-person.js';
 import { makeCan } from './held-can.js';
 import { photos } from './photos.js';
 import { makePersonSelf } from './people/self.js';
@@ -4937,7 +4937,7 @@ function reachFriend() { const g = friendGo; if (!g) return; const now = perform
 let toolsOut = false; const rayTools = () => voixMine() && ((room.visible && !inSpace) || (toolsOut && inSpace && mode !== 'gate'));
 const openTool = w => { if (!w) return; if (w.group.parent !== scene) scene.add(w.group); toolsOut = true; if (w.setOpen) w.setOpen(true);
   if (w !== miniRemote && !renderer.xr.isPresenting) { const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); w.group.position.copy(p).addScaledVector(d, 1.9); w.group.lookAt(p.x, w.group.position.y, p.z); } };   /* on a screen: straight ahead, all of it in view */
-const tabletTools = { mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), riding: () => flying(), out: () => getOut(), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
+const tabletTools = { can: { off: () => canOff(), flip: () => { setCanOff(!canOff()); if (company && company.setLook) company.setLook(); } },   /* the can in his left hand, put down or taken up again: a key on his tablet */ mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), riding: () => flying(), out: () => getOut(), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
   studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
   radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
 /* a drone, the car or a bicycle comes to him, wherever he is outside; from indoors he goes out to the street first */
@@ -5169,7 +5169,7 @@ renderer.setAnimationLoop(now => {
     if (!gp) continue;
     const h = c.userData.hands[src.handedness === 'left' ? 'l' : 'r'];
     /* Ray's can, in his left hand while he is in his suit */
-    if (src.handedness === 'left') { if (!h.can && voixMine()) { h.can = makeCan(THREE, scene.environment); h.can.position.set(.053, .024, .047); h.can.rotation.y = -2.33;   /* in the fist, the fingers right round it, and the hole on the side of the face that drinks */ h.add(h.can); } if (h.can) { const has = voixMine() && (readPerson() || {}).hat === 'eva_helmet'; h.can.scale.setScalar(has ? 1 : 1e-4); if (has && h.can.visible) { h.curl(.52, .5, .75); continue; } } }
+    if (src.handedness === 'left') { if (!h.can && voixMine()) { h.can = makeCan(THREE, scene.environment); h.can.position.set(.053, .024, .047); h.can.rotation.y = -2.33;   /* in the fist, the fingers right round it, and the hole on the side of the face that drinks */ h.add(h.can); } if (h.can) { const has = voixMine() && (readPerson() || {}).hat === 'eva_helmet' && !canOff(); h.can.scale.setScalar(has ? 1 : 1e-4); if (has && h.can.visible) { h.curl(.52, .5, .75); continue; } } }
     h.curl(gp.buttons[1] ? gp.buttons[1].value : 0, gp.buttons[0] ? gp.buttons[0].value : 0, thumbDown(gp.buttons) ? 1 : 0);
   }
   /* mode 'free' moves nothing: it is the hook used to inspect the room */
