@@ -209,7 +209,7 @@ export function cityDrone(K) {
     F.vx += (tx - F.vx) * kh; F.vz += (tz - F.vz) * kh; F.vy += (lift * VLIFT * tV - F.vy) * kv; if (tH < turbo) { const vm = Math.hypot(F.vx, F.vz), cap = VMAX * tH * 1.15; if (vm > cap) { const q = Math.max(cap / vm, Math.exp(-dt * 5)); F.vx *= q; F.vz *= q; } if (F.vy < -VLIFT * tH * 1.15) F.vy += (-VLIFT * tH * 1.15 - F.vy) * Math.min(1, dt * 6); }
     let nx = F.x + F.vx * dt, nz = F.z + F.vz * dt, ny = F.y + F.vy * dt;
     /* the edge of town turns you back, gently; the ceiling holds */
-    const RAYW = K.isRay && K.isRay() && turbo > 1 ? 2600 : 0;   /* Ray at speed: the whole country is his, no walls */
+    const RAYW = K.isRay && K.isRay() ? 1e6 : 0;   /* Ray: no walls, at any speed: over the hills, over the coast, out to sea */
     F.edge = 0; if (!RAYW) for (const [v, lim, set] of [[nx, LIM.x, 'vx'], [nz, LIM.z, 'vz']]) if (Math.abs(v) > lim - 12) { const over = (Math.abs(v) - (lim - 12)) / 12; F.edge = Math.max(F.edge, over); if (Math.sign(F[set]) === Math.sign(v)) F[set] *= Math.max(0, 1 - over * over * 1.2); }
     const LX = RAYW || LIM.x, LZ = RAYW || LIM.z; nx = Math.max(-LX, Math.min(LX, nx)); nz = Math.max(-LZ, Math.min(LZ, nz)); if (ny > LIM.top && !(K.isRay && K.isRay())) { ny = LIM.top; F.vy = Math.min(0, F.vy); }   /* Ray has no ceiling */
     if (F.edge > .15 && F.noteT <= 0) say('Fin de la ville : demi-tour', 1.6);

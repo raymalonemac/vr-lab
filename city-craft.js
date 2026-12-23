@@ -59,7 +59,7 @@ export function cityCraft(K) {
   const beside = (d = 2.3) => { const c = Math.cos(S.yaw), s = Math.sin(S.yaw); return { ok: false, x: S.x - d * c, z: S.z + d * s }; };
 
   /* ---------------- driving ---------------- */
-  const X = () => K.country.x1 - 30, Z = () => K.country.z1 - 30;
+  const free = () => !!(K.isRay && K.isRay()), X = () => free() ? 1e6 : K.country.x1 - 30, Z = () => free() ? 1e6 : K.country.z1 - 30;   /* no edge for Ray */
   const hold = (nx, nz, y, r) => { for (const b of solids) { if (y > b[4] + .5) continue; const x0 = b[0] - r, x1 = b[1] + r, z0 = b[2] - r, z1 = b[3] + r; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); S.bump = 1; if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; } return [nx, nz]; };
   const DRIVE = {
     plane(q, i, dt, rig) { const st = clamp((i.s || 0) + (i.turn || 0), -1, 1), up = i.lift || 0, g = Math.max(gh(S.x, S.z), roof(S.x, S.z, 0)); if (!S.air || Math.abs(i.f || 0) > .2) S.thr = clamp(S.thr + (i.f || 0) * dt * .75, 0, 1); S.v += (S.thr * q.v - S.v) * (1 - Math.exp(-dt / (S.air ? 2.6 : S.thr * q.v > S.v ? 2.4 : 1.3))); if (!S.air && S.thr < .03) S.v = Math.max(0, S.v - 3 * dt);
