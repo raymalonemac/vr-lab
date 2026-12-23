@@ -18,14 +18,17 @@ export function outland(K, W, { RY, low }) {
   const { THREE, group } = K, { X0, X1, Z0, Z1, SX, SZ, cell } = W, lite = low || PHONE || OLD, HP = Math.PI / 2, FAR = 2700;
   const outside = (x, z) => Math.hypot(Math.max(0, X0 - x, x - X1), Math.max(0, Z0 - z, z - Z1));
   const edgeH = (x, z) => W.raw(Math.max(X0 + .01, Math.min(X1 - .01, x)), Math.max(Z0 + .01, Math.min(Z1 - .01, z)));
-  const curve = (x, z, d) => { const r = Math.hypot(x, z), hills = 13 + 26 * fbm(x / 640, z / 640, 4) + 9 * fbm(x / 170, z / 170, 3) + 2.2 * fbm(x / 46, z / 46, 2) + 160 * ss(2900, 4200, r) * (.6 + .4 * fbm(x / 900, z / 900, 3)), e = edgeH(x, z); let h = e + (Math.max(1.2, hills) - e) * ss(0, 300, d);
-    const lake = ss(-.24, -.5, fbm(x / 520 + 17, z / 520 - 4, 3)) * ss(70, 300, d + 150 * fbm(x / 210 + 5, z / 210 + 11, 3) * ss(40, 160, d)); h += (-5 - h) * lake; return h + (-6 - h) * ss(2200, 2620, d); };   /* lakes lie in soft hollows, at the level of the map's own; and past the last hills the land goes down to the sea */
+  const lakeAt = (x, z, d) => ss(-.24, -.5, fbm(x / 520 + 17, z / 520 - 4, 3)) * ss(70, 300, d + 150 * fbm(x / 210 + 5, z / 210 + 11, 3) * ss(40, 160, d)),
+    /* sand only where there is water to wash it: round the lakes and along the coast */
+    shore = (x, z, h) => { if (h > 2.6) return 0; const d = outside(x, z); return d > 2150 ? 1 - ss(.9, 2.4, h) : d < 60 ? 0 : (1 - ss(.5, 1.7, h)) * ss(.03, .16, lakeAt(x, z, d)); };
+  const curve = (x, z, d) => { const r = Math.hypot(x, z), hills = 13 + 26 * fbm(x / 640, z / 640, 4) + 9 * fbm(x / 170, z / 170, 3) + 2.2 * fbm(x / 46, z / 46, 2) + 160 * ss(2900, 4200, r) * (.6 + .4 * fbm(x / 900, z / 900, 3)), e = edgeH(x, z); let h = e + (Math.max(2.6 + 1.2 * fbm(x / 90, z / 90, 2), hills) - e) * ss(0, 300, d);
+    const lake = lakeAt(x, z, d); h += (-5 - h) * lake; return h + (-6 - h) * ss(2200, 2620, d); };
   /* the points: columns that leave the edge square on (and fan out round the corners), rows closer together near the map */
   const step = cell * (FLAT ? 6 : low ? 4 : lite ? 2 : 2), nx = Math.round(SX / step), nz = Math.round(SZ / step), NC = FLAT ? 8 : low ? 12 : lite ? 24 : 36, NA = (nx + nz + NC * 2) * 2, col = [];
   for (let s = 0; s < 4; s++) { const n = s % 2 ? nz : nx, a = (s - 1) * HP, c = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], p = c[s], q = c[(s + 1) % 4], dx = Math.round(Math.cos(a)), dz = Math.round(Math.sin(a)); for (let i = 0; i < n; i++) col.push([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, dx, dz]); for (let i = 0; i < NC; i++) { const b = a + i / NC * HP; col.push([q[0], q[1], Math.cos(b), Math.sin(b)]); } }
   const ds = [-3, 0], g0 = step * .9, k0 = FLAT ? .16 : low ? .1 : lite ? .062 : .04; for (let d = 0; d < FAR;) { d += g0 + d * k0; ds.push(d); }
   const NR = ds.length, N = NA * NR, P = new Float32Array(N * 3), L = new Float32Array(N * 2);
-  for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const [bx, bz, dx, dz] = col[i], d = ds[j], x = bx + dx * d, z = bz + dz * d, k = j * NA + i, h = d <= 0 ? edgeH(bx, bz) - (d < 0 ? .5 : 0) : curve(x, z, d); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; L[k * 2] = W.forest(x, z); L[k * 2 + 1] = d > 60 ? 1 - ss(.6, 1.9, h) : 0; }
+  for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const [bx, bz, dx, dz] = col[i], d = ds[j], x = bx + dx * d, z = bz + dz * d, k = j * NA + i, h = d <= 0 ? edgeH(bx, bz) - (d < 0 ? .5 : 0) : curve(x, z, d); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; L[k * 2] = W.forest(x, z); L[k * 2 + 1] = shore(x, z, h); }
   const I = new Uint32Array(NA * (NR - 1) * 6); for (let j = 0, q = 0; j < NR - 1; j++) for (let i = 0; i < NA; i++) { const a = j * NA + i, b = j * NA + (i + 1) % NA, d = a + NA, e = b + NA; I[q++] = a; I[q++] = b; I[q++] = d; I[q++] = b; I[q++] = e; I[q++] = d; }
   /* the height as drawn, triangle for triangle: feet, trunks and stones stand on what is seen */
   const y = (x, z) => { let i, u, d; const wx = x < X0 ? -1 : x > X1 ? 1 : 0, wz = z < Z0 ? -1 : z > Z1 ? 1 : 0; if (!wx && !wz) return W.raw(x, z);
@@ -39,5 +42,5 @@ export function outland(K, W, { RY, low }) {
   const wet = [], dep = [], ix = [], id = new Map(), vert = k => { let n = id.get(k); if (n === undefined) { n = id.size; id.set(k, n); wet.push(P[k * 3], RY + .02, P[k * 3 + 2]); dep.push(-P[k * 3 + 1]); } return n; }; for (let q = NA * 6; q < I.length; q += 3) if (Math.min(P[I[q] * 3 + 1], P[I[q + 1] * 3 + 1], P[I[q + 2] * 3 + 1]) < 0) ix.push(vert(I[q]), vert(I[q + 1]), vert(I[q + 2]));
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wet, 3)); wg.setAttribute('aDep', new THREE.Float32BufferAttribute(dep, 1)); wg.setIndex(ix);
   W.beyond(y);
-  return { land, water: wg, end: ds[NR - 1], y, outside, H: (x, z) => outside(x, z) > 0 ? y(x, z) + 2.52 : -30 };
+  return { land, water: wg, end: ds[NR - 1], shore, y, outside, H: (x, z) => outside(x, z) > 0 ? y(x, z) + 2.52 : -30 };
 }
