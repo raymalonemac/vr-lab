@@ -23,6 +23,8 @@ server/voix-out/
 
 # The public halves of the keys of Ray's own devices. Never commit it.
 server/ray-devices.json
+# Other networks that count as home for Ray's own devices (addresses). Never commit it.
+server/ray-home.json
 
 # Notes and skills stay off GitHub, always.
 *.md

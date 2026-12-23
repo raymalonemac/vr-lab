@@ -18,7 +18,7 @@ import { get as httpsGet } from 'node:https';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
-import { connect as tcpConnect } from 'node:net';
+import { connect as tcpConnect, isIP } from 'node:net';
 import { execFile } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import * as Inv from './invites.js';
@@ -295,7 +295,12 @@ const devices = () => { try { return JSON.parse(readFileSync(DEV_FILE, 'utf8'));
 const nonces = new Map(); let home = { at: 0, v4: '', v6: '' };
 const net6 = ip => { const [a, b = ''] = String(ip).toLowerCase().split('::'), L = a ? a.split(':') : [], R = b ? b.split(':') : []; const all = ip.includes('::') ? [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill('0'), ...R] : L; return all.slice(0, 4).map(x => parseInt(x || '0', 16).toString(16)).join(':'); };
 const myIp = family => new Promise(ok => { const r = httpsGet({ host: 'www.cloudflare.com', path: '/cdn-cgi/trace', family, timeout: 4000 }, s => { let b = ''; s.on('data', d => { b += d; }); s.on('end', () => ok((/^ip=(.+)$/m.exec(b) || [])[1] || '')); }); r.on('error', () => ok('')); r.on('timeout', () => { r.destroy(); ok(''); }); });
-async function homeNet(ip) { if (!ip) return DEV; if (Date.now() - home.at > 600000) { const [v4, v6] = await Promise.all([myIp(4), myIp(6)]); if (v4 || v6) home = { at: Date.now(), v4, v6 }; } return ip.includes(':') ? !!home.v6 && net6(ip) === net6(home.v6) : !!home.v4 && ip === home.v4; }
+/* Other networks that count as home for Ray's own devices (a house he stays at): node relay.js rayhome add <address>. They are kept on the Mini
+   in server/ray-home.json, never in Git, and read at every try: no restart. From there a device that already holds one of his keys is let in, and a
+   new one may make its key (with his code, as at home). The Mac's own screen is another door (remote control, further down): this house alone. */
+const HOME_FILE = join(HERE, 'ray-home.json'), moreHomes = () => { try { const a = JSON.parse(readFileSync(HOME_FILE, 'utf8')); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && isIP(x)) : []; } catch { return []; } };
+const sameHome = (h, ip) => h.includes(':') !== ip.includes(':') ? false : h.includes(':') ? net6(h) === net6(ip) : h === ip;
+async function homeNet(ip) { if (!ip) return DEV; if (moreHomes().some(h => sameHome(h, String(ip).trim()))) return true; if (Date.now() - home.at > 600000) { const [v4, v6] = await Promise.all([myIp(4), myIp(6)]); if (v4 || v6) home = { at: Date.now(), v4, v6 }; } return ip.includes(':') ? !!home.v6 && net6(ip) === net6(home.v6) : !!home.v4 && ip === home.v4; }
 const newPass = () => { const exp = String(Date.now() + 30 * 86400000); return { pass: exp + '.' + createHmac('sha256', rayHash()).update(exp).digest('hex'), exp: Number(exp) }; };
 async function rayDevice(j, req) { const ip = req.headers['cf-connecting-ip'] || '', all = devices(), id = String(j.id || ''), d = Object.hasOwn(all, id) ? all[id] : null;
   if (j.k === 'enrol') { if (!rayPassOk(j.ray)) return { error: 'Ray seulement.' }; if (!(await homeNet(ip))) return { away: true }; const p = j.pub || {}; if (!/^[\w-]{40,48}$/.test(p.x) || !/^[\w-]{40,48}$/.test(p.y)) return { error: 'clé' }; const n = randomBytes(9).toString('base64url'); all[n] = { x: p.x, y: p.y, mark: codeMark(), made: Date.now(), on: deviceOf(req.headers['user-agent']) || '' }; keepDevices(all); log('a device of Ray’s now has its key:', all[n].on); return { id: n }; }
@@ -1203,6 +1208,15 @@ function cli() {
       return;
     }
 
+    case 'rayhome': {
+      /* other networks that count as home for Ray's own devices: node relay.js rayhome [add <address> | remove <address> | clear] */
+      const val = String(process.argv[4] || '').trim(), L = moreHomes(), keep = a => writeFileSync(HOME_FILE, JSON.stringify(a, null, 1) + '\n', { mode: 0o600 });
+      if (arg === 'add') { if (!isIP(val)) { console.log('\n  node relay.js rayhome add <address>   e.g. 203.0.113.7\n'); return; } if (!L.includes(val)) keep([...L, val]); console.log('\n  ' + val + ' counts as home for Ray’s own devices. Running relays use it at once, no restart.\n'); return; }
+      if (arg === 'remove') { keep(L.filter(x => x !== val)); console.log('\n  ' + (L.includes(val) ? val + ' no longer counts as home.' : 'That address was not in the list.') + '\n'); return; }
+      if (arg === 'clear') { keep([]); console.log('\n  Only this house counts as home again.\n'); return; }
+      console.log('\n  Besides this house, home for Ray’s own devices is: ' + (L.length ? L.join(', ') : '(nowhere else)') + '\n  node relay.js rayhome add <address> | remove <address> | clear\n'); return;
+    }
+
     case 'statskey': {
       /* the key for raymalone.com/vrstats.html; 'new' makes a fresh one */
       let k = statsKey();
@@ -1270,7 +1284,7 @@ function cli() {
     }
 
     default:
-      console.log('serve | invite <name> | list | revoke <name> | clear | host [name] | open [on|off] | statskey [new] | notify [sms … | ntfy <topic> | test | off]');
+      console.log('serve | invite <name> | list | revoke <name> | clear | host [name] | open [on|off] | statskey [new] | rayhome [add|remove <address> | clear] | notify [sms … | ntfy <topic> | test | off]');
       process.exit(1);
   }
 }
