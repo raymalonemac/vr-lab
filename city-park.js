@@ -154,7 +154,9 @@ export function cityPark(K) {
   const FC = Math.cos(.3), FS = Math.sin(.3); K.keepOut = [(x, z) => Math.abs(x - BA.x) < 262 && Math.abs(z - BA.z) < 262, (x, z) => { const dx = x - 120, dz = z - 770, u = dx * FC - dz * FS, v = dx * FS + dz * FC; return Math.abs(u) < 27.5 && Math.abs(v + 22) < 2; }];
   K.noBeast = (x, z) => K.keepOut.some(f => f(x, z));
   const HERD = K.herd = [];   /* drawn and led by city-herd.js */
-  const beast = (kind, x, z, ry, s = 1, graze = r() < .5) => { if (!free(x, z, 2)) return;
+  /* Dec 2026: the launch base and the ground round it: no animal, no insect, nothing in the air but the rockets and the birds they frighten */
+  K.nearBase = (x, z, R = 450) => Math.hypot(x - BA.x, z - BA.z) < R;
+  const beast = (kind, x, z, ry, s = 1, graze = r() < .5) => { if (!free(x, z, 2) || K.nearBase(x, z)) return;
     HERD.push({ kind: kind === 'deer' && s > .95 && r() < .6 ? 'stag' : kind, x, z, yaw: ry, s: kind === 'deer' && s < .7 ? .62 : s }); };
   for (let i = 0; i < (FLAT ? 5 : low ? 26 : 60); i++) { const x = X0 + 80 + r() * (SX - 160), z = Z0 + 80 + r() * (SZ - 160); if (forest(x, z) > .6 || heightAt(x, z) > 90 || !free(x, z, 10)) continue; const kind = pk(['deer', 'deer', 'deer', 'deer', 'moose', 'rabbit', 'rabbit', 'fox', 'deer']), n = kind === 'deer' ? 4 + Math.floor(r() * 6) : kind === 'rabbit' ? 5 : 1 + Math.floor(r() * 2);
     for (let k = 0; k < n; k++) beast(kind, x + (r() - .5) * 26, z + (r() - .5) * 26, r() * 6.3, kind === 'deer' && k > n * .6 ? .6 : .85 + r() * .3); }
