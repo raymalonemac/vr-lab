@@ -59,7 +59,7 @@ export function mount({ THREE, scene, camera, renderer, low = false, click = () 
   });
   const floor = add(new THREE.PlaneGeometry(2 * S, 2 * S), std('#0c3236', { roughness: .3, metalness: .3 }));
   floor.rotation.x = -Math.PI / 2;
-  if (!low) { const fm = makeMirror(THREE, renderer, 2 * S, 2 * S, .5, .28); fm.rotation.x = -Math.PI / 2; fm.position.y = .003; group.add(fm); }
+  /* Dec 2026: the floor no longer mirrors the room; the tall silver mirror is the only one, here or anywhere */
   const ceil = add(new THREE.PlaneGeometry(2 * S, 2 * S), new THREE.MeshBasicMaterial({ color: '#0a2427' }), 0, H, 0);
   ceil.rotation.x = Math.PI / 2;
   const onWall = (w, u, y, o, out = .03) => {

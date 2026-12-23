@@ -33,15 +33,42 @@ const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep ||
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
 const each = (root, fn) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v && v.isTexture) fn(v, o, m); for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) fn(u.value, o, m); } });
 /* out of sight for now: the chip's copies go, and come back by themselves the next time it is looked at */
-export function drop(root) { if (!PHONE) return 0; const seen = new Set(); each(root, t => { if (!t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); t.dispose(); } }); return seen.size; }
+export function shed(root) { const seen = new Set(); each(root, t => { if (!t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); t.dispose(); } });
+  root.traverse(o => { if (o.userData && o.userData.rest) o.userData.rest(); if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); return seen.size; }   /* on any machine: a place left behind. Its mirror's picture and its lamps' shadow sheets go too, and come back by themselves */
+export function drop(root) { return PHONE ? shed(root) : 0; }
 /* pictures painted once, in a place left for a while: folded away as small files, their canvases let go (a hundred megabytes for the
    studio alone), and painted back when you return. One that has been painted again since is never folded */
 const folded = new Map();
 export function stow(roots) { if (!PHONE) return; const L = new Set(); for (const root of roots) each(root, t => { const c = t.image; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && t.version === 1 && !t.userData.keep && c.width * c.height > 60000 && !folded.has(t)) L.add(t); }); (async () => { for (const t of L) { const c = t.image, v = t.version; const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || t.version !== v || stow.back) { if (stow.back) return; continue; } folded.set(t, { b, w: c.width, h: c.height, c }); c.width = c.height = 1; } })(); stow.back = false; }
 export async function unstow() { stow.back = true; await Promise.all([...folded].map(async ([t, o]) => { folded.delete(t); try { const i = await createImageBitmap(o.b); o.c.width = o.w; o.c.height = o.h; o.c.getContext('2d').drawImage(i, 0, 0); i.close(); t.dispose(); /* looked at meanwhile, it went to the chip one dot large: that copy goes */ t.needsUpdate = true; } catch (e) { console.warn('lean: a picture did not come back', e); } })); }
 /* left for good: everything goes (the next visit builds it again) */
-export function dismantle(root) { const seen = new Set(); each(root, t => { if (!seen.has(t)) { seen.add(t); t.dispose(); const c = t.image; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement) c.width = c.height = 1; } });
-  root.traverse(o => { if (o.userData && o.userData.free) o.userData.free(); if (o.geometry) o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) m.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.removeFromParent(); }
+export function dismantle(root) { const seen = new Set(); each(root, t => { if (!seen.has(t)) { seen.add(t); t.dispose(); const c = t.image; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && !c.__back) c.width = c.height = 1; } });   /* a canvas that looks after itself (once, with a way back) may be shared with a place still standing */
+  root.traverse(o => { if (o.userData && o.userData.free) o.userData.free(); if (o.isLight && o.dispose) o.dispose();   /* a lamp's shadow sheet (thirty megabytes for a large one) was left on the chip by every room taken down */
+    if (o.geometry) o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) m.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.removeFromParent(); }
+
+/* A PICTURE PAINTED ONCE AND FOR ALL (a sign, a runway, a sheet of wings): when the chip has taken it, its canvas is let go, the same weight again
+   given back. Not for one that is painted again later, nor for one whose copies (clone) are laid down afterwards with other settings. With `again`
+   (a way to paint the canvas afresh) the picture comes back by itself if the chip's copy is ever thrown away or lost. */
+const lost = new Set();
+export function once(t, again = null) { if (!PHONE || typeof HTMLCanvasElement === 'undefined') return t;
+  t.onUpdate = () => { const c = t.image; if (c instanceof HTMLCanvasElement && c.width * c.height > 4096) c.width = c.height = 1; };
+  if (again) { const c = t.image, back = () => { if (c.width < 2) again(c); }; t.addEventListener('dispose', back); if (!c.__back) { c.__back = back; lost.add(c); } } return t; }
+/* the chip lost everything (a long sleep): what was let go with a way back is painted again before it is asked for */
+export function revive() { for (const c of lost) { try { c.__back(); } catch (e) { console.warn('lean: a picture did not come back', e); } } }
+
+/* THE SAME CORNER, WRITTEN ONCE. A shape put together face by face writes each corner again for every face that meets there. Here every corner that
+   is the same to the last bit (its place, its facing, its colour, whatever it carries) is kept once and the faces point at it: nothing changes on
+   the screen, and a round shape weighs a third of what it did. Left alone when it would save less than a sixth. */
+export function weld(THREE, g) { if (g.index || (g.morphAttributes && Object.keys(g.morphAttributes).length)) return g; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]); if (!A.length || A.some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute)) return g;
+  const n = A[0].count; if (n < 12 || A.some(a => a.count !== n)) return g;
+  const W = A.map(a => { const r = a.array; return r instanceof Float32Array && r.byteOffset % 4 === 0 ? new Uint32Array(r.buffer, r.byteOffset, r.length) : r; }), F = A.map(a => a.array instanceof Float32Array), S = A.map(a => a.itemSize);
+  let size = 1; while (size < n * 2) size <<= 1; const mask = size - 1, table = new Int32Array(size).fill(-1), to = new Uint32Array(n), first = new Uint32Array(n); let u = 0;
+  for (let i = 0; i < n; i++) { let h = 2166136261; for (let a = 0; a < W.length; a++) { const w = W[a], s = S[a], o = i * s; for (let k = 0; k < s; k++) { let v = w[o + k]; if (F[a] && v === 2147483648) v = 0; h = Math.imul(h ^ v, 16777619); } }
+    let slot = (h ^ (h >>> 15)) & mask;
+    for (;;) { const j = table[slot]; if (j < 0) { table[slot] = u; first[u] = i; to[i] = u++; break; } const q = first[j]; let same = true; for (let a = 0; a < W.length && same; a++) { const w = W[a], s = S[a], o = i * s, p = q * s; for (let k = 0; k < s; k++) { let x = w[o + k], y = w[p + k]; if (F[a]) { if (x === 2147483648) x = 0; if (y === 2147483648) y = 0; } if (x !== y) { same = false; break; } } } if (same) { to[i] = j; break; } slot = (slot + 1) & mask; } }
+  if (u > n * .84) return g;
+  names.forEach((k, a) => { const old = A[a], s = S[a], src = old.array, out = new src.constructor(u * s); for (let j = 0; j < u; j++) { const o = first[j] * s, p = j * s; for (let c = 0; c < s; c++) out[p + c] = src[o + c]; } const b = new THREE.BufferAttribute(out, s, old.normalized); b.usage = old.usage; b.name = old.name; if (old.gpuType !== undefined) b.gpuType = old.gpuType; g.setAttribute(k, b); });
+  g.setIndex(new THREE.BufferAttribute(u > 65535 ? to : new Uint16Array(to), 1)); return g; }
 
 /* the old iPad draws thirty pictures a second, evenly, rather than forty one moment and twenty the next; and where even that is too
    much, the picture is made a little coarser until it keeps up (a new place starts sharp again). True: this one is skipped */

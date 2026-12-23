@@ -8,7 +8,7 @@
    small painted signs, so it costs little on phones.
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
-import { PHONE } from './lean.js';
+import { PHONE, once } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 export function truckStop(K) {
@@ -16,7 +16,7 @@ export function truckStop(K) {
   const y0 = C.RY + K.heightAt(TS.x, TS.z) + .14, root = new THREE.Group();   /* a hand above the land, which poked up through the asphalt in places */ root.position.set(TS.x, y0, TS.z); root.rotation.y = TS.ry || 0; group.add(root);
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o });
   const mats = { plain: std({ roughness: .85, envMapIntensity: .2 }), metal: std({ roughness: .35, metalness: .75, envMapIntensity: .9 }), paint: std({ roughness: .3, metalness: .2, envMapIntensity: .8 }), tar: std({ roughness: .95, envMapIntensity: .05 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
-  const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = once(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const card = (t, w, h, x, y, z, ry = 0, lit = true) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); m.position.set(x, y, z); m.rotation.y = ry; m.raycast = () => {}; root.add(m); return m; };
   const b = bag(THREE, lite);
 

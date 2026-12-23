@@ -7,7 +7,7 @@
      pattern('brick-old')                  a small neutral picture, ready at once, for painting walls with
      skyEnv(THREE, 'day')                  the sky's own light, for reflections (bright parts brighter than white)
    --------------------------------------------------------------------------- */
-import { PHONE, POCKET, FLAT } from './lean.js';
+import { PHONE, POCKET, FLAT, once } from './lean.js';
 const url = n => new URL('./photo/' + n, import.meta.url).href, pics = new Map();
 const load = n => { let p = pics.get(n); if (!p) { const i = new Image(); p = { i, ok: false }; p.then_ = new Promise(r => { i.onload = () => { p.ok = true; r(i); }; i.onerror = () => r(null); }); i.src = url(n); pics.set(n, p); } return p; };
 /* the few small pictures the painted walls need before they can be drawn: waited for, but never longer than this */
@@ -21,8 +21,15 @@ export function photo(THREE, name, { srgb = true, rx = 1, ry = rx, aniso = 4, ma
   if (FLAT && (name.endsWith('-n') || MEANS[name])) return dot(THREE, name.endsWith('-n') ? '#8080ff' : MEANS[name], srgb && !name.endsWith('-n'));
   const c = document.createElement('canvas'); c.width = c.height = 2; { const g = c.getContext('2d'); g.fillStyle = srgb ? '#8a8a88' : '#8080ff'; g.fillRect(0, 0, 2, 2); }
   const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = aniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
-  load(name + '.jpg').then_.then(i => { if (!i) return; let im = i; const m = max || (POCKET ? 384 : PHONE ? 512 : 1024); if (i.width > m) { im = document.createElement('canvas'); im.width = m; im.height = Math.round(i.height * m / i.width); const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, im.width, im.height); } t.dispose(); t.source = new (THREE.TextureSource || THREE.Source)(im); t.needsUpdate = true; });
+  load(name + '.jpg').then_.then(i => { if (!i) return; let im = i; const m = max || (POCKET ? 384 : PHONE ? 512 : 1024), Src = THREE.TextureSource || THREE.Source;
+    /* on a phone the reduced copy is made once for everybody who lays this photograph the same way (they share the chip's copy too), and its canvas
+       is let go as soon as the chip has it; it is drawn again from the photograph if the chip's copy is ever thrown away */
+    if (PHONE && i.width > m) { const k = [name, m, srgb, aniso].join('|'); let q = small.get(k);
+      if (!q) { const cv = document.createElement('canvas'), fill = () => { cv.width = m; cv.height = Math.round(i.height * m / i.width); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, cv.width, cv.height); }; fill(); small.set(k, q = { cv, fill, src: new Src(cv) }); } else if (q.cv.width < 2) q.fill();
+      t.dispose(); t.source = q.src; t.version++; once(t, q.fill); return; }
+    if (i.width > m) { im = document.createElement('canvas'); im.width = m; im.height = Math.round(i.height * m / i.width); const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, im.width, im.height); } t.dispose(); t.source = new Src(im); t.needsUpdate = true; });
   return t; }
+const small = new Map();
 /* a whole material's worth: its colours and its relief */
 export const stuff = (THREE, name, o = {}) => ({ map: photo(THREE, name, o), normalMap: photo(THREE, name + '-n', { ...o, srgb: false }) });
 /* the light of a sky, as numbers: from the photograph (kept as a small picture of its logarithm) or from anything painted */

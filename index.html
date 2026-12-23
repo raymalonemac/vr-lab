@@ -528,7 +528,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v478</span>
+    <span id="t-ver">v479</span>
   </div>
 </div>
 
@@ -686,7 +686,7 @@ import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fo
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, OLD, MID, plain, dim, rest, drop, dismantle, lighter, stow, unstow } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { PHONE, OLD, MID, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -3604,7 +3604,7 @@ function rebuildPlaces() {
   space = built[id] = SPACES[id](); space.group.visible = true; arm(orbs(space).map(n => n.mesh), true); arm(faces(space), true); arm(pads(space), true); space.arm().catch(() => {});
   rig.position.set(at.x, id === 'ville' ? Math.max(0, at.y) : 0, at.z); setYaw(way);
 }
-renderer.domElement.addEventListener('webglcontextrestored', () => setTimeout(rebuildPlaces, 60));
+renderer.domElement.addEventListener('webglcontextrestored', () => { revive(); setTimeout(rebuildPlaces, 60); });
 /* another season (the phone's Saison): the street is built again in it, round you if you are out there */
 function changeSeason(k) {
   if (ruled(true)) return; if (inJail()) return notYet(); if (flying()) return phone.toast('🍃', 'Termine d’abord ta balade', 'La saison changera quand tu seras à pied.');
@@ -3638,8 +3638,13 @@ function finishLeave(going, now) {
                                                a drum track left running behind
                                                you in an empty room is a bug */
     going.group.visible = false;
-    if (OLD && !PASSING.some(k => built[k] === going) && going !== built.ville) drop(going.group);   /* kept, but its pictures leave the chip until you come back */
-    if (PHONE) for (const k of PASSING) if (built[k] === going) { delete built[k]; setTimeout(() => dismantle(going.group), 0); }   /* a room off the street is taken down behind you, and built again next time */
+    /* Dec 2026: nobody comes straight back, so a place left gives its memory back, on every machine and not only on phones. A room off the street,
+       and the pub, are taken down behind you and built again next time. A place that holds your work (the two music studios, the voice studio, the
+       dressing room) is kept, but its pictures leave the chip until you come back. The street itself stays: it is where everybody returns.
+       Pluuume and the six classrooms keep exactly what they had: taken down on phones (the classrooms), pictures off the chip on the old iPads. */
+    { const CLASS = ['flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq'], k = [...PASSING, 'pub'].find(q => built[q] === going), mine = going === built.pluuume;
+      if (k && (PHONE || !CLASS.includes(k))) { delete built[k]; setTimeout(() => dismantle(going.group), 0); }
+      else if (!k && going !== built.ville && (OLD || !mine)) shed(going.group); }
     arm(orbs(going).map(n => n.mesh), false);
     arm(faces(going), false);
     arm(pads(going), false);

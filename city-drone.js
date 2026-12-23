@@ -1,3 +1,4 @@
+import { weld, chipOnly } from './lean.js';
 import { ghost } from './ghost.js';
 import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
@@ -63,9 +64,12 @@ export function cityDrone(K) {
   const clearOf = src => { const m = src.clone(); m.transparent = true; m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAhead = position.z;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAhead;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= mix(.2, 1., smoothstep(-.42, .12, vAhead));'); }; m.customProgramCacheKey = () => 'drone-clear'; return m; }, clear = {}; for (const k in MAT) clear[k] = clearOf(MAT[k]);
   /* the colours: a body of its own for each, and for the one you fly (it takes the colour of the one you took) */
   const tint = {}, tinted = c => tint[c] ??= Object.assign(MAT.body.clone(), { color: new THREE.Color(c) }), myBody = clearOf(MAT.body);
+  /* every drone has the same shape (only its paint differs): the shape is put together once and shared by all ten, each corner written once
+     (weld), and the page's copy goes when the chip has it. It was ten full copies, thirty megabytes of numbers. */
+  let droneGeo = null;
   function makeDrone(withDash, col = null) {
     const parts = {};
-    const add = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s)); (parts[mat] ??= []).push(g); };
+    const add = droneGeo ? () => {} : (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s)); (parts[mat] ??= []).push(g); };
     const box = (mat, w, h, d, x, y, z, rx, ry, rz) => add(mat, block(THREE, w, h, d), x, y, z, rx, ry, rz);
     const tube = (mat, a, b, r) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length(), g = new THREE.CylinderGeometry(r, r, len, 8).toNonIndexed(); g.applyMatrix4(_m.compose(_p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _q.setFromUnitVectors(UP, d.normalize()), _s)); (parts[mat] ??= []).push(g); };
     /* Dec 2026: sleek, not blocky. A smooth hull you sit down into, a curved shell of a seat, carbon arms that taper out to slim motor pods,
@@ -103,8 +107,9 @@ export function cityDrone(K) {
       add('body', duct.clone(), px, .62, pz); for (let k = 0; k < 3; k++) { const a = k * 2.094 + .5; taper('frame', [px, .62, pz], [px + Math.cos(a) * (RR + .03), .62, pz + Math.sin(a) * (RR + .03)], .016, .01); } }
     add('red', new THREE.SphereGeometry(.04, 10, 8), -1.12 - .4, .64, -1.08); add('green', new THREE.SphereGeometry(.04, 10, 8), 1.12 + .4, .64, -1.08); add('white', new THREE.SphereGeometry(.035, 10, 8), 0, 1.89, .64);
     const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt);
-    for (const [k, list] of Object.entries(parts)) { let n = 0; for (const q of list) n += q.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m = new THREE.Mesh(geo, k === 'body' && withDash === true ? myBody : k === 'body' && col ? tinted(col) : (withDash ? clear : MAT)[k]); m.renderOrder = k === 'glass' ? 5 : withDash ? 4 : 0; tilt.add(m); }
+    if (!droneGeo) { droneGeo = {}; for (const [k, list] of Object.entries(parts)) { let n = 0; for (const q of list) n += q.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); droneGeo[k] = weld(THREE, geo); } }
+    for (const [k, geo] of Object.entries(droneGeo)) { const m = new THREE.Mesh(geo, k === 'body' && withDash === true ? myBody : k === 'body' && col ? tinted(col) : (withDash ? clear : MAT)[k]); m.renderOrder = k === 'glass' ? 5 : withDash ? 4 : 0; m.raycast = () => {}; chipOnly(m); tilt.add(m); }
     /* eight rotors, two to a motor, turning opposite ways; at speed they are discs */
     const props = new THREE.InstancedMesh(block(THREE, RR * 2, .012, .075), MAT.seat, 8), discM = new THREE.MeshBasicMaterial({ map: blurT, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), discs = new THREE.InstancedMesh(new THREE.CircleGeometry(RR, low ? 18 : 28).rotateX(-Math.PI / 2), discM, 8);
     discs.renderOrder = 6; props.frustumCulled = discs.frustumCulled = false; tilt.add(props, discs);

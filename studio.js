@@ -147,40 +147,14 @@ export function dressStudio(THREE, K) {
   const crown2 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.006, 8, 200), led(B, 1.0));
   crown2.rotation.x = Math.PI / 2; crown2.position.y = H + 0.05; add(crown2);
 
-  /* ---------- reflections ----------
-     The floor is a true mirror: every frame, and for each eye, the room is
-     drawn again from below the floor and laid over the black gloss, so the
-     screens and the light lines read crisp in it, not smeared. Stronger at
-     a glancing angle, the way polished resin is. Everything else glossy
-     (the desk, the steel) takes one captured cube of the room instead. */
-  const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
-  const cube = new THREE.CubeCamera(0.1, 60, rt);
-  cube.position.set(0, 1.2, 0); scene.add(cube);
-  matBlack.envMap = rt.texture; matSteel.envMap = rt.texture;
+  /* ---------- no reflections (Dec 2026) ----------
+     The floor was a true mirror, drawn again every frame, and the desk and the steel carried a captured picture of the room: some ninety
+     megabytes on a phone, held even while you were somewhere else. Both are gone. The floor keeps its dark gloss and the glossy things take
+     the soft light of the room's own sky. */
   floor.material.envMapIntensity = 0.01;
   floor.material.roughness = 0.35;
 
-  /* a Quest 2 cannot afford the room drawn twice more per frame: no mirror */
-  const mirror = K.low ? new THREE.Object3D() : makeMirror(THREE, renderer, ROOM.w, ROOM.d, ST.mirror ?? 0.55, ST.mirrorScale ?? 1);
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.position.y = 0.002;
-  add(mirror);
-
-  function capture() {
-    const hidden = [floor, mirror].filter(o => o.visible);
-    scene.traverse(o => { if (o.visible && o.material && o.material.userData && o.material.userData.glow) hidden.push(o); });
-    hidden.forEach(o => { o.visible = false; });
-    const xr = renderer.xr.enabled; renderer.xr.enabled = false;
-    cube.update(renderer, scene);
-    renderer.xr.enabled = xr;
-    hidden.forEach(o => { o.visible = true; });
-    rt.texture.needsPMREMUpdate = true;
-  }
-  capture();
-  setTimeout(capture, 2500);          /* again once the screenshots are on the screens */
-  setTimeout(capture, 6000);
-
-  return { capture };
+  return { capture() {} };
 }
 
 /* A planar mirror, after three's Reflector: a second camera mirrored in the
@@ -273,5 +247,7 @@ export function makeMirror(THREE, renderer, w, d, strength, scale, { light = fal
     if (camera.viewport !== undefined) r.state.viewport(camera.viewport);
     mesh.visible = true;
   };
+  /* away from the room, the mirror's picture is given back: it is as large as the screen, four times over */
+  mesh.userData.rest = () => { if (rt.width > 16 || rt.height > 16) rt.setSize(16, 16); };
   return mesh;
 }

@@ -882,6 +882,7 @@ export function makeMirror(THREE, renderer, w, h, scale, strength = 1, reach = 1
     if (camera.viewport !== undefined) r.state.viewport(camera.viewport);
     mesh.visible = true;
   };
+  mesh.userData.rest = () => { drawn = false; if (rt.width > 16 || rt.height > 16) rt.setSize(16, 16); };   /* its room left: the picture, as large as the screen and four times over, goes back; it is taken again at the next look */
   return mesh;
 }
 
@@ -1008,6 +1009,7 @@ function makeMuzakOld() {
 export function wallMirror(THREE, renderer, parent, { w, h, x, y, z, ry, low = false, reach = 5, over = null }) {
   /* a mirror draws the whole room a second time: on the old iPads it is a pane of silver, but for the trampolines, where seeing yourself is the game */
   const plainGlass = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'), k = g.createLinearGradient(0, 0, 64, 64); k.addColorStop(0, '#aab6c2'); k.addColorStop(.45, '#dfe7ee'); k.addColorStop(.55, '#b4c0cb'); k.addColorStop(1, '#8794a1'); g.fillStyle = k; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); };
-  const m = OLD && reach < 30 ? plainGlass() : makeMirror(THREE, renderer, w, h, OLD ? .25 : low ? .35 : matchMedia('(pointer: coarse)').matches ? .5 : .7, 1, reach); m.name = 'wall-mirror'; m.raycast = () => {}; m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
+  /* Dec 2026: one true mirror only, the dressing room's own. Every other one (the gym's wall, the barber's, the pub's, the trampolines' giant one) is this pane of silver: a mirror drew the whole room a second time, into a picture as large as the screen */
+  const m = plainGlass(); m.name = 'wall-mirror'; m.raycast = () => {}; m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
   if (over) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: over, transparent: true, depthWrite: false })); o.raycast = () => {}; o.position.set(x + Math.sin(ry) * .006, y, z + Math.cos(ry) * .006); o.rotation.y = ry; o.renderOrder = 1; parent.add(o); m.userData.over = o; }
   return m; }

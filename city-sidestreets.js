@@ -13,7 +13,7 @@
    --------------------------------------------------------------------------- */
 import { photo } from './photo.js';
 import { LAY, WALL } from './photo-lay.js';
-import { PHONE, chipOnly } from './lean.js';
+import { PHONE, chipOnly, once } from './lean.js';
 import { snowy, festive, season } from './season.js';
 import { KIND } from './land-trees.js';
 const P = Math.PI, SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive', BLACK = '"Arial Black", Impact, Arial, sans-serif';
@@ -39,7 +39,7 @@ export function citySides(K) {
   /* the sign painter's sheet: every shop its own hand */
   const SW = lite ? 1024 : 2048, cv = document.createElement('canvas'); cv.width = SW; cv.height = SW; const g = cv.getContext('2d'); let s0 = 515; const r = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647, pk = a => a[Math.floor(r() * a.length)]; const SIG = [['#12382a', '#e8cf8a'], ['#7a1c22', '#f4e8d0'], ['#1d2c4a', '#f2d48a'], ['#f2ead8', '#3a2418'], ['#2a1c14', '#e8b45a'], ['#e8c24a', '#2a1c10'], ['#5a2a4a', '#f8e0ec'], ['#2f6a78', '#f4f4ea'], ['#c85a30', '#fff4e0'], ['#17181c', '#f4f4f0']];
   NAMES.forEach((n, i) => { const c = i % 4, w = SW / 4, h = SW / 12, x = c * w, y = Math.floor(i / 4) * h, [a, b] = SIG[(i * 7 + 3) % SIG.length]; g.fillStyle = a; g.fillRect(x, y, w, h); const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gr; g.fillRect(x, y, w, h); g.strokeStyle = b; g.lineWidth = h * .025; if (i % 3) g.strokeRect(x + h * .10, y + h * .10, w - h * .2, h * .8); g.fillStyle = b; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetX = g.shadowOffsetY = h * .02; g.font = [`700 ${h * .52}px ${SERIF}`, `700 ${h * .58}px ${SCRIPT}`, `800 ${h * .42}px ${SANS}`, `italic 700 ${h * .50}px ${SERIF}`, `900 ${h * .38}px ${BLACK}`][i % 5]; g.fillText(i % 5 === 4 ? n.toUpperCase() : n, x + w / 2, y + h * .53, w * .86); g.shadowColor = 'transparent'; });
-  const signT = new THREE.CanvasTexture(cv); signT.colorSpace = THREE.SRGBColorSpace; signT.anisotropy = lite ? 2 : 8; const signM = glow(new THREE.MeshStandardMaterial({ map: signT, vertexColors: true, roughness: .5, envMap: ENV, envMapIntensity: .4 }));
+  const signT = once(new THREE.CanvasTexture(cv)); signT.colorSpace = THREE.SRGBColorSpace; signT.anisotropy = lite ? 2 : 8; const signM = glow(new THREE.MeshStandardMaterial({ map: signT, vertexColors: true, roughness: .5, envMap: ENV, envMapIntensity: .4 }));
   const MATS = { wall: wallM, trim: trimM, iron: ironM, glass: glassM, sign: signM }, hexes = new Map(), lin = h => { if (Array.isArray(h)) return h; let c = hexes.get(h); if (!c) { const q = new THREE.Color(h); hexes.set(h, c = [q.r, q.g, q.b]); } return c; }, mul = (h, k) => lin(h).map(v => v * k);
   const WARM = [1.0, .62, .26], LAMPS = [], PLANTS = [];
   /* numbers in a tight block that grows: ordinary lists of them weighed four times as much, and an iPhone closed the page */

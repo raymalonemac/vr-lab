@@ -11,7 +11,6 @@
 import { bag } from './mesh-bag.js';
 import { PHONE, POCKET, OLD, FLAT } from './lean.js';
 import { snowy, festive } from './season.js';
-import { makeMirror } from './studio.js';
 import { photo } from './photo.js';
 import { block } from './soft.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
@@ -42,21 +41,7 @@ export function cityRink(K) {
     const n = lite ? 64 : 128, p = [0, 0, 0], u = [.5, .5], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * P * 2, [x, z] = on(a, 1.03); p.push(x - R.x, 0, z - R.z); u.push(.5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5); if (i) ix.push(0, i + 1, i); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); t.anisotropy = 8;
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: snow ? .13 : .5, metalness: snow ? .12 : 0, envMap: K.ENV, envMapIntensity: snow ? 1.3 : .5 })); m.position.set(R.x, Y0, R.z); m.renderOrder = 1; m.name = 'ice'; root.add(m);
-    /* real reflections (not on a Quest 2): the village, the tree, the lamps and the skaters, drawn out downwards by the ice into long soft
-       streaks, sharp only where something touches it. Only this little place is drawn again, not the town. */
-    if (snow && !low) { const mir = makeMirror(THREE, renderer, 1, 1, 1, PHONE ? .32 : .55, { light: PHONE }), U = { ...mir.material.uniforms, ice: { value: t }, lit: { value: new THREE.Color(1, 1, 1) }, glow: { value: 1 } }; mir.material.dispose(); mir.geometry.dispose(); mir.geometry = new THREE.CircleGeometry(1, 128);
-      mir.material = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'uniform mat4 textureMatrix; varying vec4 vM; varying vec3 vW; varying vec2 q; void main() { q = uv; vM = textureMatrix * vec4(position, 1.); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-        fragmentShader: `#define TAPS ${PHONE ? 5 : 12}
-          uniform sampler2D tMirror, ice; uniform vec3 lit; uniform float glow; varying vec4 vM; varying vec3 vW; varying vec2 q; float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
-          void main() { vec2 m = vM.xy / vM.w; vec3 V = cameraPosition - vW; float far = length(V), fr = pow(1. - clamp(normalize(V).y, 0., 1.), 3.); vec3 base = texture2D(ice, vec2(q.x, 1. - q.y)).rgb; float scr = dot(base, vec3(.33)); vec2 wob = (vec2(n(vW.xz * 5.), n(vW.xz * 1.6 + 9.)) - .5) * vec2(.012, .02);
-            vec3 sharp = texture2D(tMirror, m + wob * .35).rgb, smear = vec3(0.); float k = 0., sp = clamp(1.6 / far, .035, .2), j = h(gl_FragCoord.xy) / float(TAPS); for (int i = 0; i < TAPS; i++) { float u = (float(i) / float(TAPS) + j), w = 1. - .7 * u; vec3 c = texture2D(tMirror, m + vec2(wob.x * (1. + u) + (h(vec2(float(i), 3.)) - .5) * .006, (u - .25) * sp)).rgb; smear += min(c, vec3(6.)) * w; k += w; } smear /= k;
-            vec3 r = mix(smear, sharp, .30); r = mix(r, r * r * 1.15, .25 * glow); float f = (.34 + .58 * fr) * (1. - smoothstep(.60, .95, scr) * .55); vec3 c = base * lit * mix(1., .62, f) ; gl_FragColor = vec4(mix(c, r, f) + r * r * .05, 1.);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }` });
-      mir.rotation.x = -P / 2; mir.scale.set(R.rx * 1.03, R.rz * 1.03, 1); mir.position.set(R.x, Y0 + .004, R.z); mir.renderOrder = 1; root.add(mir); m.visible = false; const draw = mir.onBeforeRender, hid = []; let was = false;
-      mir.onBeforeRender = (r2, sc, cm) => { hid.length = 0; for (const o of group.children) if (o !== root && o.visible && !o.isLight && o !== K.dayBits.sky && !o.userData.halo) { hid.push(o); o.visible = false; } draw(r2, sc, cm); for (const o of hid) o.visible = true; };
-      ticks.push(() => { const d = !K.isDay || K.isDay(); if (d !== was) { was = d; U.lit.value.set(d ? '#eef8fa' : '#33505f'); U.glow.value = d ? .4 : 1; } const e = camera.getWorldPosition(mirAt), near = Math.hypot(e.x - R.x, e.z - R.z) < 75; mir.visible = near; m.visible = !near; }); } }
+    /* Dec 2026: the ice no longer mirrors the village (one true mirror only, the dressing room's): it keeps its own sheen */ }
 
   /* ---- the edge: snow pushed aside by the shovel, open where you come in ---- */
   const GATE = .5, gap = a => Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE)));

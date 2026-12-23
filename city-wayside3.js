@@ -2,7 +2,7 @@
    WAYSIDE THINGS, THIRD LOT (Dec 2026) — lavender rows, a kitchen garden with
    its greenhouse, and a great lone oak with a tyre swing.
    --------------------------------------------------------------------------- */
-import { PHONE, OLD } from './lean.js';
+import { PHONE, OLD, weld, chipOnly } from './lean.js';
 import { grainy } from './grain.js';
 import { critters } from './city-critters.js';
 const P = Math.PI;
@@ -11,7 +11,7 @@ export function wayside3(K) {
   const parts = [], cols = [], add = (g, c, x, y, z, ry = 0) => { parts.push(g.rotateY(ry).translate(x, y, z)); cols.push(c); };
   const taken = ['chapelAt', 'baseAt', 'airport', 'lookoutAt', 'stonesAt', 'hayAt', 'campAt', 'truckStopAt', 'restStopAt', 'manorAt', 'cavernAt', 'standAt', 'rinkAt', 'coasterAt', 'parkAt', 'fireAt', 'hospitalAt', 'stationAt', 'siteAt', 'farmAt', 'gravesAt', 'sunflowersAt', 'wellAt', 'ruinAt', 'vineyardAt', 'hutAt', 'pumpkinsAt'].map(k => K[k] && { x: K[k].x, z: K[k].z, r: /base|airport|coaster/.test(k) ? 520 : /manor|cavern|truck|rink|park|fire|farm|site/.test(k) ? 260 : 170 }).filter(Boolean);
   const spot = (r, hmin, hmax) => { for (let i = 0; i < 3000; i++) { const x = W.X0 + 150 + rnd() * (W.X1 - W.X0 - 300), z = W.Z0 + 150 + rnd() * (W.Z1 - W.Z0 - 300), h = H(x, z); if (h < hmin || h > hmax || Math.hypot(x, z) < 420 || (K.nearRoad && K.nearRoad(x, z, r + 14)) || taken.some(q => Math.hypot(q.x - x, q.z - z) < q.r)) continue; let ok = true; for (let a = 0; a < 6.28 && ok; a += .8) { const hh = H(x + Math.cos(a) * r, z + Math.sin(a) * r); if (hh < .6 || Math.abs(hh - h) > r * .09) ok = false; } if (!ok) continue; taken.push({ x, z, r: 170 }); if (K.fellTrees) K.fellTrees(x, z, r + 2); return { x, z, h }; } return null; };
-  const merge = (ps, cs) => { const pos = [], nor = [], col = []; ps.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cs[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); return G; };
+  const merge = (ps, cs) => { const pos = [], nor = [], col = []; ps.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cs[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); return weld(THREE, G); };
   const mat = grainy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { bump: lite ? 0 : 1 });
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   /* lavender: long purple rows, low and bushy */
@@ -42,6 +42,6 @@ export function wayside3(K) {
   { const CR = K.critters || critters(THREE); [[K.ruinAt, 7, 3, 2.4], [K.stonesAt, -9, 4, .6], [K.hutAt, 7, -6, 3.6], [K.lookoutAt, -8, -7, 5]].forEach(([q, dx, dz, ry], i) => { if (!q || (lite && i > 1)) return; const x = q.x + dx, z = q.z + dz, h = H(x, z); if (!(h > .4) || (K.nearRoad && K.nearRoad(x, z, 6))) return; for (const [g, col] of CR.fox()) add(g, col, x, RY + h - .02, z, ry); (K.foxAt ||= []).push({ x, z }); }); }
   /* by the lily pads: a heron standing in the shallows at a few of the clusters, and frogs sitting on pads */
   { const CR = K.critters || critters(THREE), L = K.lilySpots || [], wy = K.lakeShore || RY + .08; let nh = 0; L.forEach(([x, z], i) => { if (i % 2 === 0 && (!lite || i % 4 === 0)) { const fx = x + .75, fz = z + .4; if (H(fx, fz) < -.05) { add(new THREE.CircleGeometry(.3, 9, .35, P * 2 - .7).rotateX(-P / 2), '#4f8a3a', fx, wy + .016, fz, i); for (const [g, col] of CR.frog()) add(g, col, fx, wy + .02, fz, i * 2.4); K.frogAt ??= { x: fx, z: fz }; } } if (i % 5 === 1 && nh < (lite ? 2 : 4)) { let hx = x, hz = z; search: for (const rr of [1.5, 3, 4.5, 6, 8]) for (let k = 0; k < 10; k++) { const a = k * .63, px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr, h = H(px, pz); if (h > -.3 && h < .22) { hx = px; hz = pz; break search; } } const hh = H(hx, hz); if (hh > -.45 && hh < .25) { for (const [g, col] of CR.heron()) add(g, col, hx, Math.max(RY + hh, wy - .12) - .02, hz, i * 1.7); (K.heronAt ||= []).push({ x: hx, z: hz }); nh++; } } }); }
-  if (parts.length) { const m = new THREE.Mesh(merge(parts, cols), mat); m.raycast = () => {}; group.add(m); }
+  if (parts.length) { const m = new THREE.Mesh(merge(parts, cols), mat); m.raycast = () => {}; chipOnly(m); group.add(m); }
   return {};
 }

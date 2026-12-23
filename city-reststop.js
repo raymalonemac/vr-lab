@@ -6,7 +6,7 @@
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
 import { vehicles } from './cars.js';
-import { PHONE } from './lean.js';
+import { PHONE, once } from './lean.js';
 const P = Math.PI, SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 export function restStop(K) {
@@ -20,7 +20,7 @@ export function restStop(K) {
   { const sh = new THREE.Shape(); for (let i = 0; i <= 60; i++) { const a = i / 60 * P * 2, r = 1 + .08 * Math.sin(a * 3 + .4), x = Math.cos(a) * 30 * r, z = Math.sin(a) * 15 * r; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } b.add('plain', new THREE.ShapeGeometry(sh, 2).rotateX(-P / 2), '#9a9284', 0, .14, 12); }
   /* cars parked on it */
   /* the town's own cars (cars.js), parked nose in: three sedans and a pickup */
-  { const KD = vehicles(THREE, { lite }), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: K.ENV, envMapIntensity: 1.1 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
+  { const KD = K.carKinds || vehicles(THREE, { lite }), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .4, envMap: K.ENV, envMapIntensity: 1.1 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     for (const [kind, L] of [['sedan', [[-14, 12, 0, '#c8201c'], [-9, 12, 0, '#e8ecf0'], [-3.6, 12.3, .08, '#1f4fa8']]], ['pickup', [[10, 13, P, '#2a6a4a']]]]) { const G = KD[kind]; if (!G) continue; const im = new THREE.InstancedMesh(G.body, mat, L.length); L.forEach(([x, z, ry, c], i) => { im.setMatrixAt(i, M4.compose(V.set(x, .15, z), Q.setFromAxisAngle(UP, ry), ONE)); im.setColorAt(i, col.set(c)); }); im.raycast = () => {}; im.frustumCulled = false; root.add(im); } }
   /* the cabin */
   b.at(16, 0, -4, P, () => { for (let i = 0; i < 8; i++) for (const [w, x, z, ry] of [[5, 0, 1.8, 0], [5, 0, -1.8, 0], [3.9, 2.4, 0, P / 2], [3.9, -2.4, 0, P / 2]]) b.add('wood', b.cyl(.14, w + .4, 8), ['#8a6440', '#7a5634', '#946c46'][(i + (x ? 1 : 0)) % 3], x, .16 + i * .27, z, 0, ry, P / 2);
@@ -33,7 +33,7 @@ export function restStop(K) {
     for (let i = 0; i < 12; i++) b.add('wood', b.box(.9, .06, .28), '#8a6a44', 1.1, .3 * i + .15, -1.1 + i * .22, -.9, 0, 0); b.add('plain', new THREE.ConeGeometry(2.8, 1.6, 4), '#3a4a3a', 0, 8.9, 0, 0, P / 4, 0); });
   b.into(root, mats, m => { m.raycast = () => {}; });
   /* the sign by the road, and the map board */
-  const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = once(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const st = tex(512, 256, (g, w, h) => { g.fillStyle = '#1f5a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 52px ${SANS}`; g.fillText('HALTE', w / 2, 86); g.font = `700 40px ${SANS}`; g.fillText('du Grand Pré', w / 2, 140); g.font = `500 30px ${SANS}`; g.fillText('🌲 pique-nique · toilettes · belvédère', w / 2, 205); });
   for (const r of [0, P]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: st, roughness: .6 })); m.position.set(-4, 2.6, 27); m.rotation.y = r; m.raycast = () => {}; root.add(m); }
   for (const x of [-5.3, -2.7]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 3.4, 8), new THREE.MeshStandardMaterial({ color: '#8d9399', metalness: .6, roughness: .4 })); p.position.set(x, 1.7, 26.95); root.add(p); }

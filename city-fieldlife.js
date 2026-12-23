@@ -4,7 +4,7 @@
    meadows, heads down, now and then one looking up. All instanced: a bale is
    one shape, a deer is one small merged shape; nothing to load.
    --------------------------------------------------------------------------- */
-import { PHONE, OLD } from './lean.js';
+import { PHONE, OLD, weld } from './lean.js';
 import { critters } from './city-critters.js';
 import { grainy } from './grain.js';
 import { insects } from './insects.js';
@@ -25,7 +25,7 @@ export function fieldLife(K) {
     /* every few seconds one of them lifts its head, then grazes again */
     let next = 0; ticks.push(t => { if (t < next || !at.length) return; next = t + 2.5; for (let k = 0; k < 3; k++) { const i = Math.floor(rnd() * at.length), o = at[i]; o.up = !o.up; put(o, o.up); deer.setMatrixAt(i, M4); } deer.instanceMatrix.needsUpdate = true; }); }
 
-  const merge = (parts, cols) => { const pos = [], nor = [], col = []; parts.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cols[n] || cols[0]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); return G; };
+  const merge = (parts, cols) => { const pos = [], nor = [], col = []; parts.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cols[n] || cols[0]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); return weld(THREE, G); };
   const vmat = grainy(new THREE.MeshLambertMaterial({ vertexColors: true }), { bump: lite ? 0 : 1 });
   /* reeds and cattails standing in clumps where the lakes meet the grass (not on the beaches) */
   if (K.lakes && K.heightAt) { const parts = [], cols = []; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .12 + (i % 3) * .16, h = 1.1 + (i * 37 % 10) / 10, x = Math.cos(a) * r, z = Math.sin(a) * r, lean = (i % 2 ? .08 : -.06); parts.push(new THREE.CylinderGeometry(.012, .03, h, 4).rotateZ(lean).translate(x, h / 2, z)); cols.push(i % 2 ? '#6f8a3c' : '#8a9a4a'); if (i % 2 === 0) { parts.push(new THREE.CapsuleGeometry(.04, .2, 2, 5).rotateZ(lean).translate(x - lean * h, h + .05, z)); cols.push('#5a3a22'); } }

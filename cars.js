@@ -7,6 +7,7 @@
    --------------------------------------------------------------------------- */
 const PAINT = [1, 1, 1], GLASS = [.045, .06, .085], TYRE = [.028, .028, .03], RIM = [.62, .64, .67], DARK = [.05, .05, .06], CHROME = [.72, .74, .78], HEAD = [1, .95, .82], TAIL = [1, .06, .04], AMBER = [1, .55, .08], WARM = [.95, .82, .6], PLATE = [.86, .87, .84];
 
+import { weld } from './lean.js';
 export function bodyKit(THREE, { lite = false, tiny = false } = {}) {   /* lite: for phones; tiny: for what is far off */
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), SEG = tiny ? 1 : lite ? 2 : 4, CV = tiny ? 3 : lite ? 5 : 10;
   /* normals shared across an edge that is nearly flat, kept apart across a real one */
@@ -61,5 +62,5 @@ export function vehicles(THREE, { lite = false, tiny = false } = {}) {
     { const w = new THREE.Shape(); w.moveTo(6.0, 1.3); w.lineTo(5.955, 2.5); w.quadraticCurveTo(5.95, 2.62, 5.9, 2.62); w.lineTo(5.94, 2.66); w.quadraticCurveTo(6.02, 2.62, 6.03, 2.4); w.lineTo(6.08, 1.3); w.lineTo(6.0, 1.3); B.add(ext(w, 2.2, .012), GLASS); } B.add(rbox(.05, .8, 1.9, .1), GLASS, -5.995, 2.36, 0); B.add(rbox(3, .16, 1.5, .07), [.8, .81, .83], -2.4, 3.22, 0); B.add(rbox(1.6, .14, 1.3, .06), [.8, .81, .83], 2.6, 3.21, 0);
     for (const z of [-1, 1]) { B.add(rbox(10.5, 1.06, .04, .14), GLASS, -.3, 2.28, z * 1.275); for (let i = 0; i < 9; i++) L.add(rbox(1.02, .82, .03, .1), WARM, -4.95 + i * 1.165, 2.28, z * 1.288); for (const x of [3.9, -3.6]) wheel(B, x, z * 1.09, .5, z, [.7, .71, .74]); B.add(new THREE.BoxGeometry(11, .05, .006), [.3, .32, .35], 0, 1.16, z * 1.282); L.add(rbox(.07, .17, .34, .05), HEAD, 6.05, .86, z * .92); L.add(rbox(.05, .26, .16, .04), TAIL, -6.0, 1.06, z * 1.06); B.add(rbox(.12, .42, .2, .05), DARK, 6.16, 2.2, z * 1.36); B.add(rod([5.96, 2.5, z * 1.16], [6.14, 2.42, z * 1.34], .02), DARK); }
     L.add(rbox(.04, .3, 1.7, .05), AMBER, 5.935, 2.9, 0); B.add(rbox(.1, .22, 2.4, .08), DARK, 6.05, .52, 0); B.add(rbox(.1, .2, 2.4, .08), DARK, -5.99, .52, 0); return { body: B.done(), lamps: L.done(), L: 12.1, front: 6.1, head: .88 }; };
-  return { sedan: sedanOf(false), taxi: sedanOf(true), suv, pickup, truck: truck(), bus: bus() };
+  const all = { sedan: sedanOf(false), taxi: sedanOf(true), suv, pickup, truck: truck(), bus: bus() }; for (const k of Object.values(all)) { weld(THREE, k.body); weld(THREE, k.lamps); } return all;   /* each corner written once: a third of the weight, the same picture */
 }
