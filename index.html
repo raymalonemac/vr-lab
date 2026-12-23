@@ -339,6 +339,18 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #places-grid button i { font-style: normal; font-size: clamp(22px, 5.6vh, 54px); line-height: 1; }
   #places-grid button.here { color: var(--accent-2); box-shadow: var(--inset-sm); }
   #places-grid button.wide { grid-column: span 2; color: var(--accent); }
+  /* Dec 2026: like the first page of an iPhone: wallpaper, the hour, coloured squares with their names under them (openPlaces sets their size) */
+  #places { background: radial-gradient(90% 120% at 12% 0%, #3f7bd9 0%, transparent 60%), radial-gradient(90% 120% at 95% 15%, #8a4fd0 0%, transparent 60%), radial-gradient(110% 110% at 60% 110%, #14a3a0 0%, transparent 65%), #152a5c; }
+  #places h3 { height: 26px; place-items: center start; padding-left: 14px; font-size: 16px; color: #fff; }
+  #places-close { width: 30px; height: 30px; font-size: 14px; color: #fff; background: rgba(255,255,255,.2); border: 0; box-shadow: none; }
+  #places-grid { gap: 0; margin-top: 4px; }
+  #places-grid button, #places-grid button.here { background: none !important; border: 0; box-shadow: none !important; padding: 0; gap: 3px; color: #fff; font-weight: 500; font-size: var(--fs, 10px); text-shadow: 0 1px 3px rgba(0,0,0,.6); white-space: nowrap; }
+  #places-grid button { overflow: visible; }
+  #places-grid button.long { font-size: calc(var(--fs, 10px) * .86); letter-spacing: -.02em; }
+  #places-grid button i { flex: none; width: var(--is, 48px); height: var(--is, 48px); display: grid; place-items: center; border-radius: 23.5%; font-size: calc(var(--is, 48px) * .6) !important; box-shadow: 0 2px 6px rgba(0,0,0,.35); text-shadow: none; }
+  #places-grid button i svg { width: 74%; height: 74%; }
+  #places-grid button.here i { outline: 2.5px solid #fff; outline-offset: 2px; }
+  #places-grid button:active i { filter: brightness(.7); }
   /* a tablet is held further away and has the room: everything a size up */
   @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
     #stick { width: 158px; height: 158px; }
@@ -528,7 +540,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v489</span>
+    <span id="t-ver">v490</span>
   </div>
 </div>
 
@@ -640,6 +652,7 @@ import { tr, wrapWords, LANGS, lang, pick as pickLang, onLang } from './lang.js'
 import { setGrown } from './ads.js';
 import { letIn, enrol, stepOut, mine as hisDevice } from './ray-key.js';
 import { rich as winterRich } from './winter-look.js';
+import { placeTint } from './phone-icons.js';
 import { makePhone, PICS } from './phone.js';
 import { roomRadio } from './room-radio.js';
 import { season, choose as chooseSeason, nameOf, isDay as dayOf, keepDay, ruled, setRule, onRefused, myWorld } from './season.js';
@@ -4219,17 +4232,17 @@ const DRONE_ICON = '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidde
 function openPlaces() {
   const grid = document.getElementById('places-grid'), here = inSpace ? spaceId : 'lab';
   grid.textContent = '';
-  const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); if (to === 'drone') i.innerHTML = DRONE_ICON; else i.textContent = icon; b.append(i, document.createTextNode(name));
-    if (wide) b.className = 'wide'; if (to === here) b.classList.add('here');
+  const tile = (icon, name, to, wide) => { const b = document.createElement('button'), i = document.createElement('i'); if (to === 'drone') i.innerHTML = DRONE_ICON; else i.textContent = icon; { const T = placeTint(grid.children.length); i.style.background = `linear-gradient(${T[0]}, ${T[1]})`; } b.append(i, document.createTextNode(name)); if (name.length > 11) b.classList.add('long');
+    if (to === here) b.classList.add('here');
     b.addEventListener('click', () => { clickSound(); placesEl.hidden = true; depart(to); }); grid.append(b); };
   /* the classrooms first, from 1re to 6e; then every other place in alphabetical order */
   const all = [['🏙️', 'La rue', 'ville', true]]; if (voixMine()) all.push(['🚁', 'Drone', 'drone'], ['🚗', 'Voiture', 'car']);
   for (const row of placesMap.rows) for (const [icon, name, to] of row) if (to && (to === 'lab' || SPACES[to])) all.push([icon, name, to]);
   for (const [icon, name, to] of placesMap.country) if (to !== 'anneaux' || voixMine()) all.push([icon, name, 'pays:' + to]);
   const grade = n => { const m = /^Salle (?:de|des) (\d)/.exec(n); return m ? +m[1] : 0; }, seen = new Set();
-  all.filter(t => !seen.has(t[2]) && seen.add(t[2])).sort((A, B) => { const a = grade(A[1]), b = grade(B[1]); if (a || b) return (a || 99) - (b || 99); return A[1].localeCompare(B[1], 'fr', { sensitivity: 'base' }); }).forEach(t => tile(t[0], t[1], t[2], !!t[3]));
-  const fit = () => { const n = grid.children.length + 1, w = innerWidth, h = innerHeight - 60; let best = 8, bs = 0; for (let c = 5; c <= 16; c++) { const r = Math.ceil(n / c), t = Math.min(w / c, h / r * 1.15); if (t > bs) { bs = t; best = c; } } grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`; grid.style.gridAutoRows = 'minmax(0, 1fr)'; };
-  fit(); openPlaces.fit = fit; placesEl.hidden = false;
+  all.filter(t => !seen.has(t[2]) && seen.add(t[2])).sort((A, B) => { if (A[2] === 'ville' || B[2] === 'ville') return A[2] === 'ville' ? -1 : 1; const a = grade(A[1]), b = grade(B[1]); if (a || b) return (a || 99) - (b || 99); return A[1].localeCompare(B[1], 'fr', { sensitivity: 'base' }); }).forEach(t => tile(t[0], t[1], t[2], !!t[3]));
+  const fit = () => { const n = grid.children.length, w = (grid.clientWidth || innerWidth - 24), h = (grid.clientHeight || innerHeight - 60); let best = 8, bs = 0; for (let c = 4; c <= 18; c++) { const r = Math.ceil(n / c), t = Math.min(w / c / 1.36, (h / r - 9) / 1.27); if (t > bs) { bs = t; best = c; } } grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`; grid.style.gridAutoRows = 'minmax(0, 1fr)'; grid.style.setProperty('--is', Math.floor(bs) + 'px'); grid.style.setProperty('--fs', Math.max(8, Math.min(15, bs * .22)).toFixed(1) + 'px'); };
+  placesEl.querySelector('h3').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); placesEl.hidden = false; fit(); openPlaces.fit = fit;
 }
 addEventListener('resize', () => { if (!placesEl.hidden && openPlaces.fit) openPlaces.fit(); });
 /* after the screen has been turned, and each time a menu opens: whatever is open is taken out and put back, at the size the screen has now,
@@ -4885,7 +4898,7 @@ const placesMap = (() => {
   m.userData.onSelect = () => { const h = raycaster.intersectObject(m, false)[0]; if (!h || !h.uv) return; const x = h.uv.x * CW, y = (1 - h.uv.y) * CH, k = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!k) return; clickSound(); show(false); if (k.to) depart(k.to); };
   return { toggle: () => { if (mode === 'gate') return; clickSound(); show(!m.visible); }, hide: () => show(false), get open() { return m.visible; }, rows: ROWS, country: COUNTRY, go, follow,
     /* for the phone: the board as a picture, and what lies under a point of it */
-    paint: () => { if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = 646; } draw(false, cv2); return cv2; }, list, at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
+    paint: () => { if (!cv2) { cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = 646; } draw(false, cv2); return cv2; }, list, here: () => inSpace ? spaceId : 'lab', at: (x, y) => (hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).to };
 })();
 addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) phone.toggle(); });
 /* =========================================================================
