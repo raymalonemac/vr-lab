@@ -12,7 +12,7 @@ import { snowy } from './season.js';
 const W = 1200, X0 = -1700, X1 = 1700, Z0 = -1600, Z1 = 1450, A = .3, TILT = .54, S = .262, CA = Math.cos(A), SA = Math.sin(A), here = u => new URL(u, import.meta.url).href;
 const EMOJI = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif', FACE = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 export function makeWait() {
-  const canvas = document.createElement('canvas'), out = { canvas, draw, get ready() { if (made && !busy && snowy() !== snow) load(); return made; } }; canvas.width = W; canvas.height = 780; canvas.setAttribute('aria-hidden', 'true');
+  const canvas = document.createElement('canvas'), out = { canvas, draw, free() { if (!made || busy) return; made = false; for (const c of [dim, lit, veil, canvas]) if (c) c.width = c.height = 1; dim = lit = veil = null; D = null; H = []; M = []; T = []; snow = null; }, get ready() { if (made && !busy && snowy() !== snow) load(); return made; } }; canvas.width = W; canvas.height = 780; canvas.setAttribute('aria-hidden', 'true');
   const g = canvas.getContext('2d'), CX = W / 2 + 8, CY = 366, px = (x, z) => CX + (x * CA - z * SA) * S, py = (x, z, y = 0) => CY + (x * SA + z * CA) * S * TILT - y * S;
   let dim = null, lit = null, veil = null, D = null, H = [], M = [], T = [], snow = false, made = false, busy = false;
   const layer = () => { const c = document.createElement('canvas'); c.width = W; c.height = 760; return c; }, clamp = v => Math.max(0, Math.min(1, v)), pop = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
@@ -30,7 +30,7 @@ export function makeWait() {
     const c = D.coasterPts || []; for (let i = 0; i < c.length; i += 6) if (Math.hypot(c[i] - 820, c[i + 1] + 760) < 345) T.push([c[i], c[i + 1], 46 + 38 * Math.sin(i * .021) + 24 * Math.sin(i * .053 + 1)]);
     dim = ground(img, D.country, false); lit = ground(img, D.country, true); veil = layer(); made = true; } catch (e) { console.warn('attente', e); } busy = false; }; load();
   const FAR = 640;
-  function draw(p, text, tall) { if (!made) return; const hh = tall ? 960 : 780; if (canvas.height !== hh) canvas.height = hh; g.clearRect(0, 0, W, hh); g.drawImage(dim, 0, 0); const R = 14 + FAR * Math.pow(clamp(p), 1.15);
+  function draw(p, text, tall) { if (!made) return; if (canvas.width !== W) canvas.width = W; const hh = tall ? 960 : 780; if (canvas.height !== hh) canvas.height = hh; g.clearRect(0, 0, W, hh); g.drawImage(dim, 0, 0); const R = 14 + FAR * Math.pow(clamp(p), 1.15);
     { const q = veil.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, 760); q.drawImage(lit, 0, 0); if (p < 1) { q.globalCompositeOperation = 'destination-in'; q.save(); q.translate(CX, CY); q.scale(1, TILT); const r = q.createRadialGradient(0, 0, Math.max(0, R - 46), 0, 0, R); r.addColorStop(0, '#000'); r.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = r; q.fillRect(-W, -W, W * 2, W * 2); q.restore(); } g.drawImage(veil, 0, 0); }
     if (p < .995) { g.save(); slab(g); g.clip(); g.beginPath(); g.ellipse(CX, CY, R - 8, (R - 8) * TILT, 0, 0, 7); g.strokeStyle = 'rgba(90,235,215,.75)'; g.lineWidth = 3; g.shadowColor = '#3ff0d8'; g.shadowBlur = 16; g.stroke(); g.restore(); }
     const poly = (c, ...P) => { g.beginPath(); for (let i = 0; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); g.fillStyle = c; g.fill(); };
