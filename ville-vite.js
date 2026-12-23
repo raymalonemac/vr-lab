@@ -1,9 +1,8 @@
 /* ---------------------------------------------------------------------------
    THE READY-MADE TOWN, IN THE LAB (Dec 2026, for Ray alone at first).
    Downtown's houses, streets and furniture were built once and for all on a
-   computer (tools/ville/ -> ville/), light and shade included. Here they stand
-   before you at once, and you may walk about, while the real town is made
-   behind them, a part at a time (making() in city-vr.js). Once it is whole, the
+   computer (tools/ville/ -> ville/), light and shade included. The real
+   town is made behind the dark, a part at a time (making() in city-vr.js). Once it is whole, the
    things of the real town that the ready-made one already shows are taken out
    of it (each is known by its sign) and everything else, the people, the cars,
    the doors, the signs, the park, the country, takes its place among the ready-
@@ -18,7 +17,10 @@ import { snowy, isDay as dayOf } from './season.js';
 import { CITY, HOME_X, making } from './city-vr.js';
 
 const asked = new URLSearchParams(location.search).get('vite');
-export const wanted = ray => asked !== '0' && (ray || asked === '1') && !OLD && !MID && !snowy();
+export const wanted = ray => QUEST ? asked !== '0' : asked !== '0' && (ray || asked === '1') && !OLD && !MID && !snowy();
+/* a headset builds its town otherwise, so the ready-made one does not fit it: it only takes from here the building behind the dark, a part at a time */
+let doorsOf = null;
+const bare = () => ({ group: new THREE.Group(), sky0: new THREE.Group(), U: { uNight: { value: 0 }, uLab: { value: 0 } }, ready: true, gone: true, plan: { sigs: [], doors: doorsOf || {} }, tick() {}, free() {} });
 const here = u => new URL(u, import.meta.url).href, UA = navigator.userAgent, Q2 = /Quest 2/.test(UA), QUEST = /Quest|OculusBrowser/.test(UA), PH = PHONE;
 const pull = async u => { const r = await fetch(here(u)); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }, unzip = b => { const h = new Uint8Array(b, 0, 2); return h[0] !== 31 || h[1] !== 139 ? Promise.resolve(b) : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 
@@ -29,7 +31,8 @@ export function sign(o, root) { if (!o.isMesh || o.isSkinnedMesh || !o.geometry 
 
 /* the ready-made town by itself: it is fetched while you are still in the studio */
 let next = null;
-export function prepare(renderer, camera) { if (!next || next.gone) next = pack(renderer, camera); return next; }
+if (/Quest|OculusBrowser/.test(navigator.userAgent)) fetch(here('ville/doors.json')).then(r => r.json()).then(d => { doorsOf = d; }).catch(() => {});
+export function prepare(renderer, camera) { if (QUEST) return bare(); if (!next || next.gone) next = pack(renderer, camera); return next; }
 function pack(renderer, camera) {
 const group = new THREE.Group(), sky0 = new THREE.Group(); group.name = 'ville-toute-faite'; let FLOOR = null, plan = null, sharp = false;
 /* ---------------- the one material ---------------- */
@@ -97,12 +100,17 @@ P.done = (async () => { const far = pull('ville/loin.gz').then(unzip), gnd = pic
   await big('ville/surfaces.ktx2').then(t => { U.uSrf.value.dispose(); U.uSrf.value = set(t, PH || QUEST ? 2 : 8); U.uSrfOn.value = 1; }).catch(e => console.warn('surfaces', e)); await big('ville/images.ktx2').then(t => { U.uPic.value.dispose(); U.uPic.value = set(t, 4); }).catch(e => console.warn('images', e)); K.dispose(); })().catch(e => { console.warn('ville toute faite', e); P.free(); });
 return P; }
 
+/* nothing is shown before (first asked for the Quest, then for the iPhone: a half-made town that sticks is worse than the dark) all of it is there: the dark and its line stay until the town is whole, its shaders made, every shape and picture
+   round you handed to the chip, and the pictures follow each other evenly again. Until then you do not move either */
 /* what the lab may ask of a place that is not whole yet, and hear 'nothing' */
 const QUIET = new Set(['willSelect', '_K', '_shops', '_parts', 'seatAt', 'riding', 'apply', 'follow', 'snapshot', 'ownDoor', 'neurons', 'touch', 'carrying', 'push', 'tiltBy', 'grabConsole', 'releaseConsole', 'neuronOf', 'hold', 'letGo', 'drift', 'sticks', 'drawsAt', 'getOut', 'swapView', 'view', 'radio', 'flight', 'droneOn', 'stopRides', 'trick', 'alone', 'calm', 'aim', 'js', 'stay', 'noTeleport', 'syncDay', 'fires', 'then', 'map']);
 /* the town as a place of the lab: the ready-made one first, and the real one as soon as it is whole. dim: the lab's own word for the weak chips */
 export function town(args, P) {
   const { scene, camera, renderer } = args, group = new THREE.Group(), C = CITY; group.visible = false; group.add(P.group, P.sky0); const hemi = new THREE.HemisphereLight(0xdcebff, 0xa09a8e, 1.55), sun = new THREE.DirectionalLight(0xfff0dc, 2.6); sun.position.set(85, 95, -30); group.add(hemi, sun); scene.add(group); next = null;
   let real = null, whole = null, K = null, gen = making(args), live = false, armed = false, keep = null, wait = null, kept = false, lastT = 0, aim = []; const T0 = performance.now(), log = { parts: {} };
+  let hold = true, told = null, calm = 0, since = 0, bare = null; P.group.visible = P.sky0.visible = false;
+  const settle = (t, dt) => { if (!since) { since = t; bare = []; const eye = camera.getWorldPosition(new THREE.Vector3()), c = new THREE.Vector3(); real.group.traverse(o => { if (!o.isMesh || !o.frustumCulled || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) { if (!g.attributes.position || !g.attributes.position.array.length) return; g.computeBoundingSphere(); } c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); if (c.distanceTo(eye) - g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < (PHONE ? 90 : 160)) { o.frustumCulled = false; bare.push(o); } }); return; }
+    if (bare && t - since > .25) { for (const o of bare) o.frustumCulled = true; bare = null; } calm = !bare && dt < .045 ? calm + 1 : 0; if (calm > 20 || t - since > 6) { hold = false; const f = told; told = null; log.shown = Math.round(performance.now() - T0); if (f) f(); } };
   const night = () => { const n = K && whole ? !K.isDay() : !dayOf(); P.U.uNight.value = n ? 1 : 0; if (real) return; hemi.intensity = n ? .7 : 1.55; sun.intensity = n ? .3 : 2.6; };
   /* one part more of the real town */
   const more = () => { const t = performance.now(), r = gen.next(); if (r.done) { whole = r.value; gen = null; } else if (r.value && r.value.group) { K = r.value; log.match = match(); } log.parts[r.done ? 'end' : typeof r.value === 'string' ? r.value : 'batches'] = Math.round(performance.now() - t); };
@@ -111,19 +119,19 @@ export function town(args, P) {
     const mine = new Set(got), used = new Set(), T = m => Object.values(m).filter(v => v && v.isTexture); root.traverse(o => { if (!mine.has(o)) for (const m of [].concat(o.material || [])) for (const t of T(m)) used.add(t); });
     for (const o of got) { for (const m of [].concat(o.material)) for (const t of T(m)) if (!used.has(t)) t.dispose(); if (o.children.length) { o.layers.mask = 0; o.raycast = () => {}; } else o.removeFromParent(); } return part; };
   const swap = () => { if (real) return; real = whole; log.whole = Math.round(performance.now() - T0); const on = group.visible; wait = null; group.remove(hemi, sun); P.sky0.traverse(o => { if (o.geometry) o.geometry.dispose(); }); P.sky0.removeFromParent(); hemi.dispose(); sun.dispose(); back();
-    if (kept) { real.group.add(P.group); P.U.uLab.value = 1; } else P.free(); group.removeFromParent(); real.group.visible = on; if (armed) real.arm().catch(() => {}); window.VITE = log; if (real.syncDay) real.syncDay(); };
+    P.group.visible = true; if (kept) { real.group.add(P.group); P.U.uLab.value = 1; } else P.free(); group.removeFromParent(); real.group.visible = on; if (armed) real.arm().catch(() => {}); window.VITE = log; if (real.syncDay) real.syncDay(); };
   const finish = () => { if (real) return real; while (!whole) more(); swap(); return real; };
   const back = () => { if (!keep) return; camera.far = keep.far; camera.near = keep.near; camera.updateProjectionMatrix(); if (scene.fog && keep.fog) { scene.fog.near = keep.fog[0]; scene.fog.far = keep.fog[1]; } keep = null; };
   /* the real town is made known to the chip before it shows: its shaders, and the pictures near you, a few at each picture drawn */
-  const warm = () => { const root = whole.group, on = group.visible; const L = []; group.visible = false; root.visible = true; let done = false; try { if (kept) root.updateMatrixWorld(true); back(); whole.update(lastT, .016, ...aim); renderer.compileAsync(root, camera, scene).then(() => { done = true; }, () => { done = true; }); } catch (e) { console.warn('warm', e); done = true; } const eye = camera.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(), seen = new Set(); root.traverse(o => { if (!o.material || !o.geometry || !o.layers.mask) return; o.getWorldPosition(v); if (v.distanceTo(eye) > 70) return; for (const m of [].concat(o.material)) for (const t of [m.map, m.emissiveMap, m.normalMap]) if (t && t.image && !seen.has(t) && !t.isRenderTargetTexture) { seen.add(t); if (t.version > 0) L.push(t); } }); root.visible = false; group.visible = on; const until = performance.now() + 9000; return () => { for (let i = 0; i < 2 && L.length; i++) try { renderer.initTexture(L.pop()); } catch (_) {} return (done && !L.length) || performance.now() > until; }; };
+  const warm = () => { const root = whole.group, on = group.visible; const L = []; group.visible = false; root.visible = true; let done = false; try { if (kept) root.updateMatrixWorld(true); back(); whole.update(lastT, .016, ...aim); renderer.compileAsync(root, camera, scene).then(() => { done = true; }, () => { done = true; }); } catch (e) { console.warn('warm', e); done = true; } const eye = camera.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(), seen = new Set(); root.traverse(o => { if (!o.material || !o.geometry || !o.layers.mask) return; o.getWorldPosition(v); if (v.distanceTo(eye) > 70) return; for (const m of [].concat(o.material)) for (const t of [m.map, m.emissiveMap, m.normalMap]) if (t && t.image && !seen.has(t) && !t.isRenderTargetTexture) { seen.add(t); if (t.version > 0) L.push(t); } }); root.visible = false; group.visible = on; const until = performance.now() + (hold ? 25000 : 9000); return () => { for (let i = 0; i < (hold ? 6 : 2) && L.length; i++) try { renderer.initTexture(L.pop()); } catch (_) {} return (done && !L.length) || performance.now() > until; }; };
   const light = { group, console: [], hud: 'Centre-ville · la ville s’anime…', start: { x: HOME_X, z: 8.3, yaw: 0 }, floor: { w: C.LEN * 2, d: C.HALF * 2, margin: .5, also: C.CX.map(x => ({ x0: x - C.CH - 3, x1: x + C.CH + 3, z0: -120, z1: 120 })) },
-    arm: async () => { armed = true; }, allOff() { live = false; armed = false; back(); if (whole) { whole.allOff(); wait = null; } },
+    arm: async () => { armed = true; }, allOff() { live = false; armed = false; told = null; back(); if (whole) { whole.allOff(); wait = null; } },
     arriveAt(st) { light.start = st; }, comingBack(from) { const d = P.plan.doors && P.plan.doors[from]; if (d) light.start = d; else finish().comingBack(from); },
     update(t, dt, ...a3) { lastT = t; aim = a3; if (!live) { live = true; if (!whole) keep = { far: camera.far, near: camera.near, fog: scene.fog ? [scene.fog.near, scene.fog.far] : null }; if (!whole) { camera.far = 1400; camera.near = .1; camera.updateProjectionMatrix(); } if (!whole && scene.fog) { scene.fog.near = 600; scene.fog.far = 4600; } } P.tick(t); night();
       /* first the ready-made town all round you, then the real one behind it, never two parts in one picture */
-      if (t - (light.t0 ??= t) < .6) return; if (light.skip) { light.skip = false; return; } if (!whole) { const a = performance.now(); do more(); while (!whole && performance.now() - a < 8); light.skip = true; return; } if (!wait) { wait = warm(); return; } if (wait()) swap(); } };
+      if (!hold && t - (light.t0 ??= t) < .6) return; if (light.skip) { light.skip = false; return; } if (!whole) { const a = performance.now(); do more(); while (!whole && performance.now() - a < 8); light.skip = true; return; } if (!wait) { wait = warm(); return; } if (wait()) swap(); } };
   const day = () => { if (kept) { night(); const f = scene.fog; if (f) { P.U.uFogC.value.copy(f.color); P.U.uFogR.value.set(f.near, f.far); } } };
   return new Proxy(light, {
-    get(_, k) { if (real) { if (k === 'update') return (t, dt, a, b, c) => { real.update(t, dt, a, b, c); if (kept) { P.tick(t); day(); } }; const v = real[k]; return typeof v === 'function' ? v.bind(real) : v; } if (k in light) return light[k]; if (QUIET.has(k) || typeof k === 'symbol') return undefined; const v = finish()[k]; return typeof v === 'function' ? v.bind(real) : v; },
+    get(_, k) { if (hold) { if (k === 'whenWhole') return f => { told = f; }; if (k === 'stay' || k === 'noTeleport') return true; } if (real) { if (k === 'update') return (t, dt, a, b, c) => { real.update(t, dt, a, b, c); if (hold) settle(t, dt); if (kept) { P.tick(t); day(); } }; const v = real[k]; return typeof v === 'function' ? v.bind(real) : v; } if (k in light) return light[k]; if (QUIET.has(k) || typeof k === 'symbol') return undefined; const v = finish()[k]; return typeof v === 'function' ? v.bind(real) : v; },
     set(_, k, v) { (real || light)[k] = v; return true; }, has(_, k) { return k in (real || light); } });
 }
