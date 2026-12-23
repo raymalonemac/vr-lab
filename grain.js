@@ -6,7 +6,7 @@
    and nothing repeats), and the same pattern pressed into the light as relief.
      grainy(material, { bump })     bump 0 on the lightest devices
    --------------------------------------------------------------------------- */
-export function grainy(m, { bump = 1 } = {}) { m.userData.plainShape = true;   /* (bubble.js) the grain moves no corner: the shape can be drawn as distance alone */ const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+export function grainy(m, { bump = 1 } = {}) { const was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = (sh, r) => { if (was) was(sh, r);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvGp = ( instanceMatrix * vec4( position, 1. ) ).xyz;\n#else\nvGp = position;\n#endif');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
