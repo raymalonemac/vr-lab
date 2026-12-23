@@ -95,9 +95,12 @@ const LOTS = {
       [['horloger', 11, 4, 0], ['sushi', 12, 4, 0]]],
 };
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
-const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
+export const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
-export function mount({ THREE, scene, camera, renderer, isMilane = () => false, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, metro = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {}, act = null, isRay = () => false }) {
+/* Dec 2026: the town can be made in one go (mount) or a slice at a time (making: a generator that stops between two parts of it, so that pictures
+   go on being drawn meanwhile; ville-vite.js, where the ready-made town stands in for it until then) */
+export const mount = a => { const g = making(a); for (;;) { const r = g.next(); if (r.done) return r.value; } };
+export function* making({ THREE, scene, camera, renderer, isMilane = () => false, low = false, click = () => {}, leave = () => {}, go = () => {}, can = () => false, locked = () => false, unlock = async () => false, askWord = null, mayDrive = () => true, talkTo = null, jailed = null, metro = null, heads = () => [], setYaw = null, sitAt = null, standUp = () => {}, act = null, isRay = () => false }) {
   const { RW, HALF, LEN, FAR, RY, GF, FL, BAY, CX, CH, DEPTH } = CITY;
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [];
@@ -388,7 +391,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
       if (earthDisc && earthDisc.parent !== group) group.add(earthDisc); if (earthDisc) { earthDisc.position.copy(cw).add(new THREE.Vector3(.55, .42, -.72).normalize().multiplyScalar(earthDisc.scale.x / (2 * Math.tan(.11)))); earthDisc.lookAt(cw); earthDisc.material.opacity = k; earthDisc.visible = k > 0; }
       field.visible = k > 0; if (!field.visible) return; field.position.copy(cw); for (const m of field.children) m.material.opacity = k; }); }
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
-  const K = { act, hemi, allRoofs, sideLots, reliefs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  yield 'street'; const K = { act, hemi, allRoofs, sideLots, reliefs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
@@ -397,6 +400,8 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
   for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['wet', wetPlants], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['truckstop', truckStop], ['islands', islands], ['reststop', restStop], ['chapel', chapel], ['fieldlife', fieldLife], ['wayside', wayside], ['wayside2', wayside2], ['wayside3', wayside3], ['country', country], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
     try { parts[name] = make(K) || {}; } catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
+    if (globalThis.vrPart) globalThis.vrPart(name, K);   /* tools/ville: who made what */
+    yield name;
   }
   try { if (parts.drone && parts.drone.makeFleet) parts.drone.makeFleet(); } catch (e) { console.warn('city: the airport drones did not build', e); }   /* the airport is only known once the park is built */
 
@@ -415,7 +420,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
   /* heaped snow: no two lumps alike, its grain laid by where it is in the world, a little blue where it is hollow, dirt low down */
   { const m = MATS.snow, was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n\tvec3 snW = ( instanceMatrix * vec4( position, 1.0 ) ).xyz; float snK = sin( snW.x * 5.1 + snW.y * 3.0 ) * cos( snW.z * 4.3 ) * .5 + sin( snW.x * 11.3 + snW.z * 9.7 ) * .28 + sin( snW.z * 21.0 - snW.x * 17.0 + snW.y * 13.0 ) * .14; transformed *= 1.0 + snK * .16;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_NORMALMAP\n\tvNormalMapUv = vShP.xz * .55 + vShP.y * vec2( .31, .43 );\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat snL = smoothstep( .0, .3, vShP.y + .1 ); diffuseColor.rgb *= mix( vec3( .74, .76, .8 ), vec3( .97, .985, 1.0 ), snL );'); }; m.customProgramCacheKey = () => key + 'snow'; } W.shade(shade);
-  const nWall = W.build();
+  yield 'shade'; const nWall = W.build(); yield 'walls';
   for (const [key, B] of Object.entries(batches)) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     const t = batchTex[key]; if (!t) continue;
@@ -429,6 +434,7 @@ export function mount({ THREE, scene, camera, renderer, isMilane = () => false, 
     arr.forEach((o, i) => { im.setMatrixAt(i, o.m); im.setColorAt(i, o.c); });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; if (mat === 'glass') im.renderOrder = 2; group.add(im);
   }
+  yield K; if (globalThis.vrCollect) globalThis.vrCollect(K);   /* tools/ville: what stands where, before any of it is let go */
   { const hid = unseen(K); parts.unseen = hid; ticks.push(hid.tick); }   /* what nobody can see is not drawn */
   const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   if (pools.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }), pools.length);
