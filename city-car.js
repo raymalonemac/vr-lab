@@ -110,8 +110,8 @@ export function cityCar(K) {
   draw();
   /* ---- getting in and out ---- */
   const place = rig => { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), lx = -.42, lz = .3, sx = D.x + lx * c + lz * s, sz = D.z - lx * s + lz * c, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
-    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + high() + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
-  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
+    rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + (D.on && typeof D.eye === 'number' && typeof D.y === 'number' ? D.eye : high()) + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
+  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); blocs(); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
     { const y = rig.rotation.y + D.yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
    
     ghost(THREE, tilt, true); D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.coach) K.coach('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
@@ -140,25 +140,40 @@ export function cityCar(K) {
       if (d < R) { nx = ox - dx / d * R; nz = oz - dz / d * R; D.v = -Math.sign(D.v) * Math.min(.8, sp * .15); } }
     return [nx, nz]; };
   K.rideSoft = soft;   /* the bike uses the same manners */
+  /* the trunks and the park's furniture (benches, lamps, the bandstand, the swings), by squares of eight metres: what the car goes round */
+  let TR = null, BLOCS = null, asked = false; const blocs = () => { if (asked) return; asked = true; fetch(new URL('./land/blocs.json', import.meta.url)).then(r => r.json()).then(b => { const S = new Set(); for (const L of b) for (let i = 1; i < L.length; i += 2) for (let x = L[i]; x < L[i] + L[i + 1]; x++) S.add(x * 65536 + L[0]); BLOCS = S; }).catch(() => { asked = false; }); };   /* worked out once on a computer: tools/ville/car-blocks.js */
+  const BODY = [[0, -2], [-.75, -1.9], [.75, -1.9], [-.85, 0], [.85, 0], [-.75, 1.9], [.75, 1.9]], bumps = (x, z) => { if (!BLOCS || inTown(x, z)) return false; const c = Math.cos(D.yaw), s = Math.sin(D.yaw); for (const [a, b] of BODY) if (BLOCS.has(Math.floor(x + a * c + b * s) * 65536 + Math.floor(z - a * s + b * c))) return true; return false; };   /* any part of the car in a square where something stands */
+  const cellOf = (x, z) => Math.floor(x / 8) * 4096 + Math.floor(z / 8), trunks = () => { if (TR && TR.n === (K.trees || []).length) return TR; TR = new Map(); TR.n = (K.trees || []).length; const add = (x, z, r) => { const R = r + 1; for (let a = Math.floor((x - R) / 8); a <= Math.floor((x + R) / 8); a++) for (let b = Math.floor((z - R) / 8); b <= Math.floor((z + R) / 8); b++) { const k = a * 4096 + b; (TR.get(k) || TR.set(k, []).get(k)).push(x, z, r); } };
+    for (const t of K.trees || []) add(t[0], t[2], .18 + .2 * (t[3] || 1));return TR; };
   /* ---- driving ---- */
   const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent;
     if (wantOut) { wantOut = false; return leave(); }
     /* the stick that drives also steers, and a thumb pushed forward always leans a little: nothing sideways counts until it is meant */
     const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), raw = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0), sIn = Math.sign(raw) * Math.min(1, Math.abs(raw)) ** 1.5;   /* a small push, a small turn */
-    const thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), vmax = inTown(D.x, D.z) ? 12 : road ? 50 : 22;   /* gently in town (about 45 km/h); out on the country roads it can run */
+    const thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), PK_ = K.parkAt, vmax = inTown(D.x, D.z) ? 12 : PK_ && Math.hypot(D.x - PK_.x, D.z - PK_.z) < PK_.r + 12 ? 10 : road ? 50 : 20;   /* gently in town (about 45 km/h); out on the country roads it can run */
     if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
+    if (typeof D.y === 'number' && !inTown(D.x, D.z)) { if (Math.abs(thr) < .05 && Math.abs(D.v) < 1) D.v = 0; else D.v -= 5 * Math.sin(D.grade || 0) * dt; }   /* uphill is slower, downhill quicker; standing still, it stays */
     if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt); if (D.v < -6) D.v = -6;
     D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .24 : .14))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), want = -Math.tan(ang) * D.v / 2.8, most = 6.5 / Math.max(4, Math.abs(D.v));   /* it never turns harder than it can hold the road, and eases into the turn and out of it */
     D.w = (D.w || 0) + (Math.max(-most, Math.min(most, want)) - (D.w || 0)) * (1 - Math.exp(-dt / .2)); if (!st && Math.abs(D.w) < .002) D.w = 0; const dpsi = D.w * dt; D.yaw += dpsi;
     if (xr()) rig.rotation.y += dpsi; else if (K.setYaw) { const y = rig.rotation.y + dpsi; K.setYaw(y); rig.rotation.y = y; }
     let nx = D.x - Math.sin(D.yaw) * D.v * dt, nz = D.z - Math.cos(D.yaw) * D.v * dt;
-    for (const b of solids) { const x0 = b[0] - 1.3, x1 = b[1] + 1.3, z0 = b[2] - 1.3, z1 = b[3] + 1.3; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; D.v = -Math.sign(D.v) * Math.min(1.4, Math.abs(D.v) * .2); }
+    let turned = 0; const S_ = Math.sin(D.yaw), C_ = Math.cos(D.yaw), sg = Math.sign(D.v) || 1, fx = -S_ * sg, fz = -C_ * sg;
+    /* what it meets (n: the way out of it): head on it slows, and it is led along the side of it, so that you are never stuck against a tree or a wall */
+    const glance = (ax, az, give = 1) => { const head = -(fx * ax + fz * az); if (head <= 0) return; D.v *= 1 - head * head * (1 - Math.exp(-dt * 7)) * give; if (Math.abs(D.v) < 1.2 && Math.abs(thr) > .05) D.v = sg * 1.2; const side = (fz * ax - fx * az) || .01; turned += Math.sign(side) * Math.min(1, head * 1.4) * 1.5 * dt; };
+    for (const b of solids) { const x0 = b[0] - 1.3, x1 = b[1] + 1.3, z0 = b[2] - 1.3, z1 = b[3] + 1.3; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) { nx = x0; glance(-1, 0); } else if (m === c) { nx = x1; glance(1, 0); } else if (m === d) { nz = z0; glance(0, -1); } else { nz = z1; glance(0, 1); } }
+    if (!inTown(nx, nz)) for (const e of [-1.25, 1.25]) { const px = nx + S_ * e, pz = nz + C_ * e, L = trunks().get(cellOf(px, pz)); if (L) for (let i = 0; i < L.length; i += 3) { const dx = px - L[i], dz = pz - L[i + 1], R = L[i + 2] + .95, d = Math.hypot(dx, dz) || .001; if (d < R) { nx += dx / d * (R - d); nz += dz / d * (R - d); glance(dx / d, dz / d); } } }
     { const o = soft(D, nx, nz, dt); nx = o[0]; nz = o[1]; }
-    if (K.lakeAt && K.lakeAt(nx, nz)) { nx = D.x; nz = D.z; D.v = -D.v * .2; }
+    const h0 = hAt(D.x, D.z), inIt = bumps(D.x, D.z), shut = (x, z) => (!inIt && bumps(x, z)) || (K.lakeAt && K.lakeAt(x, z) && hAt(x, z) < 1) ||   /* a bridge over the water is no water (Dec 2026: every bridge used to stop the car) */ (!inTown(x, z) && Math.abs(hAt(x, z) - h0) > Math.max(.9, Math.hypot(x - D.x, z - D.z) * 1.7));   /* water, or the edge of a bridge: the parapet holds */
+    if (shut(nx, nz)) { let ok = null; const l = Math.hypot(nx - D.x, nz - D.z); for (const a of [.4, -.4, .8, -.8, 1.2, -1.2, 1.57, -1.57]) { const c = Math.cos(a), q = Math.sin(a), x = D.x + (fx * c + fz * q) * l, z = D.z + (fz * c - fx * q) * l, x2 = x + (fx * c + fz * q) * .9, z2 = z + (fz * c - fx * q) * .9; if (!shut(x, z) && !shut(x2, z2)) { ok = [x, z, a]; break; } } D.v *= Math.exp(-dt * 3); if (ok) { nx = ok[0]; nz = ok[1]; turned += Math.sign(ok[2]) * 1.8 * dt; } else { nx = D.x; nz = D.z; D.v *= Math.exp(-dt * 8); turned += (D.steer < 0 ? 1 : -1) * 1.4 * dt * Math.abs(thr); } }   /* along the shore */
+    if (turned) { turned = Math.max(-2 * dt, Math.min(2 * dt, turned)); D.yaw += turned; if (xr()) rig.rotation.y += turned; else if (K.setYaw) { const y = rig.rotation.y + turned; K.setYaw(y); rig.rotation.y = y; } }
     if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
-    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hf = hAt(D.x - s * 2.2, D.z - c * 2.2), hb = hAt(D.x + s * 2.2, D.z + c * 2.2), hl = hAt(D.x - c * .9, D.z + s * .9), hr = hAt(D.x + c * .9, D.z - s * .9), k = 1 - Math.exp(-dt / .5), hm = hAt(D.x, D.z), hy = Math.max((hf + hb + hl + hr) / 4, hm);   /* the springs: bumps are swallowed, the ground is followed */
-    if (typeof D.y !== 'number') D.y = hy; D.y += (hy - D.y) * (1 - Math.exp(-dt / .16)); D.y = Math.max(hm - .06, Math.min(hm + .35, D.y));
-    D.pitch += (Math.atan2(hf - hb, 4.4) - D.pitch) * k; D.roll += (Math.max(-.07, Math.min(.07, Math.atan2(hr - hl, 1.8) * .35)) - D.steer * Math.min(.03, Math.abs(D.v) * .002) - D.roll) * k;
+    D.x = nx; D.z = nz; const s = Math.sin(D.yaw), c = Math.cos(D.yaw), hm = hAt(D.x, D.z), w = (lx, lz) => { const h = hAt(D.x + lx * c + lz * s, D.z - lx * s + lz * c); return Math.abs(h - hm) > 2.2 ? hm : h; }, fl = w(-.83, -1.4), fr = w(.83, -1.4), bl = w(-.83, 1.4), br = w(.83, 1.4);   /* the ground under each wheel: the car lies on it, all four of them */
+    const pg = Math.atan2(fl + fr - bl - br, 5.6), rg = Math.max(-.4, Math.min(.4, Math.atan2(fr + br - fl - bl, 3.32))), lean = D.steer * Math.min(.03, Math.abs(D.v) * .002);
+    D.pitch += (pg - D.pitch) * (1 - Math.exp(-dt / .08)); D.roll += (rg - lean - D.roll) * (1 - Math.exp(-dt / .1)); D.grade = pg;
+    const hy = Math.max((fl + fr + bl + br) / 4, hm - .12); if (typeof D.y !== 'number') { D.y = D.eye = hy; } D.y += (hy - D.y) * (1 - Math.exp(-dt / .06));
+    { const P = Math.sin(D.pitch), R = Math.sin(D.roll); let low = 1e9; for (const [h, lx, lz] of [[fl, -.83, -1.4], [fr, .83, -1.4], [bl, -.83, 1.4], [br, .83, 1.4]]) low = Math.min(low, D.y - lz * P + lx * R - h); if (low < -.04) D.y += -.04 - low; else if (low > .12) D.y -= low - .12; }   /* never a wheel in the earth, never all of them off it */
+    D.eye += (D.y - D.eye) * (1 - Math.exp(-dt / .14)); D.eye = Math.max(D.y - .1, Math.min(D.y + .1, D.eye));   /* your eyes ride a little softer than the wheels */
     place(rig); return null; };
   let acc = 0;
   let acc2 = 0; needles();

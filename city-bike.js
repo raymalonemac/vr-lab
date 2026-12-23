@@ -63,7 +63,7 @@ export function cityBike(K) {
     let nx = B.x - Math.sin(B.yaw) * B.v * dt, nz = B.z - Math.cos(B.yaw) * B.v * dt;
     for (const b of solids) { const x0 = b[0] - .5, x1 = b[1] + .5, z0 = b[2] - .5, z1 = b[3] + .5; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue; const a = nx - x0, c = x1 - nx, d = nz - z0, e = z1 - nz, m = Math.min(a, c, d, e); if (m === a) nx = x0; else if (m === c) nx = x1; else if (m === d) nz = z0; else nz = z1; B.v = -Math.sign(B.v) * Math.min(.8, Math.abs(B.v) * .2); }
     if (K.rideSoft) { const o = K.rideSoft(B, nx, nz, dt); nx = o[0]; nz = o[1]; }
-    if (K.lakeAt && K.lakeAt(nx, nz)) { nx = B.x; nz = B.z; B.v = -B.v * .2; } if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
+    if (K.lakeAt && K.lakeAt(nx, nz) && hAt(nx, nz) < 1) { nx = B.x; nz = B.z; B.v = -B.v * .2; } if (K.country) { nx = Math.max(K.country.x0 + 8, Math.min(K.country.x1 - 8, nx)); nz = Math.max(K.country.z0 + 8, Math.min(K.country.z1 - 8, nz)); }
     count(dt); B.spin -= Math.hypot(nx - B.x, nz - B.z) * Math.sign(B.v) / .35; B.x = nx; B.z = nz; B.roll += (-B.steer * Math.min(.22, Math.abs(B.v) * .035) - B.roll) * (1 - Math.exp(-dt / .2)); place(rig); return null; };
   ticks.push(() => { if (B.rest && !B.on) { camera.getWorldPosition(V); if (Math.hypot(V.x - B.x, V.z - B.z) > 45) { B.rest = false; bike.visible = false; } } });
   const come = (x, z, yaw) => { if (B.on) return; Object.assign(B, { x, z, yaw, v: 0, steer: 0, roll: 0, rest: true }); bike.visible = true; hands.visible = false; pose(); };
