@@ -473,7 +473,7 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
    index.html's strip under the waiting words reads at(). */
 window.vrBar = (function () { var el = document.getElementById('bar'), i = el.firstChild, K = 'vrlab.bar', T = {}, t0 = 0, id = null, ms = 0, left = -1, an = null, guard = 0, gone = 0; try { T = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {}
   var ease = function (u) { return u >= 1 ? .94 : .94 * (1 - Math.pow(1 - u, 1.7)); };
-  var B = { get on() { return !!id; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
+  var B = { get on() { return !!id; }, get gone() { return performance.now() - t0; }, get all() { return ms; }, at: function () { return id ? ease((performance.now() - t0) / ms) : 1; },
     start: function (n, built) { if (id) return; id = n + (built ? '*' : ''); ms = Math.max(500, Math.min(30000, (T[id] || (built ? 900 : n === 'ville' ? 6000 : 2500)) * 1.12)); t0 = performance.now(); left = -1; clearTimeout(gone); el.style.display = 'block'; el.classList.add('on'); var k = []; for (var q = 0; q <= 12; q++) k.push({ transform: 'translateX(' + (-100 + 100 * ease(q / 12)) + '%)' }); if (an) an.cancel(); an = i.animate ? i.animate(k, { duration: ms, fill: 'forwards' }) : null; clearTimeout(guard); guard = setTimeout(B.end, 45000); },
     soon: function () { if (id && left < 0) left = 3; },   /* the place is made: three pictures of it, and the bar closes */
     frame: function () { if (left > 0 && --left === 0) B.end(true); },
@@ -869,7 +869,7 @@ import { mount as mountDeux } from './quiz-2e.js';
 import { mountUn, mountTrois, mountCinq } from './quiz-grades.js';   /* the rooms of the 1st, 3rd and 5th years */   /* La Salle des 2e: the second year's quiz hall */
 import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fourth year's quiz hall */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
-import { mount as mountCity } from './city-vr.js'; import { wanted as viteOk, early as viteEarly, take as viteTake, town as viteTown } from './ville-vite.js'; import { makeWait } from './ville-attente.js';               /* downtown at night: the street the doors open onto */
+import { mount as mountCity } from './city-vr.js'; import { wanted as viteOk, early as viteEarly, take as viteTake, town as viteTown } from './ville-vite.js'; import { makeWait } from './ville-attente.js'; import { makeCard } from './lieu-attente.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
 import { PHONE, HAND, IPHONE15, OLD, MID, POCKET, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed, hurry, later, late } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
@@ -3275,10 +3275,10 @@ function depart(to) { if (inJail()) return notYet(); wholeScreen(); const same =
   let went = false; const off = () => { if (went) return; went = true; try { placesMap.go(to); } finally { if (!veil.then && !coming && veil.to === 1) fadeTo(0); } };   /* nowhere to go after all: the light comes back */
   pictured(off); }
 /* the dark, the words and the bar, at once. On a screen they are the page's own, above everything (the front page and its pictures too) */
-function cover(id, made) { if (!(OLD || MID)) land.want(); veil.town = id === 'ville' && !made && viteOk(); veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(id, made); if (!renderer.xr.isPresenting) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign(); }
+function cover(id, made) { headFor(id); veil.town = id === 'ville' && !made && viteOk(); veil.v = veil.to = 1; veil.then = null; fade.material.opacity = 1; fade.visible = true; vrBar.start(id, made); if (!renderer.xr.isPresenting) { const m = document.getElementById('monde'); m.textContent = tr('Un instant, le monde se dessine…'); m.hidden = false; m.style.display = 'flex'; window.vrCover = true; } showSign(); }
 /* …and only once they have really been painted does the heavy work begin: a page that is building shows nothing new until it is done */
 /* …and not before the waiting picture is there to be painted: the map is asked for at once and comes in a blink; the work never waits for it more than .7 s */
-function pictured(fn) { const t0 = performance.now(), go = () => { if (OLD || MID || land.ready || performance.now() - t0 > 700) { if (renderer.xr.isPresenting) setTimeout(fn, 150); else painted(fn); } else setTimeout(go, 25); }; go(); }
+function pictured(fn) { const t0 = performance.now(), go = () => { if (OLD || MID || (cardSay.id ? card.ready : land.ready) || performance.now() - t0 > 700) { if (renderer.xr.isPresenting) setTimeout(fn, 150); else painted(fn); } else setTimeout(go, 25); }; go(); }
 function painted(fn) { if (wholeWait) { const w = wholeWait; wholeWait = null; w.then(() => painted(fn)); return; } let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30))); setTimeout(go, 900); }
 function hopTo(id) {
   if (inJail()) return notYet();
@@ -3287,7 +3287,7 @@ function hopTo(id) {
   if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
   const from = spaceId; let back = null;
   if (from === 'ville') { viaStreet = true; streetDoor = id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine') streetDoor = id;
-  if (!(OLD || MID)) land.want(); vrBar.start(id, !!built[id]);
+  headFor(id); vrBar.start(id, !!built[id]);
   fadeTo(1, () => {
     finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : null;   /* a door on the street leads back to the street */
     /* the old iPads hold one big place at a time: the street goes before the next one is made, and is made again when you come out */
@@ -3499,7 +3499,18 @@ const waitSign = (() => { const c = document.createElement('canvas'); c.width = 
 /* the town: its whole land, filling with colour as the work goes on (ville-attente.js) */
 const land = makeWait(), landSay = { on: false, p: 0, at: 0, t: 0, m: null };
 land.canvas.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100002;display:none;pointer-events:none'; document.body.append(land.canvas);
-function showLand(k, xr) { const now = performance.now(), work = inSpace && spaceId === 'ville' && space && space.whenWhole; if (k > 0 && !(OLD || MID) && land.ready) landSay.on = true;   /* Dec 24, 2026: the map for every wait, a room's too, until each place has its own picture */ if (k <= 0) { if (landSay.on) { if (PHONE) land.free();   /* a phone gives its fifteen megabytes back each time; in a headset and on a computer it stays, so the next wait shows it at once */ if (landSay.m) { landSay.m.material.map.dispose(); landSay.m.geometry.dispose(); landSay.m.material.dispose(); landSay.m.removeFromParent(); landSay.m = null; } } landSay.on = false; landSay.p = 0; veil.town = false; }
+/* any other place: its own photograph, filling with colour the same way (lieu-attente.js). A place that has none yet, or whose picture does not come, has the map */
+const card = makeCard(), cardSay = { id: null, on: false, m: null, pin: null, at: 0, last: false }; document.body.append(card.el);
+function headFor(id) { if (OLD || MID) return; if (card.has(id)) { cardSay.id = id; card.want(id, renderer.xr.isPresenting); } else { cardSay.id = null; land.want(); } }
+const cardOff = () => { card.free(); card.el.style.display = 'none'; if (cardSay.m) { cardSay.m.material.map.dispose(); cardSay.m.geometry.dispose(); cardSay.m.material.dispose(); cardSay.m.removeFromParent(); } cardSay.m = cardSay.pin = cardSay.id = null; cardSay.on = cardSay.last = false; };
+function showCard(k, xr) { const now = performance.now(), v = !xr && veil.to === 0 ? veil.v : k;   /* on a screen it melts away with the dark, whole at last */
+  if (card.failed) { cardOff(); land.want(); return false; } if (v <= 0) { if (cardSay.on || !vrBar.on) cardOff(); return false; } if (!card.ready) return false;
+  const words = tr('Un instant, le monde se dessine…');
+  if (!xr) { document.body.classList.add('pays'); landSay.cls = now; card.say(words); card.el.style.display = 'grid'; card.el.style.opacity = v; if (!cardSay.on) { cardSay.on = true; card.run(vrBar.on ? vrBar.gone : 1, vrBar.on ? vrBar.all : 1); } if (veil.to === 0 && !cardSay.last) { cardSay.last = true; card.fill(); } return true; }
+  cardSay.on = true; if (now - cardSay.at > 90 || !cardSay.m) { cardSay.at = now; card.draw(veil.to === 0 || !vrBar.on ? 1 : vrBar.at(), words); if (cardSay.m) cardSay.m.material.map.needsUpdate = true; }
+  if (!cardSay.m) { const t = new THREE.CanvasTexture(card.canvas); t.colorSpace = THREE.SRGBColorSpace; const m = cardSay.m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7 * 780 / 1200), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 1001; m.raycast = () => {}; m.frustumCulled = false; scene.add(m); }
+  const m = cardSay.m, c = camera.getWorldPosition(new THREE.Vector3()); if (!cardSay.pin || c.distanceTo(cardSay.pin) > 1) { const d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); cardSay.pin = c; m.position.copy(c).addScaledVector(d, 1.7); m.lookAt(c.x, m.position.y, c.z); } m.material.opacity = k; return true; }
+function showLand(k, xr) { if (cardSay.on && !cardSay.id) cardOff(); if (cardSay.id && !landSay.on) return showCard(k, xr); const now = performance.now(), work = inSpace && spaceId === 'ville' && space && space.whenWhole; if (k > 0 && !(OLD || MID) && land.ready) landSay.on = true;   /* Dec 24, 2026: the map for every wait, a room's too, until each place has its own picture */ if (k <= 0) { if (landSay.on) { if (PHONE) land.free();   /* a phone gives its fifteen megabytes back each time; in a headset and on a computer it stays, so the next wait shows it at once */ if (landSay.m) { landSay.m.material.map.dispose(); landSay.m.geometry.dispose(); landSay.m.material.dispose(); landSay.m.removeFromParent(); landSay.m = null; } } landSay.on = false; landSay.p = 0; veil.town = false; }
   if (landSay.on && !xr) { document.body.classList.add('pays'); landSay.cls = now; } else if (landSay.cls && !vrBar.on && now - landSay.cls > 1500) { landSay.cls = 0; document.body.classList.remove('pays'); } land.canvas.style.display = landSay.on && !xr ? 'block' : 'none'; if (landSay.m) landSay.m.visible = landSay.on && xr; if (!landSay.on) return false;
   const dt = Math.min(.2, (now - landSay.t) / 1000); landSay.t = now; const want = work ? space.progress : landSay.full ? 1 : veil.town ? landSay.p : vrBar.on ? vrBar.at() : 1;   /* a room cannot say how far it has come: its picture fills by how long it took last time */ landSay.p = Math.max(landSay.p, landSay.p + (want - landSay.p) * Math.min(1, dt * (landSay.full ? 9 : 5))); if (landSay.full && landSay.p > .99) landSay.p = 1;
   const tall = !xr && innerHeight > innerWidth; if (now - landSay.at > (xr ? 90 : 60)) { landSay.at = now; land.draw(landSay.p, tr('Un instant, le monde se dessine…'), tall); if (landSay.m) landSay.m.material.map.needsUpdate = true; }
@@ -3716,7 +3727,7 @@ function enterSpace(id) {
      room you were leaving, frozen, and the dark and its bar only came once the work was over. Now they are drawn first, a few pictures of them,
      and only then does the page go to work */
   if (!built[id] && !vrBar.on) { coming = id; cover(id); pictured(() => { coming = null; enterSpace(id); }); return; }
-  vrBar.start(id, !!built[id]);
+  headFor(id); vrBar.start(id, !!built[id]);
   /* Built and armed here, not in the fade's callback: Web Audio only
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
