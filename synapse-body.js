@@ -22,7 +22,7 @@ export function synapseBodies(THREE, { group, neurons, links, apex = [0, 3.4, -2
   const root = new THREE.Group(); root.name = 'synapse-bodies'; group.add(root);
   let s = 60413; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * r();
   const N = neurons.length;
-  const U = { uT: { value: 0 }, uC: { value: Array.from({ length: 7 }, () => new THREE.Vector3(.7, .75, 1)) }, uA: { value: new Float32Array(7) }, uF: { value: new Float32Array(7) } };
+  const U = { uT: { value: 0 }, uC: { value: Array.from({ length: 7 }, () => new THREE.Vector3(.7, .75, 1)) }, uA: { value: new Float32Array(7) }, uF: { value: new Float32Array(7) }, uP: { value: new Float32Array(12).fill(-1) } };
   const HEAD = 'uniform float uT; uniform vec3 uC[7]; uniform float uA[7]; uniform float uF[7];';
   const pick = (name, type) => `${type} ${name}; { int k = int(aN + .5); ${name} = ${type === 'vec3' ? 'uC' : name === 'fr' ? 'uF' : 'uA'}[0]; for (int i = 1; i < 7; i++) if (i == k) ${name} = ${type === 'vec3' ? 'uC' : name === 'fr' ? 'uF' : 'uA'}[i]; }`;
   const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: vs, fragmentShader: fs }, o));
@@ -73,18 +73,20 @@ export function synapseBodies(THREE, { group, neurons, links, apex = [0, 3.4, -2
   const idx = new Map(neurons.map((n, k) => [n.deg, k]));
   const aParts = links.map((L, li) => limb(L.pts.filter((_, i) => i % 2 === 0 || i === L.pts.length - 1).map(p => new V(p[0], p[1], p[2])), .013, .013, idx.get(L.a), 0, 1, li * 1.37, idx.get(L.b)));
   const axon = new THREE.Mesh(merge(aParts), mat(
-    `${HEAD} attribute vec4 aD; varying vec3 vN, vV, vCol; varying float vU, vGlow, vSeed;
-     void main() { float aN = aD.x; ${pick('col', 'vec3')} ${pick('act', 'float')} vec3 c1 = col; float a1 = act; aN = aD.w; ${pick('col2', 'vec3').replace(/col2 = uC/g, 'col2 = uC')} ${pick('act2', 'float').replace(/uA\[/g, 'uA[')}
+    `${HEAD} attribute vec4 aD; uniform float uP[12]; varying vec3 vN, vV, vCol; varying float vU, vGlow, vSeed, vP;
+     void main() { { int li = int(aD.z / 1.37 + .5); vP = uP[0]; for (int i = 1; i < 12; i++) if (i == li) vP = uP[i]; } float aN = aD.x; ${pick('col', 'vec3')} ${pick('act', 'float')} vec3 c1 = col; float a1 = act; aN = aD.w; ${pick('col2', 'vec3').replace(/col2 = uC/g, 'col2 = uC')} ${pick('act2', 'float').replace(/uA\[/g, 'uA[')}
        vCol = mix(c1, col2, aD.y); vGlow = mix(a1, act2, aD.y) * .5 + max(a1 * (1. - aD.y), act2 * aD.y) * .5; vU = aD.y; vSeed = aD.z;
        vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-    `precision highp float; uniform float uT; varying vec3 vN, vV, vCol; varying float vU, vGlow, vSeed;
+    `precision highp float; uniform float uT; varying vec3 vN, vV, vCol; varying float vU, vGlow, vSeed, vP;
      void main() { float rim = pow(1. - abs(dot(normalize(vN), normalize(vV))), 1.6);
+       float rev = step(2., vP), pp = vP - 2. * rev, uu = mix(vU, 1. - vU, rev), packet = vP < 0. ? 0. : exp(-pow((uu - pp) * 20., 2.)) * (1. - smoothstep(.9, 1.25, pp));   /* a packet of light sent down the axon by the neuron that just fired */
        float bead = pow(.5 + .5 * sin(vU * 26. - uT * 2.2 + vSeed * 4.), 10.);
-       vec3 c = vCol * (.2 + rim * .3 + min(vGlow, 1.2) * (.3 + .6 * bead) + bead * .16);
+       vec3 c = vCol * (.2 + rim * .3 + min(vGlow, 1.2) * (.3 + .6 * bead) + bead * .16) + (vCol * .7 + .45) * packet * 1.7;
        gl_FragColor = vec4(c, 1.); }`, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   axon.frustumCulled = false; axon.renderOrder = 2; root.add(axon);
 
-  const sm = new Float32Array(7);
+  const sm = new Float32Array(7), was = new Float32Array(7), LP = links.slice(0, 12).map(() => ({ p: -1, rev: 0 }));
   return { root,
-    update(t, dt) { U.uT.value = t % 1000; neurons.forEach((n, k) => { const c = n.rgb || [200, 200, 255]; U.uC.value[k].set(c[0] / 255, c[1] / 255, c[2] / 255); const a = Math.max(n.act || 0, n.lit || 0); sm[k] += (a - sm[k]) * Math.min(1, dt * 9); U.uA.value[k] = sm[k]; U.uF.value[k] = Math.max(0, Math.min(1, n.fire || 0)); }); } };
+    update(t, dt) { U.uT.value = t % 1000; neurons.forEach((n, k) => { const c = n.rgb || [200, 200, 255]; U.uC.value[k].set(c[0] / 255, c[1] / 255, c[2] / 255); const a = Math.max(n.act || 0, n.lit || 0); sm[k] += (a - sm[k]) * Math.min(1, dt * 9); U.uA.value[k] = sm[k]; U.uF.value[k] = Math.max(0, Math.min(1, n.fire || 0)); const f = n.fire || 0; if (f > .85 && was[k] < .6) links.slice(0, 12).forEach((L, i) => { if (L.a === n.deg) { LP[i].p = 0; LP[i].rev = 0; } else if (L.b === n.deg) { LP[i].p = 0; LP[i].rev = 1; } }); was[k] = f; });
+      LP.forEach((q, i) => { if (q.p >= 0) { q.p += dt * 1.15; if (q.p > 1.3) q.p = -1; } U.uP.value[i] = q.p < 0 ? -1 : q.p + 2 * q.rev; }); } };
 }

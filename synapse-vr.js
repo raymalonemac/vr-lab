@@ -745,7 +745,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const kickRing = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial(additive({
     color: 0xc8d7ff, opacity: 0
   })));
-  kickRing.position.set(APEX[0], APEX[1], APEX[2]);
+  kickRing.position.set(APEX[0], APEX[1], APEX[2]); kickRing.rotation.x = -Math.PI / 2;
   group.add(kickRing);
 
   /* Ask the engine what each neuron is, and take its colour from the same
@@ -2312,7 +2312,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     if (kickV > 0.01) {
       /* the app's ring, opening out of the middle as the kick dies */
       kickRing.visible = true;
-      kickRing.quaternion.copy(camera.quaternion);
+      /* a halo lying flat over your head now, not a ring turned to face you */
       kickRing.scale.setScalar(RING.rx * (0.3 + 1.5 * (1 - kickV)));
       kickRing.material.opacity = kickV * kickV * 0.5;
     } else if (kickRing.visible) {
