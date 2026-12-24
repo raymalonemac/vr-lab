@@ -13,7 +13,7 @@ import { carSkin } from './car-skin.js';
 import { ghost } from './ghost.js';
 import { block } from './soft.js';
 import { bodyKit } from './cars.js';
-import { PHONE, slim } from './lean.js';
+import { PHONE, slim, picture } from './lean.js';
 import { dials } from './gauges.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", monospace';
 
@@ -64,7 +64,7 @@ export function cityCar(K) {
   pose();
   /* ---- out in the country, a little sign where you get out ---- */
   const post = new THREE.Group(); post.visible = false; group.add(post);
-  { const t = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff8ea'; g.fillRect(0, 0, 512, 320); g.lineWidth = 12; g.strokeStyle = '#ff7ad8'; g.strokeRect(6, 6, 500, 308); g.fillStyle = '#3a1230'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 40px ${SANS}`; g.fillText('Pour rentrer en ville', 256, 62); g.font = `600 30px ${SANS}`; g.fillText('Sors ton téléphone :', 256, 130); g.fillText('la carte te ramène partout.', 256, 172); g.fillStyle = '#b3421c'; g.fillText('Ou remonte dans la voiture :', 256, 232); g.fillText('le téléphone montre la route.', 256, 274); return c; })()); t.colorSpace = THREE.SRGBColorSpace;
+  { const t = picture(THREE, 512, 320, g => { g.fillStyle = '#fff8ea'; g.fillRect(0, 0, 512, 320); g.lineWidth = 12; g.strokeStyle = '#ff7ad8'; g.strokeRect(6, 6, 500, 308); g.fillStyle = '#3a1230'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 40px ${SANS}`; g.fillText('Pour rentrer en ville', 256, 62); g.font = `600 30px ${SANS}`; g.fillText('Sors ton téléphone :', 256, 130); g.fillText('la carte te ramène partout.', 256, 172); g.fillStyle = '#b3421c'; g.fillText('Ou remonte dans la voiture :', 256, 232); g.fillText('le téléphone montre la route.', 256, 274); }); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .69), new THREE.MeshBasicMaterial({ map: t })); m.position.y = 1.35; post.add(m); { const bk = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: '#fff8ea', roughness: .8 })); bk.rotation.y = Math.PI; bk.position.z = -.006; m.add(bk); }   /* a plain back in the sign's own colour: nothing reads backwards from behind */ const st = new THREE.Mesh(block(THREE, .08, 1.1, .08), new THREE.MeshStandardMaterial({ color: '#5a3a22' })); st.position.set(0, .5, -.03); post.add(st); }
   /* ---- the phone on the dash: a little GPS, the way you are heading at the top, the roads, the town, and how far home is ---- */
   const GW = 256, GH = 448, gcv = document.createElement('canvas'); gcv.width = GW; gcv.height = GH; const gtx = new THREE.CanvasTexture(gcv); gtx.colorSpace = THREE.SRGBColorSpace;
