@@ -280,7 +280,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.in-drone #btn-up { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } body.in-drone #btn-down { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   /* on a tablet: the version, small, bottom right; and a rainbow frame that breathes round the whole screen while somebody here is in a headset */
   #ver-tag { display: none; position: fixed; z-index: 13; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); font: 600 11px/1 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: rgba(255,255,255,.55); letter-spacing: .04em; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-  body.touch:not(.phone-up) #ver-tag { display: block; }
+  /* Dec 24, 2026: no version over the game any more: it is on the phone's and the tablet's home screen (phone.js), and on the opening page */
   body.in-drone #ver-tag { right: calc(92px + env(safe-area-inset-right, 0px) * .4); }   /* in the drone the oval fader has the bottom right corner: the version sits just beside it */
   #vr-rainbow { display: none; position: fixed; inset: 0; z-index: 11; pointer-events: none; padding: 6px; border-radius: 0; background: conic-gradient(from var(--rb, 0deg), #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #7a4dff, #ff3bd0, #ff3b5c);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: rbspin 4s linear infinite, rbpulse 1.6s ease-in-out infinite; filter: blur(1.5px) saturate(1.3); }
