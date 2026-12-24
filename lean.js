@@ -137,6 +137,12 @@ export function revive() { for (const c of lost) { try { c.__back(); } catch (e)
 /* THE SAME CORNER, WRITTEN ONCE. A shape put together face by face writes each corner again for every face that meets there. Here every corner that
    is the same to the last bit (its place, its facing, its colour, whatever it carries) is kept once and the faces point at it: nothing changes on
    the screen, and a round shape weighs a third of what it did. Left alone when it would save less than a sixth. */
+/* On phones a shape made of loose triangles is joined at its shared corners, and its normals and colours are kept as small whole numbers:
+   the same picture on screen for about a fifth of the weight, both in the page and on the chip. Positions are left exactly as they were. */
+export function slim(THREE, g) { if (!PHONE || !g || !g.attributes || !g.attributes.position) return g; weld(THREE, g); const n = g.attributes.normal, c = g.attributes.color;
+  if (n && n.array instanceof Float32Array && !n.isInterleavedBufferAttribute) { const a = n.array, N = new Int8Array(a.length); for (let i = 0; i < a.length; i++) N[i] = Math.round(Math.max(-1, Math.min(1, a[i])) * 127); g.setAttribute('normal', new THREE.BufferAttribute(N, n.itemSize, true)); }
+  if (c && c.array instanceof Float32Array && !c.isInterleavedBufferAttribute) { const a = c.array; let ok = true; for (let i = 0; i < a.length; i++) if (!(a[i] >= 0 && a[i] <= 1)) { ok = false; break; } if (ok) { const K = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) K[i] = Math.round(a[i] * 65535); g.setAttribute('color', new THREE.BufferAttribute(K, c.itemSize, true)); } }
+  return g; }
 export function weld(THREE, g) { if (g.index || (g.morphAttributes && Object.keys(g.morphAttributes).length)) return g; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]); if (!A.length || A.some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute)) return g;
   const n = A[0].count; if (n < 12 || A.some(a => a.count !== n)) return g;
   const W = A.map(a => { const r = a.array; return r instanceof Float32Array && r.byteOffset % 4 === 0 ? new Uint32Array(r.buffer, r.byteOffset, r.length) : r; }), F = A.map(a => a.array instanceof Float32Array), S = A.map(a => a.itemSize);

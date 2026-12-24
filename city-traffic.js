@@ -15,7 +15,7 @@ import { carSkin } from './car-skin.js';
 import { snowy } from './season.js';
 import { block } from './soft.js';
 import { vehicles } from './cars.js';
-import { PHONE, OLD, MID } from './lean.js';
+import { PHONE, OLD, MID, slim } from './lean.js';
 export function traffic(K) {
   const { THREE, group, low, tex, rnd, pick, put, ticks, camera, ENV, C } = K;
   const { RW, LEN, FAR, RY, CX, CH } = C;
@@ -119,7 +119,7 @@ export function traffic(K) {
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), WHITE = new THREE.Color(1, 1, 1);
   const sets = {};
   for (const [kind, G] of Object.entries(KINDS)) { const mv = moving.filter(v => v.kind === kind), pk = parked.filter(p => p.kind === kind); if (!mv.length && !pk.length) continue;
-    const mk = g => { const m = new THREE.InstancedMesh(g, bodyMat, mv.length + pk.length); m.frustumCulled = false; m.setColorAt(0, WHITE); m.count = 0; group.add(m); return m; }, body = mk(G.body), far = FARK[kind] ? mk(FARK[kind].body) : null, lampsM = mv.length ? new THREE.InstancedMesh(G.lamps, lampMat, mv.length) : null;
+    const mk = g => { const m = new THREE.InstancedMesh(slim(THREE, g), bodyMat, mv.length + pk.length); m.frustumCulled = false; m.setColorAt(0, WHITE); m.count = 0; group.add(m); return m; }, body = mk(G.body), far = FARK[kind] ? mk(FARK[kind].body) : null, lampsM = mv.length ? new THREE.InstancedMesh(G.lamps, lampMat, mv.length) : null;
     mv.forEach((v, n) => { v.n = n; }); for (const p of pk) p.M = new THREE.Matrix4().compose(P.set(p.x, RY, p.z), q.setFromAxisAngle(UP, p.yaw), ONE).clone();
     if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } sets[kind] = { body, far, lamps: lampsM, pk, a: 0, b: 0 }; }
   /* every car, every frame: into the fine shape or the light one */

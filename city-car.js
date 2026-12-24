@@ -13,7 +13,7 @@ import { carSkin } from './car-skin.js';
 import { ghost } from './ghost.js';
 import { block } from './soft.js';
 import { bodyKit } from './cars.js';
-import { PHONE } from './lean.js';
+import { PHONE, slim } from './lean.js';
 import { dials } from './gauges.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", monospace';
 
@@ -45,9 +45,9 @@ export function cityCar(K) {
       const sx = e * .42; B.add(rod([sx + e * .25, 1.2, .56], [sx - e * .1, .7, .34], .012), DK); B.add(rbox(.06, .05, .05, .015), RGB('#d8201c'), sx - e * .25, .68, .3); for (let i = -2; i <= 2; i++) { B.add(rbox(.012, .44, .012, .004), PK2, sx + i * .09, .96, .515, -.14); B.add(rbox(.012, .012, .5, .004), PK2, sx + i * .09, .668, .27); } B.add(rbox(.4, .012, .5, .006), DK, sx, .485, -.22); }
     for (const [x, w] of [[-.54, .07], [-.42, .09], [-.3, .05]]) { B.add(rbox(w, .1, .02, .01), SIL, x, .56, -.6, -.5); B.add(rod([x, .6, -.62], [x, .74, -.72], .008), DK); }
     for (let i = 0; i < 4; i++) { B.add(new THREE.CylinderGeometry(.018, .02, .025, 16), SIL, .52 + i * .08, 1.06, -.482, Math.PI / 2); } B.add(rbox(.34, .1, .02, .02), PK2, .58, .96, -.49); B.add(rbox(.1, .016, .03, .008), SIL, .58, .985, -.474); for (const x of [-.74, 0, .74]) { B.add(new THREE.TorusGeometry(.04, .01, 8, 20), SIL, x, 1.08, -.48); for (let i = -1; i <= 1; i++) B.add(rbox(.07, .005, .012, .002), BLK, x, 1.08 + i * .02, -.482); }
-    B.add(rbox(.3, .1, .06, .04), DK, 0, 1.6, -.66); B.add(rod([0, 1.64, -.63], [0, 1.6, -.65], .012), SIL); B.add(rod([0, 1.0, -2.0], [0, 1.06, -2.06], .014), SIL); B.add(new THREE.SphereGeometry(.03, 14, 10).scale(1, .8, 1.8), SIL, 0, 1.0, -1.98); B.add(new THREE.TorusGeometry(.06, .012, 8, 24), SIL, -.936, .86, 1.62, 0, H2); B.add(rbox(.5, .006, .012, .002), DK, 0, 1.045, 1.5); for (const e of [-1, 1]) B.add(rbox(.006, .006, 1.0, .002), DK, e * .7, 1.02, 1.7); return B.done(); })(), paint)); for (const g of extra) tilt.add(new THREE.Mesh(g, paint));
+    B.add(rbox(.3, .1, .06, .04), DK, 0, 1.6, -.66); B.add(rod([0, 1.64, -.63], [0, 1.6, -.65], .012), SIL); B.add(rod([0, 1.0, -2.0], [0, 1.06, -2.06], .014), SIL); B.add(new THREE.SphereGeometry(.03, 14, 10).scale(1, .8, 1.8), SIL, 0, 1.0, -1.98); B.add(new THREE.TorusGeometry(.06, .012, 8, 24), SIL, -.936, .86, 1.62, 0, H2); B.add(rbox(.5, .006, .012, .002), DK, 0, 1.045, 1.5); for (const e of [-1, 1]) B.add(rbox(.006, .006, 1.0, .002), DK, e * .7, 1.02, 1.7); return slim(THREE, B.done()); })(), paint)); for (const g of extra) tilt.add(new THREE.Mesh(slim(THREE, g), paint));
   const glass = new THREE.Mesh(block(THREE, 1.5, .56, .02), MATS.glass); glass.position.set(0, 1.36, -.75); glass.rotation.x = .42; glass.renderOrder = 5; tilt.add(glass);
-  const hinge = new THREE.Group(); hinge.position.set(-.9, 0, -.78); tilt.add(hinge); hinge.add(new THREE.Mesh((() => { const { bag, rbox } = KIT, B = bag(), H2 = Math.PI / 2; B.add(rbox(1.88, .52, .09, .04), PK, .015, .87, .93, 0, H2); B.add(rbox(1.6, .38, .05, .05), CR, .07, .88, .93, 0, H2); B.add(rbox(.18, .035, .04, .015), SIL, -.045, 1.0, 1.5, 0, H2); B.add(rbox(.12, .1, .18, .045), PK2, -.08, 1.16, .18); return B.done(); })(), paint));
+  const hinge = new THREE.Group(); hinge.position.set(-.9, 0, -.78); tilt.add(hinge); hinge.add(new THREE.Mesh((() => { const { bag, rbox } = KIT, B = bag(), H2 = Math.PI / 2; B.add(rbox(1.88, .52, .09, .04), PK, .015, .87, .93, 0, H2); B.add(rbox(1.6, .38, .05, .05), CR, .07, .88, .93, 0, H2); B.add(rbox(.18, .035, .04, .015), SIL, -.045, 1.0, 1.5, 0, H2); B.add(rbox(.12, .1, .18, .045), PK2, -.08, 1.16, .18); return slim(THREE, B.done()); })(), paint));
   /* the screen in the dash */
   const CW = 512, CH = 256, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); screen.position.set(.2, 1.26, -.56); screen.rotation.x = -.2; screen.name = 'car-dash'; tilt.add(screen);

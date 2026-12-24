@@ -11,7 +11,7 @@
      H(x, z)   the same, counted from 2.52 m lower, as the things placed out here do
    --------------------------------------------------------------------------- */
 import { fbm } from './city-land.js';
-import { PHONE, OLD, FLAT } from './lean.js';
+import { PHONE, OLD, FLAT, chipOnly } from './lean.js';
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function outland(K, W, { RY, low }) {
@@ -37,7 +37,7 @@ export function outland(K, W, { RY, low }) {
     let j = 1, hi = NR - 1; if (d >= ds[hi]) return curve(x, z, d); while (hi - j > 1) { const m = (j + hi) >> 1; if (ds[m] <= d) j = m; else hi = m; } const v = (d - ds[j]) / (ds[j + 1] - ds[j]), at = (jj, ii) => P[(jj * NA + ii % NA) * 3 + 1], ha = at(j, i), hb = at(j, i + 1), hd = at(j + 1, i), he = at(j + 1, i + 1); return u + v <= 1 ? ha + u * (hb - ha) + v * (hd - ha) : he + (1 - u) * (hd - he) + (1 - v) * (hb - he); };
   const V = P.slice(); for (let i = 1; i < V.length; i += 3) V[i] += RY + .02; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(V, 3)); g.setAttribute('aLand', new THREE.BufferAttribute(L, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
   { const n = g.attributes.normal; for (let i = 0; i < NA; i++) { const e = (2 * NA + i) * 3; for (const j of [0, 1]) { const o = (j * NA + i) * 3; n.array[o] = n.array[e]; n.array[o + 1] = n.array[e + 1]; n.array[o + 2] = n.array[e + 2]; } } }
-  const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#5c6c34' })); land.frustumCulled = false; land.raycast = () => {}; land.name = 'outland'; group.add(land);
+  const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#5c6c34' })); land.frustumCulled = false; land.raycast = () => {}; land.name = 'outland'; chipOnly(land); group.add(land);
   /* the lakes out here: only the triangles that dip under the level of the water */
   const wet = [], dep = [], ix = [], id = new Map(), vert = k => { let n = id.get(k); if (n === undefined) { n = id.size; id.set(k, n); wet.push(P[k * 3], RY + .02, P[k * 3 + 2]); dep.push(-P[k * 3 + 1]); } return n; }; for (let q = NA * 6; q < I.length; q += 3) if (Math.min(P[I[q] * 3 + 1], P[I[q + 1] * 3 + 1], P[I[q + 2] * 3 + 1]) < 0) ix.push(vert(I[q]), vert(I[q + 1]), vert(I[q + 2]));
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wet, 3)); wg.setAttribute('aDep', new THREE.Float32BufferAttribute(dep, 1)); wg.setIndex(ix);
