@@ -702,7 +702,7 @@ import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fo
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
 import { mount as mountCity } from './city-vr.js'; import { wanted as viteOk, early as viteEarly, take as viteTake, town as viteTown } from './ville-vite.js'; import { makeWait } from './ville-attente.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
-import { PHONE, OLD, MID, POCKET, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed, hurry, later, late } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
+import { HAND, IPHONE15, OLD, MID, POCKET, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed, hurry, later, late } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
 import { mount as mountPeopleRoom } from './people-room.js';   /* the dressing room with realistic people */
 
@@ -929,7 +929,7 @@ function bake(w, h, draw, opts) {
   tex.anisotropy = MAX_ANISO;
   /* Dec 2026: on a phone a picture never painted again (free), or one only ever laid down again as it is (late: a wall and its window), keeps no canvas at all:
      it is painted when the chip asks for it, by the same hand, and goes from the chip when it is not looked at (lean.js, later) */
-  if (opts && (opts.free || opts.late) && PHONE) { tex.userData.full = true;   /* (at the size it was painted: these were sized for a phone already) */ later(tex, cv, draw); if (late(tex)) return tex; }
+  if (opts && (opts.free || opts.late) && HAND) { tex.userData.full = true;   /* (at the size it was painted: these were sized for a phone already) */ later(tex, cv, draw); if (late(tex)) return tex; }
   if (opts && opts.free) tex.onUpdate = () => { tex.onUpdate = null; cv.width = cv.height = 1; };
   return tex;
 }
@@ -1636,7 +1636,7 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
 lighter(renderer); winterRich(THREE);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
-  TOUCH ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));
+  TOUCH && !IPHONE15 ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));   /* an iPhone 15 or newer: the computer's (full quality, lean.js) */
 renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */
 renderer.toneMapping = THEME.toneMapping === 'aces' ? THREE.ACESFilmicToneMapping
                      : THEME.toneMapping === 'agx' ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
@@ -3574,7 +3574,7 @@ function enterSpace(id) {
     talkEnd(); document.getElementById('word').hidden = true;
     company.goto(id);
     hudText();
-    if (PHONE) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root), ...(OLD ? Object.entries(built).filter(([k, q]) => q !== space && k !== 'ville').map(([, q]) => q.group) : [])]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
+    if (HAND) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root), ...(OLD ? Object.entries(built).filter(([k, q]) => q !== space && k !== 'ville').map(([, q]) => q.group) : [])]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
     fadeTo(0);
   });
 }
@@ -3666,7 +3666,7 @@ setInterval(() => {
   fadeTo(1, () => setTimeout(() => { if (inSpace && spaceId === 'ville') rebuildPlaces(); fadeTo(0); }, 60));
 }, 500);
 function finishLeave(going, now) {
-  if (PHONE) unstow();
+  if (HAND) unstow();
   {
     inSpace = false; if (toolsOut) { toolsOut = false; for (const w of [miniPanel, miniRemote, rayUsers]) if (w && w.setOpen) w.setOpen(false); }
     grabbed = null;
@@ -3679,11 +3679,11 @@ function finishLeave(going, now) {
        dressing room) is kept, but its pictures leave the chip until you come back. The street itself stays: it is where everybody returns.
        Pluuume and the six classrooms keep exactly what they had: taken down on phones (the classrooms), pictures off the chip on the old iPads. */
     { const CLASS = ['flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq'], k = [...PASSING, 'pub'].find(q => built[q] === going), mine = going === built.pluuume;
-      if (k && (PHONE || !CLASS.includes(k))) { delete built[k]; setTimeout(() => dismantle(going.group), 0); }
+      if (k && (HAND || !CLASS.includes(k))) { delete built[k]; setTimeout(() => dismantle(going.group), 0); }
       else if (!k && going !== built.ville && (OLD || !mine)) shed(going.group);
       /* Dec 2026: on a phone the street stays, but its pictures leave the chip while you are in a room or back in the studio (a hundred megabytes and more);
          they come back as they are looked at, behind the dark, when you return */
-      else if (PHONE && going === built.ville) { shed(going.group); if (going.lighten) going.lighten(); } }
+      else if (HAND && going === built.ville) { shed(going.group); if (going.lighten) going.lighten(); } }
     arm(orbs(going).map(n => n.mesh), false);
     arm(faces(going), false);
     arm(pads(going), false);
@@ -4940,7 +4940,7 @@ function ownBody(t, dt, force) { const want = !ownElsewhere() && mode !== 'gate'
   bodyG.quaternion.identity(); bodyG.position.x = bodyG.position.z = 0;
   bodyG.position.y = flying() ? rig.position.y - .4 : floorY(); if (phone.selfie) { camera.updateMatrixWorld(); reach.position.set(.3, -.28, -.62).applyMatrix4(camera.matrixWorld); reach.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion())); reach.updateMatrixWorld(); } if (force || t !== ownAt) { ownAt = t; bodyG.updateMatrixWorld(true); ownMe.update(t, dt); }
   const tk = ownTrick(); if (tk && (tk.rx || tk.ry || tk.rz)) { const h = head(), e = new THREE.Euler().setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'), y0 = new THREE.Quaternion().setFromAxisAngle(UP, e.y), q = y0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tk.rx, tk.ry, tk.rz, 'YXZ'))).multiply(y0.clone().invert()), c = new THREE.Vector3(h.x, rig.position.y + (camera.position.y || 1.6) * .56, h.z), o = bodyG.position.clone(); bodyG.quaternion.copy(q); bodyG.position.copy(o).sub(c).applyQuaternion(q).add(c); bodyG.updateMatrixWorld(true); } }
-const PHONE_LITE = matchMedia('(pointer: coarse)').matches;
+const PHONE_LITE = matchMedia('(pointer: coarse)').matches && !IPHONE15;   /* not an iPhone 15 or newer: it gets the full lab (lean.js) */
 /* the little sounds of the phone */
 function phoneSound(name) { try { const A = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()), n = (f, at, d, v, type = 'sine') => { const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .03); };
   if (name === 'send') { n(660, 0, .12, .07); n(990, .07, .16, .06); } else if (name === 'msg') { n(880, 0, .2, .1); n(1320, .12, .34, .09); } else if (name === 'ring') [0, .18, .36, .9, 1.08, 1.26].forEach((a, i) => { n([784, 988, 1175][i % 3], a, .22, .13, 'triangle'); n([392, 494, 587][i % 3], a, .22, .06); }); else if (name === 'wait') n(425, 0, 1.1, .05); else if (name === 'shutter') { const b = A.createBuffer(1, A.sampleRate * .09, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / d.length * 7) * (i < d.length * .4 || i > d.length * .6 ? 1 : .1); const q = A.createBufferSource(), g = A.createGain(); g.gain.value = .25; q.buffer = b; q.connect(g).connect(A.destination); q.start(); } } catch (_) {} }
