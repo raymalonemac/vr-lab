@@ -10,6 +10,7 @@
    It never touches you, your view is never moved, and the ropes in front of it
    sink into the floor while it is awake, so that it walks through nothing.
    --------------------------------------------------------------------------- */
+import { packed } from './ktx.js';
 import { readKind, skinOf } from './dino-kind.js';
 import { makeSpit, holdsOf } from './dino-spit.js';
 import { rigOf, bodyOf, pose, reachFor, clamp, ease, to, turn } from './dino-rig.js';
@@ -24,8 +25,8 @@ export function museumDino({ THREE, group, camera, renderer, low, keys, ticks, s
   const open = (st, t) => { h.st = st; h.at = t; h.said = 0; };
 
   /* ---- a body: its mesh, and a line of gold where one turns into the other ---- */
-  const tl = new THREE.TextureLoader(), sz = lite ? '-s' : '';
-  const body = async (name, living) => { const [K, map, relief] = await Promise.all([readKind(THREE, name, BASE), tl.loadAsync(new URL(name + sz + '.webp', BASE).href), tl.loadAsync(new URL(name + '-n' + sz + '.webp', BASE).href)]); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = relief.anisotropy = lite ? 4 : 8;
+  const tl = new THREE.TextureLoader(), sz = lite ? '-s' : '', pic = async (n, lin) => (await packed(new URL(n + '.ktx2', BASE).href, 0, lin)) || tl.loadAsync(new URL(n + '.webp', BASE).href)   /* Dec 24, 2026: packed for the chip (ktx.js), a quarter of the weight; the .webp where that cannot be had */;
+  const body = async (name, living) => { const [K, map, relief] = await Promise.all([readKind(THREE, name, BASE), pic(name + sz), pic(name + '-n' + sz, true)]); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = relief.anisotropy = lite ? 4 : 8;
     const skin = skinOf(THREE, K, { env: ENV, map, relief, rows: 1 }), draw = {};
     for (const m of [skin.near, skin.spit]) { const f = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = sh => { f(sh); sh.uniforms.uEdge = uEdge; sh.uniforms.uGlow = uGlow; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uEdge, uGlow;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       float rag = vBind.x + .16 * sin(vBind.y * 9. + vBind.z * 5.) + .1 * sin(vBind.z * 17. - vBind.y * 13.) - uEdge; if (${living ? 'rag > 0.' : 'rag < 0.'}) discard;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * (vec3(1., .62, .18) * 2.6 * exp(-abs(rag) * 3.2) + vec3(.22, .13, .03) * exp(-abs(rag) * .7));'); }; m.customProgramCacheKey = () => key + 'm' + living; }

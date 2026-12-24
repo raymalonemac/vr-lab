@@ -8,7 +8,7 @@
    same number of dots.
 
      setRenderer(renderer)       once, from index.html
-     await packed(url, drop)     the picture, or null if it cannot be had this way
+     await packed(url, drop, linear)   the picture (linear: a relief map, not colours), or null if it cannot be had this way
                                  (the caller then loads its .webp as before);
                                  drop: how many of its largest sizes to leave out
                                  (a phone or a Quest 2 takes it at half size)
@@ -23,8 +23,8 @@ let REN = null, K = null, making = null, busy = 0, idle = 0, off = !!(globalThis
 export const setRenderer = r => { REN = r; };
 const loader = () => making || (making = import('./essai/lib/KTX2Loader.js').then(({ KTX2Loader }) => { K = new KTX2Loader().setTranscoderPath(here('essai/lib/')).detectSupport(REN).setWorkerLimit(2); return K; }));
 const rest = () => { clearTimeout(idle); idle = setTimeout(() => { if (busy || !K) return; try { K.dispose(); } catch (_) {} K = null; making = null; }, 12000); };
-export async function packed(url, drop = 0) { if (off || !REN) return null; busy++; clearTimeout(idle);
+export async function packed(url, drop = 0, linear = false) { if (off || !REN) return null; busy++; clearTimeout(idle);
   try { const k = await loader(), t = await k.loadAsync(url); if (!t || !t.isCompressedTexture || !t.mipmaps || !t.mipmaps.length) { if (t) t.dispose(); return null; }
     const n = Math.min(drop, t.mipmaps.length - 1); if (n > 0) { t.mipmaps = t.mipmaps.slice(n); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; }
-    t.colorSpace = SRGBColorSpace; t.onUpdate = () => { t.onUpdate = null; for (const m of t.mipmaps) m.data = null; };   /* once the chip has it, the page keeps none of it */ return t; }
+    if (!linear) t.colorSpace = SRGBColorSpace; t.onUpdate = () => { t.onUpdate = null; for (const m of t.mipmaps) m.data = null; };   /* once the chip has it, the page keeps none of it */ return t; }
   catch (e) { console.warn('ktx', url, e); return null; } finally { busy--; if (!busy) rest(); } }
