@@ -158,18 +158,21 @@ export function cityCar(K) {
       const back = D.v < -.05 || (Math.abs(D.v) <= .05 && thr < -.05); if (back && Math.abs(th) > Math.PI / 2) th = wrap(th - Math.PI); else if (Math.abs(th) > 2.6) k = 0; if (back) th = -th; }
     D.gw += (k - D.gw) * (1 - Math.exp(-dt / .15)); const a = Math.abs(th) - .045;   /* a head is never quite still: nothing under two or three degrees counts */
     return a <= 0 ? 0 : -Math.sign(th) * Math.min(1, a * 2.2) * D.gw; };
-  const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent;
+  /* Dec 24, 2026: RAY'S SPEEDS at the wheel, 8, 20 or 100 times (the keys he has in the drone; index.html sets ride.turbo, for him alone). It gets that much
+     faster and picks up that much quicker, and still turns as it does at its own speed, so it can be steered. Everybody else: once, as ever. */
+  let TX = 1; const rayX = () => (TX > 1 && K.isRay && K.isRay() ? TX : 1);
+  const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent, RX = rayX();
     if (wantOut) { wantOut = false; return leave(); }
     /* the stick that drives also steers, and a thumb pushed forward always leans a little: nothing sideways counts until it is meant */
     const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), raw = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0), sIn = Math.sign(raw) * Math.min(1, Math.abs(raw)) ** 1.5;   /* a small push, a small turn */
-    const thr = inp.f || 0, stS = Math.max(-1, Math.min(1, sIn)), st = Math.max(-1, Math.min(1, stS + look(thr, dt))), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), PK_ = K.parkAt, vmax = inTown(D.x, D.z) ? 12 : PK_ && Math.hypot(D.x - PK_.x, D.z - PK_.z) < PK_.r + 12 ? 10 : road ? 50 : 20;   /* gently in town (about 45 km/h); out on the country roads it can run */
-    if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
+    const thr = inp.f || 0, stS = Math.max(-1, Math.min(1, sIn)), st = Math.max(-1, Math.min(1, stS + look(thr, dt))), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), PK_ = K.parkAt, vmax = (inTown(D.x, D.z) ? 12 : PK_ && Math.hypot(D.x - PK_.x, D.z - PK_.z) < PK_.r + 12 ? 10 : road ? 50 : 20) * RX;   /* gently in town (about 45 km/h); out on the country roads it can run */
+    if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt * RX; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt * RX; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt * RX);
     if (typeof D.y === 'number' && !inTown(D.x, D.z)) { if (Math.abs(thr) < .05 && Math.abs(D.v) < 1) D.v = 0; else D.v -= 5 * Math.sin(D.grade || 0) * dt; }   /* uphill is slower, downhill quicker; standing still, it stays */
-    if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt); if (D.v < -6) D.v = -6;
-    D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .24 : .14))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), want = -Math.tan(ang) * D.v / 2.8, most = 6.5 / Math.max(4, Math.abs(D.v));   /* it never turns harder than it can hold the road, and eases into the turn and out of it */
+    if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt * RX); if (D.v < -6 * RX) D.v = -6 * RX; const vs = D.v / RX;   /* vs: the speed it turns by, its own */
+    D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .24 : .14))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(vs) * .11)), want = -Math.tan(ang) * vs / 2.8, most = 6.5 / Math.max(4, Math.abs(vs));   /* it never turns harder than it can hold the road, and eases into the turn and out of it */
     D.w = (D.w || 0) + (Math.max(-most, Math.min(most, want)) - (D.w || 0)) * (1 - Math.exp(-dt / .2)); if (!st && Math.abs(D.w) < .002) D.w = 0; const dpsi = D.w * dt; D.yaw += dpsi;
     /* your view is turned only by what the stick (or the keys, or the thumb pad) asked for, as before: what the eyes asked for turns the car under you, until its nose is where you look */
-    D.sS += (stS - D.sS) * (1 - Math.exp(-dt / (stS ? .24 : .14))); if (!stS && Math.abs(D.sS) < .02) D.sS = 0; const angS = D.sS * (.5 / (1 + Math.abs(D.v) * .11)), wantS = -Math.tan(angS) * D.v / 2.8;
+    D.sS += (stS - D.sS) * (1 - Math.exp(-dt / (stS ? .24 : .14))); if (!stS && Math.abs(D.sS) < .02) D.sS = 0; const angS = D.sS * (.5 / (1 + Math.abs(vs) * .11)), wantS = -Math.tan(angS) * vs / 2.8;
     D.wS += (Math.max(-most, Math.min(most, wantS)) - D.wS) * (1 - Math.exp(-dt / .2)); if (!stS && Math.abs(D.wS) < .002) D.wS = 0; const dview = D.wS * dt;
     if (xr()) rig.rotation.y += dview; else if (K.setYaw) { const y = rig.rotation.y + dview; K.setYaw(y); rig.rotation.y = y; }
     let nx = D.x - Math.sin(D.yaw) * D.v * dt, nz = D.z - Math.cos(D.yaw) * D.v * dt;
@@ -196,6 +199,6 @@ export function cityCar(K) {
     /* left far from anyone for a while, it goes home */
     /* it stays where it was left, so you can get back in and drive home */ });
   const come = (x, z, yaw) => { if (D.on) return; Object.assign(D, { x, z, yaw, v: 0, pitch: 0, roll: 0, door: 1 }); post.visible = false; pose(); draw(); gps(); };
-  return { model: () => { ghost(THREE, tilt, false); const c = car.clone(true); if (D.on) ghost(THREE, tilt, true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; const dead = []; c.traverse(o => { if (o.name === 'pink-car') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return c; }, come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
+  return { model: () => { ghost(THREE, tilt, false); const c = car.clone(true); if (D.on) ghost(THREE, tilt, true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; const dead = []; c.traverse(o => { if (o.name === 'pink-car') dead.push(o); }); dead.forEach(o => o.removeFromParent()); return c; }, come, out() { if (D.on) wantOut = true; }, ride: { get on() { return D.on; }, drive, noLift: true, get turbo() { return TX; }, set turbo(v) { TX = [8, 20, 100].includes(+v) ? +v : 1; }, hud: 'La voiture rose · manette gauche : avancer, reculer · manette droite : tourner · W A S D ou le pavé · l’écran du tableau de bord : radio et SORTIR', get state() { return D; } },
     reset() { if (D.on) leave(); D.x = HOME.x; D.z = HOME.z; D.yaw = HOME.yaw; D.pitch = D.roll = 0; pose(); post.visible = false; gps(); }, board, home: HOME, get spot() { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw), x = HOME.x + 2.3 * c, z = HOME.z - 2.3 * s;   /* on the sidewalk beside it */ return { x, z, yaw: Math.atan2(x - HOME.x, z - HOME.z) }; } };
 }
