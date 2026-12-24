@@ -8,17 +8,25 @@
    copies (drop), and a room left behind is taken down whole (dismantle).
    --------------------------------------------------------------------------- */
 import { ShaderLib } from 'three';
-export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
-/* An iPhone 15 or newer (Dec 24, 2026): it is given the townsfolk's pictures whole, as a computer is (people/crowd.js). Safari does not name the model, so it
-   is known by its screen: the 14 Pro and 14 Pro Max have the screens of the 15 and are counted in; the 16e has the screen of an iPhone 12 to 14 and is not. */
-export const IPHONE15 = PHONE && typeof navigator !== 'undefined' && /iPhone/.test(navigator.userAgent) && typeof screen !== 'undefined' && [393, 402, 420, 430, 440].includes(Math.min(screen.width, screen.height));
+/* HAND: held in the hand or on the lap and touched, a phone or a tablet, never a headset. It says how the lab is held and how memory is looked after
+   (a canvas let go once the chip has it, a place out of sight giving up its copies): never how much of the lab there is. */
+export const HAND = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
+/* An iPhone 15 or newer (Dec 24, 2026) is given the whole lab at full quality, as a computer or a Quest 3 is: every count, every size, every distance.
+   Safari does not name the model, so it is known by its screen: the 14 Pro and 14 Pro Max have the screens of the 15 and are counted in; the 16e has the
+   screen of an iPhone 12 to 14 and is not. The way back, should the page start closing: ?plein=0 in the address gives that phone the lighter lab again,
+   and it stays so on that phone (kept, since the lab reloads without its address) until ?plein=auto; ?plein=1 gives any phone or tablet the full lab,
+   to try it (never the old iPads of the light version). */
+const PLEIN = (() => { let v = null; try { const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('plein') : null, K = 'vrlab.plein'; if (q === '0' || q === '1') localStorage.setItem(K, q); else if (q !== null) localStorage.removeItem(K); v = localStorage.getItem(K); } catch (_) {} return v; })();
+export const IPHONE15 = HAND && !globalThis.vrOld && !globalThis.vrMid && PLEIN !== '0' && (PLEIN === '1' || (typeof navigator !== 'undefined' && /iPhone/.test(navigator.userAgent) && typeof screen !== 'undefined' && [393, 402, 420, 430, 440].includes(Math.min(screen.width, screen.height))));
+/* PHONE: a phone or a tablet that needs the lighter lab (every one of them but the iPhone 15 and newer). Whatever is fewer, smaller or nearer on a phone asks this */
+export const PHONE = HAND && !IPHONE15;
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
 /* A Quest 2, the light headset: it is as thrifty with its shapes as a phone (their numbers leave the page once the chip has them, corners are shared,
    normals and colours are small whole numbers). Nothing changes on screen. The Quest 3 is left as it was. Named by its browser; ?quality=low on a
    headset's browser stands in for it when testing. */
 export const HEADSET2 = typeof navigator !== 'undefined' && /OculusBrowser|Quest/.test(navigator.userAgent) && (/Quest (2|1)[;)]/.test(navigator.userAgent) || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('quality') === 'low'));
-export const THRIFT = PHONE || HEADSET2;
+export const THRIFT = HAND || HEADSET2;   /* nothing of this changes what is on the screen, so the iPhone 15 keeps it too */
 export const MID = PHONE && !!globalThis.vrMid;   /* the medium version, worked out at the same place */
 export const FLAT = PHONE && (!!globalThis.vrOld || !!globalThis.vrMid);   /* both: no photographs, plain colours (photo.js, photo-lay.js) */
 export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of index.html, before anything loads */
@@ -27,7 +35,7 @@ export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of in
    so whoever asked for it can still say how it repeats. Not for a picture that is painted again later (userData.keep). */
 /* A hand-held screen cannot show a shop front as finely as it is painted: it goes to the chip at about 70 % each way, half the weight.
    With every shop added to the street, full size had grown past what an iPhone allows, and a quick look around closed the page. */
-const less = (cv, t) => { const w = cv.width, h = cv.height, a = w * h; if (a < (FLAT ? 90000 : 200000) || t.userData.full) return null; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : MID ? Math.min(.5, Math.sqrt(200000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+const less = (cv, t) => { if (!PHONE) return null;   /* at full quality (an iPhone 15 or newer) a picture goes to the chip at the size it was painted */ const w = cv.width, h = cv.height, a = w * h; if (a < (FLAT ? 90000 : 200000) || t.userData.full) return null; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : MID ? Math.min(.5, Math.sqrt(200000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, c.width, c.height); return c; };
 const shrink = o => { const c = less(o.cv, o.t); if (c) o.t.image = c; };
 /* nothing anywhere goes to the chip wider than this on a phone */
@@ -41,7 +49,7 @@ const NONE = new Float32Array(0);
 export const POCKET = PHONE && (OLD || MID || Math.min(screen.width, screen.height) < 500);
 let wait = null; const sent = new WeakSet();   /* pictures whose canvas is gone for good: they live on the chip alone */
 const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); sent.add(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
-export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
+export function letGo(t, cv, renderer) { if (!HAND || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
 const each = (root, fn) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v && v.isTexture) fn(v, o, m); for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) fn(u.value, o, m); } });
 /* out of sight for now: the chip's copies go, and come back by themselves the next time it is looked at */
 /* Dec 2026: only a picture that can come back leaves the chip. One whose canvas was let go for good, or whose numbers were given up once sent (the ready-made
@@ -54,11 +62,11 @@ const canBack = t => { if (t.userData && t.userData.stay) return false; if (late
 export function shed(root) { const seen = new Set(), go = t => { if (t.isRenderTargetTexture || seen.has(t)) return; seen.add(t); if (!canBack(t)) return; const c = look(t); if (c && c.__back && c.width < 2) dead.add(t); t.dispose(); }; each(root, go);
   root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const t of hidden(m)) go(t); });
   root.traverse(o => { if (o.userData && o.userData.rest) o.userData.rest(); if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); return seen.size; }   /* on any machine: a place left behind. Its mirror's picture and its lamps' shadow sheets go too, and come back by themselves */
-export function drop(root) { return PHONE ? shed(root) : 0; }
+export function drop(root) { return HAND ? shed(root) : 0; }
 /* pictures painted once, in a place left for a while: folded away as small files, their canvases let go (a hundred megabytes for the
    studio alone), and painted back when you return. One that has been painted again since is never folded */
 const folded = new Map();
-export function stow(roots) { if (!PHONE) return; const L = new Set(); for (const root of roots) each(root, t => { const c = look(t); if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && t.version === 1 && !t.userData.keep && c.width * c.height > 60000 && !folded.has(t)) L.add(t); }); (async () => { for (const t of [...L].sort((a, b) => look(b).width * look(b).height - look(a).width * look(a).height)) { const c = look(t), v = t.version;   /* the heaviest first */ const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || t.version !== v || stow.back) { if (stow.back) return; continue; } folded.set(t, { b, w: c.width, h: c.height, c }); c.width = c.height = 1; } })(); stow.back = false; }
+export function stow(roots) { if (!HAND) return; const L = new Set(); for (const root of roots) each(root, t => { const c = look(t); if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && t.version === 1 && !t.userData.keep && c.width * c.height > 60000 && !folded.has(t)) L.add(t); }); (async () => { for (const t of [...L].sort((a, b) => look(b).width * look(b).height - look(a).width * look(a).height)) { const c = look(t), v = t.version;   /* the heaviest first */ const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || t.version !== v || stow.back) { if (stow.back) return; continue; } folded.set(t, { b, w: c.width, h: c.height, c }); c.width = c.height = 1; } })(); stow.back = false; }
 export async function unstow() { stow.back = true; await Promise.all([...folded].map(async ([t, o]) => { folded.delete(t); try { const i = await createImageBitmap(o.b); o.c.width = o.w; o.c.height = o.h; o.c.getContext('2d').drawImage(i, 0, 0); i.close(); t.dispose(); /* looked at meanwhile, it went to the chip one dot large: that copy goes */ t.needsUpdate = true; } catch (e) { console.warn('lean: a picture did not come back', e); } })); }
 /* THE PICTURES A MATERIAL WAS HANDED BEHIND THREE'S BACK (in onBeforeCompile: a wall's night lights, the rooms behind its windows, a ground's grain). Nothing
    that walks a place's materials could see them, so nothing ever took them off the chip: fifty of them stayed there for every town taken down. A material
@@ -101,7 +109,7 @@ export const crowded = t => lateOf.has(t) && lateMB > CAP * .7;
 export const late = t => lateOf.has(t);
 /* what it shows has changed (a score, a record): it is painted afresh, whole, the next time it is drawn. False if it is not one of these: paint it yourself */
 export const renew = t => { const R = lateOf.get(t); if (!R) return false; R.must = true; t.dispose(); return true; };
-const CAP = OLD ? 40 : MID ? 56 : POCKET ? 84 : 120;
+const CAP = OLD ? 40 : MID ? 56 : POCKET ? 84 : PHONE ? 120 : 240;   /* (at full quality each picture weighs twice as much: as many of them at once as a tablet keeps) */
 /* a new frame: those whose turn it is are taken off the chip, to be painted whole when this frame asks for them; now and then, a look at what the chip holds */
 const turn = () => { for (const R of fresh) R.go = false; fresh.length = 0; for (let k = dark ? 24 : 2; k > 0 && queue.length; k--) { const R = queue.shift(); R.wait = false; if (!lateOf.has(R.t)) continue; R.go = true; fresh.push(R); R.t.dispose(); } if (lateMB > CAP && ++frames % 45 === 0) trim(); };
 /* three is listened to at two doors: a frame is drawn, a picture is bound. After a long sleep the second door is a new one */
@@ -124,12 +132,12 @@ const enrol = (t, cv, R) => { const w = cv.width, h = cv.height, th = document.c
   Object.defineProperty(src, 'data', { configurable: true, enumerable: true, get() { return peek ? R.cur || cv : offer(R); }, set(v) { Object.defineProperty(src, 'data', { value: v, writable: true, configurable: true, enumerable: true }); lateOf.delete(t); } });   /* given another picture outright: it is an ordinary one again */
   t.onUpdate = () => took(R); t.addEventListener('dispose', () => { lateMB -= R.mb; R.mb = 0; R.whole = false; }); return t; };
 /* t: a picture whose canvas cv has just been painted by draw(ctx, w, h), which can paint it again at any time */
-export function later(t, cv, draw) { if (!PHONE || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined' || cv.width * cv.height < 4096) return t; tap(); return enrol(t, cv, { draw }); }
+export function later(t, cv, draw) { if (!HAND || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined' || cv.width * cv.height < 4096) return t; tap(); return enrol(t, cv, { draw }); }
 /* a picture made here and now by draw(ctx, w, h), which can paint it again at any time: on a phone nothing of it is kept but that way (later); on other machines
    its canvas goes once the chip has it */
 export function picture(THREE, w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); later(t, cv, draw); if (!lateOf.has(t)) once(t); return t; }
 /* several pictures painted by the one stroke (a wall and its lights at night): list = [[t, cv], …], draw(ctx1, ctx2, …) paints them all */
-export function laterAll(list, draw) { if (!PHONE || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined') return false; tap(); const group = list.map(() => ({ draw })); list.forEach(([t, cv], i) => { group[i].group = group; enrol(t, cv, group[i]); }); return true; }
+export function laterAll(list, draw) { if (!HAND || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined') return false; tap(); const group = list.map(() => ({ draw })); list.forEach(([t, cv], i) => { group[i].group = group; enrol(t, cv, group[i]); }); return true; }
 if (typeof globalThis !== 'undefined') globalThis.vrLate = () => { let n = 0, on = 0, whole = 0, small = 0; for (const w of lateAll) { const t = w.deref(), R = t && lateOf.get(t); if (R) { n++; small += R.th.width * R.th.height * 4 / 1e6; if (R.mb) { on++; if (R.whole) whole++; } } } return { n, on, whole, mb: Math.round(lateMB), cap: CAP, waiting: queue.length, painted, trimmed, small: Math.round(small) }; };
 
 /* A PICTURE PAINTED ONCE AND FOR ALL (a sign, a runway, a sheet of wings): when the chip has taken it, its canvas is let go, the same weight again
