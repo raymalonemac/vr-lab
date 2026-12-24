@@ -1807,7 +1807,7 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-lighter(renderer); setKtx(renderer); winterRich(THREE);
+renderer.debug.checkShaderErrors = false;   /* Dec 24, 2026: asking each shader whether it went well makes the page wait for it, one at a time (an eighth of the town's making); a shader that fails still says so in the console of a browser that is being looked at */ lighter(renderer); setKtx(renderer); winterRich(THREE);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH && !IPHONE15 ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));   /* an iPhone 15 or newer: the computer's (full quality, lean.js) */
 renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */
@@ -3736,7 +3736,7 @@ function enterSpace(id) {
      starts inside a user gesture, and by the time the fade has finished
      this call stack — the press — is long gone. */
   if (!built[id] && (OLD || MID)) { drop(room); plinths.forEach(q => drop(q.root)); }   /* two gigabytes for everything: the studio makes room first */
-  if (!built[id]) built[id] = SPACES[id]();
+  const fresh = !built[id]; if (fresh) built[id] = SPACES[id]();
   space = built[id]; spaceId = id;
   toolsOut = false; radio.wasOn = radio.playing; if (radio.playing) radioStop();   /* each space has its own sound */
   space.arm().catch(() => {}); hush(true);   /* Dec 2026: armed in the press, but heard only once the place is seen */
@@ -3759,7 +3759,12 @@ function enterSpace(id) {
     company.goto(id);
     hudText();
     if (HAND) { drop(room); plinths.forEach(q => drop(q.root)); setTimeout(() => { if (inSpace) stow([room, ...plinths.map(q => q.root), ...(OLD ? Object.entries(built).filter(([k, q]) => q !== space && k !== 'ville').map(([, q]) => q.group) : [])]); }, 2500); }   /* the studio is out of sight: it comes back by itself when looked at */
-    fadeTo(0);
+    /* Dec 24, 2026: A NEW ROOM'S SHADERS ARE MADE BEHIND THE CARD, all at once and off the page's own thread where the browser can (a Quest; a computer), before the
+       room is shown. A room has some fifty of them, and they used to be made one by one in the first picture drawn, which froze everything for seconds. The town does
+       this in its own way (ville-vite.js). Never waited for more than six seconds */
+    const here = space, show = () => { if (inSpace && space === here) fadeTo(0); };
+    if (fresh && !here.whenWhole && !(OLD || MID)) { let done = false; const go = () => { if (done) return; done = true; if (inSpace && space === here) here.group.visible = true; show(); }; try { const p = renderer.compileAsync(here.group, camera, scene); here.group.visible = false; p.then(go, go); setTimeout(go, 6000); } catch (e) { console.warn('warm', e); go(); } }
+    else show();
   });
 }
 
