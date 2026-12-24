@@ -9,8 +9,9 @@
      parts.rink.ride                    like the bicycle's: { on, drive, hud, state }
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
-import { PHONE, POCKET, OLD, FLAT } from './lean.js';
+import { PHONE, POCKET, OLD, FLAT, HAND } from './lean.js';
 import { snowy, festive } from './season.js';
+import { makeMirror } from './studio.js';
 import { photo } from './photo.js';
 import { block } from './soft.js';
 import { crowd, MEN, WOMEN, KIDS } from './people/crowd.js';
@@ -41,7 +42,22 @@ export function cityRink(K) {
     const n = lite ? 64 : 128, p = [0, 0, 0], u = [.5, .5], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * P * 2, [x, z] = on(a, 1.03); p.push(x - R.x, 0, z - R.z); u.push(.5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5); if (i) ix.push(0, i + 1, i); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); t.anisotropy = 8;
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: snow ? .13 : .5, metalness: snow ? .12 : 0, envMap: K.ENV, envMapIntensity: snow ? 1.3 : .5 })); m.position.set(R.x, Y0, R.z); m.renderOrder = 1; m.name = 'ice'; root.add(m);
-    /* Dec 2026: the ice no longer mirrors the village (one true mirror only, the dressing room's): it keeps its own sheen */ }
+    /* Dec 24, 2026: the ice mirrors again, as he asked (it had stopped with the rule of one true mirror). Real reflections (not on a Quest 2; lighter on
+       anything held in the hand, where the full ones once made an iPhone start the page again): the village, the tree, the lamps and the skaters, drawn out downwards by the ice into long soft
+       streaks, sharp only where something touches it. Only this little place is drawn again, not the town. */
+    if (snow && !low) { const mir = makeMirror(THREE, renderer, 1, 1, 1, HAND ? .32 : .55, { light: HAND }), U = { ...mir.material.uniforms, ice: { value: t }, lit: { value: new THREE.Color(1, 1, 1) }, glow: { value: 1 } }; mir.material.dispose(); mir.geometry.dispose(); mir.geometry = new THREE.CircleGeometry(1, 128);
+      mir.material = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'uniform mat4 textureMatrix; varying vec4 vM; varying vec3 vW; varying vec2 q; void main() { q = uv; vM = textureMatrix * vec4(position, 1.); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: `#define TAPS ${HAND ? 5 : 12}
+          uniform sampler2D tMirror, ice; uniform vec3 lit; uniform float glow; varying vec4 vM; varying vec3 vW; varying vec2 q; float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
+          void main() { vec2 m = vM.xy / vM.w; vec3 V = cameraPosition - vW; float far = length(V), fr = pow(1. - clamp(normalize(V).y, 0., 1.), 3.); vec3 base = texture2D(ice, vec2(q.x, 1. - q.y)).rgb; float scr = dot(base, vec3(.33)); vec2 wob = (vec2(n(vW.xz * 5.), n(vW.xz * 1.6 + 9.)) - .5) * vec2(.012, .02);
+            vec3 sharp = texture2D(tMirror, m + wob * .35).rgb, smear = vec3(0.); float k = 0., sp = clamp(1.6 / far, .035, .2), j = h(gl_FragCoord.xy) / float(TAPS); for (int i = 0; i < TAPS; i++) { float u = (float(i) / float(TAPS) + j), w = 1. - .7 * u; vec3 c = texture2D(tMirror, m + vec2(wob.x * (1. + u) + (h(vec2(float(i), 3.)) - .5) * .006, (u - .25) * sp)).rgb; smear += min(c, vec3(6.)) * w; k += w; } smear /= k;
+            vec3 r = mix(smear, sharp, .30); r = mix(r, r * r * 1.15, .25 * glow); float f = (.34 + .58 * fr) * (1. - smoothstep(.60, .95, scr) * .55); vec3 c = base * lit * mix(1., .62, f) ; gl_FragColor = vec4(mix(c, r, f) + r * r * .05, 1.);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }` });
+      mir.rotation.x = -P / 2; mir.scale.set(R.rx * 1.03, R.rz * 1.03, 1); mir.position.set(R.x, Y0 + .004, R.z); mir.renderOrder = 1; root.add(mir); m.visible = false; const draw = mir.onBeforeRender, hid = []; let was = false;
+      mir.onBeforeRender = (r2, sc, cm) => { hid.length = 0; for (const o of group.children) if (o !== root && o.visible && !o.isLight && o !== K.dayBits.sky && !o.userData.halo) { hid.push(o); o.visible = false; } draw(r2, sc, cm); for (const o of hid) o.visible = true; };
+      ticks.push(() => { const d = !K.isDay || K.isDay(); if (d !== was) { was = d; U.lit.value.set(d ? '#eef8fa' : '#33505f'); U.glow.value = d ? .4 : 1; } const e = camera.getWorldPosition(mirAt), near = Math.hypot(e.x - R.x, e.z - R.z) < 75; mir.visible = near; m.visible = !near; }); } }
 
   /* ---- the edge: snow pushed aside by the shovel, open where you come in ---- */
   const GATE = .5, gap = a => Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE)));
@@ -101,10 +117,10 @@ export function cityRink(K) {
   b.into(root, mats);
 
   /* ---- the skaters ---- */
-  const folk = crowd({ THREE, parent: root, camera, low }), N = FLAT ? 2 : low ? 3 : POCKET ? 4 : PHONE ? 6 : 14, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
-  for (let i = 0; i < N; i++) { const lane = i % 4, kid = /^k/.test(ids[i]); team.push({ id: ids[i], lane, k: [.84, .68, .52, .36][lane], a: (i / N + lane * .07) * P * 2 * 1.618, v: [2.15, 1.85, 1.5, 1.2][lane] * (kid ? .85 : 1), ph: r() * 6, spin: i === 3 && !low, kid }); }
+  const folk = crowd({ THREE, parent: root, camera, low }), N0 = FLAT ? 2 : low ? 3 : POCKET ? 4 : PHONE ? 6 : 14, N = Math.max(1, Math.round(N0 * .7))   /* Dec 24, 2026: three in ten fewer on the ice, and round it */, team = [], ids = [...WOMEN, ...KIDS, ...MEN].map(i => [r(), i]).sort((p, q) => p[0] - q[0]).map(q => q[1]), cam = new THREE.Vector3(); let out = false;
+  for (let i = 0; i < N; i++) { const lane = i % 4, kid = /^k/.test(ids[i]); team.push({ id: ids[i], lane, k: [.84, .68, .52, .36][lane], a: (i / N + lane * .07) * P * 2 * 1.618, v: [2.15, 1.85, 1.5, 1.2][lane] * (kid ? .85 : 1), ph: r() * 6, spin: i === 3 && !low, kid }); } for (let i = N; i < N0; i++) r();   /* the run of numbers stays where it was for what is made after */
   const mates = []; team.forEach((m, i) => { if (i && i % 3 === 1 && !low && !m.spin && !team[i - 1].spin && !team[i - 1].with) { const o = team[i - 1]; m.with = o; m.hand = -1; o.hand = 1; } });   /* some go two by two */
-  const stand = [[1.25, 1.12], [1.37, 1.14], [-.2, 1.13], [P - .55, 1.13], [P - .66, 1.15], [-1.35, 1.2], [-1.48, 1.22]].slice(0, FLAT ? 1 : low ? 2 : POCKET ? 3 : PHONE ? 4 : 7);
+  const stand = [[1.25, 1.12], [1.37, 1.14], [-.2, 1.13], [P - .55, 1.13], [P - .66, 1.15], [-1.35, 1.2], [-1.48, 1.22]].slice(0, Math.max(1, Math.round((FLAT ? 1 : low ? 2 : POCKET ? 3 : PHONE ? 4 : 7) * .7)));
   const come = () => { out = true; team.forEach((m, i) => { m.p = folk.add(m.id, { x: R.x, y: Y0, z: R.z, mode: 'skate', v: m.v, seed: r(), arms0: m.kid ? 1 : r(), scale: m.kid ? 1.1 : 1, hand: m.hand, noLook: true, skates: snow ? 'ice' : 'roll', wrap: snow ? filmOf(i, m.id) : undefined }); }); stand.forEach(([a, k], i) => { const id = ids[(N + i) % ids.length], [x, z] = on(a, k); folk.add(id, { x, y: H(x, z), z, yaw: Math.atan2(R.x - x, R.z - z) + (i % 2 ? .6 : -.5), mode: 'stand', style: i % 4, talk: i % 2 === 0, seed: r(), wrap: snow ? { ...filmOf(i + 2, id), boot: '#241a14' } : undefined }); }); };
   const S = { on: false, quit: false, x: 0, z: 0, yaw: 0, vx: 0, vz: 0, v: 0, roll: 0, steer: 0, hx: 0, hz: 0, headY: 1.5, t: 0, k: .5 };
   ticks.push((t, dt) => { dt = Math.min(dt, .1); camera.getWorldPosition(cam); const d = Math.hypot(cam.x - R.x, cam.z - R.z); root.visible = d < 620; if (!out && d < 130) come(); else if (out && d > 190) { out = false; folk.clear(); for (const m of team) m.p = null; } if (!out) return;
