@@ -541,7 +541,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v522</span>
+    <span id="t-ver">v523</span>
   </div>
 </div>
 
@@ -5243,13 +5243,17 @@ const IDLE = { limit: 120000, warn: 20000, at: performance.now() }, idleEl = doc
 const here = () => { IDLE.at = Date.now(); if (!idleEl.hidden) idleEl.hidden = true; };
 IDLE.at = Date.now();
 for (const e of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'keydown', 'wheel', 'input']) addEventListener(e, () => { if (Date.now() - IDLE.at < IDLE.limit) here(); }, { capture: true, passive: true });
+/* Dec 2026: a rocket counting down, going up and coming back to be caught is close to three minutes with nothing to touch. Whoever stands at the
+   launch base while that is going on is watching, not gone: the lab used to send them back to its front page in the middle of the show, which
+   looked like a crash. Once the show is over the two minutes run as everywhere else. */
+const _il = new THREE.Vector3(), atLaunch = () => { try { const b = inSpace && spaceId === 'ville' && space && space._parts && space._parts.base, at = b && space._K && space._K.baseAt; if (!b || !b.now || !at) return false; const T = b.now(); if (!(T >= 0 && T < 170)) return false; _il.copy(_ip); space.group.worldToLocal(_il); return Math.hypot(_il.x - at.x, _il.z - at.z) < 700; } catch (_) { return false; } };
 function idleTick() {
   if (mode !== 'desktop' && mode !== 'vr') { IDLE.at = Date.now(); if (!idleEl.hidden) idleEl.hidden = true; return; }
   if (letGoIdle) return;
   const gone = Date.now() - IDLE.at;
   if (gone < IDLE.limit) {
     camera.getWorldPosition(_ip); camera.getWorldQuaternion(_iq);
-    let busy = _ip.distanceTo(_ip0) > .05 || _iq.angleTo(_iq0) > .035 || inJail();   /* nobody is let go for sitting still in a cell */
+    let busy = _ip.distanceTo(_ip0) > .05 || _iq.angleTo(_iq0) > .035 || inJail() || atLaunch();   /* nobody is let go for sitting still in a cell, or for watching a rocket */
     if (mode === 'vr') for (const s of (renderer.xr.getSession() || { inputSources: [] }).inputSources) if (s.gamepad && (s.gamepad.buttons.some(b => b.pressed) || s.gamepad.axes.some(a => Math.abs(a) > .3))) busy = true;
     if (busy) { _ip0.copy(_ip); _iq0.copy(_iq); here(); return; }
     const left = Math.ceil((IDLE.limit - gone) / 1000); idleEl.hidden = left * 1000 > IDLE.warn;
