@@ -541,7 +541,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v523</span>
+    <span id="t-ver">v524</span>
   </div>
 </div>
 
@@ -3183,7 +3183,7 @@ const notYet = () => { clickSound(); const n = Math.ceil((jail.until - Date.now(
 let metroStop = 'centre'; const goDown = id => { metroStop = id; hopTo('metro'); }, goUp = id => { const v = built.ville || (built.ville = SPACES.ville()); v.arriveAt(v.surface(id)); hopTo('ville'); };
 /* you arrive downtown; the old landing room is behind the studio's door (add ?lab to the address to arrive there instead) */
 const LAND = new URLSearchParams(location.search).has('lab') ? null : 'ville';
-const landDowntown = () => { if (voixMine() || window.vrCarried) return;   /* Ray always starts in his studio */
+const landDowntown = () => { if (window.vrCarried) return;   /* Dec 24, 2026: Ray lands in town as everybody does, on the pavement before the drone's alley (he used to start in his studio, which is still behind its door and on the map) */
   if (LAND && SPACES[LAND] && !inSpace) { showLab(false); cover(LAND, !!built[LAND]);   /* dark at once: the studio is never seen on the way to the street */
     const go = () => { if (!inSpace) enterSpace(LAND); }; if (renderer.xr.isPresenting) setTimeout(go, 60); else painted(go); } };
 /* what every room behind a street door is given: its door leads back to the street, and its seats can be sat on */
@@ -4599,7 +4599,7 @@ function enterDesktop(byItself) {
   if (company.live && !company.voiceOn && byItself !== true) company.startVoice();
   mode = 'desktop'; whoCame();
   company.enter();                  /* past the front page: now the relay may say somebody came in */
-  if (window.vrCut) vrCut(); if (OLD || MID) { if (voixMine()) unstow(); }   /* his studio's pictures come back for him */
+  if (window.vrCut) vrCut(); if ((OLD || MID) && !LAND) { if (voixMine()) unstow(); }   /* his studio's pictures come back for him, when it is the studio he arrives in (?lab) */
   gate.classList.add('gone');
   hud.classList.add('on');
   camera.position.set(0, EYE, 0);
