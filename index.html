@@ -245,6 +245,19 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #btn-up { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); }
   #btn-down { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
   #btn-up[hidden], #btn-down[hidden] { display: none; }
+  /* in an aeroplane: three more controls to the left of those two, under the same thumb. The flaps (a notch further at each press), the brakes (held), and the throttle, a lever that stays where the thumb leaves it */
+  #btn-flaps, #btn-brake, #gaz { position: absolute; padding: 0; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 1.1; }
+  #btn-flaps, #btn-brake { right: calc(178px + env(safe-area-inset-right, 0px)); width: 68px; height: 74px; border-radius: 20px; display: grid; place-items: center; align-content: center; gap: 2px; }
+  #btn-flaps { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); } #btn-brake { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); } #btn-flaps b { font-size: 26px; line-height: 1; font-weight: 800; }
+  body #btn-brake.on, body.studio #btn-brake.on { color: #fff; background: #d8382c; }
+  #gaz { right: calc(110px + env(safe-area-inset-right, 0px)); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 162px; border-radius: 20px; overflow: hidden; }
+  #gaz i { position: absolute; left: 8px; right: 8px; bottom: 8px; height: calc(12px + (100% - 28px) * var(--g, 0)); border-radius: 13px; background: currentColor; opacity: .8; pointer-events: none; }
+  #gaz span { position: absolute; left: 0; right: 0; top: 9px; text-align: center; pointer-events: none; }
+  #btn-flaps[hidden], #btn-brake[hidden], #gaz[hidden] { display: none; }
+  #btn-flaps:hover, #btn-brake:hover, #gaz:hover, #btn-flaps:active, #btn-brake:active, #gaz:active { transform: none !important; }
+  body.riding:is(.bare, .clean):not(.phone-up) #btn-flaps, body.riding:is(.bare, .clean):not(.phone-up) #btn-brake, body.riding:is(.bare, .clean):not(.phone-up) #gaz {
+    opacity: .3 !important; background: none !important; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), 0 0 2px rgba(0,0,0,.45) !important; color: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.riding:is(.bare, .clean):not(.phone-up) #gaz i { background: none !important; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85) !important; opacity: 1; }
   /* among the stars: the way back, there whenever no finger is on the screen */
   #btn-room { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 16px 28px; border-radius: 30px; font-size: 18px; font-weight: 600;
               white-space: nowrap; pointer-events: auto; touch-action: manipulation; color: #f2f6ff; }
@@ -609,6 +622,9 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   <button id="btn-room" hidden>Revenir</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
+  <button id="btn-flaps" hidden aria-label="Volets"><b>0</b><span>Volets</span></button>
+  <button id="btn-brake" hidden aria-label="Freins"><span>Freins</span></button>
+  <button id="gaz" hidden aria-label="Gaz"><i></i><span>Gaz</span></button>
   <button id="btn-home" hidden>
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
          stroke-width="1.6" aria-hidden="true">
@@ -3947,6 +3963,7 @@ function pollXR(dt) {
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
       if (src.handedness === 'right') { const a = !!(bt[4] && bt[4].pressed); if (a && !latch.view) { latch.view = true; swapView(); } else if (!a) latch.view = false; }
+      { const L = space.flight.levers, gr = !!(bt[1] && bt[1].pressed); if (L) { if (src.handedness === 'left') L.brake = gr; else if (gr && !latch.flap) { latch.flap = true; L.flapNext(); } else if (!gr) latch.flap = false; } }   /* an aeroplane: the left grip, held, is its brakes; the right grip takes its flaps a notch further */
       if (src.handedness === 'left') { const x = !!(bt[4] && bt[4].pressed); if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (!x) latch.mic = false; const c = !!(bt[3] && bt[3].pressed); if (c && !latch.speed) { latch.speed = true; vrSpeed(); } else if (!c) latch.speed = false; }   /* in the drone: X is the tablet, as everywhere; Ray presses the left stick in to go through the speeds */
       if (src.handedness === 'left') { fly.s = dead(sx); fly.f = dead(-sy); } else { fly.turn = dead(sx); fly.lift = dead(-sy); }
     } else if (src.handedness === 'left') {
@@ -4208,6 +4225,16 @@ addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && !/INPUT
 const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
+/* AN AEROPLANE'S THREE LEVERS (city-craft.js, ride.levers; a helicopter and a boat have none). On a phone's screen: the flaps, a notch further at each press; the
+   brakes, held; the throttle, a lever that stays where the thumb leaves it. At a desk: F, B held, W and S. In a headset: the right grip, the left grip held, the
+   left stick. And everywhere a press on the panel itself, on its GAZ bar, its VOLETS lever or its FREINS key. */
+const levers = () => (flying() && space.flight.levers) || null;
+const btnFlaps = document.getElementById('btn-flaps'), btnBrake = document.getElementById('btn-brake'), gazEl = document.getElementById('gaz'); let brakeHeld = false, leverWas = '';
+{ const next = e => { e.preventDefault(); e.stopPropagation(); const L = levers(); if (L) L.flapNext(); }; btnFlaps.addEventListener('touchstart', next, { passive: false }); btnFlaps.addEventListener('mousedown', next);
+  const on = e => { e.preventDefault(); brakeHeld = true; }, off = e => { e.preventDefault(); brakeHeld = false; }; btnBrake.addEventListener('touchstart', on, { passive: false }); btnBrake.addEventListener('touchend', off, { passive: false }); btnBrake.addEventListener('touchcancel', off, { passive: false }); btnBrake.addEventListener('mousedown', on); btnBrake.addEventListener('mouseup', off); btnBrake.addEventListener('mouseleave', off);
+  let held = false; const drag = e => { if (e.cancelable) e.preventDefault(); const t = e.targetTouches ? e.targetTouches[0] : e, L = levers(), r = gazEl.getBoundingClientRect(); if (t && L && r.height > 40) L.thr = Math.max(0, Math.min(1, (r.bottom - 14 - t.clientY) / (r.height - 28))); };
+  gazEl.addEventListener('touchstart', drag, { passive: false }); gazEl.addEventListener('touchmove', drag, { passive: false }); gazEl.addEventListener('mousedown', e => { held = true; drag(e); }); addEventListener('mousemove', e => { if (held) drag(e); }); addEventListener('mouseup', () => { held = false; }); }
+addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { const L = levers(); if (L) L.flapNext(); } });
 let wasFlying = false, faceCount = -1, faceOf = null;
 /* flying on a phone: while a finger is down nothing is drawn over the view (body.bare), Sortir included; lift it and everything is back */
 let cleanT = 0;
@@ -4219,6 +4246,8 @@ const btnOut = document.getElementById('btn-out'); btnOut.addEventListener('clic
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) swapView(); });
 addEventListener('keydown', e => { if (e.code === 'Backspace' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) getOut(); });
 function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (btnOut.hidden === so) btnOut.hidden = !so;
+  { const L = fl ? space.flight.levers : null, on = !!(L && padShown && so); if (btnFlaps.hidden === on) { btnFlaps.hidden = btnBrake.hidden = gazEl.hidden = !on; leverWas = ''; }   /* an aeroplane's levers: there on a phone's screen while it is flown, and kept in step with the panel */
+    if (!L) brakeHeld = false; else { if (so) L.brake = brakeHeld || keys.has('KeyB'); const now = L.flap + ' ' + Math.round(L.thr * 50) + ' ' + (L.brake || L.park ? 1 : 0); if (on && now !== leverWas) { leverWas = now; btnFlaps.firstChild.textContent = L.flap; gazEl.style.setProperty('--g', L.thr.toFixed(2)); btnBrake.classList.toggle('on', !!(L.brake || L.park)); } } }
   { const v = so ? space.view || 0 : 0; if (v !== viewWas) { viewWas = v; btnView.hidden = !v; btnView.textContent = v === 2 ? 'Vue pilote' : 'Vue arrière'; } }
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
