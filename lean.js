@@ -7,6 +7,7 @@
    painted and its canvas is let go (letGo), what is out of sight gives up its
    copies (drop), and a room left behind is taken down whole (dismantle).
    --------------------------------------------------------------------------- */
+import { ShaderLib } from 'three';
 export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
@@ -18,18 +19,20 @@ export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of in
    so whoever asked for it can still say how it repeats. Not for a picture that is painted again later (userData.keep). */
 /* A hand-held screen cannot show a shop front as finely as it is painted: it goes to the chip at about 70 % each way, half the weight.
    With every shop added to the street, full size had grown past what an iPhone allows, and a quick look around closed the page. */
-const shrink = o => { const w = o.cv.width, h = o.cv.height, a = w * h; if (a < (FLAT ? 90000 : 200000) || o.t.userData.full) return; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : MID ? Math.min(.5, Math.sqrt(200000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.cv, 0, 0, c.width, c.height); o.t.image = c; };
+const less = (cv, t) => { const w = cv.width, h = cv.height, a = w * h; if (a < (FLAT ? 90000 : 200000) || t.userData.full) return null; const f = OLD ? Math.min(.45, Math.sqrt(170000 / a)) : MID ? Math.min(.5, Math.sqrt(200000 / a)) : POCKET ? Math.min(.62, Math.sqrt(420000 / a)) : Math.min(.72, Math.sqrt(700000 / a)), c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, c.width, c.height); return c; };
+const shrink = o => { const c = less(o.cv, o.t); if (c) o.t.image = c; };
 /* nothing anywhere goes to the chip wider than this on a phone */
-export function lighter(renderer) { if (PHONE) renderer.capabilities.maxTextureSize = Math.min(FLAT ? 1024 : 2048, renderer.capabilities.maxTextureSize); }
+let REN = null;
+export function lighter(renderer) { REN = renderer; if (PHONE) renderer.capabilities.maxTextureSize = Math.min(FLAT ? 1024 : 2048, renderer.capabilities.maxTextureSize); }
 /* a shape that never changes: once the chip has it, the page's own copy of its numbers goes. A ray meets its box from then on */
 export function chipOnly(m) { if (!PHONE) return m; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = NONE; });
   if (!Object.hasOwn(m, 'raycast')) { const real = m.raycast; m.raycast = function (ray, hits) { if (this.geometry.attributes.position.array !== NONE) return real.call(this, ray, hits); const inv = this.matrixWorld.clone().invert(), r = ray.ray.clone().applyMatrix4(inv), p = r.intersectBox(this.geometry.boundingBox, r.origin.clone()); if (!p) return; p.applyMatrix4(this.matrixWorld); const d = ray.ray.origin.distanceTo(p); if (d >= ray.near && d <= ray.far) hits.push({ distance: d, point: p, object: this }); }; } return m; }
 const NONE = new Float32Array(0);
 /* the small ones, held in one hand: less room still, and a smaller glass to see it on */
 export const POCKET = PHONE && (OLD || MID || Math.min(screen.width, screen.height) < 500);
-let wait = null;
-const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
+let wait = null; const sent = new WeakSet();   /* pictures whose canvas is gone for good: they live on the chip alone */
+const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep || o.t.mapping !== 300 || o.cv.width * o.cv.height < 40000) return; try { shrink(o); o.renderer.initTexture(o.t); sent.add(o.t); const c = o.t.image; o.cv.width = o.cv.height = 1; if (c !== o.cv) c.width = c.height = 1; } catch (e) { console.warn('lean: kept a canvas', e); } };
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
 const each = (root, fn) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v && v.isTexture) fn(v, o, m); for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) fn(u.value, o, m); } });
 /* out of sight for now: the chip's copies go, and come back by themselves the next time it is looked at */
@@ -39,20 +42,78 @@ export function drop(root) { return PHONE ? shed(root) : 0; }
 /* pictures painted once, in a place left for a while: folded away as small files, their canvases let go (a hundred megabytes for the
    studio alone), and painted back when you return. One that has been painted again since is never folded */
 const folded = new Map();
-export function stow(roots) { if (!PHONE) return; const L = new Set(); for (const root of roots) each(root, t => { const c = t.image; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && t.version === 1 && !t.userData.keep && c.width * c.height > 60000 && !folded.has(t)) L.add(t); }); (async () => { for (const t of L) { const c = t.image, v = t.version; const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || t.version !== v || stow.back) { if (stow.back) return; continue; } folded.set(t, { b, w: c.width, h: c.height, c }); c.width = c.height = 1; } })(); stow.back = false; }
+export function stow(roots) { if (!PHONE) return; const L = new Set(); for (const root of roots) each(root, t => { const c = look(t); if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && t.version === 1 && !t.userData.keep && c.width * c.height > 60000 && !folded.has(t)) L.add(t); }); (async () => { for (const t of [...L].sort((a, b) => look(b).width * look(b).height - look(a).width * look(a).height)) { const c = look(t), v = t.version;   /* the heaviest first */ const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b || t.version !== v || stow.back) { if (stow.back) return; continue; } folded.set(t, { b, w: c.width, h: c.height, c }); c.width = c.height = 1; } })(); stow.back = false; }
 export async function unstow() { stow.back = true; await Promise.all([...folded].map(async ([t, o]) => { folded.delete(t); try { const i = await createImageBitmap(o.b); o.c.width = o.w; o.c.height = o.h; o.c.getContext('2d').drawImage(i, 0, 0); i.close(); t.dispose(); /* looked at meanwhile, it went to the chip one dot large: that copy goes */ t.needsUpdate = true; } catch (e) { console.warn('lean: a picture did not come back', e); } })); }
+/* THE PICTURES A MATERIAL WAS HANDED BEHIND THREE'S BACK (in onBeforeCompile: a wall's night lights, the rooms behind its windows, a ground's grain). Nothing
+   that walks a place's materials could see them, so nothing ever took them off the chip: fifty of them stayed there for every town taken down. A material
+   already drawn has told three what it holds; one not drawn yet is asked, with a shader of nothing (try: true), which is harmless before its first drawing. */
+let BUILT = null;
+export function hidden(m, ask = false) { const L = [], add = v => { if (!v) return; if (v.isTexture) { if (!v.isRenderTargetTexture && !v.isCubeTexture) L.push(v); } else if (Array.isArray(v)) v.forEach(add); };
+  if (!m || m.isShaderMaterial || m.isRawShaderMaterial || typeof m.onBeforeCompile !== 'function') return L;
+  try { if (!BUILT) { BUILT = new Set(); for (const lib of Object.values(ShaderLib)) for (const k in lib.uniforms) BUILT.add(k); }
+    const q = REN && REN.properties.has(m) ? REN.properties.get(m) : null;
+    if (q && q.uniforms) { for (const k in q.uniforms) if (!BUILT.has(k)) add(q.uniforms[k] && q.uniforms[k].value); }
+    else if (ask) { const sh = { uniforms: {}, defines: {}, vertexShader: '', fragmentShader: '' }; m.onBeforeCompile(sh, REN); for (const k in sh.uniforms) if (!BUILT.has(k)) add(sh.uniforms[k] && sh.uniforms[k].value); } } catch (_) {}
+  return L; }
+/* a picture nothing draws any more: off the chip, and it does not paint itself back (once, below). Should something ask for it after all, it comes back by itself */
+const dead = new WeakSet();
+export function retire(t) { dead.add(t); t.dispose(); }
+export const gone = t => sent.has(t);
 /* left for good: everything goes (the next visit builds it again) */
-export function dismantle(root) { const seen = new Set(); each(root, t => { if (!seen.has(t)) { seen.add(t); t.dispose(); const c = t.image; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && !c.__back) c.width = c.height = 1; } });   /* a canvas that looks after itself (once, with a way back) may be shared with a place still standing */
+export function dismantle(root) { const seen = new Set(); each(root, t => { if (!seen.has(t)) { seen.add(t); t.dispose(); const c = look(t); if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && !c.__back) c.width = c.height = 1; } });   /* a canvas that looks after itself (once, with a way back) may be shared with a place still standing */
+  root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const t of hidden(m)) { if (seen.has(t)) continue; seen.add(t); const c = look(t), cv = typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement; if (cv && c.width < 2 && !c.__back && !sent.has(t)) continue;   /* shared, and with no way back: left alone */ t.dispose(); } });   /* Dec 2026: the hidden ones too. Their canvases are left as they are: some are shared */
   root.traverse(o => { if (o.userData && o.userData.free) o.userData.free(); if (o.isLight && o.dispose) o.dispose();   /* a lamp's shadow sheet (thirty megabytes for a large one) was left on the chip by every room taken down */
     if (o.geometry) o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) m.dispose(); if (o.isInstancedMesh) o.dispose(); }); root.removeFromParent(); }
+
+/* PICTURES THAT COME WHEN THEY ARE LOOKED AT, AND GO WHEN THEY ARE NOT (Dec 2026). A town's painted pictures (house fronts, shop fronts, signs: three hundred
+   of them, two hundred megabytes) all went to the chip while the town was being made, seen or not, and stayed there. Now a picture keeps the way to paint
+   itself and a small copy, a quarter the size each way. Nothing goes to the chip before something that wears it is drawn: then it is painted and sent, and
+   its canvas let go the moment after. Painting takes time, so no more than a few are painted for one frame: the others wear their small copy for the
+   instant it takes their turn to come (far off, where most new ones appear, nobody can tell), except while the screen is dark (hurry), when all that is
+   asked for is painted at once. And when the chip holds more than a phone should (CAP), those not looked at for longest are taken off it again; they come
+   back the same way. A picture taken off the chip or lost with it (a long sleep) needs nothing more: it is painted afresh the next time it is drawn. */
+const lateOf = new WeakMap(), lateAll = [], used = new WeakMap(), queue = [], fresh = []; let newest = null, peek = 0, dark = false, lateMB = 0, clock = 0, spentMs = 0, frames = 0, bound = null, trimmed = 0, painted = 0, drawing = 0, wrapped = null;
+/* a picture's canvas as it is now, without waking it */
+export const look = t => { peek++; try { return t.image; } finally { peek--; } };
+export const hurry = on => { dark = !!on; };
+/* is the chip nearly as full of them as it should get? (whoever sends pictures ahead of need stops there) */
+export const crowded = t => lateOf.has(t) && lateMB > CAP * .7;
+export const late = t => lateOf.has(t);
+const CAP = OLD ? 40 : MID ? 56 : POCKET ? 84 : 120;
+/* a new frame: those whose turn it is are taken off the chip, to be painted whole when this frame asks for them; now and then, a look at what the chip holds */
+const turn = () => { for (const R of fresh) R.go = false; fresh.length = 0; for (let k = dark ? 24 : 2; k > 0 && queue.length; k--) { const R = queue.shift(); R.wait = false; if (!lateOf.has(R.t)) continue; R.go = true; fresh.push(R); R.t.dispose(); } if (lateMB > CAP && ++frames % 45 === 0) trim(); };
+/* three is listened to at two doors: a frame is drawn, a picture is bound. After a long sleep the second door is a new one */
+const tap = () => { if (!REN) return; if (wrapped !== REN) { wrapped = REN; const r = REN.render; REN.render = function (...a) { const n = performance.now(); if (n - clock > 10) { clock = n; spentMs = 0; tap(); turn(); } drawing++; try { return r.apply(this, a); } finally { drawing--; } }; }
+  const S = REN.state; if (!S || S.bindTexture === bound) return; const b = S.bindTexture; bound = S.bindTexture = function (type, tex, slot) { if (tex) used.set(tex, clock); return b.call(this, type, tex, slot); }; };
+const fold = R => { if (R.timer) clearTimeout(R.timer); R.timer = 0; R.cur = null; R.cv.width = R.cv.height = 1; if (R.sm) { R.sm.width = R.sm.height = 1; R.sm = null; } if (newest === R) newest = null; };
+const paint = R => { const { cv, w, h } = R; cv.width = w; cv.height = h; R.cur = cv; R.full = true; if (!R.timer) R.timer = setTimeout(fold, 0, R); return cv.getContext('2d'); };
+const offer = R => { if (R.cur) return R.cur;   /* asked for more than once in the one sending */
+  const now = performance.now();
+  if (!drawing || R.go || (dark ? lateMB <= CAP : spentMs < 4)) { const L = R.group || [R];   /* (asked for outside a frame: somebody wants the picture itself) */
+    try { R.draw(...L.map(paint), R.w, R.h); } catch (e) { console.warn('lean: a picture was not painted', e); } for (const q of L) { const c = less(q.cv, q.t); if (c) q.cur = q.sm = c; } painted++; spentMs += performance.now() - now; }
+  else { R.cur = R.th; R.full = false; if (!R.timer) R.timer = setTimeout(fold, 0, R); }
+  return R.cur; };
+const took = R => { const c = R.cur; if (!c) return; const mb = c.width * c.height * 4 * (R.t.generateMipmaps ? 1.34 : 1) / 1e6; lateMB += mb - R.mb; R.mb = mb; R.whole = R.full; R.at = performance.now(); if (!R.full && !R.wait) { R.wait = true; queue.push(R); } };
+const trim = () => { const now = performance.now(), L = []; for (let i = lateAll.length - 1; i >= 0; i--) { const t = lateAll[i].deref(), R = t && lateOf.get(t); if (!R) { lateAll.splice(i, 1); continue; } if (!R.mb || R.wait || R.go) continue; const p = REN.properties.get(t), u = Math.max((p.__webglTexture && used.get(p.__webglTexture)) || 0, R.at || 0); if (now - u > 4000) L.push([u, R]); }
+  L.sort((a, b) => a[0] - b[0]); for (const [, R] of L) { if (lateMB <= CAP * .8) break; trimmed++; R.t.dispose(); } };
+const enrol = (t, cv, R) => { const w = cv.width, h = cv.height, th = document.createElement('canvas'), k = Math.min(1, Math.max(.2, 96 / Math.max(w, h))); th.width = Math.max(1, Math.round(w * k)); th.height = Math.max(1, Math.round(h * k)); try { const g = th.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, th.width, th.height); } catch (e) {}
+  /* its canvas stays one step more, as painted: whoever made it may still want to read it (a sky turned into light), and must not have it painted twice */
+  Object.assign(R, { t, cv, w, h, th, cur: cv, sm: null, full: true, whole: false, mb: 0, go: false, timer: 0, at: 0, wait: false }); if (newest) fold(newest); newest = R; R.timer = setTimeout(fold, 0, R); lateOf.set(t, R); lateAll.push(new WeakRef(t)); const src = t.source;
+  Object.defineProperty(src, 'data', { configurable: true, enumerable: true, get() { return peek ? R.cur || cv : offer(R); }, set(v) { Object.defineProperty(src, 'data', { value: v, writable: true, configurable: true, enumerable: true }); lateOf.delete(t); } });   /* given another picture outright: it is an ordinary one again */
+  t.onUpdate = () => took(R); t.addEventListener('dispose', () => { lateMB -= R.mb; R.mb = 0; R.whole = false; }); return t; };
+/* t: a picture whose canvas cv has just been painted by draw(ctx, w, h), which can paint it again at any time */
+export function later(t, cv, draw) { if (!PHONE || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined' || cv.width * cv.height < 4096) return t; tap(); return enrol(t, cv, { draw }); }
+/* several pictures painted by the one stroke (a wall and its lights at night): list = [[t, cv], …], draw(ctx1, ctx2, …) paints them all */
+export function laterAll(list, draw) { if (!PHONE || !REN || typeof HTMLCanvasElement === 'undefined' || typeof WeakRef === 'undefined') return false; tap(); const group = list.map(() => ({ draw })); list.forEach(([t, cv], i) => { group[i].group = group; enrol(t, cv, group[i]); }); return true; }
+if (typeof globalThis !== 'undefined') globalThis.vrLate = () => { let n = 0, on = 0, whole = 0, small = 0; for (const w of lateAll) { const t = w.deref(), R = t && lateOf.get(t); if (R) { n++; small += R.th.width * R.th.height * 4 / 1e6; if (R.mb) { on++; if (R.whole) whole++; } } } return { n, on, whole, mb: Math.round(lateMB), cap: CAP, waiting: queue.length, painted, trimmed, small: Math.round(small) }; };
 
 /* A PICTURE PAINTED ONCE AND FOR ALL (a sign, a runway, a sheet of wings): when the chip has taken it, its canvas is let go, the same weight again
    given back. Not for one that is painted again later, nor for one whose copies (clone) are laid down afterwards with other settings. With `again`
    (a way to paint the canvas afresh) the picture comes back by itself if the chip's copy is ever thrown away or lost. */
 const lost = new Set();
 export function once(t, again = null) { if (!PHONE || typeof HTMLCanvasElement === 'undefined') return t;
-  t.onUpdate = () => { const c = t.image; if (c instanceof HTMLCanvasElement && c.width * c.height > 4096) c.width = c.height = 1; };
-  if (again) { const c = t.image, back = () => { if (c.width < 2) again(c); }; t.addEventListener('dispose', back); if (!c.__back) { c.__back = back; lost.add(c); } } return t; }
+  t.onUpdate = () => { const c = t.image; if (!(c instanceof HTMLCanvasElement)) return; if (c.width * c.height > 4096) { c.width = c.height = 1; sent.add(t); } else if (dead.has(t) && again && c.width < 2) { dead.delete(t); again(c); t.needsUpdate = true; } };   /* (retired, and asked for after all: painted afresh) */
+  if (again) { const c = t.image, back = () => { if (dead.has(t)) return; if (c.width < 2) again(c); }; t.addEventListener('dispose', back); if (!c.__back) { c.__back = back; lost.add(c); } } return t; }
 /* the chip lost everything (a long sleep): what was let go with a way back is painted again before it is asked for */
 export function revive() { for (const c of lost) { try { c.__back(); } catch (e) { console.warn('lean: a picture did not come back', e); } } }
 

@@ -24,8 +24,10 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
   parent.add(g);
   let open = false;
 
-  const view = document.createElement('canvas'); view.width = W; view.height = VIEW;
-  const page = document.createElement('canvas'); page.width = W; page.height = 1200;
+  /* Dec 2026: no canvas until it is opened, and none once it is closed (ten megabytes, held by every visitor for a tool only Ray has) */
+  const view = document.createElement('canvas'); view.width = view.height = 1;
+  const page = document.createElement('canvas'); page.width = page.height = 1;
+  const room = on => { if (on) { if (view.width !== W) { view.width = W; view.height = VIEW; } if (page.width !== W) page.width = W; } else { view.width = view.height = 1; page.width = page.height = 1; tex.dispose(); } };
   const tex = new THREE.CanvasTexture(view);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = anisotropy;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH),
@@ -282,6 +284,7 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
   const fit = (c, s, w) => { s = String(s ?? ''); if (c.measureText(s).width <= w) return s; while (s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
 
   function draw() {
+    if (!shown) return; room(true);
     const need = layout(null);
     if (page.height !== need) page.height = need;
     const c = page.getContext('2d');
@@ -474,7 +477,7 @@ export function makeMiniPanel({ THREE, parent, wall, x, y, interactive, ray, cli
     stepDrag(held);
     const want = allowedNow && open;
     if (want !== shown) {
-      shown = want; g.visible = want;
+      shown = want; g.visible = want; room(want);
       for (const m of meshes) { const i = interactive.indexOf(m); if (want && i === -1) interactive.push(m); if (!want && i !== -1) interactive.splice(i, 1); }
       if (want) { next = 0; top = 0; dirty = true; } else { data = null; err = ''; buttons = []; placeKeys(); }
     }

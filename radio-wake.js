@@ -15,6 +15,10 @@ const make = () => { const el = new Audio(), play = el.play.bind(el), pause = el
 for (let i = 0; i < 7; i++) spare.push(make());
 /* a player for a radio: one each, kept for good */
 export const radioPlayer = () => (spare.shift() || make()).el;
+/* Dec 2026: a player for a place that is taken down when you leave it (the pub, the town at a change of season). It used to keep its player for good, and the
+   player kept the whole place: every visit to the pub left a pub behind. The player comes back here, with nothing listening on it, when the place goes (lean.js, dismantle) */
+export const radioPlayerFor = root => { const o = spare.shift() || make(), el = o.el, add = el.addEventListener.bind(el), L = []; el.addEventListener = (t, f, x) => { L.push([t, f, x]); add(t, f, x); };
+  const was = root.userData.free; root.userData.free = () => { if (was) was(); for (const [t, f, x] of L) el.removeEventListener(t, f, x); L.length = 0; delete el.addEventListener; try { el.pause(); el.removeAttribute('src'); el.load(); } catch (_) {} o.want = false; if (!spare.includes(o)) spare.push(o); root.userData.free = was; }; return el; };
 /* pressed: inside a press, where a player may be started for the first time; away: the phone was put away */
 sound.onWake((pressed, away) => { for (const o of all) { if (away) { if (!o.el.paused) o.hold(); continue; }
   if (o.want) { if (o.el.paused && !o.el.error && o.el.getAttribute('src')) { const p = o.play(); if (p && p.catch) p.catch(() => {}); } if (pressed) o.woken = true; }

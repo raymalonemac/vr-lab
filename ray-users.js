@@ -12,13 +12,14 @@ function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y
 
 export function makeRayUsers({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, go, mono, face }) {
   const g = new THREE.Group(); g.visible = false; parent.add(g);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;   /* Dec 2026: no canvas until it is opened, none once closed */
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
   screen.name = 'ray-users'; screen.userData.hover = 0; g.add(screen);
   let open = false, shown = false, allowedNow = false, list = [], err = '', hits = [], next = 0, busy = false;
 
   function draw() {
+    if (!open) return; if (cv.width !== W) { cv.width = W; cv.height = H; }
     const c = cv.getContext('2d'); hits = [];
     c.clearRect(0, 0, W, H);
     rr(c, 4, 4, W - 8, H - 8, 8); c.fillStyle = 'rgba(2,6,4,.78)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(56,245,154,.5)'; c.stroke();
@@ -89,7 +90,7 @@ export function makeRayUsers({ THREE, parent, wall, x, y, camera, interactive, r
     if (allowedNow) { const u = slab.userData, k = 1 - Math.pow(.0015, dt); u.hover += ((hovered === slab ? 1 : 0) - u.hover) * k; u.press = Math.max(0, u.press - dt * 5);
       kg.position.z = .02 + u.hover * .015 - u.press * .018; slabM.emissiveIntensity = (open ? .3 : .08) + u.hover * .3; }
     const want = allowedNow && open;
-    if (want !== shown) { shown = want; g.visible = want; inList(screen, want); }
+    if (want !== shown) { shown = want; g.visible = want; inList(screen, want); if (!want) { cv.width = cv.height = 1; tex.dispose(); } else draw(); }
     if (!shown) return;
     const now = performance.now(); if (now >= next) { next = now + 4000; refresh(); }
   }

@@ -28,13 +28,13 @@ const MOD = { ctrl: 0xffe3, opt: 0xffe9, cmd: 0xffeb };
 export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono, low = false, maxTex = 4096, aniso = 1 }) {
   const CAP = Math.min(maxTex || 4096, low ? 1920 : 4096);   /* the widest picture the headset is asked to hold */
   const g = new THREE.Group(); g.visible = false; parent.add(g);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;   /* Dec 2026: no canvas until it is opened, none once closed */
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   /* the Mac's own pixels, one for one: mip levels and anisotropy keep small type steady from across the room */
   if (low) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; } else { tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = Math.max(1, Math.min(8, aniso)); }
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   screen.name = 'mini-remote'; screen.userData.onSelect = () => {}; g.add(screen);
-  const kcv = document.createElement('canvas'); kcv.width = W; kcv.height = KH;
+  const kcv = document.createElement('canvas'); kcv.width = kcv.height = 1;
   const ktex = new THREE.CanvasTexture(kcv); ktex.colorSpace = THREE.SRGBColorSpace;
   const kb = new THREE.Mesh(new THREE.PlaneGeometry(PW, KPH), new THREE.MeshBasicMaterial({ map: ktex, transparent: true, toneMapped: false, depthWrite: false }));
   /* the keyboard hangs just under the screen, tipped toward you, small enough to stay in view with it */
@@ -171,7 +171,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
 
   /* ---- the picture ---- */
   let lastDraw = 0;
-  let tw = W, th = H;
+  let tw = 0, th = 0;
   function fit(img, cw, ch) {               /* the texture takes the picture's size; the pane keeps its frame and takes its shape */
     if (tex.image === img && tw === cw && th === ch) return;
     if (img === cv && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; }
@@ -255,7 +255,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     if (allowedNow) { const u = slab.userData, k = 1 - Math.pow(.0015, dt); u.hover += ((hovered === slab ? 1 : 0) - u.hover) * k; u.press = Math.max(0, u.press - dt * 5);
       kg.position.z = .02 + u.hover * .015 - u.press * .018; slabM.emissiveIntensity = (open ? .3 : .08) + u.hover * .3; }
     const want = allowedNow && open;
-    if (want !== shown) { shown = want; g.visible = want; for (const m of meshes) inList(m, want); }
+    if (want !== shown) { shown = want; g.visible = want; for (const m of meshes) inList(m, want); if (want) { kcv.width = W; kcv.height = KH; kdirty = true; lastDraw = 0; fbDirty = true; } else { kcv.width = kcv.height = 1; ktex.dispose(); tex.image = cv; tw = th = 0; cv.width = cv.height = 1; tex.dispose(); } }
     if (!shown) return;
     if (drag) {
       if (!held) drag = null;

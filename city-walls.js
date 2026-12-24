@@ -22,7 +22,7 @@ import { photo, SHADE } from './photo.js';
 import { LAY, WALL, relay } from './photo-lay.js';
 import { SALLES, punch, salleU, SALLE } from './windows.js';
 const NROOM = Math.max(1, Object.keys(SALLES).length);
-import { letGo, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
+import { letGo, laterAll, PHONE } from './lean.js';   /* phones: a painted picture is not held twice */
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* a stream of chance from a number: the number is stirred first, so neighbouring numbers give unrelated streams */
 const R = seed => { let s = (Math.imul((seed | 0) ^ 0x5bd1e995, 0x9e3779b1) >>> 0) % 2147483646 + 1; const f = () => (s = s * 16807 % 2147483647) / 2147483647; f(); f(); return f; };
@@ -94,8 +94,8 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
   const { BAY, FL, GF } = C;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); return c; };
   /* a wall's picture is drawn once and never again: once the card has it, the page lets its own copy go */
-  const T = (cv, pre) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.premultiplyAlpha = !!pre;
-    if (PHONE) return letGo(t, cv, renderer);
+  const T = (cv, pre, mine = false) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.premultiplyAlpha = !!pre;
+    if (PHONE) return mine ? t : letGo(t, cv, renderer);
     t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { try { cv.width = cv.height = 1; } catch (_) {} }, 50); }; return t; };
   const shadeU = { uShade: { value: null }, uShadeAt: { value: new THREE.Vector4() }, uShadeOn: { value: 0 } };
   const U = { uNight: { value: 0 }, uWall: { value: new THREE.Color(1, 1, 1) } };
@@ -316,7 +316,10 @@ export function cityWalls({ THREE, group, renderer = null, low, aniso, C, sun = 
     try { paintFront(g, gl, W, H, u, lot, sp, R(hash(lot.id) + 99)); } catch (e) { console.warn('city: front ' + lot.id, e); }
     const xa = lot.side < 0 ? lot.x0 : lot.x1, xb = lot.side < 0 ? lot.x1 : lot.x0, z = lot.zf, geo = new THREE.BufferGeometry(), uv = [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1];
     geo.setAttribute('position', new THREE.Float32BufferAttribute([xa, GF, z, xb, GF, z, xb, lot.h, z, xa, GF, z, xb, lot.h, z, xa, lot.h, z], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('uvL', new THREE.Float32BufferAttribute(uv, 2)); { const k = sp.mat === 'brick' ? 1 + hash(sp.wall) % 2 : KINDS[sp.mat] || 0; geo.setAttribute('aKind', new THREE.Float32BufferAttribute([k, k, k, k, k, k], 1)); }
-    const m = new THREE.Mesh(geo, mat(T(cv), T(lv, true), false)); m.material.color.setScalar(shade(0, -lot.side)); group.add(m); fronts.push(m); return m; };
+    /* Dec 2026: on a phone a front and its lights go to the chip only when the house is looked at, painted again by the same hand (lean.js); the windows it notes down the first time are not noted twice */
+    const tA = T(cv, false, true), tB = T(lv, true, true), lw = lv.width, lh = lv.height;
+    if (PHONE && !laterAll([[tA, cv], [tB, lv]], (g2, l2) => { l2.scale(lw / W, lh / H); paintFront(g2, l2, W, H, u, Object.assign(Object.create(lot), { rel: { wins: [] } }), sp, R(hash(lot.id) + 99)); })) { letGo(tA, cv, renderer); letGo(tB, lv, renderer); }
+    const m = new THREE.Mesh(geo, mat(tA, tB, false)); m.material.color.setScalar(shade(0, -lot.side)); group.add(m); fronts.push(m); return m; };
 
   /* ---------------- the ground: one long drawing of the avenue, and a soft one of the whole town ---------------- */
   const DW = low ? 2048 : 4096, DH = low ? 128 : 256, DX = 262, DZ = 16;

@@ -4,7 +4,7 @@
    panel (stations back and forth, on and off, close).
    --------------------------------------------------------------------------- */
 import { festive } from './season.js';
-import { radioPlayer } from './radio-wake.js';
+import { radioPlayerFor } from './radio-wake.js';
 import { NOEL, DIAL } from './stations.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const XMAS = NOEL, REST = DIAL;   /* name, address, and other addresses of the same station if the first does not answer */
@@ -13,7 +13,7 @@ export function cityRadio(K) {
   const STATIONS = season ? [...XMAS, ...REST] : [...REST, ...XMAS], R = { st: 0, on: false, STATIONS, panels: [], onChange: [] }; let el = null, lastRay = null, fails = 0, alt = 1, was = -1;
   const redraw = () => { for (const p of R.panels) if (p.mesh.visible) p.draw(); for (const f of R.onChange) try { f(); } catch (_) {} };
   R.tune = () => { if (!R.on) { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } redraw(); return; }
-    if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (!R.on || !el.getAttribute('src')) return; if (STATIONS[R.st][alt + 1]) { alt++; R.tune(); return; } if (++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
+    if (!el) { el = radioPlayerFor(K.group); el.addEventListener('error', () => { if (!R.on || !el.getAttribute('src')) return; if (STATIONS[R.st][alt + 1]) { alt++; R.tune(); return; } if (++fails < STATIONS.length) { R.st = (R.st + 1) % STATIONS.length; R.tune(); } }); el.addEventListener('playing', () => { fails = 0; }); }
     if (was !== R.st) { was = R.st; alt = 1; } el.src = STATIONS[R.st][alt]; el.volume = .32; const p = el.play(); if (p && p.catch) p.catch(() => {}); redraw(); };
   R.off = () => { if (R.on) { R.on = false; R.tune(); } for (const p of R.panels) p.close(); };
   R.name = () => (R.on ? '♪ ' + STATIONS[R.st][0] : 'Radio éteinte');

@@ -23,7 +23,7 @@ import { roomLight } from './light-room.js';
 import { realFloor, plaster } from './photo-room.js';
 import { crowd } from './people/crowd.js';
 import { wallMirror } from './avatar-room.js';
-import { radioPlayer } from './radio-wake.js';
+import { radioPlayerFor } from './radio-wake.js';
 
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -708,7 +708,7 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     }
     function start() {
       if (!inside || muted) return;
-      if (!el) { el = radioPlayer(); el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); }); }
+      if (!el) { el = radioPlayerFor(group); el.addEventListener('error', () => { if (el.src) next(); }); el.addEventListener('playing', () => { clearTimeout(wait); }); }
       at = 0; tryOne();
     }
     function stop() { clearTimeout(wait); if (el) { el.pause(); el.removeAttribute('src'); el.load(); } }

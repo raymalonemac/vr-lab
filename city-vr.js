@@ -21,7 +21,7 @@ import { say } from './voix-lab.js';
 import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
 import { unseen } from './unseen.js';
-import { letGo, PHONE, OLD, FLAT } from './lean.js';   /* phones: a painted picture is not held twice */
+import { later, PHONE, OLD, FLAT } from './lean.js';   /* phones: a painted picture is not held twice */
 import { shopFronts } from './city-shops.js';
 import { streetThings } from './city-props.js';
 import { traffic } from './city-traffic.js';
@@ -108,14 +108,16 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
   /* how far you see, which the parts may widen before the first frame (the country round the town needs a long view): [near, far] of the fog by day and by night */
   const view = { far: 1300, near: .16, fogDay: [160, 1100], fogNight: [90, 620] }, floorAlso = [];
   const dayBits = { night: [], tint: [] };   /* what only shows at night, and what is painted dark and must be brightened by day: [material, how much] */
-  const rnd = (() => { let s = 20261217; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const rnd = (() => { let s = 20261217; const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.at = v => { if (v === undefined) return s; s = v; }; return f; })();   /* (at: where the run of numbers stands, read or put back) */
   const pick = a => a[Math.floor(rnd() * a.length)];
   const aniso = Math.min(low ? 2 : 8, renderer ? renderer.capabilities.getMaxAnisotropy() : 4);
   const tex = (w, h, draw, rx = 0, ry = 0) => {
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const s0 = rnd.at(); draw(cv.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
     if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
-    return letGo(t, cv, renderer);
+    /* Dec 2026: on a phone it goes to the chip only when it is looked at (lean.js), no longer the moment it is painted. Painted again, it draws the very numbers it drew
+       the first time and leaves the town's run of them where it stood: the same picture, and nothing after it changed */
+    return later(t, cv, (g, w2, h2) => { const s1 = rnd.at(); rnd.at(s0); try { draw(g, w2, h2); } finally { rnd.at(s1); } });
   };
   const held = t => { t.userData.keep = true; return t; };   /* laid down several times over, each with its own repeat: its canvas stays */
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };

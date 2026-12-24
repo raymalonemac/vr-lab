@@ -15,7 +15,7 @@
 import { photo as photoT, dot } from './photo.js';
 import { LAY } from './photo-lay.js';
 import { snowy, season } from './season.js';
-import { PHONE, POCKET, OLD, FLAT } from './lean.js';
+import { PHONE, POCKET, OLD, FLAT, once } from './lean.js';
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* smooth noise, -1..1 */
 const T = new Float32Array(65536); { let s = 90210; for (let i = 0; i < 65536; i++) T[i] = ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1; }
@@ -92,7 +92,7 @@ export function landscape(K, plan) {
     const ND = new Uint8Array(n0 * 4), HF = new Float32Array(n0); for (let j = 0, k = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++, k++) { const a = HG[j * W + Math.max(0, i - 1)], b = HG[j * W + Math.min(NX, i + 1)], c = HG[Math.max(0, j - 1) * W + i], d = HG[Math.min(NZ, j + 1) * W + i], nx = (a - b) / (2 * cell), nz = (c - d) / (2 * cell), l = Math.sqrt(nx * nx + nz * nz + 1), x = X0 + i * cell, z = Z0 + j * cell, h = HG[k]; let shore = 0; if (h < 5) { const lk = lakeK(x, z); shore = 1 - ss(1.01, 1.08 + .05 * noise(x / 24, z / 24), lk); if (lk < 1 && h > .4) shore *= 1 - ss(.5, 1.5, h);   /* an island's top is grass, only its edge is beach */ if (shore < 1) { const rd = riverD(x, z, 40); if (rd < 40) shore = Math.max(shore, 1 - ss(riverW(x, z), riverW(x, z) + 4.5 + 3 * noise(x / 22, z / 22), rd)); } } ND[k * 4] = (nx / l * .5 + .5) * 255; ND[k * 4 + 1] = (nz / l * .5 + .5) * 255; ND[k * 4 + 2] = forest(x, z) * 255; ND[k * 4 + 3] = shore * ss(-.3, .12, noise(x / 70 + 31, z / 70)) * 255; HF[k] = h; }
     const ndT = new THREE.DataTexture(ND, W, NZ + 1); ndT.magFilter = THREE.LinearFilter; ndT.minFilter = THREE.LinearMipmapLinearFilter; ndT.generateMipmaps = true; ndT.needsUpdate = true;
     const hT = new THREE.DataTexture(HF, W, NZ + 1, THREE.RedFormat, THREE.FloatType); hT.needsUpdate = true;
-    const mapT = new THREE.CanvasTexture(cv); mapT.flipY = false; mapT.anisotropy = 4;
+    const mapT = once(new THREE.CanvasTexture(cv)); mapT.flipY = false; mapT.anisotropy = 4;   /* Dec 2026: everybody has painted by now (this is called last): once the chip has the sheet, its canvas goes (six megabytes on a phone) */
     const MN = 128, mn = new Uint8Array(MN * MN * 4); for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) for (let c = 0; c < 4; c++) { let s = 0, a = .5; for (let o = 0; o < 4; o++) { const f = 4 << o, x = i / MN * f, z = j / MN * f, X = Math.floor(x), Z = Math.floor(z), u = ss(0, 1, x - X), v = ss(0, 1, z - Z), q = (p, r) => T[((r % f) * 61 + (p % f) * 7 + c * 977 + o * 4001) & 65535]; s += a * ((q(X, Z) * (1 - u) + q(X + 1, Z) * u) * (1 - v) + (q(X, Z + 1) * (1 - u) + q(X + 1, Z + 1) * u) * v); a *= .55; } mn[(j * MN + i) * 4 + c] = Math.max(0, Math.min(255, 128 + s * 150)); }
     const macT = new THREE.DataTexture(mn, MN, MN); macT.wrapS = macT.wrapT = THREE.RepeatWrapping; macT.magFilter = THREE.LinearFilter; macT.minFilter = THREE.LinearMipmapLinearFilter; macT.generateMipmaps = true; macT.needsUpdate = true;
     const col = c => ({ value: new THREE.Color(c) }), PAL = { ete: ['#566b30', '#7f7c44', '#4a4330', '#a3957a'], printemps: ['#5f7c34', '#858848', '#544a34', '#a3957a'], automne: ['#86823c', '#a88c48', '#7c5a34', '#a08a62'], hiver: ['#7a7450', '#8a8060', '#5a4c38', '#9a8f7c'], noel: ['#7a7450', '#8a8060', '#5a4c38', '#9a8f7c'] }[SEA] || ['#566b30', '#7f7c44', '#4a4330', '#a3957a'];
