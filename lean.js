@@ -11,6 +11,11 @@ import { ShaderLib } from 'three';
 export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
+/* A Quest 2, the light headset: it is as thrifty with its shapes as a phone (their numbers leave the page once the chip has them, corners are shared,
+   normals and colours are small whole numbers). Nothing changes on screen. The Quest 3 is left as it was. Named by its browser; ?quality=low on a
+   headset's browser stands in for it when testing. */
+export const HEADSET2 = typeof navigator !== 'undefined' && /OculusBrowser|Quest/.test(navigator.userAgent) && (/Quest (2|1)[;)]/.test(navigator.userAgent) || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('quality') === 'low'));
+export const THRIFT = PHONE || HEADSET2;
 export const MID = PHONE && !!globalThis.vrMid;   /* the medium version, worked out at the same place */
 export const FLAT = PHONE && (!!globalThis.vrOld || !!globalThis.vrMid);   /* both: no photographs, plain colours (photo.js, photo-lay.js) */
 export const OLD = PHONE && !!globalThis.vrOld;   /* worked out at the top of index.html, before anything loads */
@@ -26,7 +31,7 @@ const shrink = o => { const c = less(o.cv, o.t); if (c) o.t.image = c; };
 let REN = null;
 export function lighter(renderer) { REN = renderer; if (PHONE) renderer.capabilities.maxTextureSize = Math.min(FLAT ? 1024 : 2048, renderer.capabilities.maxTextureSize); }
 /* a shape that never changes: once the chip has it, the page's own copy of its numbers goes. A ray meets its box from then on */
-export function chipOnly(m) { if (!PHONE) return m; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = NONE; });
+export function chipOnly(m) { if (!THRIFT) return m; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = NONE; });
   if (!Object.hasOwn(m, 'raycast')) { const real = m.raycast; m.raycast = function (ray, hits) { if (this.geometry.attributes.position.array !== NONE) return real.call(this, ray, hits); const inv = this.matrixWorld.clone().invert(), r = ray.ray.clone().applyMatrix4(inv), p = r.intersectBox(this.geometry.boundingBox, r.origin.clone()); if (!p) return; p.applyMatrix4(this.matrixWorld); const d = ray.ray.origin.distanceTo(p); if (d >= ray.near && d <= ray.far) hits.push({ distance: d, point: p, object: this }); }; } return m; }
 const NONE = new Float32Array(0);
 /* the small ones, held in one hand: less room still, and a smaller glass to see it on */
@@ -139,7 +144,7 @@ export function revive() { for (const c of lost) { try { c.__back(); } catch (e)
    the screen, and a round shape weighs a third of what it did. Left alone when it would save less than a sixth. */
 /* On phones a shape made of loose triangles is joined at its shared corners, and its normals and colours are kept as small whole numbers:
    the same picture on screen for about a fifth of the weight, both in the page and on the chip. Positions are left exactly as they were. */
-export function slim(THREE, g) { if (!PHONE || !g || !g.attributes || !g.attributes.position) return g; weld(THREE, g); const n = g.attributes.normal, c = g.attributes.color;
+export function slim(THREE, g) { if (!THRIFT || !g || !g.attributes || !g.attributes.position) return g; weld(THREE, g); const n = g.attributes.normal, c = g.attributes.color;
   if (n && n.array instanceof Float32Array && !n.isInterleavedBufferAttribute) { const a = n.array, N = new Int8Array(a.length); for (let i = 0; i < a.length; i++) N[i] = Math.round(Math.max(-1, Math.min(1, a[i])) * 127); g.setAttribute('normal', new THREE.BufferAttribute(N, n.itemSize, true)); }
   if (c && c.array instanceof Float32Array && !c.isInterleavedBufferAttribute) { const a = c.array; let ok = true; for (let i = 0; i < a.length; i++) if (!(a[i] >= 0 && a[i] <= 1)) { ok = false; break; } if (ok) { const K = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) K[i] = Math.round(a[i] * 65535); g.setAttribute('color', new THREE.BufferAttribute(K, c.itemSize, true)); } }
   return g; }

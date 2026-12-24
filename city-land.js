@@ -15,7 +15,7 @@
 import { photo as photoT, dot } from './photo.js';
 import { LAY } from './photo-lay.js';
 import { snowy, season } from './season.js';
-import { PHONE, POCKET, OLD, FLAT, once } from './lean.js';
+import { PHONE, POCKET, OLD, FLAT, once, THRIFT } from './lean.js';
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* smooth noise, -1..1 */
 const T = new Float32Array(65536); { let s = 90210; for (let i = 0; i < 65536; i++) T[i] = ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1; }
@@ -133,7 +133,7 @@ export function landscape(K, plan) {
 
     /* tiles of 48 × 48, each with a skirt to hide the seams between fine and coarse */
     const edge = TC * 4, P = new Float32Array((n0 + CXN * CZN * edge) * 3); for (let k = 0; k < n0; k++) { const i = k % W, j = (k / W) | 0, x = X0 + i * cell, z = Z0 + j * cell; P[k * 3] = x; P[k * 3 + 1] = inTown(x, z, -cell) ? RY - 1.5 : RY + .02 + HG[k]; P[k * 3 + 2] = z; }
-    const posA = new THREE.BufferAttribute(P, 3), nrmA = new THREE.BufferAttribute(new Int8Array(P.length).fill(0), 3, true), TL = []; /* on phones the land's numbers leave the page once the chip has them: nothing reads them after that */ const chip = a => { if (PHONE) a.onUpload(function () { this.array = new this.array.constructor(0); }); return a; }; chip(posA); chip(nrmA); for (let k = 1; k < nrmA.array.length; k += 3) nrmA.array[k] = 127;
+    const posA = new THREE.BufferAttribute(P, 3), nrmA = new THREE.BufferAttribute(new Int8Array(P.length).fill(0), 3, true), TL = []; /* on phones the land's numbers leave the page once the chip has them: nothing reads them after that */ const chip = a => { if (THRIFT) a.onUpload(function () { this.array = new this.array.constructor(0); }); return a; }; chip(posA); chip(nrmA); for (let k = 1; k < nrmA.array.length; k += 3) nrmA.array[k] = 127;
     for (let cj = 0, t = 0; cj < CZN; cj++) for (let ci = 0; ci < CXN; ci++, t++) { const i0 = ci * TC, j0 = cj * TC, base = n0 + t * edge, rim = []; for (let e = 0; e < edge; e++) { const s = (e / TC) | 0, q = e % TC, i = i0 + (s === 0 ? q : s === 1 ? TC : s === 2 ? TC - q : 0), j = j0 + (s === 0 ? 0 : s === 1 ? q : s === 2 ? TC : TC - q), k = j * W + i; rim.push(k); P[(base + e) * 3] = P[k * 3]; P[(base + e) * 3 + 1] = P[k * 3 + 1] - 7; P[(base + e) * 3 + 2] = P[k * 3 + 2]; }
       let lo = 1e9, hi = -1e9; for (let j = j0; j <= j0 + TC; j += 4) for (let i = i0; i <= i0 + TC; i += 4) { const h = P[(j * W + i) * 3 + 1]; lo = Math.min(lo, h); hi = Math.max(hi, h); }
       const c = new THREE.Vector3(X0 + (i0 + TC / 2) * cell, (lo + hi) / 2, Z0 + (j0 + TC / 2) * cell), R = Math.hypot(TC * cell * .7072, (hi - lo) / 2 + 8), g = new THREE.BufferGeometry(); g.setAttribute('position', posA); g.setAttribute('normal', nrmA); g.boundingSphere = new THREE.Sphere(c, R); const m = new THREE.Mesh(g, M); m.name = 'land'; group.add(m); TL.push({ m, g, c, i0, j0, base, rim, ix: [], l: -1 }); }

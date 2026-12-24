@@ -6,7 +6,7 @@
    const b = bag(THREE, low);  b.add('metal', b.rbox(1, .2, .4, .05), '#ccc', x, y, z, rx, ry, rz);
    b.into(group, { metal: material, … })
    --------------------------------------------------------------------------- */
-import { chipOnly, PHONE } from './lean.js';
+import { chipOnly, THRIFT } from './lean.js';
 /* A plain material (no picture of any kind, no shader of its own) never reads where a picture would sit on the shape, so on phones that table is not kept. */
 const MAPS = ['map', 'alphaMap', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'lightMap', 'displacementMap', 'specularMap', 'clearcoatMap', 'transmissionMap', 'gradientMap', 'matcap'];
 export function bag(THREE, low = false) {
@@ -33,8 +33,8 @@ export function bag(THREE, low = false) {
     /* a tube from a to b, or through a list of points */
     rod(key, a, b, r, color, r2 = r, n = 10) { V.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = V.length(), g = self.cyl(r, L, n, r2), q = new THREE.Quaternion().setFromUnitVectors(UP, V.clone().normalize()), e = new THREE.Euler().setFromQuaternion(q); return self.add(key, g, color, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, e.x, e.y, e.z); },
     pipe(key, pts, r, color, seg = 24, closed = false) { return self.add(key, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), low ? Math.ceil(seg / 2) : seg, r, low ? 5 : 8, closed), color); },
-    geo(key) { const b = B[key]; if (!b) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); if (PHONE) { const N = new Int8Array(b.n.length), K = new Uint16Array(b.c.length); for (let i = 0; i < N.length; i++) { N[i] = Math.round(b.n[i] * 127); K[i] = Math.min(65535, b.c[i] * 65535); } g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(K, 3, true)); } else { g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); } g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setIndex(b.i); delete B[key]; return g; },
-    into(group, mats, each) { const out = {}; for (const k of Object.keys(B)) { const m = new THREE.Mesh(self.geo(k), mats[k] || mats.plain); m.name = 'bag-' + k; if (each) each(m, k); if (PHONE && bare(m.material) && m.geometry.attributes.uv) m.geometry.deleteAttribute('uv'); chipOnly(m); group.add(m); out[k] = m; } return out; },
+    geo(key) { const b = B[key]; if (!b) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); if (THRIFT) { const N = new Int8Array(b.n.length), K = new Uint16Array(b.c.length); for (let i = 0; i < N.length; i++) { N[i] = Math.round(b.n[i] * 127); K[i] = Math.min(65535, b.c[i] * 65535); } g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(K, 3, true)); } else { g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); } g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setIndex(b.i); delete B[key]; return g; },
+    into(group, mats, each) { const out = {}; for (const k of Object.keys(B)) { const m = new THREE.Mesh(self.geo(k), mats[k] || mats.plain); m.name = 'bag-' + k; if (each) each(m, k); if (THRIFT && bare(m.material) && m.geometry.attributes.uv) m.geometry.deleteAttribute('uv'); chipOnly(m); group.add(m); out[k] = m; } return out; },
   };
   return self;
 }
