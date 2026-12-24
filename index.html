@@ -245,6 +245,13 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #btn-up { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); }
   #btn-down { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
   #btn-up[hidden], #btn-down[hidden] { display: none; }
+  /* in the drone: one oval in the place of those two keys, and in it a fader that rests in the middle (Dec 24, 2026). A little up, it climbs a little; further, faster; let go, the fader is back in the middle and the drone stays where it is. Bare outlines, like the stick */
+  #lift { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); width: 74px; height: 162px; border-radius: 37px; pointer-events: auto; touch-action: none; opacity: .55; transition: opacity .25s ease; box-shadow: inset 0 0 0 2px rgba(255,255,255,.8), 0 0 3px rgba(0,0,0,.45); }
+  #lift::before { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(90deg, rgba(255,255,255,.85) 0 9px, transparent 9px calc(100% - 9px), rgba(255,255,255,.85) calc(100% - 9px)); }   /* two small marks: the middle, where it rests */
+  #lift i { position: absolute; left: 9px; top: 53px; width: 56px; height: 56px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 0 3px rgba(0,0,0,.45); background: rgba(255,255,255,.12); transform: translateY(calc(var(--u, 0) * -51px)); transition: transform .16s ease-out; pointer-events: none; }
+  #lift.held i { transition: none; background: rgba(255,255,255,.3); }
+  #lift[hidden] { display: none; }
+  body.riding:is(.bare, .clean):not(.phone-up) #lift { opacity: .3; }
   /* in an aeroplane: three more controls to the left of those two, under the same thumb. The flaps (a notch further at each press), the brakes (held), and the throttle, a lever that stays where the thumb leaves it */
   #btn-flaps, #btn-brake, #gaz { position: absolute; padding: 0; pointer-events: auto; opacity: .96; touch-action: none; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 1.1; }
   #btn-flaps, #btn-brake { right: calc(178px + env(safe-area-inset-right, 0px)); width: 68px; height: 74px; border-radius: 20px; display: grid; place-items: center; align-content: center; gap: 2px; }
@@ -622,6 +629,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   <button id="btn-room" hidden>Revenir</button>
   <button id="btn-up" hidden title="Monter" aria-label="Monter">▲</button>
   <button id="btn-down" hidden title="Descendre" aria-label="Descendre">▼</button>
+  <div id="lift" hidden aria-label="Monter et descendre"><i></i></div>
   <button id="btn-flaps" hidden aria-label="Volets"><b>0</b><span>Volets</span></button>
   <button id="btn-brake" hidden aria-label="Freins"><span>Freins</span></button>
   <button id="gaz" hidden aria-label="Gaz"><i></i><span>Gaz</span></button>
@@ -3835,12 +3843,12 @@ function jumpStick(x, y) {
 /* The street's hidden drone flies you. While it does, the sticks, the keys and the thumb pad are its controls and
    nothing else moves you: s right, f forward, lift up, turn right (each -1..1); on a screen it flies the way you look. */
 const flying = () => !!(inSpace && space && space.flight && space.flight.on);
-const fly = { s: 0, f: 0, lift: 0, turn: 0, touch: 0 };
+const fly = { s: 0, f: 0, lift: 0, turn: 0, touch: 0, fade: 0 };   /* fade: the drone's fader on a screen, -1..1, added to the keys */
 const dead = v => (Math.abs(v) < .2 ? 0 : Math.max(-1, Math.min(1, v)));
 function flyStep(inp, dt) {
   const out = space.flight.drive(inp, dt);
   if (!out) return;
-  fly.s = fly.f = fly.lift = fly.turn = fly.touch = 0;
+  fly.s = fly.f = fly.lift = fly.turn = fly.touch = fly.fade = 0;
   if (!out.ok) fadeTo(.85, () => { teleportTo(new THREE.Vector3(out.x, 0, out.z)); fadeTo(0); });   /* came down off the sidewalks: set on the nearest one */
 }
 
@@ -4089,7 +4097,7 @@ function deskStep(dt) {
   if (flying()) {   /* W A S D or the thumb pad fly it, Space and C (or the two arrows on a phone) take it up and down; it heads where you look */
     const kf = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0), ks = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     camera.getWorldDirection(_fv);
-    flyStep({ s: dead(ks + pad.x), f: dead(kf - pad.y), lift: dead((keys.has('Space') || keys.has('KeyE') ? 1 : 0) - (keys.has('KeyC') || keys.has('KeyQ') ? 1 : 0) + fly.touch), yaw: Math.atan2(-_fv.x, -_fv.z) }, dt);
+    flyStep({ s: dead(ks + pad.x), f: dead(kf - pad.y), lift: Math.max(-1, Math.min(1, dead((keys.has('Space') || keys.has('KeyE') ? 1 : 0) - (keys.has('KeyC') || keys.has('KeyQ') ? 1 : 0) + fly.touch) + fly.fade)), yaw: Math.atan2(-_fv.x, -_fv.z) }, dt);
     return;
   }
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
@@ -4225,6 +4233,16 @@ addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && !/INPUT
 const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
 for (const [b, v] of [[btnUp, 1], [btnDown, -1]]) { const on = e => { e.preventDefault(); fly.touch = v; }, off = e => { e.preventDefault(); if (fly.touch === v) fly.touch = 0; };
   b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); }
+/* THE DRONE'S UP AND DOWN ON A SCREEN (Dec 24, 2026): an oval, and in it a fader that rests in the middle. There is a notch there: a thumb that only rests on it
+   changes nothing. Past the notch, where the thumb is says how fast it climbs or sinks, gently near the middle; lifted, the fader is back in the middle and the
+   drone stays where it is. Aeroplanes and the helicopter keep their two keys. */
+const liftEl = document.getElementById('lift');
+{ let id = null, m = false; const put = u => liftEl.style.setProperty('--u', u.toFixed(3)), to = y => { const r = liftEl.getBoundingClientRect(), u = Math.max(-1, Math.min(1, (r.top + r.height / 2 - y) / 51)), a = Math.abs(u); if (a < .16) { fly.fade = 0; put(0); } else { fly.fade = Math.sign(u) * ((a - .16) / .84) ** 1.5; put(u); } };
+  const off = () => { id = null; m = false; fly.fade = 0; put(0); liftEl.classList.remove('held'); }; liftEl.release = off;
+  liftEl.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0]; id = t.identifier; liftEl.classList.add('held'); to(t.clientY); }, { passive: false });
+  liftEl.addEventListener('touchmove', e => { e.preventDefault(); const t = Array.prototype.find.call(e.changedTouches, t => t.identifier === id); if (t) to(t.clientY); }, { passive: false });
+  for (const n of ['touchend', 'touchcancel']) liftEl.addEventListener(n, e => { if (Array.prototype.some.call(e.changedTouches, t => t.identifier === id)) { e.preventDefault(); off(); } }, { passive: false });
+  liftEl.addEventListener('mousedown', e => { e.preventDefault(); m = true; liftEl.classList.add('held'); to(e.clientY); }); addEventListener('mousemove', e => { if (m) to(e.clientY); }); addEventListener('mouseup', () => { if (m) off(); }); }
 /* AN AEROPLANE'S THREE LEVERS (city-craft.js, ride.levers; a helicopter and a boat have none). On a phone's screen: the flaps, a notch further at each press; the
    brakes, held; the throttle, a lever that stays where the thumb leaves it. At a desk: F, B held, W and S. In a headset: the right grip, the left grip held, the
    left stick. And everywhere a press on the panel itself, on its GAZ bar, its VOLETS lever or its FREINS key. */
@@ -4252,7 +4270,7 @@ function flyWatch() { const fl = flying(), so = fl && mode === 'desktop'; if (bt
   /* a street builds some keys only when they are first needed (a plane called up): the pointer learns them here */
   if (inSpace && space && space.console && space.console.length !== faceCount) { if (faceCount >= 0 && faceOf === space) arm(space.console.slice(faceCount), true); faceCount = space.console.length; faceOf = space; }
   else if (faceOf && faceOf !== space) { faceOf = null; faceCount = -1; }   /* Dec 2026: the room you left was held here, whole, until the next one changed its keys */
-  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); { const dr = !!(fl && space && space.droneOn && !presenting()); document.body.classList.toggle('in-drone', dr); musicBtn.hidden = !dr; turboBtn.hidden = !(dr && voixMine()); if (!dr) musicSheet.hidden = true; musicPaint(); turboPaint(); } clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown; btnUp.hidden = btnDown.hidden = !thumbs || !!space.flight.noLift; hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
+  if (fl === wasFlying) return; wasFlying = fl; document.body.classList.toggle('riding', !!fl); { const dr = !!(fl && space && space.droneOn && !presenting()); document.body.classList.toggle('in-drone', dr); musicBtn.hidden = !dr; turboBtn.hidden = !(dr && voixMine()); if (!dr) musicSheet.hidden = true; musicPaint(); turboPaint(); } clearTimeout(cleanT); document.body.classList.remove('clean'); const thumbs = fl && padShown, fader = thumbs && document.body.classList.contains('in-drone'); btnUp.hidden = btnDown.hidden = !thumbs || fader || !!space.flight.noLift; liftEl.hidden = !fader; liftEl.release();   /* in the drone the two keys make way for the oval and its fader */ hud.classList.remove('fade'); hudText(); if (padShown) setTimeout(() => hud.classList.add('fade'), 9000); }
 
 /* MUSIC, flying the drone on a screen: a round key beside Exit, and a sheet of the stations to choose from (the street's own radio, city-radio.js) */
 const musicBtn = document.getElementById('btn-music'), musicSheet = document.getElementById('music-sheet');
@@ -4941,7 +4959,7 @@ const placesMap = (() => {
     v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
   const goCountry = k => { if (!SPACES.ville) return; const v = built.ville || (built.ville = SPACES.ville()), whole = !v.whenWhole, st = whole && v.spotOf && v.spotOf(k); if (!whole) { v.first = () => { const s = v.spotOf(k); if (s) faceTheSpace(s); }; if (inSpace) hopTo('ville'); else enterSpace('ville'); return; } if (!st) return; if (inSpace && spaceId === 'ville') return fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(st); fadeTo(0); }); v.arriveAt(st); if (inSpace) hopTo('ville'); else enterSpace('ville'); };
   const go = to => { if (inJail()) return notYet(); if (staying() && spaceId === 'ville') return;   /* the police are having a word */
-    if (flying() && space.stopRides) { space.stopRides(); rig.quaternion.identity(); rig.position.y = 0; fly.s = fly.f = fly.lift = fly.turn = fly.touch = 0; }   /* the map works from the coaster, the car and the drone: the ride ends, and off you go */
+    if (flying() && space.stopRides) { space.stopRides(); rig.quaternion.identity(); rig.position.y = 0; fly.s = fly.f = fly.lift = fly.turn = fly.touch = fly.fade = 0; }   /* the map works from the coaster, the car and the drone: the ride ends, and off you go */
     if (String(to).startsWith('pays:')) return goCountry(to.slice(5)); if (to === 'drone') return goDrone(); if (to === 'car') return goDrone('carSpot'); if (to === 'lab') { if (inSpace) leaveSpace(); return; } if (to === 'pub' && !voixMine()) to = 'ville';   /* the pub keeps its door and its word */
     if (to === 'ville' && inSpace && spaceId === 'ville' && !flying()) { fadeTo(.85, () => { rig.position.y = 0; faceTheSpace(space.start); fadeTo(0); }); return; }   /* already out there (in the country, say): back to where you arrive */
     if (!SPACES[to] || (inSpace && spaceId === to)) return; if (inSpace) hopTo(to); else enterSpace(to); };
