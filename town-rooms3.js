@@ -16,7 +16,7 @@ import { swarm, note, key, bench } from './town-rooms2.js';
 const P = Math.PI, SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', SCRIPT = '"Snell Roundhand", "Brush Script MT", cursive';
 /* a small round button you can see, on a plinth or a wall: what it does is written on it */
 export const button = (T, x, y, z, ry, text, col, fn) => { const c = Math.cos(ry), s = Math.sin(ry), X = T.THREE, g = new X.Group(); g.position.set(x, y, z); g.rotation.y = ry; T.group.add(g);
-  const pl = new X.Mesh(T.GEOS.box, new X.MeshStandardMaterial({ color: '#22262e', roughness: .5 })); pl.scale.set(1.1, .34, .06); g.add(pl);
+  const pl = new X.Mesh(T.GEOS.box, new X.MeshStandardMaterial({ color: T.plate || '#22262e', roughness: .5 })); pl.scale.set(1.1, .34, .06); g.add(pl);
   const t = T.tex(512, 140, (q, w, h) => { q.fillStyle = col; q.beginPath(); q.roundRect(6, 6, w - 12, h - 12, 46); q.fill(); q.fillStyle = '#fff'; q.font = `800 54px ${SANS}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(text, w / 2, h / 2 + 3, w - 50); });
   const f = new X.Mesh(new X.PlaneGeometry(1, .27), new X.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); f.position.z = .04; g.add(f); let push = 0;
   const m = key(T, x + s * .02, y, z + c * .02, 1.14, .38, .14, text, () => { push = 1; fn(); }); m.rotation.y = ry; T.ticks.push((t2, dt, hov) => { push = Math.max(0, push - dt * 4); f.position.z = .04 - push * .02 + (hov === m ? .02 : 0); f.material.color.setScalar(hov === m ? 1.15 : 1); }); return m; };
