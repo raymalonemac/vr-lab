@@ -21,7 +21,7 @@ export function outland(K, W, { RY, low }) {
   const lakeAt = (x, z, d) => ss(-.24, -.5, fbm(x / 520 + 17, z / 520 - 4, 3)) * ss(70, 300, d + 150 * fbm(x / 210 + 5, z / 210 + 11, 3) * ss(40, 160, d)),
     /* sand only where there is water to wash it: round the lakes and along the coast */
     shore = (x, z, h) => { if (h > 2.6) return 0; const d = outside(x, z); return d > 2150 ? 1 - ss(.9, 2.4, h) : d < 60 ? 0 : (1 - ss(.5, 1.7, h)) * ss(.03, .16, lakeAt(x, z, d)); };
-  const curve = (x, z, d) => { const r = Math.hypot(x, z), hills = 13 + 26 * fbm(x / 640, z / 640, 4) + 9 * fbm(x / 170, z / 170, 3) + 2.2 * fbm(x / 46, z / 46, 2) + 160 * ss(2900, 4200, r) * (.6 + .4 * fbm(x / 900, z / 900, 3)), e = edgeH(x, z); let h = e + (Math.max(2.6 + 1.2 * fbm(x / 90, z / 90, 2), hills) - e) * ss(0, 300, d);
+  const curve = (x, z, d) => { const r = Math.hypot(x, z), hills = 13 + 26 * fbm(x / 640, z / 640, 4) + 9 * fbm(x / 170, z / 170, 3) + 2.2 * fbm(x / 46, z / 46, 2) + 160 * ss(2900, 4200, r) * (.6 + .4 * fbm(x / 900, z / 900, 3)), e = edgeH(x, z); let h = e + (Math.max(2.6 + 1.2 * fbm(x / 90, z / 90, 2), hills) - e) * ss(0, 300, d); h = W.approach(x, z, h);   /* the way in to the runway goes on past the edge */
     const lake = lakeAt(x, z, d); h += (-5 - h) * lake; return h + (-6 - h) * ss(2200, 2620, d); };
   /* the points: columns that leave the edge square on (and fan out round the corners), rows closer together near the map */
   const step = cell * (FLAT ? 6 : low ? 4 : lite ? 2 : 2), nx = Math.round(SX / step), nz = Math.round(SZ / step), NC = FLAT ? 8 : low ? 12 : lite ? 24 : 36, NA = (nx + nz + NC * 2) * 2, col = [];

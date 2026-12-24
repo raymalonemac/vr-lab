@@ -25,7 +25,10 @@ const ridge = (x, z, o = 5) => { let s = 0, a = .5, w = 1; for (let i = 0; i < o
 export const segD = (x, z, P) => { let m = 1e18; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1], ax = x - p[0], az = z - p[1], bx = q[0] - p[0], bz = q[1] - p[1]; let t = (ax * bx + az * bz) / (bx * bx + bz * bz || 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = ax - bx * t, dz = az - bz * t, d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };   /* squares, one root at the end: asked a few hundred thousand times while the land is made */
 
 export function landscape(K, plan) {
-  const { THREE, group, low, camera, ticks, C, cityRect: IN } = K, { RY } = C, lite = low || PHONE, snow = snowy(), SEA = season(), { OUT, LAKES, RIVERS, FALL, PEAKS, SUM, PADS, CLEAR, FLATS = [], DECK = [], CANAL = -1, ISL = [] } = plan;
+  const { THREE, group, low, camera, ticks, C, cityRect: IN } = K, { RY } = C, lite = low || PHONE, snow = snowy(), SEA = season(), { OUT, LAKES, RIVERS, FALL, PEAKS, SUM, PADS, CLEAR, FLATS = [], DECK = [], CANAL = -1, ISL = [], RUNWAY = null } = plan;
+  /* Dec 24, 2026: THE WAY IN TO THE RUNWAY IS CLEAR, both ends of it: the land under an approach is held below a gentle slope (two metres up for a hundred out), wider the
+     further out, and rises again softly on either side. A hill of thirty-seven metres stood a hundred and twenty metres off the end. (city-outland.js asks too.) */
+  const approach = (x, z, h) => { if (!RUNWAY || h < 3) return h; const d = Math.max(RUNWAY.x0 - x, x - RUNWAY.x1); if (d < -30 || d > 1500) return h; const e = Math.max(0, d), q = Math.max(0, Math.abs(z - RUNWAY.z) - 48 - e * .13), c = RUNWAY.h + e * .02 + Math.max(0, e - 950) * .12 + q * q / (q + 60) * .75, k = 5, t = Math.max(0, k - Math.abs(h - c)) / k; return Math.min(h, c) - t * t * k * .25; };
   const cell = low ? 8 : PHONE ? 7 : 5, TC = 48, CXN = Math.ceil((IN.x1 - IN.x0 + OUT * 2) / cell / TC), CZN = Math.ceil((IN.z1 - IN.z0 + OUT * 2) / cell / TC), NX = CXN * TC, NZ = CZN * TC, SX = NX * cell, SZ = NZ * cell, X0 = (IN.x0 + IN.x1) / 2 - SX / 2, Z0 = (IN.z0 + IN.z1) / 2 - SZ / 2, X1 = X0 + SX, Z1 = Z0 + SZ, W = NX + 1, n0 = W * (NZ + 1);
   const inTown = (x, z, m = 0) => x > IN.x0 - m && x < IN.x1 + m && z > IN.z0 - m && z < IN.z1 + m;
   const samp = (P, st) => { const c = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], 0, p[1]))), n = Math.ceil(c.getLength() / st), o = []; for (let k = 0; k <= n; k++) { const p = c.getPointAt(k / n); o.push([p.x, p.z]); } return o; };
@@ -44,6 +47,7 @@ export function landscape(K, plan) {
     { const d = Math.hypot(x - SUM.x, z - SUM.z); if (d < 120) h += (SUM.h - h) * (1 - ss(28, 120, d)); }
     if (x > FB[0] && x < FB[2] && z > FB[1] && z < FB[3]) { const d = segD(x, z, FL); if (d < 46) h -= (1 - ss(6, 46, d)) * Math.min(13, h * .16); }
     h = Math.max(.9, h) * ss(24, 250, dT);
+    h = approach(x, z, h);
     for (const [cx, cz, r0, r1, lv] of CLEAR) { const d = Math.hypot(x - cx, z - cz); if (d < r1) h += ((lv ?? 0) + .25 * fbm(x / 22, z / 22, 2) - h) * (1 - ss(r0, r1, d)); }
     for (const [x0, x1, z0, z1, lv] of FLATS) { const d = Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, z0 - z, z - z1)); if (d < 90) h += (lv - h) * (1 - ss(4, 90, d)); }
     for (const [px, pz, r, top] of DECK) if (Math.max(Math.abs(x - px), Math.abs(z - pz)) < r - 6) h = Math.min(h, top - 1.4);   /* under a slab the ground lies well below it: from afar the two would show through each other */
@@ -112,7 +116,7 @@ export function landscape(K, plan) {
   const roadGap = (x, z) => { let m = 1e9; const ci = Math.floor(x / 24), cj = Math.floor(z / 24); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = segs.get((ci + i) * 4096 + cj + j); if (a) for (let k = 0; k < a.length; k += 4) { const dx = a[k + 2] - a[k], dz = a[k + 3] - a[k + 1], t = Math.max(0, Math.min(1, ((x - a[k]) * dx + (z - a[k + 1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(x - a[k] - dx * t, z - a[k + 1] - dz * t); if (d < m) m = d; } } return m - ROADW; };
   const onRoad = (x, z, m = 0) => roadGap(x, z) < m || onTrack(x, z, m + .6);
   const TRACK = `float trackAt( vec2 p ) { float g = 0.; ${TRK.map(([x, z, dx, dz]) => `{ vec2 q = p - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ); float t = dot( q, vec2( ${dx.toFixed(4)}, ${dz.toFixed(4)} ) ); if ( t > -4. && t < 640. ) { float s = q.x * ${dz.toFixed(4)} - q.y * ${dx.toFixed(4)} + 16. * sin( t / 85. ) * smoothstep( 10., 160., t ); g = max( g, ( 1. - smoothstep( 2.1, 3.3, abs( s ) ) ) * ( 1. - .6 * exp( -s * s * 3. ) * smoothstep( 40., 120., t ) ) * ( 1. - smoothstep( 420., 640., t ) ) ); } }`).join(' ')} return g; }\n`;
-  const world = { onTrack, onRoad, roadGap, ROADW, CANAL: RV[CANAL], segD, X0, X1, Z0, Z1, SX, SZ, cell, NX, NZ, HG, heightAt, raw, Y, lakeK, riverD, riverW, FL, RV, nearRoad, ROADS, LV, BRIDGES, inTown, flatten, forest, samp, paint, snow, lite, beyond: f => { far = f; } };
+  const world = { approach, onTrack, onRoad, roadGap, ROADW, CANAL: RV[CANAL], segD, X0, X1, Z0, Z1, SX, SZ, cell, NX, NZ, HG, heightAt, raw, Y, lakeK, riverD, riverW, FL, RV, nearRoad, ROADS, LV, BRIDGES, inTown, flatten, forest, samp, paint, snow, lite, beyond: f => { far = f; } };
 
   /* everything that can be seen, once the roads, the stops and the trees have had their say */
   world.draw = () => {

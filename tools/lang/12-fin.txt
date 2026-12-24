@@ -83,3 +83,5 @@ Noël · pop ¦ Christmas · pop ¦ Navidad · pop ¦ 圣诞 · 流行 ¦ クリ
 Sandwich au fromage fondant · # ¦ Grilled cheese · # ¦ Sándwich de queso · # ¦ 芝士三明治 · # ¦ チーズサンド · #
 Rasage à la serviette chaude · # ¦ Hot towel shave · # ¦ Afeitado con toalla · # ¦ 热毛巾剃须 · # ¦ 蒸しタオルひげそり · #
 {} est en prison. Pas de visite ! ¦ {} is in jail. No visits! ¦ {} está en la cárcel. ¡Sin visitas! ¦ {}在坐牢，不能探望！ ¦ {}はろうやにいるよ。面会はダメ！
+Piste : +# m ¦ Runway: +# m ¦ Pista: +# m ¦ 跑道：+# 米 ¦ 滑走路：+# m
+Piste : −# m ¦ Runway: −# m ¦ Pista: −# m ¦ 跑道：−# 米 ¦ 滑走路：−# m
