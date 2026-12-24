@@ -60,6 +60,7 @@ const SEG = [
   [52, 0, 0, 'brake'], [20, 0, 0, 'brake'], ['h', 141, -270, 4, 'home'],      /* the brakes, the turn home */
 ];
 
+import { slim, chipOnly } from './lean.js';
 import { block } from './soft.js';
 import { softBox, soften } from './soft.js';
 export function cityCoaster(K) {
@@ -74,7 +75,7 @@ export function cityCoaster(K) {
         RING.forEach(([a, b], v) => { const o = (q * 12 + tb * 4 + v) * 3, dx = ox + a * r, dy = oy + b * r; P[o] = p[0] + s[0] * dx + u[0] * dy; P[o + 1] = p[1] + s[1] * dx + u[1] * dy; P[o + 2] = p[2] + s[2] * dx + u[2] * dy; Cc[o] = col.r; Cc[o + 1] = col.g; Cc[o + 2] = col.b; });
         const a0 = q * 12 + tb * 4, b0 = ((q + 1) % n) * 12 + tb * 4; for (let v = 0; v < 4; v++) { const w = (v + 1) % 4; I.push(a0 + v, b0 + v, a0 + w, a0 + w, b0 + v, b0 + w); } }); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setIndex(I); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .6, envMap: ENV, envMapIntensity: .9 })); m.frustumCulled = false; group.add(m); }
+    const m = new THREE.Mesh(slim(THREE, g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .6, envMap: ENV, envMapIntensity: .9 })); m.frustumCulled = false; m.raycast = () => {}; chipOnly(m); group.add(m); }
   /* ---- ties between the rails ---- */
   { const st = low ? 3 : 1.5, n = Math.floor(N / st), im = new THREE.InstancedMesh(softBox(THREE), soften([new THREE.MeshStandardMaterial({ roughness: .6, metalness: .4 })])[0], n), M = new THREE.Matrix4(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), Zv = new THREE.Vector3(), c1 = new THREE.Color('#8a2416'), c2 = new THREE.Color('#6a4a30');
     for (let q = 0; q < n; q++) { const i = Math.floor(q * st) % N, p = W(i), u = k.U[i], t = k.T[i], s = cross(t, u); X.set(...s).multiplyScalar(1.3); Yv.set(...u).multiplyScalar(timber(i) ? .16 : .1); Zv.set(...t).multiplyScalar(timber(i) ? .22 : .12); M.makeBasis(X, Yv, Zv).setPosition(p[0] - u[0] * .28, p[1] - u[1] * .28, p[2] - u[2] * .28); im.setMatrixAt(q, M); im.setColorAt(q, timber(i) ? c2 : c1); }
