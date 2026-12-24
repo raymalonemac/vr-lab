@@ -40,7 +40,7 @@ export function* cityPark(K) {
   K.fireAt = { x: -900, z: 806, lake: { x: -900, z: 600, rx: 130, rz: 150 } };   /* the fireworks contest, on the lake beside the launch base: city-fireworks.js */
   const AP = K.airport = { x: -925, z: 138, w: 110, d: 68, len: 370, run: 87, h: 3 };   /* city-craft.js */
   (K.noGrass ||= []).push([AP.x, AP.z + AP.run, 0, AP.len / 2 + 1, AP.len / 32 + .8], [AP.x, AP.z, 0, AP.w / 2 + .6, AP.d / 2 + .6], ...[-1, 1].map(e => [AP.x + e * AP.w * .25, AP.z + (AP.run + AP.d / 2) / 2, 0, 7.1, (AP.run - AP.d / 2) / 2 + .6]));   /* Dec 24, 2026: no grass up through the runway, the apron or the two ways between them */
-  const BA = K.baseAt = { x: -1190, z: 1010, h: 4 }, HO = K.hospitalAt = { x: 462, z: 66, h: 2 }, SN = K.stationAt = { x: 436, z: -46, h: 1.6 }, SI = K.siteAt = { x: -424, z: -58, h: 1.8 };   /* city-base.js, city-works.js */
+  const BA = K.baseAt = { x: -1190, z: 1010, h: 4 }, HO = K.hospitalAt = { x: 478, z: 79, h: 2 }, SN = K.stationAt = { x: 436, z: -46, h: 1.6 }, SI = K.siteAt = { x: -424, z: -58, h: 1.8 };   /* city-base.js, city-works.js */
   const CV = K.cavernAt = { x: -834, z: -798, h: 147, yaw: 1.0 };   /* the mouth of the caverns, on the mountain by the waterfall: city-cavern.js */
   K.islands = [[440, 765, 52, 34, 3.6], [-770, -545, 44, 30, 3.2], [-445, -935, 50, 32, 4], [1045, 370, 38, 52, 3.4]];   /* Dec 2026: islands in four lakes, each with its own little dock: city-islands.js */
   K.beaches = [[345, -570, -1.2], [-380, 420, .4]];   /* Dec 2026: a sandy beach on two lakes (city-islands.js) */
