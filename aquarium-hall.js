@@ -45,16 +45,16 @@ export function aquariumHall(T) {
   const water = () => new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_V, fragmentShader: WATER_F, side: THREE.BackSide });
   const add = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.raycast = () => {}; group.add(o); return o; };
   /* anything lit that lives in the water: fogged like the water, bending as it swims (wig: how much, by the local z) */
-  const wet = (o = {}, { wig = 0, flap = 0, glow = 0, spots = 0, tag = '' } = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .1, ...o }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; uniform float uT; varying vec3 vL; varying vec3 vWp;').replace('#include <begin_vertex>', `#include <begin_vertex>
+  const wet = (o = {}, { wig = 0, flap = 0, glow = 0, spots = 0, tag = '' } = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .1, ...o }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.uniforms.uWig = { value: wig }; s.uniforms.uFlap = { value: flap }; s.uniforms.uGlow = { value: glow };   /* Dec 24, 2026: how much each one bends, flaps and glows is a number handed to the shader, not written into it: every kind of fish had a shader of its own to build, 128 for the hall */
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; uniform float uT; uniform float uWig; uniform float uFlap; varying vec3 vL; varying vec3 vWp;').replace('#include <begin_vertex>', `#include <begin_vertex>
         vL = position; float ph = iP;
-        ${wig ? `transformed.x += sin(position.z * 5.5 - uT * (6. + fract(ph) * 3.) + ph * 6.28) * ${wig.toFixed(3)} * smoothstep(.35, -.55, position.z) * (.4 + .6 * smoothstep(.0, -.5, position.z));` : ''}
-        ${flap ? `transformed.y += sin(uT * 1.6 + ph * 6.28 - abs(position.x) * 1.4) * pow(abs(position.x), 1.4) * ${flap.toFixed(3)};` : ''}`).replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying vec3 vWp; ${FOG}`).replace('#include <color_fragment>', `#include <color_fragment>
+        ${wig ? `transformed.x += sin(position.z * 5.5 - uT * (6. + fract(ph) * 3.) + ph * 6.28) * uWig * smoothstep(.35, -.55, position.z) * (.4 + .6 * smoothstep(.0, -.5, position.z));` : ''}
+        ${flap ? `transformed.y += sin(uT * 1.6 + ph * 6.28 - abs(position.x) * 1.4) * pow(abs(position.x), 1.4) * uFlap;` : ''}`).replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uGlow; varying vec3 vL; varying vec3 vWp; ${FOG}`).replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= mix(1.25, .45, smoothstep(-.25, .3, vL.y));   /* pale below, dark on the back */
         ${spots ? 'vec2 sp = vL.zx * vec2(9., 14.); vec2 cs = fract(sp) - .5; float dot_ = smoothstep(.22, .12, length(cs)) * step(.0, vL.y + .02) * step(.3, fract(sin(dot(floor(sp), vec2(12.9, 78.2))) * 43758.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.85, .9, .95), dot_ * .85);' : ''}`)
-        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb += diffuseColor.rgb * ${glow.toFixed(2)}; gl_FragColor.rgb = under(gl_FragColor.rgb, vWp);`); };
-    m.customProgramCacheKey = () => 'wet' + wig + flap + glow + spots + tag; return m; };
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb += diffuseColor.rgb * uGlow; gl_FragColor.rgb = under(gl_FragColor.rgb, vWp);`); };
+    m.customProgramCacheKey = () => 'wet' + (wig ? 1 : 0) + (flap ? 1 : 0) + spots + tag; return m; };
   /* a school of one kind: n instances, set(i, x, y, z, yaw, pitch, roll, s) */
   /* Dec 2026: the reef, made real. sea(o): a lit material fogged like the water; sandBed: rippled sand that rises and falls; reef(): a bed of corals, stones and sponges that sway (tank-life.js) */
   const sea = o => { const m = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, ...o }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', `#include <project_vertex>

@@ -13,13 +13,13 @@ import { blade } from './flower-geo.js';
 
 let MK = null;   /* a maker of base materials the room can hand in (the aquarium's water fog), else plain */
 const swayMat = (THREE, o, amp, U) => { const m = MK ? MK({ roughness: .62, side: THREE.DoubleSide, ...o }) : new THREE.MeshStandardMaterial({ roughness: .62, side: THREE.DoubleSide, ...o }); const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
-  m.customProgramCacheKey = () => key + 'sway' + amp; m.onBeforeCompile = (sh, r) => { if (base && base !== THREE.Material.prototype.onBeforeCompile) base.call(m, sh, r); sh.uniforms.uT = U; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.customProgramCacheKey = () => key + 'sway';   /* Dec 24, 2026: how far it sways is a number handed to the shader, so all the swaying plants of a kind share one */ m.onBeforeCompile = (sh, r) => { if (base && base !== THREE.Material.prototype.onBeforeCompile) base.call(m, sh, r); sh.uniforms.uT = U; sh.uniforms.uSway = { value: amp }; sh.vertexShader = 'uniform float uT; uniform float uSway;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     float hh = max(position.y, 0.0); float ph = position.x * 7.0 + position.z * 5.0;
     #ifdef USE_INSTANCING
       ph += instanceMatrix[3][0] * 13.0 + instanceMatrix[3][2] * 11.0;
     #endif
-    transformed.x += sin(uT * 1.3 + hh * 3.0 + ph) * ${amp.toFixed(3)} * hh * hh;
-    transformed.z += cos(uT * 1.05 + hh * 2.4 + ph * .7) * ${(amp * .7).toFixed(3)} * hh * hh;`); }; return m; };
+    transformed.x += sin(uT * 1.3 + hh * 3.0 + ph) * uSway * hh * hh;
+    transformed.z += cos(uT * 1.05 + hh * 2.4 + ph * .7) * uSway * .7 * hh * hh;`); }; return m; };
 
 /* a branching coral: a trunk that forks, the forks fork; tubes taper; colour pales toward the tips (vertex colours) */
 function staghorn(THREE, seed, col, low) { let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; const parts = [], C = new THREE.Color(col), tip = C.clone().lerp(new THREE.Color('#fff4ec'), .55);

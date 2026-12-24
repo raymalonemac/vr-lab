@@ -123,11 +123,11 @@ export function seaSkin(THREE, { U, FOG, ENV }, kind, { wig = 0, flap = 0, metal
   const SCALES = `{ vec2 q = vec2(vL.z * 95., vL.y * 95.); q.y += step(.5, fract(q.x * .5)) * .5; float sc = smoothstep(.32, .5, length(fract(q) - .5)); col *= 1. - sc * .13; col *= mix(1.14, .8, smoothstep(-.05, .07, vL.y)); }`;
   const EYE = (z, y, r) => `{ float d = length(vec2(vL.z - ${z}, vL.y - ${y})); float on = step(.012, abs(vL.x)); col = mix(col, vec3(.85, .62, .18), (1. - smoothstep(${r}, ${r} * 1.25, d)) * on); col = mix(col, vec3(.02), (1. - smoothstep(${r} * .62, ${r} * .78, d)) * on); col = mix(col, vec3(.9), (1. - smoothstep(.0, ${r} * .22, length(vec2(vL.z - ${z} - ${r} * .25, vL.y - ${y} - ${r} * .25)))) * on); }`;
   const LIFE = { reef: SCALES + EYE('.405', '.03', '.022'), sardine: SCALES + EYE('.43', '.012', '.014') };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; attribute float iK; attribute float aF; uniform float uT; varying vec3 vL; varying vec3 vWp; varying float vK; varying float vF; varying vec3 vNo;').replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.uniforms.uWig = { value: wig }; s.uniforms.uFlap = { value: flap };   /* Dec 24, 2026: numbers handed to the shader, so two schools of one kind share it */
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iP; attribute float iK; attribute float aF; uniform float uT; uniform float uWig; uniform float uFlap; varying vec3 vL; varying vec3 vWp; varying float vK; varying float vF; varying vec3 vNo;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vL = position; vK = iK; vF = aF; vNo = normal; float ph = iP;
-      ${wig ? `float wz = smoothstep(.25, -.5, position.z); transformed.x += sin(position.z * 5.2 - uT * (5.5 + fract(ph * 7.) * 2.) + ph * 6.28) * ${wig.toFixed(3)} * wz * wz;` : ''}
-      ${flap ? `float ax = abs(position.x); transformed.y += sin(uT * 1.25 + ph * 6.28 - ax * 2.6) * pow(ax, 1.5) * ${flap.toFixed(3)} + sin(uT * 1.25 + ph * 6.28 - ax * 2.6 - 1.2) * ax * (position.z + .1) * .25 * ${flap.toFixed(3)};` : ''}`)
+      ${wig ? `float wz = smoothstep(.25, -.5, position.z); transformed.x += sin(position.z * 5.2 - uT * (5.5 + fract(ph * 7.) * 2.) + ph * 6.28) * uWig * wz * wz;` : ''}
+      ${flap ? `float ax = abs(position.x); transformed.y += sin(uT * 1.25 + ph * 6.28 - ax * 2.6) * pow(ax, 1.5) * uFlap + sin(uT * 1.25 + ph * 6.28 - ax * 2.6 - 1.2) * ax * (position.z + .1) * .25 * uFlap;` : ''}`)
       .replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying vec3 vWp; varying float vK; varying float vF; varying vec3 vNo; ${FOG}
   float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash2(i), hash2(i + vec2(1., 0.)), f.x), mix(hash2(i + vec2(0., 1.)), hash2(i + vec2(1.)), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>\n { vec3 col = diffuseColor.rgb; ${PAINT[kind]} ${LIFE[kind] || ''} diffuseColor.rgb = col; }`)
@@ -136,5 +136,5 @@ export function seaSkin(THREE, { U, FOG, ENV }, kind, { wig = 0, flap = 0, metal
           float rip = .75 + .5 * caus(vWp.xz * .9, uT);   /* the surface's light, moving over their backs */
           gl_FragColor.rgb += diffuseColor.rgb * (vec3(.62, .82, .95) * sun * 1.05 * rip + vec3(.1, .2, .3) * .55) + vec3(.25, .55, .75) * fr * .25 * (.35 + .65 * smoothstep(-.6, .4, dot(normal, upV)));   /* the rim of light is the surface's: hardly any under the belly */
           gl_FragColor.rgb = under(gl_FragColor.rgb, vWp); }`); };
-  m.customProgramCacheKey = () => 'sea-' + kind + wig + flap + metal; return m;
+  m.customProgramCacheKey = () => 'sea-' + kind + (wig ? 1 : 0) + (flap ? 1 : 0) + metal; return m;
 }
