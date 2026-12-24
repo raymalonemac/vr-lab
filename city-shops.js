@@ -58,6 +58,7 @@ const SHOPS = {
   sushi: { n: 'SUSHI KOI', sub: 'LE TAPIS QUI TOURNE', bg: '#1c1614', fg: '#ff5a4a', f: BLACK, wall: '#2a1c18', lit: '255,170,110', win: 'booths', door: ['wood', 110, '#1c1a1e'], go: 'sushi', tag: 'Le comptoir à sushis', neon: 1 },
   labo: { n: 'LE LABO', sub: 'LA SCIENCE POUR LES CURIEUX', bg: '#101a38', fg: '#5ab8ff', f: BLACK, wall: '#e8f0ff', lit: '190,220,255', win: 'machines', door: ['glass', 190, '#3a5ad8'], go: 'labo', tag: 'Le labo des curieux', neon: 1 },
 
+  beat: { n: 'BEATLINER 1000', sub: 'TAMBOURS · 16 TEMPS', bg: '#06122a', fg: '#3ae0ff', f: BLACK, wall: '#0a1630', lit: '110,190,255', win: 'machines', door: ['glass', 200, '#0c2a4a'], go: 'beat', tag: 'Beatliner 1000', neon: 1, blade: ['DRUMS', '#ff5aa8'] },
   horloger: { n: 'L’Horloger', sub: 'MONTRES · COUCOUS · PENDULES', bg: '#2c1c10', fg: '#ffd08a', f: SCRIPT, wall: '#4a3018', lit: '255,205,140', win: 'shelves', door: ['wood', 105, '#4a3018'], go: 'horloger', tag: 'L’horloger' },
   detente: { n: 'LA BULLE', sub: 'FLOTTER · RESPIRER · RÊVER', bg: '#2a1c5c', fg: '#bfeaff', f: SCRIPT, wall: '#1c1440', lit: '170,170,255', win: 'lobby', door: ['glass', 110, '#3a2a78'], go: 'detente', tag: 'La salle de détente', neon: 1 },
   trampo: { n: 'SAUTE-NUAGES', sub: 'TRAMPOLINES', bg: '#ff5a1f', fg: '#ffffff', f: BLACK, wall: '#2a3a6a', lit: '255,230,200', win: 'gym', door: ['glass', 190, '#ff5a1f'], go: 'trampo', tag: 'Les trampolines' },

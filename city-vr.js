@@ -96,7 +96,7 @@ const LOTS = {
       [['records', 12, 4, 0], ['pharmacy', 12.5, 9, 3], ['magic', 8, 5, 1], ['alley', 4, 0, 0], ['flowers', 11, 6, 5]],   /* 'alley': a gap between two houses, and what hides at the end of it (city-drone.js) */
       [['puppets', 9.5, 3, 0], ['ludo', 9, 5, 0], ['trains', 10, 4, 0], ['atelier', 9, 4, 0], ['minigolf', 10, 3, 0]],
       [['trampo', 13, 3, 0], ['poste', 11, 3, 0]],
-      [['horloger', 11, 4, 0], ['sushi', 12, 4, 0]]],
+      [['horloger', 11, 4, 0], ['sushi', 12, 4, 0], ['beat', 12, 4, 0]]],   /* Dec 24, 2026: Beatliner 1000, the drum room: a new front at the east end, after the sushi bar */
 };
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
 export const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = START(b, -1); for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
@@ -340,7 +340,7 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     roof(a.x0, a.x1, zb, zf + a.side * DEPTH, a.back, 3); }
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
   for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = dir < 0 || side < 0 ? 193.5 : 192.5;   /* from the street after the last of the named shops */
-    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, out = side < 0 ? 24 : 0   /* Dec 24, 2026: on the north side the row begins 24 m further out, after the school rooms that stand at both ends (they stood inside the first two of these houses) */, xa = dir * (x + out), xb = dir * (x + w + out), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
+    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, out = side < 0 ? 24 : dir > 0 ? 12 : 0   /* Dec 24, 2026: on the north side the row begins 24 m further out, after the school rooms that stand at both ends (they stood inside the first two of these houses) */, xa = dir * (x + out), xb = dir * (x + w + out), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
       W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
       if (x < 262 && !low) sideLots.push({ av: side, x0, x1, zf, z0: zf, z1: zf, cx: dir * 1000, sx: side, xf: (x0 + x1) / 2, h, fl, n: bn, kind: fl > 7 ? (bn % 2 ? 'deco' : 'modern') : ['loft', 'shops', 'deco'][bn % 3] }); else if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
       { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
