@@ -1,4 +1,4 @@
-import { OLD, FLAT } from './lean.js';
+import { OLD, FLAT, once } from './lean.js';
 import { block } from './soft.js';
 import { photo } from './photo.js';
 import { roomLight } from './light-room.js';
@@ -42,12 +42,16 @@ function blooms(THREE, n) { const petal = (w, l, cup, tilt, yaw, y, P, N, I) => 
 export function roomKit({ THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, sitAt = null, standUp = () => {} }, seed = 7) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const keys = [], ticks = [], starts = [], stops = [];
-  const rnd = (() => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const rnd = (() => { let s = seed * 7919 + 13; const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.at = v => { if (v === undefined) return s; s = v; }; return f; })();   /* (at: where the run of numbers stands, read or put back) */
   const pick = a => a[Math.floor(rnd() * a.length)];
   const mirror = o => wallMirror(THREE, renderer, group, { low, ...o });
   const aniso = Math.min(low ? 2 : 8, renderer ? renderer.capabilities.getMaxAnisotropy() : 4);
-  const tex = (w, h, draw, rx = 0, ry = 0) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; };
+  /* Dec 2026: a room's painted pictures (signs, paintings, menus) were each held twice for the whole visit, on the chip and as a canvas. The canvas goes once the
+     chip has the picture, on every machine; if the chip's copy is ever thrown away (a kept room left for a while, a long sleep) it is painted again by the
+     same hand, with the very numbers it drew the first time */
+  const tex = (w, h, draw, rx = 0, ry = 0) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const s0 = rnd.at(); draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+    return once(t, c => { const s1 = rnd.at(); rnd.at(s0); try { c.width = w; c.height = h; draw(c.getContext('2d'), w, h); } finally { rnd.at(s1); } }, true); };
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = !!mat.isMeshStandardMaterial; group.add(m); return m; };
   const basic = (map, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }, o));
   const lit = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: .8 }, o));

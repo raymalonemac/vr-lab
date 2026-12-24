@@ -21,7 +21,7 @@ import { snowy, festive, look, season } from './season.js';
 import { landscape, segD, fbm } from './city-land.js';
 import { cityRoads } from './city-roads.js';
 import { KIND } from './land-trees.js';
-import { PHONE, OLD, FLAT } from './lean.js';
+import { PHONE, OLD, FLAT, once } from './lean.js';
 import { soften } from './soft.js';
 import { cityBirds } from './city-birds.js';
 import { metroGround } from './city-metro.js';
@@ -79,7 +79,7 @@ export function* cityPark(K) {
     for (const L of lines) for (let i = 0; i < L.length; i++) { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, [x, z] = L[i];
       P.push(x - nx, Y(x - nx, z - nz) + lift, z - nz, x + nx, Y(x + nx, z + nz) + lift, z + nz); U.push(0, i * 4 / vLen, 1, i * 4 / vLen); if (i) I.push(n - 2, n - 1, n, n - 1, n + 1, n); n += 2; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; group.add(m); return m; };
-  const cvT = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = K.aniso || 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const cvT = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = K.aniso || 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return once(t); };   /* Dec 2026: its canvas goes once the chip has the picture (it was kept for good) */
   const forest = (x, z) => W.forest(x, z), samp = P => W.samp(P, 4);
   yield 0; if (!snow) { W.paint.ctx.save(); for (const [fx, fz, w, d] of [[40, 820, 90, 60], [150, 880, 80, 50], [30, 900, 70, 40]]) { const g = W.paint.ctx, { ux, uz } = W.paint; g.strokeStyle = 'rgba(0,120,0,1)'; g.lineWidth = 1.1; for (let y = fz; y < fz + d; y += 3.4) { g.beginPath(); g.moveTo(ux(fx), uz(y)); g.lineTo(ux(fx + w), uz(y)); g.stroke(); } } W.paint.ctx.restore(); }   /* ploughed fields */
   yield 0; { const { ctx, ux, uz } = W.paint, box = (x0, x1, z0, z1, c) => { ctx.fillStyle = c; ctx.fillRect(ux(x0), uz(z0), ux(x1) - ux(x0), uz(z1) - uz(z0)); }, hw = AP.w / 2, hd = AP.d / 2, hl = AP.len / 2, r0 = AP.z + AP.run; box(AP.x - hl - 2, AP.x + hl + 2, r0 - 12.5, r0 + 12.5, '#0f0'); box(AP.x - hw - 1, AP.x + hw + 1, AP.z - hd - 21, AP.z + hd + 1, '#0f0'); for (const e of [-.25, .25]) box(AP.x + AP.w * e - 7.5, AP.x + AP.w * e + 7.5, AP.z + hd, r0 - 10, '#0f0'); }
