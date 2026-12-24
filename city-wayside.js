@@ -71,6 +71,7 @@ export function wayside(K) {
   if (!parts.length) return {};
   const pos = [], nor = [], col = []; parts.forEach((q, n) => { const g = q.toNonIndexed(), c = new THREE.Color(cols[n]); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); });
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  pos.length = nor.length = col.length = 0;   /* Dec 2026: emptied once the shape has them. They stood in this very scope, which everything made here keeps alive: ten megabytes of plain numbers held for as long as the town stood */
   weld(THREE, G); const m = new THREE.Mesh(G, grainy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { bump: lite ? 0 : 1 })); m.raycast = () => {}; chipOnly(m); group.add(m);
   /* kites over the beach lakes on a fine day: diamonds with tails, tugging at their lines */
   if (K.beaches && K.ticks) { const kg = new THREE.BufferGeometry(); kg.setAttribute('position', new THREE.Float32BufferAttribute([0, .7, 0, -.45, .1, 0, 0, -.6, 0, 0, .7, 0, 0, -.6, 0, .45, .1, 0, 0, -.6, 0, -.05, -1.6, 0, .05, -1.6, 0], 3)); kg.computeVertexNormals(); const kites = [], CL = ['#e8483a', '#f2c230', '#3a8ad8', '#58b86a'];
