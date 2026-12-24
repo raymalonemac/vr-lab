@@ -13,7 +13,7 @@
    const p = folk.add('m1', { x, y, z, yaw, scale, mode: 'stand' });   (yaw 0 faces +z)
    folk.update(t, dt)        every frame;  folk.remove(p);  folk.clear()
    --------------------------------------------------------------------------- */
-import { PHONE, POCKET } from '../lean.js';
+import { PHONE, POCKET, HEADSET2, IPHONE15 } from '../lean.js';
 
 export const MEN = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11'], WOMEN = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'], KIDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'], COPS = ['cop1', 'cop2', 'cop3'];
 /* mean colours of skin, top, legs and hair, for a far-off stand-in of the same person */
@@ -93,7 +93,7 @@ const made = new Map();
 const fetchOne = (THREE, id) => { if (!made.has(id)) { const job = (async () => {
   const at = f => new URL('./cast/' + id + f, import.meta.url).href;
   const [buf, img] = await Promise.all([fetch(at('.bin.gz')).then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }),
-    fetch(at('.webp')).then(r => r.blob()).then(b => createImageBitmap(b, PHONE ? { resizeWidth: POCKET ? 640 : 1024, resizeHeight: POCKET ? 320 : 512, resizeQuality: 'high', premultiplyAlpha: 'none' } : { premultiplyAlpha: 'none' }))]);
+    fetch(at('.webp')).then(r => r.blob()).then(b => createImageBitmap(b, (PHONE && !IPHONE15) || HEADSET2 /* Dec 24, 2026: a Quest 2 gets the half-size picture too (a quarter of the weight on the chip); a Quest 3 keeps it whole, and so does an iPhone 15 or newer */ ? { resizeWidth: POCKET ? 640 : 1024, resizeHeight: POCKET ? 320 : 512, resizeQuality: 'high', premultiplyAlpha: 'none' } : { premultiplyAlpha: 'none' }))]);
   const n = new Uint32Array(buf, 0, 1)[0], M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n; const pad = b => (4 - b % 4) % 4;
   const P = new Int16Array(buf, o, M.v * 3); o += P.byteLength + pad(P.byteLength); const N = new Int8Array(buf, o, M.v * 4); o += N.byteLength; const U = new Uint16Array(buf, o, M.v * 2); o += U.byteLength; const J = new Uint8Array(buf, o, M.v * 4); o += J.byteLength; const W = new Uint8Array(buf, o, M.v * 4); o += W.byteLength; const I0 = new Uint16Array(buf, o, M.n0); o += I0.byteLength + pad(I0.byteLength); const I1 = new Uint16Array(buf, o, M.n1);
   const pos = new Float32Array(M.v * 3); for (let i = 0; i < pos.length; i++) pos[i] = P[i] / 32767 * 2;

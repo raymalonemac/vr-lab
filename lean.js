@@ -9,6 +9,9 @@
    --------------------------------------------------------------------------- */
 import { ShaderLib } from 'three';
 export const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !/OculusBrowser|Quest/.test(navigator.userAgent);
+/* An iPhone 15 or newer (Dec 24, 2026): it is given the townsfolk's pictures whole, as a computer is (people/crowd.js). Safari does not name the model, so it
+   is known by its screen: the 14 Pro and 14 Pro Max have the screens of the 15 and are counted in; the 16e has the screen of an iPhone 12 to 14 and is not. */
+export const IPHONE15 = PHONE && typeof navigator !== 'undefined' && /iPhone/.test(navigator.userAgent) && typeof screen !== 'undefined' && [393, 402, 420, 430, 440].includes(Math.min(screen.width, screen.height));
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
    how it is known (Safari 17 brought URL.canParse). It gets the lightest lab of all. ?ipad=vieux tries it anywhere, ?ipad=neuf turns it off. */
 /* A Quest 2, the light headset: it is as thrifty with its shapes as a phone (their numbers leave the page once the chip has them, corners are shared,
