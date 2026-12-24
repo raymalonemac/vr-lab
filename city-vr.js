@@ -80,13 +80,15 @@ const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 /* the shops, west to east, on each side of each block: [id, width m, floors above the shop, wall tile] */
 const BLOCKS = [-152.5, -88, -23.5, 40.5, 105, -193.5, 169.5];
+/* where a row begins: the north side of the far west block begins 24 m further out, for the two school rooms added there */
+const START = (bi, side) => BLOCKS[bi] - (bi === 5 && side < 0 ? 24 : 0);
 const LOTS = {
   N: [[['aquarium', 14, 4, 0], ['pets', 10, 3, 0], ['fire', 12.5, 2, 0], ['planet', 11, 5, 0]],
       [['gym', 13, 5, 4], ['bakery', 10, 4, 0], ['laundry', 10.5, 6, 1], ['cinema', 14, 2, 5]],
       [['diner', 10, 3, 0], ['school', 16, 3, 0], ['arcade', 11, 5, 4], ['gallery', 10, 7, 1]],
       [['hotel', 13, 14, 2], ['rent2', 10, 5, 0], ['books', 11.5, 4, 1], ['bank', 13, 10, 2]],
       [['lutins', 11, 4, 0], ['choco', 10, 5, 0], ['serre', 13.5, 3, 0], ['luthier', 13, 4, 0]],
-      [['rent1', 13, 4, 0], ['labo', 11, 5, 0], ['deux', 12, 4, 0], ['cinq', 12, 5, 0]],
+      [['cinq', 12, 5, 0], ['deux', 12, 4, 0], ['rent1', 13, 4, 0], ['labo', 11, 5, 0]],   /* Dec 24, 2026: the 2e and the 5e stand at the avenue's far west end (see START); put after the lab, they stood across the side street and into the aquarium, and the two fronts flickered */
       [['pharmacie', 12, 4, 0], ['tele', 12, 6, 0], ['premiere', 12, 3, 0], ['trois', 12, 4, 0]]],
   S: [[['pool', 10, 3, 0], ['detente', 8, 4, 0], ['climb', 15, 6, 0], ['bowling', 14.5, 4, 0]],
       [['dance', 13, 4, 5], ['pizza', 10, 6, 0], ['sucre', 11, 5, 1], ['barber', 13.5, 4, 0]],
@@ -97,7 +99,7 @@ const LOTS = {
       [['horloger', 11, 4, 0], ['sushi', 12, 4, 0]]],
 };
 /* where you arrive: on the south sidewalk, straight across from the door of La Magie de Pluuume (the 'school' lot), a crosswalk between the two */
-export const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = BLOCKS[b]; for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
+export const HOME_X = (() => { for (let b = 0; b < BLOCKS.length; b++) { let x = START(b, -1); for (const [id, w] of LOTS.N[b]) { if (id === 'school') return x + w / 2; x += w; } } return -5.5; })();
 
 /* Dec 2026: the town can be made in one go (mount) or a slice at a time (making: a generator that stops between two parts of it, so that pictures
    go on being drawn meanwhile; ville-vite.js, where the ready-made town stands in for it until then) */
@@ -317,17 +319,17 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
   /* a named lot on the walkable blocks: a front painted for it alone, plain party walls, and on the block's two ends a wall of windows over small shops */
   const reliefs = [], sideLots = [], CORNER = ['shops', 'deco', 'loft', 'shops', 'deco'];   /* houses built one by one, with real relief (city-sidestreets.js) */
   const shops = []; let bn = 0;   /* bn: every house its own number, for a look of its own */
-  for (const side of [-1, 1]) LOTS[side < 0 ? 'N' : 'S'].forEach((row, bi) => { let x = BLOCKS[bi];
+  for (const side of [-1, 1]) LOTS[side < 0 ? 'N' : 'S'].forEach((row, bi) => { let x = START(bi, side);
     for (const [id, w, floors] of row) { const zf = side * HALF, h = GF + floors * FL, x0 = x, x1 = x + w; x = x1; if (id === 'alley') { alley = { x0, x1, side, zf, deep: 13, back: GF + 2 * FL }; continue; } const sp = W.SPEC[id] || W.SPEC.later, L = W.lookOf(id), zb = zf + side * DEPTH;
       if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1 }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1 }); roof(x0, x1, zf, zb, h, ++bn);
       const lot0 = { id, x0, x1, w, side, zf, h, floors }; W.front(lot0); if (lot0.rel) reliefs.push(lot0);
-      if (bi === 5 || x0 > BLOCKS[bi] + .01) W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1 }); if (bi === 6 || id !== row[row.length - 1][0]) W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1 });
+      if (bi === 5 || x0 > START(bi, side) + .01) W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1 }); if (bi === 6 || id !== row[row.length - 1][0]) W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1 });
       put('box', 'plain', w + .1, .34, .5, (x0 + x1) / 2, h - .2, zf - side * .2, sp.corniceCol || sp.trim || '#3b342e'); put('box', 'plain', w, .22, .3, (x0 + x1) / 2, GF + .1, zf - side * .12, '#2e2925');   /* cornice, and the band over the shop */
       roofBits(x0, x1, zf, side, h);
       shops.push({ id, x0, x1, w, side, zf, h, floors });
     }
     /* the block's two ends look onto the side streets */
-    const first = BLOCKS[bi], last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
+    const first = START(bi, side), last = x, hA = GF + row[0][2] * FL, hB = GF + row[row.length - 1][2] * FL, za = Math.min(side * HALF, side * (HALF + DEPTH)), zb = Math.max(side * HALF, side * (HALF + DEPTH));
     const corner = (xf, sx, h, fl, n) => sideLots.push({ cx: xf, sx, xf, z0: za, z1: zb, h, fl, n, kind: CORNER[n % CORNER.length], id: 'c' });
     if (bi !== 5) corner(first - .03, 1, hA, row[0][2], 900 + bi * 4 + side);
     if (bi !== 6) corner(last + .03, -1, hB, row[row.length - 1][2], 950 + bi * 4 + side);
@@ -338,7 +340,7 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     roof(a.x0, a.x1, zb, zf + a.side * DEPTH, a.back, 3); }
   /* the avenue going on, either way, as far as you can see: no two houses alike, no two windows in a row the same */
   for (const side of [-1, 1]) for (const dir of [-1, 1]) { let x = dir < 0 || side < 0 ? 193.5 : 192.5;   /* from the street after the last of the named shops */
-    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, xa = dir * x, xb = dir * (x + w), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
+    while (x < FAR) { const w = 10 + rnd() * 10, fl = 3 + Math.floor(rnd() * (x > 230 ? 22 : 11)), h = GF + fl * FL, zf = side * HALF, out = side < 0 ? 24 : 0   /* Dec 24, 2026: on the north side the row begins 24 m further out, after the school rooms that stand at both ends (they stood inside the first two of these houses) */, xa = dir * (x + out), xb = dir * (x + w + out), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), L = W.look(++bn, fl > 12), far = x > (low ? 110 : PHONE ? 175 : 235), o = { coarse: far };
       W.face(x0 + .06, zf + side * DEPTH * (side < 0 ? 1 : 0), x0 + .06, zf + side * DEPTH * (side < 0 ? 0 : 1), 0, h, L, { blank: 1, coarse: far }); W.face(x1 - .06, zf + side * DEPTH * (side < 0 ? 0 : 1), x1 - .06, zf + side * DEPTH * (side < 0 ? 1 : 0), 0, h, L, { blank: 1, coarse: far });
       if (x < 262 && !low) sideLots.push({ av: side, x0, x1, zf, z0: zf, z1: zf, cx: dir * 1000, sx: side, xf: (x0 + x1) / 2, h, fl, n: bn, kind: fl > 7 ? (bn % 2 ? 'deco' : 'modern') : ['loft', 'shops', 'deco'][bn % 3] }); else if (side < 0) { W.shopRow(x0, zf, x1, zf, bn); W.face(x0, zf, x1, zf, GF, h, L, o); } else { W.shopRow(x1, zf, x0, zf, bn); W.face(x1, zf, x0, zf, GF, h, L, o); }
       { const zb = zf + side * DEPTH; if (side < 0) W.face(x1, zb, x0, zb, 0, h, L, { blank: 1, coarse: far }); else W.face(x0, zb, x1, zb, 0, h, L, { blank: 1, coarse: far }); roof(x0, x1, zf, zb, h, bn); }
