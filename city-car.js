@@ -3,7 +3,8 @@
 
    Parked on the avenue near where you arrive, its driver's door open. Aim at
    it and press: you are at the wheel. Left stick (or W A S D, or the thumb
-   pad) drives it; it goes anywhere there is ground: the streets, the roads
+   pad) drives it, and it heads where you look (your head in a headset, the
+   view on a screen); it goes anywhere there is ground: the streets, the roads
    out of town, the country (slower off the road; not into the lakes, not
    through the houses). The screen in the dash shows your speed, tunes the
    radio (real stations) and lets you out. Left alone far away, it finds its
@@ -57,7 +58,7 @@ export function cityCar(K) {
     I.dial(194, 192, 168, { max: 160, step: 20, v, unit: 'km/h', name: 'VITESSE' }); I.dial(574, 192, 168, { max: 70, step: 10, v: rev, unit: '×100 tr/min', name: 'MOTEUR', red: 60 }); g.fillStyle = '#14060e'; g.beginPath(); g.roundRect(346, 132, 76, 92, 16); g.fill(); I.txt(gear, 384, 180, 66, '#ffd9ec', 800); I.txt((trip / 1000).toFixed(1).replace('.', ',') + ' km', 384, 254, 24, '#fff', 700, 90); for (const [e, x] of [[-1, 350], [1, 418]]) { const on = D.on && e * -D.steer > .25 && Math.floor(performance.now() / 380) % 2; g.fillStyle = on ? '#4bff7a' : 'rgba(0,0,0,.3)'; g.beginPath(); g.moveTo(x + e * 20, 92); g.lineTo(x, 74); g.lineTo(x, 110); g.fill(); } ntx.needsUpdate = true; };
   const hit = new THREE.Mesh(block(THREE, 2.2, 1.5, 4.5), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.y = .9; hit.name = 'pink-car'; car.add(hit); keys.push(hit);
   /* ---- state ---- */
-  const D = { on: false, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, hx: 0, hz: 0, headY: 1.2, door: 1, pitch: 0, roll: 0, st: 0, radio: false, away: 0, steer: 0 }, xr = () => !!(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting);
+  const D = { on: false, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, hx: 0, hz: 0, headY: 1.2, door: 1, pitch: 0, roll: 0, st: 0, radio: false, away: 0, steer: 0, sS: 0, wS: 0, gw: 0 }, xr = () => !!(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting);
   const hAt = (x, z) => (K.townRect && x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1) || !K.heightAt ? 0 : K.heightAt(x, z) + .02, inTown = (x, z) => !K.townRect || (x > K.townRect.x0 && x < K.townRect.x1 && z > K.townRect.z0 && z < K.townRect.z1);
   const high = () => D.on && typeof D.y === 'number' ? D.y : hAt(D.x, D.z);
   const pose = () => { car.position.set(D.x, RY + high(), D.z); car.rotation.y = D.yaw; tilt.rotation.set(D.pitch, 0, D.roll); hinge.rotation.y = -D.door * 1.15; };
@@ -111,7 +112,7 @@ export function cityCar(K) {
   /* ---- getting in and out ---- */
   const place = rig => { const c = Math.cos(D.yaw), s = Math.sin(D.yaw), lx = -.42, lz = .3, sx = D.x + lx * c + lz * s, sz = D.z - lx * s + lz * c, ry = rig.rotation.y, cr = Math.cos(ry), sr = Math.sin(ry);
     rig.position.set(sx - (D.hx * cr + D.hz * sr), RY + (D.on && typeof D.eye === 'number' && typeof D.y === 'number' ? D.eye : high()) + 1.55 - D.headY, sz - (-D.hx * sr + D.hz * cr)); pose(); };
-  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); blocs(); D.on = true; D.v = 0; D.w = 0; D.y = null; D.door = 0; D.away = 0;
+  const board = () => { if (D.on || (K.flightOn && K.flightOn()) || (K.mayDrive && !K.mayDrive())) return; click(); post.visible = false; const rig = camera.parent, e = E.setFromQuaternion(camera.getWorldQuaternion(Q), 'YXZ'); blocs(); D.on = true; D.v = 0; D.w = 0; D.sS = D.wS = D.gw = 0; D.y = null; D.door = 0; D.away = 0;
     { const y = rig.rotation.y + D.yaw - e.y; if (!xr() && K.setYaw) K.setYaw(y); rig.rotation.y = y; }   /* your eyes, wherever the phone or the headset is turned, look down the road */
    
     ghost(THREE, tilt, true); D.hx = camera.position.x; D.hz = camera.position.z; D.headY = camera.position.y || 1.2; place(rig); draw(); gps(); if (K.coach) K.coach('Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux.'); };
@@ -146,17 +147,31 @@ export function cityCar(K) {
   const cellOf = (x, z) => Math.floor(x / 8) * 4096 + Math.floor(z / 8), trunks = () => { if (TR && TR.n === (K.trees || []).length) return TR; TR = new Map(); TR.n = (K.trees || []).length; const add = (x, z, r) => { const R = r + 1; for (let a = Math.floor((x - R) / 8); a <= Math.floor((x + R) / 8); a++) for (let b = Math.floor((z - R) / 8); b <= Math.floor((z + R) / 8); b++) { const k = a * 4096 + b; (TR.get(k) || TR.set(k, []).get(k)).push(x, z, r); } };
     for (const t of K.trees || []) add(t[0], t[2], .18 + .2 * (t[3] || 1));return TR; };
   /* ---- driving ---- */
+  /* Dec 24, 2026: THE CAR HEADS WHERE YOU LOOK: the head in a headset, the view on a screen. Its nose is brought round to where the eyes are turned, as
+     smoothly as the wheel would do it (the answer is a push on that same wheel, -1 to 1, so it never turns harder than the road allows). Not while the
+     eyes are on the dash screen (the radio, the way out), nor straight up or down, nor right behind while it goes forward: it then holds its line.
+     Backing up with the eyes behind, it is the tail that goes where you look. */
+  const GZ = new THREE.Vector3(), GP = new THREE.Vector3(), GS = new THREE.Vector3(), wrap = a => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
+  const look = (thr, dt) => { camera.getWorldDirection(GZ); const hl = Math.hypot(GZ.x, GZ.z); let th = 0, k = 0;
+    if (hl > .5) { th = wrap(Math.atan2(-GZ.x, -GZ.z) - D.yaw); k = 1; camera.getWorldPosition(GP); screen.getWorldPosition(GS).sub(GP);
+      if (Math.abs(wrap(Math.atan2(-GS.x, -GS.z) - D.yaw - th)) < .3 && Math.abs(Math.atan2(GS.y, Math.hypot(GS.x, GS.z)) - Math.atan2(GZ.y, hl)) < .2) k = 0;   /* the eyes are on the dash */
+      const back = D.v < -.05 || (Math.abs(D.v) <= .05 && thr < -.05); if (back && Math.abs(th) > Math.PI / 2) th = wrap(th - Math.PI); else if (Math.abs(th) > 2.6) k = 0; if (back) th = -th; }
+    D.gw += (k - D.gw) * (1 - Math.exp(-dt / .15)); const a = Math.abs(th) - .045;   /* a head is never quite still: nothing under two or three degrees counts */
+    return a <= 0 ? 0 : -Math.sign(th) * Math.min(1, a * 2.2) * D.gw; };
   const drive = (inp, dt) => { if (!D.on) return null; dt = Math.min(dt, .1); const rig = camera.parent;
     if (wantOut) { wantOut = false; return leave(); }
     /* the stick that drives also steers, and a thumb pushed forward always leans a little: nothing sideways counts until it is meant */
     const wide = v => (Math.abs(v) < .32 ? 0 : Math.sign(v) * (Math.abs(v) - .32) / .68), raw = xr() ? wide(inp.s || 0) + wide(inp.turn || 0) : (inp.s || 0) + (inp.turn || 0), sIn = Math.sign(raw) * Math.min(1, Math.abs(raw)) ** 1.5;   /* a small push, a small turn */
-    const thr = inp.f || 0, st = Math.max(-1, Math.min(1, sIn)), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), PK_ = K.parkAt, vmax = inTown(D.x, D.z) ? 12 : PK_ && Math.hypot(D.x - PK_.x, D.z - PK_.z) < PK_.r + 12 ? 10 : road ? 50 : 20;   /* gently in town (about 45 km/h); out on the country roads it can run */
+    const thr = inp.f || 0, stS = Math.max(-1, Math.min(1, sIn)), st = Math.max(-1, Math.min(1, stS + look(thr, dt))), road = inTown(D.x, D.z) || (K.nearRoad && K.nearRoad(D.x, D.z, 6)), PK_ = K.parkAt, vmax = inTown(D.x, D.z) ? 12 : PK_ && Math.hypot(D.x - PK_.x, D.z - PK_.z) < PK_.r + 12 ? 10 : road ? 50 : 20;   /* gently in town (about 45 km/h); out on the country roads it can run */
     if (thr > .05) D.v += (D.v < 0 ? 14 : 9.5) * thr * dt; else if (thr < -.05) D.v += (D.v > 0 ? 13 : 3.5) * thr * dt; else D.v -= Math.sign(D.v) * Math.min(Math.abs(D.v), 1.6 * dt);
     if (typeof D.y === 'number' && !inTown(D.x, D.z)) { if (Math.abs(thr) < .05 && Math.abs(D.v) < 1) D.v = 0; else D.v -= 5 * Math.sin(D.grade || 0) * dt; }   /* uphill is slower, downhill quicker; standing still, it stays */
     if (D.v > vmax) D.v = Math.max(vmax, D.v - 9 * dt); if (D.v < -6) D.v = -6;
     D.steer += (st - D.steer) * (1 - Math.exp(-dt / (st ? .24 : .14))); if (!st && Math.abs(D.steer) < .02) D.steer = 0; const ang = D.steer * (.5 / (1 + Math.abs(D.v) * .11)), want = -Math.tan(ang) * D.v / 2.8, most = 6.5 / Math.max(4, Math.abs(D.v));   /* it never turns harder than it can hold the road, and eases into the turn and out of it */
     D.w = (D.w || 0) + (Math.max(-most, Math.min(most, want)) - (D.w || 0)) * (1 - Math.exp(-dt / .2)); if (!st && Math.abs(D.w) < .002) D.w = 0; const dpsi = D.w * dt; D.yaw += dpsi;
-    if (xr()) rig.rotation.y += dpsi; else if (K.setYaw) { const y = rig.rotation.y + dpsi; K.setYaw(y); rig.rotation.y = y; }
+    /* your view is turned only by what the stick (or the keys, or the thumb pad) asked for, as before: what the eyes asked for turns the car under you, until its nose is where you look */
+    D.sS += (stS - D.sS) * (1 - Math.exp(-dt / (stS ? .24 : .14))); if (!stS && Math.abs(D.sS) < .02) D.sS = 0; const angS = D.sS * (.5 / (1 + Math.abs(D.v) * .11)), wantS = -Math.tan(angS) * D.v / 2.8;
+    D.wS += (Math.max(-most, Math.min(most, wantS)) - D.wS) * (1 - Math.exp(-dt / .2)); if (!stS && Math.abs(D.wS) < .002) D.wS = 0; const dview = D.wS * dt;
+    if (xr()) rig.rotation.y += dview; else if (K.setYaw) { const y = rig.rotation.y + dview; K.setYaw(y); rig.rotation.y = y; }
     let nx = D.x - Math.sin(D.yaw) * D.v * dt, nz = D.z - Math.cos(D.yaw) * D.v * dt;
     let turned = 0; const S_ = Math.sin(D.yaw), C_ = Math.cos(D.yaw), sg = Math.sign(D.v) || 1, fx = -S_ * sg, fz = -C_ * sg;
     /* what it meets (n: the way out of it): head on it slows, and it is led along the side of it, so that you are never stuck against a tree or a wall */
