@@ -334,7 +334,7 @@ export function makeStyledTheme(THREE, S, K) {
           if (f.inlay[1]) { ctx.strokeStyle = f.inlay[1]; ctx.lineWidth = 2; [R - 0.1 * PPM, R + 0.1 * PPM].forEach(rr => { ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.stroke(); }); }
         }
         grain(ctx, w, h, f.grain ?? 6);
-      });
+      }, { late: true });
       if (f.gloss) return new THREE.MeshPhysicalMaterial({ map: tex, roughness: f.rough ?? 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: f.cc ?? 0.03, envMapIntensity: f.env ?? 1.2 });
       return new THREE.MeshStandardMaterial({ map: tex, roughness: f.rough ?? 0.6, metalness: 0, envMapIntensity: f.env ?? 0.6 });
     },
@@ -406,7 +406,7 @@ export function makeStyledTheme(THREE, S, K) {
           ctx.fillStyle = cv; ctx.fillRect(0, 0, w, 0.7 * PPM);
         }
         grain(ctx, w, h, wd.grain ?? 6);
-      });
+      }, { late: true });
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: wd.rough ?? 0.92, metalness: wd.metal ?? 0, envMapIntensity: wd.env ?? 0.3 });
       if (wd.leds) {                                /* lines of LED in the wall, lit from within */
         /* Dec 2026: the lines run the whole width, the same all along: four dots wide says as much as thirteen hundred (eleven megabytes less on the chip, for four walls) */
@@ -607,7 +607,7 @@ export function makeStyledTheme(THREE, S, K) {
         ctx.font = `400 19px ${FONTS.mono}`; ctx.fillStyle = P.sub || P.ink; ctx.fillText(p.tag.toUpperCase(), L, 210);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         grain(ctx, W, H, 5);
-      });
+      }, { late: true });
       return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: P.edge === 'chyron' });
     },
 
