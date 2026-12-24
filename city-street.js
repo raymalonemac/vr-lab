@@ -9,7 +9,7 @@
      city-traffic.js and city-xmas.js before this runs (after city-forest.js)
    --------------------------------------------------------------------------- */
 import { bag } from './mesh-bag.js';
-import { PHONE } from './lean.js';
+import { PHONE, HAND } from './lean.js';
 import { snowy } from './season.js';
 const P = Math.PI, SNOW = '#eef3fa', IRON = '#23272c';
 export function cityStreet(K) {
@@ -19,7 +19,7 @@ export function cityStreet(K) {
   const M = new THREE.Matrix4(), col = new THREE.Color();
   /* every piece of a thing, as many times as it stands somewhere; what is drawn in 'paint' takes each one's own colour */
   /* of what there is a lot of, only what is near you is drawn */
-  const thin = [], eye = new THREE.Vector3(), was = new THREE.Vector3(1e9, 0, 0), REACH = low ? 34 : PHONE ? 46 : 80; (K.ticks || []).push(() => { K.camera.getWorldPosition(eye); group.worldToLocal(eye); if (Math.hypot(eye.x - was.x, eye.z - was.z) < REACH * .08 && Math.abs(eye.y - was.y) < 12) return; was.copy(eye); for (const { im, L, c } of thin) { let n = 0; for (const [x, y, z, ry = 0, q] of L) { if (Math.hypot(x - eye.x, z - eye.z) + Math.max(0, eye.y - 12) > REACH) continue; im.setMatrixAt(n, M.makeRotationY(ry).setPosition(x, y, z)); if (c) im.setColorAt(n, col.set(q || '#ffffff')); n++; } im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; if (c && im.instanceColor) im.instanceColor.needsUpdate = true; } } });
+  const thin = [], eye = new THREE.Vector3(), was = new THREE.Vector3(1e9, 0, 0), REACH = low ? 34 : PHONE ? 46 : HAND ? 60 : 80; (K.ticks || []).push(() => { K.camera.getWorldPosition(eye); group.worldToLocal(eye); if (Math.hypot(eye.x - was.x, eye.z - was.z) < REACH * .08 && Math.abs(eye.y - was.y) < 12) return; was.copy(eye); for (const { im, L, c } of thin) { let n = 0; for (const [x, y, z, ry = 0, q] of L) { if (Math.hypot(x - eye.x, z - eye.z) + Math.max(0, eye.y - 12) > REACH) continue; im.setMatrixAt(n, M.makeRotationY(ry).setPosition(x, y, z)); if (c) im.setColorAt(n, col.set(q || '#ffffff')); n++; } im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; if (c && im.instanceColor) im.instanceColor.needsUpdate = true; } } });
   const stand = (kind, make) => { const L = S[kind]; if (!L || !L.length) return; const b = bag(THREE, lite), g = new THREE.Group(); make(b); b.into(g, mats); for (const m of [...g.children]) { const key = m.name.slice(4), im = new THREE.InstancedMesh(m.geometry, m.material, L.length); L.forEach(([x, y, z, ry = 0, c], i) => { im.setMatrixAt(i, M.makeRotationY(ry).setPosition(x, y, z)); if (key === 'paint') im.setColorAt(i, col.set(c || '#ffffff')); }); if (L.length > 14) thin.push({ im, L, c: key === 'paint' }); im.frustumCulled = false; im.name = 'street-' + kind; if (key === 'glass') im.renderOrder = 3; group.add(im); } };
   const lathe = (pts, n = 30) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), lite ? n >> 1 : n);
 

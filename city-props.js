@@ -1,6 +1,6 @@
 import { snowy as icy } from './season.js';
 import { pigeonFlock } from './pigeons.js';
-import { PHONE, OLD, FLAT } from './lean.js';
+import { PHONE, HAND, OLD, FLAT } from './lean.js';
 const hash1 = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 import { adsToday, fit, onGrown } from './ads.js';
 /* ---------------------------------------------------------------------------
@@ -188,7 +188,7 @@ export function streetThings(K) {
         if (b.mode === 'ground') b.z = dry(b.z);
         /* feet on whatever it stands on: the sidewalk, the top of a lamp, a ledge. Walking, the head waits, then catches up */
         const fl = b.mode === 'fly'; if (fl && b.ready !== false) { const k = Math.min(1, b.t / b.dur); b.flap = k > .9 ? .9 + Math.sin(t * 22 + b.bob) * .3 : .25 + Math.sin(t * 46 + b.bob) * .95; } else b.flap = null; const on = !fl && b.mode === 'ground' && b.walk > 0; b.step = (b.step || 0) + (on ? dt * 3.1 : 0); const st = b.step * 2 % 1, want = pitch > 0 ? Math.max(0, Math.sin((b.t + 1.1) / .7 * Math.PI * 3)) * .9 + .1 : 0; b.pk = (b.pk || 0) + (want - (b.pk || 0)) * Math.min(1, dt * 16);
-        flock.set(i, { x: b.x, y: b.y + (b.mode === 'ground' ? .004 : 0), z: b.z, yaw: b.yaw, pitch: fl ? (b.t / b.dur > .82 ? -.75 : b.t / b.dur < .15 ? -.5 : -.12) : 0, flap: b.flap, peck: b.pk, step: b.step, walk: on ? 1 : 0, bob: on ? (st < .7 ? .012 - st / .7 * .024 : -.012 + (st - .7) / .3 * .024) : 0, turn: on || b.pk > .1 ? 0 : (hash1(Math.floor(t * 1.1 + i * 3.7) + i * 17) - .5) * 1.9, hide: Math.hypot(cam.x - b.x, cam.z - b.z) > (low || PHONE ? 42 : 90) });
+        flock.set(i, { x: b.x, y: b.y + (b.mode === 'ground' ? .004 : 0), z: b.z, yaw: b.yaw, pitch: fl ? (b.t / b.dur > .82 ? -.75 : b.t / b.dur < .15 ? -.5 : -.12) : 0, flap: b.flap, peck: b.pk, step: b.step, walk: on ? 1 : 0, bob: on ? (st < .7 ? .012 - st / .7 * .024 : -.012 + (st - .7) / .3 * .024) : 0, turn: on || b.pk > .1 ? 0 : (hash1(Math.floor(t * 1.1 + i * 3.7) + i * 17) - .5) * 1.9, hide: Math.hypot(cam.x - b.x, cam.z - b.z) > (low || PHONE ? 42 : HAND ? 55 : 90)   /* Dec 24, 2026: a newer iPhone at full quality drew 1.4 million triangles of pigeons on the avenue; on a hand-held screen one is a dot from 55 m */ });
       });
       if (flock.ready && !toned) { toned = true; for (let i = 0; i < N; i++) flock.tone(i, TONES[i % TONES.length]); } flock.done(); });
   }
