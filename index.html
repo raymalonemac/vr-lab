@@ -142,6 +142,8 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   body.bare #stick, body.bare #pad > button, body.bare #btn-avatar, body.bare #go { opacity: 0 !important; transition-duration: .12s; }
   body.clean:not(.phone-up) #stick, body.clean #pad > button, body.clean #btn-up, body.clean #btn-down, body.clean #btn-home, body.clean #btn-gyro, body.clean #btn-phone, body.clean #btn-sound, body.clean #btn-avatar, body.clean #hud { opacity: 0 !important; transition: opacity .6s ease; }
   #btn-out, #btn-view, #btn-up, #btn-down, #btn-phone, #btn-sound { transition: opacity .25s ease; }
+  /* Dec 24, 2026: Ray's speed keys come and go with the tablet's button; unseen, they take no touch either */
+  #btn-turbo { transition: opacity .25s ease; } body.clean #btn-turbo, body.bare:not(.phone-up) #btn-turbo { opacity: 0 !important; pointer-events: none !important; } body.clean #btn-turbo { transition: opacity .6s ease; } body.calme #btn-turbo { display: none !important; }
   body.bare:not(.phone-up) #btn-out, body.bare:not(.phone-up) #btn-view, body.bare:not(.phone-up) #btn-up, body.bare:not(.phone-up) #btn-down, body.bare:not(.phone-up) #btn-phone, body.bare:not(.phone-up) #btn-sound { opacity: 0 !important; transition-duration: .12s; }
   body.bare #btn-out, body.bare #btn-view { pointer-events: none; }
   /* the relaxation room: nothing on the screen at all, but one small key for a few seconds after a touch */
