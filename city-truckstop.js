@@ -22,7 +22,7 @@ export function truckStop(K) {
 
   if (K.truckStopAt) (K.noGrass ||= []).push([K.truckStopAt.x, K.truckStopAt.z, 0, 58, 26], [K.truckStopAt.x, K.truckStopAt.z, 0, 48, 31]);   /* no grass up through the asphalt */
   /* the apron: asphalt with painted bays, kerbs round it */
-  { const sh = new THREE.Shape(); for (let i = 0; i <= 72; i++) { const a = i / 72 * P * 2, c = Math.cos(a), s2 = Math.sin(a), r = 1 + .05 * Math.sin(a * 3 + 1), x = Math.sign(c) * Math.pow(Math.abs(c), .45) * 62 * r, z = Math.sign(s2) * Math.pow(Math.abs(s2), .45) * 33 * r; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } b.add('tar', new THREE.ShapeGeometry(sh, 2).rotateX(-P / 2), '#3c3e42', 0, .01, 0); }   /* an apron with soft, rounded edges */
+  { const sh = new THREE.Shape(); for (let i = 0; i <= 160; i++) { const a = i / 160 * P * 2, c = Math.cos(a), s2 = Math.sin(a), r = 1 + .05 * Math.sin(a * 3 + 1), X = Math.sign(c) * Math.pow(Math.abs(c), .45) * 62 * r, Z = Math.sign(s2) * Math.pow(Math.abs(s2), .45) * 33 * r; let f = 1; while (f > .3 && K.nearRoad && K.nearRoad(TS.x + X * f, TS.z + Z * f, 6.2)) f -= .01;   /* it stops at the road's shoulder: a corner of it lay over the highway */ const x = X * f, z = Z * f; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } b.add('tar', new THREE.ShapeGeometry(sh, 2).rotateX(-P / 2), '#3c3e42', 0, .01, 0); }   /* an apron with soft, rounded edges */
   for (let i = 0; i < 7; i++) b.add('plain', b.box(.15, .02, 5), '#e8e4d8', 30 + i * 3.4, .03, -24);
   for (let i = 0; i < 3; i++) b.add('plain', b.box(.2, .02, 20), '#e8e4d8', -50 + i * 6, .03, 14);
 
