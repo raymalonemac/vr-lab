@@ -873,7 +873,7 @@ import { mount as mountDeux } from './quiz-2e.js';
 import { mountUn, mountTrois, mountCinq } from './quiz-grades.js';   /* the rooms of the 1st, 3rd and 5th years */   /* La Salle des 2e: the second year's quiz hall */
 import { mount as mountQuatre } from './quiz-4e.js';   /* La salle de 4e: the fourth year's quiz hall */
 import { mount as mountFlash } from './flash-vr.js';               /* FlashMath Défi, the flashcards app as a room */
-import { mount as mountCity } from './city-vr.js'; import { wanted as viteOk, early as viteEarly, take as viteTake, town as viteTown } from './ville-vite.js'; import { makeWait } from './ville-attente.js'; import { makeCard } from './lieu-attente.js';               /* downtown at night: the street the doors open onto */
+import { mount as mountCity } from './city-vr.js'; import { wanted as viteOk, early as viteEarly, take as viteTake, town as viteTown } from './ville-vite.js'; import { makeWait } from './ville-attente.js'; import { makeCard } from './lieu-attente.js'; import { setRenderer as setKtx } from './ktx.js';               /* downtown at night: the street the doors open onto */
 import { mount as mountPub } from './pub-vr.js';                 /* Malone's, the Irish pub */
 import { PHONE, HAND, IPHONE15, OLD, MID, POCKET, plain, dim, rest, drop, dismantle, lighter, stow, unstow, revive, shed, hurry, later, late } from './lean.js';   /* keeping light on a phone, so iOS never shuts the page */
 import { radioPlayer } from './radio-wake.js';   /* players an iPhone will let play after a fade */
@@ -1807,7 +1807,7 @@ const ROOM = { w: 13, d: 13, h: 3.8, margin: 0.7 };
    ========================================================================= */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-lighter(renderer); winterRich(THREE);
+lighter(renderer); setKtx(renderer); winterRich(THREE);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,
   TOUCH && !IPHONE15 ? QUALITY.touchPixelRatio : QUALITY.desktopPixelRatio));   /* an iPhone 15 or newer: the computer's (full quality, lean.js) */
 renderer.setSize(window.innerWidth, window.innerHeight, false);  /* CSS sizes the canvas; see fitCamera */

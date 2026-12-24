@@ -14,6 +14,7 @@
    folk.update(t, dt)        every frame;  folk.remove(p);  folk.clear()
    --------------------------------------------------------------------------- */
 import { PHONE, POCKET, HEADSET2 } from '../lean.js';
+import { packed } from '../ktx.js';
 
 export const MEN = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11'], WOMEN = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'], KIDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'], COPS = ['cop1', 'cop2', 'cop3'];
 /* mean colours of skin, top, legs and hair, for a far-off stand-in of the same person */
@@ -93,13 +94,14 @@ const made = new Map();
 const fetchOne = (THREE, id) => { if (!made.has(id)) { const job = (async () => {
   const at = f => new URL('./cast/' + id + f, import.meta.url).href;
   const [buf, img] = await Promise.all([fetch(at('.bin.gz')).then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }),
-    fetch(at('.webp')).then(r => r.blob()).then(b => createImageBitmap(b, PHONE || HEADSET2 /* Dec 24, 2026: a Quest 2 gets the half-size picture too (a quarter of the weight on the chip); a Quest 3 keeps it whole, and so does an iPhone 15 or newer (not a PHONE: lean.js) */ ? { resizeWidth: POCKET ? 640 : 1024, resizeHeight: POCKET ? 320 : 512, resizeQuality: 'high', premultiplyAlpha: 'none' } : { premultiplyAlpha: 'none' }))]);
+    /* Dec 24, 2026: the picture comes packed (cast/<id>.ktx2, a quarter of the weight on the chip; a phone or a Quest 2 takes it at half size); where that cannot be had, the .webp as before */
+    packed(at('.ktx2'), PHONE || HEADSET2 ? 1 : 0).then(k => k || fetch(at('.webp')).then(r => r.blob()).then(b => createImageBitmap(b, PHONE || HEADSET2 /* Dec 24, 2026: a Quest 2 gets the half-size picture too (a quarter of the weight on the chip); a Quest 3 keeps it whole, and so does an iPhone 15 or newer (not a PHONE: lean.js) */ ? { resizeWidth: POCKET ? 640 : 1024, resizeHeight: POCKET ? 320 : 512, resizeQuality: 'high', premultiplyAlpha: 'none' } : { premultiplyAlpha: 'none' })))]);
   const n = new Uint32Array(buf, 0, 1)[0], M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n; const pad = b => (4 - b % 4) % 4;
   const P = new Int16Array(buf, o, M.v * 3); o += P.byteLength + pad(P.byteLength); const N = new Int8Array(buf, o, M.v * 4); o += N.byteLength; const U = new Uint16Array(buf, o, M.v * 2); o += U.byteLength; const J = new Uint8Array(buf, o, M.v * 4); o += J.byteLength; const W = new Uint8Array(buf, o, M.v * 4); o += W.byteLength; const I0 = new Uint16Array(buf, o, M.n0); o += I0.byteLength + pad(I0.byteLength); const I1 = new Uint16Array(buf, o, M.n1);
   const pos = new Float32Array(M.v * 3); for (let i = 0; i < pos.length; i++) pos[i] = P[i] / 32767 * 2;
   const NR = new Int8Array(N); if (M.h) softHands(pos, NR, J, W, M.bones); const face = M.h ? faceOf(pos, I0) : null; const A = { ...(face ? { aLid: new THREE.BufferAttribute(face.lid, 1) } : {}), position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(NR, 4, true), uv: new THREE.BufferAttribute(U, 2, true), skinIndex: new THREE.BufferAttribute(J, 4), skinWeight: new THREE.BufferAttribute(W, 4, true) };
   const geo = I => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, M.h / 2, 0), M.h * .75); return g; };
-  const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+  const t = img.isCompressedTexture ? img : new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
   const rest = M.bones.map(b => new THREE.Vector3(...b)), inv = rest.map(b => new THREE.Matrix4().makeTranslation(-b.x, -b.y, -b.z));
   const T = { id, M, face, g0: geo(I0), g1: geo(I1), rest, inv, mat: new THREE.MeshStandardMaterial({ map: t, roughness: .82, metalness: 0, side: THREE.DoubleSide, alphaTest: .4 }) }; T.mat.onBeforeCompile = s => alive(T, s); T.mat.customProgramCacheKey = () => 'folk' + !!face; return T;
 })(); job.then(T => { T.job = job; }, e => { console.warn('crowd: ' + id, e); made.delete(id); }); made.set(id, job); } return made.get(id); };
@@ -107,6 +109,8 @@ const fetchOne = (THREE, id) => { if (!made.has(id)) { const job = (async () => 
    the page for good, three megabytes a head, until the whole cast was there. Now each one counts who wears it (n), and when a place sends its people home
    (clear, or the place taken down) those worn by nobody leave: off the chip, and out of the store, to be fetched again the day they are cast. A body
    still being put together from one just released keeps its own copy and works. */
+/* a packed picture lives on the chip alone: should the chip lose everything (a long sleep), nobody is kept, and each is fetched anew when the place is made again */
+if (typeof document !== 'undefined') { const c = document.getElementById('gl'); if (c) c.addEventListener('webglcontextlost', () => made.clear()); }
 const release = () => { for (const [id, job] of made) job.then(T => { if (T.n > 0 || made.get(id) !== job) return; made.delete(id); T.g0.dispose(); T.g1.dispose(); if (T.mat.map) T.mat.map.dispose(); T.mat.dispose(); if (T.looks) for (const m of T.looks.values()) m.dispose(); }, () => {}); };
 
 const P_ = Math.PI;
