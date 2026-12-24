@@ -50,7 +50,7 @@ export function* cityPark(K) {
   const FAR = CX[CX.length - 1], W = (() => { const roads = []; const road = (p, s) => roads.push([p, s]), X0 = IN.x0 - OUT - 60, X1 = IN.x1 + OUT + 60, Z0 = IN.z0 - OUT - 60, Z1 = IN.z1 + OUT + 60;
     /* Dec 2026: out of town the highway wanders over the country, no long straight run; every road that met it at z = 0 now meets it where it really is */
     const hz = x => { const d = Math.abs(x) - (FAR + 60); if (d <= 0) return 0; const k = Math.min(1, d / 200); return k * (46 * Math.sin(d / 170 + (x < 0 ? 1.3 : 0)) + 15 * Math.sin(d / 63 + .5)); };
-    for (const sd of [1, -1]) { const L = [[sd > 0 ? IN.x1 - 4 : IN.x0 + 4, 0]], end = sd > 0 ? X1 : X0; for (let x = FAR + 60; x < Math.abs(end); x += 40) L.push([sd * x, hz(sd * x)]); L.push([end, hz(end)]); road(L); }
+    for (const sd of [1, -1]) { const L = [[sd * (FAR + 56), 0]]   /* Dec 24, 2026: it begins where the avenue ends. It began at the edge of the town's rectangle, which has since grown past that point, so the road ran in to the avenue and doubled back on itself: a pointed slab of road lying on the avenue at each end */, end = sd > 0 ? X1 : X0; for (let x = FAR + 60; x < Math.abs(end); x += 40) L.push([sd * x, hz(sd * x)]); L.push([end, hz(end)]); road(L); }
     K.highwayZ = hz;
     road([[-1070, hz(-1070)], [-1060, (hz(-1060) - 30) / 2], [-1050, -30]]);   /* the way into the rest area (city-reststop.js) */
     /* Dec 2026: no more side-by-side roads all the way to the edge. The side streets run out as far as the ring road and most of them stop there; the country
