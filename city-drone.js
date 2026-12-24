@@ -152,7 +152,11 @@ export function cityDrone(K) {
   const LIM = { x: 125, z: 58, top: 75 }, RAD = 1.6, VMAX = 24, VLIFT = 8.5, TURN = 1.15, SEAT = { y: 1.5, z: .1 };
   const F = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, t: 0, armed: false, auto: false, hx: 0, hz: 0, headY: 1.6, pitch: 0, roll: 0, note: '', noteT: 0, edge: 0 };
   /* what is under (x, z): the top of a roof, or the ground */
-  const under = (x, z, r = .3) => { let top = 0; for (const b of solids) if (x > b[0] - r && x < b[1] + r && z > b[2] - r && z < b[3] + r && b[4] > top) top = b[4]; return top; };
+  /* Dec 24, 2026, for Ray alone: any roof at all, the town's far houses and towers and what stands out in the country (roofs.js). Never one that is more than a metre
+     over the machine: it is beside that one, or in it, not on it. Everybody else has the avenue's roofs, as before */
+  const rayRoofs = () => !!(K.roofTop && K.isRay && K.isRay());
+  const under = (x, z, r = .3, cap = F.on ? F.y + 1 : 1e9) => { let top = 0; for (const b of solids) if (x > b[0] - r && x < b[1] + r && z > b[2] - r && z < b[3] + r && b[4] > top) top = b[4]; if (rayRoofs()) { const t = K.roofTop(x, z, r, cap); if (t > top) top = t; } return top; };
+  const roofUnder = (x, z, r, cap = 1e9) => { let top = 0; for (const b of solids) if (x > b[0] - r && x < b[1] + r && z > b[2] - r && z < b[3] + r && b[4] > top && b[4] <= cap) top = b[4]; const t = K.roofTop(x, z, r, cap); return t > top ? t : top; };
   const sound = (() => { let ac = null, out = null, lp = null, osc = [], hiss = null, started = false;
     const start = () => { try { ac = globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()); if (ac.state === 'suspended') ac.resume();
         out = ac.createGain(); out.gain.value = 0; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(out); out.connect(ac.destination);
@@ -184,14 +188,21 @@ export function cityDrone(K) {
   /* out on a roof: you stand up there, may walk about on it, and stepping off the edge floats you slowly down to the street */
   let stand = null, roofOut = false, outNow = false; const floorAlso = K.floorAlso || [];
   const unstand = () => { if (!stand) return; const i = floorAlso.indexOf(stand.rect); if (i >= 0) floorAlso.splice(i, 1); stand = null; };
-  K.roofAt = (x, z, dt) => { if (!stand) return 0; const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); const g = gh(x, z); stand.y -= Math.max(2.2, (stand.y - g) * .5) * dt; if (stand.y <= g + .02) { unstand(); return g; } return stand.y; };   /* from a very high roof you come down faster at first */
+  K.roofAt = (x, z, dt) => { if (!stand) return 0;
+    /* Ray, on any roof: he walks its slope, steps down to a lower roof beside it and stays up there, keeps his height through something taller, and off the last edge floats down to the ground */
+    if (stand.any) { const g = gh(x, z), t = roofUnder(x, z, .3, stand.y + .6), want = t > 0 ? t + .1 : g; if (t <= 0 && roofUnder(x, z, .3) > stand.y + .6) return stand.y;
+      if (want >= stand.y) stand.y += (want - stand.y) * Math.min(1, dt * 14); else if (stand.y - want < .35) stand.y = want; else { stand.y -= Math.max(2.2, (stand.y - want) * .5) * dt; if (stand.y < want) stand.y = want; }
+      if (t <= 0 && stand.y <= g + .02) { unstand(); return g; } return stand.y; }
+    const b = stand.b; if (x > b[0] - .35 && x < b[1] + .35 && z > b[2] - .35 && z < b[3] + .35) return (stand.y = stand.top); const g = gh(x, z); stand.y -= Math.max(2.2, (stand.y - g) * .5) * dt; if (stand.y <= g + .02) { unstand(); return g; } return stand.y; };   /* from a very high roof you come down faster at first */
   K.onRoof = () => !!stand;
-  const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; if (!b) return leave();
-    unstand(); if (K.radio) K.radio.off(); ghost(THREE, mine.g, false); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; say('Tu es sur le toit !', 2); return { ok: true }; };
+  const leaveRoof = () => { let b = null; for (const q of solids) if (F.x > q[0] - .3 && F.x < q[1] + .3 && F.z > q[2] - .3 && F.z < q[3] + .3 && (!b || q[4] > b[4])) b = q; const any = rayRoofs() && roofUnder(F.x, F.z, .3, F.y + 1) > 0; if (!b && !any) return leave();
+    unstand(); if (K.radio) K.radio.off(); ghost(THREE, mine.g, false); F.on = false; rest = true; mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); lamp.visible = false; sound.stop(); stand = any ? { any: true, b: null, top: F.y + .05, y: F.y + .05, rect: { x0: -1e7, x1: 1e7, z0: -1e7, z1: 1e7 } } : { b, top: b[4] + .12, y: b[4] + .12, rect: { x0: b[0] + .3, x1: b[1] - .3, z0: b[2] + .3, z1: b[3] - .3 } }; floorAlso.push(stand.rect); camera.parent.position.y = stand.top; if (!any) say('Tu es sur le toit !', 2); return { ok: true }; };
+  /* Sortir, by whatever key: Ray on a roof gets out on that roof; everybody else, and Ray anywhere else, is set down on the nearest clear ground as before */
+  const askOut = () => { if (rayRoofs()) { const gnd = under(F.x, F.z); if (gnd > 0 && F.y - gnd < .6) { roofOut = true; return; } } outNow = true; };
   const drive = (inp, dt) => { if (!F.on) return null; dt = Math.min(dt, .1); F.t += dt; const rig = camera.parent;
     if (roofOut) { roofOut = false; return leaveRoof(); }
     /* out, at once and wherever it is: set down on the nearest clear ground, you beside it */
-    if (outNow) { outNow = false; let x = F.x, z = F.z; find: for (let r = 0; r < 420; r += r < 30 ? 2 : 6) for (let i = 0; i < (r ? 20 : 1); i++) { const a = i / 10 * Math.PI; x = F.x + Math.cos(a) * r; z = F.z + Math.sin(a) * r; if (!under(x, z, 2) && !wet(x, z)) break find; }
+    if (outNow) { outNow = false; let x = F.x, z = F.z; find: for (let r = 0; r < 420; r += r < 30 ? 2 : 6) for (let i = 0; i < (r ? 20 : 1); i++) { const a = i / 10 * Math.PI; x = F.x + Math.cos(a) * r; z = F.z + Math.sin(a) * r; if (!under(x, z, 2, 1e9) && !wet(x, z)) break find; }
       F.x = x; F.z = z; F.y = gh(x, z); mine.g.position.set(x, F.y + .02, z); shadow.visible = false; leave(); post.visible = false; const sd2 = under(x + 1.9, z, .4) ? -1.9 : 1.9; return { ok: false, x: x + sd2, z }; }
     let s = inp.s || 0, f = inp.f || 0, lift = inp.lift || 0; const up = F.t > 1.5;   /* the rotors need a moment */
     /* turning builds up and dies away: a small push turns gently, letting go glides to a stop */
@@ -218,6 +229,8 @@ export function cityDrone(K) {
       const x0 = b[0] - RAD, x1 = b[1] + RAD, z0 = b[2] - RAD, z1 = b[3] + RAD; if (nx <= x0 || nx >= x1 || nz <= z0 || nz >= z1) continue;
       const dx0 = nx - x0, dx1 = x1 - nx, dz0 = nz - z0, dz1 = z1 - nz, m = Math.min(dx0, dx1, dz0, dz1);
       if (m === dx0) { nx = x0; if (F.vx > 0) F.vx *= -.2; } else if (m === dx1) { nx = x1; if (F.vx < 0) F.vx *= -.2; } else if (m === dz0) { nz = z0; if (F.vz > 0) F.vz *= -.2; } else { nz = z1; if (F.vz < 0) F.vz *= -.2; } }   /* a soft bounce off the wall */
+    /* Ray: the town's far houses and what stands out in the country are walls as well. It keeps a metre off them and slides along; come down close beside one, only its inside is barred; and it may always fly out of one it is in */
+    if (rayRoofs()) { const tall = (x, z, r) => { const t = K.roofTop(x, z, r); return t > ny + .25 && t > F.y + 1; }; if (!tall(F.x, F.z, .3)) { const r = tall(F.x, F.z, 1) ? .3 : 1; if (tall(nx, nz, r)) { if (!tall(nx, F.z, r)) { nz = F.z; F.vz *= -.2; } else if (!tall(F.x, nz, r)) { nx = F.x; F.vx *= -.2; } else { nx = F.x; nz = F.z; F.vx *= -.2; F.vz *= -.2; } } } }
     /* people are never bumped: near one, low down, it is eased away */
     if (ny - gh(nx, nz) < 3) { const P = K.parts && K.parts.people, hs = heads ? heads() : []; for (const q of [P && P.folk ? P.folk : [], hs]) for (const o of q) { if (!o) continue; const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); if (d < 2.4 && d > .001) { nx = o.x + dx / d * 2.4; nz = o.z + dz / d * 2.4; F.vx *= .3; F.vz *= .3; } } }
     const g2 = under(nx, nz), B = gh(nx, nz), water = g2 === 0 && wet(nx, nz), floor = g2 > 0 ? g2 + .05 : water ? B + 1.3 : B + .02;   /* it can set down on a roof now */ if (water && ny < floor + .05 && F.noteT <= 0) say('Pas sur l’eau !', 1.5); if (ny < floor) { ny = floor; F.vy = Math.max(0, F.vy); if (g2 > 0 && idle) { const q = Math.exp(-dt * 8); F.vx *= q; F.vz *= q; } }   /* feet on a roof, hands off the stick: it does not slide off */
@@ -262,14 +275,14 @@ export function cityDrone(K) {
       btx.needsUpdate = true; };
     bar = { draw }; draw(); if (K.radio) K.radio.onChange.push(() => { sig = ''; draw(); });
     nb.name = 'city-drone-radio'; keys.push(nb); nb.userData = { hover: 0, label: 'Commandes', onSelect: () => { if (!F.on) return; const h = barRay && barRay.intersectObject(nb, false)[0]; if (!h || !h.uv) return; const px = h.uv.x * BW, L = lay();
-        if (px >= L.out[0] && px <= L.out[0] + L.out[1]) { click(); if (rp) rp.close(); outNow = true; return; }
+        if (px >= L.out[0] && px <= L.out[0] + L.out[1]) { click(); if (rp) rp.close(); askOut(); return; }
         if (px >= L.mus[0] && px <= L.mus[0] + L.mus[1]) { click(); if (rp) rp.toggle(); return; }
         if (L.tb && px >= L.tb[0] && px <= L.tb[0] + L.tb[1]) { const i = Math.min(3, Math.floor((px - L.tb[0] - 8) / ((L.tb[1] - 16) / 4))); click(); turbo = SP[Math.max(0, i)]; draw(); } } }; }
   let barRay = null;
   const againTag = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.beginPath(); g.roundRect(4, 4, 504, 120, 40); g.fillStyle = 'rgba(8,12,22,.9)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#4aa8ff'; g.stroke(); g.fillStyle = '#eaf6ff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 56px "Avenir Next", Arial, sans-serif'; g.fillText('✈ Reprendre le drone', 256, 66, 480); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); m.visible = false; m.name = 'city-drone-again'; m.userData = { hover: 0, label: 'Reprendre le drone', onSelect: () => { if (!F.on && rest) { click(); board(true); } } }; group.add(m); keys.push(m); return m; })();
   const hit2 = new THREE.Mesh(block(THREE, 2.6, 1.9, 2.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit2.position.set(0, 1.0, 0); hit2.name = 'city-drone-rest'; mine.g.add(hit2); keys.push(hit2); hit2.userData = { hover: 0, label: 'Remonter à bord', onSelect: () => { if (!F.on && rest) board(true); } };
 
-  ticks.push((t, dt, hovered, ray) => { barRay = ray; if (bar && F.on) bar.draw();
+  ticks.push((t, dt, hovered, ray) => { barRay = ray; if (bar && F.on) bar.draw(); if (K.roofs && rayRoofs()) { if (F.on) K.roofs.tend(F.x, F.z, t); else { camera.getWorldPosition(_p); K.roofs.tend(_p.x, _p.z, t); } }   /* Ray: the roofs near him are made ready (roofs.js) */
     /* the parked one: back on its pad a moment after it was taken; a slow blue wink so it is found */
     if (respawn > 0) { respawn -= dt; if (respawn <= 0) { parked.g.visible = true; parked.g.scale.setScalar(.01); } }
     if (parked.g.visible && parked.g.scale.x < 1) parked.g.scale.setScalar(Math.min(1, parked.g.scale.x + dt * 2.2));
@@ -289,5 +302,5 @@ export function cityDrone(K) {
   const reset = () => { mine.tilt.visible = true; if (K.radio) K.radio.off(); roofOut = false; if (stand) { unstand(); camera.parent.position.y = 0; } if (rest) { rest = false; mine.g.visible = false; shadow.visible = false; } if (!F.on) return; ghost(THREE, mine.g, false); F.on = false; mine.g.visible = false; shadow.visible = lamp.visible = false; sound.stop(); camera.parent.position.y = 0; post.visible = false; };
   /* called to somebody: it stands there, ready to be boarded */
   const come = (x, z, yaw) => { if (F.on) return; unstand(); outNow = false; rest = true; F.x = x; F.z = z; F.yaw = yaw; F.y = gh(x, z); mine.rpm = 0; mine.tilt.rotation.set(0, 0, 0); mine.g.position.set(x, F.y + .02, z); mine.g.rotation.y = yaw; mine.g.visible = true; };
-  return { makeFleet, come, out() { if (F.on) outNow = true; }, flight: { get on() { return F.on; }, drive, board, get state() { return F; }, get turbo() { return turbo; }, set turbo(v) { turbo = v === true ? 8 : [1, 8, 20, 100].includes(+v) ? +v : 1; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
+  return { makeFleet, come, out() { if (F.on) askOut(); }, flight: { get on() { return F.on; }, drive, board, get state() { return F; }, get turbo() { return turbo; }, set turbo(v) { turbo = v === true ? 8 : [1, 8, 20, 100].includes(+v) ? +v : 1; } }, pad: PAD, reset, spot: { x: PAD.x, z: PAD.z - sd * 3.2, yaw: sd > 0 ? Math.PI : 0 } };
 }

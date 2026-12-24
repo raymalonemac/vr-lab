@@ -72,6 +72,7 @@ import { cityDino } from './city-dino.js';
 import { wetPlants } from './wet-plants.js';
 import { cityBike } from './city-bike.js';
 import { cityRadio } from './city-radio.js';
+import { tops, roofTops, ROOFY } from './roofs.js';   /* Ray's roofs: any of them, to land on and walk about */
 
 export const CITY = { RW: 6.4, HALF: 11, LEN: 217, FAR: 325, RY: -0.14, GF: 4.8, FL: 3.4, BAY: 2.6, CX: [-161, -96.5, -32, 32, 96.5, 161], CH: 5, DEPTH: 16 };
 const FONT = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
@@ -309,7 +310,7 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
   };
   /* every house has a roof (seen from the air) and is something a flying thing can bump into: [x0, x1, z0, z1, top] */
   const solids = [], ROOF = ['#2b2c30', '#3a3a3e', '#4a4640', '#34363a', '#56544e', '#3f4a44', '#6a6c70', '#44403c'];
-  const allRoofs = [];
+  const allRoofs = [], moreRoofs = [];   /* moreRoofs: the towers too far from the avenue to be solids (Ray's drone may land on them all the same, roofs.js) */
   const roof = (xa, xb, za, zb, h, n = 0) => { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); put('box', 'plain', x1 - x0 - .1, .24, z1 - z0 - .1, (x0 + x1) / 2, h - .13, (z0 + z1) / 2, ROOF[n % ROOF.length]); allRoofs.push([x0, x1, z0, z1, h]); if (x1 > -240 && x0 < 240 && z1 > -90 && z0 < 90) solids.push([x0, x1, z0, z1, h]); };
   let alley = null;
   /* a named lot on the walkable blocks: a front painted for it alone, plain party walls, and on the block's two ends a wall of windows over small shops */
@@ -361,7 +362,7 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     if (z < 0) W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o); else W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o);
     W.face(x - w / 2, z - d / 2, x - w / 2, z + d / 2, 0, h, L, o); W.face(x + w / 2, z + d / 2, x + w / 2, z - d / 2, 0, h, L, o);
     if (z < 0) W.face(x + w / 2, z - d / 2, x - w / 2, z - d / 2, 0, h, L, o); else W.face(x - w / 2, z + d / 2, x + w / 2, z + d / 2, 0, h, L, o);   /* the fourth side */
-    put('box', 'plain', w, 1.2, d, x, h + .62, z, '#15171c'); if (Math.abs(x) < 170 && Math.abs(z) < 100) solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 1.2]);
+    put('box', 'plain', w, 1.2, d, x, h + .62, z, '#15171c'); if (Math.abs(x) < 170 && Math.abs(z) < 100) solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 1.2]); else moreRoofs.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 1.2]);
     if (h > 90) { put('cyl', 'metal', .3, 16, .3, x, h + 8, z, '#3a3d42'); halo(x, h + 16.2, z, '#ff2a1c', 'l', 1); }
   }
 
@@ -396,15 +397,17 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
       if (earthDisc && earthDisc.parent !== group) group.add(earthDisc); if (earthDisc) { earthDisc.position.copy(cw).add(new THREE.Vector3(.55, .42, -.72).normalize().multiplyScalar(earthDisc.scale.x / (2 * Math.tan(.11)))); earthDisc.lookAt(cw); earthDisc.material.opacity = k; earthDisc.visible = k > 0; }
       field.visible = k > 0; if (!field.visible) return; field.position.copy(cw); for (const m of field.children) m.material.opacity = k; }); }
   ticks.push((t, dt) => { if (!mySeat) return; if (K.flightOn && K.flightOn()) { rise(); return; } if ((seatClock += dt) < .25) return; seatClock = 0; camera.getWorldPosition(_sv); if (Math.hypot(_sv.x - mySeat.x, _sv.z - mySeat.z) > .6) rise(); });
-  yield 'street'; const K = { act, hemi, allRoofs, sideLots, reliefs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
+  yield 'street'; const K = { act, hemi, allRoofs, moreRoofs, sideLots, reliefs, seat, get seated() { return mySeat; }, THREE, group, scene, camera, renderer, setYaw, low, tex, rnd, pick, plane, put, at, world, pool, halo, wall, quad, batchTex, dayBits, spots: {}, crossX: HOME_X, dayLift, walls: W, isDay: () => day, solids, alley, cityRect, view, floorAlso, MATS, GEOS, ENV, keys, ticks, click, go, can, locked, unlock, askWord, talkTo, jailed, metro, parts: {}, mayDrive: () => { if (mayDrive()) return true; const p = K.parts.police; if (p && p.arrest) p.arrest(); return false; }, leave, heads, shops, lampAt, FONT, C: CITY, TS, aniso };
   const parts = {}; K.parts = parts;
   /* every street in town can be stood on: the avenue to both ends of the city, and the cross streets (a car may let you out anywhere) */
   floorAlso.push({ x0: cityRect.x0, x1: cityRect.x1, z0: -HALF, z1: HALF }); for (const cx of CX) floorAlso.push({ x0: cx - CH - 3, x1: cx + CH + 3, z0: cityRect.z0, z1: cityRect.z1 });
   /* a voice, in French, where the browser has one (a phone, a computer); the same words are always written too */
-  K.veil = arguments[0].veil;   /* the lab's fade to black and back */ K.speak = say;   /* the lab's own voice (voix-lab.js) */ K.isRay = isRay; K.isMilane = isMilane; K.coach = t => { if (!isRay()) say(t); };   /* how to drive it, aloud: not for Ray, who knows */
+  K.veil = arguments[0].veil;   /* the lab's fade to black and back */ K.speak = say;   /* the lab's own voice (voix-lab.js) */ K.isRay = isRay; K.isMilane = isMilane; tops.reset(); if (isRay()) { K.roofs = roofTops(K); K.roofTop = K.roofs.at; }   /* Ray may land his drone on any roof and walk about up there (roofs.js): made for him alone */ K.coach = t => { if (!isRay()) say(t); };   /* how to drive it, aloud: not for Ray, who knows */
   if (snowy() && !festive()) bows(K, lampAt.filter(([x]) => Math.abs(x) < LEN + 40).map(([x, side]) => [x, RY + 3.1, side * (RW + .55) + side * .19, side > 0 ? 0 : Math.PI, .9]));
   for (const [name, make] of [['radio', cityRadio], ['shops', shopFronts], ['props', streetThings], ['traffic', traffic], ['xmas', xmas], ['season', citySeason], ['people', people], ['drone', cityDrone], ['park', cityPark], ['sides', citySides], ['coaster', cityCoaster], ['coaster2', cityCoaster2], ['metro', cityMetro], ['scenery', cityScenery], ['forest', cityForest], ['garden', cityGarden], ['wet', wetPlants], ['street', cityStreet], ['rink', cityRink], ['herd', cityHerd], ['farm', cityFarm], ['sky', citySky], ['dino', cityDino], ['car', cityCar], ['bike', cityBike], ['craft', cityCraft], ['riders', cityRiders], ['hoops', cityHoops], ['manor', cityManor], ['cavern', cityCavern], ['base', cityBase], ['works', cityWorks], ['truckstop', truckStop], ['islands', islands], ['reststop', restStop], ['chapel', chapel], ['fieldlife', fieldLife], ['wayside', wayside], ['wayside2', wayside2], ['wayside3', wayside3], ['country', country], ['fires', cityFireworks], ['glows', cityFireflies], ['police', cityPolice], ['noise', cityNoise]]) {
+    tops.on = !!K.roofs && ROOFY.has(name);   /* a part with buildings in it: what looks up at the sky is kept from its shapes, for Ray's roofs */
     try { const q = make(K); parts[name] = (q && q[Symbol.toStringTag] === 'Generator' ? yield* q : q) || {}; }   /* the heavy ones stop on their way too */ catch (e) { console.warn('city: ' + name + ' did not build', e); parts[name] = {}; }
+    tops.on = false;
     if (globalThis.vrPart) globalThis.vrPart(name, K);   /* tools/ville: who made what */
     yield name;
   }
