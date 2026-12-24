@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ray Malone — VR Lab</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-semi-condensed-700.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-semi-condensed-600.woff2">
 <script>
 /* ALWAYS THE NEWEST. An icon on an iPhone's home screen keeps the page it opened days ago asleep in memory, and wakes it
    as it was. Two things put that right: sw.js asks the server whether each file has changed, every time; and this, first
@@ -61,14 +62,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
               touch-action: none; -webkit-user-select: none; user-select: none; }
 
   /* ---------- gate ---------- */
-  #gate {
-    position: fixed; inset: 0; display: grid; place-items: center;
-    background: linear-gradient(180deg, rgba(227,230,235,.42), rgba(227,230,235,.78));
-    transition: opacity .55s ease;
-  }
-  #gate.gone { opacity: 0; pointer-events: none; }
-  /* nobody at the keys: the card steps aside and leaves the film alone, until the mouse moves or a finger touches */
-  #gate .card { transition: opacity .9s ease; position: relative; } #t-ver { position: absolute; right: 14px; bottom: 9px; font-size: 11px; letter-spacing: .04em; opacity: .5; pointer-events: none; font-variant-numeric: tabular-nums; }   /* the version, bottom right of the card: which one this device is really running */ #gate.rest .card { opacity: 0; pointer-events: none; } #gate.rest, body.studio #gate.rest, body #gate.filmed.rest { background: transparent; transition: background .9s ease; } #gate.rest ~ #film-son { opacity: .35; }
+  /* the gate (the way in) has its look in one block of its own, just above its markup */
   .card {
     width: min(540px, calc(100vw - 44px));
     padding: 38px 40px 30px;
@@ -334,8 +328,7 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #idle b { display: block; font-size: 25px; margin-bottom: 8px; } #idle span { font-size: 17px; color: #c9d6ee; }
   #idle[hidden] { display: none; }
   /* the front page says nothing but what is needed: a line shows only when something is asked or went wrong */
-  #gate .eyebrow[hidden], #gate h1[hidden], #gate .tagline[hidden], #gate #t-note:not(.say) { display: none !important; } #gate #t-note { margin: 14px 0 0; padding: 0; border: 0; } #gate .row { margin-bottom: 0; }
-  #t-gone { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--accent-2); } #t-gone:empty { display: none; }
+  #gate .eyebrow[hidden], #gate h1[hidden], #gate .tagline[hidden], #gate #t-note:not(.say) { display: none !important; }
   /* the places, as a sheet of big tiles: a finger wants buttons, not a board hung in the air */
   /* an iPad turned on its side goes on drawing big layers only as wide as the screen was upright. So nothing here is one big painted layer:
      the back is a plain colour, and the title, the cross and each tile are small layers of their own (settle(), below, wakes the rest) */
@@ -398,13 +391,9 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
     --inset-sm: inset 0 0 0 1px var(--accent), inset 0 2px 8px rgba(0,0,0,.6);
   }
   html:has(body.studio), body.studio { background: #05080c; }
-  body.studio #gate { background: linear-gradient(180deg, rgba(3,6,10,.35), rgba(3,6,10,.78)); }
   /* the places of the lab, one after the other, behind the front page (accueil/, made by tools/film/film.js) */
   .film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; background: #05070c; } .film.on { opacity: 1; }
   #film-son { position: fixed; z-index: 60; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: rgba(255,255,255,.86); background: rgba(6,10,16,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; } #film-son[hidden] { display: none; } #film-son.off .w, #film-son:not(.off) .x { display: none; }
-  body #gate.filmed, body.studio #gate.filmed { background: linear-gradient(90deg, rgba(3,6,10,.3), rgba(3,6,10,0) 60%); }
-  @media (min-width: 900px) { #gate.filmed { justify-items: start; padding-left: max(5vw, 34px); } #gate.filmed .card { width: min(460px, 46vw); padding: 30px 32px 24px; } }
-  @media (max-height: 520px) { #gate .card { padding: 16px 22px 14px; max-height: calc(100vh - 16px); overflow-y: auto; } #gate .tagline, #gate .eyebrow { display: none; } #gate h1 { font-size: 22px; margin: 0 0 10px; } #gate #t-langs { margin-bottom: 10px; } #gate .note { font-size: 12px; } }
   body.studio .card { background: rgba(10,15,22,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   body.studio button { background: rgba(255,255,255,.04); }
   body.studio button.primary { background: var(--accent); color: #031018; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -431,11 +420,6 @@ window.vrCarried = null; try { const c = JSON.parse(sessionStorage.getItem('vrla
   #modal h2 { margin: 0 0 12px; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
   #modal p  { margin: 0 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
   #modal.danger h2, #modal.danger .confirm { color: #b4453f; }
-  #t-langs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; } body #t-langs button { flex: 1 0 auto; padding: 9px 10px; min-height: 42px; border-radius: 21px; font-size: 14px; font-weight: 600; color: #cfe3f5; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); } body #t-langs button[aria-pressed=true] { color: #04121c; background: var(--accent); box-shadow: none; }
-  /* in a headset: no choice to make, the whole card is the way in */
-  #gate.auto { cursor: pointer; }
-  #gate.auto #btn-desk { display: none; }
-  #gate.auto #btn-vr { font-size: 1.25em; padding: 18px 44px; }
 </style>
 </head>
 <body>
@@ -460,11 +444,10 @@ if (window.vrOld) document.body.classList.add('leger');   /* its way in is pink,
 <script>
 /* before anything is drawn: the house look is the dark studio one, so the page starts dark (no flash of the old light card), and the card stays hidden until its words are in. If the page never gets that far, it shows anyway after a few seconds. */
 (function () { var st = new URLSearchParams(location.search).get('style'); if (!st) { document.body.classList.add('studio'); document.body.style.setProperty('--accent', '#19d3ff'); document.body.style.setProperty('--accent-2', '#0a6cff'); document.documentElement.style.background = '#05060a'; }
-  document.body.classList.add('booting'); })();
+  document.body.classList.add('booting');
+  if (/OculusBrowser|Quest|PicoBrowser|Wolvic/.test(navigator.userAgent)) document.body.classList.add('casque');   /* a headset's browser: the plate of the way in is plain dark glass, no frost */ })();
 </script>
-<style>body.booting #btn-vr, #gate #t-code, #gate #t-codemsg { display: none !important; }
-  body.booting #btn-desk { color: #04121c !important; background: var(--accent) !important; }
-  body.booting.asked #gate .card::after { content: ''; display: block; height: 4px; margin-top: 20px; border-radius: 4px; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe14a, #37d67a, #22b8ff, #6a5cff, #d04bff, #ff3b5c) 0 0 / 200% 100%; animation: bootrun 1.6s linear infinite; } @keyframes bootrun { to { background-position: -200% 0; } }</style>
+<style>body.booting #btn-vr, #gate #t-code, #gate #t-codemsg { display: none !important; }</style>
 
 <canvas id="gl"></canvas>
 <div id="bar" aria-hidden="true"><i></i></div>
@@ -532,6 +515,156 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   if (/filmdebug/.test(location.search)) { var why = ''; var _p = v.play.bind(v); v.play = function () { var q = _p(); if (q) q.catch(function (e) { why = e.name + ': ' + e.message; }); return q; }; setInterval(function () { var d = document.getElementById('fdbg'); if (!d) { d = document.createElement('div'); d.id = 'fdbg'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;font:12px monospace;background:#000c;color:#0f0;padding:4px;white-space:pre-wrap'; document.body.appendChild(d); } d.textContent = 'old=' + !!window.vrOld + ' screen=' + screen.width + 'x' + screen.height + ' paused=' + v.paused + ' t=' + v.currentTime.toFixed(1) + ' ready=' + v.readyState + ' net=' + v.networkState + ' err=' + (v.error && v.error.code) + ' over=' + over + ' booting=' + document.body.classList.contains('booting') + ' why=' + why + ' ua=' + navigator.userAgent.slice(0, 90); }, 500); }
   addEventListener('DOMContentLoaded', function () { gate().classList.add('filmed'); begin(); new MutationObserver(function () { if (!over && gate().classList.contains('gone')) { over = true; k.hidden = true; v.classList.remove('on'); to(0, 900); setTimeout(off, 1200); } }).observe(gate(), { attributes: true, attributeFilter: ['class'] }); }); })();
 </script>
+<style>
+/* ---------- THE WAY IN (Dec 24, 2026) ----------
+   A name plate laid on the film, low on the left, the way a caption sits on television. The film is the picture: nothing stands in the middle of
+   it, and the dark only gathers in the corner where the plate is. One light, the lab's own blue: the bar before the name, the key, the caret (pink
+   on the light version, so one sees at a glance which version this is). The face is Barlow Semi Condensed, a street-sign face, kept in fonts/
+   (nothing is fetched from anywhere else).
+   Costly things go only where they are cheap: the frosted glass is not for the old iPads (body.leger) nor for a headset's browser (body.casque);
+   nothing moves by itself once the plate is in; and the wait after Entrer is a light moved by the browser itself (transform and opacity), so it
+   glides on while the page is busy fetching the lab. No rainbow anywhere. */
+@font-face { font-family: "Barlow SC"; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/barlow-semi-condensed-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow SC"; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/barlow-semi-condensed-700.woff2) format("woff2"); }
+#gate { --g-ink: #f3f8fd; --g-mist: #b3c0cf; --g-glass: rgba(14,20,30,.56); --g-glass-2: rgba(4,7,12,.7); --g-solid: rgba(8,12,19,.9); --g-edge: rgba(205,238,255,.26); --g-key: #19d3ff; --g-key-ink: #03141d; --g-glow: rgba(25,211,255,.6); --g-h: clamp(60px, 4.3vw, 80px);
+  --g-face: "Barlow SC", "Avenir Next Condensed", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  position: fixed; inset: 0; display: grid; align-items: end; justify-items: start; background: none; transition: opacity .55s ease;
+  padding: 0 calc(max(4.4vw, 26px) + env(safe-area-inset-right, 0px)) calc(max(6.5vh, 30px) + env(safe-area-inset-bottom, 0px)) calc(max(4.4vw, 26px) + env(safe-area-inset-left, 0px));
+  font-family: var(--g-face); color: var(--g-ink); }
+body.leger #gate { --g-key: #ff5fa8; --g-key-ink: #2a0616; --g-glow: rgba(255,95,168,.6); }
+#gate.gone { opacity: 0; pointer-events: none; }
+/* the dark of the corner: a layer of its own, so that it can fade when the card steps aside */
+#gate::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(125% 100% at 0% 100%, rgba(3,6,10,.8), rgba(3,6,10,.36) 40%, rgba(3,6,10,0) 68%); transition: opacity .9s ease; }
+/* nobody at the keys: the card steps aside and leaves the film alone, until the mouse moves or a finger touches */
+#gate .card { position: relative; width: min(100%, clamp(560px, 60vw, 960px)); padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+#gate.rest .card { opacity: 0; transform: translateY(10px); pointer-events: none; } #gate.rest::before { opacity: 0; } #gate.rest ~ #film-son { opacity: .35; }
+
+/* the languages: a tab of the same glass standing on the plate's left shoulder, the one in use underlined in the lab's light */
+#gate #t-langs { grid-column: 1 / -1; justify-self: start; display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 -10px; padding: 3px 8px 1px; border-radius: 15px 15px 0 0;
+  position: relative; background: var(--g-glass); -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55); }
+/* its lit outline stops short on the right, where a little hollow curve brings the tab down onto the plate */
+#gate #t-langs::before { content: ''; position: absolute; inset: 0; pointer-events: none; border: 1px solid var(--g-edge); border-bottom: 0; border-top-color: rgba(255,255,255,.3); border-radius: 15px 15px 0 0;
+  -webkit-mask: linear-gradient(#000, #000) left / calc(100% - 3px) 100% no-repeat, linear-gradient(#000 calc(100% - 14px), rgba(0,0,0,0) calc(100% - 14px)) right / 3px 100% no-repeat; mask: linear-gradient(#000, #000) left / calc(100% - 3px) 100% no-repeat, linear-gradient(#000 calc(100% - 14px), rgba(0,0,0,0) calc(100% - 14px)) right / 3px 100% no-repeat; }
+#gate #t-langs::after { content: ''; position: absolute; left: calc(100% - 1px); bottom: 0; width: 15px; height: 15px; pointer-events: none; background: radial-gradient(circle at 100% 0, var(--g-edge) 15px, var(--g-glass) 15.5px); -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55);
+  -webkit-mask: radial-gradient(circle at 100% 0, rgba(0,0,0,0) 13.6px, #000 14.2px); mask: radial-gradient(circle at 100% 0, rgba(0,0,0,0) 13.6px, #000 14.2px); }
+#gate #t-langs button { position: relative; flex: 0 0 auto; height: auto; min-height: 42px; padding: 8px 13px 10px; border-radius: 10px; font: 600 clamp(17px, .55vw + 9px, 20px)/1 var(--g-face); letter-spacing: .012em; color: var(--g-mist); background: none; box-shadow: none; transform: none; transition: color .18s ease, background-color .18s ease; }
+#gate #t-langs button:hover { color: var(--g-ink); background: rgba(255,255,255,.08); box-shadow: none; transform: none; }
+#gate #t-langs button:active { box-shadow: none; transform: none; background: rgba(255,255,255,.14); }
+#gate #t-langs button[aria-pressed=true] { color: var(--g-ink); }
+#gate #t-langs button::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--g-key); opacity: 0; }
+#gate #t-langs button[aria-pressed=true]::after { opacity: 1; }
+
+/* the plate: black glass with a lit edge, the bar, the name, the key */
+#gate .plaque { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 8px 8px 8px 32px; border-radius: 0 17px 17px 17px;
+  background: linear-gradient(180deg, var(--g-glass), var(--g-glass-2)); -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55);
+  box-shadow: inset 0 0 0 1px var(--g-edge), inset 0 1px 0 rgba(255,255,255,.16), 0 20px 48px rgba(0,0,0,.46), 0 2px 6px rgba(0,0,0,.34); transition: box-shadow .22s ease; }
+#gate .plaque:focus-within { box-shadow: inset 0 0 0 1.5px var(--g-glow), inset 0 1px 0 rgba(255,255,255,.16), 0 20px 48px rgba(0,0,0,.46), 0 2px 6px rgba(0,0,0,.34); }
+#gate .plaque::before { content: ''; position: absolute; left: 13px; top: 15px; height: calc(var(--g-h) - 14px); width: 5px; border-radius: 3px; background: var(--g-key); transform-origin: 50% 100%; transition: box-shadow .22s ease; }
+#gate .plaque:focus-within::before { box-shadow: 0 0 12px var(--g-glow); }
+/* where a mouse is, the edge of the glass catches the light (index.html sets --lx, --ly; computers only) */
+#gate .plaque::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: var(--lo, 0); transition: opacity .5s ease;
+  background: radial-gradient(240px circle at var(--lx, -400px) var(--ly, 0px), rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#gate .namer { flex: 1 1 10.4em; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: clamp(27px, 2.4vw + 6px, 50px); }   /* as wide as its longest invitation (« Ton nom, pour la salle »), whatever the size of the letters: the keys go under the name sooner than cut it short */
+#gate .namer input { flex: 1 1 6em; min-width: 0; width: auto; height: var(--g-h); margin: 0; padding: 0 4px 3px 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none;
+  color: var(--g-ink); caret-color: var(--g-key); font: 700 1em/1.1 var(--g-face); letter-spacing: .004em; transition: none; }
+#gate .namer input::placeholder { color: var(--g-mist); font-weight: 600; opacity: .86; }
+#gate .namer input:focus { box-shadow: none; } #gate .namer input:focus::placeholder { opacity: .45; }
+#gate .namer #t-raycode { flex: 0 1 clamp(200px, 15vw, 280px); padding-left: 14px; box-shadow: inset 1px 0 0 var(--g-edge); font-size: clamp(21px, 1.5vw + 6px, 32px); font-weight: 600; letter-spacing: .1em; }
+#gate .namer #t-raycode::placeholder { letter-spacing: .01em; }
+/* a name that has an account: its pictures open under the name, inside the plate */
+#gate #t-pics { flex: 1 0 100%; display: block; max-width: none; margin: 2px 0 8px; } #gate #t-pics[hidden] { display: none; }
+#gate #t-picsay { display: block; margin: 0 0 8px; font: 600 16px/1.3 var(--g-face); color: var(--g-mist); } #gate #t-pics.ok #t-picsay { color: var(--g-key); }
+#gate #t-picgrid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; max-width: 470px; } #gate #t-pics.ok #t-picgrid { display: none; }
+#gate #t-picgrid button { height: 46px; min-width: 0; padding: 0; border-radius: 12px; font-size: 26px; line-height: 1; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); transform: none; touch-action: manipulation; }
+#gate #t-picgrid button:hover { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); transform: none; } #gate #t-picgrid button:active { background: rgba(255,255,255,.2); }
+
+/* the keys. The one that takes you in is the brightest thing on the page */
+#gate .row { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0; }
+#gate .row button { position: relative; overflow: hidden; flex: 1 0 auto; height: var(--g-h); min-width: 0; padding: 0 22px; border: 0; border-radius: 11px; font: 600 19px/1 var(--g-face); letter-spacing: .012em; cursor: pointer; transform: none;
+  color: var(--g-ink); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--g-edge); transition: transform .12s ease, filter .18s ease, background-color .18s ease, box-shadow .18s ease; }
+#gate .row button:hover:not(:disabled) { background: rgba(255,255,255,.15); box-shadow: inset 0 0 0 1px rgba(205,238,255,.45); transform: none; }
+#gate .row button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(205,238,255,.45), inset 0 3px 8px rgba(0,0,0,.4); }
+#gate .row button[hidden] { display: none; }
+#gate .row #btn-vr, #gate .row #btn-desk:not(.ghost), body.booting #gate .row #btn-desk { min-width: clamp(156px, 12vw, 220px); padding: 0 32px; font-size: clamp(24px, 1.75vw, 32px); font-weight: 700; letter-spacing: .018em; color: var(--g-key-ink); background: var(--g-key);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.16), 0 8px 20px rgba(0,0,0,.36); }
+#gate .row #btn-vr:hover:not(:disabled), #gate .row #btn-desk:not(.ghost):hover, body.booting #gate .row #btn-desk:hover { background: var(--g-key); filter: brightness(1.09); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.16), 0 12px 26px rgba(0,0,0,.42); }
+#gate .row #btn-vr:active:not(:disabled), #gate .row #btn-desk:not(.ghost):active, body.booting #gate .row #btn-desk:active { filter: brightness(.96); transform: translateY(2px); box-shadow: inset 0 3px 8px rgba(0,0,0,.3); }
+#gate .row #btn-vr:disabled { color: var(--g-mist); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--g-edge); cursor: default; }
+/* a gleam crosses the key when the mouse comes to it */
+#gate .row #btn-vr::after, #gate .row #btn-desk:not(.ghost)::after, body.booting #gate .row #btn-desk::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.6) 50%, rgba(255,255,255,0) 64%); transform: translateX(-115%); }
+#gate .row #btn-vr:hover::after, #gate .row #btn-desk:not(.ghost):hover::after, body.booting #gate .row #btn-desk:hover::after { transform: translateX(115%); transition: transform .65s cubic-bezier(.3,.6,.3,1); }
+#gate button:focus-visible { outline: 2.5px solid #fff; outline-offset: 2px; }
+/* in a headset: no choice to make, the whole page is the way in */
+#gate.auto { cursor: pointer; --g-h: clamp(68px, 4.6vw, 84px); } #gate.auto .row #btn-desk { display: none; } #gate.auto .row #btn-vr { padding: 0 34px; font-size: clamp(27px, 1.9vw, 34px); }
+
+/* the lines that only show when something is asked or has gone wrong, and the version (bottom right of the card: which one this device really runs) */
+#gate #t-note { grid-column: 1; justify-self: start; max-width: 64ch; margin: 0; padding: 9px 14px; border: 0; border-radius: 11px; font: 600 16px/1.4 var(--g-face); color: var(--g-ink); background: rgba(7,11,18,.78); box-shadow: inset 0 0 0 1px var(--g-edge); }
+#gate #t-gone { grid-column: 1 / -1; justify-self: start; max-width: 58ch; margin: 0 0 2px; padding: 10px 15px 10px 18px; border-radius: 11px; font: 600 17px/1.4 var(--g-face); color: var(--g-ink); background: rgba(7,11,18,.78); box-shadow: inset 4px 0 0 var(--g-key), inset 0 0 0 1px var(--g-edge); }
+#gate #t-gone:empty { display: none; }
+#gate #t-ver { grid-column: 2; position: static; justify-self: end; align-self: start; padding: 1px 6px 0 0; font: 600 12px/1.2 var(--g-face); letter-spacing: .07em; font-variant-numeric: tabular-nums; color: var(--g-ink); opacity: .64; text-shadow: 0 1px 6px rgba(0,0,0,.85); pointer-events: none; }
+#film-son { box-shadow: inset 0 0 0 1px rgba(205,238,255,.24); transition: opacity .5s ease, background-color .18s ease; } #film-son:hover { background: rgba(6,10,16,.62); transform: none; box-shadow: inset 0 0 0 1px rgba(205,238,255,.45); }
+
+/* THE WAIT, after Entrer was pressed while the lab is still arriving: a light runs along the top edge of the plate and a glow crosses the glass;
+   the key is held down and breathes. All of it is transform and opacity, moved by the browser itself. */
+#gate .veille { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+#gate .veille::before { content: ''; position: absolute; left: 0; top: 0; width: 36%; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), var(--g-key) 30%, #fff 50%, var(--g-key) 70%, rgba(255,255,255,0)); opacity: 0; transform: translateX(-110%); }
+#gate .veille::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background: linear-gradient(100deg, rgba(255,255,255,0), var(--g-glow) 50%, rgba(255,255,255,0)); opacity: 0; transform: translateX(-110%); }
+body.booting.asked #gate .veille::before { opacity: 1; animation: g-veille 1.3s cubic-bezier(.5,.05,.4,1) infinite; }
+body.booting.asked #gate .veille::after { opacity: .16; animation: g-lueur 1.3s cubic-bezier(.5,.05,.4,1) infinite; }
+body.booting.asked #gate .row #btn-desk { animation: g-souffle 1.3s ease-in-out infinite; transform: translateY(2px); box-shadow: inset 0 3px 8px rgba(0,0,0,.3); cursor: progress; }
+body.booting.asked #gate .plaque { box-shadow: inset 0 0 0 1.5px var(--g-glow), inset 0 1px 0 rgba(255,255,255,.16), 0 20px 48px rgba(0,0,0,.46), 0 2px 6px rgba(0,0,0,.34); }
+@keyframes g-veille { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+@keyframes g-lueur { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
+@keyframes g-souffle { 50% { opacity: .72; } }
+
+/* arriving: the plate slides in from the edge, its bar rises, the languages follow. Once, and not on the light version */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.leger) #gate .plaque { animation: g-plaque .8s cubic-bezier(.16,.84,.24,1) both; }
+  body:not(.leger) #gate .plaque::before { animation: g-barre .55s .38s cubic-bezier(.2,.8,.2,1) both; }
+  body:not(.leger) #gate #t-langs { animation: g-plaque .8s .06s cubic-bezier(.16,.84,.24,1) both; }
+  body:not(.leger) #gate #t-langs button { animation: g-monte .5s cubic-bezier(.2,.8,.2,1) both; }
+  body:not(.leger) #gate #t-langs button:nth-child(1) { animation-delay: .30s; } body:not(.leger) #gate #t-langs button:nth-child(2) { animation-delay: .36s; } body:not(.leger) #gate #t-langs button:nth-child(3) { animation-delay: .42s; }
+  body:not(.leger) #gate #t-langs button:nth-child(4) { animation-delay: .48s; } body:not(.leger) #gate #t-langs button:nth-child(5) { animation-delay: .54s; }
+  body:not(.leger) #gate #t-ver { animation: g-fondu .7s .7s ease both; }
+  /* nothing written yet: the bar before the name beats slowly, as a caret does, to say « write here ». It stops at the first letter, and each letter typed makes it jump */
+  body:not(.leger):not(.casque) #gate .plaque:has(#t-name:placeholder-shown:not(:focus))::before { animation: g-barre .55s .38s cubic-bezier(.2,.8,.2,1) both, g-caret 2.2s 1.5s ease-in-out infinite; }
+  body:not(.leger) #gate .plaque.tic::before { animation: g-tic .24s cubic-bezier(.2,.8,.3,1); }
+}
+@keyframes g-plaque { from { opacity: 0; transform: translateX(-34px); } }
+@keyframes g-barre { from { transform: scaleY(0); } }
+@keyframes g-monte { from { opacity: 0; transform: translateY(9px); } }
+@keyframes g-fondu { from { opacity: 0; } }
+@keyframes g-caret { 50% { opacity: .3; } }
+@keyframes g-tic { from { transform: scaleY(1.24); } }
+
+/* the light version and a headset's browser: plain dark glass, no frost */
+body.leger #gate .plaque, body.casque #gate .plaque, body.leger #gate #t-langs, body.casque #gate #t-langs { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--g-solid); }
+body.leger #gate #t-langs::after, body.casque #gate #t-langs::after { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(circle at 100% 0, var(--g-edge) 15px, var(--g-solid) 15.5px); }
+body.leger #gate .plaque { box-shadow: inset 0 0 0 1px var(--g-edge); } body.leger #gate .plaque:focus-within, body.leger.booting.asked #gate .plaque { box-shadow: inset 0 0 0 1.5px var(--g-glow); } body.leger #gate .plaque:focus-within::before { box-shadow: none; }
+body.leger #gate .row #btn-desk, body.leger #gate .row #btn-vr { box-shadow: inset 0 1px 0 rgba(255,255,255,.5) !important; } body.leger #gate .veille::after { display: none; }
+body.leger #film-son, body.casque #film-son { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6,10,16,.7); }
+
+/* a phone held sideways: little height, so everything is lower and tighter, and the sound key keeps its corner */
+@media (max-height: 520px) {
+  #gate { padding: 0 calc(78px + env(safe-area-inset-right, 0px)) calc(9px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+  #gate { --g-h: 48px; } #gate.auto { --g-h: 54px; }
+  #gate .card { width: min(100%, 660px); gap: 4px 12px; }
+  #gate #t-langs { margin-bottom: -4px; padding: 2px 6px 0; border-radius: 13px 13px 0 0; } #gate #t-langs button { min-height: 36px; padding: 6px 11px 9px; font-size: 16px; } #gate #t-langs button::after { left: 11px; right: 11px; bottom: 4px; }
+  #gate .plaque { padding: 6px 6px 6px 28px; border-radius: 0 15px 15px 15px; } #gate .plaque::before { left: 11px; top: 12px; height: calc(var(--g-h) - 12px); }
+  #gate .namer { font-size: 27px; } #gate .row button { font-size: 18px; padding: 0 18px; }
+  #gate .row #btn-vr, #gate .row #btn-desk:not(.ghost), body.booting #gate .row #btn-desk { min-width: 128px; padding: 0 26px; font-size: 22px; }
+  #gate.auto .row #btn-vr { font-size: 24px; }
+  #gate #t-picgrid button { height: 40px; font-size: 23px; } #gate #t-ver { font-size: 11px; } #gate #t-note, #gate #t-gone { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
+}
+/* a phone held upright: the plate takes the width, the key goes under the name */
+@media (max-width: 560px) {
+  #gate { padding: 0 calc(14px + env(safe-area-inset-right, 0px)) calc(78px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+  #gate .card { width: 100%; } #gate #t-langs { padding-left: 4px; padding-right: 4px; } #gate #t-langs button { padding-left: 9px; padding-right: 9px; font-size: 16px; } #gate #t-langs button::after { left: 9px; right: 9px; }
+  #gate .namer { flex-basis: 100%; } #gate .row { flex: 1 1 100%; margin-left: -24px; } #gate .namer #t-raycode { flex-basis: 100%; padding-left: 0; box-shadow: inset 0 1px 0 var(--g-edge); }
+}
+</style>
 <div id="gate">
   <div class="card">
     <p class="eyebrow" id="t-eyebrow" hidden></p>
@@ -539,20 +672,23 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
     <h1 id="t-title" hidden></h1>
     <p class="tagline" id="t-tagline" hidden></p>
     <div id="t-langs" data-own role="group" aria-label="Langue"></div>
-    <p class="namer">
-      <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
-             spellcheck="false" enterkeyhint="done">
-      <input id="t-code" class="masked" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
-             spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
-      <span id="t-codemsg"></span>
-      <span id="t-pics" hidden><b id="t-picsay"></b><span id="t-picgrid"></span></span>
-      <input id="t-raycode" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
-             placeholder="Code de Ray" hidden style="margin-top:10px">
-    </p>
-    <div class="row">
-      <button class="primary" id="btn-vr"></button>
-      <button class="ghost" id="btn-desk"></button>
-      <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
+    <div class="plaque">
+      <i class="veille" aria-hidden="true"></i>
+      <p class="namer">
+        <input id="t-name" type="text" maxlength="18" autocomplete="nickname"
+               spellcheck="false" enterkeyhint="done">
+        <input id="t-code" class="masked" type="text" maxlength="40" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" enterkeyhint="done" placeholder="Code avatar (si tu en as un)">
+        <span id="t-codemsg"></span>
+        <input id="t-raycode" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+               placeholder="Code de Ray" hidden>
+        <span id="t-pics" hidden><b id="t-picsay"></b><span id="t-picgrid"></span></span>
+      </p>
+      <div class="row">
+        <button class="primary" id="btn-vr"></button>
+        <button class="ghost" id="btn-desk"></button>
+        <button class="ghost" id="btn-ray" data-own hidden>Ray</button>
+      </div>
     </div>
     <p class="note" id="t-note"></p>
     <span id="t-ver">v531</span>
@@ -562,7 +698,14 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 <script>
 (function () { var g = document.getElementById('gate'), box = document.getElementById('t-name'), tm = 0, REST = 8000; if (!g || !box) return;
   var wake = function () { g.classList.remove('rest'); clearTimeout(tm); tm = setTimeout(function () { if (g.classList.contains('gone') || g.classList.contains('auto') || document.activeElement === box || window.vrAsked) return; g.classList.add('rest'); }, REST); };
-  ['mousemove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (e) { addEventListener(e, wake, { passive: true, capture: true }); }); box.addEventListener('focus', wake); box.addEventListener('blur', wake); addEventListener('load', wake); wake(); })();
+  ['mousemove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (e) { addEventListener(e, wake, { passive: true, capture: true }); }); box.addEventListener('focus', wake); box.addEventListener('blur', wake); addEventListener('load', wake); wake();
+  /* each letter typed makes the bar before the name jump (not on the light version: an old iPad's keyboard wants nothing else to do) */
+  var pl = box.closest('.plaque'); if (pl && !document.body.classList.contains('leger')) box.addEventListener('input', function () { pl.classList.remove('tic'); void pl.offsetWidth; pl.classList.add('tic'); }); })();
+/* a mouse near the plate: the edge of the glass catches the light there. Computers only: not a touch screen, not a headset's browser, not the light version; and it stops for good once you are in */
+(function () { var g = document.getElementById('gate'), p = g && g.querySelector('.plaque'), B = document.body; if (!p || B.classList.contains('leger') || B.classList.contains('casque') || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return; var raf = 0, ev = null;
+  var paint = function () { raf = 0; if (g.classList.contains('gone')) { removeEventListener('pointermove', move); return; } var r = p.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; p.style.setProperty('--lx', x.toFixed(0) + 'px'); p.style.setProperty('--ly', y.toFixed(0) + 'px'); p.style.setProperty('--lo', x > -200 && x < r.width + 200 && y > -200 && y < r.height + 200 ? '1' : '0'); };
+  var move = function (e) { if (e.pointerType && e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(paint); };
+  addEventListener('pointermove', move, { passive: true }); })();
 </script>
 <script>
 /* the card has its words from the very first moment, in the visitor's language, long before the lab itself has arrived (after leaving, an
@@ -576,7 +719,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
   window.addEventListener('error', function (e) { var n = document.getElementById('t-note'); if (!B.classList.contains('booting') || !e.message || !/SyntaxError|import|export|binding|module/i.test(e.message)) return; again(); if (n && !window.vrFresh) { n.textContent = 'Erreur : ' + e.message; n.classList.add('say'); } });
   /* pressed while the lab is still arriving: the whole screen at once, on this press, not when the world is ready */
   var whole = function () { try { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || /OculusBrowser|Quest/.test(navigator.userAgent) || document.fullscreenElement || document.webkitFullscreenElement || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return; var p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (_) {} };
-  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } whole(); B.classList.add('asked'); clearTimeout(window.vrStuck); window.vrStuck = setTimeout(function () { if (!B.classList.contains('booting')) return; try { if (sessionStorage.getItem('vrlab.stuck')) { var n = document.getElementById('t-note'); if (n) { n.textContent = 'Le chargement est long. Vérifie le réseau, puis recharge la page.'; n.classList.add('say'); } return; } sessionStorage.setItem('vrlab.stuck', '1'); sessionStorage.removeItem('vrlab.frais'); } catch (_) {} again(); }, 45000);   /* still not in after 45 s: once, fetch every file fresh and start again (old and new files mixed after an update) */   /* the button keeps its word: a rainbow runs along the foot of the card until the lab is in */ }; go.addEventListener('click', ask);
+  var ask = function () { if (!B.classList.contains('booting')) return; window.vrAsked = true; if (isRay() && !ray.value) { ray.hidden = false; ray.focus(); return; } whole(); B.classList.add('asked'); go.textContent = w[2]; clearTimeout(window.vrStuck); window.vrStuck = setTimeout(function () { if (!B.classList.contains('booting')) return; try { if (sessionStorage.getItem('vrlab.stuck')) { var n = document.getElementById('t-note'); if (n) { n.textContent = 'Le chargement est long. Vérifie le réseau, puis recharge la page.'; n.classList.add('say'); } return; } sessionStorage.setItem('vrlab.stuck', '1'); sessionStorage.removeItem('vrlab.frais'); } catch (_) {} again(); }, 45000);   /* still not in after 45 s: once, fetch every file fresh and start again (old and new files mixed after an update) */   /* the key keeps its word: it says « Un instant… », stays down, and a light runs along the top of the plate until the lab is in (the styles of the way in, body.booting.asked) */ }; go.addEventListener('click', ask);
   /* The lab is two hundred little files, and a browser may keep some of yesterday's beside today's: they then do not fit together and nothing
      starts. When that happens every file is fetched anew, past whatever the browser had kept, and the page starts again by itself. */
   var again = function () { try { if (!B.classList.contains('booting') || window.vrFresh) return; var K = 'vrlab.frais', t = +(sessionStorage.getItem(K) || 0); if (Date.now() - t < 90000) return; window.vrFresh = true; sessionStorage.setItem(K, Date.now()); var n = document.getElementById('t-note'); if (n) { n.textContent = { fr: 'Mise à jour…', en: 'Updating…', es: 'Actualizando…', zh: '正在更新…', ja: '更新中…' }[l]; n.classList.add('say'); }
