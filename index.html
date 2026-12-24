@@ -484,7 +484,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
    tools/film/collage.py, which also writes the list of where each place begins). A visit starts with one place, the next visit with the
    one after. A browser lets a page make a sound only once it has been touched: the sound rises with the first touch, and the speaker
    puts it out (kept for next time). Nothing is fetched for somebody who is being carried from one place to another. */
-(function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
+(function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
   var C = /*collage*/[['atterrit', 0.65], ['rue', 8.05], ['papillon', 12.85], ['patinoire', 20.25], ['vitre', 25.05], ['pizza', 32.25], ['bassliner', 37.05], ['boucle', 42.85], ['rugit', 48.25], ['pompiers', 54.45], ['pluuume', 60.85], ['deux', 65.65], ['centre', 70.45], ['planetes', 75.25]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
   try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
   /* the light version: no film and no sound, the same places as still pictures, one melting into the next */
@@ -541,7 +541,7 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
       <button class="ghost" id="btn-ray" data-own hidden>👋 Ray</button>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v524</span>
+    <span id="t-ver">v525</span>
   </div>
 </div>
 
