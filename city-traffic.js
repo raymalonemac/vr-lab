@@ -124,7 +124,7 @@ export function traffic(K) {
     if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } sets[kind] = { body, far, lamps: lampsM, pk, a: 0, b: 0 }; }
   /* every car, every frame: into the fine shape or the light one */
   /* Dec 24, 2026: on a phone or a Quest 2, from the ground, a car further than 180 m is its lamps only: a hundred small cars the length of the avenue were 125,000 triangles */
-  const FARCUT = low || PHONE ? 180 * 180 : 0, place = (S, M1, col, x, z) => { const d2 = (x - cam.x) ** 2 + (z - cam.z) ** 2; if (FARCUT && S.far && d2 > FARCUT && cam.y < 30) return; const near = !S.far || d2 < NEAR * NEAR && cam.y < 30, m = near ? S.body : S.far, i = near ? S.a++ : S.b++; m.setMatrixAt(i, M1); m.setColorAt(i, col); };
+  const FARCUT = low || PHONE ? 180 * 180 : HAND ? 230 * 230 : 0, place = (S, M1, col, x, z) => { const d2 = (x - cam.x) ** 2 + (z - cam.z) ** 2; if (FARCUT && S.far && d2 > FARCUT && cam.y < 30) return; const near = !S.far || d2 < NEAR * NEAR && cam.y < 30, m = near ? S.body : S.far, i = near ? S.a++ : S.b++; m.setMatrixAt(i, M1); m.setColorAt(i, col); };
   /* headlight beams on the road, and the glow round head and tail lamps */
   const beamT = tex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(.35, 'rgba(255,240,210,.35)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const m = g.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.3, 'rgba(0,0,0,0)'); m.addColorStop(.7, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, w, h); });
