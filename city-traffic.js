@@ -48,7 +48,7 @@ export function traffic(K) {
       const K1 = z > 0 ? [.14, .92, .1] : [.08, .7, -.1], F1 = z > 0 ? [-.02, .5, .11] : [-.1, .2, -.11]; rod([-.26, .97, z * .08], K1, .072, LEG); rod(K1, F1, .048, LEG); ball(.05, F1[0] + .05, F1[1] - .03, F1[2], DARK, 2, .75, .85); rod([F1[0] + .03, F1[1] - .075, z * .07], [F1[0] + .03, F1[1] - .075, z * .15], .012, HUB); rod([BB[0], BB[1], z * .06], [F1[0] + .03, F1[1] - .075, z * .06], .011, HUB); }
     Lm.add(new THREE.SphereGeometry(.035, 10, 8), .43, .93, 0, HEAD); Lm.add(new THREE.SphereGeometry(.028, 10, 8), -.42, .78, 0, TAIL);
     return { body: B.done(), lamps: Lm.done(), L: 1.8, front: .9, head: .93, bike: 1 }; };
-  const KINDS = { ...vehicles(THREE, { lite: low || PHONE }), bike: cycle() }, _shared = (K.carKinds = KINDS), FARK = vehicles(THREE, { tiny: true }), NEAR = OLD ? 11 : MID ? 16 : low || PHONE ? 19 : HAND ? 32 : 46;   /* cars.js; a light shape for those further than NEAR */
+  const KINDS = { ...vehicles(THREE, { lite: low || PHONE }), bike: cycle() }, _shared = (K.carKinds = KINDS), FARK = vehicles(THREE, { tiny: true }), NEAR = OLD ? 11 : MID ? 16 : low || PHONE ? 19 : HAND ? 23 : 46;   /* cars.js; a light shape for those further than NEAR */
   const COLORS = ['#c3c6ca', '#1a1b1e', '#f1eee6', '#5a1014', '#14315a', '#3a3d42', '#7a8a94', '#254a34', '#9a1c1c', '#c8b890', '#2a2f4a'];
   const TRUCKS = ['#f1eee6', '#d8d2c4', '#4a3524', '#1f4a8a', '#e9a81c'], JACKETS = ['#e84a3a', '#f2c230', '#3ad0ff', '#f1eee6', '#7dff9a', '#ff7ac8'];
   const paintOf = kind => kind === 'taxi' ? '#f2c230' : kind === 'bus' ? pick(['#1f5fae', '#e9e6dc']) : kind === 'truck' ? pick(TRUCKS) : kind === 'bike' ? pick(JACKETS) : pick(COLORS);
