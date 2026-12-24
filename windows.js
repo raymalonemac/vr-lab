@@ -8,14 +8,14 @@
      SALLES[space] → its place in the sheet · punch(g, x, y, w, h): glass here
      salleU(THREE, renderer)  the uniforms · SALLE  the shader text
    --------------------------------------------------------------------------- */
-import { PHONE, once } from './lean.js';
+import { PHONE, POCKET, once } from './lean.js';
 import { LIGHT } from './photo-room.js';
 import { SALLES, COLS, ROWS } from './town/salles.js';
 export { SALLES };
 export const punch = (g, x, y, w, h) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y, w, h); g.restore(); };
 let U = null;
 export const salleU = THREE => { if (U) return U; const c = document.createElement('canvas'); c.width = c.height = 2; const t = new THREE.Texture(c); U = { uSal: { value: t }, uSalOn: { value: 0 }, uSalNight: { value: 0 } }; if (LIGHT) return U;
-  const i = new Image(); i.onload = () => { let im = i; const W = i.width / 2, H = i.height / 2, lay = j => { im.width = W; im.height = H; const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(j, 0, 0, W, H); }; if (PHONE) { im = document.createElement('canvas'); lay(i); } const n = new THREE.Texture(im); n.colorSpace = THREE.SRGBColorSpace; n.anisotropy = 4; n.needsUpdate = true; n.userData.keep = true; U.uSal.value = n; U.uSalOn.value = 1;
+  const i = new Image(); i.onload = () => { let im = i; const K = POCKET ? 3 : 2, W = Math.round(i.width / K), H = Math.round(i.height / K),   /* (Dec 2026: a third each way on a phone held in the hand: seven megabytes less on the chip) */ lay = j => { im.width = W; im.height = H; const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(j, 0, 0, W, H); }; if (PHONE) { im = document.createElement('canvas'); lay(i); } const n = new THREE.Texture(im); n.colorSpace = THREE.SRGBColorSpace; n.anisotropy = 4; n.needsUpdate = true; n.userData.keep = true; U.uSal.value = n; U.uSalOn.value = 1;
     /* on a phone the half-size copy is let go once the chip has it, and fetched again from the file if the chip ever loses it */
     if (PHONE) once(n, () => { const j = new Image(); j.onload = () => { lay(j); n.needsUpdate = true; }; j.src = i.src; }); }; i.src = new URL('./town/salles.webp', import.meta.url).href; return U; };
 /* a: across the pane from the middle of the room, in metres (right as you look in), y: height, dir: the way you look in the same frame (z into the room) */

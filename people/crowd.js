@@ -102,7 +102,12 @@ const fetchOne = (THREE, id) => { if (!made.has(id)) { const job = (async () => 
   const t = new THREE.Texture(img); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
   const rest = M.bones.map(b => new THREE.Vector3(...b)), inv = rest.map(b => new THREE.Matrix4().makeTranslation(-b.x, -b.y, -b.z));
   const T = { id, M, face, g0: geo(I0), g1: geo(I1), rest, inv, mat: new THREE.MeshStandardMaterial({ map: t, roughness: .82, metalness: 0, side: THREE.DoubleSide, alphaTest: .4 }) }; T.mat.onBeforeCompile = s => alive(T, s); T.mat.customProgramCacheKey = () => 'folk' + !!face; return T;
-})(); job.catch(e => { console.warn('crowd: ' + id, e); made.delete(id); }); made.set(id, job); } return made.get(id); };
+})(); job.then(T => { T.job = job; }, e => { console.warn('crowd: ' + id, e); made.delete(id); }); made.set(id, job); } return made.get(id); };
+/* Dec 2026: nobody was ever let go. Each visit to a place with people in it (the métro casts ten at random) left their shapes and pictures on the chip and in
+   the page for good, three megabytes a head, until the whole cast was there. Now each one counts who wears it (n), and when a place sends its people home
+   (clear, or the place taken down) those worn by nobody leave: off the chip, and out of the store, to be fetched again the day they are cast. A body
+   still being put together from one just released keeps its own copy and works. */
+const release = () => { for (const [id, job] of made) job.then(T => { if (T.n > 0 || made.get(id) !== job) return; made.delete(id); T.g0.dispose(); T.g1.dispose(); if (T.mat.map) T.mat.map.dispose(); T.mat.dispose(); if (T.looks) for (const m of T.looks.values()) m.dispose(); }, () => {}); };
 
 const P_ = Math.PI;
 export function crowd({ THREE, parent, camera, low = false }) {
@@ -117,6 +122,7 @@ export function crowd({ THREE, parent, camera, low = false }) {
     const g = new THREE.Group(), sk = new THREE.Skeleton(bones, T.inv), coat = p.wrap ? wrapped(THREE, T, dress(THREE, T, p.id, p.look), p.wrap, p.skates) : dress(THREE, T, p.id, p.look), mesh = G => { const m = new THREE.SkinnedMesh(G, coat); m.bind(sk, new THREE.Matrix4()); m.boundingSphere = G.boundingSphere; return m; };
     const a = mesh(T.g0), b = mesh(T.g1); a.visible = false; g.add(bones[0], a, b); g.scale.setScalar(p.scale); g.name = 'folk'; parent.add(g); Object.assign(p, { g, bones, a, b, M, rest: T.rest, hipY: T.rest[0].y }); 
     { const ph = phoneOf(THREE); ph.position.set(-.105, -.03, .012); ph.rotation.set(.1, .12, 0); ph.visible = false; bones[HAR].add(ph); p.ph1 = ph; }
+    T.n = (T.n || 0) + 1; p.T = T;
     if (p.wrap || p.skates) putOn(THREE, p);
     if (p.onReady) p.onReady(p); };
   /* ---- how people really move. The walk is measured, not invented: hip, knee and ankle over one whole step cycle, from the heel
@@ -181,11 +187,13 @@ export function crowd({ THREE, parent, camera, low = false }) {
     if (p.talk) { hx += flow(t, .55, s + .8) * .045; hy += flow(t, .3, s + .5) * .08; }
     const e = 1 - Math.pow(.03, dt); p.hy += (hy - p.hy) * e; p.hx += (Math.max(-.4, Math.min(.5, hx)) - p.hx) * e; ex(B[NECK], p.hx * .4 - lean * .4, p.hy * .4 + headFix * .4, 0); ex(B[HEAD], p.hx * .6 - lean * .4, p.hy * .6 + headFix * .6, (hold(t, 6, s + .9) - .5) * .09);
     if (p.bl < 1) { p.bl = Math.min(1, p.bl + dt / .5); const f = p.bl * p.bl * (3 - 2 * p.bl); for (let i = 0; i < 20; i++) { q.copy(p.sn[i]).slerp(B[i].quaternion, f); B[i].quaternion.copy(q); } B[HIP].position.y = p.y0 + (y - p.y0) * f; } };
-  return { list, preload: ids => Promise.all(ids.map(i => fetchOne(THREE, i).catch(() => {}))),
+  const api = { list, preload: ids => Promise.all(ids.map(i => fetchOne(THREE, i).catch(() => {}))),
     add(id, o = {}) { const p = Object.assign({ id, x: 0, y: 0, z: 0, yaw: 0, scale: 1, mode: 'stand', v: 0, ph: Math.random() * 6, seat: .46, style: 0, seed: Math.random(), dist: 99, hx: 0, hy: 0, wave: 0 }, o); if (p.look === undefined) { p.look = takeLook(id); p.own = true; } { const L = lookOf(id, p.look); if (L) p.scale *= L.tall; } list.push(p); fetchOne(THREE, id).then(T => build(p, T)).catch(() => {}); return p; },
-    remove(p) { if (p.own) { giveBack(p.id, p.look); p.own = false; } p.gone = true; const i = list.indexOf(p); if (i >= 0) list.splice(i, 1); if (p.g) { p.g.removeFromParent(); p.a.skeleton.dispose(); p.g = null; } },
-    clear() { while (list.length) this.remove(list[0]); },
+    remove(p) { if (p.own) { giveBack(p.id, p.look); p.own = false; } p.gone = true; const i = list.indexOf(p); if (i >= 0) list.splice(i, 1); if (p.g) { p.g.removeFromParent(); p.a.skeleton.dispose(); p.g = null; } if (p.T) { p.T.n--; p.T = null; } },
+    clear() { while (list.length) this.remove(list[0]); release(); },
     update(t, dt) { clockU.value = t % 3600; camera.getWorldPosition(cam); parent.worldToLocal(cam); for (const p of list) { if (!p.g) continue; p.dist = Math.hypot(cam.x - p.x, cam.z - p.z); p.g.position.set(p.x, p.y, p.z); { if (p.ry === undefined || p.dist > 60) p.ry = p.yaw; const a = Math.atan2(Math.sin(p.yaw - p.ry), Math.cos(p.yaw - p.ry)); p.ry += a * (1 - Math.exp(-dt * 5.5)); p.g.rotation.y = p.ry; if (p.pitch !== undefined) p.g.rotation.set(p.pitch, p.ry, 0, 'YXZ'); }   /* nobody turns on the spot in no time */ const hi = p.dist < (p.a.visible ? NEAR + .6 : NEAR); p.a.visible = hi; p.b.visible = !hi; p.skip = (p.skip || 0) + dt; if (p.dist > 14 && p.skip < .05) continue; pose(p, t, p.skip); p.skip = 0; } } };
+  { const was = parent.userData.free; parent.userData.free = () => { if (was) was(); api.clear(); }; }   /* the place is taken down: its people go home */
+  return api;
 }
 /* somebody suited to a part: a child, somebody in an apron, or anyone, never the same one twice in a row */
 export const castFor = (o, rnd, used = {}) => { const L = o.kid ? (o.elf ? ['k1', 'k2', 'k4'] : KIDS) : [...MEN, ...WOMEN], U = used[o.kid ? 'k' : 'a'] ??= []; const left = L.filter(i => !U.includes(i)), id = (left.length ? left : L)[Math.floor(rnd() * (left.length || L.length))]; U.push(id); if (U.length >= L.length - (o.kid ? 1 : 3)) U.shift(); return id; };

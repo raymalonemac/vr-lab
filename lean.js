@@ -87,6 +87,8 @@ export const hurry = on => { dark = !!on; };
 /* is the chip nearly as full of them as it should get? (whoever sends pictures ahead of need stops there) */
 export const crowded = t => lateOf.has(t) && lateMB > CAP * .7;
 export const late = t => lateOf.has(t);
+/* what it shows has changed (a score, a record): it is painted afresh, whole, the next time it is drawn. False if it is not one of these: paint it yourself */
+export const renew = t => { const R = lateOf.get(t); if (!R) return false; R.must = true; t.dispose(); return true; };
 const CAP = OLD ? 40 : MID ? 56 : POCKET ? 84 : 120;
 /* a new frame: those whose turn it is are taken off the chip, to be painted whole when this frame asks for them; now and then, a look at what the chip holds */
 const turn = () => { for (const R of fresh) R.go = false; fresh.length = 0; for (let k = dark ? 24 : 2; k > 0 && queue.length; k--) { const R = queue.shift(); R.wait = false; if (!lateOf.has(R.t)) continue; R.go = true; fresh.push(R); R.t.dispose(); } if (lateMB > CAP && ++frames % 45 === 0) trim(); };
@@ -97,7 +99,7 @@ const fold = R => { if (R.timer) clearTimeout(R.timer); R.timer = 0; R.cur = nul
 const paint = R => { const { cv, w, h } = R; cv.width = w; cv.height = h; R.cur = cv; R.full = true; if (!R.timer) R.timer = setTimeout(fold, 0, R); return cv.getContext('2d'); };
 const offer = R => { if (R.cur) return R.cur;   /* asked for more than once in the one sending */
   const now = performance.now();
-  if (!drawing || R.go || (dark ? lateMB <= CAP : spentMs < 4)) { const L = R.group || [R];   /* (asked for outside a frame: somebody wants the picture itself) */
+  if (!drawing || R.go || R.must || (dark ? lateMB <= CAP : spentMs < 4)) { R.must = false; const L = R.group || [R];   /* (asked for outside a frame: somebody wants the picture itself) */
     try { R.draw(...L.map(paint), R.w, R.h); } catch (e) { console.warn('lean: a picture was not painted', e); } for (const q of L) { const c = less(q.cv, q.t); if (c) q.cur = q.sm = c; } painted++; spentMs += performance.now() - now; }
   else { R.cur = R.th; R.full = false; if (!R.timer) R.timer = setTimeout(fold, 0, R); }
   return R.cur; };

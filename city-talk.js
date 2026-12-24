@@ -437,7 +437,7 @@ export function streetTalk(K, folk) {
   /* the planes: a white rounded balloon with a little tail, its foot on the speaker's head */
   const CW = 768, CH = 448, PW = 1.2, PH = PW * CH / CW, PAD = 30, TAIL = 44, INK = '#1b1f2a';
   const wrap = (g, text, maxW) => wrapWords(t => g.measureText(t).width, text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), maxW);
-  const draw = (b, text) => { if (b.text === text) return; b.text = text; if (FLAT) return; const g = b.g; g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
+  const draw = (b, text) => { if (b.text === text) return; b.text = text; if (FLAT) return; const g = b.g; if (g.canvas.width !== CW) { g.canvas.width = CW; g.canvas.height = CH; } g.clearRect(0, 0, CW, CH); let fs = 42, lines = [];
     for (const f of [42, 38, 34, 30, 27]) { fs = f; g.font = `700 ${fs}px ${FONT}`; lines = wrap(g, text, CW - 2 * (PAD + 12)); if (lines.length * fs * 1.24 + 2 * PAD + TAIL + 10 <= CH) break; }
     const lh = fs * 1.24; let tw = 0; for (const l of lines) tw = Math.max(tw, g.measureText(l).width);
     const bw = Math.min(CW - 12, Math.max(250, tw + 2 * PAD + 8)), bh = lines.length * lh + 2 * PAD - 8, x0 = (CW - bw) / 2, y1 = CH - TAIL - 6, y0 = y1 - bh, cx = CW / 2;
@@ -448,7 +448,7 @@ export function streetTalk(K, folk) {
     g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, cx, y0 + PAD - 4 + lh * (i + .5)));
     b.tex.needsUpdate = true; };
   const pool = [];
-  for (let i = 0; i < (low ? 2 : 3); i++) { const cv = document.createElement('canvas'); cv.width = FLAT ? 2 : CW; cv.height = FLAT ? 2 : CH; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso || 4;
+  for (let i = 0; i < (low ? 2 : 3); i++) { const cv = document.createElement('canvas'); cv.width = cv.height = 2;   /* Dec 2026: a bubble has its canvas only while somebody speaks */ const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso || 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false }));
     m.visible = false; m.renderOrder = 6; m.frustumCulled = false; m.raycast = () => {}; m.name = 'city-bubble'; group.add(m);   /* never in the way of the pointer */
     pool.push({ m, tex, g: cv.getContext('2d'), text: null, p: null, age: 0, life: 0 }); }
@@ -465,7 +465,7 @@ export function streetTalk(K, folk) {
   const update = (dt, cam) => { gap -= dt;
     for (let i = 0; i < folk.length; i++) if (folk[i].quiet > 0) folk[i].quiet -= dt;
     for (let i = 0; i < pool.length; i++) { const b = pool[i], p = b.p; if (!p) continue; b.age += dt;
-      if (b.age >= b.life) { b.m.visible = false; p.speaking = false; b.p = null; continue; }
+      if (b.age >= b.life) { b.m.visible = false; p.speaking = false; b.p = null; if (!FLAT && b.g.canvas.width > 2) { b.g.canvas.width = b.g.canvas.height = 2; b.tex.dispose(); b.text = null; } continue; }
       const k = Math.min(1, b.age / .22), sc = .72 + .28 * k * (2 - k), top = p.y + (p.mode === 'sit' ? p.seat + .06 : .9 * p.s) + .86 * p.s + .08;
       b.m.material.opacity = Math.min(k, (b.life - b.age) / .5); b.m.scale.set(PW * sc, PH * sc, 1); b.m.position.set(p.x, top + PH * sc / 2, p.z); b.m.rotation.y = Math.atan2(cam.x - p.x, cam.z - p.z); b.top = top; b.far = Math.hypot(cam.x - p.x, cam.z - p.z); }
     if (pool.hang) pool.hang();

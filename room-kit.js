@@ -53,6 +53,7 @@ export function roomKit({ THREE, scene, camera, renderer, low = false, click = (
   const lit = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: .8 }, o));
   const ENV = (() => { const D = envData(THREE, 'room'); if (D) return envTexture(THREE, D);   /* the light of a real room, lamps and window */ const t = tex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a3530'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#2a2622'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 26; i++) { const x = rnd() * w, y = h * (.15 + rnd() * .35), r = 4 + rnd() * 9, rg = g.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,236,200,1)'); rg.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = rg; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); } }); t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
+  { const was = group.userData.free; group.userData.free = () => { if (was) was(); ENV.dispose(); }; }   /* Dec 2026: the room's light leaves the chip with the room, also where nothing wears it any more (light-room.js gives the room a light of its own) */
   const MATS = {
     plain: new THREE.MeshStandardMaterial({ roughness: .72, envMap: ENV, envMapIntensity: .35 }),
     gloss: new THREE.MeshStandardMaterial({ roughness: .28, metalness: .1, envMap: ENV, envMapIntensity: .7 }),
