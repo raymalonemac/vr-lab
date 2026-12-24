@@ -22,7 +22,7 @@ const T = new Float32Array(65536); { let s = 90210; for (let i = 0; i < 65536; i
 export const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * f * (f * (f * 6 - 15) + 10), v = g * g * g * (g * (g * 6 - 15) + 10), a = (j & 255) << 8, b = ((j + 1) & 255) << 8, c = i & 255, d = (i + 1) & 255, p = T[a + c], q = T[a + d], r = T[b + c], s = T[b + d]; return p + (q - p) * u + (r - p + (p - q - r + s) * u) * v; };
 export const fbm = (x, z, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise(x, z); const t = x * 1.62 + z * 1.17; z = z * 1.62 - x * 1.17 + 7.3; x = t + 3.1; a *= .5; } return s * 1.5; };
 const ridge = (x, z, o = 5) => { let s = 0, a = .5, w = 1; for (let i = 0; i < o; i++) { let n = 1 - Math.abs(noise(x, z)) * 1.35; n = n > 0 ? n * n : 0; s += a * n * w; w = Math.min(1, n * 1.6); const t = x * 1.65 + z * 1.15; z = z * 1.65 - x * 1.15 + 5.1; x = t + 1.7; a *= .5; } return s; };
-export const segD = (x, z, P) => { let m = 1e9; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], bx = P[i + 1][0] - ax, bz = P[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1))), d = Math.hypot(x - ax - bx * t, z - az - bz * t); if (d < m) m = d; } return m; };
+export const segD = (x, z, P) => { let m = 1e18; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1], ax = x - p[0], az = z - p[1], bx = q[0] - p[0], bz = q[1] - p[1]; let t = (ax * bx + az * bz) / (bx * bx + bz * bz || 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = ax - bx * t, dz = az - bz * t, d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };   /* squares, one root at the end: asked a few hundred thousand times while the land is made */
 
 export function landscape(K, plan) {
   const { THREE, group, low, camera, ticks, C, cityRect: IN } = K, { RY } = C, lite = low || PHONE, snow = snowy(), SEA = season(), { OUT, LAKES, RIVERS, FALL, PEAKS, SUM, PADS, CLEAR, FLATS = [], DECK = [], CANAL = -1, ISL = [] } = plan;
@@ -34,7 +34,7 @@ export function landscape(K, plan) {
   const lakeK = (x, z) => { let m = 9; for (const [lx, lz, rx, rz] of LAKES) { const k = Math.hypot((x - lx) / rx, (z - lz) / rz); if (k < m) m = k; } return m < 1.6 ? m * wob(x, z) : m; };
   const RV = RIVERS.map(r => samp(r, 9)), canalD = (x, z) => { const b = box[CANAL]; return !b || x < b[0] - 60 || x > b[2] + 60 || z < b[1] - 60 || z > b[3] + 60 ? 1e9 : segD(x, z, RV[CANAL]); }, riverW = (x, z) => CANAL >= 0 && canalD(x, z) < 50 ? 8.5 : 10.5 + 2.5 * noise(x / 60, z / 60 + 2); const box = RV.map(r => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]));
   const riverD = (x, z, reach = 170) => { let m = 1e9; RV.forEach((r, i) => { const b = box[i]; if (x < b[0] - reach || x > b[2] + reach || z < b[1] - reach || z > b[3] + reach) return; let bi = 0, bd = 1e9; for (let k = 0; k < r.length; k += 4) { const d = (r[k][0] - x) ** 2 + (r[k][1] - z) ** 2; if (d < bd) { bd = d; bi = k; } } if (bd > (reach + 40) ** 2) return; m = Math.min(m, segD(x, z, r.slice(Math.max(0, bi - 4), bi + 6))); }); return m; };
-  const FL = samp(FALL, 8);
+  const FL = samp(FALL, 8), FB = FL.reduce((b, q) => [Math.min(b[0], q[0] - 47), Math.min(b[1], q[1] - 47), Math.max(b[2], q[0] + 47), Math.max(b[3], q[1] + 47)], [1e9, 1e9, -1e9, -1e9]);   /* nothing further than 46 m from the waterfall's stream is touched by it */
 
   /* ---------------- the land before anybody built on it ---------------- */
   const h0 = (x, z) => { const dT = Math.max(IN.x0 - x, x - IN.x1, IN.z0 - z, z - IN.z1); if (dT < 24) return 0;
@@ -42,7 +42,7 @@ export function landscape(K, plan) {
     let h = 17 + 30 * fbm(wx / 560, wz / 560, 3) + 13 * fbm(wx / 175, wz / 175, 4) + 1.7 * fbm(x / 34, z / 34, 3);
     let m = 0; for (const [px, pz, ph, ps] of PEAKS) { const d = Math.hypot(wx - px, wz - pz) / ps; if (d > 3.2) continue; const g = Math.exp(-d * d * .9); m = Math.max(m, g); h += ph * g * (.62 + .62 * ridge(wx / (ps * .95), wz / (ps * .95), lite ? 4 : 6)); } if (m > .05) h += m * 9 * fbm(x / 40, z / 40, 3);
     { const d = Math.hypot(x - SUM.x, z - SUM.z); if (d < 120) h += (SUM.h - h) * (1 - ss(28, 120, d)); }
-    { const d = segD(x, z, FL); if (d < 46) h -= (1 - ss(6, 46, d)) * Math.min(13, h * .16); }
+    if (x > FB[0] && x < FB[2] && z > FB[1] && z < FB[3]) { const d = segD(x, z, FL); if (d < 46) h -= (1 - ss(6, 46, d)) * Math.min(13, h * .16); }
     h = Math.max(.9, h) * ss(24, 250, dT);
     for (const [cx, cz, r0, r1, lv] of CLEAR) { const d = Math.hypot(x - cx, z - cz); if (d < r1) h += ((lv ?? 0) + .25 * fbm(x / 22, z / 22, 2) - h) * (1 - ss(r0, r1, d)); }
     for (const [x0, x1, z0, z1, lv] of FLATS) { const d = Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, z0 - z, z - z1)); if (d < 90) h += (lv - h) * (1 - ss(4, 90, d)); }

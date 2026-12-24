@@ -208,9 +208,9 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     box: softBox(THREE), pill: softBox(THREE, { pill: low || PHONE ? 1 : 2 }), flat: new THREE.BoxGeometry(1, 1, 1),   /* soft.js: nothing blocky */
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 18 : PHONE ? 22 : 28),
     cone: new THREE.CylinderGeometry(.2, .5, 1, low ? 18 : PHONE ? 22 : 28),
-    sph: new THREE.SphereGeometry(.5, low ? 12 : PHONE ? 16 : 22, low ? 8 : PHONE ? 11 : 15),
+    sph: new THREE.SphereGeometry(.5, low ? 12 : PHONE ? 16 : HAND ? 18 : 22, low ? 8 : PHONE ? 11 : HAND ? 12 : 15),
     bank: (() => { const g = new THREE.SphereGeometry(.5, PHONE || low ? 14 : HAND ? 18 : 26, PHONE || low ? 8 : HAND ? 10 : 15), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 9 + 1) * Math.cos(z * 8) + .06 * Math.sin(z * 13 + y * 7); p.setXYZ(i, x * k, y * (y > 0 ? k : 1), z * k); } g.computeVertexNormals(); return g; })(),   /* a heap of snow, soft all over */
-    lump: new THREE.SphereGeometry(.5, low ? 10 : 16, low ? 7 : 11),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
+    lump: new THREE.SphereGeometry(.5, low ? 10 : HAND ? 12 : 16, low ? 7 : HAND ? 8 : 11),   /* a ball with few faces: snow, bulbs, anything there is a lot of */
   };
   const lists = {};
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
