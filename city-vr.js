@@ -117,7 +117,10 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     /* Dec 2026: on a phone it goes to the chip only when it is looked at (lean.js), no longer the moment it is painted. Painted again, it draws the very numbers it drew
        the first time and leaves the town's run of them where it stood: the same picture, and nothing after it changed */
-    return later(t, cv, (g, w2, h2) => { const s1 = rnd.at(); rnd.at(s0); try { draw(g, w2, h2); } finally { rnd.at(s1); } });
+    if (PHONE) return later(t, cv, (g, w2, h2) => { const s1 = rnd.at(); rnd.at(s0); try { draw(g, w2, h2); } finally { rnd.at(s1); } });
+    /* a headset, a computer: the canvas was kept for good, a second copy of every picture of the town. It goes once the chip has the picture, as on the phones
+       all along (not one laid down several times over, each with its own repeat: held, below) */
+    t.onUpdate = () => { if (t.userData.keep || cv.width * cv.height < 4096) return; t.onUpdate = null; cv.width = cv.height = 1; }; return t;
   };
   const held = t => { t.userData.keep = true; return t; };   /* laid down several times over, each with its own repeat: its canvas stays */
   const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); group.add(m); return m; };

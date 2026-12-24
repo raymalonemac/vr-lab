@@ -619,8 +619,8 @@ export function makeStyledTheme(THREE, S, K) {
       if (img && !G.tint && (G.sheen ?? 0.18) <= 0.05 && !(G.vignette ?? 0.2)) {
         /* Dec 2026: a phone cannot show a screen as finely as it was photographed. It goes to the chip at half the size (eight megabytes became two, for each of
            thirteen screens), drawn from the picture whenever the chip asks, and only while it is looked at (lean.js, later); its canvas lives for that instant */
-        if (PHONE) { const w = POCKET ? 800 : 1024, h = Math.round(w * (img.naturalHeight || 1000) / (img.naturalWidth || 1600)), cv = document.createElement('canvas'), draw = (g, W2, H2) => { g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W2, H2); }; cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
-          const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.userData.full = true; later(t, cv, draw); return new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); }
+        if (PHONE || K.QUALITY.low) { const w = POCKET ? 800 : 1024, h = Math.round(w * (img.naturalHeight || 1000) / (img.naturalWidth || 1600)), cv = document.createElement('canvas'), draw = (g, W2, H2) => { g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W2, H2); }; cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+          const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.userData.full = true; if (PHONE) later(t, cv, draw); else t.onUpdate = () => { t.onUpdate = null; cv.width = cv.height = 1; };   /* (a Quest 2: the same size, its canvas gone once sent) */ return new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); }
         const tex = new THREE.Texture(img);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 16;              /* three clamps this to what the GPU offers */

@@ -119,7 +119,7 @@ if (typeof globalThis !== 'undefined') globalThis.vrLate = () => { let n = 0, on
    given back. Not for one that is painted again later, nor for one whose copies (clone) are laid down afterwards with other settings. With `again`
    (a way to paint the canvas afresh) the picture comes back by itself if the chip's copy is ever thrown away or lost. */
 const lost = new Set();
-export function once(t, again = null) { if (!PHONE || typeof HTMLCanvasElement === 'undefined') return t;
+export function once(t, again = null) { if (typeof HTMLCanvasElement === 'undefined') return t;   /* Dec 2026: on every machine, no longer the phones alone: a headset kept two copies of each for good */
   t.onUpdate = () => { const c = t.image; if (!(c instanceof HTMLCanvasElement)) return; if (c.width * c.height > 4096) { c.width = c.height = 1; sent.add(t); } else if (dead.has(t) && again && c.width < 2) { dead.delete(t); again(c); setTimeout(() => { t.dispose(); t.needsUpdate = true; }, 0); } };   /* (the chip's copy, one dot large, is thrown away first: a picture cannot change size where it lies) */   /* (retired, and asked for after all: painted afresh) */
   if (again) { const c = t.image, back = () => { if (dead.has(t)) return; if (c.width < 2) again(c); }; t.addEventListener('dispose', back); if (!c.__back) { c.__back = back; lost.add(c); } } return t; }
 /* the chip lost everything (a long sleep): what was let go with a way back is painted again before it is asked for */
