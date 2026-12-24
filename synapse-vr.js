@@ -29,6 +29,7 @@ import { makeTransport, PULSES, RATES, RATE_NAMES, BPM_MIN, BPM_MAX, MAX_BARS } 
 import * as UI from './synapse-ui.js';
 import { movable } from './panel-move.js';
 import { synapseWorld } from './synapse-world.js';
+import { synapseBodies } from './synapse-body.js';
 import {
   NEBULA, VOICE_ART, VOICE_GLYPHS, PULSE_ART, PULSE_GLYPHS,
   rateArt, octsArt, heightArt, heightGlyph, spreadArt, spreadGlyph,
@@ -57,7 +58,7 @@ export const LINKS = (() => {
    in a headset: the constellation sat in the middle of the sky like a
    trinket. 150 makes it nearly six metres across, and it is pushed back
    to match, so you stand off from it and it fills the view. */
-const S = 150;
+const S = 118;   /* Dec 24, 2026: a little larger again, now that the seven stand round you rather than in front of you */
 
 /* The app lays the seven out on an ellipse, not a circle: a landscape
    stage, wide and shallow, with a small wobble in z. Its own numbers are
@@ -77,14 +78,27 @@ export const RING = {
 
 /* where a neuron sits. The app: p = [sin a * rx, -cos a * ry, .3 sin(2a+.6)],
    and with y running down its screen that puts the tonic at the top. */
+/* Dec 24, 2026 — SYNAPSE as a place you stand inside. The app's stage is a
+   flat ellipse hung in front of you; WRAP bends that stage round the player:
+   what was across the ellipse goes round you in a wide horseshoe four metres
+   out, what was its top (the tonic) stands ahead and high, its bottom comes
+   round behind your shoulders and low, the app's small wobble in depth
+   becomes height, and the middle of the stage is lifted into a dome over
+   your head, so the threads between neurons arc above you. Every number of
+   the app's still goes through here, so its proportions are kept. */
+export const AROUND = { r: 4.2, cz: -2.0, y: 1.85, tilt: 0.75, dome: 1.55, turn: 0.85 };
+export function wrap3(x, y, z, out = {}) {
+  const u = x / RING.rx, v = (y - RING.y) / RING.ry, d = z - RING.z, rho = Math.hypot(u, v), th = Math.atan2(u, v) * AROUND.turn;
+  out.x = Math.sin(th) * rho * AROUND.r;
+  out.z = AROUND.cz - Math.cos(th) * rho * AROUND.r;
+  out.y = AROUND.y + Math.cos(th) * rho * AROUND.tilt + d * 1.2 + Math.max(0, 1 - rho * rho) * AROUND.dome;
+  return out;
+}
+export const APEX = [0, AROUND.y + AROUND.dome, AROUND.cz];
 export function seatOf(slot) {
   const a = slot * Math.PI * 2 / 7;
-  return {
-    x: Math.sin(a) * RING.rx,
-    y: RING.y + Math.cos(a) * RING.ry,
-    z: RING.z - RING.wob * Math.sin(a * 2 + 0.6),
-    a
-  };
+  const p = wrap3(Math.sin(a) * RING.rx, RING.y + Math.cos(a) * RING.ry, RING.z - RING.wob * Math.sin(a * 2 + 0.6));
+  return { x: p.x, y: p.y, z: p.z, a };
 }
 
 /* What the 2D app plays when you wake a neuron: the bass quietly under the
@@ -359,6 +373,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   })));
   group.add(dust);
 
+  const _w3 = {};
   function stepDust(t, dt) {
     for (let i = 0; i < DUST; i++) {
       const d = motes[i];
@@ -370,9 +385,10 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
         d.p[0] += d.v[0] * dt; d.p[1] += d.v[1] * dt; d.p[2] += d.v[2] * dt;
         x = d.p[0]; y = d.p[1]; z = d.p[2];
       }
-      dustPos[i * 3] = x;                        /* app axes to ours */
-      dustPos[i * 3 + 1] = RING.y - y;
-      dustPos[i * 3 + 2] = RING.z - z;
+      wrap3(x, RING.y - y, RING.z - z, _w3);     /* app axes to ours, then round the player */
+      dustPos[i * 3] = _w3.x;
+      dustPos[i * 3 + 1] = _w3.y;
+      dustPos[i * 3 + 2] = _w3.z;
       const b = d.b * (0.5 + 0.5 * Math.sin(t * 1.7 + d.ph));
       dustCol[i * 3] = b * 0.78; dustCol[i * 3 + 1] = b * 0.84; dustCol[i * 3 + 2] = b;
     }
@@ -429,7 +445,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   function dendrites(seat) {
     /* the app's layout(): eight branches off the core, fanned round it and
        leaning away from the centre of the ring, each 38-80px long */
-    const out = norm([Math.sin(seat.a), -Math.cos(seat.a) * (RING.ry / RING.rx), 0]);
+    const out = norm([seat.x, (seat.y - AROUND.y) * 0.6, seat.z - AROUND.cz]);   /* away from the middle of the ring you stand in */
     const grown = [];
     for (let b = 0; b < 8; b++) {
       const spin = (b / 8) * Math.PI * 2;
@@ -583,9 +599,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     const pa = [A.seat.x, A.seat.y, A.seat.z], pb = [B.seat.x, B.seat.y, B.seat.z];
     /* the app's control point, in its axes: (A+B)*.3 across, and .5 of the
        way in z plus .35 towards the viewer */
-    const c = [(pa[0] + pb[0]) * 0.3,
-               RING.y + (pa[1] - RING.y + pb[1] - RING.y) * 0.3,
-               RING.z + (pa[2] - RING.z + pb[2] - RING.z) * 0.5 + 0.35];
+    /* round the player, each thread is drawn up towards the top of the dome: neighbours a little, the long ones across the ring nearly all the way, so they pass overhead */
+    const far = Math.hypot(pa[0] - pb[0], pa[2] - pb[2]) / (AROUND.r * 2), k = 0.18 + 0.62 * Math.min(1, far);
+    const c = [0, 1, 2].map(i => (pa[i] + pb[i]) / 2 * (1 - k) + APEX[i] * k);
     const pts = [];
     for (let i = 0; i <= SEG; i++) pts.push(quad(pa, c, pb, i / SEG));
     return { a, b, A, B, c, pts };
@@ -729,7 +745,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   const kickRing = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial(additive({
     color: 0xc8d7ff, opacity: 0
   })));
-  kickRing.position.set(0, RING.y, RING.z);
+  kickRing.position.set(APEX[0], APEX[1], APEX[2]);
   group.add(kickRing);
 
   /* Ask the engine what each neuron is, and take its colour from the same
@@ -2011,9 +2027,9 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
 
      Nothing here is a handle. The desk does the editing; this does the
      showing — see the note on the weave above for why that way round. */
-  const RIB = { rx: RING.rx * 1.10, ry: RING.ry * 1.16, seg: 240, r: 0.026 };
+  const RIB = { rx: AROUND.r * 1.10, ry: AROUND.r * 1.10, seg: 240, r: 0.03 };   /* round you now: a band standing on edge, a little outside the seven */
   const ribbon = new THREE.Group();
-  ribbon.position.set(0, RING.y, RING.z);
+  ribbon.position.set(0, AROUND.y - 0.25, AROUND.cz); ribbon.rotation.x = -Math.PI / 2 + Math.atan2(AROUND.tilt, AROUND.r);
   group.add(ribbon);
 
   /* the empty loop: a faint dashed hint that there is a string to weave */
@@ -2099,15 +2115,15 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
       const cr = r / 255 * lit, cg = g / 255 * lit, cb = b / 255 * lit;
       const a0 = u0 * Math.PI * 2, a1 = u1 * Math.PI * 2;
       const quad = [
-        [Math.sin(a0) * (RIB.rx - RIB.r), Math.cos(a0) * (RIB.ry - RIB.r)],
-        [Math.sin(a0) * (RIB.rx + RIB.r), Math.cos(a0) * (RIB.ry + RIB.r)],
-        [Math.sin(a1) * (RIB.rx + RIB.r), Math.cos(a1) * (RIB.ry + RIB.r)],
-        [Math.sin(a0) * (RIB.rx - RIB.r), Math.cos(a0) * (RIB.ry - RIB.r)],
-        [Math.sin(a1) * (RIB.rx + RIB.r), Math.cos(a1) * (RIB.ry + RIB.r)],
-        [Math.sin(a1) * (RIB.rx - RIB.r), Math.cos(a1) * (RIB.ry - RIB.r)]
+        [Math.sin(a0) * RIB.rx, Math.cos(a0) * RIB.ry, -RIB.r],
+        [Math.sin(a0) * RIB.rx, Math.cos(a0) * RIB.ry, RIB.r],
+        [Math.sin(a1) * RIB.rx, Math.cos(a1) * RIB.ry, RIB.r],
+        [Math.sin(a0) * RIB.rx, Math.cos(a0) * RIB.ry, -RIB.r],
+        [Math.sin(a1) * RIB.rx, Math.cos(a1) * RIB.ry, RIB.r],
+        [Math.sin(a1) * RIB.rx, Math.cos(a1) * RIB.ry, -RIB.r]
       ];
-      for (const [x, y] of quad) {
-        ribPos[v * 3] = x; ribPos[v * 3 + 1] = y; ribPos[v * 3 + 2] = 0;
+      for (const [x, y, z] of quad) {
+        ribPos[v * 3] = x; ribPos[v * 3 + 1] = y; ribPos[v * 3 + 2] = z;
         ribCol[v * 3] = cr; ribCol[v * 3 + 1] = cg; ribCol[v * 3 + 2] = cb;
         v++;
       }
@@ -2177,6 +2193,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   let _lastPaint = -1;
   function update(t, dt = 0.016, hovered = null, raycaster = null) {
     if (world) world(t, dt);
+    bodies.update(t, dt);
     if (clock.visible) clock.quaternion.copy(camera.quaternion);
 
     /* The console is read from the room's own ray — the same one that
@@ -2612,7 +2629,8 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
   }
 
   neurons.forEach(n => { n.mesh.userData.onSelect = () => { hold(n); }; });
-  const world = synapseWorld(THREE, { group, neurons, low });   /* the place around it: membrane, far forest, bubbles */
+  const world = synapseWorld(THREE, { group, neurons, low });
+  const bodies = synapseBodies(THREE, { group, neurons, links, apex: APEX, low });   /* Dec 24, 2026: somas, great dendrites, axons: a body for each neuron (synapse-body.js) */   /* the place around it: membrane, far forest, bubbles */
 
   return {
     group, neurons, links, stars, starsNear, dust, pulseDots, sparkDots, update, retune,
