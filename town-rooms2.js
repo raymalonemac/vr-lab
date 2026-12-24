@@ -265,7 +265,7 @@ const ROOMS = {
       at(0, 2, 0, () => { put('tablemagie', 'prop', 1.1, 1.1, 1.1, 0, 0, 0, '#6a2aa8'); }); key(T, 0, 1.2, 2, .9, .6, .5, 'La baguette', () => { st.wand = 3; note(T, 1047, .5, 'sine', .05); });
       T.shelf(-hw + .2, -1, -P / 2, 6, 2.6, 5, () => pick([['box', .12, .18, .03, pick(['#d8201c', '#1c1c20', '#f4f1e8'])], ['cyl', .12, .2, .12, T.hue(60, 45), 'gloss'], ['box', .2, .2, .2, T.hue(60, 40)], ['cyl', .03, .3, .03, '#1c1c20']]), '#2a1040');
       T.shelf(hw - .2, -1, P / 2, 6, 2.6, 5, () => pick([['sph', .16, .16, .16, T.hue(70, 60), 'gloss'], ['box', .22, .3, .06, T.hue(50, 35)], ['cone', .16, .26, .16, '#5a2a8a']]), '#2a1040');
-      at(3.4, 3.6, -.6, () => { put('psyche', 'prop', 1, 1, 1, 0, 0, 0, '#fff'); }); at(-3.4, 3.8, .6, () => { put('armoiremagie', 'prop', 1, 1, 1, 0, 0, 0, '#8a1a3a'); });
+      at(4, 2.6, -.6, () => { /* a little further in, out of the game's corner (it was at 3.4, 3.6) */ put('psyche', 'prop', 1, 1, 1, 0, 0, 0, '#fff'); }); at(-3.4, 3.8, .6, () => { put('armoiremagie', 'prop', 1, 1, 1, 0, 0, 0, '#8a1a3a'); });
       for (let i = 0; i < 30; i++) put('sph', 'glow', .04, .04, .04, -4.5 + rnd() * 9, 3.5, -5.5 + rnd() * 11, pick(['#ffd23a', '#c8a0ff', '#fff']));
       T.neon('ABRACADABRA', '#ffd23a', 4.4, 0, 3.1, -hd, 0); T.neon('TOURS · FARCES · MYSTÈRES', '#c8a0ff', 4.4, 0, 3.1, hd, P);
       const s = swarm(T, 30, 'box', true); for (let i = 0; i < 8; i++) s.col(i, i % 2 ? '#f4f1e8' : '#d8201c'); for (let i = 8; i < 12; i++) s.col(i, '#f4f1e8'); for (let i = 12; i < 30; i++) s.col(i, pick(['#ffd23a', '#c8a0ff', '#39e6ff', '#ff7ad8']));
@@ -274,7 +274,7 @@ const ROOMS = {
         const up = st.hat > 0 ? Math.min(1, (3 - st.hat) * 3) * Math.min(1, st.hat * 2) : 0; s.set(8, -2.6, .95 + up * .34, 0, .2, .22, .18); s.set(9, -2.67, 1.2 + up * .34, 0, .05, .3 * up, .04); s.set(10, -2.53, 1.2 + up * .34, 0, .05, .3 * up, .04); s.set(11, -2.6, .86, 0, 0, 0, 0);
         for (let i = 12; i < 22; i++) { const a = t * 3 + i, R = st.ball > 0 ? .5 + (4 - st.ball) * .3 : 0; s.set(i, 2.6 + Math.cos(a) * R, 1.1 + Math.sin(a * 1.3) * R, Math.sin(a) * R, .05, .05, .05, a); }
         const wy = 1.05 + (st.wand > 0 ? .5 + Math.sin(t * 6) * .1 : 0); s.set(22, 0, wy, 2, .5, .03, .03, t * (st.wand > 0 ? 4 : 0)); for (let i = 23; i < 30; i++) { const a = t * 5 + i; s.set(i, Math.cos(a) * .4, wy + Math.sin(a * 1.4) * .3, 2 + Math.sin(a) * .4, st.wand > 0 ? .04 : 0, .04, .04); } s.up(); });
-      for (const [x, z] of [[-2, -2], [2, -2], [0, 3]]) T.pend(x, z, 2.7, '#c9a227', '#e0c0ff'); bench(T, 0, 4.6, 0, 2.4, '#5a2a8a'); T.tune([[220, 262, 330, 415], [196, 247, 311, 392]], 'sine', 4.4, .02); } },
+      for (const [x, z] of [[-2, -2], [2, -2], [0, 3]]) T.pend(x, z, 2.7, '#c9a227', '#e0c0ff'); bench(T, -2.3, 4.6, 0, 2.4, '#5a2a8a');   /* Dec 24, 2026: to the right of the door (it stood across it, at x 0): the room's game stands on the door's wall, to its left */ T.tune([[220, 262, 330, 415], [196, 247, 311, 392]], 'sine', 4.4, .02); } },
   /* ------------------------------------------------ MARIONNETTES ------------------------------------------------ */
   puppets: { W: 10, D: 13, H: 3.8, seed: 389, door: '#b3201c', sky: [0xffe6c8, 0x4a2a2a, 1.2], hud: 'Théâtre de marionnettes · installe-toi sur un banc : Guignolet et le Loup jouent leur petite histoire',
     shell: T => ({ floor: T.floor('wood', '#7a4a2a', '#000', 2), ceil: '#3a1a1a', wall: T.wall('#f1e0c0', '#b3201c', '#ecd8b4') }),
