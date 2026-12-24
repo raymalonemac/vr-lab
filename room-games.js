@@ -1,6 +1,7 @@
 import { insectAtlas } from './insects.js';
 import { coralBed } from './tank-life.js';
 import { OLD } from './lean.js';
+import { block } from './soft.js';
 /* ---------------------------------------------------------------------------
    A GAME IN EVERY ROOM. Some twenty small games, each dressed for its room:
    pancakes to stack at the diner, a pizza to dress, vinyl that plays notes to
@@ -37,7 +38,10 @@ function freeSpot(R, w, d, relax = false, dx = 0, left = false) { const { W, D }
 
 /* a corner: its board, its keys, its sparks. Everything in metres, x to the right, −z away from you */
 function corner(R, x, z, ry, { title, col = '#7fd4ff' }) { const { THREE, GEOS, ENV, low } = R, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.name = 'room-game'; R.group.add(g); const mats = new Map(), M = (c, o = {}) => { const k = c + JSON.stringify(o); if (!mats.has(k)) mats.set(k, o.glow ? new THREE.MeshBasicMaterial({ color: c, toneMapped: false }) : new THREE.MeshStandardMaterial({ color: c, roughness: .42, metalness: .05, envMap: ENV, envMapIntensity: .6, ...o })); return mats.get(k); };
-  const obj = (shape, c, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, par = g, o = {}) => { const m = new THREE.Mesh(typeof shape === 'string' ? GEOS[shape] : shape, c && c.isMaterial ? c : M(c, o)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); par.add(m); return m; };
+  /* Dec 24, 2026: NOTHING BLOCKY IN A GAME. Whatever a game makes as a box (a card, a bin, a key, a board, a wagon) has its edges rounded, by its own size: the
+     shape is made for that size and brought back to one by one by one, so that it is then sized, pressed and turned exactly as the plain box was */
+  const softs = R.__softs ||= new Map(), soft = (w, h, d) => { const k = [w, h, d].map(v => Math.abs(v).toFixed(3)).join(); let q = softs.get(k); if (!q) { q = block(THREE, Math.abs(w), Math.abs(h), Math.abs(d)); q.clearGroups(); q.scale(1 / Math.abs(w), 1 / Math.abs(h), 1 / Math.abs(d)); softs.set(k, q); } return q; };
+  const obj = (shape, c, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, par = g, o = {}) => { const m = new THREE.Mesh(shape === 'box' && c !== hid && Math.min(sx, sy, sz) > .012 ? soft(sx, sy, sz) : typeof shape === 'string' ? GEOS[shape] : shape, c && c.isMaterial ? c : M(c, o)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); par.add(m); return m; };
   const key = (m, fn) => { m.name ||= 'game-key'; m.userData = { hover: 0, onSelect: () => { played = true; R.click(); fn(m); } }; R.keys.push(m); return m; }, ghost = (x, y, z, sx, sy, sz, fn, par = g) => key(obj('box', hid, x, y, z, sx, sy, sz, par), fn), hid = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   const note = (f, d = .4, type = 'triangle', v = .05, at = 0) => { const a = R.audio(); if (!a) return; const { ac, out } = a, t = ac.currentTime + at, o = ac.createOscillator(), q = ac.createGain(); o.type = type; o.frequency.value = f; q.gain.setValueAtTime(.0001, t); q.gain.exponentialRampToValueAtTime(v, t + .01); q.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(q).connect(out); o.start(t); o.stop(t + d + .05); };
   /* the board */
