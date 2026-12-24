@@ -85,3 +85,24 @@ Rasage à la serviette chaude · # ¦ Hot towel shave · # ¦ Afeitado con toall
 {} est en prison. Pas de visite ! ¦ {} is in jail. No visits! ¦ {} está en la cárcel. ¡Sin visitas! ¦ {}在坐牢，不能探望！ ¦ {}はろうやにいるよ。面会はダメ！
 Piste : +# m ¦ Runway: +# m ¦ Pista: +# m ¦ 跑道：+# 米 ¦ 滑走路：+# m
 Piste : −# m ¦ Runway: −# m ¦ Pista: −# m ¦ 跑道：−# 米 ¦ 滑走路：−# m
+REJOINDRE ¦ JOIN ¦ UNIRSE ¦ 加入 ¦ 参加する
+Me retirer ¦ Leave ¦ Salir ¦ 退出 ¦ やめる
+Partir maintenant ¦ Start now ¦ Empezar ya ¦ 马上开始 ¦ 今すぐスタート
+TIR ¦ FIRE ¦ TIRO ¦ 发射 ¦ 発射
+PAINTBALL ¦ PAINTBALL ¦ PAINTBALL ¦ 彩弹大战 ¦ ペイントボール
+Pilote ¦ Pilot ¦ Piloto ¦ 飞行员 ¦ パイロット
+Pilotes prêts : # ¦ Pilots ready: # ¦ Pilotos listos: # ¦ 准备好的飞行员：# ¦ 準備OK：#人
+Tu joues ! On attend un autre pilote. ¦ You're in! Waiting for another pilot. ¦ ¡Estás dentro! Esperamos a otro piloto. ¦ 你已加入！等待另一位飞行员。 ¦ 参加したよ！もう一人を待っています。
+Trois touches et tu es éliminé. Le dernier gagne ! ¦ Three hits and you're out. Last one flying wins! ¦ Tres impactos y quedas fuera. ¡Gana el último! ¦ 被击中三次就出局，最后剩下的人获胜！ ¦ 3回当たるとアウト。最後に残った人の勝ち！
+Partie en cours. La prochaine commence juste après. ¦ Game in progress. The next one starts right after. ¦ Partida en curso. La siguiente empieza justo después. ¦ 比赛进行中，下一场马上开始。 ¦ 試合中。次の試合はこのあとすぐ。
+Il manque un pilote ¦ One more pilot needed ¦ Falta un piloto ¦ 还差一位飞行员 ¦ あと一人必要です
+TOUCHÉ ! ¦ HIT! ¦ ¡TOCADO! ¦ 被击中！ ¦ 当たった！
+Dernière vie ! ¦ Last life! ¦ ¡Última vida! ¦ 最后一条命！ ¦ ラスト1！
+Éliminé ! ¦ You're out! ¦ ¡Eliminado! ¦ 出局！ ¦ アウト！
+Bouclier ! ¦ Shield! ¦ ¡Escudo! ¦ 护盾！ ¦ シールド！
+Triple tir ! ¦ Triple shot! ¦ ¡Triple tiro! ¦ 三连发！ ¦ トリプルショット！
+Invisible ! ¦ Invisible! ¦ ¡Invisible! ¦ 隐身！ ¦ とうめい！
+Reviens dans l’arène ¦ Come back to the arena ¦ Vuelve a la arena ¦ 回到赛场 ¦ アリーナに戻って
+Tu as gagné ! ¦ You win! ¦ ¡Has ganado! ¦ 你赢了！ ¦ きみの勝ち！
+{} a gagné ! ¦ {} wins! ¦ ¡{} ha ganado! ¦ {}赢了！ ¦ {}の勝ち！
+Partie terminée ¦ Game over ¦ Partida terminada ¦ 比赛结束 ¦ 試合終了
