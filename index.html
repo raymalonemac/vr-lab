@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ray Malone — VR Lab</title>
 <script>
 /* ALWAYS THE NEWEST. An icon on an iPhone's home screen keeps the page it opened days ago asleep in memory, and wakes it
@@ -4208,6 +4208,16 @@ const cornerKeys = [];   /* { el, press, always }: always = also while the scree
   /* the keyboard gone, the page goes back exactly where it was */
   const home = () => { if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; const v = window.visualViewport; if (window.scrollX || window.scrollY || (v && (v.offsetTop > .5 || v.offsetLeft > .5))) window.scrollTo(0, 0); };
   for (const ms of [60, 400, 1000]) { addEventListener('focusout', () => setTimeout(home, ms)); addEventListener('resize', () => setTimeout(home, ms)); } }
+/* Dec 24, 2026: the page itself never zooms. On an iPhone, two fingers down at once (one on the stick, one on a key of the aeroplane) were taken by Safari for
+   a pinch: the whole page grew, its keys went off the edge of the glass, and nothing brought it back. A pinch is refused wherever it starts; and should the page
+   be found grown all the same, it is put back to its size (Safari does that when the page's stated size changes) */
+for (const n of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => { if (!/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) e.preventDefault(); }, { passive: false });
+{ const VP = document.querySelector('meta[name=viewport]'), SAID = VP && VP.content; let busy = false;
+  const unzoom = () => { const v = window.visualViewport; if (!VP || busy || !v || v.scale < 1.02) return; busy = true; VP.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'; setTimeout(() => { VP.content = SAID; window.scrollTo(0, 0); busy = false; }, 350); };
+  if (window.visualViewport) for (const n of ['resize', 'scroll']) visualViewport.addEventListener(n, () => setTimeout(unzoom, 120));
+  addEventListener('touchend', () => setTimeout(unzoom, 200), { passive: true }); }
 /* a finger on the view or the stick clears the screen; it all comes back once no finger has been there for a moment */
 {
   const BACK_MS = 1200; let back = 0;
