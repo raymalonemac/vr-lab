@@ -36,7 +36,15 @@ const send = () => { const o = wait; wait = null; if (!o || o.t.userData.keep ||
 export function letGo(t, cv, renderer) { if (!PHONE || !renderer) return t; send(); wait = { t, cv, renderer }; setTimeout(send, 0); return t; }
 const each = (root, fn) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v && v.isTexture) fn(v, o, m); for (const u of Object.values(m.uniforms || {})) if (u && u.value && u.value.isTexture) fn(u.value, o, m); } });
 /* out of sight for now: the chip's copies go, and come back by themselves the next time it is looked at */
-export function shed(root) { const seen = new Set(); each(root, t => { if (!t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); t.dispose(); } });
+/* Dec 2026: only a picture that can come back leaves the chip. One whose canvas was let go for good, or whose numbers were given up once sent (the ready-made
+   town's), would come back as nothing: it stays. The hidden ones go too (a wall's lights, the ground's photographs). And one painted once, with a way to
+   paint it again, is not painted again on the spot any more (that filled the page with the canvases of the very place just left): only if it is asked for. */
+const canBack = t => { if (t.userData && t.userData.stay) return false; if (lateOf.has(t)) return true; const c = look(t); if (!c) return false;
+  if (t.isCompressedTexture || t.isCompressedArrayTexture) { const m = t.mipmaps && t.mipmaps[0]; return !!(m && m.data && m.data.length); } if (t.isCubeTexture) return false;
+  if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement) return c.width > 1 || !!c.__back; if (t.isDataTexture || t.isDataArrayTexture) return !!(c.data && c.data.length);
+  if (typeof HTMLImageElement !== 'undefined' && c instanceof HTMLImageElement) return c.naturalWidth > 0; if (typeof ImageBitmap !== 'undefined' && c instanceof ImageBitmap) return c.width > 0; return typeof HTMLVideoElement !== 'undefined' && c instanceof HTMLVideoElement; };
+export function shed(root) { const seen = new Set(), go = t => { if (t.isRenderTargetTexture || seen.has(t)) return; seen.add(t); if (!canBack(t)) return; const c = look(t); if (c && c.__back && c.width < 2) dead.add(t); t.dispose(); }; each(root, go);
+  root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const t of hidden(m)) go(t); });
   root.traverse(o => { if (o.userData && o.userData.rest) o.userData.rest(); if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); return seen.size; }   /* on any machine: a place left behind. Its mirror's picture and its lamps' shadow sheets go too, and come back by themselves */
 export function drop(root) { return PHONE ? shed(root) : 0; }
 /* pictures painted once, in a place left for a while: folded away as small files, their canvases let go (a hundred megabytes for the
@@ -112,7 +120,7 @@ if (typeof globalThis !== 'undefined') globalThis.vrLate = () => { let n = 0, on
    (a way to paint the canvas afresh) the picture comes back by itself if the chip's copy is ever thrown away or lost. */
 const lost = new Set();
 export function once(t, again = null) { if (!PHONE || typeof HTMLCanvasElement === 'undefined') return t;
-  t.onUpdate = () => { const c = t.image; if (!(c instanceof HTMLCanvasElement)) return; if (c.width * c.height > 4096) { c.width = c.height = 1; sent.add(t); } else if (dead.has(t) && again && c.width < 2) { dead.delete(t); again(c); t.needsUpdate = true; } };   /* (retired, and asked for after all: painted afresh) */
+  t.onUpdate = () => { const c = t.image; if (!(c instanceof HTMLCanvasElement)) return; if (c.width * c.height > 4096) { c.width = c.height = 1; sent.add(t); } else if (dead.has(t) && again && c.width < 2) { dead.delete(t); again(c); setTimeout(() => { t.dispose(); t.needsUpdate = true; }, 0); } };   /* (the chip's copy, one dot large, is thrown away first: a picture cannot change size where it lies) */   /* (retired, and asked for after all: painted afresh) */
   if (again) { const c = t.image, back = () => { if (dead.has(t)) return; if (c.width < 2) again(c); }; t.addEventListener('dispose', back); if (!c.__back) { c.__back = back; lost.add(c); } } return t; }
 /* the chip lost everything (a long sleep): what was let go with a way back is painted again before it is asked for */
 export function revive() { for (const c of lost) { try { c.__back(); } catch (e) { console.warn('lean: a picture did not come back', e); } } }

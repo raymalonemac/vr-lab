@@ -6,6 +6,7 @@
    asks THEME for. Anything a style does not mention falls back to the
    neumorphic theme in index.html.
    ========================================================================= */
+import { PHONE, POCKET, later } from './lean.js';
 export function makeStyledTheme(THREE, S, K) {
   const { bake, grain, insetPanel, roundRect } = K;
 
@@ -312,7 +313,7 @@ export function makeStyledTheme(THREE, S, K) {
     },
 
     floor() {
-      const ROOM = K.ROOM(), SZ = 2048, PPM = SZ / ROOM.w, f = S.floor;
+      const ROOM = K.ROOM(), SZ = PHONE ? 1024 : 2048, PPM = SZ / ROOM.w, f = S.floor;   /* Dec 2026: a phone's floor at half the size each way (seventeen megabytes less on the chip) */
       const tex = bake(SZ, SZ, (ctx, w, h) => {
         const cx = w / 2, cy = h / 2;
         const g = ctx.createRadialGradient(cx, cy, w * 0.03, cx, cy, w * 0.66);
@@ -408,7 +409,8 @@ export function makeStyledTheme(THREE, S, K) {
       });
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: wd.rough ?? 0.92, metalness: wd.metal ?? 0, envMapIntensity: wd.env ?? 0.3 });
       if (wd.leds) {                                /* lines of LED in the wall, lit from within */
-        const em = bake(W, H, (ctx, w, h) => {
+        /* Dec 2026: the lines run the whole width, the same all along: four dots wide says as much as thirteen hundred (eleven megabytes less on the chip, for four walls) */
+        const em = bake(4, H, (ctx, w, h) => {
           ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
           wd.leds.forEach(l => {
             const y = h - l.y * PPM, t = (l.t || 0.012) * PPM;
@@ -615,6 +617,10 @@ export function makeStyledTheme(THREE, S, K) {
          came off the network: no canvas in between, so nothing for iPhone
          Safari's canvas memory cap to blank out. */
       if (img && !G.tint && (G.sheen ?? 0.18) <= 0.05 && !(G.vignette ?? 0.2)) {
+        /* Dec 2026: a phone cannot show a screen as finely as it was photographed. It goes to the chip at half the size (eight megabytes became two, for each of
+           thirteen screens), drawn from the picture whenever the chip asks, and only while it is looked at (lean.js, later); its canvas lives for that instant */
+        if (PHONE) { const w = POCKET ? 800 : 1024, h = Math.round(w * (img.naturalHeight || 1000) / (img.naturalWidth || 1600)), cv = document.createElement('canvas'), draw = (g, W2, H2) => { g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W2, H2); }; cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+          const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.userData.full = true; later(t, cv, draw); return new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); }
         const tex = new THREE.Texture(img);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 16;              /* three clamps this to what the GPU offers */
