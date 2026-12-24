@@ -34,7 +34,7 @@ export function* cityPark(K) {
   const RIVERS = [[[-620, -600], [-560, -665], [-500, -720], [-520, -800], [-455, -880]], [[-640, -420], [-575, -330], [-600, -220], [-520, -110], [-545, 10], [-480, 110], [-500, 220], [-440, 330], [-400, 400]], [[-430, 470], [-520, 540], [-600, 520], [-700, 590], [-800, 580]], [[900, 420], [860, 500], [800, 520], [740, 600], [660, 640]], [[-1250, 190], [-1190, 300], [-1120, 380], [-1060, 500], [-980, 540]], [[-330, 428], [-200, 398], [-60, 392], [120, 392], [240, 430], [320, 520], [350, 590]], [[1270, -130], [1210, -60], [1180, 60], [1110, 130], [1080, 220]]];
   const FALL = [[-930, -860], [-890, -800], [-840, -720], [-790, -650], [-760, -600]];
   const PARK = K.parkAt = { x: -150, z: -260, r: 92 };   /* the great park (city-scenery.js): level ground, its own trees */
-  K.rinkAt = { x: PARK.x - 84, z: PARK.z + 58, rx: 16, rz: 12, r: 45 };   /* the skating rink and its village: city-rink.js */
+  K.rinkAt = { x: PARK.x - 84, z: PARK.z + 58, rx: 32, rz: 24, r: 62 };   /* Dec 24, 2026: four times the ice (it was 16 by 12, r 45): wider turns, less dizzying */   /* the skating rink and its village: city-rink.js */
   const SUM = { x: 330, z: -1190, h: 152 }   /* the view house: the town on one side, the roller coaster on the other */, HM = K.manorAt = { x: 720, z: 1120, r: 46 };   /* a clearing deep in the south-east woods */
   const PEAKS = [[-950, -900, 330, 270], [1000, 950, 170, 230], [-640, 1200, 130, 170], [330, -1200, 190, 180], [1480, -620, 190, 230], [-1500, -300, 170, 220], [1500, 560, 120, 200], [-260, 1300, 110, 230]];
   K.fireAt = { x: -900, z: 806, lake: { x: -900, z: 600, rx: 130, rz: 150 } };   /* the fireworks contest, on the lake beside the launch base: city-fireworks.js */

@@ -3537,7 +3537,7 @@ function stepFade(dt) {
   if (hushed && veil.v < .5 && veil.to === 0) hush(false);
   if (veil.v === veil.to) {
     if (veil.then) { const f = veil.then; veil.then = null; f(); }
-    if (veil.v === 0) fade.visible = false;
+    if (veil.v === 0) { if (fade.visible && TOUCH && mode === 'desktop' && !isWhole()) wholeLater();   /* Dec 24, 2026: the world is there and the screen is not whole (the press that asked for it was too long ago for the browser): the next touch asks again */ fade.visible = false; }
     return;
   }
   const step = Math.max(dt, 1 / 120) / FADE_S;

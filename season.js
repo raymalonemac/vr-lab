@@ -12,15 +12,19 @@
 const KEY = 'vrlab.saison';
 export const SEASONS = [['noel', 'Noël'], ['hiver', 'Hiver'], ['printemps', 'Printemps'], ['ete', 'Été'], ['automne', 'Automne'], ['auto', 'Comme dehors']];
 const real = (d = new Date()) => { const n = (d.getMonth() + 1) * 100 + d.getDate(); return n >= 1201 || n <= 107 ? 'noel' : n < 320 ? 'hiver' : n < 621 ? 'printemps' : n < 922 ? 'ete' : 'automne'; };
-let mem = null, rule = null; const LOOKS_OK = /^(noel|hiver|printemps|ete|automne)$/;
-export const chosen = () => { if (mem) return mem; try { mem = localStorage.getItem(KEY); } catch (_) {} return mem = SEASONS.some(s => s[0] === mem) ? mem : 'auto'; };
-export const choose = k => { mem = k; try { localStorage.setItem(KEY, k); } catch (_) {} };
+/* Dec 24, 2026: EVERYBODY ARRIVES AT CHRISTMAS, BY NIGHT. What a visitor then chooses in the phone holds for that visit only (it is kept with the tab, so it
+   survives the page starting again), and the next visit begins at Christmas by night again. Ray alone keeps his last choice on the device, as before
+   ('vrlab.qui' says who last came in on this device: index.html, whoCame). */
+const isRay = () => { try { return localStorage.getItem('vrlab.qui') === 'ray'; } catch (_) { return false; } }, box = () => (isRay() ? localStorage : sessionStorage);
+let mem = null, memOf = null, rule = null; const LOOKS_OK = /^(noel|hiver|printemps|ete|automne)$/;
+export const chosen = () => { const r = isRay(); if (mem && memOf === r) return mem; memOf = r; mem = null; try { mem = box().getItem(KEY); } catch (_) {} return mem = SEASONS.some(s => s[0] === mem) ? mem : r ? 'auto' : 'noel'; };
+export const choose = k => { mem = k; memOf = isRay(); try { box().setItem(KEY, k); } catch (_) {} };
 export const season = () => { const q = new URLSearchParams(location.search).get('noel'); if (q === '1') return 'noel'; if (q === '0') return 'ete'; if (rule) return rule.s; const c = chosen(); return c === 'auto' ? real() : c; };
 
 /* ---- day or night, the same way: 'vrlab.ville.light' on this device, day unless the night was chosen ---- */
 const DAY = 'vrlab.ville.light';
-export const isDay = () => { if (rule) return rule.d; try { return localStorage.getItem(DAY) !== '0'; } catch (_) { return true; } };
-export const keepDay = on => { try { localStorage.setItem(DAY, on ? '1' : '0'); } catch (_) {} };
+export const isDay = () => { if (rule) return rule.d; try { return isRay() ? localStorage.getItem(DAY) !== '0' : sessionStorage.getItem(DAY) === '1'; } catch (_) { return false; } };
+export const keepDay = on => { try { box().setItem(DAY, on ? '1' : '0'); } catch (_) {} };
 
 /* ---- while Ray is in the lab, his season and his hour are everybody's. They travel in his look ({ world: { s, d } }); the relay lets
    nobody else be called Ray. Nothing of anybody's own choice is touched: it is there again when he goes. ---- */
