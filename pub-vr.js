@@ -211,14 +211,17 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
           s.connect(sl).connect(sg).connect(bus); s.start(t0); s.stop(t0 + dur + .1); }
       } catch (_) {}
     }
+    const soft = document.createElement('canvas');   /* whoever passes is drawn sharp here, and blurred once behind the glass */
     function draw(win, t) {
-      const g = win.g, x0 = win.x + SPAN / 2, px = X => (x0 - X) / SPAN * CW, sc = CH / VIEW_H, ground = CH - 6;
+      /* Dec 24, 2026: nobody at this window, and it was already drawn empty: nothing to paint nor to send to the chip */
+      const seen = things.some(o => Math.abs(o.x - win.x) < o.w / 2 + SPAN / 2 + .5); if (!seen && win.empty) return; win.empty = !seen;
+      let g = win.g; const x0 = win.x + SPAN / 2, px = X => (x0 - X) / SPAN * CW, sc = CH / VIEW_H, ground = CH - 6;
       const sky = g.createLinearGradient(0, 0, 0, CH); sky.addColorStop(0, '#5f7fb4'); sky.addColorStop(.62, '#e6a06a'); sky.addColorStop(.8, '#8a6a5a'); sky.addColorStop(1, '#3a3430');   /* dusk: bright enough that shapes read against it */
       g.filter = 'none'; g.fillStyle = sky; g.fillRect(0, 0, CW, CH);
       g.fillStyle = 'rgba(255,190,110,.55)'; for (let i = -3; i < 4; i++) { const X = i * 5.5 + 1.3; g.beginPath(); g.arc(px(X), CH * .3, 26, 0, 7); g.fill(); }   /* street lamps over the road */
       g.fillStyle = '#2a2a3a'; for (let i = -6; i < 7; i++) { const X = i * 2.6, hh = 90 + ((i * 37 + 200) % 50); g.fillRect(px(X + 1.2), ground - hh - 60, 2.3 / SPAN * CW, hh); }      /* houses across the way */
-      g.filter = 'blur(3px)';
-      for (const o of things) {
+      if (soft.width !== CW) { soft.width = CW; soft.height = CH; } const out = g; if (seen) { g = soft.getContext('2d'); g.clearRect(0, 0, CW, CH); }
+      if (seen) for (const o of things) {
         const a = px(o.x + o.w / 2), w = o.w / SPAN * CW, h = o.h * sc * (o.far ? .8 : 1), y = ground - h - (o.far ? 14 : 0);
         if (a > CW + 30 || a + w < -30) continue;
         g.fillStyle = o.col;
@@ -233,13 +236,13 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
           if (o.blue) { g.fillStyle = o.blue[Math.floor(t * 6) % 2]; g.beginPath(); g.arc(a + w * .45, y - 2, 12, 0, 7); g.fill(); g.globalAlpha = .25; g.fillRect(0, 0, CW, CH); g.globalAlpha = 1; }
         }
       }
-      g.filter = 'none';
+      if (seen) { g = out; g.filter = 'blur(3px)'; g.drawImage(soft, 0, 0); g.filter = 'none'; }
       g.drawImage(win.glass, 0, 0, CW, CH);
       win.tex.needsUpdate = true;
     }
     return {
       window(mesh, x, glass) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh.material.map = tx; mesh.material.needsUpdate = true;
-        wins.push({ x, g: cv.getContext('2d'), tex: tx, glass }); },
+        wins.push({ x, g: cv.getContext('2d'), tex: tx, glass, empty: false }); },
       start() { try { ac = ac || (globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)())); if (ac.state === 'suspended') ac.resume();
           if (!bus) { bus = ac.createGain(); bus.gain.value = .5; bus.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
             /* the room itself, from the first second: the low murmur of people talking, and the air */
