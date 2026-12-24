@@ -504,6 +504,8 @@ window.vrBar = (function () { var el = document.getElementById('bar'), i = el.fi
 (function () { var v = document.querySelector('.film'), k = document.getElementById('film-son'), off = function () { try { v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); v.remove(); } catch (_) {} k.remove(); }; if (window.vrCarried) return off();
   var C = /*collage*/[['atterrit', 0.65], ['rue', 8.05], ['papillon', 12.85], ['patinoire', 20.25], ['vitre', 25.05], ['pizza', 32.25], ['bassliner', 37.05], ['boucle', 42.85], ['rugit', 48.25], ['pompiers', 54.45], ['pluuume', 60.85], ['deux', 65.65], ['centre', 70.45], ['planetes', 75.25]]/*end*/, i = 0, over = false, want = true, fade = 0, LOUD = .6;
   try { i = (+localStorage.getItem('vrlab.film') || 0) % C.length; localStorage.setItem('vrlab.film', (i + 1) % C.length); want = localStorage.getItem('vrlab.film.son') !== '0'; } catch (_) {}
+  /* the classroom is left out of the film in the languages that do not have it */
+  try { var FL = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vrlab.lang') || 'fr'; if (!/^(fr|en|es)$/.test(FL)) { C = C.filter(function (c) { return c[0] !== 'deux'; }); i = i % C.length; v.addEventListener('timeupdate', function () { if (v.currentTime > 65.1 && v.currentTime < 70.9) v.currentTime = 70.95; }); } } catch (_) {}
   /* the light version: no film and no sound, the same places as still pictures, one melting into the next */
   if (window.vrOld || window.vrMid) { var A = document.createElement('img'), B = document.createElement('img'), tick = 0, up = 0; [A, B].forEach(function (m) { m.className = 'film'; m.alt = ''; m.setAttribute('aria-hidden', 'true'); v.parentNode.insertBefore(m, v); }); off(); v = null;
     var next = function () { up++; var m = B; B = A; A = m; A.onload = function () { A.classList.add('on'); if (up > 1) B.classList.remove('on'); }; A.src = 'accueil/' + C[i][0] + '.jpg'; i = (i + 1) % C.length; }; next(); tick = setInterval(next, 5000);
@@ -842,7 +844,7 @@ for (const k of ['fillText', 'strokeText', 'measureText']) { const was = CanvasR
 <script type="module" onerror="vrAgain()">
 import { sound } from './sound.js';   /* first: before anything can make a sound */
 import './beacon.js';   /* turning lamps that light the town: before anything is drawn */
-import { tr, wrapWords, LANGS, lang, pick as pickLang, onLang } from './lang.js';   /* then the words */
+import { tr, wrapWords, LANGS, lang, pick as pickLang, onLang, classes, CLASSES } from './lang.js';   /* then the words */
 import { setGrown } from './ads.js';
 import { letIn, enrol, stepOut, mine as hisDevice } from './ray-key.js';
 import { rich as winterRich } from './winter-look.js';
@@ -3456,6 +3458,7 @@ const SPACES = {
                                 onRecipe: () => company && company.setLook && company.setLook(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
+if (!classes()) for (const k of CLASSES) delete SPACES[k];   /* no classrooms outside French, English and Spanish: gone from the menus, and nothing leads there */
 const built = {}; let villeIn = null;   /* the season the street was last built in */
 /* The way out to the street: a door on the studio wall, where Pluuume's window used to hang. Aim at it and press. */
 const labDoor = (() => {

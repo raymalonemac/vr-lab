@@ -1,6 +1,7 @@
 import { SALLES, punch, salleU, SALLE } from './windows.js';
 import { block } from './soft.js';
 import { FLAT } from './lean.js';
+import { classes, CLASSES } from './lang.js';
 /* ---------------------------------------------------------------------------
    DOWNTOWN — the shop fronts and their doors.
 
@@ -73,6 +74,8 @@ const SHOPS = {
   soon: { n: 'BIENTÔT', sub: 'SURVEILLEZ CET ESPACE', bg: '#ffd21f', fg: '#15120c', f: BLACK, wall: '#2e2c2a', lit: '255,210,140', win: 'works', door: ['steel', 105, '#4b4a47'], tag: 'Bientôt', dark: 1 },
   later:    { n: '', sub: '', bg: '#1c1d20', fg: '#888', f: SANS, wall: '#24262a', lit: '80,90,110', win: 'shutter', door: ['steel', 105, '#3a3d42'], tag: 'Plus tard', dark: 1 },
 };
+/* another language than French, English or Spanish: the six classrooms are plain shops for rent, same walls and same doors, leading nowhere */
+if (!classes()) for (const k in SHOPS) if (CLASSES.includes(SHOPS[k].go)) Object.assign(SHOPS[k], { n: 'À LOUER', sub: '', go: null, tag: 'À louer' }, SHOPS[k].blade ? { blade: ['★★', SHOPS[k].blade[1]] } : {});
 
 export function shopFronts(K) {
   const { THREE, group, low, tex, rnd, pick, plane, put, pool, halo, keys, ticks, click, shops, C } = K;

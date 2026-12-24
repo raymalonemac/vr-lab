@@ -17,12 +17,12 @@
    --------------------------------------------------------------------------- */
 
 import { FLAT } from './lean.js';
-import { tr, wrapWords, lang } from './lang.js';
+import { tr, wrapWords, lang, classes } from './lang.js';
 /* ---- joining parts ---- */
 const cap = s => (s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s);
 const join = (a, b) => (!a ? cap(b) : /[?!.…]\s$/.test(a) ? a + cap(b) : a + b);
 /* in another language, a piece nobody has translated is left out rather than said in French */
-const ours = l => lang() === 'fr' ? l : l.filter(s => !s || /^(Ho ho|Psst)/.test(s) || tr(s) !== s);
+const ours = l => lang() === 'fr' ? l : l.filter(s => (!s || /^(Ho ho|Psst)/.test(s) || tr(s) !== s) && (classes() || !/salles? des? \d/i.test(s)));
 const cross = (as, bs, f = join) => { const out = []; as = ours(as); bs = ours(bs); for (const a of as) for (const b of bs) out.push(f(tr(a), tr(b))); return out; };
 
 /* ---- the places, by where their door leads: the name on its own, after « de », after « à »; what awaits inside ---- */
