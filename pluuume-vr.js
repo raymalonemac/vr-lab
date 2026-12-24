@@ -30,7 +30,7 @@
 import { familyThings } from './pluuume-family.js';
 import { block, softBox, soften } from './soft.js';
 import { dogs } from './beasts.js';
-import { PHONE as ON_PHONE, OLD } from './lean.js';
+import { HAND as ON_PHONE, OLD } from './lean.js';
 import { envData, envTexture } from './photo.js';
 import { lineBag, LINES } from './pluuume-lines.js';
 import { pluuumeIn, allOf } from './pluuume-langues.js';

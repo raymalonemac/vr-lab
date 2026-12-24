@@ -134,16 +134,13 @@ avions · hélicoptères · vols sans billet ¦ planes · helicopters · no tick
 ✈ AÉROPORT ¦ ✈ AIRPORT ¦ ✈ AEROPUERTO ¦ ✈ 机场 ¦ ✈ 空港
 par ici ¦ this way ¦ por aquí ¦ 这边走 ¦ こちら
 avant, arrière : les gaz ¦ forward, back: throttle ¦ adelante, atrás: acelerador ¦ 前后：油门 ¦ 前後：スピード
-F : les volets ¦ F: flaps ¦ F: flaps ¦ F：襟翼 ¦ F：フラップ
-B : les freins ¦ B: brakes ¦ B: frenos ¦ B：刹车 ¦ B：ブレーキ
 Volets ¦ Flaps ¦ Flaps ¦ 襟翼 ¦ フラップ
 Freins ¦ Brakes ¦ Frenos ¦ 刹车 ¦ ブレーキ
 Gaz ¦ Throttle ¦ Gases ¦ 油门 ¦ パワー
-Volets rentrés ¦ Flaps up ¦ Flaps arriba ¦ 襟翼收起 ¦ フラップをしまった
-Volets : 1 cran ¦ Flaps: 1 notch ¦ Flaps: 1 punto ¦ 襟翼：1档 ¦ フラップ：1だん
-Volets sortis ¦ Flaps down ¦ Flaps abajo ¦ 襟翼全放 ¦ フラップをぜんぶ出した
 Freins serrés ¦ Brakes on ¦ Frenos puestos ¦ 刹车已拉紧 ¦ ブレーキをかけた
 Freins relâchés ¦ Brakes off ¦ Frenos sueltos ¦ 刹车已松开 ¦ ブレーキをはなした
+Volets : # % ¦ Flaps: #% ¦ Flaps: # % ¦ 襟翼：#% ¦ フラップ：#%
+Monter et descendre ¦ Up and down ¦ Subir y bajar ¦ 上升和下降 ¦ のぼる・おりる
 côtés : tourner ¦ sides: turn ¦ lados: girar ¦ 左右：转弯 ¦ 左右：曲がる
 Espace ou ▲ monte, C ou ▼ descend ¦ Space or ▲ up, C or ▼ down ¦ Espacio o ▲ sube, C o ▼ baja ¦ 空格或 ▲ 上升，C 或 ▼ 下降 ¦ スペースか▲で上、Cか▼で下
 avance où tu regardes ¦ goes where you look ¦ avanza hacia donde miras ¦ 朝你看的方向前进 ¦ 見ている方へ進む
