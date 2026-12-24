@@ -16,6 +16,7 @@
    The Earth's coasts are the true ones (earth-land.js).
    --------------------------------------------------------------------------- */
 import { LAND } from './earth-land.js';
+import { IPHONE15 } from './lean.js';   /* an iPhone 15 or newer gets the planets at full size */
 
 const NOISE = /* glsl */`
   precision highp float; precision highp int;
@@ -130,7 +131,7 @@ export function skyPlanets(THREE, renderer, list, lite) {
   return { group, balls, U, free: () => kept.forEach(t => t.dispose()), update(t) { balls.forEach((g, i) => { const { m, ring } = g.userData; m.rotation.y = t * .02 + i; g.updateMatrix(); m.updateMatrix(); m.material.uniforms.here.value.multiplyMatrices(g.matrix, m.matrix); if (ring) { ring.updateMatrix(); ring.material.uniforms.here.value.multiplyMatrices(g.matrix, ring.matrix); ring.material.uniforms.mid.value.copy(g.position); } }); } };
 }
 export function planetSpace(T, PL) {
-  const { THREE, group, rnd, R, renderer } = T, low = !!T.low, phone = matchMedia('(pointer: coarse)').matches, solar = new THREE.Group(), deep = new THREE.Group(); group.add(solar, deep); deep.visible = false;
+  const { THREE, group, rnd, R, renderer } = T, low = !!T.low, phone = matchMedia('(pointer: coarse)').matches && !IPHONE15, solar = new THREE.Group(), deep = new THREE.Group(); group.add(solar, deep); deep.visible = false;
   /* paint once, on the graphics chip */
   const landT = (() => { const w = low || phone ? 2048 : 4096, cv = document.createElement('canvas'); cv.width = w; cv.height = w / 2; const g = cv.getContext('2d'), k = w / 3600; g.fillStyle = '#000'; g.fillRect(0, 0, w, w / 2); g.fillStyle = '#fff'; g.beginPath(); for (const r of LAND) { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; const X = (x + 1800) * k, Y = (900 - y) * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); } g.fill('evenodd');
     const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; return t; })();
