@@ -3770,7 +3770,7 @@ function enterSpace(id) {
        room is shown. A room has some fifty of them, and they used to be made one by one in the first picture drawn, which froze everything for seconds. The town does
        this in its own way (ville-vite.js). Never waited for more than six seconds */
     const here = space, show = () => { if (inSpace && space === here) fadeTo(0); };
-    if (fresh && !here.whenWhole && !(OLD || MID)) { let done = false; const go = () => { if (done) return; done = true; if (inSpace && space === here) here.group.visible = true; show(); }; try { const p = renderer.compileAsync(here.group, camera, scene); here.group.visible = false; p.then(go, go); setTimeout(go, 6000); } catch (e) { console.warn('warm', e); go(); } }
+    if (fresh && !here.whenWhole && !(OLD || MID)) { let done = false; const go = () => { if (done) return; done = true; if (inSpace && space === here) here.group.visible = true; show(); }; try { /* Dec 24, 2026: the room is lifted out of the scene for the call. Left in, its own lamps were counted twice, the shaders were built for one lamp too many, and every one was built again, in one go, at the first picture */ const par = here.group.parent; if (par) par.remove(here.group); const p = renderer.compileAsync(here.group, camera, scene); if (par) par.add(here.group); here.group.visible = false; p.then(go, go); setTimeout(go, 6000); } catch (e) { console.warn('warm', e); go(); } }
     else show();
   });
 }
