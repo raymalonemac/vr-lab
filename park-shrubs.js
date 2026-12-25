@@ -37,7 +37,7 @@ export function parkShrubs(K) {
     if (dx < -40 && dx > -70 && Math.abs(dz - 4) < 16) return false;
     if (Math.hypot(dx + 60, dz + 64) < 9 + m) return false;                          /* the basketball stand */
     for (const [hx, hz] of [[4.4, 34], [-31, 13], [26, -27], [5, 62]]) if (Math.hypot(dx - hx, dz - hz) < 1 + m) return false;   /* the hydrants */
-    if (R && Math.hypot(x - R.x, z - R.z) < 27 + m) return false;
+    if (R && Math.hypot((x - R.x) / (R.rx + 6 + m), (z - R.z) / (R.rz + 6 + m)) < 1) return false;
     if (G(x, z) < .35) return false;                                                 /* water and its edge */
     if (W && W.onRoad && W.onRoad(x, z, 1 + m)) return false; if (K.nearRoad && K.nearRoad(x, z, 8.5)) return false; if (paved(x, z, .6 + m)) return false;
     return !byTree(x, z); };
