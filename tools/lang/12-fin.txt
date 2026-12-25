@@ -476,3 +476,5 @@ Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout ! 
 Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone. ¦ Hear that buzzing? I say it’s the famous drone. ¦ ¿Oyes ese zumbido? Yo digo que es el famoso dron. ¦ 听到嗡嗡声了吗？我说那就是传说中的无人机。 ¦ ブーンって音、聞こえる？あれがうわさのドローンだと思うな。
 Moi, un jour, je piloterai le drone. Si je le trouve ! ¦ One day, I’ll fly the drone. If I can find it! ¦ Un día pilotaré el dron. ¡Si lo encuentro! ¦ 总有一天我要驾驶那架无人机。要是找得到的话！ ¦ いつかあのドローンを操縦するんだ。見つかればね！
 Cette voiture rose… J’aimerais bien l’essayer, pas toi ? ¦ That pink car… I’d love to try it, wouldn’t you? ¦ Ese coche rosa… Me encantaría probarlo, ¿a ti no? ¦ 那辆粉色汽车……我真想试试，你呢？ ¦ あのピンクの車…乗ってみたいな。きみは？
+VUE DE HAUT ¦ TOP VIEW ¦ VISTA DESDE ARRIBA ¦ 俯视 ¦ 上から見る
+VUE DE FACE ¦ FRONT VIEW ¦ VISTA DE FRENTE ¦ 正面视角 ¦ 正面から見る

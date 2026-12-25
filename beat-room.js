@@ -41,7 +41,7 @@ export function mount(ctx) {
   R.shell(W, D, H, { floor: new THREE.MeshStandardMaterial({ color: '#dde3ec', roughness: .5, metalness: 0, envMap: R.ENV, envMapIntensity: .3 }), ceil: new THREE.MeshStandardMaterial({ color: '#eef1f6', roughness: 1 }), wall: T.lit(wallT, { roughness: .9 }) });
   T.sky(0xffffff, 0xe6ebf5, 3.1);
   { const plateM = new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: .45, envMap: R.ENV, envMapIntensity: .3 }), plate = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.05, .3, low ? 72 : 128), plateM), lip = new THREE.Mesh(new THREE.TorusGeometry(6.2, .09, 12, low ? 72 : 128), plateM); plate.position.y = -.16; lip.rotation.x = P / 2; for (const m of [plate, lip]) { m.raycast = () => {}; dial.add(m); }
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.8, 2.6, LIFT - 1.1, 48), new THREE.MeshStandardMaterial({ color: '#d5dce8', roughness: .6 })); foot.position.set(0, (LIFT - 1.1) / 2, CZ); foot.raycast = () => {}; group.add(foot); }
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.8, 2.6, LIFT - 1.1, 48), new THREE.MeshStandardMaterial({ color: '#d5dce8', roughness: .6 })); foot.position.set(0, (LIFT - 1.1) / 2, CZ); foot.raycast = () => {}; group.add(foot); dial.userData.foot = foot; }
 
   /* ---- the clock on the floor: its ring, its ticks, its numbers ---- */
   const faceT = T.tex(1024, 1024, (g, w) => { const c = w / 2, k = w / 12.4; g.clearRect(0, 0, w, w); g.strokeStyle = 'rgba(70,86,122,.6)'; g.lineWidth = 3; g.beginPath(); g.arc(c, c, RC * k, 0, P * 2); g.stroke(); g.strokeStyle = 'rgba(70,86,122,.2)'; g.lineWidth = 2; for (const r of [1.6, 3.3]) { g.beginPath(); g.arc(c, c, r * k, 0, P * 2); g.stroke(); }
@@ -56,7 +56,7 @@ export function mount(ctx) {
   const pill = Array.from({ length: N }, (_, s) => { const p = at(s, RC), stem = new THREE.Mesh(stemG, stemM); stem.position.set(p.x, .43, p.z); stem.raycast = () => {}; dial.add(stem);
     const cap = new THREE.Mesh(capG, new THREE.MeshBasicMaterial({ color: '#223', toneMapped: false })); cap.position.set(p.x, .94, p.z); cap.raycast = () => {}; dial.add(cap);
     const beam = new THREE.Mesh(beamG, add({ color: '#fff', opacity: 0, side: THREE.DoubleSide })); beam.position.set(p.x, 1.02, p.z); beam.scale.set(1, .01, 1); beam.raycast = () => {}; beam.visible = false; dial.add(beam);
-    const k = key(T, p.x, .7, p.z, .8, 1.5, .8, 'step', () => toggle(s)); dial.add(k); return { stem, cap, beam, k, v: 0, c: new THREE.Color('#fff'), base: new THREE.Color() }; });
+    const k = key(T, p.x, .7, p.z, .8, 1.5, .8, 'step', () => toggle(s)); k.userData.onSelect = () => toggle(s);   /* Dec 25, 2026: a pillar makes no sound when pressed, neither a click nor its drum: it lights up, and is heard when the hand comes round */ dial.add(k); return { stem, cap, beam, k, v: 0, c: new THREE.Color('#fff'), base: new THREE.Color() }; });
 
   /* ---- the shapes: on the floor, and stacked in a cone overhead ---- */
   const edgeG = new THREE.CylinderGeometry(1, 1, 1, low ? 6 : 10, 1, true).rotateX(P / 2).translate(0, 0, .5), dotG = new THREE.SphereGeometry(1, low ? 10 : 16, low ? 8 : 12), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), dir = new THREE.Vector3();
@@ -97,7 +97,7 @@ export function mount(ctx) {
   const generate = (name = style) => { const G = GEN[name] || GEN['Drum & bass']; style = name; let w = rr() * G.v.reduce((a, v) => a + v.w, 0), V = G.v[0]; for (const v of G.v) if ((w -= v.w) < 0) { V = v; break; } sub = V.n; const br = V.bpm || G.bpm, sr = V.sw || G.sw; bpm = Math.round(br[0] + rr() * (br[1] - br[0])); swing = Math.round(sr[0] + rr() * (sr[1] - sr[0]));
     DR.forEach(([, , ids], d) => { pat[d].fill(0); for (const id of ids) { const tp = V.t[id]; if (!tp) continue; for (let c = 0; c < N; c++) { const ch = tp[c]; let p = 0, acc = 0; if (ch >= '1' && ch <= '9') p = +ch / 9; else if (ch >= 'A' && ch <= 'I') { p = (ch.charCodeAt(0) - 64) / 9; acc = 1; } if (p && rr() < p) pat[d][c] = Math.max(pat[d][c], acc ? 2 : 1); } } });
     for (let c = 0; c < N; c++) if (pat[5][c] && pat[4][c]) pat[4][c] = 0; fresh(); };
-  const toggle = s => { pat[sel][s] = pat[sel][s] ? 0 : 1; if (pat[sel][s]) hit(sel, 0, .6, s); fresh(); };
+  const toggle = s => { pat[sel][s] = pat[sel][s] ? 0 : 1; if (pat[sel][s]) { pill[s].v = 1; pill[s].c.set(DR[sel][1]); } fresh(); };
 
   /* ---- the drums: made here ---- */
   let noise = null; const A = () => R.audio();
@@ -131,6 +131,10 @@ export function mount(ctx) {
     hatV = Math.max(0, hatV - dt * 7); spark.material.opacity = .1 + hatV * .75; spark.rotation.y = 0;
     for (let i = 0; i < barV.length; i++) { barV[i] = Math.max(.03, barV[i] - dt * 2.4); const [x, z, ry] = barAt(i); M4.compose(BP.set(x, .3, z), Q.setFromAxisAngle(UPY, ry), S3.set(1, .2 + barV[i] * 8.5, 1)); bars.setMatrixAt(i, M4); } bars.instanceMatrix.needsUpdate = true; });
 
+  /* ---- seen from the top (Dec 25, 2026): it is the clock that turns to face you, straight on, so nobody is lifted off the ground in a headset ---- */
+  let above = false, turn = 0; const EYE = [1.6, hd - 2.6], TOPY = 4.6, TOPZ = -3, TOPS = .73, FACE = P / 2 + Math.atan2(TOPY - EYE[0], EYE[1] - TOPZ);
+  ticks.push((t, dt) => { const to = above ? 1 : 0; if (turn === to) return; turn = to > turn ? Math.min(1, turn + Math.min(dt, .05) / 1.3) : Math.max(0, turn - Math.min(dt, .05) / 1.3); const k = turn * turn * (3 - 2 * turn); dial.rotation.x = TILT + (FACE - TILT) * k; dial.position.set(0, LIFT + (TOPY - LIFT) * k, CZ + (TOPZ - CZ) * k); dial.scale.setScalar(1 + (TOPS - 1) * k); const ft = dial.userData.foot; ft.visible = k < .98; ft.scale.set(1 - k * .9, Math.max(.02, 1 - k), 1 - k * .9); ft.position.y = (LIFT - 1.1) / 2 * Math.max(.02, 1 - k); });
+
   /* ---- the boards ---- */
   const lamp = (x, y, z, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); m.position.set(x, y, z); m.raycast = () => {}; group.add(m); return m; };
   const BZ = 7.6, post = x => { put('cyl', 'metal', .09, 2.5, .09, x, 1.25, BZ - .1, '#cfd6e3'); put('cyl', 'metal', .5, .05, .5, x, .025, BZ - .1, '#cfd6e3'); };
@@ -141,6 +145,9 @@ export function mount(ctx) {
   const lampsNow = () => dl.forEach((m, d) => { m.material.color.set(mute[d] ? '#b9c1cf' : DR[d][1]); m.scale.setScalar(d === sel ? 1.8 : 1); });
   button(T, 3.8, .95, BZ, 0, '−', '#2a3350', () => { bpm = Math.max(70, bpm - 2); show(); }); button(T, 5.0, .95, BZ, 0, '+', '#2a3350', () => { bpm = Math.min(200, bpm + 2); show(); });
   button(T, 3.8, .55, BZ, 0, '▶ ■', '#1f9a5a', () => { playing = !playing; next = 0; }); button(T, 5.0, .55, BZ, 0, '🎲', '#b04adf', () => { generate(style); });
+
+  for (const [txt, on] of [['VUE DE HAUT', true], ['VUE DE FACE', false]]) button(T, on ? -.62 : .62, .62, 6, 0, txt, '#6e56f0', () => { above = on; });   /* in front of you as you come in */
+  put('cyl', 'plain', .06, .5, .06, 0, .25, 5.95, '#cfd6e3'); put('cyl', 'plain', .34, .05, .34, 0, .025, 5.95, '#cfd6e3');
 
   generate('Drum & bass'); lampsNow();
   R.exitDoor(0, hd - .04, P, { color: '#6e56f0' }); R.build();

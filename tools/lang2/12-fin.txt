@@ -476,3 +476,5 @@ Ma cousine a vu des dinosaures loin de la ville. Ils ne font pas peur du tout ! 
 Tu entends ce bourdonnement ? Moi, je dis que c’est le fameux drone. ¦ Слышишь жужжание? По-моему, это тот самый дрон. ¦ Słyszysz to brzęczenie? Moim zdaniem to ten słynny dron. ¦ Şu vızıltıyı duyuyor musun? Bence o ünlü dron.
 Moi, un jour, je piloterai le drone. Si je le trouve ! ¦ Однажды я полечу на этом дроне. Если найду его! ¦ Kiedyś polecę tym dronem. Jeśli go znajdę! ¦ Bir gün o dronu ben uçuracağım. Bulursam tabii!
 Cette voiture rose… J’aimerais bien l’essayer, pas toi ? ¦ Эта розовая машина… Вот бы прокатиться, правда? ¦ To różowe auto… Fajnie byłoby się przejechać, prawda? ¦ Şu pembe araba… Denemeyi çok isterdim, ya sen?
+VUE DE HAUT ¦ ВИД СВЕРХУ ¦ WIDOK Z GÓRY ¦ ÜSTTEN GÖRÜNÜM
+VUE DE FACE ¦ ВИД СПЕРЕДИ ¦ WIDOK Z PRZODU ¦ ÖNDEN GÖRÜNÜM
