@@ -107,3 +107,20 @@ Tu as gagné ! ¦ Ты выиграл! ¦ Wygrałeś! ¦ Kazandın!
 {} a gagné ! ¦ Победил: {}! ¦ Wygrywa: {}! ¦ Kazanan: {}!
 Partie terminée ¦ Игра окончена ¦ Koniec gry ¦ Oyun bitti
 Étang aux nénuphars ¦ Пруд с кувшинками ¦ Staw z liliami wodnymi ¦ Nilüfer havuzu
+Écouter ¦ Слушать ¦ Posłuchaj ¦ Dinle
+Passer ¦ Пропустить ¦ Pomiń ¦ Geç
+Rejouer ¦ Сыграть ещё раз ¦ Zagraj ponownie ¦ Tekrar oyna
+Bravo ! ¦ Молодец! ¦ Brawo! ¦ Aferin!
+Superbe ! ¦ Превосходно! ¦ Wspaniale! ¦ Harika!
+C’est ça ! ¦ Правильно! ¦ Właśnie tak! ¦ İşte bu!
+Magnifique ! ¦ Великолепно! ¦ Cudownie! ¦ Muhteşem!
+Aucun ¦ Нет ¦ Brak ¦ Yok
+Le traîneau ¦ Сани ¦ Sanie ¦ Kızak
+LE PROPULSEUR REVIENT ¦ УСКОРИТЕЛЬ ВОЗВРАЩАЕТСЯ ¦ RAKIETA NOŚNA WRACA ¦ İTİCİ GERİ DÖNÜYOR
+Lancer # fois ¦ Бросить # раз ¦ Rzuć # razy ¦ # kez at
+longueur : # m ¦ длина: # м ¦ długość: # m ¦ uzunluk: # m
+largeur : # m ¦ ширина: # м ¦ szerokość: # m ¦ genişlik: # m
+hauteur : # m ¦ высота: # м ¦ wysokość: # m ¦ yükseklik: # m
+ni l’un ni l’autre ¦ ни то ни другое ¦ ani jedno, ani drugie ¦ hiçbiri
+Environ # habitants ¦ Около # жителей ¦ Około # mieszkańców ¦ Yaklaşık # kişi yaşıyor
+# carreaux ¦ Клеток: # ¦ Kratek: # ¦ # kare
