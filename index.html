@@ -3934,7 +3934,10 @@ let pendingLeave = null;
    for testing.) */
 const HOME_URL = location.pathname;   /* (raymalone.com itself opens on this page now) */
 const goHome = () => { if (photos.list.length) return offerPhotos(goHomeNow); goHomeNow(); };
-const goHomeNow = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) { stepOut(); const c = document.getElementById('monde'); if (c) { c.textContent = ''; c.hidden = false; c.style.display = 'flex'; } setTimeout(() => { location.href = HOME_URL; }, 400); } };
+/* Dec 25, 2026: leaving, the page gives back all it holds before the next one opens: an iPhone counted the old town and the new one together, and closed the page */
+const emptyOut = () => { window.vrEmptied = true; const go = f => { try { f(); } catch (e) { console.warn('leaving', e); } }; go(() => renderer.setAnimationLoop(null)); for (const k of Object.keys(built)) go(() => { const q = built[k]; delete built[k]; if (q && q.group) dismantle(q.group); }); go(() => renderer.forceContextLoss()); go(() => { renderer.domElement.width = renderer.domElement.height = 1; }); go(() => { const ac = globalThis.__vrlabAC; if (ac && ac.state !== 'closed') ac.close().catch(() => {}); }); };
+addEventListener('pageshow', e => { if (e.persisted && window.vrEmptied) location.reload(); });
+const goHomeNow = () => { if (/(^|\.)github\.io$|(^|\.)raymalone\.com$/.test(location.hostname)) { stepOut(); const c = document.getElementById('monde'); if (c) { c.textContent = ''; c.hidden = false; c.style.display = 'flex'; } setTimeout(emptyOut, 60); setTimeout(() => { location.href = HOME_URL; }, 500); } };
 
 function exitRoom() {
   unpinAll();
