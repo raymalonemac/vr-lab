@@ -91,7 +91,7 @@ const toRoom = (space, obj, except) => {
   }
 };
 
-const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space).lead === c.id, look: c.look || null });
+const seat = c => ({ id: c.id, name: c.name, space: c.space, lead: room(c.space).lead === c.id, look: c.look || null, cc: /^[A-Z]{2}$/.test(c.country) && c.country !== 'XX' ? c.country.toLowerCase() : undefined });   /* cc: the country only, for the little flag after the name; never the address */
 /* A look is the avatar a visitor chose in the dressing room: a small plain
    object the pages check themselves. The relay only keeps it, under 3 KB. */
 const lookOf = v => { if (!v || typeof v !== 'object' || Array.isArray(v)) return null; try { return JSON.stringify(v).length <= 3000 ? v : null; } catch { return null; } };

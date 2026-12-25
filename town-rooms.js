@@ -23,6 +23,7 @@ import { roomKit } from './room-kit.js';
 import { roomRadio } from './room-radio.js';
 import { museumDino } from './museum-dino.js';
 import { PHONE } from './lean.js';
+import { tr, wrapWords } from './lang.js';
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif', P = Math.PI;
 
 export function kit(ctx, seed, W, D, H) {
@@ -157,7 +158,7 @@ const ROOMS = {
           else if (pic === 'owl') { cat(200, 480, .9); g.fillStyle = '#8a6a44'; g.beginPath(); g.ellipse(320, 300, 40, 50, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; for (const e of [-1, 1]) { g.beginPath(); g.arc(320 + e * 16, 290, 13, 0, 7); g.fill(); } g.fillStyle = '#000'; for (const e of [-1, 1]) { g.beginPath(); g.arc(320 + e * 16, 290, 6, 0, 7); g.fill(); } }
           else if (pic === 'milk') { g.fillStyle = '#c8a070'; g.fillRect(50, 430, 430, 160); g.fillStyle = '#e8e4dc'; g.beginPath(); g.ellipse(330, 440, 70, 22, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(330, 436, 58, 15, 0, 0, 7); g.fill(); cat(170, 430, 1); }
           else if (pic === 'moon') { g.fillStyle = '#5a3a24'; g.fillRect(50, 450, 430, 140); cat(220, 440, 1); } else if (pic === 'sleep') { g.fillStyle = '#2a1a3a'; g.fillRect(50, 460, 430, 130); cat(260, 480, 1, true); } else cat(260, 420, 1.3);
-          /* the words, right */ g.fillStyle = '#2a1e12'; g.textAlign = 'left'; const wrap = (txt, y, size, bold) => { g.font = `${bold ? 800 : 500} ${size}px Georgia, serif`; const words = txt.split(' '); let line = ''; for (const w of words) { if (g.measureText(line + w).width > 430) { g.fillText(line, 550, y); y += size * 1.3; line = ''; } line += w + ' '; } g.fillText(line, 550, y); return y + size * 1.7; };
+          /* the words, right */ g.fillStyle = '#2a1e12'; g.textAlign = 'left'; const wrap = (txt, y, size, bold) => { g.font = `${bold ? 800 : 500} ${size}px Georgia, serif`; const L = wrapWords(q => g.measureText(q).width, tr(txt), 430); L.forEach((q, i) => { if (i) y += size * 1.3; g.fillText(q, 550, y); }); return y + size * 1.7; };
           let y = 110; if (pg === 0) y = wrap(a, y, 52, true); else y = wrap(a, y, 34); wrap(b, y, 34); g.font = '500 24px Georgia, serif'; g.fillStyle = '#8a7a5a'; g.textAlign = 'center'; g.fillText(`${pg + 1} / ${PAGES.length}`, 770, 600); tx.needsUpdate = true; }; draw();
         const book = new THREE.Group(); book.position.set(1.3, 1.1, -3.7); T.group.add(book);
         const wood = new THREE.MeshStandardMaterial({ color: '#4a2f1e', roughness: .6 }), stand = new THREE.Mesh(new THREE.CylinderGeometry(.04, .07, 1.06, 12), wood); stand.position.set(1.3, .53, -3.7); T.group.add(stand);

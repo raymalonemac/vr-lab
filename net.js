@@ -166,7 +166,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
           break;
 
         case 'join':
-          net.peers.set(m.id, { id: m.id, name: m.name, space: m.space, look: m.look || null });
+          net.peers.set(m.id, { id: m.id, name: m.name, space: m.space, look: m.look || null, cc: m.cc });
           fire('join', m);
           pump();
           break;

@@ -107,3 +107,165 @@ Tu as gagné ! ¦ You win! ¦ ¡Has ganado! ¦ 你赢了！ ¦ きみの勝ち�
 {} a gagné ! ¦ {} wins! ¦ ¡{} ha ganado! ¦ {}赢了！ ¦ {}の勝ち！
 Partie terminée ¦ Game over ¦ Partida terminada ¦ 比赛结束 ¦ 試合終了
 Étang aux nénuphars ¦ Water lily pond ¦ Estanque de nenúfares ¦ 睡莲池塘 ¦ すいれんの池
+Montréal ¦ Montreal ¦ Montreal ¦ 蒙特利尔 ¦ モントリオール
+Londres ¦ London ¦ Londres ¦ 伦敦 ¦ ロンドン
+Paris ¦ Paris ¦ París ¦ 巴黎 ¦ パリ
+New York ¦ New York ¦ Nueva York ¦ 纽约 ¦ ニューヨーク
+Tokyo ¦ Tokyo ¦ Tokio ¦ 东京 ¦ 東京
+Rio de Janeiro ¦ Rio de Janeiro ¦ Río de Janeiro ¦ 里约热内卢 ¦ リオデジャネイロ
+Le Caire ¦ Cairo ¦ El Cairo ¦ 开罗 ¦ カイロ
+Sydney ¦ Sydney ¦ Sídney ¦ 悉尼 ¦ シドニー
+Rome ¦ Rome ¦ Roma ¦ 罗马 ¦ ローマ
+Mexico ¦ Mexico City ¦ Ciudad de México ¦ 墨西哥城 ¦ メキシコシティ
+Vancouver ¦ Vancouver ¦ Vancouver ¦ 温哥华 ¦ バンクーバー
+Reykjavik ¦ Reykjavik ¦ Reikiavik ¦ 雷克雅未克 ¦ レイキャビク
+Nairobi ¦ Nairobi ¦ Nairobi ¦ 内罗毕 ¦ ナイロビ
+Dubaï ¦ Dubai ¦ Dubái ¦ 迪拜 ¦ ドバイ
+Bangkok ¦ Bangkok ¦ Bangkok ¦ 曼谷 ¦ バンコク
+Pékin ¦ Beijing ¦ Pekín ¦ 北京 ¦ 北京
+Le Cap ¦ Cape Town ¦ Ciudad del Cabo ¦ 开普敦 ¦ ケープタウン
+Lima ¦ Lima ¦ Lima ¦ 利马 ¦ リマ
+Honolulu ¦ Honolulu ¦ Honolulu ¦ 檀香山 ¦ ホノルル
+Moscou ¦ Moscow ¦ Moscú ¦ 莫斯科 ¦ モスクワ
+Iqaluit ¦ Iqaluit ¦ Iqaluit ¦ 伊卡卢伊特 ¦ イカルイト
+La tour Eiffel brille toutes les heures, le soir. ¦ The Eiffel Tower sparkles every hour at night. ¦ La torre Eiffel brilla cada hora por la noche. ¦ 埃菲尔铁塔晚上每小时都会闪闪发光。 ¦ 夜は1時間ごとにエッフェル塔がきらめきます。
+Les bus sont rouges et à deux étages. ¦ The buses are red double-deckers. ¦ Los autobuses son rojos y de dos pisos. ¦ 那里的公交车是红色的双层巴士。 ¦ バスは赤い2階建てです。
+Huit millions de personnes, et des gratte-ciel. ¦ Eight million people, and skyscrapers. ¦ Ocho millones de personas y rascacielos. ¦ 八百万人口，还有摩天大楼。 ¦ 800万人が暮らす、超高層ビルの街。
+Les trains arrivent à la seconde près. ¦ The trains arrive right on the second. ¦ Los trenes llegan con precisión de segundos. ¦ 火车准点到秒。 ¦ 電車は秒単位で正確に到着します。
+C’est l’été là-bas en décembre ! ¦ It’s summer there in December! ¦ ¡Allí es verano en diciembre! ¦ 那里十二月是夏天！ ¦ 12月なのに夏だよ！
+Les pyramides sont juste à côté. ¦ The pyramids are right next door. ¦ Las pirámides están justo al lado. ¦ 金字塔就在旁边。 ¦ ピラミッドはすぐそばです。
+Noël à la plage, en maillot. ¦ Christmas on the beach, in a swimsuit. ¦ Navidad en la playa, en traje de baño. ¦ 在海滩上穿着泳衣过圣诞节。 ¦ クリスマスは水着でビーチ。
+Le Colisée a près de # ans. ¦ The Colosseum is almost # years old. ¦ El Coliseo tiene casi # años. ¦ 斗兽场已有近#年历史。 ¦ コロッセオはおよそ#年前の建物です。
+Une ville très haute : # m d’altitude. ¦ A very high city: # m above sea level. ¦ Una ciudad muy alta: # m de altitud. ¦ 海拔很高的城市：#米。 ¦ とても高い所にある街：標高#m。
+La mer et les montagnes au même endroit. ¦ The sea and the mountains in one place. ¦ El mar y las montañas en un mismo lugar. ¦ 大海和高山都在一处。 ¦ 海と山が同じ場所にあります。
+Des volcans, des geysers, et des aurores. ¦ Volcanoes, geysers and northern lights. ¦ Volcanes, géiseres y auroras. ¦ 火山、间歇泉和极光。 ¦ 火山と間欠泉とオーロラ。
+Des girafes dans un parc, au bord de la ville. ¦ Giraffes in a park at the edge of the city. ¦ Jirafas en un parque, al borde de la ciudad. ¦ 城边的公园里有长颈鹿。 ¦ 街はずれの公園にキリンがいます。
+La plus haute tour du monde : # m. ¦ The tallest tower in the world: # m. ¦ La torre más alta del mundo: # m. ¦ 世界最高的塔：#米。 ¦ 世界一高いタワー：#m。
+Des marchés qui flottent sur l’eau. ¦ Markets that float on the water. ¦ Mercados que flotan sobre el agua. ¦ 漂在水上的市场。 ¦ 水に浮かぶ市場があります。
+La Grande Muraille n’est pas loin. ¦ The Great Wall is not far away. ¦ La Gran Muralla no está lejos. ¦ 长城就在不远处。 ¦ 万里の長城も遠くありません。
+Des manchots sur la plage ! ¦ Penguins on the beach! ¦ ¡Pingüinos en la playa! ¦ 海滩上有企鹅！ ¦ ビーチにペンギンがいるよ！
+Le Machu Picchu, dans les Andes. ¦ Machu Picchu, in the Andes. ¦ Machu Picchu, en los Andes. ¦ 安第斯山脉中的马丘比丘。 ¦ アンデス山脈のマチュピチュ。
+Des volcans et du surf. ¦ Volcanoes and surfing. ¦ Volcanes y surf. ¦ 火山和冲浪。 ¦ 火山とサーフィン。
+Des dômes en forme d’oignon. ¦ Onion-shaped domes. ¦ Cúpulas en forma de cebolla. ¦ 洋葱形的圆顶。 ¦ 玉ねぎの形をした屋根。
+La capitale du Nunavut, au bord de l’Arctique. ¦ The capital of Nunavut, at the edge of the Arctic. ¦ La capital de Nunavut, al borde del Ártico. ¦ 努纳武特首府，靠近北极。 ¦ 北極のそば、ヌナブトの州都。
+Aéroport des Petites Ailes ¦ Little Wings Airport ¦ Aeropuerto Alitas ¦ 小翅膀机场 ¦ ちいさなつばさ空港
+l’aérogare ¦ the terminal ¦ la terminal ¦ 航站楼 ¦ ターミナル
+touche une ville sur la carte du monde : un avion s’y envole ¦ touch a city on the world map: a plane flies there ¦ toca una ciudad en el mapa del mundo: un avión vuela hasta allí ¦ 点一下世界地图上的城市，飞机就会飞过去 ¦ 世界地図の街にさわると飛行機が飛んでいきます
+LE MONDE ¦ THE WORLD ¦ EL MUNDO ¦ 世界 ¦ 世界
+touche une ville ¦ touch a city ¦ toca una ciudad ¦ 点一个城市 ¦ 街にさわってね
+À L’HEURE ¦ ON TIME ¦ A TIEMPO ¦ 准点 ¦ 定刻
+RETARDÉ ¦ DELAYED ¦ RETRASADO ¦ 延误 ¦ 遅延
+DÉCOLLE ¦ TAKING OFF ¦ DESPEGA ¦ 起飞 ¦ 離陸
+EMBARQUEMENT ¦ BOARDING ¦ EMBARQUE ¦ 登机中 ¦ 搭乗中
+DÉPARTS ¦ DEPARTURES ¦ SALIDAS ¦ 出发 ¦ 出発
+HEURE ¦ TIME ¦ HORA ¦ 时间 ¦ 時刻
+DESTINATION ¦ DESTINATION ¦ DESTINO ¦ 目的地 ¦ 行き先
+VOL ¦ FLIGHT ¦ VUELO ¦ 航班 ¦ 便名
+ÉTAT ¦ STATUS ¦ ESTADO ¦ 状态 ¦ 状況
+La tour de contrôle ¦ The control tower ¦ La torre de control ¦ 塔台 ¦ 管制塔
+le ciel est à toi ¦ the sky is yours ¦ el cielo es tuyo ¦ 天空归你指挥 ¦ 空はきみのもの
+touche un avion, puis où il doit aller, ou la piste pour qu’il atterrisse ¦ touch a plane, then where it should go, or the runway to land it ¦ toca un avión y luego adónde debe ir, o la pista para que aterrice ¦ 先点飞机，再点它要去的地方，或点跑道让它降落 ¦ 飛行機にさわって行き先を、着陸なら滑走路をさわってね
+garde-les loin les uns des autres ¦ keep them far apart ¦ mantenlos lejos unos de otros ¦ 让它们彼此保持距离 ¦ 飛行機どうしを離しておこう
+Touche un avion, puis la piste ¦ Touch a plane, then the runway ¦ Toca un avión y luego la pista ¦ 先点飞机，再点跑道 ¦ 飛行機、次に滑走路をさわってね
+Touche un avion, puis où il va ¦ Touch a plane, then where it goes ¦ Toca un avión y luego adónde va ¦ 先点飞机，再点目的地 ¦ 飛行機、次に行き先をさわってね
+la piste pour atterrir ¦ the runway to land ¦ la pista para aterrizar ¦ 点跑道降落 ¦ 着陸は滑走路
+{} : prêt au décollage. Touche la piste ¦ {}: ready for takeoff. Touch the runway ¦ {}: listo para despegar. Toca la pista ¦ {}：准备起飞，请点跑道 ¦ {}：離陸準備OK。滑走路をさわってね
+{} : où dois-je aller ? ¦ {}: where should I go? ¦ {}: ¿adónde voy? ¦ {}：我该去哪里？ ¦ {}：どこへ行けばいい？
+{} : autorisé à atterrir ¦ {}: cleared to land ¦ {}: autorizado a aterrizar ¦ {}：允许降落 ¦ {}：着陸を許可
+{} : posé ! {} ¦ {}: landed! {} ¦ {}: ¡aterrizó! {} ¦ {}：已降落！{} ¦ {}：着陸！{}
+Oups ! Trop près ! −# ¦ Oops! Too close! −# ¦ ¡Uy! ¡Demasiado cerca! −# ¦ 哎呀！太近了！−# ¦ おっと！近すぎ！−#
+Sortir du jeu ¦ Leave the game ¦ Salir del juego ¦ 退出游戏 ¦ ゲームを終わる
+la porte verte pour sortir ¦ the green door to leave ¦ la puerta verde para salir ¦ 从绿门出去 ¦ 緑のドアから出られます
+LUMIÈRES ¦ LIGHTS ¦ LUCES ¦ 灯光 ¦ ライト
+FUSÉES GÉANTES ¦ GIANT ROCKETS ¦ COHETES GIGANTES ¦ 巨型火箭 ¦ 巨大ロケット
+la carte du monde ¦ the world map ¦ el mapa del mundo ¦ 世界地图 ¦ 世界地図
+Reprendre le drone ¦ Take the drone again ¦ Volver a tomar el dron ¦ 再次驾驶无人机 ¦ もう一度ドローンに乗る
+Les érables en feu ¦ Maples ablaze ¦ Arces en llamas ¦ 如火的枫树 ¦ 燃えるようなカエデ
+Le chrysanthème d’or ¦ The golden chrysanthemum ¦ El crisantemo de oro ¦ 金菊 ¦ 黄金の菊
+Carnaval sur l’eau ¦ Carnival on the water ¦ Carnaval sobre el agua ¦ 水上狂欢节 ¦ 水の上のカーニバル
+concours du lac ¦ lake contest ¦ concurso del lago ¦ 湖上比赛 ¦ 湖の大会
+cinq pays ¦ five countries ¦ cinco países ¦ 五个国家 ¦ 5か国
+dix minutes ¦ ten minutes ¦ diez minutos ¦ 十分钟 ¦ 10分間
+Qui a gagné ? Vote au pupitre ¦ Who won? Vote at the desk ¦ ¿Quién ganó? Vota en el atril ¦ 谁赢了？到操作台投票 ¦ 勝ったのは？操作台で投票してね
+Appuie au pupitre pour lancer le concours ¦ Press the desk to start the contest ¦ Pulsa en el atril para empezar el concurso ¦ 按操作台开始比赛 ¦ 操作台を押すと大会が始まります
+Bassdrive, en direct ¦ Bassdrive, live ¦ Bassdrive, en vivo ¦ Bassdrive 直播 ¦ Bassdrive 生放送
+Le concours de feux ¦ The fireworks contest ¦ El concurso de fuegos ¦ 烟花大赛 ¦ 花火大会
+Halte du Grand Pré ¦ Great Meadow Rest Stop ¦ Área de descanso del Gran Prado ¦ 大草原休息站 ¦ 大草原の休憩所
+Camping du lac ¦ Lake Campground ¦ Camping del lago ¦ 湖边露营地 ¦ 湖のキャンプ場
+Tour de guet ¦ Lookout Tower ¦ Torre vigía ¦ 瞭望塔 ¦ 見張り塔
+Pierres levées ¦ Standing Stones ¦ Piedras erguidas ¦ 立石阵 ¦ 立石
+La balançoire ¦ The swing ¦ El columpio ¦ 秋千 ¦ ブランコ
+Tour en ruine ¦ Ruined Tower ¦ Torre en ruinas ¦ 塔楼废墟 ¦ こわれた塔
+Vous quittez le centre-ville ¦ You are leaving downtown ¦ Sale usted del centro ¦ 您正离开市中心 ¦ ここで中心街は終わりです
+bonne route ¦ drive safely ¦ buen viaje ¦ 一路顺风 ¦ 気をつけて
+à bientôt ¦ see you soon ¦ hasta pronto ¦ 再见 ¦ またね
+En écoute : {} ¦ Now playing: {} ¦ Sonando: {} ¦ 正在播放：{} ¦ 再生中：{}
+Radio éteinte : choisis une station ¦ Radio off: choose a station ¦ Radio apagada: elige una emisora ¦ 收音机已关：请选择电台 ¦ ラジオはオフ：局を選んでね
+HALTE ¦ REST STOP ¦ DESCANSO ¦ 休息站 ¦ 休憩所
+du Grand Pré ¦ Great Meadow ¦ del Gran Prado ¦ 大草原 ¦ 大草原
+pique-nique ¦ picnic ¦ picnic ¦ 野餐 ¦ ピクニック
+toilettes ¦ toilets ¦ baños ¦ 洗手间 ¦ トイレ
+belvédère ¦ viewpoint ¦ mirador ¦ 观景台 ¦ 展望台
+Appuie sur « Je joue ! » pour commencer ¦ Press “I’m in!” to start ¦ Pulsa «¡Juego!» para empezar ¦ 按“我要玩！”开始 ¦ 「参加する！」を押してスタート
+Je joue ! ¦ I’m in! ¦ ¡Juego! ¦ 我要玩！ ¦ 参加する！
+Six joueurs, c’est le maximum ! ¦ Six players is the maximum! ¦ ¡Seis jugadores como máximo! ¦ 最多六名玩家！ ¦ 6人までだよ！
+Tu joues déjà ! Ta balle brille au départ. ¦ You’re already playing! Your ball glows at the start. ¦ ¡Ya estás jugando! Tu bola brilla en la salida. ¦ 你已经在玩了！你的球在起点发光。 ¦ もう参加中！きみのボールがスタートで光ってるよ。
+{} entre dans la partie ! ¦ {} joins the game! ¦ ¡{} entra en la partida! ¦ {}加入了游戏！ ¦ {}が参加！
+{} : six coups, on passe au suivant ¦ {}: six strokes, on to the next player ¦ {}: seis golpes, pasa el siguiente ¦ {}：六杆了，轮到下一位 ¦ {}：6打なので次の人へ
+Partie finie ! Égalité : {} et {} ({}) ¦ Game over! Tie: {} and {} ({}) ¦ ¡Fin de la partida! Empate: {} y {} ({}) ¦ 比赛结束！平局：{}和{}（{}） ¦ 試合終了！引き分け：{}と{}（{}）
+Partie finie ! Gagnant : {} ({}) ¦ Game over! Winner: {} ({}) ¦ ¡Fin de la partida! Gana: {} ({}) ¦ 比赛结束！获胜者：{}（{}） ¦ 試合終了！勝者：{}（{}）
+Appuie d’abord sur « Je joue ! » ¦ Press “I’m in!” first ¦ Primero pulsa «¡Juego!» ¦ 请先按“我要玩！” ¦ まず「参加する！」を押してね
+C’est au tour de {} ¦ It’s {}’s turn ¦ Le toca a {} ¦ 轮到{}了 ¦ {}の番です
+appuie sur « Je joue ! » au pupitre, puis deux fois sur ta balle : une fois pour la force, une fois pour frapper ¦ press “I’m in!” at the desk, then your ball twice: once for power, once to hit ¦ pulsa «¡Juego!» en el atril y luego tu bola dos veces: una para la fuerza y otra para golpear ¦ 在操作台按“我要玩！”，再按两次你的球：一次定力度，一次击球 ¦ 操作台で「参加する！」を押し、ボールを2回押す：1回目で強さ、2回目で打つ
+Le chargement est long. Vérifie le réseau, puis recharge la page. ¦ Loading is taking a while. Check your connection, then reload the page. ¦ La carga está tardando. Revisa la conexión y recarga la página. ¦ 加载时间较长。请检查网络，然后刷新页面。 ¦ 読み込みに時間がかかっています。通信を確認してページを再読み込みしてください。
+Pas après trois pintes ! ¦ Not after three pints! ¦ ¡No después de tres pintas! ¦ 喝了三杯可不行！ ¦ 3杯飲んだ後はダメ！
+Pas de voiture, d’avion ni de drone pendant encore # minutes. Va marcher un peu ! ¦ No car, plane or drone for another # minutes. Go for a little walk! ¦ Nada de coche, avión ni dron durante # minutos más. ¡Ve a caminar un poco! ¦ 还要等#分钟才能开车、开飞机或驾驶无人机。去散散步吧！ ¦ 車も飛行機もドローンもあと#分はお休み。少し散歩しよう！
+Pas de voiture, d’avion ni de drone pendant encore # minute. Va marcher un peu ! ¦ No car, plane or drone for another minute. Go for a little walk! ¦ Nada de coche, avión ni dron durante un minuto más. ¡Ve a caminar un poco! ¦ 还要等一分钟才能开车、开飞机或驾驶无人机。去散散步吧！ ¦ 車も飛行機もドローンもあと1分はお休み。少し散歩しよう！
+l’ours polaire ¦ the polar bear ¦ el oso polar ¦ 北极熊 ¦ ホッキョクグマ
+Cent mille bienvenues ¦ A hundred thousand welcomes ¦ Cien mil bienvenidas ¦ 十万个欢迎 ¦ 10万回のようこそ
+appuie sur un tabouret ou une chaise pour t’asseoir ¦ press a stool or a chair to sit down ¦ pulsa un taburete o una silla para sentarte ¦ 按凳子或椅子即可坐下 ¦ スツールか椅子を押すと座れます
+la porte verte derrière toi pour sortir ¦ the green door behind you to leave ¦ la puerta verde detrás de ti para salir ¦ 从你身后的绿门出去 ¦ 後ろの緑のドアから出られます
+Le reel de Ti-Paul ¦ Ti-Paul’s Reel ¦ El reel de Ti-Paul ¦ 蒂保罗的里尔舞曲 ¦ ティポールのリール
+Le reel du lac ¦ The Lake Reel ¦ El reel del lago ¦ 湖畔里尔舞曲 ¦ 湖のリール
+La gigue de la cabane ¦ The Sugar Shack Jig ¦ La giga de la cabaña ¦ 糖屋吉格舞曲 ¦ 小屋のジグ
+Succès d’hier ¦ Yesterday’s hits ¦ Éxitos de ayer ¦ 往日金曲 ¦ なつかしのヒット曲
+Jazz du dimanche ¦ Sunday jazz ¦ Jazz de domingo ¦ 周日爵士 ¦ 日曜のジャズ
+Changer la musique ¦ Change the music ¦ Cambiar la música ¦ 换音乐 ¦ 音楽を変える
+Changer le disque ¦ Change the record ¦ Cambiar el disco ¦ 换唱片 ¦ レコードを変える
+Jouer du piano ¦ Play the piano ¦ Tocar el piano ¦ 弹钢琴 ¦ ピアノを弾く
+Faire siffler le train ¦ Blow the train whistle ¦ Hacer silbar el tren ¦ 让火车鸣笛 ¦ 汽笛を鳴らす
+Tourner la page ¦ Turn the page ¦ Pasar la página ¦ 翻页 ¦ ページをめくる
+Salem et la Lune ¦ Salem and the Moon ¦ Salem y la Luna ¦ 塞勒姆与月亮 ¦ セイラムと月
+Il était une fois un chat tout noir, aux yeux jaunes, qui s’appelait Salem. ¦ Once upon a time there was an all-black cat with yellow eyes, named Salem. ¦ Había una vez un gato todo negro, de ojos amarillos, que se llamaba Salem. ¦ 从前有一只黄眼睛的黑猫，名叫塞勒姆。 ¦ むかしむかし、黄色い目をした真っ黒なネコがいました。名前はセイラム。
+Chaque soir, Salem regardait la Lune par la fenêtre. ¦ Every evening, Salem watched the Moon through the window. ¦ Cada noche, Salem miraba la Luna por la ventana. ¦ 每天晚上，塞勒姆都隔着窗户看月亮。 ¦ 毎晩、セイラムは窓から月を見ていました。
+« Comme elle est ronde, pensait-il. On dirait un bol de lait ! » ¦ “How round it is,” he thought. “It looks like a bowl of milk!” ¦ «Qué redonda es», pensaba. «¡Parece un tazón de leche!» ¦ “它真圆啊，”他想，“就像一碗牛奶！” ¦ 「なんてまん丸なんだろう。まるでミルクのお皿みたい！」
+Une nuit, Salem grimpa sur le toit, puis sur la cheminée… ¦ One night, Salem climbed onto the roof, then onto the chimney… ¦ Una noche, Salem trepó al tejado y luego a la chimenea… ¦ 一天夜里，塞勒姆爬上屋顶，又爬上烟囱…… ¦ ある夜、セイラムは屋根に登り、それからえんとつに登り…
+… puis tout en haut du grand érable. ¦ … then to the very top of the big maple tree. ¦ … y luego a lo más alto del gran arce. ¦ ……然后爬到大枫树的最顶端。 ¦ …そして大きなカエデのてっぺんまで。
+La Lune semblait si proche ! Salem tendit la patte… ¦ The Moon seemed so close! Salem reached out a paw… ¦ ¡La Luna parecía tan cerca! Salem estiró la pata… ¦ 月亮看起来好近！塞勒姆伸出了爪子…… ¦ 月はすぐそこに見えました！セイラムは前足をのばし…
+Mais une chouette passa : « Hou-hou, petit chat, la Lune est bien plus loin ! » ¦ But an owl flew by: “Hoo-hoo, little cat, the Moon is much farther away!” ¦ Pero pasó una lechuza: «¡Uh, uh, gatito, la Luna está mucho más lejos!» ¦ 这时一只猫头鹰飞过：“呼呼，小猫，月亮远着呢！” ¦ そこへフクロウが通りかかり、「ホーホー、子ネコちゃん、月はもっとずっと遠いよ！」
+Salem redescendit, un peu déçu. ¦ Salem climbed back down, a little disappointed. ¦ Salem bajó, un poco decepcionado. ¦ 塞勒姆爬了下来，有点失望。 ¦ セイラムは少しがっかりして降りてきました。
+Dans la cuisine, quelqu’un avait laissé… un bol de lait tout rond. ¦ In the kitchen, someone had left… a perfectly round bowl of milk. ¦ En la cocina, alguien había dejado… un tazón de leche bien redondo. ¦ 厨房里，有人留下了……一碗圆圆的牛奶。 ¦ 台所には、だれかが置いた…まん丸なミルクのお皿が。
+Salem but son lait, ronronna, et s’endormit au clair de lune. ¦ Salem drank his milk, purred, and fell asleep in the moonlight. ¦ Salem bebió su leche, ronroneó y se durmió a la luz de la luna. ¦ 塞勒姆喝完牛奶，打着呼噜，在月光下睡着了。 ¦ セイラムはミルクを飲んで、のどを鳴らし、月明かりの中で眠りました。
+Fin. Touche le livre pour recommencer. ¦ The end. Touch the book to start again. ¦ Fin. Toca el libro para volver a empezar. ¦ 完。点一下书可以重新开始。 ¦ おしまい。本にさわると最初から読めます。
+33 TOURS ¦ 33 RPM ¦ 33 RPM ¦ 33 转 ¦ 33回転
+STÉRÉO ¦ STEREO ¦ ESTÉREO ¦ 立体声 ¦ ステレオ
+RÉSERVE ¦ STOCKROOM ¦ ALMACÉN ¦ 仓库 ¦ 倉庫
+Les Étoiles ¦ The Stars ¦ Las Estrellas ¦ 群星队 ¦ スターズ
+Aquarium des Abysses ¦ Deep Sea Aquarium ¦ Acuario de los Abismos ¦ 深海水族馆 ¦ 深海水族館
+les méduses, la forêt de varech, le récif ¦ the jellyfish, the kelp forest, the reef ¦ las medusas, el bosque de algas, el arrecife ¦ 水母、海藻森林、珊瑚礁 ¦ クラゲ、海藻の森、サンゴ礁
+passe sous le tunnel de verre : les raies et les requins au-dessus de toi ¦ walk through the glass tunnel: rays and sharks above you ¦ pasa por el túnel de cristal: rayas y tiburones sobre ti ¦ 穿过玻璃隧道：鳐鱼和鲨鱼就在你头顶 ¦ ガラスのトンネルをくぐろう：頭の上にエイとサメ
+au bout, la grande baie et le requin-baleine ¦ at the end, the big window and the whale shark ¦ al final, el gran ventanal y el tiburón ballena ¦ 尽头是大观景窗和鲸鲨 ¦ 奥には大きな窓とジンベエザメ
+commande un bol fumant ¦ order a steaming bowl ¦ pide un tazón humeante ¦ 点一碗热腾腾的面 ¦ あつあつの丼を注文しよう
+arrière ¦ back ¦ atrás ¦ 后空翻 ¦ 後ろ
+vrillé ¦ twisted ¦ con giro ¦ 转体 ¦ ひねり
+la ville s’anime… ¦ the city is coming to life… ¦ la ciudad cobra vida… ¦ 城市正在苏醒…… ¦ 街が動き出します…
+La Salle de 1re ¦ The 1st Room ¦ La Sala de 1.º ¦  ¦ 
+La Salle des 2e ¦ The 2nd Room ¦ La Sala de 2.º ¦  ¦ 
+La Salle des 3e ¦ The 3rd Room ¦ La Sala de 3.º ¦  ¦ 
+La Salle des 5e ¦ The 5th Room ¦ La Sala de 5.º ¦  ¦ 
+La Salle des 6e ¦ The 6th Room ¦ La Sala de 6.º ¦  ¦ 
+Salle de 1re ¦ 1st Room ¦ Sala de 1.º ¦  ¦ 
+Salle des 2e ¦ 2nd Room ¦ Sala de 2.º ¦  ¦ 
+Salle des 3e ¦ 3rd Room ¦ Sala de 3.º ¦  ¦ 
+Salle des 5e ¦ 5th Room ¦ Sala de 5.º ¦  ¦ 
+Salle des 6e ¦ 6th Room ¦ Sala de 6.º ¦  ¦ 

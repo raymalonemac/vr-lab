@@ -143,7 +143,10 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
   const ringGeo = new THREE.RingGeometry(0.17, 0.215, 40);
   ringGeo.rotateX(-Math.PI / 2);
 
-  const plate = (name, hue, pl = null) => {
+  /* the flag of the country they are in, after the name (Dec 25, 2026): flags/<cc>.webp, fetched the first time somebody from there is seen */
+  const lands = new Map(), flags = new Map();   /* id -> cc; cc -> picture */
+  const flagFor = id => { const cc = lands.get(id); if (!cc) return null; let f = flags.get(cc); if (!f) { f = new Image(); flags.set(cc, f); f.onload = () => { for (const [k, c] of lands) if (c === cc && people.has(k)) api.rename(k, people.get(k).name); }; f.onerror = () => { f.bad = true; }; f.src = new URL('./flags/' + cc + '.webp', import.meta.url).href; } return f.complete && f.naturalWidth && !f.bad ? f : null; };
+  const plate = (name, hue, pl = null, id = null) => {
     const W = 512, H = 128;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -171,9 +174,10 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     g.fillStyle = st === 2 ? '#ffffff' : st === 1 || st === 3 ? '#ffffff' : '#262a31';
     g.font = '600 52px ' + FACE;
     g.textBaseline = 'middle';
-    let size = 52, text = name;
-    while (g.measureText(text).width > W - x0 - 30 && size > 22) { size -= 2; g.font = '600 ' + size + 'px ' + FACE; }
+    let size = 52, text = name; const flag = flagFor(id), room = flag ? 104 : 0;
+    while (g.measureText(text).width > W - x0 - 30 - room && size > 22) { size -= 2; g.font = '600 ' + size + 'px ' + FACE; }
     g.fillText(text, x0, H / 2 + 2);
+    if (flag) { const fx = Math.min(W - 108, x0 + g.measureText(text).width + 20), fw = 80, fh = 60, fy = (H - fh) / 2, q = 9; g.save(); g.beginPath(); g.moveTo(fx + q, fy); g.arcTo(fx + fw, fy, fx + fw, fy + fh, q); g.arcTo(fx + fw, fy + fh, fx, fy + fh, q); g.arcTo(fx, fy + fh, fx, fy, q); g.arcTo(fx, fy, fx + fw, fy, q); g.closePath(); g.save(); g.clip(); g.drawImage(flag, fx, fy, fw, fh); g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.28)'; g.stroke(); g.restore(); }
 
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -208,7 +212,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     head.add(halo);
 
     const tag = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: plate(name, hue), transparent: true, depthWrite: false, depthTest: true,
+      map: plate(name, hue, null, id), transparent: true, depthWrite: false, depthTest: true,
     }));
     tag.scale.set(0.36, 0.09, 1);
     tag.center.set(0.5, 0);
@@ -281,13 +285,14 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     quat.set(a[i + 3], a[i + 4], a[i + 5], a[i + 6]);
   };
 
-  return {
+  const api = {
     group,
     /* is anybody here in a headset right now? (the iPad's rainbow frame) */
     anyVR() { const t = performance.now(); for (const b of people.values()) if (b.vrAt && t - b.vrAt < 3000) return true; return false; },
 
     /* somebody arrived */
-    add(id, name) {
+    add(id, name, cc) {
+      if (/^[a-z]{2}$/.test(cc || '')) { if (lands.get(id) !== cc) { lands.set(id, cc); if (people.has(id)) this.rename(id, name); } }
       if (people.has(id)) { people.get(id).name = name; return people.get(id); }
       const b = body(id, name);
       if (lastLook.has(id)) this.look(id, lastLook.get(id));   /* a body made again keeps what they wore */
@@ -296,7 +301,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
 
     /* somebody went */
     remove(id) {
-      const b = people.get(id);
+      const b = people.get(id); lands.delete(id);
       if (!b) return;
       group.remove(b.g);
       b.fig.dispose();
@@ -317,7 +322,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
       b.name = name;
       b.tag.visible = !/^ray$/i.test(String(name || '').trim());
       const old = b.tag.material.map;
-      b.tag.material.map = plate(name, b.hue, b.look && b.look.plate);
+      b.tag.material.map = plate(name, b.hue, b.look && b.look.plate, id);
       b.tag.material.needsUpdate = true;
       if (old) old.dispose();
     },
@@ -338,7 +343,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
       /* hands in their colour, the plate in its style */
       const hc = new THREE.Color(fig.handLook.color);
       for (const h of b.hands) for (const m of h.userData.skin || []) { m.color.copy(hc); m.opacity = fig.handLook.ghost ? .35 : .95; m.metalness = fig.handLook.s === 3 ? .6 : 0; }
-      const old = b.tag.material.map; b.tag.material.map = plate(b.name, b.hue, L.plate); b.tag.material.needsUpdate = true; if (old) old.dispose();
+      const old = b.tag.material.map; b.tag.material.map = plate(b.name, b.hue, L.plate, id); b.tag.material.needsUpdate = true; if (old) old.dispose();
     },
     lookOf: id => people.get(id)?.look,
     lookRef: id => people.get(id)?.lookRef,
@@ -450,4 +455,5 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
       }
     },
   };
+  return api;
 }

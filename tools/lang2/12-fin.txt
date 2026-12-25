@@ -124,3 +124,155 @@ hauteur : # m ¦ высота: # м ¦ wysokość: # m ¦ yükseklik: # m
 ni l’un ni l’autre ¦ ни то ни другое ¦ ani jedno, ani drugie ¦ hiçbiri
 Environ # habitants ¦ Около # жителей ¦ Około # mieszkańców ¦ Yaklaşık # kişi yaşıyor
 # carreaux ¦ Клеток: # ¦ Kratek: # ¦ # kare
+Montréal ¦ Монреаль ¦ Montreal ¦ Montreal
+Londres ¦ Лондон ¦ Londyn ¦ Londra
+Paris ¦ Париж ¦ Paryż ¦ Paris
+New York ¦ Нью-Йорк ¦ Nowy Jork ¦ New York
+Tokyo ¦ Токио ¦ Tokio ¦ Tokyo
+Rio de Janeiro ¦ Рио-де-Жанейро ¦ Rio de Janeiro ¦ Rio de Janeiro
+Le Caire ¦ Каир ¦ Kair ¦ Kahire
+Sydney ¦ Сидней ¦ Sydney ¦ Sidney
+Rome ¦ Рим ¦ Rzym ¦ Roma
+Mexico ¦ Мехико ¦ Meksyk ¦ Meksiko
+Vancouver ¦ Ванкувер ¦ Vancouver ¦ Vancouver
+Reykjavik ¦ Рейкьявик ¦ Reykjavík ¦ Reykjavik
+Nairobi ¦ Найроби ¦ Nairobi ¦ Nairobi
+Dubaï ¦ Дубай ¦ Dubaj ¦ Dubai
+Bangkok ¦ Бангкок ¦ Bangkok ¦ Bangkok
+Pékin ¦ Пекин ¦ Pekin ¦ Pekin
+Le Cap ¦ Кейптаун ¦ Kapsztad ¦ Cape Town
+Lima ¦ Лима ¦ Lima ¦ Lima
+Honolulu ¦ Гонолулу ¦ Honolulu ¦ Honolulu
+Moscou ¦ Москва ¦ Moskwa ¦ Moskova
+Iqaluit ¦ Икалуит ¦ Iqaluit ¦ Iqaluit
+La tour Eiffel brille toutes les heures, le soir. ¦ По вечерам Эйфелева башня сверкает каждый час. ¦ Wieczorem wieża Eiffla błyszczy co godzinę. ¦ Eyfel Kulesi geceleri her saat başı parlar.
+Les bus sont rouges et à deux étages. ¦ Автобусы там красные и двухэтажные. ¦ Autobusy są czerwone i piętrowe. ¦ Otobüsler kırmızı ve iki katlıdır.
+Huit millions de personnes, et des gratte-ciel. ¦ Восемь миллионов жителей и небоскрёбы. ¦ Osiem milionów ludzi i drapacze chmur. ¦ Sekiz milyon insan ve gökdelenler.
+Les trains arrivent à la seconde près. ¦ Поезда приходят с точностью до секунды. ¦ Pociągi przyjeżdżają co do sekundy. ¦ Trenler saniyesi saniyesine gelir.
+C’est l’été là-bas en décembre ! ¦ В декабре там лето! ¦ W grudniu jest tam lato! ¦ Orada aralık ayında yaz yaşanır!
+Les pyramides sont juste à côté. ¦ Пирамиды совсем рядом. ¦ Piramidy są tuż obok. ¦ Piramitler hemen yanı başında.
+Noël à la plage, en maillot. ¦ Рождество на пляже, в купальнике. ¦ Boże Narodzenie na plaży, w stroju kąpielowym. ¦ Noel plajda, mayoyla kutlanır.
+Le Colisée a près de # ans. ¦ Колизею почти # лет. ¦ Koloseum ma prawie # lat. ¦ Kolezyum neredeyse # yaşında.
+Une ville très haute : # m d’altitude. ¦ Очень высоко расположенный город: # м над уровнем моря. ¦ Miasto położone bardzo wysoko: # m n.p.m. ¦ Çok yüksek bir şehir: rakım # m.
+La mer et les montagnes au même endroit. ¦ Море и горы в одном месте. ¦ Morze i góry w jednym miejscu. ¦ Deniz ve dağlar bir arada.
+Des volcans, des geysers, et des aurores. ¦ Вулканы, гейзеры и северное сияние. ¦ Wulkany, gejzery i zorze polarne. ¦ Yanardağlar, gayzerler ve kutup ışıkları.
+Des girafes dans un parc, au bord de la ville. ¦ Жирафы в парке на краю города. ¦ Żyrafy w parku na skraju miasta. ¦ Şehrin kıyısındaki bir parkta zürafalar.
+La plus haute tour du monde : # m. ¦ Самая высокая башня в мире: # м. ¦ Najwyższa wieża świata: # m. ¦ Dünyanın en yüksek kulesi: # m.
+Des marchés qui flottent sur l’eau. ¦ Рынки, плавающие на воде. ¦ Targi unoszące się na wodzie. ¦ Su üstünde yüzen pazarlar.
+La Grande Muraille n’est pas loin. ¦ Великая стена недалеко. ¦ Niedaleko jest Wielki Mur. ¦ Çin Seddi uzakta değil.
+Des manchots sur la plage ! ¦ Пингвины на пляже! ¦ Pingwiny na plaży! ¦ Plajda penguenler!
+Le Machu Picchu, dans les Andes. ¦ Мачу-Пикчу в Андах. ¦ Machu Picchu w Andach. ¦ And Dağları’ndaki Machu Picchu.
+Des volcans et du surf. ¦ Вулканы и сёрфинг. ¦ Wulkany i surfing. ¦ Yanardağlar ve sörf.
+Des dômes en forme d’oignon. ¦ Купола в форме луковиц. ¦ Kopuły w kształcie cebuli. ¦ Soğan biçiminde kubbeler.
+La capitale du Nunavut, au bord de l’Arctique. ¦ Столица Нунавута, у края Арктики. ¦ Stolica Nunavut, na skraju Arktyki. ¦ Nunavut’un başkenti, Arktik’in kıyısında.
+Aéroport des Petites Ailes ¦ Аэропорт «Маленькие крылья» ¦ Lotnisko Małe Skrzydła ¦ Küçük Kanatlar Havalimanı
+l’aérogare ¦ терминал ¦ terminal ¦ terminal
+touche une ville sur la carte du monde : un avion s’y envole ¦ коснись города на карте мира — и туда полетит самолёт ¦ dotknij miasta na mapie świata, a poleci tam samolot ¦ dünya haritasında bir şehre dokun: uçak oraya uçar
+LE MONDE ¦ МИР ¦ ŚWIAT ¦ DÜNYA
+touche une ville ¦ коснись города ¦ dotknij miasta ¦ bir şehre dokun
+À L’HEURE ¦ ПО ГРАФИКУ ¦ O CZASIE ¦ ZAMANINDA
+RETARDÉ ¦ ЗАДЕРЖАН ¦ OPÓŹNIONY ¦ GECİKMELİ
+DÉCOLLE ¦ ВЗЛЕТАЕТ ¦ STARTUJE ¦ KALKIYOR
+EMBARQUEMENT ¦ ПОСАДКА ¦ BOARDING ¦ BİNİŞ
+DÉPARTS ¦ ВЫЛЕТЫ ¦ ODLOTY ¦ KALKIŞLAR
+HEURE ¦ ВРЕМЯ ¦ GODZINA ¦ SAAT
+DESTINATION ¦ НАПРАВЛЕНИЕ ¦ KIERUNEK ¦ VARIŞ
+VOL ¦ РЕЙС ¦ LOT ¦ UÇUŞ
+ÉTAT ¦ СТАТУС ¦ STATUS ¦ DURUM
+La tour de contrôle ¦ Диспетчерская вышка ¦ Wieża kontroli lotów ¦ Kontrol kulesi
+le ciel est à toi ¦ небо в твоих руках ¦ niebo jest twoje ¦ gökyüzü senin
+touche un avion, puis où il doit aller, ou la piste pour qu’il atterrisse ¦ коснись самолёта, затем места, куда ему лететь, или полосы для посадки ¦ dotknij samolotu, a potem miejsca, dokąd ma lecieć, albo pasa, by wylądował ¦ bir uçağa, sonra gideceği yere ya da inmesi için piste dokun
+garde-les loin les uns des autres ¦ держи их подальше друг от друга ¦ trzymaj je z dala od siebie ¦ onları birbirinden uzak tut
+Touche un avion, puis la piste ¦ Коснись самолёта, затем полосы ¦ Dotknij samolotu, a potem pasa ¦ Bir uçağa, sonra piste dokun
+Touche un avion, puis où il va ¦ Коснись самолёта, затем места назначения ¦ Dotknij samolotu, a potem celu ¦ Bir uçağa, sonra gideceği yere dokun
+la piste pour atterrir ¦ полоса — для посадки ¦ pas, by wylądować ¦ inmek için pist
+{} : prêt au décollage. Touche la piste ¦ {}: готов к взлёту. Коснись полосы ¦ {}: gotowy do startu. Dotknij pasa ¦ {}: kalkışa hazır. Piste dokun
+{} : où dois-je aller ? ¦ {}: куда мне лететь? ¦ {}: dokąd mam lecieć? ¦ {}: nereye gideyim?
+{} : autorisé à atterrir ¦ {}: посадка разрешена ¦ {}: zgoda na lądowanie ¦ {}: iniş izni verildi
+{} : posé ! {} ¦ {}: сел! {} ¦ {}: wylądował! {} ¦ {}: indi! {}
+Oups ! Trop près ! −# ¦ Ой! Слишком близко! −# ¦ Ojej! Za blisko! −# ¦ Eyvah! Çok yakın! −#
+Sortir du jeu ¦ Выйти из игры ¦ Wyjdź z gry ¦ Oyundan çık
+la porte verte pour sortir ¦ зелёная дверь — выход ¦ zielone drzwi, by wyjść ¦ çıkmak için yeşil kapı
+LUMIÈRES ¦ СВЕТ ¦ ŚWIATŁA ¦ IŞIKLAR
+FUSÉES GÉANTES ¦ ГИГАНТСКИЕ РАКЕТЫ ¦ WIELKIE RAKIETY ¦ DEV ROKETLER
+la carte du monde ¦ карта мира ¦ mapa świata ¦ dünya haritası
+Reprendre le drone ¦ Снова сесть в дрон ¦ Wróć do drona ¦ Drona yeniden bin
+Les érables en feu ¦ Пылающие клёны ¦ Płonące klony ¦ Alev alev akçaağaçlar
+Le chrysanthème d’or ¦ Золотая хризантема ¦ Złota chryzantema ¦ Altın krizantem
+Carnaval sur l’eau ¦ Карнавал на воде ¦ Karnawał na wodzie ¦ Su üstünde karnaval
+concours du lac ¦ конкурс на озере ¦ konkurs nad jeziorem ¦ göl yarışması
+cinq pays ¦ пять стран ¦ pięć krajów ¦ beş ülke
+dix minutes ¦ десять минут ¦ dziesięć minut ¦ on dakika
+Qui a gagné ? Vote au pupitre ¦ Кто победил? Голосуй у пульта ¦ Kto wygrał? Głosuj przy pulpicie ¦ Kim kazandı? Kürsüde oy ver
+Appuie au pupitre pour lancer le concours ¦ Нажми на пульт, чтобы начать конкурс ¦ Naciśnij pulpit, by rozpocząć konkurs ¦ Yarışmayı başlatmak için kürsüye bas
+Bassdrive, en direct ¦ Bassdrive, прямой эфир ¦ Bassdrive na żywo ¦ Bassdrive, canlı
+Le concours de feux ¦ Конкурс фейерверков ¦ Konkurs fajerwerków ¦ Havai fişek yarışması
+Halte du Grand Pré ¦ Привал у Большого луга ¦ Postój Wielka Łąka ¦ Büyük Çayır Molası
+Camping du lac ¦ Кемпинг у озера ¦ Kemping nad jeziorem ¦ Göl Kampı
+Tour de guet ¦ Смотровая вышка ¦ Wieża widokowa ¦ Gözetleme kulesi
+Pierres levées ¦ Стоячие камни ¦ Stojące kamienie ¦ Dikili taşlar
+La balançoire ¦ Качели ¦ Huśtawka ¦ Salıncak
+Tour en ruine ¦ Разрушенная башня ¦ Zrujnowana wieża ¦ Yıkık kule
+Vous quittez le centre-ville ¦ Вы покидаете центр города ¦ Opuszczasz centrum miasta ¦ Şehir merkezinden ayrılıyorsunuz
+bonne route ¦ счастливого пути ¦ szerokiej drogi ¦ iyi yolculuklar
+à bientôt ¦ до скорого ¦ do zobaczenia ¦ görüşmek üzere
+En écoute : {} ¦ Сейчас играет: {} ¦ Teraz gra: {} ¦ Çalan: {}
+Radio éteinte : choisis une station ¦ Радио выключено: выбери станцию ¦ Radio wyłączone: wybierz stację ¦ Radyo kapalı: bir istasyon seç
+HALTE ¦ ПРИВАЛ ¦ POSTÓJ ¦ MOLA
+du Grand Pré ¦ Большой луг ¦ Wielka Łąka ¦ Büyük Çayır
+pique-nique ¦ пикник ¦ piknik ¦ piknik
+toilettes ¦ туалеты ¦ toalety ¦ tuvalet
+belvédère ¦ смотровая площадка ¦ punkt widokowy ¦ seyir terası
+Appuie sur « Je joue ! » pour commencer ¦ Нажми «Играю!», чтобы начать ¦ Naciśnij „Gram!”, aby zacząć ¦ Başlamak için “Oynuyorum!”a bas
+Je joue ! ¦ Играю! ¦ Gram! ¦ Oynuyorum!
+Six joueurs, c’est le maximum ! ¦ Не больше шести игроков! ¦ Najwyżej sześciu graczy! ¦ En fazla altı oyuncu!
+Tu joues déjà ! Ta balle brille au départ. ¦ Ты уже играешь! Твой мяч светится на старте. ¦ Już grasz! Twoja piłka świeci na starcie. ¦ Zaten oynuyorsun! Topun başlangıçta parlıyor.
+{} entre dans la partie ! ¦ {} вступает в игру! ¦ {} dołącza do gry! ¦ {} oyuna katıldı!
+{} : six coups, on passe au suivant ¦ {}: шесть ударов, следующий игрок ¦ {}: sześć uderzeń, następny gracz ¦ {}: altı vuruş, sıra sonrakinde
+Partie finie ! Égalité : {} et {} ({}) ¦ Игра окончена! Ничья: {} и {} ({}) ¦ Koniec gry! Remis: {} i {} ({}) ¦ Oyun bitti! Berabere: {} ve {} ({})
+Partie finie ! Gagnant : {} ({}) ¦ Игра окончена! Победитель: {} ({}) ¦ Koniec gry! Wygrywa: {} ({}) ¦ Oyun bitti! Kazanan: {} ({})
+Appuie d’abord sur « Je joue ! » ¦ Сначала нажми «Играю!» ¦ Najpierw naciśnij „Gram!” ¦ Önce “Oynuyorum!”a bas
+C’est au tour de {} ¦ Сейчас ходит: {} ¦ Teraz kolej: {} ¦ Sıra: {}
+appuie sur « Je joue ! » au pupitre, puis deux fois sur ta balle : une fois pour la force, une fois pour frapper ¦ нажми «Играю!» на пульте, затем дважды на мяч: раз — сила, два — удар ¦ naciśnij „Gram!” na pulpicie, potem dwa razy piłkę: raz siła, raz uderzenie ¦ kürsüde “Oynuyorum!”a, sonra topuna iki kez bas: biri güç, biri vuruş için
+Le chargement est long. Vérifie le réseau, puis recharge la page. ¦ Загрузка идёт долго. Проверь соединение и обнови страницу. ¦ Ładowanie trwa długo. Sprawdź połączenie i odśwież stronę. ¦ Yükleme uzun sürüyor. Bağlantını kontrol et, sonra sayfayı yenile.
+Pas après trois pintes ! ¦ Только не после трёх кружек! ¦ Nie po trzech kuflach! ¦ Üç bardaktan sonra olmaz!
+Pas de voiture, d’avion ni de drone pendant encore # minutes. Va marcher un peu ! ¦ Ни машины, ни самолёта, ни дрона ещё # мин. Прогуляйся немного! ¦ Jeszcze przez # min bez auta, samolotu i drona. Idź na spacer! ¦ # dakika daha araba, uçak ya da dron yok. Biraz yürü!
+Pas de voiture, d’avion ni de drone pendant encore # minute. Va marcher un peu ! ¦ Ни машины, ни самолёта, ни дрона ещё минуту. Прогуляйся немного! ¦ Jeszcze przez minutę bez auta, samolotu i drona. Idź na spacer! ¦ Bir dakika daha araba, uçak ya da dron yok. Biraz yürü!
+l’ours polaire ¦ белый медведь ¦ niedźwiedź polarny ¦ kutup ayısı
+Cent mille bienvenues ¦ Сто тысяч приветствий ¦ Sto tysięcy powitań ¦ Yüz bin kez hoş geldin
+appuie sur un tabouret ou une chaise pour t’asseoir ¦ нажми на табурет или стул, чтобы сесть ¦ naciśnij stołek lub krzesło, by usiąść ¦ oturmak için bir tabureye ya da sandalyeye bas
+la porte verte derrière toi pour sortir ¦ зелёная дверь позади тебя — выход ¦ zielone drzwi za tobą, by wyjść ¦ çıkmak için arkandaki yeşil kapı
+Le reel de Ti-Paul ¦ Рил Ти-Поля ¦ Reel Ti-Paula ¦ Ti-Paul’ün Reel’i
+Le reel du lac ¦ Озёрный рил ¦ Reel znad jeziora ¦ Göl Reel’i
+La gigue de la cabane ¦ Джига сахарной хижины ¦ Gigue z chaty ¦ Kulübe Jig’i
+Succès d’hier ¦ Хиты прошлых лет ¦ Dawne przeboje ¦ Dünün hitleri
+Jazz du dimanche ¦ Воскресный джаз ¦ Niedzielny jazz ¦ Pazar cazı
+Changer la musique ¦ Сменить музыку ¦ Zmień muzykę ¦ Müziği değiştir
+Changer le disque ¦ Сменить пластинку ¦ Zmień płytę ¦ Plağı değiştir
+Jouer du piano ¦ Сыграть на пианино ¦ Zagraj na pianinie ¦ Piyano çal
+Faire siffler le train ¦ Дать гудок поезда ¦ Zagwiżdż pociągiem ¦ Trenin düdüğünü çal
+Tourner la page ¦ Перевернуть страницу ¦ Przewróć stronę ¦ Sayfayı çevir
+Salem et la Lune ¦ Салем и Луна ¦ Salem i Księżyc ¦ Salem ve Ay
+Il était une fois un chat tout noir, aux yeux jaunes, qui s’appelait Salem. ¦ Жил-был чёрный-пречёрный кот с жёлтыми глазами, и звали его Салем. ¦ Był sobie raz cały czarny kot o żółtych oczach, który miał na imię Salem. ¦ Bir varmış bir yokmuş, sarı gözlü, simsiyah bir kedi varmış; adı Salem’miş.
+Chaque soir, Salem regardait la Lune par la fenêtre. ¦ Каждый вечер Салем смотрел в окно на Луну. ¦ Co wieczór Salem patrzył przez okno na Księżyc. ¦ Salem her akşam pencereden Ay’ı seyredermiş.
+« Comme elle est ronde, pensait-il. On dirait un bol de lait ! » ¦ «Какая она круглая, — думал он. — Совсем как миска молока!» ¦ „Jaki on okrągły”, myślał. „Zupełnie jak miska mleka!” ¦ “Ne kadar yuvarlak,” diye düşünürmüş. “Tıpkı bir kâse süt gibi!”
+Une nuit, Salem grimpa sur le toit, puis sur la cheminée… ¦ Однажды ночью Салем забрался на крышу, потом на трубу… ¦ Pewnej nocy Salem wspiął się na dach, potem na komin… ¦ Bir gece Salem çatıya, sonra bacaya tırmanmış…
+… puis tout en haut du grand érable. ¦ …а потом на самую верхушку большого клёна. ¦ …a potem na sam czubek wielkiego klonu. ¦ … sonra da büyük akçaağacın en tepesine.
+La Lune semblait si proche ! Salem tendit la patte… ¦ Луна казалась такой близкой! Салем протянул лапу… ¦ Księżyc wydawał się tak blisko! Salem wyciągnął łapkę… ¦ Ay ne kadar yakın görünüyormuş! Salem patisini uzatmış…
+Mais une chouette passa : « Hou-hou, petit chat, la Lune est bien plus loin ! » ¦ Но мимо пролетала сова: «Угу-угу, котик, Луна гораздо дальше!» ¦ Ale przeleciała sowa: „Hu-hu, kotku, Księżyc jest dużo dalej!” ¦ Ama bir baykuş geçmiş: “Huu huu, küçük kedi, Ay çok daha uzakta!”
+Salem redescendit, un peu déçu. ¦ Салем спустился, немного расстроенный. ¦ Salem zszedł na dół, trochę rozczarowany. ¦ Salem biraz üzülerek aşağı inmiş.
+Dans la cuisine, quelqu’un avait laissé… un bol de lait tout rond. ¦ А на кухне кто-то оставил… совсем круглую миску молока. ¦ W kuchni ktoś zostawił… okrąglutką miskę mleka. ¦ Mutfakta biri… yusyuvarlak bir kâse süt bırakmış.
+Salem but son lait, ronronna, et s’endormit au clair de lune. ¦ Салем выпил молоко, замурлыкал и уснул при лунном свете. ¦ Salem wypił mleko, zamruczał i zasnął w blasku księżyca. ¦ Salem sütünü içmiş, mırlamış ve ay ışığında uyuyakalmış.
+Fin. Touche le livre pour recommencer. ¦ Конец. Коснись книги, чтобы начать сначала. ¦ Koniec. Dotknij książki, by zacząć od nowa. ¦ Son. Yeniden başlamak için kitaba dokun.
+33 TOURS ¦ 33 ОБОРОТА ¦ 33 OBROTY ¦ 33 DEVİR
+STÉRÉO ¦ СТЕРЕО ¦ STEREO ¦ STEREO
+RÉSERVE ¦ СКЛАД ¦ MAGAZYN ¦ DEPO
+Les Étoiles ¦ Звёзды ¦ Gwiazdy ¦ Yıldızlar
+Aquarium des Abysses ¦ Аквариум «Бездна» ¦ Akwarium Głębin ¦ Derinlikler Akvaryumu
+les méduses, la forêt de varech, le récif ¦ медузы, лес водорослей, риф ¦ meduzy, las wodorostów, rafa ¦ denizanaları, yosun ormanı, resif
+passe sous le tunnel de verre : les raies et les requins au-dessus de toi ¦ пройди по стеклянному тоннелю: над тобой скаты и акулы ¦ przejdź szklanym tunelem: nad tobą płaszczki i rekiny ¦ cam tünelden geç: üstünde vatozlar ve köpek balıkları
+au bout, la grande baie et le requin-baleine ¦ в конце — большое окно и китовая акула ¦ na końcu wielka szyba i rekin wielorybi ¦ sonda büyük cam ve balina köpek balığı
+commande un bol fumant ¦ закажи дымящуюся миску ¦ zamów parującą miskę ¦ dumanı tüten bir kâse sipariş et
+arrière ¦ назад ¦ w tył ¦ geri
+vrillé ¦ с винтом ¦ ze śrubą ¦ burgulu
+la ville s’anime… ¦ город оживает… ¦ miasto budzi się do życia… ¦ şehir canlanıyor…
