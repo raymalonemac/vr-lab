@@ -30,7 +30,8 @@
 import { familyThings } from './pluuume-family.js';
 import { block, softBox, soften } from './soft.js';
 import { dogs } from './beasts.js';
-import { HAND as ON_PHONE, OLD } from './lean.js';
+import { HAND as ON_PHONE, OLD, HEADSET2 } from './lean.js';
+import { gather } from './gather.js';
 import { envData, envTexture } from './photo.js';
 import { lineBag, LINES } from './pluuume-lines.js';
 import { pluuumeIn, allOf } from './pluuume-langues.js';
@@ -371,7 +372,7 @@ export function mount({ THREE, scene, camera, leave, low = false, net = null, st
   const RS = trackCurve.getSpacedPoints(2400), _t = new THREE.Vector3(), _n = new THREE.Vector3();
   [-1, 1].forEach(side => {
     const off = RS.map((p, i) => { trackCurve.getTangentAt(i / 2400, _t); _n.set(-_t.z, 0, _t.x).normalize(); return p.clone().addScaledVector(_n, side * .045).setY(p.y + .02); });
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off, true), 2400, .008, 5, true), railMat));
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off, true), HEADSET2 ? 900 : 2400, .008, 5, true), railMat));
   });
   const nSl = Math.floor(trackCurve.getLength() / .1);
   const sleepers = new THREE.InstancedMesh(block(THREE, .16, .015, .035), sleeperMat, nSl);
@@ -1976,8 +1977,9 @@ const aDoor = (dz, dcol, words, go) => {
   let back = false, backSpot = false, seenMenu = false;
   const START = { x: 2.3, z: 2.3 };   /* on the rug, the presents in front of her */
   START.yaw = Math.atan2(START.x - TREE.group.position.x, START.z - TREE.group.position.z);
+  const LEAN = gather(THREE, scene, group, { skip: pickables });   /* on the Quest 2: what never moves is drawn in one go */
   const api = {
-    group,
+    group, gathered: LEAN,
     /* back from the dressing room: the middle of the room, facing the presents */
     get start() { return backSpot ? { x: 0, z: 0, yaw: Math.atan2(-TREE.group.position.x, -TREE.group.position.z) } : START; },
     comingBack() { back = true; backSpot = true; setTimeout(() => { backSpot = false; }, 4000); },
@@ -1991,7 +1993,7 @@ const aDoor = (dz, dcol, words, go) => {
        the lab then neither turns the view nor walks while it moves */
     drawsAt: ray => !!((active && (hitOn(paneMesh, ray) || (MAZE.visible && hitOn(mazeBoard, ray)))) || COLOR.drawsAt(ray)),
     console: pickables,
-    update,
+    update: (...a) => { update(...a); LEAN.tick(); },
     arm: async () => {
       try { engine(); if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); } catch (_) {}
       try { GA.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; GA.play().catch(() => {}); } catch (_) {}

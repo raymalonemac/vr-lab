@@ -8,14 +8,14 @@
 import { HEADSET2 } from './lean.js';
 let S = null; if (HEADSET2) try { const m = await import('./lib/meshopt_simplifier.module.js'); await m.MeshoptSimplifier.ready; S = m.MeshoptSimplifier; } catch (_) { S = null; }
 const done = new WeakMap(), ROOM = 26000;
-export function lighter(THREE, g, times) {
+export function lighter(THREE, g, times, room = ROOM) {
   if (!S || !g || !g.attributes.position || !g.attributes.normal) return g; const P = g.attributes.position, tri = (g.index ? g.index.count : P.count) / 3, all = tri * times; if (all < 22000 || tri < 300) return g;
-  const share = Math.max(.2, Math.pow(ROOM / all, .75)), old = done.get(g); if (old && old.share <= share * 1.3) return old.geo;
+  const share = Math.max(.2, Math.pow(room / all, .75)), old = done.get(g); if (old && old.share <= share * 1.3) return old.geo;
   try { const names = Object.keys(g.attributes), A = names.map(n => g.attributes[n]); if (A.some(a => a.isInterleavedBufferAttribute)) return g;
     /* the corners that are the same in every way are one */
     const at = new Map(), from = [], remap = new Uint32Array(P.count); for (let i = 0; i < P.count; i++) { let k = ''; for (const a of A) for (let c = 0; c < a.itemSize; c++) k += Math.round(a.array[i * a.itemSize + c] * (a === P ? 20000 : 60)) + ','; let j = at.get(k); if (j === undefined) { at.set(k, j = from.length); from.push(i); } remap[i] = j; }
     const n = from.length, I = new Uint32Array(tri * 3); for (let i = 0; i < I.length; i++) I[i] = remap[g.index ? g.index.array[i] : i];
-    const pos = new Float32Array(n * 3), N = g.attributes.normal, C = g.attributes.color, w = C ? 6 : 3, at2 = new Float32Array(n * w); from.forEach((s, i) => { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = P.array[s * 3 + c]; at2[i * w + c] = N.array[s * N.itemSize + c]; if (C) at2[i * w + 3 + c] = C.array[s * C.itemSize + c]; } });
+    const pos = new Float32Array(n * 3), N = g.attributes.normal, C = g.attributes.color, w = C ? 6 : 3, one = a => a && a.normalized ? 1 / (2 ** (a.array.BYTES_PER_ELEMENT * 8 - (/^Int/.test(a.array.constructor.name) ? 1 : 0)) - 1) : 1, nN = one(N), nC = one(C), at2 = new Float32Array(n * w); from.forEach((s, i) => { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = P.array[s * 3 + c]; at2[i * w + c] = N.array[s * N.itemSize + c] * nN; if (C) at2[i * w + 3 + c] = C.array[s * C.itemSize + c] * nC; } });
     const [out] = S.simplifyWithAttributes(I, pos, 3, at2, w, C ? [.35, .35, .35, .9, .9, .9] : [.35, .35, .35], null, Math.floor(tri * share) * 3, .06, ['Permissive', 'Prune']);
     if (!out || out.length < 60 || out.length > I.length * .92) return g;
     const used = new Map(), keep = [], ix = new Uint32Array(out.length); for (let i = 0; i < out.length; i++) { let j = used.get(out[i]); if (j === undefined) { used.set(out[i], j = keep.length); keep.push(from[out[i]]); } ix[i] = j; }
