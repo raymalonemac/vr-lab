@@ -115,9 +115,9 @@ Ouvre le cadeau avec ton prénom ! ¦ Открой подарок со свои�
 Ouvre un cadeau pour jouer ! ¦ Открой подарок, чтобы поиграть! ¦ Otwórz prezent, żeby się pobawić! ¦ Oynamak için bir hediye aç!
 Ouvre un cadeau, {} ! ¦ Открой подарок, {}! ¦ Otwórz prezent, {}! ¦ Bir hediye aç, {}!
 C’est Noël ! ¦ Рождество настало! ¦ Są Święta! ¦ Noel geldi!
-Encore {} dodo avant Noël ¦ Ещё {} сон до Рождества ¦ Jeszcze {} spanie do Świąt ¦ Noel’e {} uyku kaldı
-Encore {} dodos avant Noël ¦ Ещё {} сна до Рождества ¦ Jeszcze {} spania do Świąt ¦ Noel’e {} uyku kaldı
-dodos ¦ сна ¦ spania ¦ uyku
+Encore {} dodo avant Noël ¦ Ещё {} сон до Рождества ¦ Jeszcze {} noc do Świąt ¦ Noel’e {} uyku kaldı
+Encore {} dodos avant Noël ¦ Ещё {} снов до Рождества ¦ Jeszcze {} nocy do Świąt ¦ Noel’e {} uyku kaldı
+dodos ¦ снов ¦ nocy ¦ uyku
 Ils sont cachés autour de toi, ¦ Они спрятаны вокруг тебя, ¦ Są schowane dookoła ciebie, ¦ Etrafına saklandılar,
 pas sur le tableau ! ¦ а не на доске! ¦ nie na tablicy! ¦ tahtada değil!
 Attrape les lettres : ¦ Лови буквы: ¦ Łap litery: ¦ Harfleri yakala:

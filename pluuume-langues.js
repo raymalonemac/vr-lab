@@ -6,61 +6,61 @@
    the game can say has its recording), and the words of the word games, which
    are each language's own. Words that are only written: tools/lang/13-pluuume.txt.
    --------------------------------------------------------------------------- */
-const K = ['en', 'es', 'zh', 'ja'];
-const T = s => { const out = { en: [], es: [], zh: [], ja: [] }; for (const l of s.trim().split('\n')) l.split('¦').forEach((x, i) => out[K[i]].push(x.trim())); return out; };
+const K = ['en', 'es', 'zh', 'ja', 'ru', 'pl', 'tr'];
+const T = s => { const out = { en: [], es: [], zh: [], ja: [], ru: [], pl: [], tr: [] }; for (const l of s.trim().split('\n')) l.split('¦').forEach((x, i) => out[K[i]].push(x.trim())); return out; };
 const SETS = {
-  praise: T(`Well done! ¦ ¡Muy bien! ¦ 做得好！ ¦ よくできました！
-Yes! That's exactly right! ¦ ¡Sí! ¡Eso es exactamente! ¦ 对！完全正确！ ¦ そう！大正解！
-You found it! ¦ ¡Lo encontraste! ¦ 你找到了！ ¦ 見つけたね！
-Great job! ¦ ¡Buen trabajo! ¦ 真厉害！ ¦ すごいね！
-Magnificent! ¦ ¡Magnífico! ¦ 太漂亮了！ ¦ すばらしい！
-Now that's magic! ¦ ¡Eso sí que es magia! ¦ 这就是魔法！ ¦ これぞ魔法だね！
-The elves are dancing with joy! ¦ ¡Los duendes bailan de alegría! ¦ 小精灵高兴得跳舞了！ ¦ 妖精たちが喜んで踊ってるよ！
-Your head is full of stars! ¦ ¡Tienes la cabeza llena de estrellas! ¦ 你的脑袋里全是星星！ ¦ きみの頭は星でいっぱいだね！
-I knew you would find it! ¦ ¡Sabía que lo encontrarías! ¦ 我就知道你能找到！ ¦ きっとできると思ってたよ！
-Wow, so quick! ¦ ¡Guau, qué rapidez! ¦ 哇，好快！ ¦ わあ、はやい！
-High five! ¦ ¡Choca esos cinco! ¦ 击个掌！ ¦ ハイタッチ！
-Hooray! ¦ ¡Hurra! ¦ 太棒了！ ¦ やったね！`),
-  streak: T(`Another one! Nothing can stop you! ¦ ¡Otra más! ¡Nada te detiene! ¦ 又对了！谁也挡不住你！ ¦ また正解！もう止まらないね！
-What a streak! ¦ ¡Qué racha! ¦ 连续答对，真棒！ ¦ 連続正解だね！
-You are on fire! ¦ ¡Estás en racha! ¦ 你太厉害了！ ¦ 絶好調だね！
-One star after another! ¦ ¡Una estrella tras otra! ¦ 一颗又一颗星星！ ¦ 星がどんどんふえるよ！`),
-  after_try: T(`You kept trying, and you did it! ¦ ¡Seguiste intentando y lo lograste! ¦ 你坚持尝试，成功了！ ¦ あきらめないで、できたね！
-Bravo for not giving up! ¦ ¡Bravo por no rendirte! ¦ 没有放弃，真棒！ ¦ がんばったね、えらい！
-There it is! You got it! ¦ ¡Ahí está! ¡Lo tienes! ¦ 就是它！你答对了！ ¦ それだよ！できたね！
-Trying again is how we learn! ¦ ¡Intentarlo otra vez es como se aprende! ¦ 再试一次就是学习！ ¦ もう一度やるのが、学ぶってことだよ！`),
-  encourage: T(`Almost! Try again. ¦ ¡Casi! Prueba otra vez. ¦ 差一点！再试一次。 ¦ おしい！もう一度やってみよう。
-Not quite. Take your time. ¦ No del todo. Tómate tu tiempo. ¦ 还不对。慢慢来。 ¦ ちょっとちがうよ。ゆっくりでいいよ。
-Oops! You can do it. ¦ ¡Uy! Tú puedes. ¦ 哎呀！你可以的。 ¦ おっと！きみならできるよ。
-That's all right, look again. ¦ No pasa nada, mira otra vez. ¦ 没关系，再看看。 ¦ だいじょうぶ、もう一度見てみて。
-Mistakes help us grow. One more try! ¦ Los errores nos ayudan a crecer. ¡Otra vez! ¦ 错误帮我们成长。再来一次！ ¦ まちがえても平気。もう一回！`),
-  hint: T(`Look, something is glowing! ¦ ¡Mira, algo brilla! ¦ 看，有东西在发光！ ¦ 見て、何か光ってるよ！
-I'm lighting the way for you. ¦ Te ilumino el camino. ¦ 我给你照亮。 ¦ 光で教えてあげるね。
-Follow the light! ¦ ¡Sigue la luz! ¦ 跟着光走！ ¦ 光についていって！`),
-  round3: T(`Bravo! A perfect round! ¦ ¡Bravo! ¡Una ronda perfecta! ¦ 太棒了！完美的一轮！ ¦ やった！パーフェクト！
-Amazing! You got everything! ¦ ¡Increíble! ¡Lo acertaste todo! ¦ 了不起！全都对了！ ¦ すごい！ぜんぶできたね！
-Santa must have seen that! ¦ ¡Papá Noel seguro que lo vio! ¦ 圣诞老人一定看到了！ ¦ サンタさんもきっと見てたよ！`),
-  round2: T(`Lovely round! ¦ ¡Qué buena ronda! ¦ 很棒的一轮！ ¦ いい感じだったね！
-Good work, the tree is proud of you! ¦ ¡Buen trabajo, el árbol está orgulloso! ¦ 做得好，圣诞树为你骄傲！ ¦ よくがんばったね、ツリーもうれしそう！`),
-  round1: T(`You finished the round, bravo! ¦ ¡Terminaste la ronda, bravo! ¦ 你完成了这一轮，真棒！ ¦ さいごまでできたね、えらい！
-You tried hard, and that counts! ¦ ¡Te esforzaste, y eso cuenta! ¦ 你很努力，这最重要！ ¦ がんばったことが大事だよ！`),
-  levelup: T(`You have reached the next level! ¦ ¡Has subido de nivel! ¦ 你升级了！ ¦ つぎのレベルに上がったよ！
-Now it gets a little harder. You are ready! ¦ Ahora es un poco más difícil. ¡Estás listo! ¦ 现在会难一点。你准备好了！ ¦ これから少しむずかしくなるよ。きみならできる！`),
-  leveldown: T(`Let's go a little more gently. ¦ Vamos un poco más suave. ¦ 我们慢一点来。 ¦ 少しゆっくりいこうね。
-A little practice, and you'll be back up in no time. ¦ Un poco de práctica y volverás a subir. ¦ 练一练，很快就会再升上去。 ¦ 少し練習すれば、すぐまた上がれるよ。`),
-  greet: T(`Hello! I'm so happy to see you! ¦ ¡Hola! ¡Qué alegría verte! ¦ 你好！见到你真高兴！ ¦ こんにちは！会えてうれしいよ！
-You are back! Shall we play? ¦ ¡Has vuelto! ¿Jugamos? ¦ 你回来啦！我们玩吧？ ¦ おかえり！遊ぼうか？
-Open a present, I'm curious! ¦ ¡Abre un regalo, tengo curiosidad! ¦ 打开一个礼物吧，我好奇！ ¦ プレゼントをあけて、わくわくするね！
-The tree was waiting for you. ¦ El árbol te estaba esperando. ¦ 圣诞树在等你呢。 ¦ ツリーがきみを待ってたよ。`),
-  tickle: T(`Hee hee, that tickles! ¦ ¡Ji, ji, me haces cosquillas! ¦ 嘻嘻，好痒！ ¦ ひひひ、くすぐったい！
-I'm a sloth. I do everything slowly. ¦ Soy un perezoso. Lo hago todo despacio. ¦ 我是树懒，做什么都慢慢的。 ¦ ぼくはナマケモノ。なんでもゆっくりだよ。
-Oh! You woke me up! ¦ ¡Oh! ¡Me despertaste! ¦ 哦！你把我叫醒了！ ¦ あっ！起こされちゃった！
-My wand is full of stars. ¦ Mi varita está llena de estrellas. ¦ 我的魔杖里全是星星。 ¦ ぼくのつえは星でいっぱいだよ。
-Do you want a hug? ¦ ¿Quieres un abrazo? ¦ 要抱抱吗？ ¦ ぎゅーってする？`),
-  abby: T(`Woof! Abby says hello! ¦ ¡Guau! ¡Abby te saluda! ¦ 汪！Abby 向你问好！ ¦ ワン！アビーがこんにちはって！
-Abby is wagging her tail! ¦ ¡Abby mueve la cola! ¦ Abby 在摇尾巴！ ¦ アビーがしっぽをふってるよ！
-Woof! Abby is proud of you! ¦ ¡Guau! ¡Abby está orgullosa de ti! ¦ 汪！Abby 为你骄傲！ ¦ ワン！アビーもうれしそう！
-Abby would like a biscuit. ¦ Abby quiere una galleta. ¦ Abby 想吃饼干。 ¦ アビーはクッキーがほしいみたい。`) };
+  praise: T(`Well done! ¦ ¡Muy bien! ¦ 做得好！ ¦ よくできました！ ¦ Молодец! ¦ Brawo! ¦ Aferin!
+Yes! That's exactly right! ¦ ¡Sí! ¡Eso es exactamente! ¦ 对！完全正确！ ¦ そう！大正解！ ¦ Да! Именно так! ¦ Tak! Dokładnie tak! ¦ Evet! Tam da öyle!
+You found it! ¦ ¡Lo encontraste! ¦ 你找到了！ ¦ 見つけたね！ ¦ Вот оно, нашлось! ¦ Znalazło się! ¦ İşte buldun!
+Great job! ¦ ¡Buen trabajo! ¦ 真厉害！ ¦ すごいね！ ¦ Отличная работа! ¦ Świetna robota! ¦ Harika iş!
+Magnificent! ¦ ¡Magnífico! ¦ 太漂亮了！ ¦ すばらしい！ ¦ Великолепно! ¦ Wspaniale! ¦ Muhteşem!
+Now that's magic! ¦ ¡Eso sí que es magia! ¦ 这就是魔法！ ¦ これぞ魔法だね！ ¦ Вот это магия! ¦ To dopiero magia! ¦ İşte buna sihir denir!
+The elves are dancing with joy! ¦ ¡Los duendes bailan de alegría! ¦ 小精灵高兴得跳舞了！ ¦ 妖精たちが喜んで踊ってるよ！ ¦ Эльфы пляшут от радости! ¦ Elfy tańczą z radości! ¦ Elfler sevinçten dans ediyor!
+Your head is full of stars! ¦ ¡Tienes la cabeza llena de estrellas! ¦ 你的脑袋里全是星星！ ¦ きみの頭は星でいっぱいだね！ ¦ Твоя голова полна звёзд! ¦ Twoja głowa jest pełna gwiazd! ¦ Kafan yıldız dolu!
+I knew you would find it! ¦ ¡Sabía que lo encontrarías! ¦ 我就知道你能找到！ ¦ きっとできると思ってたよ！ ¦ Я так и знал, что получится! ¦ Wiedziałem, że się uda! ¦ Başaracağını biliyordum!
+Wow, so quick! ¦ ¡Guau, qué rapidez! ¦ 哇，好快！ ¦ わあ、はやい！ ¦ Ух ты, как быстро! ¦ Ojej, ale szybko! ¦ Vay, ne kadar hızlı!
+High five! ¦ ¡Choca esos cinco! ¦ 击个掌！ ¦ ハイタッチ！ ¦ Дай пять! ¦ Przybij piątkę! ¦ Çak bir beşlik!
+Hooray! ¦ ¡Hurra! ¦ 太棒了！ ¦ やったね！ ¦ Ура! ¦ Hurra! ¦ Yaşasın!`),
+  streak: T(`Another one! Nothing can stop you! ¦ ¡Otra más! ¡Nada te detiene! ¦ 又对了！谁也挡不住你！ ¦ また正解！もう止まらないね！ ¦ И ещё одна! Тебя не остановить! ¦ I jeszcze raz! Nic cię nie zatrzyma! ¦ Bir tane daha! Seni kimse durduramaz!
+What a streak! ¦ ¡Qué racha! ¦ 连续答对，真棒！ ¦ 連続正解だね！ ¦ Вот это серия! ¦ Ale seria! ¦ Ne seri ama!
+You are on fire! ¦ ¡Estás en racha! ¦ 你太厉害了！ ¦ 絶好調だね！ ¦ Ты сегодня в ударе! ¦ Jesteś w formie! ¦ Bugün formundasın!
+One star after another! ¦ ¡Una estrella tras otra! ¦ 一颗又一颗星星！ ¦ 星がどんどんふえるよ！ ¦ Звезда за звездой! ¦ Gwiazda za gwiazdą! ¦ Yıldız üstüne yıldız!`),
+  after_try: T(`You kept trying, and you did it! ¦ ¡Seguiste intentando y lo lograste! ¦ 你坚持尝试，成功了！ ¦ あきらめないで、できたね！ ¦ Попытка за попыткой — и получилось! ¦ Próba za próbą — i się udało! ¦ Dene dene, sonunda oldu!
+Bravo for not giving up! ¦ ¡Bravo por no rendirte! ¦ 没有放弃，真棒！ ¦ がんばったね、えらい！ ¦ Браво, что не сдаёшься! ¦ Brawo, że się nie poddajesz! ¦ Pes etmediğin için bravo!
+There it is! You got it! ¦ ¡Ahí está! ¡Lo tienes! ¦ 就是它！你答对了！ ¦ それだよ！できたね！ ¦ Вот оно! Получилось! ¦ O to chodzi! Udało się! ¦ İşte bu! Oldu!
+Trying again is how we learn! ¦ ¡Intentarlo otra vez es como se aprende! ¦ 再试一次就是学习！ ¦ もう一度やるのが、学ぶってことだよ！ ¦ Пробовать ещё раз — так и учатся! ¦ Próbować jeszcze raz — tak się uczymy! ¦ Yeniden denemek, öğrenmek demektir!`),
+  encourage: T(`Almost! Try again. ¦ ¡Casi! Prueba otra vez. ¦ 差一点！再试一次。 ¦ おしい！もう一度やってみよう。 ¦ Почти! Попробуй ещё раз. ¦ Prawie! Spróbuj jeszcze raz. ¦ Az kaldı! Bir daha dene.
+Not quite. Take your time. ¦ No del todo. Tómate tu tiempo. ¦ 还不对。慢慢来。 ¦ ちょっとちがうよ。ゆっくりでいいよ。 ¦ Не совсем. Не торопись. ¦ Nie całkiem. Nie spiesz się. ¦ Tam değil. Acele etme.
+Oops! You can do it. ¦ ¡Uy! Tú puedes. ¦ 哎呀！你可以的。 ¦ おっと！きみならできるよ。 ¦ Ой! У тебя получится. ¦ Ups! Dasz radę. ¦ Hoppa! Sen yaparsın.
+That's all right, look again. ¦ No pasa nada, mira otra vez. ¦ 没关系，再看看。 ¦ だいじょうぶ、もう一度見てみて。 ¦ Ничего страшного, посмотри ещё раз. ¦ Nic się nie stało, popatrz jeszcze raz. ¦ Önemli değil, bir daha bak.
+Mistakes help us grow. One more try! ¦ Los errores nos ayudan a crecer. ¡Otra vez! ¦ 错误帮我们成长。再来一次！ ¦ まちがえても平気。もう一回！ ¦ Ошибки помогают расти. Ещё разок! ¦ Błędy pomagają rosnąć. Jeszcze raz! ¦ Hatalar bizi büyütür. Bir kez daha!`),
+  hint: T(`Look, something is glowing! ¦ ¡Mira, algo brilla! ¦ 看，有东西在发光！ ¦ 見て、何か光ってるよ！ ¦ Смотри, что-то светится! ¦ Popatrz, coś świeci! ¦ Bak, bir şey parlıyor!
+I'm lighting the way for you. ¦ Te ilumino el camino. ¦ 我给你照亮。 ¦ 光で教えてあげるね。 ¦ Я свечу тебе дорогу. ¦ Oświetlam ci drogę. ¦ Sana yolu aydınlatıyorum.
+Follow the light! ¦ ¡Sigue la luz! ¦ 跟着光走！ ¦ 光についていって！ ¦ Иди за светом! ¦ Idź za światłem! ¦ Işığı takip et!`),
+  round3: T(`Bravo! A perfect round! ¦ ¡Bravo! ¡Una ronda perfecta! ¦ 太棒了！完美的一轮！ ¦ やった！パーフェクト！ ¦ Браво! Идеальный круг! ¦ Brawo! Doskonała runda! ¦ Bravo! Kusursuz bir tur!
+Amazing! You got everything! ¦ ¡Increíble! ¡Lo acertaste todo! ¦ 了不起！全都对了！ ¦ すごい！ぜんぶできたね！ ¦ Невероятно! Всё верно! ¦ Niesamowite! Wszystko dobrze! ¦ İnanılmaz! Hepsi doğru!
+Santa must have seen that! ¦ ¡Papá Noel seguro que lo vio! ¦ 圣诞老人一定看到了！ ¦ サンタさんもきっと見てたよ！ ¦ Дед Мороз точно это видел! ¦ Mikołaj na pewno to widział! ¦ Noel Baba bunu mutlaka gördü!`),
+  round2: T(`Lovely round! ¦ ¡Qué buena ronda! ¦ 很棒的一轮！ ¦ いい感じだったね！ ¦ Хороший круг! ¦ Udana runda! ¦ Güzel bir tur!
+Good work, the tree is proud of you! ¦ ¡Buen trabajo, el árbol está orgulloso! ¦ 做得好，圣诞树为你骄傲！ ¦ よくがんばったね、ツリーもうれしそう！ ¦ Молодец, ёлка тобой гордится! ¦ Dobra robota, choinka jest z ciebie dumna! ¦ Aferin, ağaç seninle gurur duyuyor!`),
+  round1: T(`You finished the round, bravo! ¦ ¡Terminaste la ronda, bravo! ¦ 你完成了这一轮，真棒！ ¦ さいごまでできたね、えらい！ ¦ Круг пройден до конца, браво! ¦ Runda skończona, brawo! ¦ Turu bitirdin, bravo!
+You tried hard, and that counts! ¦ ¡Te esforzaste, y eso cuenta! ¦ 你很努力，这最重要！ ¦ がんばったことが大事だよ！ ¦ Старание — это самое главное! ¦ Starania się liczą! ¦ Çok çabaladın, önemli olan bu!`),
+  levelup: T(`You have reached the next level! ¦ ¡Has subido de nivel! ¦ 你升级了！ ¦ つぎのレベルに上がったよ！ ¦ Ты на следующем уровне! ¦ Jesteś na następnym poziomie! ¦ Sonraki seviyeye geçtin!
+Now it gets a little harder. You are ready! ¦ Ahora es un poco más difícil. ¡Estás listo! ¦ 现在会难一点。你准备好了！ ¦ これから少しむずかしくなるよ。きみならできる！ ¦ Теперь будет чуть труднее. Ты справишься! ¦ Teraz będzie trochę trudniej. Dasz radę! ¦ Şimdi biraz zorlaşıyor. Hazırsın!`),
+  leveldown: T(`Let's go a little more gently. ¦ Vamos un poco más suave. ¦ 我们慢一点来。 ¦ 少しゆっくりいこうね。 ¦ Давай помедленнее. ¦ Zróbmy to spokojniej. ¦ Biraz daha yavaş gidelim.
+A little practice, and you'll be back up in no time. ¦ Un poco de práctica y volverás a subir. ¦ 练一练，很快就会再升上去。 ¦ 少し練習すれば、すぐまた上がれるよ。 ¦ Немного тренировки — и снова поднимешься. ¦ Trochę ćwiczeń i znów pójdziesz w górę. ¦ Biraz alıştırma, hemen yine yükselirsin.`),
+  greet: T(`Hello! I'm so happy to see you! ¦ ¡Hola! ¡Qué alegría verte! ¦ 你好！见到你真高兴！ ¦ こんにちは！会えてうれしいよ！ ¦ Привет! Как я рад тебя видеть! ¦ Cześć! Tak się cieszę, że cię widzę! ¦ Merhaba! Seni gördüğüme çok sevindim!
+You are back! Shall we play? ¦ ¡Has vuelto! ¿Jugamos? ¦ 你回来啦！我们玩吧？ ¦ おかえり！遊ぼうか？ ¦ Ты снова здесь! Поиграем? ¦ Znowu jesteś! Pobawimy się? ¦ Yine geldin! Oynayalım mı?
+Open a present, I'm curious! ¦ ¡Abre un regalo, tengo curiosidad! ¦ 打开一个礼物吧，我好奇！ ¦ プレゼントをあけて、わくわくするね！ ¦ Открой подарок, мне так интересно! ¦ Otwórz prezent, jestem ciekawy! ¦ Bir hediye aç, çok merak ediyorum!
+The tree was waiting for you. ¦ El árbol te estaba esperando. ¦ 圣诞树在等你呢。 ¦ ツリーがきみを待ってたよ。 ¦ Ёлка тебя ждала. ¦ Choinka na ciebie czekała. ¦ Ağaç seni bekliyordu.`),
+  tickle: T(`Hee hee, that tickles! ¦ ¡Ji, ji, me haces cosquillas! ¦ 嘻嘻，好痒！ ¦ ひひひ、くすぐったい！ ¦ Хи-хи, щекотно! ¦ Chi chi, łaskocze! ¦ Hi hi, gıdıklanıyorum!
+I'm a sloth. I do everything slowly. ¦ Soy un perezoso. Lo hago todo despacio. ¦ 我是树懒，做什么都慢慢的。 ¦ ぼくはナマケモノ。なんでもゆっくりだよ。 ¦ Я ленивец. Я всё делаю медленно. ¦ Jestem leniwcem. Wszystko robię powoli. ¦ Ben bir tembel hayvanım. Her şeyi yavaş yaparım.
+Oh! You woke me up! ¦ ¡Oh! ¡Me despertaste! ¦ 哦！你把我叫醒了！ ¦ あっ！起こされちゃった！ ¦ Ой! Я проснулся! ¦ Och! Obudziłem się! ¦ Aa! Beni uyandırdın!
+My wand is full of stars. ¦ Mi varita está llena de estrellas. ¦ 我的魔杖里全是星星。 ¦ ぼくのつえは星でいっぱいだよ。 ¦ Моя палочка полна звёзд. ¦ Moja różdżka jest pełna gwiazd. ¦ Asam yıldız dolu.
+Do you want a hug? ¦ ¿Quieres un abrazo? ¦ 要抱抱吗？ ¦ ぎゅーってする？ ¦ Хочешь обнимашку? ¦ Chcesz przytulasa? ¦ Sarılmak ister misin?`),
+  abby: T(`Woof! Abby says hello! ¦ ¡Guau! ¡Abby te saluda! ¦ 汪！Abby 向你问好！ ¦ ワン！アビーがこんにちはって！ ¦ Гав! Эбби здоровается! ¦ Hau! Abby się wita! ¦ Hav! Abby merhaba diyor!
+Abby is wagging her tail! ¦ ¡Abby mueve la cola! ¦ Abby 在摇尾巴！ ¦ アビーがしっぽをふってるよ！ ¦ Эбби виляет хвостом! ¦ Abby macha ogonem! ¦ Abby kuyruğunu sallıyor!
+Woof! Abby is proud of you! ¦ ¡Guau! ¡Abby está orgullosa de ti! ¦ 汪！Abby 为你骄傲！ ¦ ワン！アビーもうれしそう！ ¦ Гав! Эбби тобой гордится! ¦ Hau! Abby jest z ciebie dumna! ¦ Hav! Abby seninle gurur duyuyor!
+Abby would like a biscuit. ¦ Abby quiere una galleta. ¦ Abby 想吃饼干。 ¦ アビーはクッキーがほしいみたい。 ¦ Abby хочет печенье. ¦ Abby chciałaby ciastko. ¦ Abby bir kurabiye istiyor.`) };
 
 /* numbers, in up to two pieces (hundreds, then the rest) */
 const H_ES = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'], Z = '零一二三四五六七八九';
@@ -68,12 +68,16 @@ const zh = n => n < 10 ? Z[n] : n < 20 ? '十' + (n > 10 ? Z[n - 10] : '') : Z[M
 const JA = ['ゼロ', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'], ja = n => n < 10 ? JA[n] : (n < 20 ? '' : JA[Math.floor(n / 10)]) + 'じゅう' + (n % 10 ? JA[n % 10] : ''), JH = ['', 'ひゃく', 'にひゃく', 'さんびゃく', 'よんひゃく', 'ごひゃく', 'ろっぴゃく', 'ななひゃく', 'はっぴゃく', 'きゅうひゃく'];
 const EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TE = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'], TS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
-const U = { en: n => n < 20 ? EN[n] : TE[Math.floor(n / 10)] + (n % 10 ? '-' + EN[n % 10] : ''), es: n => n < 30 ? ES[n] : TS[Math.floor(n / 10)] + (n % 10 ? ' y ' + ES[n % 10] : ''), zh, ja };
-const up = s => s.charAt(0).toUpperCase() + s.slice(1), dot = { en: '.', es: '.', zh: '。', ja: '。' };
-const num = l => n => { const h = Math.floor(n / 100), r = n % 100, u = U[l]; if (!h) return [up(u(r)) + dot[l]]; if (l === 'es') return r ? [up(H_ES[h]), up(u(r)) + '.'] : [h === 1 ? 'Cien.' : up(H_ES[h]) + '.']; if (l === 'en') return r ? [up(EN[h]) + ' hundred', up(u(r)) + '.'] : [up(EN[h]) + ' hundred.']; if (l === 'ja') return r ? [JH[h], ja(r) + '。'] : [JH[h] + '。']; return r ? [Z[h] + '百', (r < 10 ? '零' + Z[r] : r < 20 ? '一' + zh(r) : zh(r)) + '。'] : [Z[h] + '百。']; };
+const RU = ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'], TR_ = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'], H_RU = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+const PL = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć', 'jedenaście', 'dwanaście', 'trzynaście', 'czternaście', 'piętnaście', 'szesnaście', 'siedemnaście', 'osiemnaście', 'dziewiętnaście'], TP = ['', '', 'dwadzieścia', 'trzydzieści', 'czterdzieści', 'pięćdziesiąt', 'sześćdziesiąt', 'siedemdziesiąt', 'osiemdziesiąt', 'dziewięćdziesiąt'], H_PL = ['', 'sto', 'dwieście', 'trzysta', 'czterysta', 'pięćset', 'sześćset', 'siedemset', 'osiemset', 'dziewięćset'];
+const TU = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], TT = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+const U = { en: n => n < 20 ? EN[n] : TE[Math.floor(n / 10)] + (n % 10 ? '-' + EN[n % 10] : ''), es: n => n < 30 ? ES[n] : TS[Math.floor(n / 10)] + (n % 10 ? ' y ' + ES[n % 10] : ''), zh, ja,
+  ru: n => n < 20 ? RU[n] : TR_[Math.floor(n / 10)] + (n % 10 ? ' ' + RU[n % 10] : ''), pl: n => n < 20 ? PL[n] : TP[Math.floor(n / 10)] + (n % 10 ? ' ' + PL[n % 10] : ''), tr: n => n < 10 ? TU[n] : TT[Math.floor(n / 10)] + (n % 10 ? ' ' + TU[n % 10] : '') };
+const up = (s, l) => s.charAt(0).toLocaleUpperCase(l === 'tr' ? 'tr' : 'en') + s.slice(1), dot = { en: '.', es: '.', zh: '。', ja: '。', ru: '.', pl: '.', tr: '.' };
+const num = l => n => { const h = Math.floor(n / 100), r = n % 100, u = U[l]; if (!h) return [up(u(r), l) + dot[l]]; if (l === 'ru') return r ? [up(H_RU[h]), up(u(r)) + '.'] : [up(H_RU[h]) + '.']; if (l === 'pl') return r ? [up(H_PL[h]), up(u(r)) + '.'] : [up(H_PL[h]) + '.']; if (l === 'tr') return r ? [up(h === 1 ? 'yüz' : TU[h] + ' yüz', 'tr'), up(u(r), 'tr') + '.'] : [up(h === 1 ? 'yüz' : TU[h] + ' yüz', 'tr') + '.']; if (l === 'es') return r ? [up(H_ES[h]), up(u(r)) + '.'] : [h === 1 ? 'Cien.' : up(H_ES[h]) + '.']; if (l === 'en') return r ? [up(EN[h]) + ' hundred', up(u(r)) + '.'] : [up(EN[h]) + ' hundred.']; if (l === 'ja') return r ? [JH[h], ja(r) + '。'] : [JH[h] + '。']; return r ? [Z[h] + '百', (r < 10 ? '零' + Z[r] : r < 20 ? '一' + zh(r) : zh(r)) + '。'] : [Z[h] + '百。']; };
 
 /* the things that are counted, in the game's own order (its French plurals are the keys) */
-const THINGS = { tasses: ['mugs', 'tazas', '杯子', 'カップ'], cadeaux: ['presents', 'regalos', '礼物', 'プレゼント'], sapins: ['Christmas trees', 'árboles', '圣诞树', 'ツリー'], étoiles: ['stars', 'estrellas', '星星', '星'], biscuits: ['cookies', 'galletas', '饼干', 'クッキー'], rennes: ['reindeer', 'renos', '驯鹿', 'トナカイ'], cloches: ['bells', 'campanas', '铃铛', 'すず'], bonbons: ['sweets', 'caramelos', '糖果', 'キャンディー'], flocons: ['snowflakes', 'copos', '雪花', '雪の結晶'], chaussettes: ['socks', 'calcetines', '袜子', 'くつ下'], 'bonshommes de neige': ['snowmen', 'muñecos de nieve', '雪人', '雪だるま'] };
+const THINGS = { tasses: ['mugs', 'tazas', '杯子', 'カップ', 'кружки', 'kubki', 'kupalar'], cadeaux: ['presents', 'regalos', '礼物', 'プレゼント', 'подарки', 'prezenty', 'hediyeler'], sapins: ['Christmas trees', 'árboles', '圣诞树', 'ツリー', 'ёлки', 'choinki', 'Noel ağaçları'], étoiles: ['stars', 'estrellas', '星星', '星', 'звёздочки', 'gwiazdki', 'yıldızlar'], biscuits: ['cookies', 'galletas', '饼干', 'クッキー', 'печенья', 'ciastka', 'kurabiyeler'], rennes: ['reindeer', 'renos', '驯鹿', 'トナカイ', 'олени', 'renifery', 'ren geyikleri'], cloches: ['bells', 'campanas', '铃铛', 'すず', 'колокольчики', 'dzwoneczki', 'çıngıraklar'], bonbons: ['sweets', 'caramelos', '糖果', 'キャンディー', 'конфеты', 'cukierki', 'şekerler'], flocons: ['snowflakes', 'copos', '雪花', '雪の結晶', 'снежинки', 'płatki śniegu', 'kar taneleri'], chaussettes: ['socks', 'calcetines', '袜子', 'くつ下', 'носки', 'skarpety', 'çoraplar'], 'bonshommes de neige': ['snowmen', 'muñecos de nieve', '雪人', '雪だるま', 'снеговики', 'bałwanki', 'kardan adamlar'] };
 const FE = new Set(['tazas', 'estrellas', 'galletas', 'campanas']);
 const S = {
   en: { find: p => `Find all the ${p} around you, and touch them. We count together!`, howmany: p => `How many ${p} did you put in the box?`, plus: (a, b) => `How much is ${EN[a] || U.en(a)} plus ${U.en(b)}?`, makes: n => `That makes ${U.en(n)}!`, look: p => `Look at the ${p}! They are coming together.`, there: a => `There are ${U.en(a)}. Oh! Here comes Abby!`, ate: b => `Yum! Abby ate ${U.en(b)}!`, left: 'How many are left?',
@@ -91,7 +95,19 @@ const S = {
   ja: { find: p => `まわりにある${p}をぜんぶ見つけて、さわってね。いっしょに数えよう！`, howmany: p => `箱に${p}をいくつ入れたかな？`, plus: (a, b) => `${ja(a)}たす${ja(b)}はいくつ？`, makes: n => `${ja(n)}になるよ！`, look: p => `${p}を見て！いっしょになるよ。`, there: a => `${ja(a)}こあるよ。あっ！アビーが来た！`, ate: b => `もぐもぐ！アビーが${ja(b)}こ食べちゃった！`, left: 'のこりはいくつ？',
     globe: 'スノードームを見て！これと同じ文字をぜんぶつかまえてね：', not: 'それはちがう文字だよ。ボードを見てね！', order: 'ことばを聞いて、じゅんばんに汽車にのせてね！', spell: 'このことばを書こう。文字をじゅんばんに汽車にのせてね！', missing: 'たりない文字はどれ？汽車にのせてね！', trace: '窓の霜をなぞってね。緑の点からはじめて、やじるしについていって！', traceL: '文字をなぞってね。緑の点からスタート！', mirror: '鏡みたいに！色をえらんで、おしながら反対がわをかいてね。小さな点を通ってね！',
     maze: n => `アビーはおなかがぺこぺこ！魔法の指で迷路をあんないして、骨を${ja(n)}こひろって、プレゼントまで行こう！`, bones: n => `アビーの骨があと${ja(n)}こたりないよ！`, thanks: 'ワン！ありがとう、プレゼントを見つけてくれたね！', total: ['ケーキはいくつに切れているかな？', 'チョコはいくつに分かれているかな？'], pink: 'ピンクはいくつあるかな？', color: { 2: '半分をぬってね！', 3: '三分の一をぬってね！', 4: '四分の一をぬってね！' }, over: 'おっと、多すぎるよ！さわると消せるよ。', which: { 2: '半分のケーキはどれ？ふたつのうちのひとつ。', 3: '三分の一のケーキはどれ？みっつのうちのひとつ。', 4: '四分の一のケーキはどれ？よっつのうちのひとつ。' },
-    write: 'よく聞いて、この数を書いてね：', again: 'おしい！もう一度聞いてね：', stars: n => `星を${ja(n)}こもらったよ！`, ball: 'ツリーの新しいかざりを見て！', sleeps: 'かい寝たらクリスマス！', xmas: 'クリスマスだよ！', coins: 'まいのコインが入ってるよ！', mug: 'かわいいカップだね！' } };
+    write: 'よく聞いて、この数を書いてね：', again: 'おしい！もう一度聞いてね：', stars: n => `星を${ja(n)}こもらったよ！`, ball: 'ツリーの新しいかざりを見て！', sleeps: 'かい寝たらクリスマス！', xmas: 'クリスマスだよ！', coins: 'まいのコインが入ってるよ！', mug: 'かわいいカップだね！' },
+  ru: { find: p => `Вокруг тебя спрятаны ${p}. Найди их все и потрогай. Посчитаем вместе!`, howmany: p => `Теперь посчитай: ${p} в коробке. Сколько их?`, plus: (a, b) => `Сколько будет ${U.ru(a)} плюс ${U.ru(b)}?`, makes: n => `Получается ${U.ru(n)}!`, look: p => `Смотри: ${p}! Они собираются вместе.`, there: a => `Их ${U.ru(a)}. Ой! А вот и Эбби!`, ate: b => `Ням! Эбби съела ${U.ru(b)}!`, left: 'Сколько осталось?',
+    globe: 'Посмотри в снежный шар! Поймай все такие же буквы, как эта:', not: 'Осторожно, это другая буква. Посмотри на доску!', order: 'Послушай слово, а потом поставь кусочки в поезд по порядку!', spell: 'Напиши это слово. Поставь буквы в поезд по порядку!', missing: 'Какой буквы не хватает? Поставь её в поезд!', trace: 'Обведи это на инее на окне. Начни с зелёной точки и иди по стрелке!', traceL: 'Обведи букву. Начни с зелёной точки!', mirror: 'Как в зеркале! Выбери цвет, нажми и нарисуй вторую половинку. Проходи по точкам!',
+    maze: n => `Эбби проголодалась! Волшебным пальцем проведи её по лабиринту: собери косточки, их ${U.ru(n)}, и иди к подарку!`, bones: n => `Эбби ждёт ещё косточки — ${U.ru(n)}!`, thanks: 'Гав! Спасибо, мой подарок нашёлся!', total: ['На сколько кусочков разрезан торт?', 'На сколько кусочков разделена шоколадка?'], pink: 'Сколько кусочков розовых?', color: { 2: 'Закрась половину!', 3: 'Закрась треть!', 4: 'Закрась четверть!' }, over: 'Ой, слишком много! Коснись кусочка, чтобы его убрать.', which: { 2: 'На каком торте половина? Один кусочек из двух.', 3: 'На каком торте треть? Один кусочек из трёх.', 4: 'На каком торте четверть? Один кусочек из четырёх.' },
+    write: 'Послушай и напиши это число:', again: 'Почти! Послушай ещё раз:', stars: n => n === 1 ? 'Ты получаешь одну звёздочку!' : `Ты получаешь ${n === 2 ? 'две' : U.ru(n)} звёздочки!`, ball: 'Посмотри на свой новый шарик на ёлке!', sleeps: 'снов до Рождества!', xmas: 'Рождество настало!', coins: 'монет в банке!', mug: 'Какая красивая кружка!' },
+  pl: { find: p => `Wokół ciebie schowane są ${p}. Znajdź je wszystkie i dotknij. Liczymy razem!`, howmany: p => `Teraz policz: ${p} w pudełku. Ile ich jest?`, plus: (a, b) => `Ile to jest ${U.pl(a)} plus ${U.pl(b)}?`, makes: n => `Wychodzi ${U.pl(n)}!`, look: p => `Popatrz: ${p}! Zbierają się razem.`, there: a => `Jest ich ${U.pl(a)}. Och! Idzie Abby!`, ate: b => `Mniam! Abby zjadła ${U.pl(b)}!`, left: 'Ile zostało?',
+    globe: 'Zajrzyj do kuli śnieżnej! Złap wszystkie litery takie jak ta:', not: 'Uwaga, to inna litera. Popatrz na tablicę!', order: 'Posłuchaj słowa, a potem ułóż kawałki w pociągu po kolei!', spell: 'Napisz to słowo. Ułóż litery w pociągu po kolei!', missing: 'Której litery brakuje? Włóż ją do pociągu!', trace: 'Nakreśl to na szronie na szybie. Zacznij od zielonej kropki i idź za strzałką!', traceL: 'Nakreśl literę. Zacznij od zielonej kropki!', mirror: 'Jak w lustrze! Wybierz kolor, naciśnij i narysuj drugą połowę. Przejdź po kropkach!',
+    maze: n => `Abby jest głodna! Magicznym palcem przeprowadź ją przez labirynt: zbierz kości, jest ich ${U.pl(n)}, a potem idź do prezentu!`, bones: n => `Abby czeka jeszcze na kości — ${U.pl(n)}!`, thanks: 'Hau! Dziękuję, mój prezent się znalazł!', total: ['Na ile kawałków pokrojone jest ciasto?', 'Na ile kawałków podzielona jest tabliczka czekolady?'], pink: 'Ile kawałków jest różowych?', color: { 2: 'Pokoloruj połowę!', 3: 'Pokoloruj jedną trzecią!', 4: 'Pokoloruj jedną czwartą!' }, over: 'Ups, za dużo! Dotknij kawałka, żeby go zdjąć.', which: { 2: 'Na którym cieście jest połowa? Jeden kawałek z dwóch.', 3: 'Na którym cieście jest jedna trzecia? Jeden kawałek z trzech.', 4: 'Na którym cieście jest jedna czwarta? Jeden kawałek z czterech.' },
+    write: 'Posłuchaj i napisz tę liczbę:', again: 'Prawie! Posłuchaj jeszcze raz:', stars: n => n === 1 ? 'Zdobywasz jedną gwiazdkę!' : `Zdobywasz ${n === 2 ? 'dwie' : U.pl(n)} gwiazdki!`, ball: 'Popatrz na swoją nową bombkę na choince!', sleeps: 'nocy do Świąt!', xmas: 'Są Święta!', coins: 'monet w słoiku!', mug: 'Jaki ładny kubek!' },
+  tr: { find: p => `Çevrende ${p} saklı. Hepsini bul ve dokun. Birlikte sayalım!`, howmany: p => `Şimdi say: kutuda ${p}. Kaç tane?`, plus: (a, b) => `${up(U.tr(a), 'tr')} artı ${U.tr(b)} kaç eder?`, makes: n => `${up(U.tr(n), 'tr')} eder!`, look: p => `Bak: ${p}! Bir araya geliyorlar.`, there: a => `${up(U.tr(a), 'tr')} tane var. Aa! Abby geliyor!`, ate: b => `Mmm! Abby ${U.tr(b)} tane yedi!`, left: 'Kaç tane kaldı?',
+    globe: 'Kar küresine bak! Bunun gibi bütün harfleri yakala:', not: 'Dikkat, o başka bir harf. Tahtaya bak!', order: 'Kelimeyi dinle, sonra parçaları sırayla trene koy!', spell: 'Bu kelimeyi yaz. Harfleri sırayla trene koy!', missing: 'Hangi harf eksik? Onu trene koy!', trace: 'Camdaki kırağıya çiz. Yeşil noktadan başla ve oku takip et!', traceL: 'Harfi çiz. Yeşil noktadan başla!', mirror: 'Aynadaki gibi! Rengini seç, bas ve diğer yarısını çiz. Küçük noktaların üstünden geç!',
+    maze: n => `Abby acıktı! Sihirli parmağınla onu labirentten geçir: ${U.tr(n)} kemiği topla, sonra hediyeye git!`, bones: n => `Abby’nin ${U.tr(n)} kemiği daha eksik!`, thanks: 'Hav! Teşekkürler, hediyem bulundu!', total: ['Pasta kaç dilime kesilmiş?', 'Çikolata kaç parçaya bölünmüş?'], pink: 'Kaç dilim pembe?', color: { 2: 'Yarısını boya!', 3: 'Üçte birini boya!', 4: 'Dörtte birini boya!' }, over: 'Hoppa, çok fazla! Bir dilimi çıkarmak için ona dokun.', which: { 2: 'Hangi pastada yarım var? İki dilimden biri.', 3: 'Hangi pastada üçte bir var? Üç dilimden biri.', 4: 'Hangi pastada dörtte bir var? Dört dilimden biri.' },
+    write: 'Dinle ve bu sayıyı yaz:', again: 'Az kaldı! Bir daha dinle:', stars: n => `${up(U.tr(n), 'tr')} yıldız kazandın!`, ball: 'Ağaçtaki yeni süsüne bak!', sleeps: 'uyku kaldı Noel’e!', xmas: 'Noel geldi!', coins: 'para kavanozda!', mug: 'Ne güzel bir kupa!' } };
 
 /* the words of the word games: [word, its pieces, picture] */
 const w = s => s.trim().split(/\s*;\s*/).map(x => { const [a, b, c] = x.split(/\s*,\s*/); return c ? [a, b, c] : [a, b]; });
@@ -111,7 +127,19 @@ const WORDS = {
   ja: { mnemo: { さ: ['🐟', 'さかな', 'さ'], ち: ['🧀', 'ちーず', 'ち'], は: ['🌸', 'はな', 'は'], ほ: ['⭐', 'ほし', 'ほ'], ね: ['🐱', 'ねこ', 'ね'], れ: ['🍋', 'れもん', 'れ'] },
     syl1: w('ゆき, ゆ|き, ❄️; ほし, ほ|し, ⭐; つき, つ|き, 🌙; くま, く|ま, 🧸; いぬ, い|ぬ, 🐶; ねこ, ね|こ, 🐱; すず, す|ず, 🔔; はな, は|な, 🌸; うみ, う|み, 🌊; かさ, か|さ, ☂️; とり, と|り, 🐦; ぱん, ぱ|ん, 🍞'), syl2: w('りんご, り|ん|ご, 🍎; さかな, さ|か|な, 🐟; ぼうし, ぼ|う|し, 🎩; くるま, く|る|ま, 🚗; うさぎ, う|さ|ぎ, 🐰; ながぐつ, な|が|ぐ|つ, 👢; ろうそく, ろ|う|そ|く, 🕯️; ゆきだるま, ゆ|き|だ|る|ま, ⛄'),
     short: w('ほし, ⭐; つき, 🌙; ゆき, ❄️; くま, 🧸; ねこ, 🐱; いぬ, 🐶; すず, 🔔; はな, 🌸; とり, 🐦; かさ, ☂️; さかな, 🐟; りんご, 🍎; うさぎ, 🐰; くるま, 🚗'), long: w('ながぐつ, 👢; ろうそく, 🕯️; おうさま, 👑; にわとり, 🐔; ひまわり, 🌻; たいよう, ☀️; ひこうき, ✈️; ゆきだるま, ⛄; おにぎり, 🍙; てぶくろ, 🧤; ふくろう, 🦉; くつした, 🧦'),
-    letters: { a: ['🍎', 'a'], b: ['⚽', 'b'], c: ['🎂', 'c'], d: ['🐶', 'd'], e: ['🥚', 'e'], i: ['🧊', 'i'], l: ['🍋', 'l'], m: ['🌙', 'm'], n: ['👃', 'n'], o: ['🍊', 'o'], p: ['🐷', 'p'], q: ['👸', 'q'], s: ['⭐', 's'], t: ['🌳', 't'], u: ['☂️', 'u'] }, pool: 'あいうえおかきくけこさしすせそたちつてとなにぬねの', sets: [['さ', 'ち', 'さ', 'ち', 'は', 'ほ'], ['さ', 'ち', 'は', 'ほ'], ['さ', 'ち', 'は', 'ほ', 'ね', 'れ']] } };
+    letters: { a: ['🍎', 'a'], b: ['⚽', 'b'], c: ['🎂', 'c'], d: ['🐶', 'd'], e: ['🥚', 'e'], i: ['🧊', 'i'], l: ['🍋', 'l'], m: ['🌙', 'm'], n: ['👃', 'n'], o: ['🍊', 'o'], p: ['🐷', 'p'], q: ['👸', 'q'], s: ['⭐', 's'], t: ['🌳', 't'], u: ['☂️', 'u'] }, pool: 'あいうえおかきくけこさしすせそたちつてとなにぬねの', sets: [['さ', 'ち', 'さ', 'ち', 'は', 'ほ'], ['さ', 'ち', 'は', 'ほ'], ['さ', 'ち', 'は', 'ほ', 'ね', 'れ']] },
+  ru: { mnemo: { 'б': ['🍌', 'банан', 'б'], 'д': ['🏠', 'дом', 'д'], 'ш': ['🎈', 'шар', 'ш'], 'щ': ['🐶', 'щенок', 'щ'], 'и': ['🧸', 'игрушка', 'и'], 'н': ['👃', 'нос', 'н'] },
+    syl1: w('луна, лу|на, 🌙; зима, зи|ма, ❄️; рука, ру|ка, ✋; мама, ма|ма, 👩; коза, ко|за, 🐐; лиса, ли|са, 🦊; вода, во|да, 💧; роза, ро|за, 🌹; каша, ка|ша, 🥣; шуба, шу|ба, 🧥; дыня, ды|ня, 🍈; рыба, ры|ба, 🐟'), syl2: w('собака, со|ба|ка, 🐶; корова, ко|ро|ва, 🐮; машина, ма|ши|на, 🚗; бабочка, ба|боч|ка, 🦋; молоко, мо|ло|ко, 🥛; ракета, ра|ке|та, 🚀; малина, ма|ли|на, 🍓; ёлочка, ё|лоч|ка, 🎄'),
+    short: w('дом, 🏠; кот, 🐱; сыр, 🧀; нос, 👃; мяч, ⚽; лес, 🌳; снег, ❄️; торт, 🎂; слон, 🐘; рыба, 🐟; луна, 🌙; шар, 🎈; роза, 🌹; лиса, 🦊'), long: w('подарок, 🎁; собака, 🐶; корова, 🐮; машина, 🚗; бабочка, 🦋; снеговик, ⛄; колокольчик, 🔔; печенье, 🍪; ракета, 🚀; пингвин, 🐧; варежки, 🧤; шоколад, 🍫'),
+    letters: { 'а': ['🍊', 'апельсин'], 'б': ['🍌', 'банан'], 'в': ['💧', 'вода'], 'г': ['🍐', 'груша'], 'д': ['🏠', 'дом'], 'е': ['🌲', 'ель'], 'ж': ['🪲', 'жук'], 'з': ['⭐', 'звезда'], 'и': ['🧸', 'игрушка'], 'к': ['🐱', 'кот'], 'л': ['🦊', 'лиса'], 'м': ['🐭', 'мышка'], 'н': ['👃', 'нос'], 'о': ['🦌', 'олень'], 'п': ['🎁', 'подарок'], 'р': ['🐟', 'рыба'], 'с': ['❄️', 'снег'], 'т': ['🎂', 'торт'], 'у': ['🦆', 'утка'], 'ш': ['🎈', 'шар'] }, pool: 'аеиоунрстмлкбдвгзпшж', sets: [['б', 'д', 'б', 'д', 'ш', 'щ'], ['б', 'д', 'ш', 'щ'], ['б', 'д', 'ш', 'щ', 'и', 'н']] },
+  pl: { mnemo: { b: ['🍌', 'banan', 'b'], d: ['🏠', 'dom', 'd'], p: ['🐶', 'pies', 'p'], g: ['🍐', 'gruszka', 'g'], m: ['🐭', 'mysz', 'm'], n: ['👃', 'nos', 'n'] },
+    syl1: w('kotek, ko|tek, 🐱; mama, ma|ma, 👩; woda, wo|da, 💧; ręka, rę|ka, ✋; zima, zi|ma, ❄️; lampa, lam|pa, 💡; sanki, san|ki, 🛷; gwiazda, gwiaz|da, ⭐; prezent, pre|zent, 🎁; bałwan, bał|wan, ⛄; świeca, świe|ca, 🕯️; ciastko, ciast|ko, 🍪'), syl2: w('choinka, cho|in|ka, 🎄; renifer, re|ni|fer, 🦌; czekolada, cze|ko|la|da, 🍫; motylek, mo|ty|lek, 🦋; truskawka, trus|kaw|ka, 🍓; parasol, pa|ra|sol, ☂️; dinozaur, di|no|zaur, 🦕; piernik, pier|nik, 🍪'),
+    short: w('dom, 🏠; kot, 🐱; ser, 🧀; nos, 👃; las, 🌳; śnieg, ❄️; tort, 🎂; słoń, 🐘; ryba, 🐟; lis, 🦊; róża, 🌹; mysz, 🐭; sowa, 🦉; sanki, 🛷'), long: w('prezent, 🎁; choinka, 🎄; renifer, 🦌; bałwanek, ⛄; czekolada, 🍫; dzwoneczek, 🔔; truskawka, 🍓; parasol, ☂️; rakieta, 🚀; pingwin, 🐧; rękawiczki, 🧤; piernik, 🍪'),
+    letters: { a: ['😇', 'anioł'], b: ['🍌', 'banan'], c: ['🍬', 'cukierek'], d: ['🏠', 'dom'], e: ['🧝', 'elf'], i: ['🌠', 'iskra'], j: ['🍎', 'jabłko'], k: ['🐱', 'kot'], l: ['🦊', 'lis'], m: ['🐭', 'mysz'], n: ['👃', 'nos'], o: ['👁️', 'oko'], p: ['🐶', 'pies'], r: ['🐟', 'ryba'], s: ['🧀', 'ser'], t: ['🎂', 'tort'], u: ['👄', 'usta'], w: ['💧', 'woda'] }, pool: 'aeiouyklmnprstwbdgz', sets: [['b', 'd', 'b', 'd', 'p', 'g'], ['b', 'd', 'p', 'g'], ['b', 'd', 'p', 'g', 'm', 'n']] },
+  tr: { mnemo: { b: ['🐟', 'balık', 'b'], d: ['🦷', 'diş', 'd'], p: ['🎂', 'pasta', 'p'], g: ['☀️', 'güneş', 'g'], m: ['🕯️', 'mum', 'm'], n: ['🪷', 'nilüfer', 'n'] },
+    syl1: w('kedi, ke|di, 🐱; balık, ba|lık, 🐟; elma, el|ma, 🍎; kuzu, ku|zu, 🐑; çiçek, çi|çek, 🌸; yıldız, yıl|dız, ⭐; ayı, a|yı, 🧸; kalem, ka|lem, ✏️; tavşan, tav|şan, 🐰; çorap, ço|rap, 🧦; pasta, pas|ta, 🎂; mantar, man|tar, 🍄'), syl2: w('hediye, he|di|ye, 🎁; kelebek, ke|le|bek, 🦋; çikolata, çi|ko|la|ta, 🍫; dinozor, di|no|zor, 🦕; penguen, pen|gu|en, 🐧; portakal, por|ta|kal, 🍊; şemsiye, şem|si|ye, ☂️; kurabiye, ku|ra|bi|ye, 🍪'),
+    short: w('ev, 🏠; kedi, 🐱; peynir, 🧀; burun, 👃; top, ⚽; orman, 🌳; kar, ❄️; pasta, 🎂; fil, 🐘; balık, 🐟; ay, 🌙; gül, 🌹; tilki, 🦊; kuş, 🐦'), long: w('hediye, 🎁; çikolata, 🍫; kelebek, 🦋; kardan adam, ⛄; ren geyiği, 🦌; çıngırak, 🔔; kurabiye, 🍪; şemsiye, ☂️; roket, 🚀; penguen, 🐧; eldiven, 🧤; portakal, 🍊'),
+    letters: { a: ['🍐', 'armut'], b: ['🐟', 'balık'], c: ['🪟', 'cam'], 'ç': ['🌸', 'çiçek'], d: ['🦷', 'diş'], e: ['🏠', 'ev'], g: ['☀️', 'güneş'], 'i': ['🪡', 'iğne'], k: ['🐱', 'kedi'], l: ['🍋', 'limon'], m: ['🕯️', 'mum'], n: ['🪷', 'nilüfer'], o: ['🏫', 'okul'], p: ['🎂', 'pasta'], r: ['🚀', 'roket'], s: ['⌚', 'saat'], t: ['⚽', 'top'], u: ['✈️', 'uçak'], y: ['⭐', 'yıldız'], z: ['🔔', 'zil'] }, pool: 'aeıioöuüklmnrstbdgpçş', sets: [['b', 'd', 'b', 'd', 'p', 'g'], ['b', 'd', 'p', 'g'], ['b', 'd', 'p', 'g', 'm', 'n']] } };
 
 /* everything for one language; null in French */
 export function pluuumeIn(l) { const i = K.indexOf(l); if (i < 0) return null; const lines = {}; for (const k in SETS) lines[k] = SETS[k][l]; return { l, lines, S: S[l], num: num(l), thing: pl => THINGS[pl][i], W: WORDS[l] }; }
