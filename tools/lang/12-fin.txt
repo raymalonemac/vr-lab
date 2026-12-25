@@ -106,3 +106,4 @@ Reviens dans l’arène ¦ Come back to the arena ¦ Vuelve a la arena ¦ 回到
 Tu as gagné ! ¦ You win! ¦ ¡Has ganado! ¦ 你赢了！ ¦ きみの勝ち！
 {} a gagné ! ¦ {} wins! ¦ ¡{} ha ganado! ¦ {}赢了！ ¦ {}の勝ち！
 Partie terminée ¦ Game over ¦ Partida terminada ¦ 比赛结束 ¦ 試合終了
+Étang aux nénuphars ¦ Water lily pond ¦ Estanque de nenúfares ¦ 睡莲池塘 ¦ すいれんの池

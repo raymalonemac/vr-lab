@@ -35,6 +35,8 @@ export const myWorld = () => ({ s: season(), d: isDay() });
 export const setRule = w => { rule = w && typeof w === 'object' && LOOKS_OK.test(w.s) ? { s: w.s, d: w.d !== false } : null; };
 export const snowy = () => /noel|hiver/.test(season());
 export const festive = () => season() === 'noel';
+/* the same place by the great park: people skate there in winter; the rest of the year it is a pond with water lilies, a swan and a willow */
+export const pondName = () => (snowy() ? ['⛸️', 'Patinoire'] : ['🦢', 'Étang aux nénuphars']);
 export const nameOf = k => (SEASONS.find(s => s[0] === k) || SEASONS[0])[1];
 /* what grows, by season */
 const LOOK = {
