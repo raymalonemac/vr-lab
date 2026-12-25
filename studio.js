@@ -162,7 +162,7 @@ export function dressStudio(THREE, K) {
    below the floor leaks in, and the plane shows it projected back. Done in
    onBeforeRender, which three calls once per eye in a headset, so each eye
    gets its own correct reflection. */
-export function makeMirror(THREE, renderer, w, d, strength, scale, { light = false } = {}) {   /* light: for a phone, a quarter of the memory, drawn every second frame */
+export function makeMirror(THREE, renderer, w, d, strength, scale, { light = false, paced = false } = {}) {   /* light: for a phone, a quarter of the memory, drawn every second frame (paced: whoever asks decides when) */
   const rt = new THREE.WebGLRenderTarget(16, 16, light ? { samples: 0 } : { type: THREE.HalfFloatType, samples: 4 }); let turn = 0;
   const textureMatrix = new THREE.Matrix4();
   const mat = new THREE.ShaderMaterial({
@@ -198,7 +198,7 @@ export function makeMirror(THREE, renderer, w, d, strength, scale, { light = fal
         T = new THREE.Vector3(), L = new THREE.Vector3(), R = new THREE.Matrix4(),
         plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2();
   mesh.onBeforeRender = (r, scene, camera) => {
-    if (light && ++turn % 2 && rt.width > 16) return;
+    if (light && !paced && ++turn % 2 && rt.width > 16) return;
     P.setFromMatrixPosition(mesh.matrixWorld);
     C.setFromMatrixPosition(camera.matrixWorld);
     R.extractRotation(mesh.matrixWorld);
