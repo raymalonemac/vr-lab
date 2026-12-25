@@ -1,4 +1,5 @@
-import { OLD } from './lean.js';
+import { OLD, HEADSET2 } from './lean.js';
+import { gather } from './gather.js';
 /* ---------------------------------------------------------------------------
    THE QUIZ HALL — one hall, two rooms: « La salle de 4e » (quiz-4e.js) and the
    FlashMath club (quiz-flash.js). A round deck floats on a still lake under the
@@ -118,8 +119,12 @@ export function mountHall(ctx, O) {
     for (let i = 0; i < NF; i++) { const p = FX[i]; if (p.l <= 0) { if (!p.off) { fx.set(i, 0, -99, 0, 0, 0, 0); p.off = 1; } continue; } p.off = 0; p.l -= dt / p.d; p.vy -= 3.4 * dt; const k = Math.pow(.35, dt); p.vx *= k; p.vy *= k; p.vz *= k; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const s = p.s * Math.max(0, p.l); fx.set(i, p.x, p.y, p.z, s, s, s); } fx.up();
     for (const [x, y, z, i] of LP) { const s = .16 + .05 * Math.sin(t + i); lamps.set(i, x + Math.sin(t * .1 + i) * 1.2, y + Math.sin(t * .3 + i * 2) * .5, z, s, s, s); } lamps.up(); sky(t); if (run && run.tick) run.tick(t, dt); });
   if (O.extra) O.extra({ T, S, group, ticks, keys, put });
+  /* Dec 25, 2026, on the Quest 2: the sparks and the lights of the sky, a few centimetres each, were balls of four hundred triangles; and what never moves, in
+     the hall and inside each little world, is drawn in one go */
+  if (HEADSET2) { const b = new THREE.SphereGeometry(.5, 8, 6); for (const s of [fx, lamps, figs]) if (s.mesh.geometry === GEOS.sph) s.mesh.geometry = b; for (const q of ports) q.hit.material.visible = false; /* the boxes a ray meets were drawn, and showed nothing */ }
   R.exitDoor(0, 7.3, P, { color: C.door, label: 'La rue' }); R.build(); home(); onLang(() => { signAll(); paint(); slabs().forEach(face); });
-  const api = R.api({ hud: O.hud, start: { x: 0, z: 4.7, yaw: 0 } });
+  const LEAN = [gather(THREE, ctx.scene, group, { skip: [...keys, ...ports.map(q => q.b)], wait: 4000 }), ...ports.map(q => gather(THREE, ctx.scene, q.inner))]; ticks.push(() => { for (const g of LEAN) g.tick(); });
+  const api = R.api({ hud: O.hud, start: { x: 0, z: 4.7, yaw: 0 } }); api.gathered = { get size() { return LEAN.reduce((s, g) => s + (g.size || 0), 0); }, get left() { return LEAN.every(g => g.left === 0) ? 0 : 1; }, show(v) { for (const g of LEAN) if (g.show) g.show(v); } };
   /* you stay on the deck, in front of the door: behind it there was nothing but its black back */
   { const h = new THREE.Vector3(); let in_ = false; R.starts.push(() => { in_ = true; }); R.stops.push(() => { in_ = false; }); ticks.push(() => { if (!in_) return; const rig = ctx.camera.parent; ctx.camera.getWorldPosition(h); let x = h.x, z = Math.min(h.z, 6); const d = Math.hypot(x, z); if (d > 6.7) { x *= 6.7 / d; z *= 6.7 / d; } if (x !== h.x || z !== h.z) { rig.position.x += x - h.x; rig.position.z += z - h.z; } }); } const arm0 = api.arm, off0 = api.allOff;
   return Object.assign(api, { floor: { w: 15, d: 15, margin: .6 }, arm: async (...a) => { await arm0(...a); home(); }, allOff: (...a) => { turn++; hush(); off0(...a); }, _quiz: { play: id => play(O.games.find(g => g.id === id)), home, S, pool, next: () => next(), get st() { return st; }, get run() { return run; } } });
