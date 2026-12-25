@@ -15,7 +15,8 @@ import { carSkin } from './car-skin.js';
 import { snowy } from './season.js';
 import { block } from './soft.js';
 import { vehicles } from './cars.js';
-import { PHONE, HAND, OLD, MID, slim } from './lean.js';
+import { PHONE, HAND, OLD, MID, HEADSET2, slim } from './lean.js';
+import { slim as fewer } from './lighter.js';
 export function traffic(K) {
   const { THREE, group, low, tex, rnd, pick, put, ticks, camera, ENV, C } = K;
   const { RW, LEN, FAR, RY, CX, CH } = C;
@@ -121,10 +122,10 @@ export function traffic(K) {
   for (const [kind, G] of Object.entries(KINDS)) { const mv = moving.filter(v => v.kind === kind), pk = parked.filter(p => p.kind === kind); if (!mv.length && !pk.length) continue;
     const mk = g => { const m = new THREE.InstancedMesh(slim(THREE, g), bodyMat, mv.length + pk.length); m.frustumCulled = false; m.setColorAt(0, WHITE); m.count = 0; group.add(m); return m; }, body = mk(G.body), far = FARK[kind] ? mk(FARK[kind].body) : null, lampsM = mv.length ? new THREE.InstancedMesh(G.lamps, lampMat, mv.length) : null;
     mv.forEach((v, n) => { v.n = n; }); for (const p of pk) p.M = new THREE.Matrix4().compose(P.set(p.x, RY, p.z), q.setFromAxisAngle(UP, p.yaw), ONE).clone();
-    if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } sets[kind] = { body, far, lamps: lampsM, pk, a: 0, b: 0 }; }
+    if (lampsM) { lampsM.frustumCulled = false; group.add(lampsM); } let dot = null; if (HEADSET2 && far) { const g = fewer(THREE, FARK[kind].body, .35, .04); if (g !== FARK[kind].body) dot = mk(g); } sets[kind] = { body, far, dot, lamps: lampsM, pk, a: 0, b: 0, c: 0 }; }
   /* every car, every frame: into the fine shape or the light one */
   /* Dec 24, 2026: on a phone or a Quest 2, from the ground, a car further than 180 m is its lamps only: a hundred small cars the length of the avenue were 125,000 triangles */
-  const FARCUT = low || PHONE ? 180 * 180 : HAND ? 230 * 230 : 0, place = (S, M1, col, x, z) => { const d2 = (x - cam.x) ** 2 + (z - cam.z) ** 2; if (FARCUT && S.far && d2 > FARCUT && cam.y < 30) return; const near = !S.far || d2 < NEAR * NEAR && cam.y < 30, m = near ? S.body : S.far, i = near ? S.a++ : S.b++; m.setMatrixAt(i, M1); m.setColorAt(i, col); };
+  const FARCUT = low || PHONE ? 180 * 180 : HAND ? 230 * 230 : 0, ahead = new THREE.Vector3(), place = (S, M1, col, x, z) => { const d2 = (x - cam.x) ** 2 + (z - cam.z) ** 2; if (HEADSET2) { /* Dec 25, 2026: not those behind you, and from fifty-five metres a third shape, simpler still */ if (d2 > 80 && (x - cam.x) * ahead.x + (RY - cam.y) * ahead.y + (z - cam.z) * ahead.z < -.15 * Math.sqrt(d2) - 4) return; if (S.dot && d2 > 3025 && d2 < FARCUT) { const i = S.c++; S.dot.setMatrixAt(i, M1); S.dot.setColorAt(i, col); return; } } if (FARCUT && S.far && d2 > FARCUT && cam.y < 30) return; const near = !S.far || d2 < NEAR * NEAR && cam.y < 30, m = near ? S.body : S.far, i = near ? S.a++ : S.b++; m.setMatrixAt(i, M1); m.setColorAt(i, col); };
   /* headlight beams on the road, and the glow round head and tail lamps */
   const beamT = tex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(.35, 'rgba(255,240,210,.35)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const m = g.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.3, 'rgba(0,0,0,0)'); m.addColorStop(.7, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, w, h); });
@@ -152,7 +153,7 @@ export function traffic(K) {
       /* off the far end: come back at the start, another colour */
       while (Lr.v.length && Lr.v[Lr.v.length - 1].s > Lr.len) { const v = Lr.v.pop(); v.s -= Lr.len; const first = Lr.v[0]; if (first && v.s > first.s - first.L - 8) v.s = first.s - first.L - 8 - rnd() * 20; v.col.set(paintOf(v.kind)); Lr.v.unshift(v); }
     }
-    q.identity(); let n = 0; const gp = carGlow.attributes.position, gc = carGlow.attributes.color;
+    if (HEADSET2) camera.getWorldDirection(ahead); q.identity(); let n = 0; const gp = carGlow.attributes.position, gc = carGlow.attributes.color;
     for (const Lr of lanes) { const aside = out.siren && Lr.dx && Math.abs(Lr.z0) < 2 ? .6 : 0; Lr.off = (Lr.off || 0) + (aside - (Lr.off || 0)) * Math.min(1, d * 1.6);   /* and you keep to the side */
       q.setFromAxisAngle(UP, Lr.yaw); for (const v of Lr.v) { const G = KINDS[v.kind], x = Lr.x0 + Lr.dx * v.s, z = Lr.z0 + Lr.dz * v.s + (Lr.z0 < 0 ? -1 : 1) * Lr.off, set = sets[v.kind];
       M.compose(P.set(x, RY, z), q, ONE); place(set, M, v.col, x, z); set.lamps.setMatrixAt(v.n, M);
@@ -160,7 +161,7 @@ export function traffic(K) {
       gp.setXYZ(n * 2, x + Lr.dx * (G.front + .05), RY + G.head, z + Lr.dz * (G.front + .05)); gc.setXYZ(n * 2, G.bike ? .35 : .95, G.bike ? .33 : .9, G.bike ? .3 : .75);
       const brake = v.v < v.v0 * .5 ? 1 : .45; gp.setXYZ(n * 2 + 1, x - Lr.dx * (G.L - G.front + .05), RY + G.head + .08, z - Lr.dz * (G.L - G.front + .05)); gc.setXYZ(n * 2 + 1, brake * (G.bike ? .5 : 1), .04 * brake, .03 * brake);
       const dd = Math.hypot(x - cam.x, z - cam.z); if (!G.bike && dd < nd) { nd = dd; nv = v.v; } n++; } }
-    for (const s of Object.values(sets)) { for (const p of s.pk) place(s, p.M, p.col, p.x, p.z); for (const [m, n2] of [[s.body, s.a], [s.far, s.b]]) if (m) { m.count = n2; m.visible = n2 > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } s.a = s.b = 0; if (s.lamps) s.lamps.instanceMatrix.needsUpdate = true; }
+    for (const s of Object.values(sets)) { for (const p of s.pk) place(s, p.M, p.col, p.x, p.z); for (const [m, n2] of [[s.body, s.a], [s.far, s.b], [s.dot, s.c]]) if (m) { m.count = n2; m.visible = n2 > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } s.a = s.b = s.c = 0; if (s.lamps) s.lamps.instanceMatrix.needsUpdate = true; }
     beams.instanceMatrix.needsUpdate = true; gp.needsUpdate = true; gc.needsUpdate = true; out.near.d = nd; out.near.v = nv;
   });
   K.traffic = out; return out;

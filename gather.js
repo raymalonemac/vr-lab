@@ -9,11 +9,13 @@
    --------------------------------------------------------------------------- */
 import { HEADSET2 } from './lean.js';
 const HOOK = new WeakMap(); let poured = 0;
+/* the layer of what is not drawn, though a ray still finds it: whatever is given it is skipped while the scene is drawn */
+export function unseen(THREE, scene) { let L = HOOK.get(scene); if (!L) { HOOK.set(scene, L = new THREE.Layers()); const before = scene.onBeforeRender, after = scene.onAfterRender; scene.onBeforeRender = function (...a) { before.apply(this, a); L.mask = 0; }; scene.onAfterRender = function (...a) { L.mask = 1; after.apply(this, a); }; } return L; }
 const WATCH = 3000;   /* looked at that long first: what moves by itself is left alone */
 export function gather(THREE, scene, group, { skip = [], wait = 400 } = {}) {
   if (!HEADSET2) return { tick() {} };
   const NO = new Set(skip), PLAIN = String(THREE.Material.prototype.onBeforeCompile), root = new THREE.Group(); root.name = 'together'; root.matrixAutoUpdate = false; group.add(root);
-  let HID = HOOK.get(scene); if (!HID) { HOOK.set(scene, HID = new THREE.Layers()); const before = scene.onBeforeRender, after = scene.onAfterRender, L = HID; scene.onBeforeRender = function (...a) { before.apply(this, a); L.mask = 0; }; scene.onAfterRender = function (...a) { L.mask = 1; after.apply(this, a); }; }   /* out of sight, but a ray still finds them */
+  let HID = unseen(THREE, scene);   /* out of sight, but a ray still finds them */
   let t0 = 0, all = null, jobs = null; const live = [], nodes = new Map();
   /* a thing and all it hangs from, up to the group: where each stood when first looked at */
   const node = q => { let e = nodes.get(q); if (!e) nodes.set(q, e = { q, p: q.parent, m: q.matrix.clone(), seen: true, still: true }); return e; }, chain = o => { const up = []; for (let q = o; q && q !== group; q = q.parent) up.push(node(q)); return up; };
@@ -24,8 +26,8 @@ export function gather(THREE, scene, group, { skip = [], wait = 400 } = {}) {
     const own = m.customProgramCacheKey(); if (own !== PLAIN && !(m.userData.soft && own.startsWith('soft|') && own.endsWith(PLAIN))) return ''; const L = [own];
     for (const k of Object.keys(m).sort()) { const v = m[k]; if (/^(uuid|name|id|_?version|color|userData|vertexColors|_listeners)$/.test(k) || typeof v === 'function') continue; L.push(k + ':' + (v && v.isTexture ? v.uuid : v && v.isColor ? v.r + ',' + v.g + ',' + v.b : v && v.toArray ? v.toArray().join() : v && typeof v === 'object' ? JSON.stringify(v) : v)); } return L.join(';'); };
   const good = o => { const g = o.geometry, a = g && g.attributes, P = a && a.position; return o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.isBatchedMesh && !NO.has(o) && !o.userData.onSelect && !o.renderOrder && o.layers.mask === 1 && !Object.hasOwn(o, 'onBeforeRender') && P && a.normal && !a.aBox && !P.isInterleavedBufferAttribute && P.array.length >= P.count * 3 && !g.isInstancedBufferGeometry && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity; };
-  const look = o => { const m = o.material, c = m.color, e = m.emissive; return { mat: m, geo: o.geometry, up: chain(o), c: [c.r, c.g, c.b, e ? e.r : 0, e ? e.g : 0, e ? e.b : 0, e ? m.emissiveIntensity : 0, m.opacity], map: m.map }; };
-  const same = (o, L) => { const m = o.material; if (m !== L.mat || o.geometry !== L.geo || m.map !== L.map || !m.visible || !still(L)) return false; const c = m.color, e = m.emissive, q = L.c; return c.r === q[0] && c.g === q[1] && c.b === q[2] && m.opacity === q[7] && (!e || (e.r === q[3] && e.g === q[4] && e.b === q[5] && m.emissiveIntensity === q[6])); };
+  const look = o => { const m = o.material, c = m.color, e = m.emissive; return { mat: m, geo: o.geometry, up: chain(o), c: [c.r, c.g, c.b, e ? e.r : 0, e ? e.g : 0, e ? e.b : 0, e ? m.emissiveIntensity : 0, m.opacity], map: m.map, w: worn(o.geometry) }; }, worn = g => { let n = g.drawRange.count === Infinity ? 0 : 1e6; for (const k in g.attributes) n += g.attributes[k].version || 0; return n; };   /* a shape redrawn on the spot (a flag, a rope) counts as moving */
+  const same = (o, L) => { const m = o.material; if (m !== L.mat || o.geometry !== L.geo || m.map !== L.map || !m.visible || !still(L) || worn(L.geo) !== L.w) return false; const c = m.color, e = m.emissive, q = L.c; return c.r === q[0] && c.g === q[1] && c.b === q[2] && m.opacity === q[7] && (!e || (e.r === q[3] && e.g === q[4] && e.b === q[5] && m.emissiveIntensity === q[6])); };
   /* one matter: its things poured into one shape */
   const pour = list => { list = list.filter(q => seen(q.L) && same(q.o, q.L)); if (list.length < 2) return; const tex = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'bumpMap'].some(k => list[0].o.material[k]); if (tex) list = list.filter(q => q.o.geometry.attributes.uv); if (list.length < 2) return;
     let nv = 0, ni = 0; for (const { o } of list) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
