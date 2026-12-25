@@ -478,3 +478,5 @@ Moi, un jour, je piloterai le drone. Si je le trouve ! ¦ Однажды я по
 Cette voiture rose… J’aimerais bien l’essayer, pas toi ? ¦ Эта розовая машина… Вот бы прокатиться, правда? ¦ To różowe auto… Fajnie byłoby się przejechać, prawda? ¦ Şu pembe araba… Denemeyi çok isterdim, ya sen?
 VUE DE HAUT ¦ ВИД СВЕРХУ ¦ WIDOK Z GÓRY ¦ ÜSTTEN GÖRÜNÜM
 VUE DE FACE ¦ ВИД СПЕРЕДИ ¦ WIDOK Z PRZODU ¦ ÖNDEN GÖRÜNÜM
+Pour sortir : ¦ Чтобы выйти: ¦ Aby wysiąść: ¦ İnmek için:
+serre 2 fois les deux gâchettes ¦ дважды нажми оба курка ¦ ściśnij 2 razy oba spusty ¦ iki tetiği 2 kez sık

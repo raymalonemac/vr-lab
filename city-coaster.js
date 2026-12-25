@@ -63,6 +63,7 @@ const SEG = [
 import { slim, chipOnly } from './lean.js';
 import { block } from './soft.js';
 import { softBox, soften } from './soft.js';
+import { rideOut } from './ride-out.js';
 export function cityCoaster(K) {
   const { THREE, group, camera, low, tex, put, at, halo, pool, ticks, keys, click, ENV, C } = K, CO = K.coasterAt || { x: 820, z: -760 }, RY = C.RY;
   const k = coasterTrack(SEG), N = k.N, W = i => { const p = k.P[i]; return [CO.x + p[0], RY + p[1], CO.z + p[2]]; };
@@ -153,9 +154,10 @@ export function cityCoaster(K) {
   const seat = rig => { const f = frameAt(R.s), look = xr() ? 0 : rig.rotation.y; Mb.makeBasis(f.x, f.u, nz.copy(f.t).negate()); Qr.setFromRotationMatrix(Mb); if (look) Qr.multiply(Qy.setFromAxisAngle(UP, look));
     const ex = f.p.x - f.x.x * .45 + f.u.x * 1.36 + f.t.x * .3, ey = f.p.y - f.x.y * .45 + f.u.y * 1.36 + f.t.y * .3, ez = f.p.z - f.x.z * .45 + f.u.z * 1.36 + f.t.z * .3;
     rig.quaternion.copy(Qr); hv.copy(R.h0).applyQuaternion(Qr); rig.position.set(ex - hv.x, ey - hv.y, ez - hv.z); return f; };
-  const board = () => { if (R.on || (K.flightOn && K.flightOn())) return; click(); if (K.coach) K.coach('Attention ! Ce manège va très vite et très haut. Si c’est trop fort, vise le gros bouton rouge juste devant toi et appuie : le tour s’arrête tout de suite. Tu peux l’arrêter quand tu veux.'); const rig = camera.parent; R.on = true; R.s = HOME; R.t = 0; R.h0.copy(camera.position); if (!xr()) { R.h0.set(0, camera.position.y, 0); if (K.setYaw) K.setYaw(0); rig.rotation.set(0, 0, 0); } train(R.s); seat(rig); };
+  const board = () => { if (R.on || (K.flightOn && K.flightOn())) return; click(); if (K.coach) K.coach('Attention ! Ce manège va très vite et très haut. Si c’est trop fort, vise le gros bouton rouge juste devant toi et appuie : le tour s’arrête tout de suite. Tu peux l’arrêter quand tu veux.'); const rig = camera.parent; R.on = true; R.s = HOME; R.t = 0; R.h0.copy(camera.position); if (!xr()) { R.h0.set(0, camera.position.y, 0); if (K.setYaw) K.setYaw(0); rig.rotation.set(0, 0, 0); } train(R.s); seat(rig); OUT.start(() => { if (R.on) { click(); R.quit = true; } }); };
   btn.userData = { hover: 0, label: 'Monter · Tonnerre Boréal', onSelect: board };
-  const off = rig => { R.on = false; snd.stop(); const yaw = Math.PI; rig.quaternion.identity(); rig.rotation.set(0, yaw, 0); if (K.setYaw) K.setYaw(yaw); rig.position.y = 0; R.s = HOME; train(HOME); };
+  const OUT = rideOut(K, { on: stopB, at: [0, .15, -.1], tilt: -.55, w: .46 });   /* in a headset: both triggers, twice */
+  const off = rig => { R.on = false; OUT.stop(); snd.stop(); const yaw = Math.PI; rig.quaternion.identity(); rig.rotation.set(0, yaw, 0); if (K.setYaw) K.setYaw(yaw); rig.position.y = 0; R.s = HOME; train(HOME); };
   stopB.userData = { hover: 0, label: 'Arrêter le tour', onSelect: () => { if (R.on) { click(); R.quit = true; } } };
   const drive = (inp, dt) => { if (!R.on) return null; dt = Math.min(dt, .1); R.t += dt; const rig = camera.parent;
     if (R.quit) { R.quit = false; off(rig); return { ok: false, x: PLAT.x + 26, z: PLAT.z + 12 }; }

@@ -478,3 +478,5 @@ Moi, un jour, je piloterai le drone. Si je le trouve ! ¦ One day, I’ll fly th
 Cette voiture rose… J’aimerais bien l’essayer, pas toi ? ¦ That pink car… I’d love to try it, wouldn’t you? ¦ Ese coche rosa… Me encantaría probarlo, ¿a ti no? ¦ 那辆粉色汽车……我真想试试，你呢？ ¦ あのピンクの車…乗ってみたいな。きみは？
 VUE DE HAUT ¦ TOP VIEW ¦ VISTA DESDE ARRIBA ¦ 俯视 ¦ 上から見る
 VUE DE FACE ¦ FRONT VIEW ¦ VISTA DE FRENTE ¦ 正面视角 ¦ 正面から見る
+Pour sortir : ¦ To get off: ¦ Para bajar: ¦ 想下车： ¦ 降りるには：
+serre 2 fois les deux gâchettes ¦ squeeze both triggers twice ¦ aprieta 2 veces los dos gatillos ¦ 同时扣动两个扳机两次 ¦ 両方のトリガーを2回引く

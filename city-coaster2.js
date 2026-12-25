@@ -9,6 +9,7 @@ import { block } from './soft.js';
    button in front of you stops it at once.
    --------------------------------------------------------------------------- */
 const SANS = '"Avenir Next", "Helvetica Neue", Arial, sans-serif', BLACK = '"Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
+import { rideOut } from './ride-out.js';
 export function cityCoaster2(K) {
   const { THREE, group, camera, tex, put, halo, ticks, keys, click, C } = K, RY = C.RY, PADB = K.coasterPad, TR = K.coasterPts || []; if (!PADB) return {};
   /* ---- the track: an oval, three soft bumps, flat through the station ---- */
@@ -53,8 +54,9 @@ export function cityCoaster2(K) {
   /* ---- riding ---- */
   const R = { on: false, s: HOME, t: 0, v: 0, quit: false, h0: new THREE.Vector3() }, xr = () => !!(K.renderer && K.renderer.xr && K.renderer.xr.isPresenting), LAPS = 2;
   const seat = rig => { const f = frameAt(R.s), look = xr() ? 0 : rig.rotation.y; Mb.makeBasis(f.x, f.u, nz.copy(f.t).negate()); Qr.setFromRotationMatrix(Mb); if (look) Qr.multiply(Qy.setFromAxisAngle(UP, look)); const ex = f.p.x + f.u.x * 1.5 + f.t.x * -.05, ey = f.p.y + f.u.y * 1.5, ez = f.p.z + f.u.z * 1.5 + f.t.z * -.05; rig.quaternion.copy(Qr); hv.copy(R.h0).applyQuaternion(Qr); rig.position.set(ex - hv.x, ey - hv.y, ez - hv.z); };
-  const board = () => { if (R.on || (K.flightOn && K.flightOn())) return; click(); if (K.coach) K.coach('Bienvenue sur la Chenille, le petit manège tout doux. Deux tours tranquilles. Si tu veux descendre, vise le bouton rouge devant toi et appuie.'); const rig = camera.parent; Object.assign(R, { on: true, s: HOME, t: 0, v: 0, quit: false }); R.h0.copy(camera.position); if (!xr()) { R.h0.set(0, camera.position.y, 0); if (K.setYaw) K.setYaw(0); rig.rotation.set(0, 0, 0); } train(R.s); seat(rig); };
-  const off = rig => { R.on = false; rig.quaternion.identity(); const yaw = Math.atan2(-ox, -oz) + Math.PI; rig.rotation.set(0, yaw, 0); if (K.setYaw) K.setYaw(yaw); rig.position.y = 0; R.s = HOME; train(HOME); };
+  const board = () => { if (R.on || (K.flightOn && K.flightOn())) return; click(); if (K.coach) K.coach('Bienvenue sur la Chenille, le petit manège tout doux. Deux tours tranquilles. Si tu veux descendre, vise le bouton rouge devant toi et appuie.'); const rig = camera.parent; Object.assign(R, { on: true, s: HOME, t: 0, v: 0, quit: false }); R.h0.copy(camera.position); if (!xr()) { R.h0.set(0, camera.position.y, 0); if (K.setYaw) K.setYaw(0); rig.rotation.set(0, 0, 0); } train(R.s); seat(rig); OUT.start(() => { if (R.on) { click(); R.quit = true; } }); };
+  const OUT = rideOut(K, { on: stopB, at: [0, .09, -.2], tilt: -1.05, w: .34 });   /* in a headset: both triggers, twice */
+  const off = rig => { R.on = false; OUT.stop(); rig.quaternion.identity(); const yaw = Math.atan2(-ox, -oz) + Math.PI; rig.rotation.set(0, yaw, 0); if (K.setYaw) K.setYaw(yaw); rig.position.y = 0; R.s = HOME; train(HOME); };
   const drive = (inp, dt) => { if (!R.on) return null; dt = Math.min(dt, .1); R.t += dt; const rig = camera.parent, end = L * LAPS + HOME;
     if (R.quit || R.s >= end - .05) { off(rig); return { ok: false, x: BT.x + ox * 1.5, z: BT.z + oz * 1.5 }; }
     if (R.t > 2.5) { const f = frameAt(R.s), want = Math.min(5.2 - (f.p.y - RY - 1) * .55, Math.max(.6, (end - R.s) * .7)); R.v += (Math.max(1.2, want) - R.v) * (1 - Math.exp(-dt / .8)); R.s = Math.min(end, R.s + R.v * dt); }
