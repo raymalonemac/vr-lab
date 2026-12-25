@@ -1,0 +1,132 @@
+Bureau, complet ¦ Офис, костюм ¦ Biuro, garnitur ¦ Ofis, takım
+Bureau, chemisier ¦ Офис, блузка ¦ Biuro, bluzka ¦ Ofis, bluz
+Décontracté, afro ¦ Свободно, афро ¦ Na luzie, afro ¦ Rahat, afro
+Décontracté, cheveux longs ¦ Свободно, длинные волосы ¦ Na luzie, długie włosy ¦ Rahat, uzun saç
+Aîné, barbe grise ¦ Постарше, седая борода ¦ Starszy, siwa broda ¦ Yaşlıca, kır sakal
+Aînée, cardigan ¦ Постарше, кардиган ¦ Starsza, kardigan ¦ Yaşlıca, hırka
+Barbe courte, manches longues ¦ Щетина, длинные рукава ¦ Zarost, długie rękawy ¦ Kısa sakal, uzun kol
+Sportive, queue de cheval ¦ Спортивная, хвостик ¦ Sportowa, kucyk ¦ Sportif, at kuyruğu
+Salopette, cheveux turquoise ¦ Комбинезон, бирюзовые волосы ¦ Ogrodniczki, turkusowe włosy ¦ Tulum, turkuaz saç
+Été, tresse ¦ Лето, коса ¦ Lato, warkocz ¦ Yaz, örgü
+Chauve, moustache ¦ Лысый, усы ¦ Łysy, wąsy ¦ Kel, bıyık
+Aînée, robe longue ¦ Постарше, длинное платье ¦ Starsza, długa suknia ¦ Yaşlıca, uzun elbise
+Prêts à porter ¦ Готовые наряды ¦ Gotowe stroje ¦ Hazır giyim
+tiens et bouge ¦ держи и двигай ¦ trzymaj i przesuwaj ¦ tut ve hareket ettir
+ÉCRAN DU MAC MINI ¦ ЭКРАН MAC MINI ¦ EKRAN MAC MINI ¦ MAC MINI EKRANI
+ÉCRAN DU MAC MINI   ·   tiens ici pour le déplacer ¦ ЭКРАН MAC MINI   ·   держи здесь, чтобы передвинуть ¦ EKRAN MAC MINI   ·   trzymaj tutaj, żeby przesunąć ¦ MAC MINI EKRANI   ·   taşımak için burayı tut
+ÉCRAN ¦ ЭКРАН ¦ EKRAN ¦ EKRAN
+Cette semaine ¦ На этой неделе ¦ W tym tygodniu ¦ Bu hafta
+Pivoines ¦ Пионы ¦ Piwonie ¦ Şakayıklar
+Tournesols ¦ Подсолнухи ¦ Słoneczniki ¦ Ayçiçekleri
+Ruban offert ¦ Лента в подарок ¦ Wstążka gratis ¦ Kurdele hediye
+Coupe · # ¦ Стрижка · # ¦ Strzyżenie · # ¦ Kesim · #
+Coupe enfant · # ¦ Детская стрижка · # ¦ Strzyżenie dziecka · # ¦ Çocuk kesimi · #
+Record : # étoiles en # secondes ¦ Рекорд: звёзд # за # секунд ¦ Rekord: # gwiazd w # sekund ¦ Rekor: # saniyede # yıldız
+Record : # ¦ Рекорд: # ¦ Rekord: # ¦ Rekor: #
+Saumon · # ¦ Лосось · # ¦ Łosoś · # ¦ Somon · #
+Omelette douce · # ¦ Сладкий омлет · # ¦ Słodki omlet · # ¦ Tatlı omlet · #
+Quattro formaggi · # ¦ Четыре сыра · # ¦ Cztery sery · # ¦ Dört peynirli · #
+Funghi · # ¦ Грибная · # ¦ Pieczarkowa · # ¦ Mantarlı · #
+LES BRIQUES DE L’UNIVERS ¦ КИРПИЧИКИ ВСЕЛЕННОЙ ¦ CEGIEŁKI WSZECHŚWIATA ¦ EVRENİN YAPI TAŞLARI
+On essaie. ¦ Мы пробуем. ¦ Próbujemy. ¦ Deneriz.
+On se trompe. ¦ Мы ошибаемся. ¦ Mylimy się. ¦ Yanılırız.
+On recommence ! ¦ Мы начинаем снова! ¦ Zaczynamy od nowa! ¦ Yeniden deneriz!
+POSTES · # ¢ ¦ ПОЧТА · # ¢ ¦ POCZTA · # ¢ ¦ POSTA · # ¢
+Grand soleil ¦ Ясное солнце ¦ Pełne słońce ¦ Güneşli
+Pluie fine ¦ Мелкий дождь ¦ Mżawka ¦ Çiseleyen yağmur
+Neige ¦ Снег ¦ Śnieg ¦ Kar
+MÉTÉO CENTRE-VILLE ¦ ПОГОДА В ЦЕНТРЕ ¦ POGODA W CENTRUM ¦ ŞEHİR MERKEZİ HAVA DURUMU
+Dors beaucoup ¦ Спи побольше ¦ Śpij dużo ¦ Bol bol uyu
+Huit planètes, une étoile : ¦ Восемь планет, одна звезда: ¦ Osiem planet, jedna gwiazda: ¦ Sekiz gezegen, bir yıldız:
+le Soleil. ¦ Солнце. ¦ Słońce. ¦ Güneş.
+Tablette noire # % ¦ Чёрная плитка # % ¦ Gorzka tabliczka # % ¦ # % bitter tablet
+Chocolat chaud maison ¦ Домашний горячий шоколад ¦ Domowa gorąca czekolada ¦ Ev yapımı sıcak çikolata
+En cas d’urgence : ¦ В случае опасности: ¦ W razie zagrożenia: ¦ Acil durumda:
+on garde son calme, ¦ сохраняем спокойствие, ¦ zachowujemy spokój, ¦ sakin kalınır,
+on sort, on appelle. ¦ выходим, зовём на помощь. ¦ wychodzimy, wzywamy pomoc. ¦ dışarı çıkılır, yardım çağrılır.
+Guitare ¦ Гитара ¦ Gitara ¦ Gitar
+Violon ¦ Скрипка ¦ Skrzypce ¦ Keman
+Piano ¦ Пианино ¦ Fortepian ¦ Piyano
+Batterie ¦ Барабаны ¦ Perkusja ¦ Davul
+Trompette ¦ Труба ¦ Trąbka ¦ Trompet
+Tous ceux qui disent merci ✓ ¦ Все, кто говорит спасибо ✓ ¦ Wszyscy, którzy mówią dziękuję ✓ ¦ Teşekkür eden herkes ✓
+Tous ceux qui partagent ✓ ¦ Все, кто делится ✓ ¦ Wszyscy, którzy się dzielą ✓ ¦ Paylaşan herkes ✓
+Toi aussi ✓ ✓ ✓ ¦ И ты тоже ✓ ✓ ✓ ¦ Ty też ✓ ✓ ✓ ¦ Sen de ✓ ✓ ✓
+VOLCAN ¦ ВУЛКАН ¦ WULKAN ¦ YANARDAĞ
+Peinture · mardi ¦ Живопись · вторник ¦ Malarstwo · wtorek ¦ Resim · salı
+Poterie · jeudi ¦ Керамика · четверг ¦ Ceramika · czwartek ¦ Çömlek · perşembe
+Croissant · Chocolatine ¦ Круассан · Булочка с шоколадом ¦ Rogalik · Bułka z czekoladą ¦ Kruvasan · Çikolatalı poğaça
+Une histoire où tout finit ¦ История, которая кончается ¦ Historia, w której wszystko kończy się ¦ Her şeyin kocaman bir ikramla
+par un grand goûter. ¦ большим полдником. ¦ wielkim podwieczorkiem. ¦ bittiği bir hikâye.
+Jaune · facile ¦ Жёлтая · просто ¦ Żółta · łatwa ¦ Sarı · kolay
+Bleu · costaud ¦ Синяя · крепко ¦ Niebieska · mocna ¦ Mavi · zorlu
+Fredja, ton ourson siamois chocolat, t’encourage.  ·  Les Fractions jumelles sont sur le mur de droite. ¦ Фредья, твой шоколадный сиамский медвежонок, тебя подбадривает.  ·  «Дроби-близнецы» на правой стене. ¦ Fredja, twój czekoladowy niedźwiadek syjamski, dopinguje cię.  ·  Bliźniacze Ułamki są na prawej ścianie. ¦ Çikolata rengi Siyam ayıcığın Fredja seni yüreklendiriyor.  ·  İkiz Kesirler sağdaki duvarda.
+pour commencer ¦ для начала ¦ na początek ¦ başlamak için
+ça se corse ¦ становится труднее ¦ robi się trudniej ¦ işler zorlaşıyor
+pour les champions ¦ для чемпионов ¦ dla mistrzów ¦ şampiyonlar için
+Exemple : #/#, #/# et #/# sont jumelles. ¦ Пример: #/#, #/# и #/# — близнецы. ¦ Przykład: #/#, #/# i #/# są bliźniakami. ¦ Örnek: #/#, #/# ve #/# ikizdir.
+Tante Agathe ¦ Тётя Агата ¦ Ciocia Agata ¦ Agata Teyze
+Dehors ¦ Снаружи ¦ Na dworze ¦ Dışarısı
+te disent : reviens nous voir. ¦ говорят тебе: заходи ещё. ¦ mówią ci: wracaj do nas. ¦ sana diyor ki: yine gel.
+· · · ·  petit · grand ¦ · · · ·  маленький · большой ¦ · · · ·  mały · duży ¦ · · · ·  küçük · büyük
+· · · ·  cola · orange · lime ¦ · · · ·  кола · апельсин · лайм ¦ · · · ·  cola · pomarańcza · limonka ¦ · · · ·  kola · portakal · misket limonu
+Cafés ¦ Кофе ¦ Kawy ¦ Kahveler
+Le Clair de lune ¦ «Лунный свет» ¦ Blask Księżyca ¦ Ay Işığı
+Sans café ¦ Без кофеина ¦ Bez kawy ¦ Kahvesiz
+Infusé à froid ¦ Холодная заварка ¦ Parzona na zimno ¦ Soğuk demleme
+Latte glacé ¦ Холодный латте ¦ Mrożona latte ¦ Buzlu latte
+Limonade ¦ Лимонад ¦ Lemoniada ¦ Limonata
+Lait chaud des petits ¦ Тёплое молоко для малышей ¦ Ciepłe mleko dla maluchów ¦ Küçüklerin sıcak sütü
+À manger ¦ Поесть ¦ Do jedzenia ¦ Yiyecek
+Croissant ¦ Круассан ¦ Rogalik ¦ Kruvasan
+Pain au chocolat ¦ Булочка с шоколадом ¦ Bułka z czekoladą ¦ Çikolatalı poğaça
+Muffin ¦ Маффин ¦ Muffin ¦ Muffin
+Biscuit ¦ Печенье ¦ Ciastko ¦ Kurabiye
+Pain aux bananes ¦ Банановый хлеб ¦ Chlebek bananowy ¦ Muzlu kek
+Soupe du jour ¦ Суп дня ¦ Zupa dnia ¦ Günün çorbası
+Bonbons ¦ Конфеты ¦ Cukierki ¦ Şekerler
+ouvert tard ¦ открыто допоздна ¦ otwarte do późna ¦ geç saate kadar açık
+Trois champs ¦ Три поля ¦ Trzy pola ¦ Üç tarla
+techniques mixtes ¦ смешанная техника ¦ technika mieszana ¦ karışık teknik
+Machine tranquille ¦ Тихая машина ¦ Spokojna maszyna ¦ Sakin makine
+Train à quai · monte ! ¦ Поезд у платформы · заходи! ¦ Pociąg na peronie · wsiadaj! ¦ Tren peronda · bin!
+LIBRE ! ¦ СВОБОДЕН! ¦ WOLNY! ¦ SERBEST!
+La sortie est au fond. ¦ Выход в глубине. ¦ Wyjście jest w głębi. ¦ Çıkış arkada.
+Manette gauche ¦ Левый контроллер ¦ Lewy kontroler ¦ Sol kumanda
+Manette droite ¦ Правый контроллер ¦ Prawy kontroler ¦ Sağ kumanda
+avancer, reculer, glisser ¦ вперёд, назад, вбок ¦ do przodu, do tyłu, w bok ¦ ileri, geri, yana
+tourner · monter, descendre ¦ поворот · вверх, вниз ¦ skręt · w górę, w dół ¦ dönüş · yukarı, aşağı
+Clavier ¦ Клавиатура ¦ Klawiatura ¦ Klavye
+Bonne promenade ! ¦ Приятной поездки! ¦ Miłej przejażdżki! ¦ İyi geziler!
+Tiens-toi bien : # minutes, # km/h ! ¦ Держись крепче: # минут, # км/ч! ¦ Trzymaj się mocno: # minut, # km/h! ¦ Sıkı tutun: # dakika, # km/s!
+vise la voiture et appuie ¦ наведись на машину и нажми ¦ wyceluj w samochód i naciśnij ¦ arabayı nişan al ve bas
+×# tr/min ¦ ×# об/мин ¦ ×# obr/min ¦ ×# dev/dk
+cinq bateaux, cinq vitesses ¦ пять лодок, пять скоростей ¦ pięć łodzi, pięć prędkości ¦ beş tekne, beş hız
+Jean Peurdetout ¦ Иван Всебоюсь ¦ Jan Strachliwy ¦ Korkak Cemil
+Aline Hator ¦ Алла Гатор ¦ Ala Gator ¦ Ali Gatör
+Sir Cueil ¦ Сэр Гроб ¦ Sir Trumna ¦ Sör Tabut
+# – presque ¦ # – почти ¦ # – prawie ¦ # – neredeyse
+Barbe Hari ¦ Варвара Колючка ¦ Barbara Drut ¦ Dikenli Barbara
+Paul Tergeist ¦ Поль Тергейст ¦ Paweł Tergeist ¦ Pol Tergayst
+sort parfois ¦ иногда выходит ¦ czasem wychodzi ¦ bazen çıkar
+Guy Mauve ¦ Гена Зефир ¦ Gustaw Pianka ¦ Şekerci Şükrü
+chapelier ¦ шляпник ¦ kapelusznik ¦ şapkacı
+lanternes vertes. ¦ зелёные фонари. ¦ zielone latarnie. ¦ yeşil fenerler.
+casque obligatoire ¦ шлем обязателен ¦ kask obowiązkowy ¦ kask zorunlu
+Radio ¦ Радио ¦ Radio ¦ Radyo
+Poisson-frites ¦ Рыба с картошкой фри ¦ Ryba z frytkami ¦ Balık ve patates
+tout chaud ¦ с пылу с жару ¦ prosto z pieca ¦ sıcacık
+Limonade maison ¦ Домашний лимонад ¦ Domowa lemoniada ¦ Ev yapımı limonata
+Jus de pomme ¦ Яблочный сок ¦ Sok jabłkowy ¦ Elma suyu
+Thé ¦ Чай ¦ Herbata ¦ Çay
+rousse irlandaise ¦ ирландская рыжая ¦ irlandzka ruda ¦ İrlanda kızılı
+stout sec ¦ сухой стаут ¦ wytrawny stout ¦ sek stout
+blonde crémeuse ¦ сливочный эль ¦ kremowe jasne ¦ kremalı sarı
+brassée ici ¦ сварено здесь ¦ warzone tutaj ¦ burada demlendi
+On pose sa main. ¦ Кладём руку. ¦ Kładziemy rękę. ¦ Elimizi koyarız.
+LES PROPULSEURS REVIENNENT ¦ УСКОРИТЕЛИ ВОЗВРАЩАЮТСЯ ¦ BOOSTERY WRACAJĄ ¦ ROKETLER GERİ DÖNÜYOR
+LA FUSÉE MONTE ¦ РАКЕТА ПОДНИМАЕТСЯ ¦ RAKIETA SIĘ WZNOSI ¦ ROKET TIRMANIYOR
+REGARDE LA TOUR ¦ СМОТРИ НА БАШНЮ ¦ PATRZ NA WIEŻĘ ¦ KULEYE BAK
+ATTRAPÉE ! ¦ ПОЙМАЛИ! ¦ ZŁAPANA! ¦ YAKALANDI!
+PROCHAIN DÉCOLLAGE ¦ СЛЕДУЮЩИЙ СТАРТ ¦ NASTĘPNY START ¦ SONRAKİ KALKIŞ
+DÉCOLLAGE ¦ СТАРТ ¦ START ¦ KALKIŞ

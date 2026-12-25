@@ -1,0 +1,258 @@
+La tour de crêpes ¦ Башня из блинчиков ¦ Wieża z naleśników ¦ Krep kulesi
+Pizza sur commande ¦ Пицца на заказ ¦ Pizza na zamówienie ¦ Siparişle pizza
+Les livres jumeaux ¦ Книги-близнецы ¦ Bliźniacze książki ¦ İkiz kitaplar
+Le DJ du quartier ¦ Диджей квартала ¦ DJ z osiedla ¦ Mahallenin DJ’i
+Le bouquet ¦ Букет ¦ Bukiet ¦ Buket
+À toi les ciseaux ¦ Ножницы в твоих руках ¦ Nożyczki w twoich rękach ¦ Makas sende
+Le groom de l’ascenseur ¦ Лифтёр ¦ Windziarz ¦ Asansör görevlisi
+La tour d’anneaux ¦ Башня из колец ¦ Wieża z kółek ¦ Halka kulesi
+Le cornet géant ¦ Гигантский рожок ¦ Olbrzymi rożek ¦ Dev külah
+Les trésors du musée ¦ Сокровища музея ¦ Skarby muzeum ¦ Müzenin hazineleri
+Le repas des poissons ¦ Обед для рыбок ¦ Posiłek dla rybek ¦ Balıkların yemeği
+À toi de lancer ! ¦ Твоя очередь бросать! ¦ Twoja kolej rzucać! ¦ Atma sırası sende!
+La boîte de chocolats ¦ Коробка конфет ¦ Pudełko czekoladek ¦ Çikolata kutusu
+Va chercher ! ¦ Апорт! ¦ Aport! ¦ Getir bakalım!
+Au feu, les pompiers ! ¦ Пожар, зовите пожарных! ¦ Pali się, wołajcie straż! ¦ Yangın var, itfaiye!
+La mélodie des cloches ¦ Мелодия колокольчиков ¦ Melodia dzwonków ¦ Çanların ezgisi
+Le ballet des papillons ¦ Балет бабочек ¦ Balet motyli ¦ Kelebeklerin balesi
+Le tri des cadeaux ¦ Разбор подарков ¦ Sortowanie prezentów ¦ Hediyeleri ayırma
+Tirs au but ¦ Пенальти ¦ Rzuty karne ¦ Penaltı atışları
+La tire sur la neige ¦ Тянучка на снегу ¦ Ciągutka na śniegu ¦ Karın üstünde şeker
+Le trou des étoiles ¦ Звёздная лунка ¦ Dołek gwiazd ¦ Yıldızların deliği
+Ta toile ¦ Твой холст ¦ Twoje płótno ¦ Senin tuvalin
+Le gâteau à étages ¦ Торт в несколько слоёв ¦ Tort piętrowy ¦ Katlı pasta
+Le tour des gobelets ¦ Фокус со стаканчиками ¦ Sztuczka z kubkami ¦ Bardak numarası
+La danse des pantins ¦ Танец марионеток ¦ Taniec pajacyków ¦ Kuklaların dansı
+La pêche aux canards ¦ Ловля уточек ¦ Łowienie kaczek ¦ Ördek avı
+Jusqu’au sommet ¦ До самой вершины ¦ Aż na szczyt ¦ Zirveye kadar
+Compose ton train ¦ Собери свой поезд ¦ Ułóż swój pociąg ¦ Kendi trenini kur
+Puissance 4 ¦ Четыре в ряд ¦ Czwórki ¦ Dört Sıra
+La trousse de secours ¦ Аптечка ¦ Apteczka ¦ İlk yardım çantası
+Le plateau du chef ¦ Поднос повара ¦ Taca szefa kuchni ¦ Şefin tabağı
+Le chimiste des couleurs ¦ Химик цветов ¦ Chemik kolorów ¦ Renk kimyageri
+Quelle heure est-il ? ¦ Который час? ¦ Która godzina? ¦ Saat kaç?
+Le tri du courrier ¦ Разбор почты ¦ Sortowanie poczty ¦ Postayı ayırma
+Présente la météo ¦ Расскажи о погоде ¦ Przedstaw pogodę ¦ Hava durumunu sun
+Le rythme du cœur ¦ Ритм сердца ¦ Rytm serca ¦ Kalbin ritmi
+Le café du client ¦ Кофе для гостя ¦ Kawa dla klienta ¦ Müşterinin kahvesi
+Les tableaux jumeaux ¦ Картины-близнецы ¦ Bliźniacze obrazy ¦ İkiz tablolar
+Le coup de marteau ¦ Удар молотом ¦ Uderzenie młotem ¦ Çekiç darbesi
+La pluie de maïs soufflé ¦ Попкорновый дождь ¦ Deszcz popcornu ¦ Patlamış mısır yağmuru
+Le fer à cheval ¦ Подкова ¦ Podkowa ¦ At nalı
+Le panier du potager ¦ Корзина с огорода ¦ Kosz z ogródka ¦ Bostan sepeti
+Appuie au bon moment pour empiler ¦ Нажми в нужный момент, чтобы положить сверху ¦ Naciśnij w odpowiedniej chwili, żeby ułożyć ¦ Üst üste koymak için doğru anda bas
+Empiler ¦ Сложить ¦ Ułóż ¦ Üst üste koy
+Poser ¦ Положить ¦ Połóż ¦ Koy
+Une boule ! ¦ Один шарик! ¦ Jedna gałka! ¦ Bir top!
+# étages ! Record : # ¦ этажей: #! Рекорд: # ¦ # pięter! Rekord: # ¦ # kat! Rekor: #
+Prépare ceci : ¦ Приготовь вот это: ¦ Przygotuj to: ¦ Şunu hazırla:
+Une pizza avec : ¦ Пицца с: ¦ Pizza z: ¦ Şunlarla bir pizza:
+Un bouquet avec : ¦ Букет с: ¦ Bukiet z: ¦ Şunlarla bir buket:
+Remplis la boîte : ¦ Наполни коробку: ¦ Napełnij pudełko: ¦ Kutuyu doldur:
+Un gâteau, de bas en haut : ¦ Торт, снизу вверх: ¦ Tort, od dołu do góry: ¦ Aşağıdan yukarıya bir pasta:
+Accroche les wagons : ¦ Прицепи вагоны: ¦ Doczep wagony: ¦ Vagonları tak:
+Prépare le plateau : ¦ Приготовь поднос: ¦ Przygotuj tacę: ¦ Tabağı hazırla:
+Dans la tasse, de bas en haut : ¦ В чашке, снизу вверх: ¦ W kubku, od dołu do góry: ¦ Fincanda, aşağıdan yukarıya:
+Appuie dans l’ordre demandé ¦ Нажимай в нужном порядке ¦ Naciskaj w podanej kolejności ¦ İstenen sırayla bas
+Tomate ¦ Помидор ¦ Pomidor ¦ Domates
+Champignon ¦ Грибы ¦ Pieczarka ¦ Mantar
+Olive ¦ Оливки ¦ Oliwka ¦ Zeytin
+Basilic ¦ Базилик ¦ Bazylia ¦ Fesleğen
+Fromage ¦ Сыр ¦ Ser ¦ Peynir
+Rose ¦ Роза ¦ Róża ¦ Gül
+Tulipe ¦ Тюльпан ¦ Tulipan ¦ Lale
+Marguerite ¦ Ромашка ¦ Stokrotka ¦ Papatya
+Iris ¦ Ирис ¦ Irys ¦ Süsen
+Bleuet ¦ Василёк ¦ Chaber ¦ Peygamber çiçeği
+Noir ¦ Горький ¦ Gorzka ¦ Bitter
+Lait ¦ Молочный ¦ Mleczna ¦ Sütlü
+Blanc ¦ Белый ¦ Biała ¦ Beyaz
+Fraise ¦ Клубника ¦ Truskawka ¦ Çilek
+Pistache ¦ Фисташка ¦ Pistacja ¦ Antep fıstığı
+Vanille ¦ Ваниль ¦ Wanilia ¦ Vanilya
+Chocolat ¦ Шоколад ¦ Czekolada ¦ Çikolata
+Crème ¦ Сливки ¦ Śmietana ¦ Krema
+Rouge ¦ Красный ¦ Czerwony ¦ Kırmızı
+Bleu ¦ Синий ¦ Niebieski ¦ Mavi
+Vert ¦ Зелёный ¦ Zielony ¦ Yeşil
+Jaune ¦ Жёлтый ¦ Żółty ¦ Sarı
+Violet ¦ Фиолетовый ¦ Fioletowy ¦ Mor
+Saumon ¦ Лосось ¦ Łosoś ¦ Somon
+Thon ¦ Тунец ¦ Tuńczyk ¦ Ton balığı
+Crevette ¦ Креветка ¦ Krewetka ¦ Karides
+Omelette ¦ Омлет ¦ Omlet ¦ Omlet
+Maki ¦ Маки ¦ Maki ¦ Maki
+Café ¦ Кофе ¦ Kawa ¦ Kahve
+Mousse ¦ Пенка ¦ Pianka ¦ Köpük
+Caramel ¦ Карамель ¦ Karmel ¦ Karamel
+Cacao ¦ Какао ¦ Kakao ¦ Kakao
+Écoute, puis répète ¦ Послушай, потом повтори ¦ Posłuchaj, potem powtórz ¦ Dinle, sonra tekrarla
+Regarde danser, puis refais ¦ Посмотри танец, потом повтори ¦ Popatrz na taniec, potem powtórz ¦ Dansı izle, sonra yap
+Appuie pour commencer ¦ Нажми, чтобы начать ¦ Naciśnij, żeby zacząć ¦ Başlamak için bas
+Appuie pour recommencer ¦ Нажми, чтобы сыграть снова ¦ Naciśnij, żeby zagrać jeszcze raz ¦ Tekrar oynamak için bas
+Commencer ¦ Начать ¦ Zacznij ¦ Başla
+À toi ! ¦ Твоя очередь! ¦ Twoja kolej! ¦ Sıra sende!
+Presque ! On recommence. ¦ Почти! Начинаем сначала. ¦ Prawie! Zaczynamy od nowa. ¦ Az kaldı! Baştan başlıyoruz.
+Presque ! ¦ Почти! ¦ Prawie! ¦ Az kaldı!
+Saute ¦ Прыжок ¦ Skok ¦ Zıpla
+Tourne ¦ Поворот ¦ Obrót ¦ Dön
+Salue ¦ Поклон ¦ Ukłon ¦ Selam ver
+Balance ¦ Покачивание ¦ Kołysanie ¦ Salın
+Trouve les paires ¦ Найди пары ¦ Znajdź pary ¦ Eşleri bul
+Toutes les paires ! ¦ Все пары найдены! ¦ Wszystkie pary! ¦ Bütün eşler bulundu!
+Arrête l’aiguille dans le vert ¦ Останови стрелку в зелёном ¦ Zatrzymaj wskazówkę w zieleni ¦ İbreyi yeşilde durdur
+Maintenant ! ¦ Сейчас! ¦ Teraz! ¦ Şimdi!
+Parfait ! ¦ Идеально! ¦ Doskonale! ¦ Mükemmel!
+Série : # ¦ Подряд: # ¦ Pod rząd: # ¦ Üst üste: #
+Retire le sirop quand il est prêt ¦ Сними сироп, когда он готов ¦ Zdejmij syrop, gdy będzie gotowy ¦ Şurup hazır olunca ateşten al
+Verser ! ¦ Лей! ¦ Lej! ¦ Dök!
+Une tire parfaite ! ¦ Идеальная тянучка! ¦ Doskonała ciągutka! ¦ Mükemmel şeker!
+Appuie au bon battement ¦ Нажимай в такт ¦ Naciskaj na właściwe uderzenie ¦ Doğru vuruşta bas
+Boum ! ¦ Бум! ¦ Bum! ¦ Güm!
+Le cœur est content ! ¦ Сердце довольно! ¦ Serce jest zadowolone! ¦ Kalp memnun!
+Frappe au bon moment ¦ Бей в нужный момент ¦ Uderz w odpowiedniej chwili ¦ Doğru anda vur
+Frapper ! ¦ Бей! ¦ Uderz! ¦ Vur!
+Ding ! Quelle force ! ¦ Динь! Вот это сила! ¦ Dzyń! Co za siła! ¦ Ding! Ne güç ama!
+Attrape doucement la bonne couleur ¦ Осторожно поймай нужный цвет ¦ Delikatnie złap właściwy kolor ¦ Doğru rengi nazikçe yakala
+Les papillons bleus ! ¦ Синие бабочки! ¦ Niebieskie motyle! ¦ Mavi kelebekler!
+Les papillons orange ! ¦ Оранжевые бабочки! ¦ Pomarańczowe motyle! ¦ Turuncu kelebekler!
+Les papillons roses ! ¦ Розовые бабочки! ¦ Różowe motyle! ¦ Pembe kelebekler!
+Pêche les canards de la bonne couleur ¦ Вылавливай уточек нужного цвета ¦ Łów kaczki we właściwym kolorze ¦ Doğru renkteki ördekleri avla
+Les canards jaunes ! ¦ Жёлтые уточки! ¦ Żółte kaczki! ¦ Sarı ördekler!
+Les canards roses ! ¦ Розовые уточки! ¦ Różowe kaczki! ¦ Pembe ördekler!
+Les canards bleus ! ¦ Синие уточки! ¦ Niebieskie kaczki! ¦ Mavi ördekler!
+Attrape le maïs soufflé ¦ Лови попкорн ¦ Łap popcorn ¦ Patlamış mısırı yakala
+# ! Record : # ¦ #! Рекорд: # ¦ #! Rekord: # ¦ #! Rekor: #
+À quel étage est la chambre ? ¦ На каком этаже номер? ¦ Na którym piętrze jest pokój? ¦ Oda hangi katta?
+1er étage ¦ 1-й этаж ¦ 1. piętro ¦ 1. kat
+2e étage ¦ 2-й этаж ¦ 2. piętro ¦ 2. kat
+3e étage ¦ 3-й этаж ¦ 3. piętro ¦ 3. kat
+4e étage ¦ 4-й этаж ¦ 4. piętro ¦ 4. kat
+Chambre # ¦ Номер # ¦ Pokój # ¦ Oda #
+Chaque jouet dans le bon sac ¦ Каждую игрушку в нужный мешок ¦ Każda zabawka do właściwego worka ¦ Her oyuncak doğru torbaya
+Peluches ¦ Мягкие игрушки ¦ Pluszaki ¦ Peluşlar
+Musique ¦ Музыка ¦ Muzyka ¦ Müzik
+Dehors ¦ На улицу ¦ Na dwór ¦ Dışarısı
+Ourson ¦ Медвежонок ¦ Miś ¦ Ayıcık
+Lapin ¦ Зайчик ¦ Królik ¦ Tavşan
+Panda ¦ Панда ¦ Panda ¦ Panda
+Renard ¦ Лисёнок ¦ Lis ¦ Tilki
+Guitare ¦ Гитара ¦ Gitara ¦ Gitar
+Tambour ¦ Барабан ¦ Bębenek ¦ Davul
+Trompette ¦ Труба ¦ Trąbka ¦ Trompet
+Violon ¦ Скрипка ¦ Skrzypce ¦ Keman
+Luge ¦ Санки ¦ Sanki ¦ Kızak
+Ballon ¦ Мяч ¦ Piłka ¦ Top
+Vélo ¦ Велосипед ¦ Rower ¦ Bisiklet
+Cerf-volant ¦ Воздушный змей ¦ Latawiec ¦ Uçurtma
+De quoi a-t-il besoin ? ¦ Что ему нужно? ¦ Czego mu potrzeba? ¦ Neye ihtiyacı var?
+Un pansement ¦ Пластырь ¦ Plasterek ¦ Yara bandı
+Du repos ¦ Отдых ¦ Odpoczynek ¦ Dinlenmek
+Boire de l’eau ¦ Выпить воды ¦ Napić się wody ¦ Su içmek
+Petite coupure au doigt ¦ Маленький порез на пальце ¦ Małe skaleczenie palca ¦ Parmakta küçük bir kesik
+Genou écorché ¦ Содранная коленка ¦ Obtarte kolano ¦ Sıyrılmış diz
+Ampoule au talon ¦ Мозоль на пятке ¦ Pęcherz na pięcie ¦ Topukta su toplamış
+Il bâille tout le temps ¦ Он всё время зевает ¦ Ciągle ziewa ¦ Durmadan esniyor
+Il a un gros rhume ¦ У него сильный насморк ¦ Ma mocny katar ¦ Kötü bir nezlesi var
+Il est tout fatigué ¦ Он совсем устал ¦ Jest całkiem zmęczony ¦ Çok yorgun
+Il a couru au soleil ¦ Он бегал на солнце ¦ Biegał na słońcu ¦ Güneşte koştu
+Il a la bouche sèche ¦ У него пересохло во рту ¦ Ma sucho w ustach ¦ Ağzı kurumuş
+Il a fait du sport ¦ Он занимался спортом ¦ Uprawiał sport ¦ Spor yaptı
+Par où part ce colis ? ¦ Как поедет эта посылка? ¦ Jak podróżuje ta paczka? ¦ Bu koli nasıl gidiyor?
+Par avion ¦ Самолётом ¦ Samolotem ¦ Uçakla
+Par camion ¦ Грузовиком ¦ Ciężarówką ¦ Kamyonla
+À pied ¦ Пешком ¦ Pieszo ¦ Yürüyerek
+Pour Paris ¦ В Париж ¦ Do Paryża ¦ Paris’e
+Pour Tokyo ¦ В Токио ¦ Do Tokio ¦ Tokyo’ya
+Pour l’Australie ¦ В Австралию ¦ Do Australii ¦ Avustralya’ya
+Pour le Brésil ¦ В Бразилию ¦ Do Brazylii ¦ Brezilya’ya
+Pour Québec ¦ В город Квебек ¦ Do miasta Quebec ¦ Quebec şehrine
+Pour Montréal ¦ В Монреаль ¦ Do Montrealu ¦ Montreal’e
+Pour Sherbrooke ¦ В Шербрук ¦ Do Sherbrooke ¦ Sherbrooke’a
+Pour le voisin d’en face ¦ Соседу напротив ¦ Do sąsiada naprzeciwko ¦ Karşıdaki komşuya
+Pour la boulangerie d’à côté ¦ В пекарню по соседству ¦ Do piekarni obok ¦ Yandaki fırına
+Pour l’école du coin ¦ В школу на углу ¦ Do szkoły na rogu ¦ Köşedeki okula
+Quel temps fait-il ? ¦ Какая погода? ¦ Jaka jest pogoda? ¦ Hava nasıl?
+Soleil ¦ Солнце ¦ Słońce ¦ Güneş
+Pluie ¦ Дождь ¦ Deszcz ¦ Yağmur
+Neige ¦ Снег ¦ Śnieg ¦ Kar
+On sort les lunettes ¦ Достаём очки ¦ Wyjmujemy okulary ¦ Gözlükleri çıkarırız
+On va à la plage ¦ Идём на пляж ¦ Idziemy na plażę ¦ Plaja gideriz
+On mange une glace ¦ Едим мороженое ¦ Jemy lody ¦ Dondurma yeriz
+On ouvre le parapluie ¦ Раскрываем зонт ¦ Otwieramy parasol ¦ Şemsiyeyi açarız
+On saute dans les flaques ¦ Прыгаем по лужам ¦ Skaczemy po kałużach ¦ Su birikintilerine zıplarız
+Les escargots sont contents ¦ Улитки довольны ¦ Ślimaki są zadowolone ¦ Salyangozlar memnun
+On fait un bonhomme ¦ Лепим снеговика ¦ Lepimy bałwana ¦ Kardan adam yaparız
+On sort la luge ¦ Достаём санки ¦ Wyciągamy sanki ¦ Kızağı çıkarırız
+On met sa tuque ¦ Надеваем шапку ¦ Zakładamy czapkę ¦ Berelerimizi takarız
+Fruit ou légume du jardin ? ¦ Фрукт или овощ с огорода? ¦ Owoc czy warzywo z ogródka? ¦ Meyve mi, bostan sebzesi mi?
+Fruits ¦ Фрукты ¦ Owoce ¦ Meyveler
+Légumes ¦ Овощи ¦ Warzywa ¦ Sebzeler
+Pomme ¦ Яблоко ¦ Jabłko ¦ Elma
+Poire ¦ Груша ¦ Gruszka ¦ Armut
+Cerises ¦ Вишни ¦ Wiśnie ¦ Kirazlar
+Raisin ¦ Виноград ¦ Winogrono ¦ Üzüm
+Carotte ¦ Морковь ¦ Marchewka ¦ Havuç
+Brocoli ¦ Брокколи ¦ Brokuł ¦ Brokoli
+Oignon ¦ Лук ¦ Cebula ¦ Soğan
+Patate ¦ Картошка ¦ Ziemniak ¦ Patates
+Laitue ¦ Салат ¦ Sałata ¦ Marul
+Déjoue le gardien ¦ Обыграй вратаря ¦ Pokonaj bramkarza ¦ Kaleciyi geç
+Arrêt du gardien ! ¦ Вратарь поймал! ¦ Bramkarz obronił! ¦ Kaleci kurtardı!
+BUT ! ¦ ГОЛ! ¦ GOL! ¦ GOL!
+Vise les flammes et arrose ¦ Целься в огонь и поливай ¦ Celuj w płomienie i polewaj ¦ Alevleri nişan al ve su sık
+Feu éteint ! Bravo, pompier ! ¦ Пожар потушен! Молодец, пожарный! ¦ Pożar ugaszony! Brawo, strażaku! ¦ Yangın söndü! Bravo, itfaiyeci!
+Lance le fer sur un piquet ¦ Брось подкову на колышек ¦ Rzuć podkowę na palik ¦ Nalı kazığa at
+Suis bien la balle… ¦ Следи за шариком… ¦ Śledź dobrze kulkę… ¦ Topu iyi takip et…
+Où est la balle ? ¦ Где шарик? ¦ Gdzie jest kulka? ¦ Top nerede?
+Bien vu ! ¦ Зоркий глаз! ¦ Dobrze wypatrzone! ¦ İyi gördün!
+Elle était là ! ¦ Он был здесь! ¦ Była tutaj! ¦ Oradaydı!
+Vise et frappe la balle ¦ Целься и бей по мячу ¦ Celuj i uderz piłkę ¦ Nişan al ve topa vur
+Trou # ¦ Лунка # ¦ Dołek # ¦ Delik #
+Trou d’un coup ! ¦ С одного удара! ¦ Dołek za jednym uderzeniem! ¦ Tek vuruşta delik!
+Dans le trou en # coups ! ¦ В лунке за # удара! ¦ W dołku po # uderzeniach! ¦ # vuruşta delikte!
+Aligne quatre jetons rouges ¦ Выстрой в ряд четыре красные фишки ¦ Ustaw w rzędzie cztery czerwone krążki ¦ Dört kırmızı pulu sırala
+Quatre en ligne ! Gagné ! ¦ Четыре в ряд! Победа! ¦ Cztery w rzędzie! Wygrana! ¦ Dört sıra! Kazandın!
+La maison gagne. Revanche ? ¦ Победило заведение. Реванш? ¦ Wygrywa dom. Rewanż? ¦ Ev kazandı. Rövanş?
+Égalité ! ¦ Ничья! ¦ Remis! ¦ Berabere!
+Choisis une couleur et peins ¦ Выбери цвет и рисуй ¦ Wybierz kolor i maluj ¦ Bir renk seç ve boya
+Garde appuyé pour dessiner ¦ Держи нажатым, чтобы рисовать ¦ Trzymaj wciśnięte, żeby rysować ¦ Çizmek için basılı tut
+Gros ¦ Толстая ¦ Gruby ¦ Kalın
+Moyen ¦ Средняя ¦ Średni ¦ Orta
+Fin ¦ Тонкая ¦ Cienki ¦ İnce
+Effacer ¦ Стереть ¦ Wymaż ¦ Sil
+Mets l’horloge à {} h {} ¦ Поставь часы на {}:{} ¦ Ustaw zegar na {}:{} ¦ Saati {}:{} yap
+L’aiguille courte : les heures. La longue : les minutes. ¦ Короткая стрелка — часы. Длинная — минуты. ¦ Krótka wskazówka: godziny. Długa: minuty. ¦ Kısa ibre: saatler. Uzun olan: dakikalar.
+− # h ¦ − # ч ¦ − # h ¦ − # sa
++ # h ¦ + # ч ¦ + # h ¦ + # sa
+− # min ¦ − # мин ¦ − # min ¦ − # dk
++ # min ¦ + # мин ¦ + # min ¦ + # dk
+C’est l’heure ! ¦ Время верное! ¦ To ta godzina! ¦ Saat doğru!
+Pas encore. Regarde les deux aiguilles. ¦ Пока нет. Посмотри на обе стрелки. ¦ Jeszcze nie. Popatrz na obie wskazówki. ¦ Henüz değil. İki ibreye de bak.
+Lance la balle au chien ¦ Брось мяч собаке ¦ Rzuć piłkę psu ¦ Köpeğe topu at
+Appuie sur le plancher ¦ Нажми на пол ¦ Naciśnij podłogę ¦ Yere bas
+Bon chien ! ¦ Хороший пёс! ¦ Dobry pies! ¦ Aferin köpeğe!
+Nourris les poissons ¦ Покорми рыбок ¦ Nakarm rybki ¦ Balıkları besle
+Appuie sur l’aquarium ¦ Нажми на аквариум ¦ Naciśnij akwarium ¦ Akvaryuma bas
+# bouchées ! ¦ укусов: #! ¦ # kęsów! ¦ # lokma!
+Fais la même couleur ¦ Получи такой же цвет ¦ Zrób ten sam kolor ¦ Aynı rengi yap
+Encres : cyan, magenta, jaune, blanc ¦ Краски: голубая, пурпурная, жёлтая, белая ¦ Atramenty: cyjan, magenta, żółty, biały ¦ Mürekkepler: camgöbeği, macenta, sarı, beyaz
+Cyan ¦ Голубой ¦ Cyjan ¦ Camgöbeği
+Magenta ¦ Пурпурный ¦ Magenta ¦ Macenta
+Même couleur ! Ça mousse ! ¦ Тот же цвет! Пенится! ¦ Ten sam kolor! Aż się pieni! ¦ Aynı renk! Köpürüyor!
+Vider ¦ Вылить ¦ Opróżnij ¦ Boşalt
+À imiter ¦ Повторить ¦ Do naśladowania ¦ Eşleştirilecek
+Repousse ! ¦ Отрасти! ¦ Odrośnij! ¦ Yeniden uza!
+Boule à zéro ¦ Налысо ¦ Na łyso ¦ Sıfıra vur
+Appuie sur les cheveux pour couper ¦ Нажми на волосы, чтобы подстричь ¦ Naciśnij włosy, żeby ściąć ¦ Kesmek için saça bas
+Choisis une couleur ¦ Выбери цвет ¦ Wybierz kolor ¦ Bir renk seç
+Grimpe ! Appuie sur la prise qui brille ¦ Лезь! Нажимай на светящийся зацеп ¦ Wspinaj się! Naciskaj świecący chwyt ¦ Tırman! Parlayan tutamağa bas
+Au sommet en # s ! ¦ На вершине за # с! ¦ Na szczycie w # s! ¦ # saniyede zirvede!
+Vise la piste et lance la boule ¦ Целься на дорожку и кати шар ¦ Celuj w tor i rzuć kulę ¦ Pisti nişan al ve topu yuvarla
+ABAT ! ¦ СТРАЙК! ¦ STRIKE! ¦ STRIKE!
+Réserve ! ¦ Спэр! ¦ Spare! ¦ Spare!
+# quilles ! ¦ кеглей: #! ¦ # kręgli! ¦ # labut!
+PISTE # ¦ ДОРОЖКА # ¦ TOR # ¦ PİST #
+Les Étoiles · # ¦ Звёзды · # ¦ Gwiazdy · # ¦ Yıldızlar · #
+Les Boulets · # ¦ Ядра · # ¦ Kule Armatnie · # ¦ Gülleler · #
+Salle de quilles Le Grand Abat · la piste du milieu est à toi : lance la boule ! · banquettes pour s’asseoir ¦ Боулинг «Большой страйк» · средняя дорожка твоя: кати шар! · диванчики, чтобы сесть ¦ Kręgielnia Wielki Strike · środkowy tor jest twój: rzuć kulę! · ławy, żeby usiąść ¦ Büyük Strike bowling salonu · ortadaki pist senin: topu yuvarla! · oturmak için sedirler

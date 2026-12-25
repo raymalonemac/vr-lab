@@ -1,8 +1,8 @@
 /* ---------------------------------------------------------------------------
-   THE LAB IN FIVE LANGUAGES. Everything is written in French in the code. This
+   THE LAB IN EIGHT LANGUAGES. Everything is written in French in the code. This
    file stands between the words and whoever reads them: what is about to be
    drawn on a canvas, put in the page or said aloud goes through tr(), which
-   looks it up in lang/<en|es|zh|ja>.json (made from tools/lang/*.txt by
+   looks it up in lang/<en|es|zh|ja|ru|pl|tr>.json (made from tools/lang/*.txt by
    tools/lang-build.js). A word nobody has translated yet stays in French.
 
      tr('La rue')        exact, then piece by piece round « · », then with the
@@ -12,7 +12,7 @@
                          device, and in the account (server: accounts.js)
    Imported first of all, right after the sound.
    --------------------------------------------------------------------------- */
-export const LANGS = [['fr', 'Français', 'fr-CA'], ['en', 'English', 'en-US'], ['es', 'Español', 'es-MX'], ['zh', '中文', 'zh-CN'], ['ja', '日本語', 'ja-JP']];
+export const LANGS = [['fr', 'Français', 'fr-CA'], ['en', 'English', 'en-US'], ['es', 'Español', 'es-MX'], ['zh', '中文', 'zh-CN'], ['ja', '日本語', 'ja-JP'], ['ru', 'Русский', 'ru-RU'], ['pl', 'Polski', 'pl-PL'], ['tr', 'Türkçe', 'tr-TR']];
 const KEY = 'vrlab.lang', ok = l => LANGS.some(x => x[0] === l); let cur = 'fr'; try { const q = new URLSearchParams(location.search).get('lang'), k = ok(q) ? q : localStorage.getItem(KEY); if (ok(k)) cur = k; } catch (_) {}
 let D = null, P = [], LOW = new Map(); const seen = new Map(); export const misses = new Set();
 export const lang = () => cur, code = () => LANGS.find(x => x[0] === cur)[2], cjk = () => cur === 'zh' || cur === 'ja';
@@ -20,8 +20,8 @@ export const lang = () => cur, code = () => LANGS.find(x => x[0] === cur)[2], cj
 export const CLASSES = ['premiere', 'deux', 'trois', 'quatre', 'cinq', 'flash'], classes = () => ['fr', 'en', 'es'].includes(cur);
 async function load(l) { D = null; P = []; seen.clear(); if (l === 'fr') return; try { const r = await fetch(new URL('./lang/' + l + '.json', import.meta.url)); const j = await r.json(); D = new Map(Object.entries(j.t)); LOW = new Map(Object.entries(j.t).map(([a, b]) => [a.toLocaleUpperCase('fr'), b])); P = (j.p || []).map(([a, b]) => [new RegExp('^' + a.split('{}').map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), b]); } catch (_) { D = null; } }
 const word = /[A-Za-zÀ-ÿ]{2}/;
-const one = s => { const t = s.trim(); if (!t) return s; let r = D.get(t); if (r === undefined && /\d/.test(t)) { const n = []; const k = t.replace(/\d+(?:[.,]\d+)*/g, m => (n.push(m), '#')); const q = D.get(k); if (q !== undefined) { let i = 0; r = q.replace(/#/g, () => n[i++] ?? ''); } } if (r === undefined && t.length > 2 && t === t.toLocaleUpperCase('fr')) { const q = LOW.get(t); if (q !== undefined) r = q.toLocaleUpperCase(); }   /* set in capitals */ if (r === undefined) return null; const a = s.indexOf(t); return s.slice(0, a) + r + s.slice(a + t.length); };
-const near = (t, up) => { const r = one(t); return r === null ? null : up ? r.charAt(0).toLocaleUpperCase() + r.slice(1) : r.charAt(0).toLocaleLowerCase() + r.slice(1); };
+const one = s => { const t = s.trim(); if (!t) return s; let r = D.get(t); if (r === undefined && /\d/.test(t)) { const n = []; const k = t.replace(/\d+(?:[.,]\d+)*/g, m => (n.push(m), '#')); const q = D.get(k); if (q !== undefined) { let i = 0; r = q.replace(/#/g, () => n[i++] ?? ''); } } if (r === undefined && t.length > 2 && t === t.toLocaleUpperCase('fr')) { const q = LOW.get(t); if (q !== undefined) r = q.toLocaleUpperCase(cur); }   /* set in capitals */ if (r === undefined) return null; const a = s.indexOf(t); return s.slice(0, a) + r + s.slice(a + t.length); };
+const near = (t, up) => { const r = one(t); return r === null ? null : up ? r.charAt(0).toLocaleUpperCase(cur) + r.slice(1) : r.charAt(0).toLocaleLowerCase(cur) + r.slice(1); };
 export function tr(s) { if (!D || typeof s !== 'string' || s.length < 2 || !word.test(s)) return s; const k = seen.get(s); if (k !== undefined) return k; let r = one(s);
   if (r === null && s.includes(' · ')) { let hit = 0; const a = s.split(' · ').map(x => { const y = one(x); if (y !== null) { hit++; return y; } return x; }); if (hit) r = a.join(' · '); }
   if (r === null) { const m = /^([^\p{L}\p{N}«({]*)(.*?)([^\p{L}\p{N}!?…)»}]*)$/su.exec(s); if (m && m[2].length > 1) { const core = m[2], q = (m[1] || m[3]) ? one(core) : null, dot = q ?? (D.has(core + '.') ? D.get(core + '.').replace(/[.。]$/, '') : null), low = dot ?? (/^\p{Lu}/u.test(core) ? near(core.charAt(0).toLocaleLowerCase('fr') + core.slice(1), 1) : near(core.charAt(0).toLocaleUpperCase('fr') + core.slice(1), 0)); if (low !== null) r = m[1] + low + m[3]; } }   /* an emoji, an arrow, a colon or a full stop around it; a capital more or less */

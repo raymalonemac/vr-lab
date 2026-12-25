@@ -1,0 +1,208 @@
+// shop fronts
+PUB IRLANDAIS · BIÈRES · MUSIQUE ¦ ИРЛАНДСКИЙ ПАБ · ПИВО · МУЗЫКА ¦ IRLANDZKI PUB · PIWA · MUZYKA ¦ İRLANDA PUB’I · BİRALAR · MÜZİK
+STUDIO DE MUSIQUE ¦ МУЗЫКАЛЬНАЯ СТУДИЯ ¦ STUDIO MUZYCZNE ¦ MÜZİK STÜDYOSU
+PALAIS DES PIXELS ¦ ДВОРЕЦ ПИКСЕЛЕЙ ¦ PAŁAC PIKSELI ¦ PİKSEL SARAYI
+Palais des Pixels ¦ Дворец Пикселей ¦ Pałac Pikseli ¦ Piksel Sarayı
+ARCADE · FLIPPERS · PRIX ¦ АРКАДА · ПИНБОЛ · ПРИЗЫ ¦ SALON GIER · FLIPERY · NAGRODY ¦ ATARİ · LANGIRT · ÖDÜLLER
+L’arcade ¦ Аркада ¦ Salon gier ¦ Atari salonu
+Académie de danse Étoile ¦ Школа танца «Звезда» ¦ Akademia tańca Gwiazda ¦ Yıldız Dans Akademisi
+GYM LA FORGE ¦ СПОРТЗАЛ КУЗНИЦА ¦ SIŁOWNIA KUŹNIA ¦ DEMİRHANE SPOR SALONU
+OUVERT 24 H ¦ ОТКРЫТО 24 Ч ¦ OTWARTE 24 H ¦ 24 SAAT AÇIK
+OUVERT # H ¦ ОТКРЫТО # Ч ¦ OTWARTE # H ¦ # SAAT AÇIK
+Le gym ¦ Спортзал ¦ Siłownia ¦ Spor salonu
+ART CONTEMPORAIN ¦ СОВРЕМЕННОЕ ИСКУССТВО ¦ SZTUKA WSPÓŁCZESNA ¦ ÇAĞDAŞ SANAT
+La galerie ¦ Галерея ¦ Galeria ¦ Galeri
+TORRÉFACTEUR · ESPRESSO ¦ ОБЖАРКА КОФЕ · ЭСПРЕССО ¦ PALARNIA KAWY · ESPRESSO ¦ KAHVE KAVURMA · ESPRESSO
+TORRÉFACTEUR ¦ ОБЖАРКА КОФЕ ¦ PALARNIA KAWY ¦ KAHVE KAVURMA
+Le café ¦ Кафе ¦ Kawiarnia ¦ Kafe
+LA CABINE ¦ ПРИМЕРОЧНАЯ ¦ PRZYMIERZALNIA ¦ DENEME KABİNİ
+VÊTEMENTS · COSTUMES · STYLE ¦ ОДЕЖДА · КОСТЮМЫ · СТИЛЬ ¦ UBRANIA · KOSTIUMY · STYL ¦ GİYSİ · KOSTÜM · STİL
+Cabine d’essayage ¦ Примерочная ¦ Przymierzalnia ¦ Deneme kabini
+Casse-croûte de l’Érable ¦ Закусочная «Клён» ¦ Bar pod Klonem ¦ Akçaağaç Lokantası
+Le diner ¦ Закусочная ¦ Bar ¦ Lokanta
+LA BOÎTE À JOUETS ¦ КОРОБКА С ИГРУШКАМИ ¦ PUDEŁKO Z ZABAWKAMI ¦ OYUNCAK KUTUSU
+JOUETS · JEUX · MERVEILLES ¦ ИГРУШКИ · ИГРЫ · ЧУДЕСА ¦ ZABAWKI · GRY · CUDA ¦ OYUNCAK · OYUN · HARİKALAR
+Le magasin de jouets ¦ Магазин игрушек ¦ Sklep z zabawkami ¦ Oyuncakçı
+PIZZA CHEZ ANGELO ¦ ПИЦЦА У АНДЖЕЛО ¦ PIZZA U ANGELA ¦ ANGELO’NUN PİZZASI
+À LA POINTE ¦ ПО КУСОЧКАМ ¦ NA KAWAŁKI ¦ DİLİM DİLİM
+La pizzeria ¦ Пиццерия ¦ Pizzeria ¦ Pizzacı
+BARBIER DU ROI ¦ КОРОЛЕВСКИЙ ЦИРЮЛЬНИК ¦ FRYZJER KRÓLA ¦ KRALIN BERBERİ
+COUPES · RASAGES · SANS RENDEZ-VOUS ¦ СТРИЖКА · БРИТЬЁ · БЕЗ ЗАПИСИ ¦ STRZYŻENIE · GOLENIE · BEZ UMAWIANIA ¦ KESİM · TIRAŞ · RANDEVUSUZ
+Le barbier ¦ Парикмахерская ¦ Fryzjer ¦ Berber
+HÔTEL MÉRIDIEN ¦ ОТЕЛЬ МЕРИДИАН ¦ HOTEL MERIDIEN ¦ MERİDYEN OTELİ
+L’hôtel ¦ Гостиница ¦ Hotel ¦ Otel
+LA RUELLE DES LIVRES ¦ КНИЖНЫЙ ПЕРЕУЛОК ¦ KSIĄŻKOWA ULICZKA ¦ KİTAP SOKAĞI
+LIVRES NEUFS ET USAGÉS ¦ НОВЫЕ И ПОДЕРЖАННЫЕ КНИГИ ¦ KSIĄŻKI NOWE I UŻYWANE ¦ YENİ VE İKİNCİ EL KİTAP
+La librairie ¦ Книжный магазин ¦ Księgarnia ¦ Kitapçı
+MUSÉE DE LA VILLE ¦ ГОРОДСКОЙ МУЗЕЙ ¦ MUZEUM MIASTA ¦ ŞEHİR MÜZESİ
+DINOSAURES · PLANÈTES · MERVEILLES ¦ ДИНОЗАВРЫ · ПЛАНЕТЫ · ЧУДЕСА ¦ DINOZAURY · PLANETY · CUDA ¦ DİNOZORLAR · GEZEGENLER · HARİKALAR
+Le musée ¦ Музей ¦ Muzeum ¦ Müze
+Le cinéma ¦ Кино ¦ Kino ¦ Sinema
+DISQUES TOURNE-VILLE ¦ ПЛАСТИНКИ ГОРОД-ВОЛЧОК ¦ PŁYTY WIRUJĄCE MIASTO ¦ DÖNEN ŞEHİR PLAKÇISI
+VINYLES · CASSETTES · HI-FI ¦ ВИНИЛ · КАССЕТЫ · HI-FI ¦ WINYLE · KASETY · HI-FI ¦ PLAK · KASET · HI-FI
+Le disquaire ¦ Музыкальный магазин ¦ Sklep z płytami ¦ Plakçı
+LA BOULE ¦ ШАРИК ¦ GAŁKA ¦ TOP
+GLACES · BONBONS ¦ МОРОЖЕНОЕ · КОНФЕТЫ ¦ LODY · CUKIERKI ¦ DONDURMA · ŞEKER
+Glaces et bonbons ¦ Мороженое и конфеты ¦ Lody i cukierki ¦ Dondurma ve şeker
+Pétale & Tige ¦ Лепесток и Стебель ¦ Płatek i Łodyga ¦ Taçyaprak & Sap
+FLEURS ¦ ЦВЕТЫ ¦ KWIATY ¦ ÇİÇEKLER
+Le fleuriste ¦ Цветочный магазин ¦ Kwiaciarnia ¦ Çiçekçi
+AQUARIUM DES ABYSSES ¦ АКВАРИУМ ГЛУБИН ¦ AKWARIUM GŁĘBIN ¦ DERİN DENİZ AKVARYUMU
+REQUINS · MÉDUSES · TUNNEL ¦ АКУЛЫ · МЕДУЗЫ · ТОННЕЛЬ ¦ REKINY · MEDUZY · TUNEL ¦ KÖPEK BALIKLARI · DENİZANALARI · TÜNEL
+L’aquarium ¦ Аквариум ¦ Akwarium ¦ Akvaryum
+PLANÉTARIUM ¦ ПЛАНЕТАРИЙ ¦ PLANETARIUM ¦ PLANETARYUM
+LES ÉTOILES EN PLEIN JOUR ¦ ЗВЁЗДЫ СРЕДИ БЕЛА ДНЯ ¦ GWIAZDY W BIAŁY DZIEŃ ¦ GÜPEGÜNDÜZ YILDIZLAR
+Le planétarium ¦ Планетарий ¦ Planetarium ¦ Planetaryum
+LE GRAND ABAT ¦ БОЛЬШОЙ СТРАЙК ¦ WIELKI STRIKE ¦ BÜYÜK STRIKE
+SALLE DE QUILLES ¦ БОУЛИНГ ¦ KRĘGIELNIA ¦ BOWLİNG SALONU
+Les quilles ¦ Боулинг ¦ Kręgielnia ¦ Bowling salonu
+QUILLES ¦ БОУЛИНГ ¦ KRĘGLE ¦ BOWLİNG
+CHOCOLATERIE ¦ ШОКОЛАДНАЯ ¦ CZEKOLADZIARNIA ¦ ÇİKOLATACI
+La chocolaterie ¦ Шоколадная ¦ Czekoladziarnia ¦ Çikolatacı
+ANIMALERIE ¦ ЗООМАГАЗИН ¦ SKLEP ZOOLOGICZNY ¦ EVCİL HAYVAN DÜKKÂNI
+L’animalerie ¦ Зоомагазин ¦ Sklep zoologiczny ¦ Evcil hayvan dükkânı
+CASERNE # ¦ ПОЖАРНАЯ ЧАСТЬ # ¦ REMIZA # ¦ İTFAİYE #
+POMPIERS ¦ ПОЖАРНЫЕ ¦ STRAŻACY ¦ İTFAİYECİLER
+La caserne de pompiers ¦ Пожарная часть ¦ Remiza ¦ İtfaiye
+LUTHERIE · INSTRUMENTS ¦ СКРИПИЧНАЯ МАСТЕРСКАЯ · ИНСТРУМЕНТЫ ¦ LUTNICTWO · INSTRUMENTY ¦ ÇALGI YAPIMI · ENSTRÜMANLAR
+Le luthier ¦ Скрипичный мастер ¦ Lutnik ¦ Keman ustası
+JARDIN D’HIVER ¦ ЗИМНИЙ САД ¦ OGRÓD ZIMOWY ¦ KIŞ BAHÇESİ
+PAPILLONS · CASCADE ¦ БАБОЧКИ · ВОДОПАД ¦ MOTYLE · WODOSPAD ¦ KELEBEKLER · ŞELALE
+Le jardin d’hiver ¦ Зимний сад ¦ Ogród zimowy ¦ Kış bahçesi
+ATELIER DES LUTINS ¦ МАСТЕРСКАЯ ЭЛЬФОВ ¦ WARSZTAT SKRZATÓW ¦ ELFLERİN ATÖLYESİ
+JOUETS DE NOËL ¦ РОЖДЕСТВЕНСКИЕ ИГРУШКИ ¦ ŚWIĄTECZNE ZABAWKI ¦ NOEL OYUNCAKLARI
+L’atelier des lutins ¦ Мастерская эльфов ¦ Warsztat skrzatów ¦ Elflerin atölyesi
+PATINOIRE DU CARRÉ ¦ КАТОК НА ПЛОЩАДИ ¦ LODOWISKO NA PLACU ¦ MEYDAN BUZ PİSTİ
+PATIN LIBRE ¦ СВОБОДНОЕ КАТАНИЕ ¦ JAZDA DLA WSZYSTKICH ¦ SERBEST KAYMA
+La patinoire ¦ Каток ¦ Lodowisko ¦ Buz pisti
+CABANE À SUCRE ¦ КЛЕНОВЫЙ ДОМИК ¦ CHATA CUKROWA ¦ AKÇAAĞAÇ EVİ
+La cabane à sucre ¦ Кленовый домик ¦ Chata cukrowa ¦ Akçaağaç evi
+MINI-GOLF COSMOS ¦ МИНИ-ГОЛЬФ КОСМОС ¦ MINIGOLF KOSMOS ¦ KOZMOS MİNİ GOLF
+FLUO · # TROUS ¦ НЕОН · # ЛУНОК ¦ NEON · # DOŁKÓW ¦ NEON · # DELİK
+Le mini-golf ¦ Мини-гольф ¦ Minigolf ¦ Mini golf
+La Tache ¦ Клякса ¦ Plama ¦ Leke
+ATELIER D’ART ¦ ХУДОЖЕСТВЕННАЯ МАСТЕРСКАЯ ¦ PRACOWNIA PLASTYCZNA ¦ SANAT ATÖLYESİ
+L’atelier d’art ¦ Художественная мастерская ¦ Pracownia plastyczna ¦ Sanat atölyesi
+Au Bon Pain ¦ Хороший Хлеб ¦ Dobry Chleb ¦ Güzel Ekmek
+BOULANGERIE ¦ ПЕКАРНЯ ¦ PIEKARNIA ¦ FIRIN
+La boulangerie ¦ Пекарня ¦ Piekarnia ¦ Fırın
+TOURS · FARCES · MYSTÈRES ¦ ФОКУСЫ · ШУТКИ · ТАЙНЫ ¦ SZTUCZKI · ŻARTY · TAJEMNICE ¦ NUMARALAR · ŞAKALAR · GİZEMLER
+Le magasin de magie ¦ Магазин магии ¦ Sklep z magią ¦ Sihir dükkânı
+Le Petit Théâtre ¦ Маленький Театр ¦ Mały Teatr ¦ Küçük Tiyatro
+MARIONNETTES ¦ КУКЛЫ ¦ MARIONETKI ¦ KUKLALAR
+Le théâtre de marionnettes ¦ Кукольный театр ¦ Teatr lalek ¦ Kukla tiyatrosu
+PISCINE DES DAUPHINS ¦ ДЕЛЬФИНИЙ БАССЕЙН ¦ BASEN DELFINÓW ¦ YUNUS HAVUZU
+BAIN LIBRE · GLISSADE ¦ СВОБОДНОЕ ПЛАВАНИЕ · ГОРКА ¦ PŁYWANIE DLA WSZYSTKICH · ZJEŻDŻALNIA ¦ SERBEST YÜZME · KAYDIRAK
+La piscine ¦ Бассейн ¦ Basen ¦ Havuz
+LE SOMMET ¦ ВЕРШИНА ¦ SZCZYT ¦ ZİRVE
+ESCALADE ¦ СКАЛОЛАЗАНИЕ ¦ WSPINACZKA ¦ TIRMANIŞ
+L’escalade ¦ Скалолазание ¦ Wspinaczka ¦ Tırmanış salonu
+LE P’TIT TRAIN ¦ ПОЕЗД-МАЛЫШ ¦ MAŁY POCIĄG ¦ KÜÇÜK TREN
+CLUB DE TRAINS MINIATURES ¦ КЛУБ МОДЕЛЬНЫХ ЖЕЛЕЗНЫХ ДОРОГ ¦ KLUB KOLEJEK MODELARSKICH ¦ MAKET TREN KULÜBÜ
+Les trains miniatures ¦ Модельные поезда ¦ Kolejki modelarskie ¦ Maket trenler
+LE DÉ GÉANT ¦ ГИГАНТСКИЙ КУБИК ¦ OLBRZYMIA KOSTKA ¦ DEV ZAR
+LUDOTHÈQUE ¦ ИГРОТЕКА ¦ WYPOŻYCZALNIA GIER ¦ OYUN KİTAPLIĞI
+La ludothèque ¦ Игротека ¦ Wypożyczalnia gier ¦ Oyun kitaplığı
+PHARMACIE DU QUARTIER ¦ РАЙОННАЯ АПТЕКА ¦ APTEKA OSIEDLOWA ¦ MAHALLE ECZANESİ
+CLINIQUE DES PELUCHES ¦ КЛИНИКА ПЛЮШЕВЫХ ИГРУШЕК ¦ KLINIKA PLUSZAKÓW ¦ PELUŞ KLİNİĞİ
+La pharmacie ¦ Аптека ¦ Apteka ¦ Eczane
+LE TAPIS QUI TOURNE ¦ ВРАЩАЮЩАЯСЯ ЛЕНТА ¦ OBRACAJĄCA SIĘ TAŚMA ¦ DÖNEN BANT
+Le comptoir à sushis ¦ Суши-бар ¦ Bar sushi ¦ Suşi barı
+LE LABO ¦ ЛАБОРАТОРИЯ ¦ LABORATORIUM ¦ LABORATUVAR
+LA SCIENCE POUR LES CURIEUX ¦ НАУКА ДЛЯ ЛЮБОЗНАТЕЛЬНЫХ ¦ NAUKA DLA CIEKAWSKICH ¦ MERAKLILAR İÇİN BİLİM
+Le labo des curieux ¦ Лаборатория для любознательных ¦ Laboratorium ciekawskich ¦ Meraklılar laboratuvarı
+L’Horloger ¦ Часовщик ¦ Zegarmistrz ¦ Saatçi
+L’HORLOGER ¦ ЧАСОВЩИК ¦ ZEGARMISTRZ ¦ SAATÇİ
+MONTRES · COUCOUS · PENDULES ¦ ЧАСЫ · КУКУШКИ · МАЯТНИКИ ¦ ZEGARKI · KUKUŁKI · ZEGARY ¦ SAATLER · GUGUKLULAR · DUVAR SAATLERİ
+L’horloger ¦ Часовщик ¦ Zegarmistrz ¦ Saatçi
+SAUTE-NUAGES ¦ ПРЫГУНЫ ПО ОБЛАКАМ ¦ SKOCZKOWIE PO CHMURACH ¦ BULUT ZIPLAYANLAR
+TRAMPOLINES ¦ БАТУТЫ ¦ TRAMPOLINY ¦ TRAMBOLİNLER
+Les trampolines ¦ Батуты ¦ Trampoliny ¦ Trambolinler
+BUREAU DE POSTE ¦ ПОЧТОВОЕ ОТДЕЛЕНИЕ ¦ URZĄD POCZTOWY ¦ POSTANE
+LETTRES · COLIS · PÈRE NOËL ¦ ПИСЬМА · ПОСЫЛКИ · ДЕД МОРОЗ ¦ LISTY · PACZKI · ŚWIĘTY MIKOŁAJ ¦ MEKTUP · KOLİ · NOEL BABA
+Le bureau de poste ¦ Почтовое отделение ¦ Urząd pocztowy ¦ Postane
+TÉLÉ CENTRE-VILLE ¦ ТЕЛЕВИДЕНИЕ ЦЕНТРА ¦ TELEWIZJA CENTRUM ¦ ŞEHİR MERKEZİ TV
+NOUVELLES · MÉTÉO ¦ НОВОСТИ · ПОГОДА ¦ WIADOMOŚCI · POGODA ¦ HABERLER · HAVA DURUMU
+Le studio de télé ¦ Телестудия ¦ Studio telewizyjne ¦ Televizyon stüdyosu
+TÉLÉ ¦ ТЕЛЕВИДЕНИЕ ¦ TELEWIZJA ¦ TELEVİZYON
+À LOUER ¦ СДАЁТСЯ ¦ DO WYNAJĘCIA ¦ KİRALIK
+À louer ¦ Сдаётся ¦ Do wynajęcia ¦ Kiralık
+CLUB DE MATHS · LE DÉFI ¦ КЛУБ МАТЕМАТИКИ · ВЫЗОВ ¦ KLUB MATEMATYCZNY · WYZWANIE ¦ MATEMATİK KULÜBÜ · MEYDAN OKUMA
+BIENTÔT ¦ СКОРО ¦ WKRÓTCE ¦ YAKINDA
+SURVEILLEZ CET ESPACE ¦ СЛЕДИТЕ ЗА ЭТИМ МЕСТОМ ¦ OBSERWUJCIE TO MIEJSCE ¦ BURAYI TAKİP EDİN
+bientôt ¦ скоро ¦ wkrótce ¦ yakında
+OUVERT ¦ ОТКРЫТО ¦ OTWARTE ¦ AÇIK
+CAFÉ ¦ КОФЕ ¦ KAWA ¦ KAHVE
+CAFÉ GLACÉ ¦ ХОЛОДНЫЙ КОФЕ ¦ KAWA MROŻONA ¦ BUZLU KAHVE
+MOKA ¦ МОККО ¦ MOKKA ¦ MOKA
+THÉ ¦ ЧАЙ ¦ HERBATA ¦ ÇAY
+PLUS FORT CHAQUE JOUR ¦ КРЕПЧЕ С КАЖДЫМ ДНЁМ ¦ MOCNIEJSZA CO DZIEŃ ¦ HER GÜN DAHA SERT
+OUVERTURE BIENTÔT ¦ ОТКРЫТИЕ СКОРО ¦ WKRÓTCE OTWARCIE ¦ YAKINDA AÇILIYOR
+Viens jouer ! ¦ Приходи играть! ¦ Chodź się bawić! ¦ Gel oyna!
+JOUE ¦ ИГРАЙ ¦ GRAJ ¦ OYNA
+JOUE ! ¦ ИГРАЙ! ¦ GRAJ! ¦ OYNA!
+avec Pluuume ¦ с Pluuume ¦ z Pluuume ¦ Pluuume ile
+◀  ENTRE ICI ¦ ◀  ВХОД ЗДЕСЬ ¦ ◀  WEJDŹ TUTAJ ¦ ◀  BURADAN GİR
+MINUIT ¦ ПОЛНОЧЬ ¦ PÓŁNOC ¦ GECE YARISI
+RUE DE L’ÉRABLE ¦ КЛЕНОВАЯ УЛИЦА ¦ ULICA KLONOWA ¦ AKÇAAĞAÇ SOKAĞI
+LE DERNIER ¦ ПОСЛЕДНИЙ ¦ OSTATNI ¦ SON
+TRAIN ¦ ПОЕЗД ¦ POCIĄG ¦ TREN
+ROBOTS ¦ РОБОТЫ ¦ ROBOTY ¦ ROBOTLAR
+AMOUREUX ¦ ВЛЮБЛЁННЫЕ ¦ ZAKOCHANE ¦ ÂŞIK
+CAPITAINE ¦ КАПИТАН ¦ KAPITAN ¦ KAPTAN
+NOUILLE ¦ ЛАПША ¦ MAKARON ¦ ERİŞTE
+UNE COMÈTE ¦ КОМЕТА ¦ KOMETA ¦ SAKİN BİR
+TRANQUILLE ¦ СПОКОЙНАЯ ¦ SPOKOJNA ¦ KUYRUKLUYILDIZ
+ET LA LUNE ¦ И ЛУНА ¦ I KSIĘŻYC ¦ VE AY
+À L’AFFICHE ¦ В ПРОКАТЕ ¦ NA EKRANIE ¦ VİZYONDA
+BILLETS ¦ БИЛЕТЫ ¦ BILETY ¦ BİLETLER
+EN SOIRÉE ¦ ВЕЧЕРОМ ¦ WIECZOREM ¦ AKŞAMLARI
+LE DERNIER TRAIN ¦ ПОСЛЕДНИЙ ПОЕЗД ¦ OSTATNI POCIĄG ¦ SON TREN
+CAPITAINE NOUILLE ¦ КАПИТАН ЛАПША ¦ KAPITAN MAKARON ¦ KAPTAN ERİŞTE
+LA FORGE · DEPUIS # ¦ КУЗНИЦА · С # ¦ KUŹNIA · OD # ¦ DEMİRHANE · # YILINDAN BERİ
+MEUBLES ET TAPIS ¦ МЕБЕЛЬ И КОВРЫ ¦ MEBLE I DYWANY ¦ MOBİLYA VE HALI
+CHAMBRES ¦ НОМЕРА ¦ POKOJE ¦ ODALAR
+EN ONDES ¦ В ЭФИРЕ ¦ NA ANTENIE ¦ YAYINDA
+BIÈRES · STOUT · MUSIQUE ¦ ПИВО · СТАУТ · МУЗЫКА ¦ PIWA · STOUT · MUZYKA ¦ BİRALAR · STOUT · MÜZİK
+CHOCOLAT FIN ¦ ТОНКИЙ ШОКОЛАД ¦ WYKWINTNA CZEKOLADA ¦ SEÇKİN ÇİKOLATA
+POMPIERS · CASERNE # ¦ ПОЖАРНЫЕ · ЧАСТЬ # ¦ STRAŻACY · REMIZA # ¦ İTFAİYECİLER · İSTASYON #
+SIROP D’ÉRABLE ¦ КЛЕНОВЫЙ СИРОП ¦ SYROP KLONOWY ¦ AKÇAAĞAÇ ŞURUBU
+FLUO ¦ НЕОН ¦ NEON ¦ NEON
+GRIMPE ¦ ЛАЗАНИЕ ¦ WSPINAJ SIĘ ¦ TIRMAN
+CHEMIN DE FER ¦ ЖЕЛЕЗНАЯ ДОРОГА ¦ KOLEJ ¦ DEMİRYOLU
+ÉPICERIE ¦ БАКАЛЕЯ ¦ SKLEP SPOŻYWCZY ¦ BAKKAL
+SOULIERS ¦ ОБУВЬ ¦ BUTY ¦ AYAKKABI
+PÂTISSERIE ¦ КОНДИТЕРСКАЯ ¦ CIASTKARNIA ¦ PASTANE
+LIVRES ¦ КНИГИ ¦ KSIĄŻKI ¦ KİTAPLAR
+TAILLEUR ¦ ПОРТНОЙ ¦ KRAWIEC ¦ TERZİ
+CHAPEAUX ¦ ШЛЯПЫ ¦ KAPELUSZE ¦ ŞAPKALAR
+VÉLOS ¦ ВЕЛОСИПЕДЫ ¦ ROWERY ¦ BİSİKLETLER
+CLÉS ¦ КЛЮЧИ ¦ KLUCZE ¦ ANAHTAR
+PHOTO ¦ ФОТО ¦ FOTO ¦ FOTOĞRAF
+LUNETTES ¦ ОЧКИ ¦ OKULARY ¦ GÖZLÜK
+QUINCAILLERIE ¦ СКОБЯНЫЕ ТОВАРЫ ¦ SKLEP ŻELAZNY ¦ HIRDAVAT
+ONGLES ¦ НОГТИ ¦ PAZNOKCIE ¦ TIRNAK
+JOUETS ¦ ИГРУШКИ ¦ ZABAWKI ¦ OYUNCAKLAR
+La Magie ¦ Магия ¦ Magia ¦ Sihir
+TOURNE-VILLE ¦ ГОРОД-ВОЛЧОК ¦ WIRUJĄCE MIASTO ¦ DÖNEN ŞEHİR
+DINOSAURES ¦ ДИНОЗАВРЫ ¦ DINOZAURY ¦ DİNOZORLAR
+PLANÈTES ¦ ПЛАНЕТЫ ¦ PLANETY ¦ GEZEGENLER
+MERVEILLES ¦ ЧУДЕСА ¦ CUDA ¦ HARİKALAR
+RÉNOVATION ¦ РЕМОНТ ¦ REMONT ¦ TADİLAT
+CHANTIER ¦ СТРОЙКА ¦ BUDOWA ¦ ŞANTİYE
+HÔPITAL ¦ БОЛЬНИЦА ¦ SZPITAL ¦ HASTANE
+on prend soin de toi ¦ о тебе позаботятся ¦ dbamy o ciebie ¦ sana iyi bakarız
+URGENCES ¦ СКОРАЯ ПОМОЩЬ ¦ POGOTOWIE ¦ ACİL
+Entrer à l’hôpital ¦ Войти в больницу ¦ Wejdź do szpitala ¦ Hastaneye gir
+JOYEUX NOËL ¦ С РОЖДЕСТВОМ ¦ WESOŁYCH ŚWIĄT ¦ MUTLU NOELLER
+JOYEUSES FÊTES ¦ С ПРАЗДНИКОМ ¦ WESOŁYCH ŚWIĄT ¦ İYİ BAYRAMLAR
+❄ JOYEUSES FÊTES ❄ ¦ ❄ С ПРАЗДНИКОМ ❄ ¦ ❄ WESOŁYCH ŚWIĄT ❄ ¦ ❄ İYİ BAYRAMLAR ❄
+Bienvenue ¦ Добро пожаловать ¦ Witamy ¦ Hoş geldin
+Pas de connexion au Mac mini. ¦ Нет связи с лабораторией. ¦ Brak połączenia z labem. ¦ Lab ile bağlantı yok.
+pas sur la liste ¦ не в списке ¦ nie na liście ¦ listede değil
+reconnexion… ¦ переподключение… ¦ ponowne łączenie… ¦ yeniden bağlanıyor…
+connexion… ¦ соединение… ¦ łączenie… ¦ bağlanıyor…
+tu es seul ici ¦ ты здесь один ¦ jesteś tu sam ¦ burada yalnızsın
+{} est ici ¦ {} здесь ¦ {} jest tutaj ¦ {} burada
+{} sont ici ¦ {} здесь ¦ {} są tutaj ¦ {} burada
+# nœuds ¦ # узл. ¦ # węzłów ¦ # knot

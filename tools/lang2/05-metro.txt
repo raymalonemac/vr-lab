@@ -1,0 +1,50 @@
+Ligne Boréale ¦ Северная линия ¦ Linia Polarna ¦ Kuzey Hattı
+Touche un arrêt : le train y va directement ¦ Коснись станции — поезд едет прямо туда ¦ Dotknij przystanku: pociąg jedzie prosto tam ¦ Bir durağa dokun: tren doğruca oraya gider
+Tu es ici ¦ Ты здесь ¦ Jesteś tutaj ¦ Buradasın
+Prochain arrêt ¦ Следующая станция ¦ Następny przystanek ¦ Sonraki durak
+Prochain arrêt : {} ¦ Следующая станция: {} ¦ Następny przystanek: {} ¦ Sonraki durak: {}
+Choisir un arrêt ¦ Выбрать станцию ¦ Wybierz przystanek ¦ Bir durak seç
+Monter vers la sortie ¦ Подняться к выходу ¦ Wejdź na górę do wyjścia ¦ Çıkışa doğru çık
+Direct jusqu’à : {} ¦ Прямо до: {} ¦ Prosto do: {} ¦ Doğruca: {}
+Le prochain train va directement à : {} ¦ Следующий поезд идёт прямо до: {} ¦ Następny pociąg jedzie prosto do: {} ¦ Sonraki tren doğruca şuraya gidiyor: {}
+S’asseoir ¦ Сесть ¦ Usiądź ¦ Otur
+monte quand les portes s’ouvrent ¦ заходи, когда двери откроются ¦ wsiądź, gdy otworzą się drzwi ¦ kapılar açılınca bin
+touche un arrêt sur une carte pour y aller directement ¦ коснись станции на карте, чтобы поехать прямо туда ¦ dotknij przystanku na mapie, żeby pojechać prosto tam ¦ doğruca gitmek için haritada bir durağa dokun
+l’escalier roulant monte à la rue ¦ эскалатор поднимает на улицу ¦ schody ruchome prowadzą na ulicę ¦ yürüyen merdiven sokağa çıkar
+en métro, c’est tout près ¦ на метро это совсем рядом ¦ metrem to całkiem blisko ¦ metroyla çok yakın
+Centre-Ville ¦ Центр Города ¦ Centrum ¦ Şehir Merkezi
+cinéma, pub et boutiques ¦ кино, паб и магазины ¦ kino, pub i sklepy ¦ sinema, pub ve dükkânlar
+Jardin d’Hiver ¦ Зимний Сад ¦ Ogród Zimowy ¦ Kış Bahçesi
+la serre aux papillons ¦ оранжерея с бабочками ¦ szklarnia z motylami ¦ kelebek serası
+L’Hôpital ¦ Больница ¦ Szpital ¦ Hastane
+des gens qui prennent soin de toi ¦ люди, которые о тебе заботятся ¦ ludzie, którzy o ciebie dbają ¦ sana bakan insanlar
+Montagnes Russes ¦ Американские Горки ¦ Kolejka Górska ¦ Hız Treni
+attache ta tuque ¦ держи шапку ¦ trzymaj czapkę ¦ şapkana sıkı tutun
+Vallée des Dinos ¦ Долина Динозавров ¦ Dolina Dinozaurów ¦ Dinozor Vadisi
+ils sont gentils ¦ они добрые ¦ są miłe ¦ hepsi iyi kalpli
+Le Camping ¦ Кемпинг ¦ Kemping ¦ Kamp Yeri
+guimauves et étoiles ¦ зефир и звёзды ¦ pianki i gwiazdy ¦ marshmallow ve yıldızlar
+Parc du Kiosque ¦ Парк с Беседкой ¦ Park z Altaną ¦ Çardak Parkı
+balançoires et pique-nique ¦ качели и пикник ¦ huśtawki i piknik ¦ salıncaklar ve piknik
+Le Grand Pont ¦ Большой Мост ¦ Wielki Most ¦ Büyük Köprü
+l’acier vert sur la rivière ¦ зелёная сталь над рекой ¦ zielona stal nad rzeką ¦ nehrin üstünde yeşil çelik
+La Cascade ¦ Водопад ¦ Wodospad ¦ Şelale
+l’eau qui descend de la montagne ¦ вода, что спускается с горы ¦ woda, która spływa z góry ¦ dağdan inen su
+la ville et les montagnes russes ¦ город и американские горки ¦ miasto i kolejka górska ¦ şehir ve hız treni
+L’Aéroport ¦ Аэропорт ¦ Lotnisko ¦ Havalimanı
+petites ailes et hélices ¦ маленькие крылья и пропеллеры ¦ małe skrzydła i śmigła ¦ küçük kanatlar ve pervaneler
+Base Spatiale ¦ Космическая База ¦ Baza Kosmiczna ¦ Uzay Üssü
+cinq, quatre, trois, deux… ¦ пять, четыре, три, два… ¦ pięć, cztery, trzy, dwa… ¦ beş, dört, üç, iki…
+poissons et piscine ¦ рыбы и бассейн ¦ ryby i basen ¦ balıklar ve havuz
+Place du Cinéma ¦ Киноплощадь ¦ Plac Kinowy ¦ Sinema Meydanı
+moteur… ça tourne ! ¦ мотор… снимаем! ¦ kamera… akcja! ¦ kamera… motor!
+Le Moulin ¦ Мельница ¦ Wiatrak ¦ Yel Değirmeni
+le vent dans les ailes ¦ ветер в крыльях ¦ wiatr w skrzydłach ¦ kanatlardaki rüzgâr
+La Ferme ¦ Ферма ¦ Gospodarstwo ¦ Çiftlik
+vaches, foin et grange rouge ¦ коровы, сено и красный сарай ¦ krowy, siano i czerwona stodoła ¦ inekler, saman ve kırmızı ahır
+Lac du Phare ¦ Озеро у Маяка ¦ Jezioro Latarni ¦ Deniz Feneri Gölü
+le quai et la lumière ¦ причал и свет ¦ pomost i światło ¦ iskele ve ışık
+Le Pic Blanc ¦ Белая Вершина ¦ Biały Szczyt ¦ Beyaz Zirve
+glace et grand vent ¦ лёд и сильный ветер ¦ lód i silny wiatr ¦ buz ve sert rüzgâr
+Le Manoir ¦ Усадьба ¦ Dwór ¦ Konak
+frissons garantis, sortie aussi ¦ мурашки гарантированы, выход тоже ¦ dreszcze gwarantowane, wyjście też ¦ ürperti garanti, çıkış da

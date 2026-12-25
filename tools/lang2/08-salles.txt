@@ -1,0 +1,506 @@
+// rooms and games
+vise et tiens la gâchette pour couper les cordes ¦ наведись и держи курок, чтобы резать верёвки ¦ wyceluj i trzymaj spust, żeby ciąć liny ¦ nişan al ve ipleri kesmek için tetiği basılı tut
+PAS DE RÉSEAU ¦ НЕТ СЕТИ ¦ BRAK SIECI ¦ AĞ YOK
+PRIX ¦ ПРИЗЫ ¦ NAGRODY ¦ ÖDÜLLER
+# JEUX ORIGINAUX ¦ # ОРИГИНАЛЬНЫХ ИГР ¦ # ORYGINALNYCH GIER ¦ # ÖZGÜN OYUN
+INSÈRE UNE PIÈCE ¦ ВСТАВЬ МОНЕТУ ¦ WRZUĆ MONETĘ ¦ JETON AT
+FLIPPERS ¦ ПИНБОЛ ¦ FLIPERY ¦ LANGIRT
+JETONS ¦ ЖЕТОНЫ ¦ ŻETONY ¦ JETONLAR
+les sept bornes RETRO//ARCADE, à gauche : vise-en une et appuie, son jeu s’ouvre sur l’écran géant ¦ семь автоматов RETRO//ARCADE слева: наведись на один и нажми — его игра откроется на огромном экране ¦ siedem automatów RETRO//ARCADE po lewej: wyceluj w jeden i naciśnij, jego gra otworzy się na wielkim ekranie ¦ soldaki yedi RETRO//ARCADE makinesi: birini nişan al ve bas, oyunu dev ekranda açılır
+CLAIR DE LUNE ¦ ЛУННЫЙ СВЕТ ¦ BLASK KSIĘŻYCA ¦ AY IŞIĞI
+Café Clair de lune ¦ Кафе «Лунный свет» ¦ Kawiarnia Blask Księżyca ¦ Ay Işığı Kafe
+Aujourd’hui ¦ Сегодня ¦ Dzisiaj ¦ Bugün
+latte à l’érable ¦ латте с кленовым сиропом ¦ latte klonowa ¦ akçaağaçlı latte
+pain à la citrouille ¦ тыквенный хлеб ¦ chleb dyniowy ¦ balkabaklı ekmek
+appuie sur une chaise ou le canapé pour t’asseoir ¦ нажми на стул или диван, чтобы сесть ¦ naciśnij krzesło albo kanapę, żeby usiąść ¦ oturmak için bir sandalyeye ya da kanepeye bas
+FRIANDISES ¦ СЛАДОСТИ ¦ SŁODYCZE ¦ ŞEKERLEMELER
+POPCORN ¦ ПОПКОРН ¦ POPCORN ¦ PATLAMIŞ MISIR
+BOISSONS ¦ НАПИТКИ ¦ NAPOJE ¦ İÇECEKLER
+BONBONS ¦ КОНФЕТЫ ¦ CUKIERKI ¦ ŞEKERLER
+CHOCOLAT CHAUD ¦ ГОРЯЧИЙ ШОКОЛАД ¦ GORĄCA CZEKOLADA ¦ SICAK ÇİKOLATA
+· · · ·  à la boîte ¦ · · · ·  коробками ¦ · · · ·  na pudełka ¦ · · · ·  kutuyla
+· · · ·  avec crème ¦ · · · ·  со сливками ¦ · · · ·  ze śmietaną ¦ · · · ·  kremalı
+Le Majestic ¦ «Маджестик» ¦ Majestic ¦ Majestic
+a le plaisir de présenter ¦ с удовольствием представляет ¦ ma przyjemność przedstawić ¦ sunmaktan mutluluk duyar
+Minuit, rue de l’Érable ¦ Полночь, Кленовая улица ¦ Północ, ulica Klonowa ¦ Gece yarısı, Akçaağaç Sokağı
+un film en une bobine ¦ фильм в одну катушку ¦ film na jednej szpuli ¦ tek makaralı bir film
+une romance en deux transistors ¦ роман на двух транзисторах ¦ romans na dwóch tranzystorach ¦ iki transistörlük bir aşk
+Le Dernier Train ¦ Последний Поезд ¦ Ostatni Pociąg ¦ Son Tren
+un voyage ¦ путешествие ¦ podróż ¦ bir yolculuk
+aventures dans la soupe ¦ приключения в супе ¦ przygody w zupie ¦ çorbada maceralar
+le comptoir du fond est ouvert ¦ прилавок в глубине открыт ¦ lada w głębi jest otwarta ¦ arkadaki tezgâh açık
+appuie sur un fauteuil pour t’asseoir ¦ нажми на кресло, чтобы сесть ¦ naciśnij fotel, żeby usiąść ¦ oturmak için bir koltuğa bas
+Un tour dans l’espace ¦ Полёт в космос ¦ Wycieczka w kosmos ¦ Uzayda bir tur
+# minutes ¦ # минут ¦ # minut ¦ # dakika
+ÉTOILE ¦ ЗВЕЗДА ¦ GWIAZDA ¦ YILDIZ
+ZONE ¦ ЗОНА ¦ STREFA ¦ BÖLGE
+dans ¦ через ¦ za ¦ sonra
+Monter ¦ Сесть ¦ Wsiądź ¦ Bin
+avions ¦ самолёты ¦ samoloty ¦ uçaklar
+hélicoptères ¦ вертолёты ¦ helikoptery ¦ helikopterler
+vols sans billet ¦ полёты без билета ¦ loty bez biletu ¦ biletsiz uçuş
+une place ¦ одно место ¦ jedno miejsce ¦ tek kişilik
+vise-le et appuie pour monter ¦ наведись и нажми, чтобы сесть ¦ wyceluj i naciśnij, żeby wsiąść ¦ binmek için nişan al ve bas
+le pavé avance ¦ площадка двигает ¦ pad przesuwa ¦ pad ilerletir
+▲ ▼ montent, descendent ¦ ▲ ▼ вверх, вниз ¦ ▲ ▼ w górę, w dół ¦ ▲ ▼ yukarı, aşağı
+sentier en boucle ¦ тропа кольцом ¦ ścieżka w pętli ¦ halka şeklinde patika
+bancs ¦ скамейки ¦ ławki ¦ banklar
+clairière ¦ поляна ¦ polana ¦ açıklık
+Ton record : ¦ Твой рекорд: ¦ Twój rekord: ¦ Rekorun:
+le plus haut sommet ¦ самая высокая вершина ¦ najwyższy szczyt ¦ en yüksek zirve
+entre voir la vue ¦ зайди посмотреть ¦ wejdź zobaczyć widok ¦ girip manzarayı gör
+LA MAGIE DE PLUUUME ¦ МАГИЯ PLUUUME ¦ MAGIA PLUUUME ¦ PLUUUME’NİN SİHRİ
+NÉBULE ¦ NÉBULE ¦ NÉBULE ¦ NÉBULE
+LE MAJESTIC ¦ МАДЖЕСТИК ¦ MAJESTIC ¦ MAJESTIC
+AV. DE L’ÉRABLE ¦ КЛЕНОВЫЙ ПР. ¦ AL. KLONOWA ¦ AKÇAAĞAÇ CAD.
+PUB IRLANDAIS ¦ ИРЛАНДСКИЙ ПАБ ¦ IRLANDZKI PUB ¦ İRLANDA PUB’I
+BIÈRES ¦ ПИВО ¦ PIWA ¦ BİRALAR
+MUSIQUE ¦ МУЗЫКА ¦ MUZYKA ¦ MÜZİK
+RESTO ¦ ЗАКУСОЧНАЯ ¦ BAR ¦ LOKANTA
+COUPES ¦ СТРИЖКА ¦ STRZYŻENIE ¦ KESİM
+RASAGES ¦ БРИТЬЁ ¦ GOLENIE ¦ TIRAŞ
+SANS RENDEZ-VOUS ¦ БЕЗ ЗАПИСИ ¦ BEZ UMAWIANIA ¦ RANDEVUSUZ
+LOCAL COMMERCIAL · #-# ¦ ТОРГОВОЕ ПОМЕЩЕНИЕ · #-# ¦ LOKAL HANDLOWY · #-# ¦ TİCARİ DÜKKÂN · #-#
+· bientôt ¦ · скоро ¦ · wkrótce ¦ · yakında
+MINUIT RUE DE L’ÉRABLE ¦ ПОЛНОЧЬ НА КЛЕНОВОЙ УЛИЦЕ ¦ PÓŁNOC NA ULICY KLONOWEJ ¦ AKÇAAĞAÇ SOKAĞINDA GECE YARISI
+ROBOTS AMOUREUX ¦ ВЛЮБЛЁННЫЕ РОБОТЫ ¦ ZAKOCHANE ROBOTY ¦ ÂŞIK ROBOTLAR
+est ici ¦ здесь ¦ jest tutaj ¦ burada
+sont ici ¦ здесь ¦ są tutaj ¦ burada
+FlashMath Défi ¦ FlashMath Вызов ¦ FlashMath Wyzwanie ¦ FlashMath Meydan Okuma
+Douze cartes contre le chrono. Choisis ton défi ! ¦ Двенадцать карточек против времени. Выбери свой вызов! ¦ Dwanaście kart na czas. Wybierz swoje wyzwanie! ¦ Kronometreye karşı on iki kart. Meydan okumanı seç!
+Défi réussi ! ¦ Вызов принят и пройден! ¦ Wyzwanie zaliczone! ¦ Meydan okuma başarıldı!
+{} cartes en {} ¦ карточек: {} за {} ¦ kart: {} w {} ¦ {} kart, {} sürede
+{} erreur ¦ ошибок: {} ¦ błąd: {} ¦ {} hata
+{} erreurs ¦ ошибок: {} ¦ błędów: {} ¦ {} hata
+meilleure série : {} ¦ лучшая серия: {} ¦ najlepsza seria: {} ¦ en iyi seri: {}
+série : ¦ серия: ¦ seria: ¦ seri:
+Génial ! ¦ Здорово! ¦ Super! ¦ Harika!
+Trouve toutes les fractions égales à celle qu’on te montre. ¦ Найди все дроби, равные показанной. ¦ Znajdź wszystkie ułamki równe temu pokazanemu. ¦ Gösterilene eşit olan bütün kesirleri bul.
+Toutes trouvées en {} ¦ Все найдены за {} ¦ Wszystkie znalezione w {} ¦ Hepsi {} sürede bulundu
+Les jumelles de ¦ Близнецы числа ¦ Bliźniaki ułamka ¦ Şunun ikizleri:
+trouvées {} / {} ¦ найдено {} / {} ¦ znalezione {} / {} ¦ bulunan {} / {}
+erreurs {} ¦ ошибок {} ¦ błędów {} ¦ hata {}
+vise un tableau et appuie pour jouer ¦ наведись на доску и нажми, чтобы играть ¦ wyceluj w tablicę i naciśnij, żeby grać ¦ oynamak için bir tahtayı nişan al ve bas
+les Fractions jumelles sont à droite ¦ «Дроби-близнецы» справа ¦ Bliźniacze Ułamki są po prawej ¦ İkiz Kesirler sağda
+L’avenue, # h du matin ¦ Проспект, # часов утра ¦ Aleja, godzina # rano ¦ Cadde, sabahın # ’i
+Érable nº # ¦ Клён № # ¦ Klonowa nr # ¦ Akçaağaç No #
+Salem à la fenêtre ¦ Сэйлем у окна ¦ Salem w oknie ¦ Pencerede Salem
+Étincelle ¦ Искра ¦ Iskra ¦ Kıvılcım
+Résonance ¦ Резонанс ¦ Rezonans ¦ Rezonans
+Grille pour un jour lent ¦ Сетка для медленного дня ¦ Siatka na powolny dzień ¦ Yavaş bir gün için ızgara
+L’heure bleue ¦ Синий час ¦ Błękitna godzina ¦ Mavi saat
+Ligne de basse ¦ Басовая линия ¦ Linia basu ¦ Bas hattı
+Nébuleuse ¦ Туманность ¦ Mgławica ¦ Bulutsu
+Sports d’hiver ¦ Зимний спорт ¦ Sporty zimowe ¦ Kış sporları
+La grande table ¦ Большой стол ¦ Wielki stół ¦ Uzun masa
+acrylique sur toile ¦ акрил на холсте ¦ akryl na płótnie ¦ tuval üzerine akrilik
+huile sur lin ¦ масло на льне ¦ olej na lnie ¦ keten üzerine yağlı boya
+pigment sur papier ¦ пигмент на бумаге ¦ pigment na papierze ¦ kâğıt üzerine pigment
+Nouvelles œuvres ¦ Новые работы ¦ Nowe prace ¦ Yeni eserler
+tout l’hiver ¦ всю зиму ¦ przez całą zimę ¦ bütün kış
+Galerie du Nord ¦ Северная галерея ¦ Galeria Północna ¦ Kuzey Galeri
+chaque tableau est peint par la page ¦ каждую картину рисует сама страница ¦ każdy obraz maluje sama strona ¦ her tabloyu sayfanın kendisi boyuyor
+le banc est là pour s’asseoir ¦ скамейка здесь, чтобы сесть ¦ ławka jest po to, żeby usiąść ¦ bank oturmak için orada
+nœuds ¦ узлов ¦ węzłów ¦ knot
+Gym La Forge ¦ Спортзал «Кузница» ¦ Siłownia Kuźnia ¦ Demirhane Spor Salonu
+les bancs sont là pour s’asseoir ¦ скамейки здесь, чтобы сесть ¦ ławki są po to, żeby usiąść ¦ banklar oturmak için orada
+Code avatar (si tu en as un) ¦ Код аватара (если он у тебя есть) ¦ Kod awatara (jeśli masz) ¦ Avatar kodu (varsa)
+Je cherche ton avatar… ¦ Ищу твой аватар… ¦ Szukam twojego awatara… ¦ Avatarın aranıyor…
+Te revoilà ! Ton avatar est prêt. ¦ С возвращением! Твой аватар готов. ¦ Witaj znowu! Twój awatar jest gotowy. ¦ Tekrar hoş geldin! Avatarın hazır.
+Ce code n’a pas marché. ¦ Этот код не подошёл. ¦ Ten kod nie zadziałał. ¦ Bu kod işe yaramadı.
+Bonjour Ray… ¦ Здравствуй, Ray… ¦ Cześć Ray… ¦ Merhaba Ray…
+Écris ton code. ¦ Напиши свой код. ¦ Wpisz swój kod. ¦ Kodunu yaz.
+Tu n’es pas sur ton réseau : écris ton code. ¦ Ты не в своей сети: напиши свой код. ¦ Nie jesteś w swojej sieci: wpisz swój kod. ¦ Kendi ağında değilsin: kodunu yaz.
+Bonjour Ray. Appuie sur la gâchette pour entrer. ¦ Здравствуй, Ray. Нажми курок, чтобы войти. ¦ Cześć Ray. Naciśnij spust, żeby wejść. ¦ Merhaba Ray. Girmek için tetiğe bas.
+· micro fermé ¦ · микрофон выключен ¦ · mikrofon wyłączony ¦ · mikrofon kapalı
+· M pour parler ¦ · M — чтобы говорить ¦ · M, żeby mówić ¦ · konuşmak için M
+Sortie dans ¦ Выход через ¦ Wyjście za ¦ Çıkışa
+au poste, et tu seras libre. ¦ в участке — и ты свободен. ¦ na posterunku i będziesz wolny. ¦ karakolda, sonra serbestsin.
+est en prison. Pas de visite ! ¦ в тюрьме. Посещений нет! ¦ jest w więzieniu. Żadnych odwiedzin! ¦ hapiste. Ziyaret yok!
+Tu as laissé ¦ Ты оставил ¦ Zostawiłeś ¦ Bıraktığın
+Tu as pris ¦ Ты взял ¦ Wziąłeś ¦ Aldığın
+à ta dernière visite ¦ в прошлый раз ¦ podczas ostatniej wizyty ¦ son gelişinde
+Sortir du manoir ¦ Выйти из усадьбы ¦ Wyjdź ze dworu ¦ Konaktan çık
+Choisis tes frissons ¦ Выбери свои мурашки ¦ Wybierz swoje dreszcze ¦ Ürpertini seç
+PETITS ¦ МАЛЕНЬКИЕ ¦ MAŁE ¦ KÜÇÜK
+GRANDS ¦ БОЛЬШИЕ ¦ WIELKIE ¦ BÜYÜK
+Petits ou grands frissons ¦ Маленькие или большие мурашки ¦ Małe albo wielkie dreszcze ¦ Küçük ya da büyük ürperti
+Oncle Barnabé ¦ Дядя Варнава ¦ Wujek Barnaba ¦ Barnabas Amca
+Cousine Zoé ¦ Кузина Зоя ¦ Kuzynka Zoe ¦ Kuzen Zoe
+Grand-père Vert ¦ Дедушка Зелёный ¦ Dziadek Zielony ¦ Yeşil Dede
+Le capitaine ¦ Капитан ¦ Kapitan ¦ Kaptan
+La mariée ¦ Невеста ¦ Panna młoda ¦ Gelin
+Tu as survécu ! ¦ Ты выжил! ¦ Przeżyłeś! ¦ Hayatta kaldın!
+Les habitants du manoir ¦ Обитатели усадьбы ¦ Mieszkańcy dworu ¦ Konağın sakinleri
+La forêt ¦ Лес ¦ Las ¦ Orman
+avance de salle en salle ¦ иди из комнаты в комнату ¦ idź z pokoju do pokoju ¦ odadan odaya ilerle
+une lanterne verte te fait sortir tout de suite ¦ зелёный фонарь сразу выводит наружу ¦ zielona latarnia wyprowadza cię od razu ¦ yeşil bir fener seni hemen dışarı çıkarır
+Toucher le squelette ¦ Тронуть скелет ¦ Dotknij szkieletu ¦ İskelete dokun
+annulé ¦ отменено ¦ anulowane ¦ iptal edildi
+Le Mac mini ne répond pas. ¦ Лаборатория не отвечает. ¦ Lab nie odpowiada. ¦ Lab cevap vermiyor.
+amis en ville ¦ друзей в городе ¦ przyjaciół w mieście ¦ şehirdeki arkadaşlar
+ami en ville ¦ друг в городе ¦ przyjaciel w mieście ¦ şehirdeki arkadaş
+{} amis en ville ¦ друзей в городе: {} ¦ przyjaciół w mieście: {} ¦ şehirde {} arkadaş
+{} ami en ville ¦ {} друг в городе ¦ {} przyjaciel w mieście ¦ şehirde {} arkadaş
+● En direct ¦ ● В эфире ¦ ● Na żywo ¦ ● Canlı
+drum and bass, sans publicité ¦ drum and bass, без рекламы ¦ drum and bass, bez reklam ¦ drum and bass, reklamsız
+Touche ton image, ¦ Коснись своей картинки, ¦ Dotknij swojego obrazka, ¦ Resmine dokun,
+Tes messages sont effacés. ¦ Твои сообщения стёрты. ¦ Twoje wiadomości są skasowane. ¦ Mesajların silindi.
+Écris un premier mot à {} ¦ Напиши первое слово: {} ¦ Napisz pierwsze słowo do: {} ¦ İlk sözü yaz: {}
+à remettre · {} ¦ передать · {} ¦ do doręczenia · {} ¦ iletilecek · {}
+{} le lira en revenant… ¦ {} прочитает, когда вернётся… ¦ {} przeczyta, gdy wróci… ¦ {} dönünce okuyacak…
+Journal des messages ¦ Журнал сообщений ¦ Dziennik wiadomości ¦ Mesaj günlüğü
+Tout le monde ¦ Все ¦ Wszyscy ¦ Herkes
+· bloqué ¦ · заблокирован ¦ · zablokowany ¦ · engellendi
+{} est bloqué. ¦ {} заблокирован. ¦ {} jest zablokowany. ¦ {} engellendi.
+{} est débloqué. ¦ {} разблокирован. ¦ {} jest odblokowany. ¦ {} engeli kalktı.
+Vénus ¦ Венера ¦ Wenus ¦ Venüs
+Mercure ¦ Меркурий ¦ Merkury ¦ Merkür
+Terre ¦ Земля ¦ Ziemia ¦ Dünya
+Mars ¦ Марс ¦ Mars ¦ Mars
+Jupiter ¦ Юпитер ¦ Jowisz ¦ Jüpiter
+Saturne ¦ Сатурн ¦ Saturn ¦ Satürn
+Uranus ¦ Уран ¦ Uran ¦ Uranüs
+Neptune ¦ Нептун ¦ Neptun ¦ Neptün
+Soleil ¦ Солнце ¦ Słońce ¦ Güneş
+Avance : promène-toi parmi les étoiles. ¦ Иди вперёд: погуляй среди звёзд. ¦ Idź do przodu: pospaceruj wśród gwiazd. ¦ İlerle: yıldızların arasında gez.
+Revenir au planétarium ¦ Вернуться в планетарий ¦ Wróć do planetarium ¦ Planetaryuma dön
+RAPPEL ¦ НАПОМИНАНИЕ ¦ PRZYPOMNIENIE ¦ HATIRLATMA
+Boire ou conduire, ¦ Пить или вести машину — ¦ Pić albo prowadzić, ¦ İçmek ya da sürmek,
+il faut choisir. ¦ надо выбрать. ¦ trzeba wybrać. ¦ birini seçmek gerek.
+Rentre à pied, ¦ Иди домой пешком ¦ Wracaj pieszo ¦ Yürüyerek dön
+ou appelle un taxi. ¦ или вызови такси. ¦ albo zadzwoń po taksówkę. ¦ ya da taksi çağır.
+POSTE DE POLICE ¦ ПОЛИЦЕЙСКИЙ УЧАСТОК ¦ POSTERUNEK POLICJI ¦ POLİS KARAKOLU
+Poste de police ¦ Полицейский участок ¦ Posterunek policji ¦ Polis karakolu
+Ouvert jour et nuit ¦ Открыто днём и ночью ¦ Otwarte dzień i noc ¦ Gece gündüz açık
+On est là pour aider. ¦ Мы здесь, чтобы помочь. ¦ Jesteśmy, żeby pomóc. ¦ Yardım etmek için buradayız.
+Doucement, le concert ! ¦ Потише с концертом! ¦ Spokojnie z tym koncertem! ¦ Konserde biraz yavaş!
+Pas mal, pour un mardi. ¦ Неплохо для вторника. ¦ Nieźle jak na wtorek. ¦ Salı günü için fena değil.
+Encore une chanson ! ¦ Ещё одну песню! ¦ Jeszcze jedna piosenka! ¦ Bir şarkı daha!
+Chut… le voisin dort. ¦ Тсс… сосед спит. ¦ Ciii… sąsiad śpi. ¦ Şşş… komşu uyuyor.
+Respire, et bois un peu d’eau. ¦ Дыши и выпей немного воды. ¦ Oddychaj i napij się wody. ¦ Nefes al ve biraz su iç.
+La prochaine fois, rentre à pied. ¦ В следующий раз иди домой пешком. ¦ Następnym razem wracaj pieszo. ¦ Bir dahaki sefere yürüyerek dön.
+Un harmonica traîne sur le lit. ¦ На кровати валяется губная гармошка. ¦ Na łóżku leży harmonijka. ¦ Yatağın üstünde bir mızıka duruyor.
+Boire ou conduire, il faut choisir. ¦ Пить или вести машину — надо выбрать. ¦ Pić albo prowadzić: trzeba wybrać. ¦ İçmek ya da sürmek: birini seçmek gerek.
+Sers-toi, les biscuits sont bons. ¦ Угощайся, печенье вкусное. ¦ Częstuj się, ciastka są dobre. ¦ Buyur, kurabiyeler güzel.
+Essaie la tasse sur les barreaux. ¦ Попробуй постучать кружкой по решётке. ¦ Spróbuj kubkiem o kraty. ¦ Bardağı parmaklıklara vurmayı dene.
+Tu es libre ! ¦ Ты свободен! ¦ Jesteś wolny! ¦ Serbestsin!
+Deux minutes, c’est fait. Tu peux reprendre la voiture et le drone. La sortie est au fond. ¦ Две минуты прошли. Можешь снова взять машину и дрон. Выход в глубине. ¦ Dwie minuty minęły. Możesz znów wziąć samochód i drona. Wyjście jest w głębi. ¦ İki dakika doldu. Arabayı ve drone’u yine kullanabilirsin. Çıkış arkada.
+deux minutes, et la porte s’ouvre ¦ две минуты — и дверь откроется ¦ dwie minuty i drzwi się otworzą ¦ iki dakika sonra kapı açılır
+Cent mille bienvenues ¦ Сто тысяч раз добро пожаловать ¦ Sto tysięcy powitań ¦ Yüz bin kez hoş geldin
+Musique ce soir ¦ Музыка сегодня вечером ¦ Muzyka dziś wieczorem ¦ Bu akşam müzik var
+♫  Appuie ici  ♫ ¦ ♫  Нажми здесь  ♫ ¦ ♫  Naciśnij tutaj  ♫ ¦ ♫  Buraya bas  ♫
+pour lancer ou arrêter la musique ¦ чтобы включить или выключить музыку ¦ żeby włączyć albo wyłączyć muzykę ¦ müziği başlatmak ya da durdurmak için
+Ragoût irlandais ¦ Ирландское рагу ¦ Gulasz irlandzki ¦ İrlanda güveci
+mijoté à l’agneau ¦ томлёное с ягнёнком ¦ duszone z jagnięciną ¦ kuzu etiyle ağır pişmiş
+morue et frites ¦ треска с картошкой фри ¦ dorsz z frytkami ¦ morina ve patates kızartması
+chou et pommes de terre ¦ капуста с картошкой ¦ kapusta i ziemniaki ¦ lahana ve patates
+galettes de pommes de terre ¦ картофельные оладьи ¦ placki ziemniaczane ¦ patates köftesi
+Pain au bicarbonate ¦ Содовый хлеб ¦ Chleb na sodzie ¦ Karbonatlı ekmek
+Tarte aux pommes ¦ Яблочный пирог ¦ Szarlotka ¦ Elmalı turta
+et crème ¦ со сливками ¦ ze śmietaną ¦ ve krema
+— À boire — ¦ — Напитки — ¦ — Napoje — ¦ — İçecekler —
+FLÉCHETTES · DARTS ¦ ДРОТИКИ · DARTS ¦ RZUTKI · DARTS ¦ DART · DARTS
+STOUT SEC ¦ СУХОЙ СТАУТ ¦ WYTRAWNY STOUT ¦ SEK STOUT
+RENARD ROUX ¦ РЫЖАЯ ЛИСА ¦ RUDY LIS ¦ KIZIL TİLKİ
+ROUSSE IRLANDAISE ¦ ИРЛАНДСКАЯ РЫЖАЯ ¦ IRLANDZKA RUDA ¦ İRLANDA KIZILI
+BLONDE CRÉMEUSE ¦ СЛИВОЧНЫЙ ЭЛЬ ¦ KREMOWE JASNE ¦ KREMALI SARI
+· brassée ici ¦ · сварено здесь ¦ · warzone tutaj ¦ · burada demlendi
+Boire une gorgée ¦ Сделать глоток ¦ Weź łyk ¦ Bir yudum al
+Le serveur arrive… ¦ Официант идёт… ¦ Kelner idzie… ¦ Garson geliyor…
+appuie sur un tabouret ou une chaise pour t’asseoir ¦ нажми на табурет или стул, чтобы сесть ¦ naciśnij stołek albo krzesło, żeby usiąść ¦ oturmak için bir tabureye ya da sandalyeye bas
+Remettre la musique ¦ Включить музыку ¦ Włącz muzykę ¦ Müziği aç
+Couper la musique ¦ Выключить музыку ¦ Wyłącz muzykę ¦ Müziği kapat
+Électro ¦ Электро ¦ Elektro ¦ Elektro
+Musiques du monde ¦ Музыка мира ¦ Muzyka świata ¦ Dünya müziği
+tabourets et banquettes pour s’asseoir ¦ табуреты и диванчики, чтобы сесть ¦ stołki i boksy, żeby usiąść ¦ oturmak için tabureler ve sedirler
+TARTE · CAFÉ · LAIT FRAPPÉ ¦ ПИРОГ · КОФЕ · МОЛОЧНЫЙ КОКТЕЙЛЬ ¦ CIASTO · KAWA · KOKTAJL MLECZNY ¦ TURTA · KAHVE · MİLKŞEYK
+AUJOURD’HUI ¦ СЕГОДНЯ ¦ DZISIAJ ¦ BUGÜN
+Crêpes · # ¦ Блинчики · # ¦ Naleśniki · # ¦ Krep · #
+Burger et frites · # ¦ Бургер с картошкой фри · # ¦ Burger z frytkami · # ¦ Burger ve patates · #
+Sandwich au fromage fondant ¦ Горячий сэндвич с сыром ¦ Zapiekana kanapka z serem ¦ Kaşarlı tost
+Lait frappé · # ¦ Молочный коктейль · # ¦ Koktajl mleczny · # ¦ Milkşeyk · #
+Tarte aux pommes · # ¦ Яблочный пирог · # ¦ Szarlotka · # ¦ Elmalı turta · #
+Café à volonté · # ¦ Кофе без ограничений · # ¦ Kawa bez dna · # ¦ Sınırsız kahve · #
+Pizza Chez Angelo ¦ Пицца у Анджело ¦ Pizza u Angela ¦ Angelo’nun Pizzası
+le four est au fond ¦ печь в глубине ¦ piec jest w głębi ¦ fırın arkada
+assieds-toi à une table ¦ садись за стол ¦ usiądź przy stole ¦ bir masaya otur
+À la pointe ¦ По кусочкам ¦ Na kawałki ¦ Dilim dilim
+LA CARTE ¦ МЕНЮ ¦ MENU ¦ MENÜ
+Pizza entière · # ¦ Целая пицца · # ¦ Cała pizza · # ¦ Bütün pizza · #
+Nœuds à l’ail · # ¦ Чесночные узелки · # ¦ Węzełki czosnkowe · # ¦ Sarımsaklı çörek · #
+La Ruelle des livres ¦ Книжный переулок ¦ Książkowa Uliczka ¦ Kitap Sokağı
+des fauteuils au fond pour lire ¦ кресла в глубине, чтобы читать ¦ fotele w głębi do czytania ¦ okumak için arkada koltuklar
+Salem dort sur le comptoir ¦ Сэйлем спит на прилавке ¦ Salem śpi na ladzie ¦ Salem tezgâhta uyuyor
+Nouveautés ¦ Новинки ¦ Nowości ¦ Yeni gelenler
+Disques Tourne-Ville ¦ Пластинки «Город-Волчок» ¦ Płyty Wirujące Miasto ¦ Dönen Şehir Plakçısı
+la platine tourne au fond ¦ проигрыватель крутится в глубине ¦ gramofon kręci się w głębi ¦ pikap arkada dönüyor
+VINYLES ¦ ВИНИЛ ¦ WINYLE ¦ PLAKLAR
+Écoute ici ¦ Послушай здесь ¦ Posłuchaj tutaj ¦ Buradan dinle
+des fleurs partout ¦ повсюду цветы ¦ wszędzie kwiaty ¦ her yerde çiçek
+Tulipes en botte ¦ Тюльпаны букетом ¦ Tulipany w pęczku ¦ Demet lale
+Couronnes sur commande ¦ Венки на заказ ¦ Wieńce na zamówienie ¦ Siparişle çelenk
+Barbier du Roi ¦ Королевский цирюльник ¦ Fryzjer Króla ¦ Kralın Berberi
+assieds-toi dans un fauteuil ¦ садись в кресло ¦ usiądź w fotelu ¦ bir koltuğa otur
+DU ROI ¦ КОРОЛЕВСКИЙ ¦ KRÓLA ¦ KRALIN
+TARIFS ¦ ЦЕНЫ ¦ CENNIK ¦ FİYATLAR
+Rasage à la serviette chaude ¦ Бритьё с горячим полотенцем ¦ Golenie z gorącym ręcznikiem ¦ Sıcak havlulu tıraş
+Taille de barbe · # ¦ Подравнивание бороды · # ¦ Przycięcie brody · # ¦ Sakal düzeltme · #
+Sans rendez-vous ¦ Без записи ¦ Bez umawiania ¦ Randevusuz
+Hôtel Méridien ¦ Отель «Меридиан» ¦ Hotel Meridien ¦ Meridyen Oteli
+le hall ¦ холл ¦ hol ¦ lobi
+canapés pour s’asseoir, l’ascenseur fait semblant ¦ диваны, чтобы сесть, а лифт только делает вид ¦ kanapy, żeby usiąść, a winda tylko udaje ¦ oturmak için kanepeler, asansör numara yapıyor
+RÉCEPTION ¦ СТОЙКА РЕГИСТРАЦИИ ¦ RECEPCJA ¦ RESEPSİYON
+La Boîte à jouets ¦ Коробка с игрушками ¦ Pudełko z zabawkami ¦ Oyuncak Kutusu
+un train fait le tour du magasin ¦ поезд объезжает весь магазин ¦ pociąg objeżdża sklep ¦ bir tren dükkânı dolaşıyor
+La Boule ¦ Шарик ¦ Gałka ¦ Top
+glaces et bonbons ¦ мороженое и конфеты ¦ lody i cukierki ¦ dondurma ve şeker
+tabourets au comptoir ¦ табуреты у прилавка ¦ stołki przy ladzie ¦ tezgâhta tabureler
+PARFUMS ¦ ВКУСЫ ¦ SMAKI ¦ ÇEŞİTLER
+Vanille ¦ Ваниль ¦ Wanilia ¦ Vanilya
+Chocolat ¦ Шоколад ¦ Czekolada ¦ Çikolata
+Fraise ¦ Клубника ¦ Truskawka ¦ Çilek
+Menthe ¦ Мята ¦ Mięta ¦ Nane
+Pistache ¦ Фисташка ¦ Pistacja ¦ Antep fıstığı
+Citron ¦ Лимон ¦ Cytryna ¦ Limon
+Caramel ¦ Карамель ¦ Karmel ¦ Karamel
+Framboise ¦ Малина ¦ Malina ¦ Ahududu
+Bleuet ¦ Голубика ¦ Borówka ¦ Yaban mersini
+Pêche ¦ Персик ¦ Brzoskwinia ¦ Şeftali
+Noix de coco ¦ Кокос ¦ Kokos ¦ Hindistan cevizi
+Gomme balloune ¦ Жвачка ¦ Guma balonowa ¦ Balonlu sakız
+Érable et noix ¦ Клён и орех ¦ Klon i orzech ¦ Akçaağaç ve ceviz
+Coupe glacée # ¦ Мороженое в креманке # ¦ Deser lodowy # ¦ Dondurma kâsesi #
+Cornet # ¦ Рожок # ¦ Rożek # ¦ Külah #
+Flotteur # ¦ Поплавок # ¦ Float # ¦ Float #
+Musée de la ville ¦ Городской музей ¦ Muzeum miasta ¦ Şehir müzesi
+touche le squelette du dinosaure ¦ тронь скелет динозавра ¦ dotknij szkieletu dinozaura ¦ dinozor iskeletine dokun
+les planètes, les vitrines ¦ планеты, витрины ¦ planety, gabloty ¦ gezegenler, vitrinler
+bancs pour s’asseoir ¦ скамейки, чтобы сесть ¦ ławki, żeby usiąść ¦ oturmak için banklar
+BRACHIOSAURE ¦ БРАХИОЗАВР ¦ BRACHIOZAUR ¦ BRAKİYOZOR
+Sauropode ¦ Завропод ¦ Zauropod ¦ Sauropod
+Jurassique supérieur ¦ Поздняя юра ¦ Późna jura ¦ Geç Jura
+# m du museau à la queue ¦ # м от морды до хвоста ¦ # m od pyska do ogona ¦ burnundan kuyruğuna # m
+On dit que ses os dorment encore. Touche-les… ¦ Говорят, его кости ещё спят. Тронь их… ¦ Mówią, że jego kości wciąż śpią. Dotknij ich… ¦ Kemikleri hâlâ uyuyor derler. Dokun onlara…
+LE SYSTÈME SOLAIRE ¦ СОЛНЕЧНАЯ СИСТЕМА ¦ UKŁAD SŁONECZNY ¦ GÜNEŞ SİSTEMİ
+Le système solaire ¦ Солнечная система ¦ Układ Słoneczny ¦ Güneş Sistemi
+Huit planètes autour d’une étoile. ¦ Восемь планет вокруг одной звезды. ¦ Osiem planet wokół jednej gwiazdy. ¦ Bir yıldızın etrafında sekiz gezegen.
+Les vraies sont bien plus éloignées. ¦ Настоящие гораздо дальше друг от друга. ¦ Prawdziwe są dużo dalej od siebie. ¦ Gerçekleri çok daha uzakta.
+Aquarium des Abysses ¦ Аквариум глубин ¦ Akwarium Głębin ¦ Derin Deniz Akvaryumu
+marche sous le tunnel de verre : le requin passe au-dessus de toi ¦ пройди по стеклянному тоннелю: акула проплывёт у тебя над головой ¦ przejdź szklanym tunelem: rekin przepłynie nad tobą ¦ cam tünelden geç: köpek balığı üstünden geçer
+MÉDUSES ¦ МЕДУЗЫ ¦ MEDUZY ¦ DENİZANALARI
+BASSIN TACTILE ¦ БАССЕЙН, ГДЕ МОЖНО ТРОГАТЬ ¦ BASEN DOTYKOWY ¦ DOKUNMA HAVUZU
+assieds-toi dans un fauteuil et regarde les planètes tourner autour du Soleil ¦ сядь в кресло и смотри, как планеты кружат вокруг Солнца ¦ usiądź w fotelu i patrz, jak planety krążą wokół Słońca ¦ bir koltuğa otur ve gezegenlerin Güneş’in etrafında dönüşünü izle
+Salle de quilles Le Grand Abat ¦ Боулинг «Большой страйк» ¦ Kręgielnia Wielki Strike ¦ Büyük Strike Bowling Salonu
+les boules roulent toutes seules : regarde les abats ! ¦ шары катятся сами: смотри, как летят страйки! ¦ kule toczą się same: patrz na strike’i! ¦ toplar kendiliğinden yuvarlanıyor: strike’lara bak!
+banquettes pour s’asseoir ¦ диванчики, чтобы сесть ¦ ławy, żeby usiąść ¦ oturmak için sedirler
+ABAT ! ¦ СТРАЙК! ¦ STRIKE! ¦ STRIKE!
+Chocolaterie Cacao & Cie ¦ Шоколадная «Какао и Ко» ¦ Czekoladziarnia Kakao i Spółka ¦ Kakao & Şirketi Çikolatacısı
+la fontaine de chocolat coule au milieu ¦ шоколадный фонтан течёт посередине ¦ czekoladowa fontanna płynie na środku ¦ çikolata şelalesi ortada akıyor
+Truffes à l’érable ¦ Трюфели с кленовым сиропом ¦ Trufle klonowe ¦ Akçaağaçlı trüf
+Guimauves trempées ¦ Зефир в шоколаде ¦ Pianki w czekoladzie ¦ Çikolataya batırılmış marshmallow
+Fondue pour deux ¦ Фондю на двоих ¦ Fondue dla dwojga ¦ İki kişilik fondü
+Animalerie Pattes & Plumes ¦ Зоомагазин «Лапы и Перья» ¦ Sklep zoologiczny Łapy i Pióra ¦ Pati & Tüy Evcil Hayvan Dükkânı
+les chiots et les chatons jouent derrière la vitre ¦ щенки и котята играют за стеклом ¦ szczeniaki i kotki bawią się za szybą ¦ yavru köpekler ve kediler camın arkasında oynuyor
+le perroquet te salue ¦ попугай тебя приветствует ¦ papuga cię wita ¦ papağan sana selam veriyor
+CHIOTS ¦ ЩЕНКИ ¦ SZCZENIAKI ¦ YAVRU KÖPEKLER
+CHATONS ¦ КОТЯТА ¦ KOTKI ¦ YAVRU KEDİLER
+Caserne de pompiers nº # ¦ Пожарная часть № # ¦ Remiza nr # ¦ İtfaiye No #
+le camion, la grande échelle, le poteau ¦ машина, длинная лестница, шест ¦ wóz, wielka drabina, rura ¦ araç, uzun merdiven, direk
+vise la cloche pour la faire sonner ¦ наведись на колокол, чтобы он зазвонил ¦ wyceluj w dzwon, żeby zadzwonił ¦ çalması için çanı nişan al
+Sonner la cloche ¦ Позвонить в колокол ¦ Zadzwoń dzwonem ¦ Çanı çal
+Toujours prêts ! ¦ Всегда готовы! ¦ Zawsze gotowi! ¦ Her zaman hazır!
+Lutherie Cordes & Cuivres ¦ Мастерская «Струны и Медь» ¦ Lutnictwo Struny i Blacha ¦ Teller & Bakırlar Çalgı Atölyesi
+vise un instrument et appuie : il joue une note ¦ наведись на инструмент и нажми: он сыграет ноту ¦ wyceluj w instrument i naciśnij: zagra nutę ¦ bir enstrümanı nişan al ve bas: bir nota çalar
+tabouret au piano ¦ табурет у пианино ¦ stołek przy fortepianie ¦ piyanonun yanında tabure
+Jardin d’hiver ¦ Зимний сад ¦ Ogród zimowy ¦ Kış bahçesi
+des papillons partout, des carpes dans l’étang, une cascade au fond ¦ повсюду бабочки, карпы в пруду, водопад в глубине ¦ wszędzie motyle, karpie w stawie, wodospad w głębi ¦ her yerde kelebekler, havuzda sazanlar, arkada bir şelale
+un banc sur le pont ¦ скамейка на мосту ¦ ławka na moście ¦ köprüde bir bank
+les jouets défilent sur le tapis, les lutins les emballent ¦ игрушки едут по ленте, эльфы их заворачивают ¦ zabawki jadą po taśmie, skrzaty je pakują ¦ oyuncaklar banttan geçiyor, elfler onları paketliyor
+le traîneau est prêt ¦ сани готовы ¦ sanie są gotowe ¦ kızak hazır
+LISTE DES ENFANTS SAGES ¦ СПИСОК ПОСЛУШНЫХ ДЕТЕЙ ¦ LISTA GRZECZNYCH DZIECI ¦ USLU ÇOCUKLAR LİSTESİ
+Tous les enfants de la ville ✓ ¦ Все дети города ✓ ¦ Wszystkie dzieci z miasta ✓ ¦ Şehrin bütün çocukları ✓
+Patinoire du Carré ¦ Каток на площади ¦ Lodowisko na placu ¦ Meydan buz pisti
+regarde les patineurs tourner ¦ смотри, как кружат конькобежцы ¦ patrz, jak łyżwiarze krążą ¦ patencilerin dönüşünü izle
+gradins pour s’asseoir, chocolat chaud au comptoir ¦ трибуны, чтобы сесть, горячий шоколад у стойки ¦ trybuny, żeby usiąść, gorąca czekolada przy ladzie ¦ oturmak için tribünler, tezgâhta sıcak çikolata
+HORAIRE ¦ РАСПИСАНИЕ ¦ GODZINY ¦ SAATLER
+Patin libre · tous les jours ¦ Свободное катание · каждый день ¦ Jazda dla wszystkich · codziennie ¦ Serbest kayma · her gün
+Les petits d’abord ! ¦ Сначала малыши! ¦ Najpierw maluchy! ¦ Önce küçükler!
+Casque conseillé ¦ Шлем желателен ¦ Kask zalecany ¦ Kask tavsiye edilir
+On se relève en riant ¦ Упал — встань и смейся ¦ Upadniesz, wstań i się śmiej ¦ Düşünce gülerek kalk
+Cabane à sucre Chez Ti-Paul ¦ Кленовый домик у Ти-Поля ¦ Chata cukrowa u Ti-Paula ¦ Ti-Paul’un Akçaağaç Evi
+la tire d’érable coule sur la neige ¦ кленовая тянучка льётся на снег ¦ ciągutka klonowa na śniegu ¦ karın üstünde akçaağaç şekeri
+assieds-toi aux grandes tables ¦ садись за большие столы ¦ usiądź przy wielkich stołach ¦ uzun masalara otur
+Le violon ¦ Скрипка ¦ Skrzypce ¦ Keman
+AU MENU ¦ В МЕНЮ ¦ W MENU ¦ MENÜDE
+Soupe aux pois ¦ Гороховый суп ¦ Zupa grochowa ¦ Bezelye çorbası
+Fèves au lard ¦ Фасоль со шпиком ¦ Fasola z boczkiem ¦ Pastırmalı fasulye
+Oreilles de crisse ¦ Хрустящие шкварки ¦ Chrupiące skwarki ¦ Çıtır domuz kabuğu
+Crêpes et sirop d’érable ¦ Блинчики с кленовым сиропом ¦ Naleśniki z syropem klonowym ¦ Akçaağaç şuruplu krep
+Tire sur la neige ¦ Тянучка на снегу ¦ Ciągutka na śniegu ¦ Karın üstünde şeker
+Mini-golf Cosmos ¦ Мини-гольф «Космос» ¦ Minigolf Kosmos ¦ Kozmos Mini Golf
+tout brille dans le noir ¦ всё светится в темноте ¦ wszystko świeci w ciemności ¦ her şey karanlıkta parlıyor
+les balles font le parcours toutes seules : suis-les ! ¦ мячи проходят поле сами: следи за ними! ¦ piłki same przechodzą tor: śledź je! ¦ toplar parkuru kendi geçiyor: onları takip et!
+TROU # ¦ ЛУНКА # ¦ DOŁEK # ¦ DELİK #
+Atelier La Tache ¦ Мастерская «Клякса» ¦ Pracownia Plama ¦ Leke Atölyesi
+des toiles en cours, le tour du potier qui tourne, la grande table des enfants ¦ начатые холсты, крутящийся гончарный круг, большой детский стол ¦ zaczęte płótna, kręcące się koło garncarskie, wielki stół dla dzieci ¦ yarım tuvaller, dönen çömlekçi çarkı, çocukların büyük masası
+tabourets libres ¦ свободные табуреты ¦ wolne stołki ¦ boş tabureler
+ATELIERS ¦ ЗАНЯТИЯ ¦ WARSZTATY ¦ ATÖLYELER
+Les petits artistes · samedi ¦ Маленькие художники · суббота ¦ Mali artyści · sobota ¦ Küçük sanatçılar · cumartesi
+On a le droit de se salir ¦ Пачкаться можно ¦ Można się pobrudzić ¦ Üstünü kirletmek serbest
+Boulangerie Au Bon Pain ¦ Пекарня «Хороший хлеб» ¦ Piekarnia Dobry Chleb ¦ Güzel Ekmek Fırını
+le four chauffe au fond, les croissants sortent ¦ печь греется в глубине, круассаны выходят ¦ piec grzeje w głębi, rogaliki wychodzą ¦ fırın arkada kızışıyor, kruvasanlar çıkıyor
+deux tables près de la porte ¦ два стола у двери ¦ dwa stoliki przy drzwiach ¦ kapının yanında iki masa
+LES PAINS DU JOUR ¦ ХЛЕБ ДНЯ ¦ CHLEBY DNIA ¦ GÜNÜN EKMEKLERİ
+Baguette · Miche au levain ¦ Багет · Хлеб на закваске ¦ Bagietka · Chleb na zakwasie ¦ Baget · Ekşi mayalı somun
+Pain aux noix · Fougasse ¦ Ореховый хлеб · Фугас ¦ Chleb orzechowy · Fougasse ¦ Cevizli ekmek · Fougasse
+Brioche · Pets-de-sœur ¦ Бриошь · Коричные улитки ¦ Brioche · Ślimaczki cynamonowe ¦ Brioş · Tarçınlı rulo
+Magasin de magie Abracadabra ¦ Магазин магии «Абракадабра» ¦ Sklep z magią Abrakadabra ¦ Abrakadabra Sihir Dükkânı
+vise le chapeau, la boule de cristal ou la baguette et appuie : il se passe quelque chose ¦ наведись на шляпу, хрустальный шар или палочку и нажми: что-нибудь случится ¦ wyceluj w kapelusz, kryształową kulę albo różdżkę i naciśnij: coś się wydarzy ¦ şapkayı, kristal küreyi ya da değneği nişan al ve bas: bir şey olacak
+Le chapeau ¦ Шляпа ¦ Kapelusz ¦ Şapka
+La baguette ¦ Волшебная палочка ¦ Różdżka ¦ Değnek
+La boule de cristal ¦ Хрустальный шар ¦ Kryształowa kula ¦ Kristal küre
+Théâtre de marionnettes ¦ Кукольный театр ¦ Teatr lalek ¦ Kukla tiyatrosu
+installe-toi sur un banc : Guignolet et le Loup jouent leur petite histoire ¦ устройся на скамейке: Петрушка и Волк играют свою историю ¦ usiądź na ławce: Pajacyk i Wilk grają swoją historyjkę ¦ bir banka yerleş: Kukla ve Kurt küçük hikâyelerini oynuyor
+Guignolet et le Loup gourmand ¦ Петрушка и Прожорливый Волк ¦ Pajacyk i Łakomy Wilk ¦ Kukla ve Obur Kurt
+Bonjour les enfants ! ¦ Здравствуйте, дети! ¦ Dzień dobry, dzieci! ¦ Merhaba çocuklar!
+Grrr… j’ai faim ! ¦ Ррр… я голодный! ¦ Grrr… jestem głodny! ¦ Grrr… karnım aç!
+Oh ! Le Loup ! ¦ Ой! Волк! ¦ O! Wilk! ¦ Aa! Kurt!
+Je vais tout manger ! ¦ Я всё съем! ¦ Wszystko zjem! ¦ Hepsini yiyeceğim!
+Viens plutôt goûter. ¦ Иди лучше перекуси. ¦ Chodź lepiej na podwieczorek. ¦ Gel de bir şeyler atıştır.
+Des biscuits ? Miam ! ¦ Печенье? Ням! ¦ Ciastka? Mniam! ¦ Kurabiye mi? Nefis!
+Et on partage ! ¦ И мы делимся! ¦ I dzielimy się! ¦ Ve paylaşıyoruz!
+Piscine des Dauphins ¦ Дельфиний бассейн ¦ Basen Delfinów ¦ Yunus Havuzu
+les nageurs font leurs longueurs, la glissade tourne jusqu’au bassin ¦ пловцы плывут дорожки, горка вьётся до бассейна ¦ pływacy robią długości, zjeżdżalnia wije się do basenu ¦ yüzücüler tur atıyor, kaydırak havuza kadar kıvrılıyor
+chaises longues libres ¦ свободные шезлонги ¦ wolne leżaki ¦ boş şezlonglar
+GLISSADE ¦ ГОРКА ¦ ZJEŻDŻALNIA ¦ KAYDIRAK
+RÈGLES DU BASSIN ¦ ПРАВИЛА БАССЕЙНА ¦ ZASADY BASENU ¦ HAVUZ KURALLARI
+On marche, on ne court pas ¦ Ходим, не бегаем ¦ Chodzimy, nie biegamy ¦ Yürünür, koşulmaz
+Douche avant la baignade ¦ Душ перед купанием ¦ Prysznic przed kąpielą ¦ Yüzmeden önce duş
+Les petits avec un grand ¦ Малыши со взрослым ¦ Maluchy z dorosłym ¦ Küçükler büyüklerle
+On s’amuse ! ¦ Веселимся! ¦ Bawimy się! ¦ Eğleniyoruz!
+Salle d’escalade Le Sommet ¦ Скалодром «Вершина» ¦ Ścianka wspinaczkowa Szczyt ¦ Zirve Tırmanış Salonu
+suis les grimpeurs des yeux jusqu’en haut ¦ следи за скалолазами до самого верха ¦ śledź wspinaczy aż na górę ¦ tırmanıcıları tepeye kadar gözle takip et
+bancs et gros matelas ¦ скамейки и толстые маты ¦ ławki i grube materace ¦ banklar ve kalın minderler
+LES VOIES ¦ ТРАССЫ ¦ DROGI ¦ ROTALAR
+Vert · ça grimpe ¦ Зелёная · можно лезть ¦ Zielona · da się wejść ¦ Yeşil · tırmanılır
+Rouge · pour les araignées ¦ Красная · для пауков ¦ Czerwona · dla pająków ¦ Kırmızı · örümcekler için
+Toujours encordé ! ¦ Всегда на верёвке! ¦ Zawsze na linie! ¦ Her zaman iple!
+Club des trains miniatures ¦ Клуб модельных поездов ¦ Klub kolejek modelarskich ¦ Maket Tren Kulübü
+trois trains tournent dans le village : suis-les sous le tunnel et sur le pont ¦ три поезда кружат по деревне: проследи за ними в тоннеле и на мосту ¦ trzy pociągi krążą po wiosce: śledź je pod tunelem i na moście ¦ üç tren köyde dolaşıyor: onları tünelin altında ve köprüde takip et
+LE CLUB ¦ КЛУБ ¦ KLUB ¦ KULÜP
+Échelle HO · #/# ¦ Масштаб HO · #/# ¦ Skala HO · #/# ¦ HO ölçeği · #/#
+Trois trains, un village ¦ Три поезда, одна деревня ¦ Trzy pociągi, jedna wioska ¦ Üç tren, bir köy
+Gare du Mont-Flocon ¦ Станция Снежинка ¦ Stacja Śnieżynka ¦ Kar Tanesi İstasyonu
+Tunnel, pont et sémaphores ¦ Тоннель, мост и семафоры ¦ Tunel, most i semafory ¦ Tünel, köprü ve sinyaller
+Portes ouvertes le samedi ¦ День открытых дверей в субботу ¦ Dni otwarte w soboty ¦ Cumartesileri açık kapı
+Ludothèque Le Dé Géant ¦ Игротека «Гигантский кубик» ¦ Wypożyczalnia gier Olbrzymia Kostka ¦ Dev Zar Oyun Kitaplığı
+échecs géants, puissance # géant, des jeux sur toutes les tables ¦ гигантские шахматы, гигантская «четыре в ряд» на #, игры на всех столах ¦ olbrzymie szachy, olbrzymie cztery w rzędzie na #, gry na wszystkich stołach ¦ dev satranç, dev # sıra oyunu, bütün masalarda oyunlar
+coussins et chaises libres ¦ свободные подушки и стулья ¦ wolne poduszki i krzesła ¦ boş minderler ve sandalyeler
+À TOI DE JOUER ¦ ТВОЙ ХОД ¦ TWÓJ RUCH ¦ SIRA SENDE
+ON JOUE À QUOI ? ¦ ВО ЧТО ИГРАЕМ? ¦ W CO GRAMY? ¦ NE OYNAYALIM?
+Échecs géants ¦ Гигантские шахматы ¦ Olbrzymie szachy ¦ Dev satranç
+Puissance # géant ¦ Гигантская «четыре в ряд» на # ¦ Olbrzymie cztery w rzędzie na # ¦ Dev # sıra oyunu
+Jeux de société ¦ Настольные игры ¦ Gry planszowe ¦ Kutu oyunları
+Casse-têtes · Cartes ¦ Головоломки · Карты ¦ Układanki · Karty ¦ Yapbozlar · Kartlar
+On range après, merci ! ¦ Потом убираем, спасибо! ¦ Sprzątamy po sobie, dziękujemy! ¦ Sonra toplayalım, teşekkürler!
+Pharmacie du Quartier ¦ Районная аптека ¦ Apteka osiedlowa ¦ Mahalle Eczanesi
+soigne Nounours à la clinique des peluches ¦ полечи Мишку в клинике плюшевых игрушек ¦ wylecz Misia w klinice pluszaków ¦ Ayıcığı peluş kliniğinde iyileştir
+mesure-toi près de la porte ¦ измерь свой рост у двери ¦ zmierz się przy drzwiach ¦ kapının yanında boyunu ölç
+SOINS ¦ ЛЕЧЕНИЕ ¦ OPIEKA ¦ BAKIM
+DENTS ET SOURIRES ¦ ЗУБЫ И УЛЫБКИ ¦ ZĘBY I UŚMIECHY ¦ DİŞLER VE GÜLÜŞLER
+Nounours a chaud aux joues. Aide-le ! ¦ У Мишки горят щёки. Помоги ему! ¦ Miś ma gorące policzki. Pomóż mu! ¦ Ayıcığın yanakları sıcak. Ona yardım et!
+Son cœur fait boum, boum : tout va bien ! ¦ Его сердце стучит бум-бум: всё хорошо! ¦ Jego serce robi bum, bum: wszystko gra! ¦ Kalbi güm güm atıyor: her şey yolunda!
+La fièvre descend… ¦ Температура спадает… ¦ Gorączka spada… ¦ Ateşi düşüyor…
+Un beau pansement : il est guéri. Merci, docteur ! ¦ Красивый пластырь — и он здоров. Спасибо, доктор! ¦ Ładny plasterek: już zdrowy. Dziękujemy, doktorze! ¦ Güzel bir yara bandı: iyileşti. Teşekkürler, doktor!
+Écouter son cœur ¦ Послушать его сердце ¦ Posłuchaj jego serca ¦ Kalbini dinle
+Prendre sa température ¦ Измерить ему температуру ¦ Zmierz mu temperaturę ¦ Ateşini ölç
+Mettre un pansement ¦ Наклеить пластырь ¦ Przyklej plasterek ¦ Yara bandı yapıştır
+PHARMACIE ¦ АПТЕКА ¦ APTEKA ¦ ECZANE
+LA RÈGLE D’OR ¦ ЗОЛОТОЕ ПРАВИЛО ¦ ZŁOTA ZASADA ¦ ALTIN KURAL
+Un médicament, on ne le prend ¦ Лекарство никогда ¦ Lekarstwa nigdy ¦ İlacı asla
+jamais tout seul : ¦ не принимают одни: ¦ nie bierz sam: ¦ tek başına alma:
+on demande à un parent. ¦ надо спросить взрослого. ¦ zapytaj rodzica. ¦ bir büyüğüne sor.
+Sushi Koi ¦ Суши Кои ¦ Sushi Koi ¦ Suşi Koi
+assieds-toi au comptoir, le tapis roulant passe devant toi ¦ садись у стойки, лента проезжает перед тобой ¦ usiądź przy barze, taśma jedzie przed tobą ¦ bara otur, bant önünden geçiyor
+commande un bol fumant ¦ закажи дымящуюся миску ¦ zamów parującą miskę ¦ buharı tüten bir kâse ısmarla
+Commander un bol ¦ Заказать миску ¦ Zamów miskę ¦ Bir kâse ısmarla
+Maki au concombre · # ¦ Маки с огурцом · # ¦ Maki z ogórkiem · # ¦ Salatalıklı maki · #
+Bol de nouilles · # ¦ Миска лапши · # ¦ Miska makaronu · # ¦ Erişte kâsesi · #
+Thé vert · # ¦ Зелёный чай · # ¦ Zielona herbata · # ¦ Yeşil çay · #
+Glace au sésame · # ¦ Кунжутное мороженое · # ¦ Lody sezamowe · # ¦ Susamlı dondurma · #
+Le Labo des curieux ¦ Лаборатория для любознательных ¦ Laboratorium Ciekawskich ¦ Meraklılar Laboratuvarı
+réveille le volcan, allume la foudre, gonfle la bulle géante ¦ разбуди вулкан, зажги молнию, надуй гигантский пузырь ¦ obudź wulkan, zapal błyskawicę, nadmuchaj olbrzymią bańkę ¦ yanardağı uyandır, şimşeği yak, dev baloncuğu şişir
+Réveiller le volcan ¦ Разбудить вулкан ¦ Obudź wulkan ¦ Yanardağı uyandır
+Allumer la foudre ¦ Зажечь молнию ¦ Zapal błyskawicę ¦ Şimşeği yak
+Souffler une bulle ¦ Выдуть пузырь ¦ Wydmuchaj bańkę ¦ Baloncuk üfle
+LES RÈGLES DU LABO ¦ ПРАВИЛА ЛАБОРАТОРИИ ¦ ZASADY LABORATORIUM ¦ LABORATUVAR KURALLARI
+On pose des questions. ¦ Мы задаём вопросы. ¦ Zadajemy pytania. ¦ Soru sorarız.
+toutes les horloges donnent l’heure vraie ¦ все часы показывают настоящее время ¦ wszystkie zegary pokazują prawdziwą godzinę ¦ bütün saatler gerçek saati gösteriyor
+réveille le coucou ¦ разбуди кукушку ¦ obudź kukułkę ¦ guguk kuşunu uyandır
+Réveiller le coucou ¦ Разбудить кукушку ¦ Obudź kukułkę ¦ Guguk kuşunu uyandır
+Bureau de poste ¦ Почтовое отделение ¦ Urząd pocztowy ¦ Postane
+envoie une lettre dans le tube, ou écris au père Noël ¦ отправь письмо по трубе или напиши Деду Морозу ¦ wyślij list rurą albo napisz do Świętego Mikołaja ¦ borudan bir mektup gönder ya da Noel Baba’ya yaz
+{} lettres envoyées ¦ отправлено писем: {} ¦ wysłanych listów: {} ¦ {} mektup gönderildi
+{} lettre envoyée ¦ отправлено писем: {} ¦ wysłany list: {} ¦ {} mektup gönderildi
+Envoyer la lettre ¦ Отправить письмо ¦ Wyślij list ¦ Mektubu gönder
+PÈRE NOËL ¦ ДЕД МОРОЗ ¦ ŚWIĘTY MIKOŁAJ ¦ NOEL BABA
+Pôle Nord · H#H #H# ¦ Северный полюс · H#H #H# ¦ Biegun Północny · H#H #H# ¦ Kuzey Kutbu · H#H #H#
+Écrire au père Noël ¦ Написать Деду Морозу ¦ Napisz do Świętego Mikołaja ¦ Noel Baba’ya yaz
+POSTE ¦ ПОЧТА ¦ POCZTA ¦ POSTA
+Télé Centre-Ville ¦ Телевидение центра ¦ Telewizja Centrum ¦ Şehir Merkezi TV
+assieds-toi au pupitre des nouvelles ¦ садись за стол ведущего новостей ¦ usiądź przy biurku prezentera wiadomości ¦ haber masasına otur
+change la météo ¦ поменяй погоду ¦ zmień pogodę ¦ hava durumunu değiştir
+Orage au loin ¦ Гроза вдали ¦ Burza w oddali ¦ Uzakta fırtına
+Changer la météo ¦ Поменять погоду ¦ Zmień pogodę ¦ Hava durumunu değiştir
+LES NOUVELLES DU QUARTIER ¦ НОВОСТИ РАЙОНА ¦ WIADOMOŚCI Z OKOLICY ¦ MAHALLE HABERLERİ
+passe ton bras à la radio ¦ просвети свою руку рентгеном ¦ prześwietl swoją rękę ¦ kolunun röntgenini çek
+regarde battre le cœur ¦ посмотри, как бьётся сердце ¦ patrz, jak bije serce ¦ kalbin atışını izle
+chuchote près des bébés ¦ шепчи рядом с малышами ¦ szepcz przy niemowlętach ¦ bebeklerin yanında fısılda
+ACCUEIL ¦ РЕГИСТРАТУРА ¦ RECEPCJA ¦ DANIŞMA
+Pose ta main ¦ Положи руку ¦ Połóż rękę ¦ Elini koy
+et appuie ¦ и нажми ¦ i naciśnij ¦ ve bas
+Faire la radio ¦ Сделать рентген ¦ Zrób prześwietlenie ¦ Röntgen çek
+CHUT… ¦ ТСС… ¦ CIII… ¦ ŞŞŞ…
+les bébés dorment ¦ малыши спят ¦ niemowlęta śpią ¦ bebekler uyuyor
+TROIS CONSEILS ¦ ТРИ СОВЕТА ¦ TRZY RADY ¦ ÜÇ ÖĞÜT
+Lave tes mains en chantant ¦ Мой руки с песенкой ¦ Myj ręce, śpiewając ¦ Şarkı söyleyerek ellerini yıka
+Dis quand tu as mal ¦ Скажи, когда больно ¦ Powiedz, kiedy boli ¦ Canın yandığında söyle
+Salto arrière ¦ Сальто назад ¦ Salto w tył ¦ Geri takla
+Salto avant ¦ Сальто вперёд ¦ Salto w przód ¦ Öne takla
+La roue ¦ Колесо ¦ Gwiazda ¦ Çark
+Salto vrillé ¦ Винтовое сальто ¦ Salto ze śrubą ¦ Burgulu takla
+▼ Plus bas ¦ ▼ Ниже ¦ ▼ Niżej ¦ ▼ Daha alçak
+▲ PLUS HAUT ¦ ▲ ВЫШЕ ¦ ▲ WYŻEJ ¦ ▲ DAHA YÜKSEK
+Arrêter ¦ Остановить ¦ Zatrzymaj ¦ Durdur
+Choisis ta figure ! ¦ Выбери свой трюк! ¦ Wybierz swoją figurę! ¦ Hareketini seç!
+saut de ¦ прыжок ¦ skok ¦ sıçrama
+On saute plus haut d’abord ! ¦ Сначала прыгаем выше! ¦ Najpierw skaczemy wyżej! ¦ Önce daha yükseğe zıplayalım!
+au prochain saut ! ¦ на следующем прыжке! ¦ przy następnym skoku! ¦ bir sonraki sıçrayışta!
+Plus haut ! ¦ Выше! ¦ Wyżej! ¦ Daha yükseğe!
+On s’arrête ¦ Останавливаемся ¦ Zatrzymujemy się ¦ Duruyoruz
+Plus haut, puis une figure ! ¦ Выше, а потом трюк! ¦ Wyżej, a potem figura! ¦ Daha yükseğe, sonra bir hareket!
+CHASSE AUX ÉTOILES ¦ ОХОТА ЗА ЗВЁЗДАМИ ¦ POLOWANIE NA GWIAZDY ¦ YILDIZ AVI
+Chasse aux étoiles ¦ Охота за звёздами ¦ Polowanie na gwiazdy ¦ Yıldız avı
+étoiles en # secondes ¦ звёзд за # секунд ¦ gwiazd w # sekund ¦ # saniyede yıldız
+étoiles, bravo ! ¦ звёзд, молодец! ¦ gwiazd, brawo! ¦ yıldız, bravo!
+PANIERS ¦ КОРЗИНЫ ¦ KOSZE ¦ POTALAR
+PANIER ¦ КОРЗИНА ¦ KOSZ ¦ POTA
+Tirer un ballon ¦ Бросить мяч ¦ Rzuć piłkę ¦ Bir top at
+LE CANON À BALLONS ¦ ПУШКА ДЛЯ МЯЧЕЙ ¦ ARMATA NA PIŁKI ¦ TOP TOPU
+MUR LUMINEUX ¦ СВЕТЯЩАЯСЯ СТЕНА ¦ ŚWIETLNA ŚCIANA ¦ IŞIKLI DUVAR
+Tape la lumière ! ¦ Бей по свету! ¦ Uderz w światło! ¦ Işığa vur!
+LA PISCINE DE MOUSSE ¦ БАССЕЙН С ПОРОЛОНОМ ¦ BASEN Z PIANKĄ ¦ SÜNGER HAVUZU
+APPUIE POUR JOUER ¦ НАЖМИ, ЧТОБЫ ИГРАТЬ ¦ NACIŚNIJ, ŻEBY GRAĆ ¦ OYNAMAK İÇİN BAS
+POUR BIEN SAUTER ¦ КАК ПРАВИЛЬНО ПРЫГАТЬ ¦ JAK DOBRZE SKAKAĆ ¦ İYİ ZIPLAMAK İÇİN
+Monte sur un trampoline : ça rebondit ! ¦ Встань на батут: он пружинит! ¦ Wejdź na trampolinę: odbija! ¦ Trambolinin üstüne çık: zıplatıyor!
+Plus haut, plus bas : c’est toi qui choisis ¦ Выше, ниже — выбираешь ты ¦ Wyżej, niżej: ty wybierasz ¦ Daha yükseğe, daha alçağa: sen seçersin
+Fais une figure et regarde-toi dans le miroir ¦ Сделай трюк и посмотри на себя в зеркало ¦ Zrób figurę i popatrz na siebie w lustrze ¦ Bir hareket yap ve aynada kendine bak
+Mal au cœur ? Arrête et parle à un parent ¦ Подташнивает? Остановись и скажи взрослому ¦ Niedobrze ci? Przestań i powiedz rodzicowi ¦ Miden mi bulandı? Dur ve bir büyüğüne söyle
+VAS-Y, SAUTE ! ¦ ДАВАЙ, ПРЫГАЙ! ¦ NO DALEJ, SKACZ! ¦ HAYDİ, ZIPLA!
+Saute-Nuages ¦ Прыгуны по облакам ¦ Skoczkowie po Chmurach ¦ Bulut Zıplayanlar
+marche sur un trampoline et saute ¦ встань на батут и прыгай ¦ wejdź na trampolinę i skacz ¦ trambolinin üstüne çık ve zıpla
+les figures se voient dans le miroir géant ¦ трюки видно в гигантском зеркале ¦ figury widać w olbrzymim lustrze ¦ hareketler dev aynada görünüyor
+l’arcade est à droite en entrant ¦ аркада справа от входа ¦ salon gier jest po prawej od wejścia ¦ atari salonu girişte sağda
+tends un doigt sans bouger : un papillon viendra s’y poser ¦ протяни палец и не шевелись: бабочка на него сядет ¦ wyciągnij palec i nie ruszaj się: motyl na nim usiądzie ¦ parmağını uzat ve kıpırdama: üstüne bir kelebek konacak
+des carpes dans l’étang, un banc sur le pont ¦ карпы в пруду, скамейка на мосту ¦ karpie w stawie, ławka na moście ¦ havuzda sazanlar, köprüde bir bank

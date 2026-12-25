@@ -1,0 +1,30 @@
+// the caverns (caverne-vr.js, city-cavern.js) and the relaxation room (detente-vr.js)
+Cavernes ¦ Пещеры ¦ Jaskinie ¦ Mağaralar
+LES CAVERNES ¦ ПЕЩЕРЫ ¦ JASKINIE ¦ MAĞARALAR
+Dans les cavernes ¦ В пещерах ¦ W jaskiniach ¦ Mağaralarda
+La sortie ¦ Выход ¦ Wyjście ¦ Çıkış
+La montagne ¦ Гора ¦ Góra ¦ Dağ
+La salle des colonnes ¦ Зал колонн ¦ Sala kolumn ¦ Sütunlar salonu
+Le lac bleu ¦ Синее озеро ¦ Błękitne jezioro ¦ Mavi göl
+La grotte aux cristaux ¦ Хрустальный грот ¦ Grota kryształowa ¦ Kristal mağara
+La cathédrale ¦ Собор ¦ Katedra ¦ Katedral
+La grotte arc-en-ciel ¦ Радужный грот ¦ Tęczowa grota ¦ Gökkuşağı mağarası
+La grotte aux lucioles ¦ Грот светлячков ¦ Grota świetlików ¦ Ateş böcekleri mağarası
+La forêt de pierre ¦ Каменный лес ¦ Kamienny las ¦ Taş orman
+Le puits de lumière ¦ Колодец света ¦ Studnia światła ¦ Işık kuyusu
+Les cavernes ¦ Пещеры ¦ Jaskinie ¦ Mağaralar
+gemmes trouvées : # / # ¦ найдено самоцветов: # / # ¦ znalezione klejnoty: # / # ¦ bulunan mücevher: # / #
+les douze gemmes sont trouvées ! ¦ все двенадцать самоцветов найдены! ¦ wszystkie dwanaście klejnotów znalezione! ¦ on iki mücevherin hepsi bulundu!
+Les douze gemmes ! ¦ Двенадцать самоцветов! ¦ Dwanaście klejnotów! ¦ On iki mücevher!
+Entrer dans les cavernes ¦ Войти в пещеры ¦ Wejdź do jaskiń ¦ Mağaralara gir
+Neuf grottes à explorer ¦ Девять гротов для исследования ¦ Dziewięć grot do zwiedzenia ¦ Keşfedilecek dokuz mağara
+Douze gemmes à trouver. ¦ Нужно найти двенадцать самоцветов. ¦ Do znalezienia dwanaście klejnotów. ¦ Bulunacak on iki mücevher.
+Suis les lanternes : ¦ Иди за фонарями: ¦ Idź za latarniami: ¦ Fenerleri takip et:
+elles mènent partout, ¦ они ведут куда угодно, ¦ prowadzą wszędzie, ¦ her yere götürürler,
+et jusqu’à la sortie. ¦ и к выходу тоже. ¦ a także do wyjścia. ¦ çıkışa da götürürler.
+Détente ¦ Отдых ¦ Relaks ¦ Rahatla
+LA BULLE ¦ ПУЗЫРЬ ¦ BAŃKA ¦ BALONCUK
+FLOTTER · RESPIRER · RÊVER ¦ ПАРИТЬ · ДЫШАТЬ · МЕЧТАТЬ ¦ UNOSIĆ SIĘ · ODDYCHAĆ · MARZYĆ ¦ SÜZÜL · NEFES AL · HAYAL KUR
+La salle de détente ¦ Комната отдыха ¦ Pokój relaksu ¦ Rahatlama odası
+En train de flotter ¦ Паришь ¦ Unosisz się ¦ Süzülüyorsun
+Revenir ¦ Назад ¦ Wróć ¦ Geri dön

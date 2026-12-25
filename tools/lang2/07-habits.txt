@@ -1,0 +1,161 @@
+// the dressing room, the mirror, the character
+Carré ¦ Квадратное ¦ Kwadratowa ¦ Kare
+Cœur ¦ Сердечко ¦ Serce ¦ Kalp
+Pétillants ¦ Искрящиеся ¦ Iskrzące ¦ Işıltılı
+De chat ¦ Кошачьи ¦ Kocie ¦ Kedi gibi
+Épais ¦ Густые ¦ Gęste ¦ Kalın
+Arqués ¦ Дугой ¦ Łukowate ¦ Kavisli
+Froncés ¦ Нахмуренные ¦ Zmarszczone ¦ Çatık
+En pointe ¦ Острый ¦ Spiczasty ¦ Sivri
+Retroussé ¦ Вздёрнутый ¦ Zadarty ¦ Kalkık
+Rasé ¦ Бритая ¦ Ogolona ¦ Tıraşlı
+Raie de côté ¦ Пробор сбоку ¦ Przedziałek z boku ¦ Yandan ayrık
+bouclé ¦ кудрявые ¦ kręcone ¦ kıvırcık
+Bouclé ¦ Кудрявые ¦ Kręcone ¦ Kıvırcık
+Queue de cheval ¦ Хвостик ¦ Kucyk ¦ At kuyruğu
+Hérissé ¦ Торчком ¦ Na jeża ¦ Dikenli
+Ondulé ¦ Волнистые ¦ Falowane ¦ Dalgalı
+Coton ouaté ¦ Свитшот ¦ Bluza ¦ Sweatshirt
+Chandail de Noël ¦ Рождественский свитер ¦ Świąteczny sweter ¦ Noel kazağı
+Chandail de hockey ¦ Хоккейный свитер ¦ Koszulka hokejowa ¦ Hokey forması
+Sarrau de labo ¦ Лабораторный халат ¦ Fartuch laboratoryjny ¦ Laboratuvar önlüğü
+Manteau d’hiver ¦ Зимнее пальто ¦ Zimowy płaszcz ¦ Kışlık mont
+Robe de princesse ¦ Платье принцессы ¦ Sukienka księżniczki ¦ Prenses elbisesi
+Robe de fée ¦ Платье феи ¦ Sukienka wróżki ¦ Peri elbisesi
+Tutu de ballerine ¦ Пачка балерины ¦ Tutu baletnicy ¦ Bale tütüsü
+Haut de danse ¦ Танцевальный топ ¦ Top do tańca ¦ Dans üstü
+Haut à paillettes ¦ Топ с блёстками ¦ Top z cekinami ¦ Payetli üst
+Veste de survêtement ¦ Спортивная кофта ¦ Bluza dresowa ¦ Eşofman üstü
+Coton ouaté court ¦ Короткий свитшот ¦ Krótka bluza ¦ Kısa sweatshirt
+Veston et cravate ¦ Пиджак и галстук ¦ Marynarka i krawat ¦ Ceket ve kravat
+Chemise à carreaux (grunge) ¦ Клетчатая рубашка (гранж) ¦ Koszula w kratę (grunge) ¦ Ekose gömlek (grunge)
+T-shirt de groupe ¦ Футболка группы ¦ Koszulka zespołu ¦ Grup tişörtü
+T-shirt synthé ¦ Футболка с синтезатором ¦ Koszulka z syntezatorem ¦ Synth tişörtü
+Cardigan de nerd ¦ Кардиган ботаника ¦ Kardigan kujona ¦ İnek kazağı
+Comme le haut ¦ Как верх ¦ Jak góra ¦ Üst gibi
+Jean déchiré ¦ Рваные джинсы ¦ Podarte dżinsy ¦ Yırtık kot
+Pantalon de survêtement ¦ Спортивные штаны ¦ Spodnie dresowe ¦ Eşofman altı
+Garçon ¦ Мальчик ¦ Chłopiec ¦ Erkek
+Plutôt garçon ¦ Скорее мальчик ¦ Raczej chłopiec ¦ Daha çok erkek
+Entre les deux ¦ Между ними ¦ Pośrodku ¦ İkisinin arası
+Plutôt fille ¦ Скорее девочка ¦ Raczej dziewczynka ¦ Daha çok kız
+Étoiles ¦ Звёзды ¦ Gwiazdy ¦ Yıldızlar
+Arc-en-ciel ¦ Радуга ¦ Tęcza ¦ Gökkuşağı
+Cœurs ¦ Сердечки ¦ Serca ¦ Kalpler
+Touches de piano ¦ Клавиши пианино ¦ Klawisze fortepianu ¦ Piyano tuşları
+Tuque à pompon ¦ Шапка с помпоном ¦ Czapka z pomponem ¦ Ponponlu bere
+Bonnet de Noël ¦ Шапка Деда Мороза ¦ Czapka Mikołaja ¦ Noel Baba şapkası
+Casquette à l’envers ¦ Кепка задом наперёд ¦ Czapka tyłem ¦ Ters şapka
+Chapeau de cowboy ¦ Ковбойская шляпа ¦ Kapelusz kowbojski ¦ Kovboy şapkası
+Béret ¦ Берет ¦ Beret ¦ Bere
+Chapeau de sorcier ¦ Шляпа волшебника ¦ Kapelusz czarodzieja ¦ Büyücü şapkası
+Haut-de-forme ¦ Цилиндр ¦ Cylinder ¦ Silindir şapka
+Casque de hockey ¦ Хоккейный шлем ¦ Kask hokejowy ¦ Hokey kaskı
+Chapeau de pirate ¦ Пиратская шляпа ¦ Kapelusz pirata ¦ Korsan şapkası
+Chapeau de paille ¦ Соломенная шляпа ¦ Słomkowy kapelusz ¦ Hasır şapka
+Toque de chef ¦ Поварской колпак ¦ Czapka kucharza ¦ Aşçı şapkası
+Diadème ¦ Диадема ¦ Diadem ¦ Taç
+Casque d’astronaute ¦ Шлем космонавта ¦ Hełm astronauty ¦ Astronot kaskı
+Corne de licorne ¦ Рог единорога ¦ Róg jednorożca ¦ Tek boynuzlu at boynuzu
+Couronne de fée ¦ Корона феи ¦ Korona wróżki ¦ Peri tacı
+Casque d’écoute ¦ Наушники ¦ Słuchawki ¦ Kulaklık
+Casque à oreilles de chat ¦ Наушники с кошачьими ушками ¦ Słuchawki z kocimi uszkami ¦ Kedi kulaklı kulaklık
+Bois de renne ¦ Оленьи рога ¦ Poroże renifera ¦ Ren geyiği boynuzu
+Nœud ¦ Бантик ¦ Kokarda ¦ Fiyonk
+Couronne de fleurs ¦ Венок из цветов ¦ Wianek z kwiatów ¦ Çiçek tacı
+Carrées ¦ Квадратные ¦ Kwadratowe ¦ Kare
+Œil de chat ¦ Кошачий глаз ¦ Kocie oko ¦ Kedi gözü
+Foncées ¦ Тёмные ¦ Ciemne ¦ Koyu
+Dorées ¦ Золотые ¦ Złote ¦ Altın
+Bandeau de pirate ¦ Пиратская повязка ¦ Opaska pirata ¦ Korsan bandı
+Lunettes de ski ¦ Горнолыжные очки ¦ Gogle narciarskie ¦ Kayak gözlüğü
+Collier de perles ¦ Жемчужное ожерелье ¦ Naszyjnik z pereł ¦ İnci kolye
+Nœud papillon ¦ Бабочка ¦ Muszka ¦ Papyon
+Médaille d’or ¦ Золотая медаль ¦ Złoty medal ¦ Altın madalya
+Câbles de synthé ¦ Кабели синтезатора ¦ Kable syntezatora ¦ Synth kabloları
+Chaîne (grunge) ¦ Цепь (гранж) ¦ Łańcuch (grunge) ¦ Zincir (grunge)
+Sac à dos ¦ Рюкзак ¦ Plecak ¦ Sırt çantası
+Ailes d’ange ¦ Крылья ангела ¦ Skrzydła anioła ¦ Melek kanatları
+Ailes de fée ¦ Крылья феи ¦ Skrzydła wróżki ¦ Peri kanatları
+Ailes de papillon ¦ Крылья бабочки ¦ Skrzydła motyla ¦ Kelebek kanatları
+Petite étoile ¦ Звёздочка ¦ Gwiazdka ¦ Küçük yıldız
+Petit cœur ¦ Сердечко ¦ Serduszko ¦ Küçük kalp
+Néon ¦ Неон ¦ Neon ¦ Neon
+Étiquette ¦ Бирка ¦ Etykieta ¦ Etiket
+Étincelles ¦ Искры ¦ Iskry ¦ Kıvılcımlar
+Notes de musique ¦ Ноты ¦ Nuty ¦ Müzik notaları
+Barbe de # jours ¦ Щетина # дней ¦ Zarost # dni ¦ # günlük sakal
+Moustache en guidon ¦ Усы-руль ¦ Wąs podkręcony ¦ Gidon bıyık
+Barbe de Noël ¦ Борода Деда Мороза ¦ Broda Mikołaja ¦ Noel Baba sakalı
+Étroites ¦ Узкие ¦ Wąskie ¦ Dar
+Très court ¦ Очень короткие ¦ Bardzo krótkie ¦ Çok kısa
+Très long ¦ Очень длинные ¦ Bardzo długie ¦ Çok uzun
+Très grands ¦ Очень большие ¦ Bardzo duże ¦ Çok büyük
+Étoile ¦ Звезда ¦ Gwiazda ¦ Yıldız
+Moustaches de chat ¦ Кошачьи усы ¦ Kocie wąsy ¦ Kedi bıyıkları
+LES CHATS ¦ КОТЫ ¦ KOTY ¦ KEDİLER
+SAUVAGES ¦ ДИКИЕ ¦ DZIKIE ¦ VAHŞİLER
+Royauté ¦ Королевский ¦ Królewski ¦ Kraliyet
+Fée ¦ Фея ¦ Wróżka ¦ Peri
+Synthé ¦ Синтезатор ¦ Syntezator ¦ Synth
+T-shirt et jean ¦ Футболка и джинсы ¦ Koszulka i dżinsy ¦ Tişört ve kot
+Père Noël ¦ Дед Мороз ¦ Święty Mikołaj ¦ Noel Baba
+LA CABINE D’ESSAYAGE ¦ ПРИМЕРОЧНАЯ ¦ PRZYMIERZALNIA ¦ DENEME KABİNİ
+Épaules ¦ Плечи ¦ Ramiona ¦ Omuzlar
+Forme du visage ¦ Форма лица ¦ Kształt twarzy ¦ Yüz biçimi
+Avec ¦ С ¦ Z ¦ Şunlarla
+Comme les cheveux ¦ Как волосы ¦ Jak włosy ¦ Saç gibi
+Lèvres ¦ Губы ¦ Usta ¦ Dudaklar
+Taches de rousseur ¦ Веснушки ¦ Piegi ¦ Çiller
+Grain de beauté ¦ Родинка ¦ Pieprzyk ¦ Ben
+Mèches ¦ Пряди ¦ Pasemka ¦ Röfleler
+Couleur du chapeau ¦ Цвет шапки ¦ Kolor czapki ¦ Şapka rengi
+Tête ¦ Голова ¦ Głowa ¦ Baş
+Couleur du casque ¦ Цвет наушников ¦ Kolor słuchawek ¦ Kulaklık rengi
+Couleur du bandeau ¦ Цвет повязки ¦ Kolor opaski ¦ Bant rengi
+Garçon ↔ Fille ¦ Мальчик ↔ Девочка ¦ Chłopiec ↔ Dziewczynka ¦ Erkek ↔ Kız
+Vêtement ¦ Одежда ¦ Ubranie ¦ Giysi
+Le bas ¦ Низ ¦ Dół ¦ Alt
+Couleur du bas ¦ Цвет низа ¦ Kolor dołu ¦ Alt rengi
+Numéro (hockey) ¦ Номер (хоккей) ¦ Numer (hokej) ¦ Numara (hokey)
+Au cou ¦ На шее ¦ Na szyi ¦ Boyunda
+Sur le dos ¦ На спине ¦ Na plecach ¦ Sırtta
+Ton petit compagnon ¦ Твой маленький друг ¦ Twój mały towarzysz ¦ Küçük arkadaşın
+Couleur des gants ¦ Цвет перчаток ¦ Kolor rękawiczek ¦ Eldiven rengi
+Étiquette du nom ¦ Бирка с именем ¦ Etykieta z imieniem ¦ İsim etiketi
+Émoji ¦ Эмодзи ¦ Emoji ¦ Emoji
+Modèles ¦ Образы ¦ Modele ¦ Modeller
+✨ Modèles ¦ ✨ Образы ¦ ✨ Modele ¦ ✨ Modeller
+Modèle ¦ Образ ¦ Model ¦ Model
+Essaie un modèle (ton visage reste le tien) ¦ Примерь образ (лицо останется твоим) ¦ Przymierz model (twarz zostaje twoja) ¦ Bir model dene (yüzün seninki kalır)
+J’envoie ton avatar au Mac mini… ¦ Сохраняю твой аватар… ¦ Zapisuję twojego awatara… ¦ Avatarın kaydediliyor…
+Sauvegardé ! Garde bien ton code. ¦ Сохранено! Береги свой код. ¦ Zapisane! Dobrze schowaj swój kod. ¦ Kaydedildi! Kodunu iyi sakla.
+Ça n’a pas marché. ¦ Не получилось. ¦ Nie udało się. ¦ Olmadı.
+Je cherche ce code… ¦ Ищу этот код… ¦ Szukam tego kodu… ¦ Bu kod aranıyor…
+Te revoilà ! ¦ С возвращением! ¦ Witaj znowu! ¦ Tekrar hoş geldin!
+Ton code secret ¦ Твой секретный код ¦ Twój tajny kod ¦ Gizli kodun
+(pas encore de code) ¦ (кода ещё нет) ¦ (jeszcze bez kodu) ¦ (henüz kod yok)
+💾 Mettre à jour ¦ 💾 Обновить ¦ 💾 Zaktualizuj ¦ 💾 Güncelle
+🔑 J’ai déjà un code ¦ 🔑 У меня уже есть код ¦ 🔑 Mam już kod ¦ 🔑 Zaten kodum var
+Choisis le #er mot ¦ Выбери слово # ¦ Wybierz słowo # ¦ # numaralı kelimeyi seç
+Choisis le #e mot ¦ Выбери слово # ¦ Wybierz słowo # ¦ # numaralı kelimeyi seç
+Tape le nombre ¦ Введи число ¦ Wpisz liczbę ¦ Sayıyı yaz
+🎲 Au hasard ¦ 🎲 Наугад ¦ 🎲 Losowo ¦ 🎲 Rastgele
+👀 Les yeux ¦ 👀 Глаза ¦ 👀 Oczy ¦ 👀 Gözler
+👗 Vêtements ¦ 👗 Одежда ¦ 👗 Ubrania ¦ 👗 Giysiler
+👖 Le bas ¦ 👖 Низ ¦ 👖 Dół ¦ 👖 Alt
+Numéro ¦ Номер ¦ Numer ¦ Numara
+Brun foncé ¦ Тёмно-каштановый ¦ Ciemny brąz ¦ Koyu kahve
+Blond foncé ¦ Тёмно-русый ¦ Ciemny blond ¦ Koyu sarı
+Nez : avancée ¦ Нос: выступ ¦ Nos: wysunięcie ¦ Burun: çıkıntı
+Oreilles décollées ¦ Оттопыренные уши ¦ Odstające uszy ¦ Kepçe kulak
+Jour ou nuit en ville ¦ День или ночь в городе ¦ Dzień albo noc w mieście ¦ Şehirde gündüz ya da gece
+Je t’habille… ¦ Одеваю тебя… ¦ Ubieram cię… ¦ Seni giydiriyorum…
+Je prépare la cabine… ¦ Готовлю примерочную… ¦ Przygotowuję przymierzalnię… ¦ Kabini hazırlıyorum…
+Teint  clair  ↔  foncé ¦ Тон  светлый  ↔  тёмный ¦ Odcień  jasny  ↔  ciemny ¦ Ten  açık  ↔  koyu
+Peau de fantaisie ¦ Фантазийная кожа ¦ Skóra fantazyjna ¦ Fantezi ten
+Couleur de peau ¦ Цвет кожи ¦ Kolor skóry ¦ Ten rengi
+Couleur des cheveux ¦ Цвет волос ¦ Kolor włosów ¦ Saç rengi
+Couleur du vêtement ¦ Цвет одежды ¦ Kolor ubrania ¦ Giysi rengi
+C’est bon ✓ ¦ Готово ✓ ¦ Gotowe ✓ ¦ Tamam ✓
+Choisis une icône près du miroir ¦ Выбери значок у зеркала ¦ Wybierz ikonę przy lustrze ¦ Aynanın yanından bir simge seç

@@ -1,0 +1,171 @@
+Moi ¦ Я ¦ Ja ¦ Ben
+Toi ¦ Ты ¦ Ty ¦ Sen
+Tout ¦ Всё ¦ Wszystko ¦ Hepsi
+Amis ¦ Друзья ¦ Przyjaciele ¦ Arkadaşlar
+Messages ¦ Сообщения ¦ Wiadomości ¦ Mesajlar
+Photo ¦ Фото ¦ Zdjęcie ¦ Fotoğraf
+Mes photos ¦ Мои фотографии ¦ Moje zdjęcia ¦ Fotoğraflarım
+Aller à… ¦ Пойти в… ¦ Idź do… ¦ Şuraya git…
+Carte ¦ Карта ¦ Mapa ¦ Harita
+Jour ¦ День ¦ Dzień ¦ Gündüz
+Saison ¦ Время года ¦ Pora roku ¦ Mevsim
+Couper le son ¦ Выключить звук ¦ Wyłącz dźwięk ¦ Sesi kapat
+Remettre le son ¦ Включить звук ¦ Włącz dźwięk ¦ Sesi aç
+Journal ¦ Журнал ¦ Dziennik ¦ Günlük
+Quitter ¦ Уйти ¦ Wyjdź ¦ Ayrıl
+Écran du mini ¦ Экран мини ¦ Ekran mini ¦ Mini’nin ekranı
+Visiteurs ¦ Гости ¦ Goście ¦ Ziyaretçiler
+Studio de voix ¦ Студия голоса ¦ Studio głosu ¦ Ses stüdyosu
+Studio ¦ Студия ¦ Studio ¦ Stüdyo
+Métro ¦ Метро ¦ Metro ¦ Metro
+Pub ¦ Паб ¦ Pub ¦ Pub
+Véhicules ¦ Транспорт ¦ Pojazdy ¦ Araçlar
+Projets ¦ Проекты ¦ Projekty ¦ Projeler
+Mettre la nuit ¦ Сделать ночь ¦ Niech będzie noc ¦ Geceye çevir
+Mettre le jour ¦ Сделать день ¦ Niech będzie dzień ¦ Gündüze çevir
+Noël ¦ Рождество ¦ Boże Narodzenie ¦ Noel
+Hiver ¦ Зима ¦ Zima ¦ Kış
+Printemps ¦ Весна ¦ Wiosna ¦ İlkbahar
+Été ¦ Лето ¦ Lato ¦ Yaz
+Automne ¦ Осень ¦ Jesień ¦ Sonbahar
+Comme dehors ¦ Как на улице ¦ Jak na dworze ¦ Dışarıdaki gibi
+Va voir dehors ! ¦ Посмотри, что на улице! ¦ Zobacz, co na dworze! ¦ Dışarıya bir bak!
+Salut ! ¦ Привет! ¦ Cześć! ¦ Selam!
+Où es-tu ? ¦ Ты где? ¦ Gdzie jesteś? ¦ Neredesin?
+J’arrive ! ¦ Иду! ¦ Już idę! ¦ Geliyorum!
+Viens ! ¦ Иди сюда! ¦ Chodź! ¦ Gel!
+Merci ! ¦ Спасибо! ¦ Dzięki! ¦ Teşekkürler!
+# amis en ville ¦ друзей в городе: # ¦ przyjaciół w mieście: # ¦ şehirde # arkadaş
+# ami en ville ¦ # друг в городе ¦ # przyjaciel w mieście ¦ şehirde # arkadaş
+Personne d’autre pour l’instant ¦ Больше пока никого ¦ Na razie nikogo więcej ¦ Şimdilik başka kimse yok
+Appels et messages : bientôt ¦ Звонки и сообщения: скоро ¦ Rozmowy i wiadomości: wkrótce ¦ Aramalar ve mesajlar: yakında
+Pas de réseau ¦ Нет сети ¦ Brak sieci ¦ Ağ yok
+Pas de réseau. ¦ Нет сети. ¦ Brak sieci. ¦ Ağ yok.
+● En direct · drum and bass, sans publicité ¦ ● В эфире · drum and bass, без рекламы ¦ ● Na żywo · drum and bass, bez reklam ¦ ● Canlı · drum and bass, reklamsız
+Drum and bass, sans publicité ¦ Drum and bass, без рекламы ¦ Drum and bass, bez reklam ¦ Drum and bass, reklamsız
+Faire venir… ¦ Вызвать… ¦ Wezwij… ¦ Çağır…
+Drone ¦ Дрон ¦ Dron ¦ Drone
+Hélicoptère ¦ Вертолёт ¦ Helikopter ¦ Helikopter
+Avion ¦ Самолёт ¦ Samolot ¦ Uçak
+Biplan ¦ Биплан ¦ Dwupłatowiec ¦ Çift kanatlı uçak
+Voiture ¦ Машина ¦ Samochód ¦ Araba
+Vélo ¦ Велосипед ¦ Rower ¦ Bisiklet
+Canot ¦ Каноэ ¦ Kajak ¦ Kano
+Pédalo-cygne ¦ Лодка-лебедь ¦ Rower wodny łabędź ¦ Kuğu pedalosu
+Voilier ¦ Парусник ¦ Żaglówka ¦ Yelkenli
+Bateau à moteur ¦ Катер ¦ Motorówka ¦ Motorlu tekne
+Motomarine ¦ Гидроцикл ¦ Skuter wodny ¦ Jet ski
+Sortir de mon véhicule ¦ Выйти из моего транспорта ¦ Wysiądź z mojego pojazdu ¦ Aracımdan in
+Il arrive devant toi. Un bateau vient sur l’eau la plus proche, ou t’attend à son quai. ¦ Он подъезжает к тебе. Лодка приходит на ближайшую воду или ждёт у своего причала. ¦ Przyjeżdża przed ciebie. Łódź przypływa na najbliższą wodę albo czeka przy swojej przystani. ¦ Önüne geliyor. Bir tekne en yakın suya gelir ya da iskelesinde bekler.
+Bientôt ¦ Скоро ¦ Wkrótce ¦ Yakında
+Le serveur des amis doit être redémarré pour les appels et les messages. ¦ Чтобы работали звонки и сообщения, сервер друзей нужно перезапустить. ¦ Serwer przyjaciół trzeba uruchomić ponownie, żeby działały rozmowy i wiadomości. ¦ Aramalar ve mesajlar için arkadaş sunucusunun yeniden başlatılması gerekiyor.
+Les appels et les messages reviendront avec la connexion. ¦ Звонки и сообщения вернутся вместе со связью. ¦ Rozmowy i wiadomości wrócą razem z połączeniem. ¦ Aramalar ve mesajlar bağlantıyla birlikte geri gelecek.
+＋  Ajouter un ami ¦ ＋  Добавить друга ¦ ＋  Dodaj przyjaciela ¦ ＋  Arkadaş ekle
+Ajoute un ami par son nom : il recevra ta demande. ¦ Добавь друга по имени: он получит твою заявку. ¦ Dodaj przyjaciela po imieniu: dostanie twoją prośbę. ¦ Bir arkadaşı adıyla ekle: isteğini alacak.
+Dès que quelqu’un arrive, tu le vois ici. ¦ Как только кто-то придёт, ты увидишь его здесь. ¦ Jak tylko ktoś przyjdzie, zobaczysz go tutaj. ¦ Biri gelir gelmez burada görürsün.
+Créer mon compte pour garder mes amis ¦ Создать учётную запись, чтобы сохранить друзей ¦ Załóż konto, żeby zachować przyjaciół ¦ Arkadaşlarımı saklamak için hesap oluştur
+veut être ton ami ¦ хочет дружить с тобой ¦ chce być twoim przyjacielem ¦ arkadaşın olmak istiyor
+Accepter ¦ Принять ¦ Przyjmij ¦ Kabul et
+Non merci ¦ Нет, спасибо ¦ Nie, dziękuję ¦ Hayır, teşekkürler
+Voir ¦ Посмотреть ¦ Zobacz ¦ Gör
+Rejoindre ¦ Присоединиться ¦ Dołącz ¦ Katıl
+Débloquer ¦ Разблокировать ¦ Odblokuj ¦ Engeli kaldır
+Absent pour l’instant ¦ Пока нет на месте ¦ Na razie nieobecny ¦ Şimdilik yok
+absent ¦ нет на месте ¦ nieobecny ¦ yok
+bloqué ¦ заблокирован ¦ zablokowany ¦ engellendi
+💬  Écrire ¦ 💬  Написать ¦ 💬  Napisz ¦ 💬  Yaz
+Retirer ¦ Убрать ¦ Usuń ¦ Çıkar
+🚫  Bloquer ¦ 🚫  Заблокировать ¦ 🚫  Zablokuj ¦ 🚫  Engelle
+Bloquer ¦ Заблокировать ¦ Zablokuj ¦ Engelle
+Annuler ¦ Отменить ¦ Anuluj ¦ Vazgeç
+Retirer {} ? ¦ Убрать {}? ¦ Usunąć {}? ¦ {} çıkarılsın mı?
+Bloquer {} ? ¦ Заблокировать {}? ¦ Zablokować {}? ¦ {} engellensin mi?
+Vous ne serez plus amis, ni l’un ni l’autre. ¦ Вы больше не будете друзьями — ни один, ни другой. ¦ Nie będziecie już przyjaciółmi, ani jedno, ani drugie. ¦ Artık ikiniz de arkadaş olmayacaksınız.
+Vous pourrez vous redemander plus tard. ¦ Вы сможете попросить друг друга снова позже. ¦ Będziecie mogli poprosić się ponownie później. ¦ Daha sonra birbirinize yeniden sorabilirsiniz.
+Plus de messages ni d’appels de cette personne, ¦ Больше никаких сообщений и звонков от этого человека, ¦ Koniec wiadomości i rozmów od tej osoby, ¦ Bu kişiden artık mesaj ve arama gelmez,
+et elle ne te voit plus dans ses amis. ¦ и он больше не видит тебя среди своих друзей. ¦ i nie widzi cię już wśród swoich przyjaciół. ¦ ve seni arkadaşları arasında artık görmez.
+Si quelqu’un te dérange, dis-le aussi à un adulte. ¦ Если кто-то тебе мешает, скажи об этом и взрослому. ¦ Jeśli ktoś ci przeszkadza, powiedz też dorosłemu. ¦ Biri seni rahatsız ediyorsa bunu bir büyüğüne de söyle.
+Ton compte t’attend : réessaie dans un instant. ¦ Твоя учётная запись ждёт: попробуй через минутку. ¦ Twoje konto czeka: spróbuj za chwilę. ¦ Hesabın seni bekliyor: birazdan tekrar dene.
+Le serveur des amis doit être redémarré pour ouvrir les comptes. ¦ Чтобы открыть учётные записи, сервер друзей нужно перезапустить. ¦ Serwer przyjaciół trzeba uruchomić ponownie, żeby otworzyć konta. ¦ Hesapları açmak için arkadaş sunucusunun yeniden başlatılması gerekiyor.
+# amis ¦ друзей: # ¦ przyjaciół: # ¦ # arkadaş
+# ami ¦ # друг ¦ # przyjaciel ¦ # arkadaş
+👥  Mes amis ¦ 👥  Мои друзья ¦ 👥  Moi przyjaciele ¦ 👥  Arkadaşlarım
+Changer d’image ¦ Сменить картинку ¦ Zmień obrazek ¦ Resmi değiştir
+Sortir du compte ¦ Выйти из учётной записи ¦ Wyloguj się ¦ Hesaptan çık
+À ta prochaine visite, écris ton nom et touche ton image : tes amis et tes messages seront là. ¦ В следующий раз напиши своё имя и коснись своей картинки: друзья и сообщения будут на месте. ¦ Następnym razem wpisz imię i dotknij swojego obrazka: twoi przyjaciele i wiadomości tam będą. ¦ Bir dahaki gelişinde adını yaz ve resmine dokun: arkadaşların ve mesajların orada olacak.
+Ton nom et une image secrète. ¦ Твоё имя и секретная картинка. ¦ Twoje imię i tajny obrazek. ¦ Adın ve gizli bir resim.
+Avec un compte, tu gardes tes amis, et leurs messages t’attendent quand tu n’es pas là. ¦ С учётной записью друзья остаются с тобой, а их сообщения ждут, пока тебя нет. ¦ Z kontem zachowujesz przyjaciół, a ich wiadomości czekają, kiedy cię nie ma. ¦ Hesabınla arkadaşların kalır ve sen yokken mesajları seni bekler.
+Créer mon compte ¦ Создать учётную запись ¦ Załóż konto ¦ Hesabımı oluştur
+J’ai déjà un compte ¦ У меня уже есть учётная запись ¦ Mam już konto ¦ Zaten hesabım var
+N’utilise pas ton nom de famille. ¦ Не используй свою фамилию. ¦ Nie używaj nazwiska. ¦ Soyadını kullanma.
+Choisis ton nom ¦ Выбери имя ¦ Wybierz imię ¦ Adını seç
+Quel est ton nom ? ¦ Как тебя зовут? ¦ Jak masz na imię? ¦ Adın ne?
+Un nom facile à retenir, mais pas ton nom de famille. ¦ Имя, которое легко запомнить, но не фамилия. ¦ Imię łatwe do zapamiętania, ale nie nazwisko. ¦ Hatırlaması kolay bir ad, ama soyadın olmasın.
+Le nom de ton compte. ¦ Имя твоей учётной записи. ¦ Nazwa twojego konta. ¦ Hesabının adı.
+Ajouter un ami ¦ Добавить друга ¦ Dodaj przyjaciela ¦ Arkadaş ekle
+Écris le nom de son compte. Il devra accepter. ¦ Напиши имя его учётной записи. Он должен будет согласиться. ¦ Wpisz nazwę jego konta. Będzie musiał się zgodzić. ¦ Hesap adını yaz. Kabul etmesi gerekecek.
+Touche ton image, {} ¦ Коснись своей картинки, {} ¦ Dotknij swojego obrazka, {} ¦ Resmine dokun, {}
+Choisis ton image secrète ¦ Выбери секретную картинку ¦ Wybierz tajny obrazek ¦ Gizli resmini seç
+Trois erreurs, et il faut attendre un peu. ¦ Три ошибки — и придётся немного подождать. ¦ Trzy błędy i trzeba trochę poczekać. ¦ Üç hata olursa biraz beklemek gerekir.
+Retiens-la bien et ne la montre à personne. ¦ Запомни её хорошо и никому не показывай. ¦ Dobrze go zapamiętaj i nikomu nie pokazuj. ¦ Onu iyi hatırla ve kimseye gösterme.
+C’est celle-là ! ¦ Вот эта! ¦ To ten! ¦ İşte bu!
+Tout effacer ¦ Стереть всё ¦ Wymaż wszystko ¦ Hepsini sil
+Sûr ? Touche encore ¦ Точно? Коснись ещё раз ¦ Na pewno? Dotknij jeszcze raz ¦ Emin misin? Tekrar dokun
+Choisis un ami pour lui écrire. ¦ Выбери друга, чтобы написать ему. ¦ Wybierz przyjaciela, żeby do niego napisać. ¦ Yazmak için bir arkadaş seç.
+Aucun message ¦ Сообщений нет ¦ Brak wiadomości ¦ Mesaj yok
+Aucun message. ¦ Сообщений нет. ¦ Brak wiadomości. ¦ Mesaj yok.
+Voir les amis ¦ Посмотреть друзей ¦ Zobacz przyjaciół ¦ Arkadaşları gör
+Écris un premier mot à {} ¦ Напиши первое слово: {} ¦ Napisz pierwsze słowo do: {} ¦ İlk sözü yaz: {}
+Écrire un message… ¦ Написать сообщение… ¦ Napisz wiadomość… ¦ Bir mesaj yaz…
+{} le lira en revenant… ¦ {} прочитает, когда вернётся… ¦ {} przeczyta, gdy wróci… ¦ {} dönünce okuyacak…
+Les messages sont gardés et peuvent être relus par le responsable : reste gentil. ¦ Сообщения сохраняются, и ответственный может их перечитать: будь добрым. ¦ Wiadomości są zapisywane i może je przeczytać osoba odpowiedzialna: bądź miły. ¦ Mesajlar saklanır ve sorumlu kişi onları okuyabilir: nazik ol.
+La carte se dessine. ¦ Карта рисуется. ¦ Mapa się rysuje. ¦ Harita çiziliyor.
+# amis sur la carte ¦ друзей на карте: # ¦ przyjaciół na mapie: # ¦ haritada # arkadaş
+# ami sur la carte ¦ # друг на карте ¦ # przyjaciel na mapie ¦ haritada # arkadaş
+Tu es le point vert ¦ Ты — зелёная точка ¦ Jesteś zieloną kropką ¦ Yeşil nokta sensin
+Touche l’endroit où tu veux aller ¦ Коснись места, куда хочешь пойти ¦ Dotknij miejsca, do którego chcesz pójść ¦ Gitmek istediğin yere dokun
+⚡ Y aller ¦ ⚡ Пойти туда ¦ ⚡ Idź tam ¦ ⚡ Oraya git
+Aucune photo ¦ Фотографий нет ¦ Brak zdjęć ¦ Fotoğraf yok
+Prends-toi en photo, ou garde un beau coin de la ville. ¦ Сфотографируй себя или сохрани красивый уголок города. ¦ Zrób sobie zdjęcie albo zachowaj ładny zakątek miasta. ¦ Kendi fotoğrafını çek ya da şehrin güzel bir köşesini sakla.
+À la sortie, tu pourras les enregistrer. ¦ На выходе ты сможешь их сохранить. ¦ Przy wyjściu będziesz mógł je zapisać. ¦ Çıkarken onları kaydedebilirsin.
+Ça sonne… ¦ Звонит… ¦ Dzwoni… ¦ Çalıyor…
+t’appelle ¦ звонит тебе ¦ dzwoni do ciebie ¦ seni arıyor
+Connexion… ¦ Соединение… ¦ Łączenie… ¦ Bağlanıyor…
+En ligne ¦ На связи ¦ Na linii ¦ Hatta
+Répondre ¦ Ответить ¦ Odbierz ¦ Cevapla
+Raccrocher ¦ Положить трубку ¦ Rozłącz ¦ Kapat
+Touche pour écrire… ¦ Коснись, чтобы написать… ¦ Dotknij, żeby pisać… ¦ Yazmak için dokun…
+Envoyer ¦ Отправить ¦ Wyślij ¦ Gönder
+Espace ¦ Пробел ¦ Spacja ¦ Boşluk
+Bienvenue, {} ! Retiens bien ton image. ¦ Добро пожаловать, {}! Запомни свою картинку. ¦ Witaj, {}! Dobrze zapamiętaj swój obrazek. ¦ Hoş geldin, {}! Resmini iyi hatırla.
+{} est bloqué. ¦ {} заблокирован. ¦ {} jest zablokowany. ¦ {} engellendi.
+{} est débloqué. ¦ {} разблокирован. ¦ {} jest odblokowany. ¦ {} engeli kalktı.
+Tu es déjà en ligne. ¦ Ты уже на связи. ¦ Już rozmawiasz. ¦ Zaten hattasın.
+Pas de micro : tu entends, mais on ne t’entend pas. ¦ Микрофона нет: ты слышишь, но тебя не слышат. ¦ Brak mikrofonu: słyszysz, ale ciebie nikt nie słyszy. ¦ Mikrofon yok: sen duyarsın ama seni kimse duymaz.
+Déjà en ligne avec quelqu’un. ¦ Уже на связи с кем-то. ¦ Już rozmawia z kimś. ¦ Zaten biriyle konuşuyor.
+Cette personne n’est plus là. ¦ Этого человека больше нет. ¦ Tej osoby już nie ma. ¦ Bu kişi artık burada değil.
+Pas de réponse pour l’instant. ¦ Пока нет ответа. ¦ Na razie brak odpowiedzi. ¦ Şimdilik cevap yok.
+Attends un peu avant de rappeler. ¦ Подожди немного, прежде чем перезвонить. ¦ Poczekaj chwilę, zanim zadzwonisz ponownie. ¦ Tekrar aramadan önce biraz bekle.
+La connexion n’a pas marché. ¦ Соединение не получилось. ¦ Połączenie się nie udało. ¦ Bağlantı olmadı.
+Appel terminé. ¦ Звонок окончен. ¦ Rozmowa zakończona. ¦ Arama bitti.
+Appel annulé. ¦ Звонок отменён. ¦ Rozmowa anulowana. ¦ Arama iptal edildi.
+Un ami ¦ Друг ¦ Przyjaciel ¦ Bir arkadaş
+La photo n’a pas marché. ¦ Фотография не получилась. ¦ Zdjęcie się nie udało. ¦ Fotoğraf olmadı.
+Photo gardée ¦ Фотография сохранена ¦ Zdjęcie zachowane ¦ Fotoğraf saklandı
+Choisis un nom d’au moins deux lettres. ¦ Выбери имя хотя бы из двух букв. ¦ Wybierz imię z co najmniej dwóch liter. ¦ En az iki harfli bir ad seç.
+Choisis une image. ¦ Выбери картинку. ¦ Wybierz obrazek. ¦ Bir resim seç.
+Ce nom est déjà pris. Choisis-en un autre. ¦ Это имя уже занято. Выбери другое. ¦ To imię jest już zajęte. Wybierz inne. ¦ Bu ad alınmış. Başka bir tane seç.
+Aucun compte à ce nom. ¦ Нет учётной записи с таким именем. ¦ Nie ma konta o tym imieniu. ¦ Bu adda hesap yok.
+Choisis ton image. ¦ Выбери свою картинку. ¦ Wybierz swój obrazek. ¦ Resmini seç.
+Ce n’est pas la bonne image. ¦ Это не та картинка. ¦ To nie ten obrazek. ¦ Doğru resim değil.
+Trop d’essais. Réessaie dans dix minutes. ¦ Слишком много попыток. Попробуй через десять минут. ¦ Za dużo prób. Spróbuj za dziesięć minut. ¦ Çok fazla deneme. On dakika sonra tekrar dene.
+Trop d’essais. Réessaie demain, ou demande à Ray. ¦ Слишком много попыток. Попробуй завтра или спроси Рэя. ¦ Za dużo prób. Spróbuj jutro albo zapytaj Raya. ¦ Çok fazla deneme. Yarın tekrar dene ya da Ray’e sor.
+Personne n’a ce nom. Vérifie comment il s’écrit. ¦ Ни у кого нет такого имени. Проверь, как оно пишется. ¦ Nikt nie ma takiego imienia. Sprawdź pisownię. ¦ Kimsenin adı bu değil. Yazılışını kontrol et.
+Ça, c’est toi ! ¦ Это же ты! ¦ To przecież ty! ¦ O sensin!
+{} est déjà ton ami. ¦ {} уже твой друг. ¦ {} jest już twoim przyjacielem. ¦ {} zaten arkadaşın.
+Demande envoyée à {}. ¦ Заявка отправлена: {}. ¦ Prośba wysłana do: {}. ¦ İstek gönderildi: {}.
+{} n’est plus dans tes amis. ¦ {} больше не в твоих друзьях. ¦ {} nie jest już wśród twoich przyjaciół. ¦ {} artık arkadaşların arasında değil.
+C’est ta nouvelle image. Retiens-la bien ! ¦ Это твоя новая картинка. Запомни её хорошо! ¦ To twój nowy obrazek. Dobrze go zapamiętaj! ¦ Bu senin yeni resmin. Onu iyi hatırla!
+Le message n’a pas pu être envoyé. ¦ Сообщение не удалось отправить. ¦ Nie udało się wysłać wiadomości. ¦ Mesaj gönderilemedi.
+Pour écrire à un absent, soyez d’abord amis tous les deux. ¦ Чтобы написать тому, кого нет на месте, сначала подружитесь оба. ¦ Żeby napisać do nieobecnego, najpierw zostańcie przyjaciółmi. ¦ Olmayan birine yazmak için önce ikiniz arkadaş olun.
+Doucement ! Attends un peu. ¦ Спокойно! Подожди немного. ¦ Spokojnie! Poczekaj chwilę. ¦ Yavaş! Biraz bekle.

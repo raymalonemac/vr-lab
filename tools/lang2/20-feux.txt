@@ -1,0 +1,13 @@
+// Les Grands Feux, on the lake (city-fireworks.js)
+Lancer le concours ¦ Начать конкурс ¦ Zacznij konkurs ¦ Yarışmayı başlat
+Arrêter les feux ¦ Остановить фейерверк ¦ Zatrzymaj fajerwerki ¦ Havai fişekleri durdur
+Le béraq ¦ Берак ¦ Berak ¦ Berak
+Le géant d’or ¦ Золотой великан ¦ Złoty olbrzym ¦ Altın dev
+Ton pays préféré : ¦ Твоя любимая страна: ¦ Twój ulubiony kraj: ¦ En sevdiğin ülke:
+Regarde le lac. Tu votes à la fin. ¦ Смотри на озеро. В конце ты голосуешь. ¦ Patrz na jezioro. Na końcu głosujesz. ¦ Göle bak. Sonunda oy vereceksin.
+Le béraq, coup sur coup ¦ Берак, залп за залпом ¦ Berak, wystrzał za wystrzałem ¦ Berak, peş peşe patlamalar
+Malte ¦ Мальта ¦ Malta ¦ Malta
+Japon ¦ Япония ¦ Japonia ¦ Japonya
+Italie ¦ Италия ¦ Włochy ¦ İtalya
+Brésil ¦ Бразилия ¦ Brazylia ¦ Brezilya
+Canada ¦ Канада ¦ Kanada ¦ Kanada

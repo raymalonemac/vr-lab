@@ -1,0 +1,19 @@
+// the farm: farm-rooms.js, city-farm.js
+Ferme ¦ Ферма ¦ Gospodarstwo ¦ Çiftlik
+La ferme ¦ Ферма ¦ Gospodarstwo ¦ Çiftlik
+Dans la grange ¦ В сарае ¦ W stodole ¦ Ahırın içinde
+À la ferme ¦ На ферме ¦ W gospodarstwie ¦ Çiftlikte
+Entrer dans la grange ¦ Войти в сарай ¦ Wejdź do stodoły ¦ Ahıra gir
+Entrer dans la maison ¦ Войти в дом ¦ Wejdź do domu ¦ Eve gir
+La grange · flatte les animaux · trouve les huit œufs · monte sur le tracteur · la porte derrière toi ramène dehors ¦ Сарай · погладь животных · найди восемь яиц · залезь на трактор · дверь позади ведёт наружу ¦ Stodoła · pogłaszcz zwierzęta · znajdź osiem jajek · wejdź na traktor · drzwi za tobą prowadzą na zewnątrz ¦ Ahır · hayvanları sev · sekiz yumurtayı bul · traktöre bin · arkandaki kapı dışarı çıkarır
+La maison de la ferme · fais cuire une tarte · assieds-toi près du feu · la porte derrière toi ramène dehors ¦ Дом на ферме · испеки пирог · посиди у огня · дверь позади ведёт наружу ¦ Dom w gospodarstwie · upiecz ciasto · usiądź przy ogniu · drzwi za tobą prowadzą na zewnątrz ¦ Çiftlik evi · bir turta pişir · ateşin yanına otur · arkandaki kapı dışarı çıkarır
+Flatter {} ¦ Погладить {} ¦ Pogłaszcz {} ¦ {} sev
+Cot cot ! ¦ Ко-ко-ко! ¦ Ko, ko! ¦ Gıt gıt!
+Un œuf ! ¦ Яйцо! ¦ Jajko! ¦ Bir yumurta!
+Trouve les œufs ¦ Найди яйца ¦ Znajdź jajka ¦ Yumurtaları bul
+Bravo ! Tous trouvés ! ¦ Молодец! Все найдены! ¦ Brawo! Wszystkie znalezione! ¦ Bravo! Hepsini buldun!
+Pouet ! ¦ Би-би! ¦ Trąb! ¦ Düt düt!
+Faire une tarte ¦ Испечь пирог ¦ Upiec ciasto ¦ Turta pişir
+Tarte aux petits fruits ¦ Пирог с ягодами ¦ Ciasto z jagodami ¦ Orman meyveli turta
+Ça cuit… ¦ Печётся… ¦ Piecze się… ¦ Pişiyor…
+Elle est prête ! ¦ Готово! ¦ Gotowe! ¦ Hazır!

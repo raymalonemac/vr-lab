@@ -1,0 +1,203 @@
+// spoken
+Coucou ! Qui joue avec moi aujourd’hui ? Ouvre le cadeau avec ton prénom ! ¦ Привет! Кто сегодня играет со мной? Открой подарок со своим именем! ¦ Cześć! Kto dziś się ze mną bawi? Otwórz prezent ze swoim imieniem! ¦ Merhaba! Bugün benimle kim oynuyor? Adının yazdığı hediyeyi aç!
+Coucou ! Moi, c’est Pluuume, ton ami magique. Ouvre un cadeau pour jouer ! ¦ Привет! Я Pluuume, твой волшебный друг. Открой подарок, чтобы поиграть! ¦ Cześć! Jestem Pluuume, twój magiczny przyjaciel. Otwórz prezent, żeby się pobawić! ¦ Merhaba! Ben Pluuume, senin sihirli arkadaşın. Oynamak için bir hediye aç!
+Coucou ! Voilà ma voix. ¦ Привет! Вот мой голос. ¦ Cześć! Oto mój głos. ¦ Merhaba! İşte benim sesim.
+Voici les réglages. Touche une boule pour changer. ¦ Вот настройки. Коснись шарика, чтобы что-то изменить. ¦ Oto ustawienia. Dotknij bombki, żeby coś zmienić. ¦ İşte ayarlar. Değiştirmek için bir süse dokun.
+Touche un prénom pour l’effacer. ¦ Коснись имени, чтобы его стереть. ¦ Dotknij imienia, żeby je usunąć. ¦ Silmek için bir ada dokun.
+Il n’y a pas encore de joueurs. ¦ Игроков пока нет. ¦ Nie ma jeszcze graczy. ¦ Henüz oyuncu yok.
+Te revoilà ! ¦ С возвращением! ¦ Witaj znowu! ¦ Tekrar hoş geldin!
+Un biscuit pour le père Noël ! ¦ Печенье для Деда Мороза! ¦ Ciastko dla Mikołaja! ¦ Noel Baba’ya bir kurabiye!
+Un petit bonhomme de neige ! ¦ Маленький снеговик! ¦ Mały bałwanek! ¦ Küçük bir kardan adam!
+Un renne magique ! ¦ Волшебный олень! ¦ Magiczny renifer! ¦ Sihirli bir ren geyiği!
+Une chanson de Noël ! ¦ Рождественская песенка! ¦ Świąteczna piosenka! ¦ Bir Noel şarkısı!
+Un ourson tout doux ! ¦ Мягкий медвежонок! ¦ Mięciutki misiek! ¦ Yumuşacık bir ayıcık!
+Un bonbon à la menthe ! ¦ Мятная конфетка! ¦ Miętowy cukierek! ¦ Naneli bir şeker!
+Une étoile filante ! ¦ Падающая звезда! ¦ Spadająca gwiazda! ¦ Kayan bir yıldız!
+Une chaussette rigolote ! ¦ Смешной носок! ¦ Zabawna skarpeta! ¦ Komik bir çorap!
+Une clochette qui sonne ! ¦ Колокольчик, который звенит! ¦ Dzwoneczek, który dzwoni! ¦ Çınlayan bir çıngırak!
+Un beau ruban rose ! ¦ Красивая розовая лента! ¦ Piękna różowa wstążka! ¦ Güzel pembe bir kurdele!
+Un hibou des neiges ! ¦ Полярная сова! ¦ Sowa śnieżna! ¦ Bir kar baykuşu!
+Un chocolat chaud ! ¦ Горячий шоколад! ¦ Gorąca czekolada! ¦ Bir sıcak çikolata!
+Des oranges et une pomme ! Miam ! ¦ Апельсины и яблоко! Ням! ¦ Pomarańcze i jabłko! Mniam! ¦ Portakallar ve bir elma! Mmm!
+Combien d’oranges ? Un, deux, trois, quatre ! ¦ Сколько апельсинов? Один, два, три, четыре! ¦ Ile pomarańczy? Raz, dwa, trzy, cztery! ¦ Kaç portakal? Bir, iki, üç, dört!
+Une pomme rouge et quatre oranges. ¦ Одно красное яблоко и четыре апельсина. ¦ Jedno czerwone jabłko i cztery pomarańcze. ¦ Bir kırmızı elma ve dört portakal.
+Quel joli bouquet ! Des roses, des gerberas et des petites lumières rouges. ¦ Какой красивый букет! Розы, герберы и маленькие красные огоньки. ¦ Jaki piękny bukiet! Róże, gerbery i małe czerwone światełka. ¦ Ne güzel bir buket! Güller, gerberalar ve küçük kırmızı ışıklar.
+Sens les fleurs ! Mmm… ¦ Понюхай цветы! Ммм… ¦ Powąchaj kwiaty! Mmm… ¦ Çiçekleri kokla! Mmm…
+Il y a une rose blanche et une rose pêche. Les vois-tu ? ¦ Тут есть белая роза и персиковая роза. Видишь их? ¦ Jest biała róża i brzoskwiniowa róża. Widzisz je? ¦ Bir beyaz gül ve bir şeftali rengi gül var. Onları görüyor musun?
+Miaou ! C’est Salem ! ¦ Мяу! Это Салем! ¦ Miau! To Salem! ¦ Miyav! Bu Salem!
+Salem fait ronron… ¦ Салем мурлычет… ¦ Salem mruczy… ¦ Salem mırıldanıyor…
+Miaou ! Salem aime les câlins. ¦ Мяу! Салем любит обнимашки. ¦ Miau! Salem lubi przytulanie. ¦ Miyav! Salem sarılmayı sever.
+Salem le chat noir dit bonjour ! ¦ Чёрный кот Салем здоровается! ¦ Czarny kot Salem mówi dzień dobry! ¦ Kara kedi Salem merhaba diyor!
+Il fait bon près du feu ! ¦ У огня так уютно! ¦ Przy ogniu jest przytulnie! ¦ Ateşin yanı ne hoş!
+Crac, crac, fait le feu. ¦ Треск, треск — трещит огонь. ¦ Trzask, trzask, trzaska ogień. ¦ Çıtır, çıtır eder ateş.
+Attention, c’est chaud ! ¦ Осторожно, горячо! ¦ Uwaga, gorące! ¦ Dikkat, sıcak!
+Pluuume fait du ski ! ¦ Pluuume катается на лыжах! ¦ Pluuume jeździ na nartach! ¦ Pluuume kayak yapıyor!
+Un bonhomme de neige ! ¦ Снеговик! ¦ Bałwan! ¦ Bir kardan adam!
+Le traîneau d’Abby ! ¦ Санки Эбби! ¦ Sanki Abby! ¦ Abby’nin kızağı!
+Page effacée. On recommence ! ¦ Страница стёрта. Начинаем сначала! ¦ Strona wyczyszczona. Zaczynamy od nowa! ¦ Sayfa silindi. Yeniden başlıyoruz!
+Touche encore la poubelle pour effacer cette page. ¦ Коснись корзины ещё раз, чтобы стереть эту страницу. ¦ Dotknij kosza jeszcze raz, żeby wyczyścić tę stronę. ¦ Bu sayfayı silmek için çöp kutusuna bir daha dokun.
+Voici ton livre à colorier ! Choisis une couleur, puis appuie pour colorier. Le seau remplit une forme d’un coup. ¦ Вот твоя книжка-раскраска! Выбери цвет и нажимай, чтобы раскрашивать. Ведёрко заливает фигуру целиком. ¦ Oto twoja kolorowanka! Wybierz kolor, a potem naciskaj, żeby kolorować. Wiaderko wypełnia kształt za jednym razem. ¦ İşte boyama kitabın! Bir renk seç, sonra boyamak için bas. Kova bir şekli tek seferde doldurur.
+Magnifique ¦ Великолепно ¦ Wspaniale ¦ Harika
+rose ¦ розовый ¦ różowy ¦ pembe
+rose pâle ¦ бледно-розовый ¦ jasnoróżowy ¦ açık pembe
+rouge ¦ красный ¦ czerwony ¦ kırmızı
+orange ¦ оранжевый ¦ pomarańczowy ¦ turuncu
+jaune ¦ жёлтый ¦ żółty ¦ sarı
+vert clair ¦ светло-зелёный ¦ jasnozielony ¦ açık yeşil
+vert sapin ¦ еловый зелёный ¦ zielony jodłowy ¦ çam yeşili
+turquoise ¦ бирюзовый ¦ turkusowy ¦ turkuaz
+bleu ¦ синий ¦ niebieski ¦ mavi
+violet ¦ фиолетовый ¦ fioletowy ¦ mor
+brun ¦ коричневый ¦ brązowy ¦ kahverengi
+blanc ¦ белый ¦ biały ¦ beyaz
+noir ¦ чёрный ¦ czarny ¦ siyah
+or ¦ золотой ¦ złoty ¦ altın
+argent ¦ серебряный ¦ srebrny ¦ gümüş
+arc-en-ciel ¦ радуга ¦ tęcza ¦ gökkuşağı
+paillettes roses ¦ розовые блёстки ¦ różowy brokat ¦ pembe simler
+paillettes bleues ¦ синие блёстки ¦ niebieski brokat ¦ mavi simler
+remplir ¦ залить ¦ wypełnij ¦ doldur
+gros pinceau ¦ большая кисть ¦ gruby pędzel ¦ kalın fırça
+crayon fin ¦ тонкий карандаш ¦ cienki ołówek ¦ ince kalem
+gomme ¦ ластик ¦ gumka ¦ silgi
+Le sapin ¦ Ёлка ¦ Choinka ¦ Noel ağacı
+Le bonhomme de neige ¦ Снеговик ¦ Bałwan ¦ Kardan adam
+Le cadeau ¦ Подарок ¦ Prezent ¦ Hediye
+Les étoiles ¦ Звёзды ¦ Gwiazdy ¦ Yıldızlar
+Les clochettes ¦ Колокольчики ¦ Dzwoneczki ¦ Çıngıraklar
+Le sucre d’orge ¦ Леденец-трость ¦ Cukrowa laska ¦ Baston şeker
+La chaussette ¦ Носок ¦ Skarpeta ¦ Çorap
+La boule de Noël ¦ Ёлочный шар ¦ Bombka ¦ Noel süsü
+Le bonhomme en pain d’épice ¦ Пряничный человечек ¦ Piernikowy ludzik ¦ Zencefilli kurabiye adam
+Le renne ¦ Олень ¦ Renifer ¦ Ren geyiği
+Le père Noël ¦ Дед Мороз ¦ Mikołaj ¦ Noel Baba
+La maison enneigée ¦ Заснеженный домик ¦ Zaśnieżony domek ¦ Karlı ev
+Les bougies ¦ Свечи ¦ Świeczki ¦ Mumlar
+Le flocon de neige ¦ Снежинка ¦ Płatek śniegu ¦ Kar tanesi
+Les mitaines ¦ Варежки ¦ Rękawiczki ¦ Eldivenler
+La couronne ¦ Венок ¦ Wieniec ¦ Çelenk
+Le pingouin ¦ Пингвин ¦ Pingwin ¦ Penguen
+La tasse ours polaire ¦ Кружка с белым медведем ¦ Kubek z niedźwiedziem polarnym ¦ Kutup ayılı kupa
+Salem le chat ¦ Кот Салем ¦ Kot Salem ¦ Kedi Salem
+Tous en luge ! ¦ Все на санки! ¦ Wszyscy na sanki! ¦ Herkes kızağa!
+Patin sur le lac ! ¦ Коньки на озере! ¦ Łyżwy na jeziorze! ¦ Gölde paten!
+Abby joue au hockey ! ¦ Эбби играет в хоккей! ¦ Abby gra w hokeja! ¦ Abby hokey oynuyor!
+Bataille de boules de neige ! ¦ Игра в снежки! ¦ Bitwa na śnieżki! ¦ Kartopu savaşı!
+Salem en planche à neige ! ¦ Салем на сноуборде! ¦ Salem na snowboardzie! ¦ Salem snowboardda!
+Le saut à ski de Pluuume ! ¦ Прыжок Pluuume с трамплина! ¦ Skok narciarski Pluuume! ¦ Pluuume’nin kayak atlayışı!
+// written
+Tous en luge ¦ Все на санки ¦ Wszyscy na sanki ¦ Herkes kızağa
+Patin sur le lac ¦ Коньки на озере ¦ Łyżwy na jeziorze ¦ Gölde paten
+Abby joue au hockey ¦ Эбби играет в хоккей ¦ Abby gra w hokeja ¦ Abby hokey oynuyor
+Bataille de boules de neige ¦ Игра в снежки ¦ Bitwa na śnieżki ¦ Kartopu savaşı
+Salem en planche à neige ¦ Салем на сноуборде ¦ Salem na snowboardzie ¦ Salem snowboardda
+Le saut à ski de Pluuume ¦ Прыжок Pluuume с трамплина ¦ Skok narciarski Pluuume ¦ Pluuume’nin kayak atlayışı
+Compter ¦ Считать ¦ Liczenie ¦ Sayma
+Calculer ¦ Примеры ¦ Działania ¦ İşlemler
+Dictée ¦ Диктант ¦ Dyktando ¦ Dikte
+Les parts ¦ Кусочки ¦ Kawałki ¦ Dilimler
+Chiffres ¦ Цифры ¦ Cyfry ¦ Rakamlar
+Lettres ¦ Буквы ¦ Litery ¦ Harfler
+b ou d ? ¦ б или д? ¦ b czy d? ¦ b mi d mi?
+Syllabes ¦ Слоги ¦ Sylaby ¦ Heceler
+Mots ¦ Слова ¦ Słowa ¦ Kelimeler
+Labyrinthe ¦ Лабиринт ¦ Labirynt ¦ Labirent
+Miroir ¦ Зеркало ¦ Lustro ¦ Ayna
+Mon livre à colorier ¦ Моя книжка-раскраска ¦ Moja kolorowanka ¦ Boyama kitabım
+Mon livre ¦ Моя ¦ Moja ¦ Boyama
+à colorier ¦ книжка-раскраска ¦ kolorowanka ¦ kitabım
+# images de Noël ¦ рождественских картинок: # ¦ świątecznych obrazków: # ¦ # Noel resmi
+Mes couleurs ¦ Мои цвета ¦ Moje kolory ¦ Renklerim
+Mes outils ¦ Мои инструменты ¦ Moje narzędzia ¦ Araçlarım
+Pas de points, juste pour le plaisir ! ¦ Без очков, просто для удовольствия! ¦ Bez punktów, tak dla przyjemności! ¦ Puan yok, sadece keyif için!
+Qui joue avec Pluuume ? ¦ Кто играет с Pluuume? ¦ Kto bawi się z Pluuume? ¦ Pluuume ile kim oynuyor?
+Ouvre le cadeau avec ton prénom ! ¦ Открой подарок со своим именем! ¦ Otwórz prezent ze swoim imieniem! ¦ Adının yazdığı hediyeyi aç!
+Ouvre un cadeau pour jouer ! ¦ Открой подарок, чтобы поиграть! ¦ Otwórz prezent, żeby się pobawić! ¦ Oynamak için bir hediye aç!
+Ouvre un cadeau, {} ! ¦ Открой подарок, {}! ¦ Otwórz prezent, {}! ¦ Bir hediye aç, {}!
+C’est Noël ! ¦ Рождество настало! ¦ Są Święta! ¦ Noel geldi!
+Encore {} dodo avant Noël ¦ Ещё {} сон до Рождества ¦ Jeszcze {} spanie do Świąt ¦ Noel’e {} uyku kaldı
+Encore {} dodos avant Noël ¦ Ещё {} сна до Рождества ¦ Jeszcze {} spania do Świąt ¦ Noel’e {} uyku kaldı
+dodos ¦ сна ¦ spania ¦ uyku
+Ils sont cachés autour de toi, ¦ Они спрятаны вокруг тебя, ¦ Są schowane dookoła ciebie, ¦ Etrafına saklandılar,
+pas sur le tableau ! ¦ а не на доске! ¦ nie na tablicy! ¦ tahtada değil!
+Attrape les lettres : ¦ Лови буквы: ¦ Łap litery: ¦ Harfleri yakala:
+Quelle lettre manque ? ¦ Какой буквы не хватает? ¦ Której litery brakuje? ¦ Hangi harf eksik?
+Mets les syllabes dans le train ! ¦ Положи кусочки в поезд! ¦ Włóż kawałki do pociągu! ¦ Parçaları trene koy!
+Mets les lettres dans le train ! ¦ Положи буквы в поезд! ¦ Włóż litery do pociągu! ¦ Harfleri trene koy!
+Trace le chiffre dans le givre ¦ Обведи цифру на инее ¦ Nakreśl cyfrę na szronie ¦ Rakamı kırağıya çiz
+Trace la lettre dans le givre ¦ Обведи букву на инее ¦ Nakreśl literę na szronie ¦ Harfi kırağıya çiz
+Dessine l’autre moitié ¦ Нарисуй вторую половинку ¦ Narysuj drugą połowę ¦ Diğer yarısını çiz
+comme dans un miroir ! ¦ как в зеркале! ¦ jak w lustrze! ¦ aynadaki gibi!
+Le labyrinthe d’Abby ¦ Лабиринт Эбби ¦ Labirynt Abby ¦ Abby’nin labirenti
+Os : # / # ¦ Косточки: # / # ¦ Kości: # / # ¦ Kemikler: # / #
+Touche les parts pour les colorier 🍓 ¦ Коснись кусочков, чтобы их раскрасить 🍓 ¦ Dotknij kawałków, żeby je pokolorować 🍓 ¦ Dilimleri boyamak için onlara dokun 🍓
+Une part sur deux. ¦ Один кусочек из двух. ¦ Jeden kawałek z dwóch. ¦ İki dilimden biri.
+Une part sur trois. ¦ Один кусочек из трёх. ¦ Jeden kawałek z trzech. ¦ Üç dilimden biri.
+Une part sur quatre. ¦ Один кусочек из четырёх. ¦ Jeden kawałek z czterech. ¦ Dört dilimden biri.
+Écoute et écris le nombre 🎧 ¦ Послушай и напиши число 🎧 ¦ Posłuchaj i napisz liczbę 🎧 ¦ Dinle ve sayıyı yaz 🎧
+centaines ¦ сотни ¦ setki ¦ yüzler
+dizaines ¦ десятки ¦ dziesiątki ¦ onlar
+unités ¦ единицы ¦ jedności ¦ birler
+# centaine ¦ сотен: # ¦ setek: # ¦ # yüz
+# centaines ¦ сотен: # ¦ setek: # ¦ # yüz
+# dizaine ¦ десятков: # ¦ dziesiątek: # ¦ # on
+# dizaines ¦ десятков: # ¦ dziesiątek: # ¦ # on
+# unité ¦ единиц: # ¦ jedności: # ¦ # bir
+# unités ¦ единиц: # ¦ jedności: # ¦ # bir
+Réglages ⚙️ ¦ Настройки ⚙️ ¦ Ustawienia ⚙️ ¦ Ayarlar ⚙️
+🔊 Voix de Pluuume ¦ 🔊 Голос Pluuume ¦ 🔊 Głos Pluuume ¦ 🔊 Pluuume’nin sesi
+🐢 Voix lente ¦ 🐢 Медленный голос ¦ 🐢 Wolny głos ¦ 🐢 Yavaş ses
+🎵 Petits sons ¦ 🎵 Звуки ¦ 🎵 Dźwięki ¦ 🎵 Küçük sesler
+🐶 Abby vient jouer ¦ 🐶 Эбби приходит играть ¦ 🐶 Abby przychodzi się bawić ¦ 🐶 Abby oynamaya geliyor
+oui ¦ да ¦ tak ¦ evet
+non ¦ нет ¦ nie ¦ hayır
+voix oui ¦ голос вкл ¦ głos tak ¦ ses açık
+voix non ¦ голос выкл ¦ głos nie ¦ ses kapalı
+lente oui ¦ медленно вкл ¦ wolno tak ¦ yavaş açık
+lente non ¦ медленно выкл ¦ wolno nie ¦ yavaş kapalı
+sons oui ¦ звуки вкл ¦ dźwięki tak ¦ sesler açık
+sons non ¦ звуки выкл ¦ dźwięki nie ¦ sesler kapalı
+Abby oui ¦ Эбби вкл ¦ Abby tak ¦ Abby açık
+Abby non ¦ Эбби выкл ¦ Abby nie ¦ Abby kapalı
+niveaux ¦ уровни ¦ poziomy ¦ seviyeler
+joueurs ¦ игроки ¦ gracze ¦ oyuncular
+fini ¦ готово ¦ gotowe ¦ bitti
+retour ¦ назад ¦ wstecz ¦ geri
+encore ¦ ещё раз ¦ jeszcze raz ¦ yine
+autre jeu ¦ другая игра ¦ inna gra ¦ başka oyun
+menu ¦ меню ¦ menu ¦ menü
+réglages ¦ настройки ¦ ustawienia ¦ ayarlar
+colorier ¦ раскраска ¦ kolorowanie ¦ boyama
+Les joueurs 👤 ¦ Игроки 👤 ¦ Gracze 👤 ¦ Oyuncular 👤
+Touche encore {} pour l’effacer pour de bon. ¦ Коснись ещё раз — {} — чтобы стереть насовсем. ¦ Dotknij jeszcze raz — {} — żeby usunąć na dobre. ¦ Tamamen silmek için bir daha dokun: {}.
+Touche encore {} pour l’effacer. ¦ Коснись ещё раз — {} — чтобы стереть. ¦ Dotknij jeszcze raz — {} — żeby usunąć. ¦ Silmek için bir daha dokun: {}.
+C’est fait : on a effacé {}. ¦ Готово: стёрли — {}. ¦ Gotowe: usunięto — {}. ¦ Oldu: silindi — {}.
+Ses étoiles, ses niveaux et ses boules partent avec, ici et dans l’app. ¦ Звёздочки, уровни и шарики уходят вместе с этим — и здесь, и в приложении. ¦ Gwiazdki, poziomy i bombki znikają razem z tym, tutaj i w aplikacji. ¦ Yıldızları, seviyeleri ve süsleri de onunla gider, burada ve uygulamada.
+Niveaux des jeux 📊 ¦ Уровни игр 📊 ¦ Poziomy gier 📊 ¦ Oyun seviyeleri 📊
+Les niveaux de {}. Touche un jeu pour changer son niveau. ¦ Уровни — {}. Коснись игры, чтобы изменить её уровень. ¦ Poziomy — {}. Dotknij gry, żeby zmienić jej poziom. ¦ Seviyeler — {}. Bir oyunun seviyesini değiştirmek için ona dokun.
+En invitée, les niveaux ne sont pas gardés. ¦ В гостевом режиме уровни не сохраняются. ¦ W trybie gościa poziomy nie są zapisywane. ¦ Misafirken seviyeler saklanmaz.
+Le niveau monte tout seul quand elle réussit, et descend si c’est trop dur. ¦ Уровень сам поднимается, когда всё получается, и опускается, если слишком трудно. ¦ Poziom sam rośnie, gdy się udaje, i spada, gdy jest za trudno. ¦ Başardıkça seviye kendiliğinden yükselir, çok zor olunca iner.
+Une nouvelle boule pour ton sapin ! 🎄 ¦ Новый шарик для твоей ёлки! 🎄 ¦ Nowa bombka na twoją choinkę! 🎄 ¦ Ağacın için yeni bir süs! 🎄
+Niveau suivant débloqué ! ¦ Следующий уровень открыт! ¦ Następny poziom odblokowany! ¦ Sonraki seviye açıldı!
+Bravo ! ✨ ¦ Молодец! ✨ ¦ Brawo! ✨ ¦ Bravo! ✨
+Te revoilà, {} ! ¦ С возвращением, {}! ¦ Witaj znowu, {}! ¦ Tekrar hoş geldin, {}!
+👗 Cabine d’essayage ¦ 👗 Примерочная ¦ 👗 Przymierzalnia ¦ 👗 Deneme kabini
+💡 Les lumières ¦ 💡 Огоньки ¦ 💡 Światełka ¦ 💡 Işıklar
+Doux ←  intensité  → Fort ¦ Мягко ←  яркость  → Ярко ¦ Delikatnie ←  jasność  → Mocno ¦ Yumuşak ←  parlaklık  → Güçlü
+Noël ¦ Рождество ¦ Święta ¦ Noel
+Chaud ¦ Тёплый ¦ Ciepło ¦ Sıcak
+🎄 La radio de Noël ¦ 🎄 Рождественское радио ¦ 🎄 Świąteczne radio ¦ 🎄 Noel radyosu
+Noël classique · sans publicité ¦ Рождественская классика · без рекламы ¦ Świąteczna klasyka · bez reklam ¦ Klasik Noel · reklamsız
+● Noël classique · sans publicité ¦ ● Рождественская классика · без рекламы ¦ ● Świąteczna klasyka · bez reklam ¦ ● Klasik Noel · reklamsız
+volume # % ¦ громкость # % ¦ głośność # % ¦ ses # %
+Pluuume fait du ski ¦ Pluuume катается на лыжах ¦ Pluuume jeździ na nartach ¦ Pluuume kayak yapıyor
+Un bonhomme de neige ¦ Снеговик ¦ Bałwan ¦ Bir kardan adam
+Le traîneau d’Abby ¦ Санки Эбби ¦ Sanki Abby ¦ Abby’nin kızağı
+la radio ne répond pas ¦ радио не отвечает ¦ radio nie odpowiada ¦ radyo cevap vermiyor
+je cherche la station… ¦ ищу станцию… ¦ szukam stacji… ¦ istasyonu arıyorum…
+touche ▶ pour écouter ¦ коснись ▶, чтобы слушать ¦ dotknij ▶, żeby słuchać ¦ dinlemek için ▶ düğmesine dokun
+invitée ¦ гостья ¦ gość ¦ misafir
+au hasard ¦ наугад ¦ losowo ¦ rastgele
+Vert ¦ Зелёный ¦ Zielony ¦ Yeşil
+🚪 Sortie · la rue ¦ 🚪 Выход · улица ¦ 🚪 Wyjście · ulica ¦ 🚪 Çıkış · sokak
+qui joue ? ¦ кто играет? ¦ kto gra? ¦ kim oynuyor?

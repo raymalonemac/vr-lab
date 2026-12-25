@@ -1,0 +1,31 @@
+Chaque écran sur ces murs est une vraie application que j’ai construite : synthés, séquenceurs, un vocodeur, des jeux, des jeux pour apprendre et de petits outils. Vise un écran pour lire ce que c’est. App l’ouvre dans ton navigateur. VR te fait entrer dedans, pour celles qui ont une salle à elles. ¦ Каждый экран на этих стенах — настоящее приложение, которое я сделал: синтезаторы, секвенсоры, вокодер, игры, обучающие игры и маленькие инструменты. Наведись на экран, чтобы прочитать о нём. App открывает его в браузере. VR вводит тебя внутрь — для тех, у кого есть свой зал. ¦ Każdy ekran na tych ścianach to prawdziwa aplikacja, którą zbudowałem: syntezatory, sekwencery, wokoder, gry, gry do nauki i małe narzędzia. Wyceluj w ekran, żeby przeczytać, co to jest. App otwiera ją w przeglądarce. VR wprowadza cię do środka, w tych, które mają własną salę. ¦ Bu duvarlardaki her ekran benim yaptığım gerçek bir uygulama: synth’ler, sekanslayıcılar, bir vokoder, oyunlar, öğrenme oyunları ve küçük araçlar. Ne olduğunu okumak için bir ekranı nişan al. App onu tarayıcında açar. VR seni içine sokar, kendi salonu olanlar için.
+synapse accords ¦ synapse аккорды ¦ synapse akordy ¦ synapse akorlar
+roboslam vocodeur ¦ roboslam вокодер ¦ roboslam wokoder ¦ roboslam vokoder
+leeloo modale ¦ leeloo модальный ¦ leeloo modalny ¦ leeloo modal
+shimmers résonateur ¦ shimmers резонатор ¦ shimmers rezonator ¦ shimmers rezonatör
+billes hasard ¦ billes случай ¦ billes losowość ¦ billes rastgele
+nébule granulaire ¦ nébule гранулярный ¦ nébule granularny ¦ nébule granüler
+terra éditeur ¦ terra редактор ¦ terra edytor ¦ terra editör
+chat famille ¦ семейный чат ¦ czat rodzinny ¦ aile sohbeti
+pluuume magie ¦ pluuume магия ¦ pluuume magia ¦ pluuume sihir
+Retourner l’appareil ¦ Перевернуть камеру ¦ Odwróć kamerę ¦ Kamerayı çevir
+Rapprocher ¦ Приблизить ¦ Przybliż ¦ Yakınlaştır
+Éloigner ¦ Отдалить ¦ Oddal ¦ Uzaklaştır
+Prendre la photo ¦ Сделать фото ¦ Zrób zdjęcie ¦ Fotoğraf çek
+#⅓ TOURS ¦ #⅓ ОБ/МИН ¦ #⅓ OBR/MIN ¦ #⅓ DEV/DK
+calcul ¦ счёт ¦ rachunki ¦ matematik
+mots ¦ слова ¦ słowa ¦ kelimeler
+coloriage ¦ раскраска ¦ kolorowanka ¦ boyama
+magie ¦ магия ¦ magia ¦ sihir
+Pattes & Plumes ¦ Лапы и Перья ¦ Łapy i Pióra ¦ Pati & Tüy
+Cacao & Cie ¦ Какао и Ко ¦ Kakao i Spółka ¦ Kakao & Şirketi
+Cordes & Cuivres ¦ Струны и Медь ¦ Struny i Blacha ¦ Teller & Bakırlar
+Chez Ti-Paul ¦ У Ти-Поля ¦ U Ti-Paula ¦ Ti-Paul’un Yeri
+ouvert tard, comme toi ¦ открыто допоздна, как и ты ¦ otwarte do późna, jak ty ¦ senin gibi geç saate kadar açık
+RADIO VILLE # ¦ ГОРОДСКОЕ РАДИО # ¦ RADIO MIASTO # ¦ ŞEHİR RADYOSU #
+nouvelle expo ¦ новая выставка ¦ nowa wystawa ¦ yeni sergi
+#e RUE ¦ УЛИЦА # ¦ ULICA # ¦ CADDE #
+❄  JOYEUX NOËL  ❄ ¦ ❄  С РОЖДЕСТВОМ  ❄ ¦ ❄  WESOŁYCH ŚWIĄT  ❄ ¦ ❄  MUTLU NOELLER  ❄
+❄  JOYEUSES FÊTES  ❄ ¦ ❄  С ПРАЗДНИКОМ  ❄ ¦ ❄  WESOŁYCH ŚWIĄT  ❄ ¦ ❄  İYİ BAYRAMLAR  ❄
+BRIOCHES ¦ БРИОШИ ¦ BRIOCHE ¦ BRİOŞ
+BIÈRES · STOUT · WHISKEY ¦ ПИВО · СТАУТ · ВИСКИ ¦ PIWA · STOUT · WHISKEY ¦ BİRALAR · STOUT · VİSKİ

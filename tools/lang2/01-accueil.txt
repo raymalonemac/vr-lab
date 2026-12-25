@@ -1,0 +1,213 @@
+// the front page, the phone, the map, what the bars at the bottom say
+Le VR Lab ¦ VR Lab ¦ VR Lab ¦ VR Lab
+Langue ¦ Язык ¦ Język ¦ Dil
+Le VR Lab — une ville pour ce que je fabrique ¦ VR Lab — город из того, что я делаю ¦ VR Lab — miasto z rzeczy, które robię ¦ VR Lab — yaptığım şeyler için bir şehir
+— une ville pour ce que je fabrique ¦ — город из того, что я делаю ¦ — miasto z rzeczy, które robię ¦ — yaptığım şeyler için bir şehir
+Entre : tu arrives au centre-ville. Derrière chaque porte, un endroit à visiter, un jeu, ou le studio où mes projets t’entourent, chacun dans sa fenêtre. ¦ Заходи: ты попадёшь в центр города. За каждой дверью — место, куда можно зайти, игра или студия, где мои работы окружают тебя, каждая в своём окне. ¦ Wejdź: trafiasz do centrum miasta. Za każdymi drzwiami jest miejsce do zwiedzenia, gra albo studio, w którym otaczają cię moje projekty, każdy w swoim oknie. ¦ Gir: şehrin merkezine varıyorsun. Her kapının arkasında gezilecek bir yer, bir oyun ya da projelerimin seni sardığı stüdyo var, her biri kendi penceresinde.
+Ton nom, pour la salle ¦ Твоё имя ¦ Twoje imię ¦ Adın
+Code de Ray ¦ Код Рэя ¦ Kod Raya ¦ Ray’in kodu
+Entrer en VR ¦ Войти в VR ¦ Wejdź w VR ¦ VR’a gir
+Visiter ici, sans casque ¦ Смотреть здесь, без шлема ¦ Zwiedzaj tutaj, bez gogli ¦ Burada gez, başlıksız
+Aucun casque ici ¦ Шлема здесь нет ¦ Nie ma tu gogli ¦ Burada başlık yok
+Casque détecté. Mets-le, puis appuie sur Entrer en VR. ¦ Шлем найден. Надень его и нажми «Войти в VR». ¦ Znaleziono gogle. Załóż je i naciśnij Wejdź w VR. ¦ Başlık bulundu. Tak ve VR’a gir düğmesine bas.
+Appuie sur la gâchette n’importe où pour entrer. ¦ Нажми курок где угодно, чтобы войти. ¦ Naciśnij spust w dowolnym miejscu, żeby wejść. ¦ Girmek için tetiğe herhangi bir yerde bas.
+Autorise le micro pour que tes amis t’entendent, puis appuie encore pour entrer. ¦ Разреши микрофон, чтобы друзья тебя слышали, потом нажми ещё раз, чтобы войти. ¦ Zezwól na mikrofon, żeby koledzy cię słyszeli, i naciśnij jeszcze raz, żeby wejść. ¦ Arkadaşların seni duysun diye mikrofona izin ver, sonra girmek için tekrar bas.
+Touche la case au-dessus pour écrire ton nom, puis appuie ailleurs pour entrer. ¦ Коснись поля сверху, чтобы написать своё имя, потом нажми в другом месте, чтобы войти. ¦ Dotknij pola powyżej, żeby wpisać imię, a potem naciśnij gdzie indziej, żeby wejść. ¦ Adını yazmak için yukarıdaki kutuya dokun, sonra girmek için başka bir yere bas.
+Cette page a cherché un casque VR et n’en a trouvé aucun : Entrer en VR est donc désactivé. Ouvre la même adresse dans le navigateur d’un casque pour entrer — ou visite la salle ici, au clavier et à la souris. ¦ Эта страница искала VR-шлем и не нашла ни одного, поэтому «Войти в VR» выключено. Открой этот же адрес в браузере шлема — или посмотри зал здесь, с клавиатурой и мышью. ¦ Ta strona szukała gogli VR i żadnych nie znalazła, więc Wejdź w VR jest wyłączone. Otwórz ten sam adres w przeglądarce gogli albo zwiedzaj tutaj, klawiaturą i myszą. ¦ Bu sayfa VR başlığı aradı ve bulamadı, bu yüzden VR’a gir kapalı. Aynı adresi bir başlığın tarayıcısında aç ya da burada klavye ve fareyle gez.
+pour marcher ¦ чтобы идти ¦ żeby chodzić ¦ yürümek için
+la souris pour regarder ¦ мышь — чтобы смотреть ¦ mysz, żeby patrzeć ¦ bakmak için fare
+Maj pour aller plus vite ¦ Shift — чтобы быстрее ¦ Shift, żeby szybciej ¦ Daha hızlı için Shift
+Échap libère le curseur ¦ Esc отпускает курсор ¦ Esc uwalnia kursor ¦ Esc imleci serbest bırakır
+Entrer depuis ce téléphone ¦ Войти с этого телефона ¦ Wejdź z tego telefonu ¦ Bu telefondan gir
+Entrer avec le téléphone ¦ Войти с этого телефона ¦ Wejdź z tego telefonu ¦ Bu telefondan gir
+Entrer ici ¦ Войти здесь ¦ Wejdź tutaj ¦ Burada gir
+Aucun casque ici : la salle s’ouvre donc sur cet écran. Glisse pour regarder autour de toi, marche avec le pavé dans le coin, et touche une fenêtre pour l’ouvrir. ¦ Шлема здесь нет, поэтому зал открывается на этом экране. Проведи пальцем, чтобы осмотреться, иди с помощью площадки в углу и коснись окна, чтобы открыть его. ¦ Nie ma tu gogli, więc sala otwiera się na tym ekranie. Przesuń palcem, żeby się rozejrzeć, chodź padem w rogu i dotknij okna, żeby je otworzyć. ¦ Burada başlık yok, bu yüzden salon bu ekranda açılıyor. Etrafına bakmak için parmağını kaydır, köşedeki padle yürü ve açmak için bir pencereye dokun.
+Glisse pour regarder ¦ Проведи пальцем, чтобы смотреть ¦ Przesuń palcem, żeby patrzeć ¦ Bakmak için kaydır
+appuie pour avancer ¦ держи, чтобы идти ¦ przytrzymaj, żeby iść ¦ gitmek için basılı tut
+touche une fenêtre ¦ коснись окна ¦ dotknij okna ¦ bir pencereye dokun
+tourne le téléphone pour voir plus large ¦ поверни телефон, чтобы видеть шире ¦ obróć telefon, żeby widzieć szerzej ¦ daha geniş görmek için telefonu yan çevir
+Revenir au centre de la salle ¦ Вернуться в середину зала ¦ Wróć na środek sali ¦ Salonun ortasına dön
+Regarder en tournant le téléphone ¦ Смотреть, поворачивая телефон ¦ Patrz, obracając telefon ¦ Telefonu çevirerek bak
+Tourne-toi pour regarder ¦ Повернись, чтобы осмотреться ¦ Obróć się, żeby się rozejrzeć ¦ Etrafına bakmak için dön
+Ce téléphone ne signale aucun mouvement ¦ Этот телефон не сообщает о движении ¦ Ten telefon nie zgłasza ruchu ¦ Bu telefon hareket bildirmiyor
+Le casque a refusé la session ¦ Шлем отказался начать сеанс ¦ Gogle odmówiły rozpoczęcia ¦ Başlık oturumu reddetti
+Le navigateur n’a pas pu démarrer la VR. Ferme tout autre onglet VR et réessaie. ¦ Браузер не смог запустить VR. Закрой другие вкладки с VR и попробуй снова. ¦ Przeglądarka nie mogła uruchomić VR. Zamknij inne karty VR i spróbuj ponownie. ¦ Tarayıcı VR’ı başlatamadı. Diğer VR sekmelerini kapat ve tekrar dene.
+Fermer ¦ Закрыть ¦ Zamknij ¦ Kapat
+Ouvrir l’app ¦ Открыть приложение ¦ Otwórz aplikację ¦ Uygulamayı aç
+Entrer ¦ Войти ¦ Wejdź ¦ Gir
+Sortir ¦ Выйти ¦ Wyjdź ¦ Çık
+SORTIR ¦ ВЫЙТИ ¦ WYJDŹ ¦ ÇIK
+SORTIE ¦ ВЫХОД ¦ WYJŚCIE ¦ ÇIKIŞ
+JOUER ¦ ИГРАТЬ ¦ GRAJ ¦ OYNA
+Jouer ¦ Играть ¦ Graj ¦ Oyna
+LA RUE ¦ УЛИЦА ¦ ULICA ¦ SOKAK
+La rue ¦ Улица ¦ Ulica ¦ Sokak
+Sortir · la rue ¦ Выйти · улица ¦ Wyjdź · ulica ¦ Çık · sokak
+vise la porte et appuie ¦ наведись на дверь и нажми ¦ wyceluj w drzwi i naciśnij ¦ kapıyı nişan al ve bas
+Une salle pleine de choses que j’ai faites. ¦ Зал, полный того, что я сделал. ¦ Sala pełna rzeczy, które zrobiłem. ¦ Yaptığım şeylerle dolu bir salon.
+Chaque écran sur ces murs est une vraie application que j’ai construite : synthés, séquenceurs, un vocodeur, des jeux, des jeux pour apprendre et de petits outils. Vise un écran pour lire ce que c’est. App l’ouvre dans ton navigateur. VR te fait entrer dedans, pour celles qui ont une salle à elles. ¦ Каждый экран на этих стенах — настоящее приложение, которое я сделал: синтезаторы, секвенсоры, вокодер, игры, обучающие игры и маленькие инструменты. Наведись на экран, чтобы прочитать о нём. App открывает его в браузере. VR вводит тебя внутрь — для тех, у кого есть свой зал. ¦ Każdy ekran na tych ścianach to prawdziwa aplikacja, którą zbudowałem: syntezatory, sekwencery, wokoder, gry, gry do nauki i małe narzędzia. Wyceluj w ekran, żeby przeczytać, co to jest. App otwiera ją w przeglądarce. VR wprowadza cię do środka, w tych, które mają własną salę. ¦ Bu duvarlardaki her ekran benim yaptığım gerçek bir uygulama: synth’ler, sekanslayıcılar, bir vokoder, oyunlar, öğrenme oyunları ve küçük araçlar. Ne olduğunu okumak için bir ekranı nişan al. App onu tarayıcında açar. VR seni içine sokar, kendi salonu olanlar için.
+CONÇU PAR RAY MALONE ¦ АВТОР — РЭЙ МЭЛОУН ¦ ZAPROJEKTOWAŁ RAY MALONE ¦ TASARIM RAY MALONE
+Cela quitte la salle ¦ Это выводит из зала ¦ To wychodzi z sali ¦ Bu salondan çıkarır
+Rester ici ¦ Остаться здесь ¦ Zostań tutaj ¦ Burada kal
+Ouvrir ¦ Открыть ¦ Otwórz ¦ Aç
+Fichiers en attente ¦ Файлы в очереди ¦ Pliki w kolejce ¦ Bekleyen dosyalar
+Choisir un fichier MIDI ¦ Выбрать файл MIDI ¦ Wybierz plik MIDI ¦ Bir MIDI dosyası seç
+touche pour ouvrir le lecteur Bassdrive ¦ коснись, чтобы открыть плеер Bassdrive ¦ dotknij, żeby otworzyć odtwarzacz Bassdrive ¦ Bassdrive oynatıcıyı açmak için dokun
+recherche de la station… ¦ ищу станцию… ¦ szukam stacji… ¦ istasyon aranıyor…
+démarre à ton premier appui ¦ начнётся с твоего первого нажатия ¦ zacznie się przy pierwszym naciśnięciu ¦ ilk basışında başlar
+chargement… ¦ загрузка… ¦ ładowanie… ¦ yükleniyor…
+RADIO INDISPONIBLE ¦ РАДИО НЕДОСТУПНО ¦ RADIO NIEDOSTĘPNE ¦ RADYO YOK
+● EN DIRECT  RADIO DRUM & BASS ¦ ● В ЭФИРЕ  РАДИО DRUM & BASS ¦ ● NA ŻYWO  RADIO DRUM & BASS ¦ ● CANLI  DRUM & BASS RADYO
+RECHERCHE… ¦ ПОИСК… ¦ SZUKAM… ¦ ARANIYOR…
+RADIO DRUM & BASS ¦ РАДИО DRUM & BASS ¦ RADIO DRUM & BASS ¦ DRUM & BASS RADYO
+Le mot de passe ? ¦ Пароль? ¦ Hasło? ¦ Parola?
+Dis-moi… tu comptes conduire la voiture ou piloter le drone, après ça ? ¦ Скажи… ты собираешься после этого вести машину или управлять дроном? ¦ Powiedz… zamierzasz po tym prowadzić samochód albo sterować dronem? ¦ Söyle bakalım… bundan sonra araba sürmeyi ya da drone uçurmayı mı düşünüyorsun?
+Oui ¦ Да ¦ Tak ¦ Evet
+Non ¦ Нет ¦ Nie ¦ Hayır
+Pas question ! ¦ Ни за что! ¦ Nie ma mowy! ¦ Asla olmaz!
+On ne conduit jamais après avoir bu. Rentre à pied, sinon la police va s’en mêler ! ¦ После выпитого за руль никогда не садятся. Иди домой пешком, иначе вмешается полиция! ¦ Po alkoholu nigdy się nie prowadzi. Wracaj pieszo, bo wmiesza się policja! ¦ İçtikten sonra asla araç kullanılmaz. Yürüyerek dön, yoksa polis işe karışır!
+D’accord ¦ Хорошо ¦ Dobrze ¦ Tamam
+Non, je marche ¦ Нет, я пешком ¦ Nie, idę pieszo ¦ Hayır, yürüyeceğim
+Excellente décision. Bonne promenade ! ¦ Отличное решение. Хорошей прогулки! ¦ Świetna decyzja. Miłego spaceru! ¦ Harika bir karar. İyi yürüyüşler!
+Pas si vite ! ¦ Не так быстро! ¦ Nie tak szybko! ¦ O kadar hızlı değil!
+{} au poste, et tu seras libre. ¦ {} в участке — и ты свободен. ¦ {} na posterunku i będziesz wolny. ¦ Karakolda {} ve serbest kalırsın.
+Un instant, le monde se dessine… ¦ Минутку, мир рисуется… ¦ Chwileczkę, świat się rysuje… ¦ Bir saniye, dünya çiziliyor…
+Le lab ne laisse entrer personne pour le moment. ¦ Лаборатория сейчас никого не впускает. ¦ Lab nikogo teraz nie wpuszcza. ¦ Lab şu anda kimseyi içeri almıyor.
+Je cherche le lab… ¦ Ищу лабораторию… ¦ Szukam laba… ¦ Lab aranıyor…
+Le lab ne répond pas. Nouvel essai… ¦ Лаборатория не отвечает. Пробую снова… ¦ Lab nie odpowiada. Próbuję ponownie… ¦ Lab cevap vermiyor. Tekrar deneniyor…
+Personne dans le lab pour le moment. Entre et attends, ou reviens plus tard. ¦ Сейчас в лаборатории никого нет. Заходи и подожди или вернись позже. ¦ W labie nikogo teraz nie ma. Wejdź i poczekaj albo wróć później. ¦ Şu anda lab’da kimse yok. Gir ve bekle ya da sonra gel.
+{} dans le lab. ¦ В лаборатории: {}. ¦ W labie: {}. ¦ Lab’da: {}.
+Ta tablette (X) ¦ Твой планшет (X) ¦ Twój tablet (X) ¦ Tabletin (X)
+Ouvrir ta tablette ¦ Открыть планшет ¦ Otwórz tablet ¦ Tabletini aç
+Ton téléphone (X) ¦ Твой телефон (X) ¦ Twój telefon (X) ¦ Telefonun (X)
+Ouvrir ton téléphone ¦ Открыть телефон ¦ Otwórz telefon ¦ Telefonunu aç
+La cabine d’essayage ¦ Примерочная ¦ Przymierzalnia ¦ Deneme kabini
+Vue arrière ¦ Вид сзади ¦ Widok z tyłu ¦ Arkadan görünüm
+Vue pilote ¦ Вид пилота ¦ Widok pilota ¦ Pilot görünümü
+Tu es toujours là ? ¦ Ты ещё здесь? ¦ Jesteś tam jeszcze? ¦ Hâlâ orada mısın?
+Touche l’écran pour rester. ¦ Коснись экрана, чтобы остаться. ¦ Dotknij ekranu, żeby zostać. ¦ Kalmak için ekrana dokun.
+Bouge un peu pour rester. ¦ Пошевелись немного, чтобы остаться. ¦ Rusz się trochę, żeby zostać. ¦ Kalmak için biraz hareket et.
+Touche l’écran pour rester. Sortie dans # s. ¦ Коснись экрана, чтобы остаться. Выход через # с. ¦ Dotknij ekranu, żeby zostać. Wyjście za # s. ¦ Kalmak için ekrana dokun. # sn sonra çıkılıyor.
+Bouge un peu pour rester. Sortie dans # s. ¦ Пошевелись немного, чтобы остаться. Выход через # с. ¦ Rusz się trochę, żeby zostać. Wyjście za # s. ¦ Kalmak için biraz hareket et. # sn sonra çıkılıyor.
+Tourne ton appareil à l’horizontale ¦ Поверни устройство горизонтально ¦ Obróć urządzenie poziomo ¦ Cihazını yatay çevir
+pour entrer dans la ville. ¦ чтобы войти в город. ¦ żeby wejść do miasta. ¦ şehre girmek için.
+Tu as été sorti du VR Lab. ¦ Тебя вывели из VR Lab. ¦ Zostałeś wyprowadzony z VR Lab. ¦ VR Lab’dan çıkarıldın.
+Tu n’as pas bougé pendant 2 minutes, alors tu es sorti du VR Lab. Reviens quand tu veux ! ¦ Ты не двигался 2 минуты, поэтому вышел из VR Lab. Возвращайся когда хочешь! ¦ Nie ruszałeś się przez 2 minuty, więc wyszedłeś z VR Lab. Wracaj, kiedy chcesz! ¦ 2 dakika hareket etmedin, bu yüzden VR Lab’dan çıktın. İstediğin zaman geri gel!
+Le nom Ray demande le code de Ray. ¦ Для имени Ray нужен код Рэя. ¦ Imię Ray wymaga kodu Raya. ¦ Ray adı, Ray’in kodunu ister.
+Un instant… ¦ Одну минутку… ¦ Chwileczkę… ¦ Bir saniye…
+Ce nom a un compte. C’est toi ? Touche ton image. ¦ У этого имени есть учётная запись. Это ты? Коснись своей картинки. ¦ To imię ma konto. To ty? Dotknij swojego obrazka. ¦ Bu adın bir hesabı var. Sen misin? Resmine dokun.
+✓ Te revoilà, {} ! ¦ ✓ С возвращением, {}! ¦ ✓ Witaj znowu, {}! ¦ ✓ Tekrar hoş geldin, {}!
+Te revoilà, {} ! ¦ С возвращением, {}! ¦ Witaj znowu, {}! ¦ Tekrar hoş geldin, {}!
+Bonjour Ray. Appuie sur la gâchette pour entrer. ¦ Здравствуй, Ray. Нажми курок, чтобы войти. ¦ Cześć Ray. Naciśnij spust, żeby wejść. ¦ Merhaba Ray. Girmek için tetiğe bas.
+Mauvais code ¦ Неверный код ¦ Zły kod ¦ Yanlış kod
+Le relais ne répond pas ¦ Реле не отвечает ¦ Przekaźnik nie odpowiada ¦ Röle cevap vermiyor
+micro fermé ¦ микрофон выключен ¦ mikrofon wyłączony ¦ mikrofon kapalı
+micro ouvert ¦ микрофон включён ¦ mikrofon włączony ¦ mikrofon açık
+M pour parler ¦ M — чтобы говорить ¦ M, żeby mówić ¦ Konuşmak için M
+Où veux-tu aller ? ¦ Куда ты хочешь пойти? ¦ Dokąd chcesz pójść? ¦ Nereye gitmek istersin?
+🏙️  La rue ¦ 🏙️  Улица ¦ 🏙️  Ulica ¦ 🏙️  Sokak
+🚇  Métro ¦ 🚇  Метро ¦ 🚇  Metro ¦ 🚇  Metro
+🚗  Voiture ¦ 🚗  Машина ¦ 🚗  Samochód ¦ 🚗  Araba
+🚁  Drone ¦ 🚁  Дрон ¦ 🚁  Dron ¦ 🚁  Drone
+Choisis un endroit ¦ Выбери место ¦ Wybierz miejsce ¦ Bir yer seç
+Aquarium ¦ Аквариум ¦ Akwarium ¦ Akvaryum
+Animalerie ¦ Зоомагазин ¦ Sklep zoologiczny ¦ Evcil hayvan dükkânı
+Pompiers ¦ Пожарные ¦ Strażacy ¦ İtfaiyeciler
+Planétarium ¦ Планетарий ¦ Planetarium ¦ Planetaryum
+Gym ¦ Спортзал ¦ Siłownia ¦ Spor salonu
+Boulangerie ¦ Пекарня ¦ Piekarnia ¦ Fırın
+Jouets ¦ Игрушки ¦ Zabawki ¦ Oyuncaklar
+Cinéma ¦ Кино ¦ Kino ¦ Sinema
+Casse-croûte ¦ Закусочная ¦ Bar ¦ Lokanta
+Arcade ¦ Аркада ¦ Salon gier ¦ Atari salonu
+Galerie ¦ Галерея ¦ Galeria ¦ Galeri
+Hôtel ¦ Гостиница ¦ Hotel ¦ Otel
+Livres ¦ Книги ¦ Książki ¦ Kitaplar
+Musée ¦ Музей ¦ Muzeum ¦ Müze
+Lutins ¦ Эльфы ¦ Skrzaty ¦ Elfler
+Chocolat ¦ Шоколад ¦ Czekolada ¦ Çikolata
+Jardin ¦ Сад ¦ Ogród ¦ Bahçe
+Luthier ¦ Скрипичный мастер ¦ Lutnik ¦ Keman ustası
+Piscine ¦ Бассейн ¦ Basen ¦ Havuz
+Escalade ¦ Скалолазание ¦ Wspinaczka ¦ Tırmanış
+Patinoire ¦ Каток ¦ Lodowisko ¦ Buz pisti
+Quilles ¦ Боулинг ¦ Kręgle ¦ Bowling
+Danse ¦ Танцы ¦ Taniec ¦ Dans
+Pizza ¦ Пицца ¦ Pizza ¦ Pizza
+PIZZA ¦ ПИЦЦА ¦ PIZZA ¦ PİZZA
+Cabane à sucre ¦ Кленовый домик ¦ Chata cukrowa ¦ Akçaağaç evi
+Barbier ¦ Парикмахерская ¦ Fryzjer ¦ Berber
+Avatar ¦ Аватар ¦ Awatar ¦ Avatar
+AVATAR ¦ АВАТАР ¦ AWATAR ¦ AVATAR
+Café ¦ Кафе ¦ Kawiarnia ¦ Kafe
+Disques ¦ Пластинки ¦ Płyty ¦ Plaklar
+Glaces ¦ Мороженое ¦ Lody ¦ Dondurma
+Magie ¦ Магия ¦ Magia ¦ Sihir
+Fleurs ¦ Цветы ¦ Kwiaty ¦ Çiçekler
+Marionnettes ¦ Куклы ¦ Marionetki ¦ Kuklalar
+Ludothèque ¦ Игротека ¦ Wypożyczalnia gier ¦ Oyun kitaplığı
+Trains ¦ Поезда ¦ Pociągi ¦ Trenler
+Atelier ¦ Мастерская ¦ Pracownia ¦ Atölye
+Mini-golf ¦ Мини-гольф ¦ Minigolf ¦ Mini golf
+Pharmacie ¦ Аптека ¦ Apteka ¦ Eczane
+Le labo ¦ Лаборатория ¦ Lab ¦ Laboratuvar
+Trampolines ¦ Батуты ¦ Trampoliny ¦ Trambolinler
+Sushi ¦ Суши ¦ Sushi ¦ Suşi
+Horloger ¦ Часовщик ¦ Zegarmistrz ¦ Saatçi
+Poste ¦ Почта ¦ Poczta ¦ Postane
+Télé ¦ Телевидение ¦ Telewizja ¦ Televizyon
+Aéroport ¦ Аэропорт ¦ Lotnisko ¦ Havalimanı
+Embarcadère ¦ Причал ¦ Przystań ¦ İskele
+Anneaux ¦ Кольца ¦ Kółka ¦ Halkalar
+Belvédère ¦ Смотровая ¦ Punkt widokowy ¦ Seyir terası
+Manoir ¦ Усадьба ¦ Dwór ¦ Konak
+Fusées ¦ Ракеты ¦ Rakiety ¦ Roketler
+Hôpital ¦ Больница ¦ Szpital ¦ Hastane
+Caserne ¦ Пожарная часть ¦ Remiza ¦ İtfaiye
+Chantier ¦ Стройка ¦ Budowa ¦ Şantiye
+Montagnes russes ¦ Американские горки ¦ Kolejka górska ¦ Hız treni
+Base spatiale ¦ Космическая база ¦ Baza kosmiczna ¦ Uzay üssü
+Grand parc ¦ Большой парк ¦ Wielki park ¦ Büyük park
+En ville ¦ В городе ¦ W mieście ¦ Şehirde
+Se change ¦ Переодевается ¦ Przebiera się ¦ Üstünü değiştiriyor
+Dans le métro ¦ В метро ¦ W metrze ¦ Metroda
+Au manoir hanté ¦ В доме с привидениями ¦ W nawiedzonym dworze ¦ Perili konakta
+Dans l’espace ¦ В космосе ¦ W kosmosie ¦ Uzayda
+En prison ¦ В тюрьме ¦ W więzieniu ¦ Hapiste
+Tu es en prison. Attends la fin de ta peine ! ¦ Ты в тюрьме. Жди конца срока! ¦ Jesteś w więzieniu. Czekaj do końca kary! ¦ Hapistesin. Cezanın bitmesini bekle!
+Attends un instant. ¦ Подожди немного. ¦ Poczekaj chwilę. ¦ Biraz bekle.
+Termine d’abord ta balade. ¦ Сначала закончи поездку. ¦ Najpierw skończ przejażdżkę. ¦ Önce gezini bitir.
+{} est en prison. Pas de visite ! ¦ {} в тюрьме. Посещений нет! ¦ {} jest w więzieniu. Żadnych odwiedzin! ¦ {} hapiste. Ziyaret yok!
+Le pub a un mot de passe : entre par sa porte. ¦ У паба есть пароль: входи через его дверь. ¦ Pub ma hasło: wejdź jego drzwiami. ¦ Pub’ın parolası var: kendi kapısından gir.
+Cet endroit est fermé. ¦ Это место закрыто. ¦ To miejsce jest zamknięte. ¦ Burası kapalı.
+Je ne trouve pas cet endroit. ¦ Я не нахожу это место. ¦ Nie mogę znaleźć tego miejsca. ¦ O yeri bulamıyorum.
+Tu es déjà au studio ¦ Ты уже в студии ¦ Jesteś już w studiu ¦ Zaten stüdyodasın
+Avance avec W A S D, du côté où tu regardes ¦ Иди на W A S D, туда, куда смотришь ¦ Idź klawiszami W A S D, tam, gdzie patrzysz ¦ W A S D ile baktığın yöne doğru yürü
+arrête-toi pour voir le bouton de retour ¦ остановись, чтобы увидеть кнопку возврата ¦ zatrzymaj się, żeby zobaczyć przycisk powrotu ¦ dönüş düğmesini görmek için dur
+Le pavé fait avancer ¦ Площадка двигает тебя ¦ Pad cię przesuwa ¦ Pad seni ilerletir
+▲ ▼ montent et descendent ¦ ▲ ▼ поднимают и опускают ¦ ▲ ▼ w górę i w dół ¦ ▲ ▼ yukarı ve aşağı
+Sortir, en haut, pour descendre ¦ «Выйти» наверху — чтобы сойти ¦ Wyjdź, u góry, żeby wysiąść ¦ İnmek için yukarıdaki Çık
+Espace monte ¦ Пробел поднимает ¦ Spacja w górę ¦ Boşluk yukarı
+C descend ¦ C опускает ¦ C w dół ¦ C aşağı
+Retour arrière : sortir ¦ Backspace: выйти ¦ Backspace: wyjdź ¦ Backspace: çık
+Du nouveau au VR Lab ! ¦ В VR Lab что-то новое! ¦ Coś nowego w VR Lab! ¦ VR Lab’da yeni bir şey var!
+Enlève le casque et reviens pour le voir ¦ Сними шлем и вернись, чтобы увидеть ¦ Zdejmij gogle i wróć, żeby zobaczyć ¦ Başlığı çıkar ve görmek için geri gel
+Touche ici pour le voir tout de suite ¦ Коснись здесь, чтобы увидеть прямо сейчас ¦ Dotknij tutaj, żeby zobaczyć od razu ¦ Hemen görmek için buraya dokun
+Tes photos ¦ Твои фотографии ¦ Twoje zdjęcia ¦ Fotoğrafların
+Enregistrer les photos ¦ Сохранить фотографии ¦ Zapisz zdjęcia ¦ Fotoğrafları kaydet
+Sortir sans les garder ¦ Выйти, не сохраняя ¦ Wyjdź bez zapisywania ¦ Kaydetmeden çık
+la porte derrière toi ramène à la rue ¦ дверь позади ведёт обратно на улицу ¦ drzwi za tobą prowadzą z powrotem na ulicę ¦ arkandaki kapı sokağa geri götürür
+la porte du fond ramène à la rue ¦ дальняя дверь ведёт на улицу ¦ drzwi w głębi prowadzą na ulicę ¦ arkadaki kapı sokağa götürür
+la porte derrière toi ramène dehors ¦ дверь позади ведёт наружу ¦ drzwi za tobą prowadzą na zewnątrz ¦ arkandaki kapı dışarı çıkarır
+la porte derrière toi ramène à la base ¦ дверь позади ведёт обратно на базу ¦ drzwi za tobą prowadzą z powrotem do bazy ¦ arkandaki kapı üsse geri götürür
+la porte verte pour sortir ¦ зелёная дверь — выход ¦ zielone drzwi to wyjście ¦ yeşil kapı çıkıştır
+la porte verte derrière toi pour sortir ¦ зелёная дверь позади — выход ¦ zielone drzwi za tobą to wyjście ¦ arkandaki yeşil kapı çıkıştır
+pour sortir ¦ чтобы выйти ¦ żeby wyjść ¦ çıkmak için
+Centre-ville ¦ Центр города ¦ Centrum ¦ Şehir merkezi
+vise une porte et appuie pour entrer ¦ наведись на дверь и нажми, чтобы войти ¦ wyceluj w drzwi i naciśnij, żeby wejść ¦ girmek için bir kapıyı nişan al ve bas
+Y (manette gauche ou clavier) : jour / nuit ¦ Y (левый контроллер или клавиатура): день / ночь ¦ Y (lewy kontroler lub klawiatura): dzień / noc ¦ Y (sol kumanda ya da klavye): gündüz / gece
+IMPORTANT ¦ ВАЖНО ¦ WAŻNE ¦ ÖNEMLİ
+Si tu as mal au cœur ¦ Если тебя подташнивает ¦ Jeśli zrobi ci się niedobrze ¦ Miden bulanırsa
+durant le jeu, ¦ во время игры, ¦ w czasie gry, ¦ oyun sırasında,
+arrête tout de suite ¦ сразу остановись ¦ natychmiast przestań ¦ hemen dur
+et parle à un parent. ¦ и скажи взрослому. ¦ i powiedz rodzicowi. ¦ ve bir büyüğüne söyle.

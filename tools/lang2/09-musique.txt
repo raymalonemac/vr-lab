@@ -1,0 +1,116 @@
+// the bass machine, the map, the projects
+GLISSÉS ¦ ГЛИССАНДО ¦ ŚLIZGI ¦ KAYDIRMALAR
+MESURES ¦ ТАКТЫ ¦ TAKTY ¦ ÖLÇÜLER
+DÉCLIN ¦ ЗАТУХАНИЕ ¦ OPADANIE ¦ SÖNÜM
+BASSE ¦ БАС ¦ BAS ¦ BAS
+DÉLAI ¦ ЗАДЕРЖКА ¦ DELAY ¦ GECİKME
+RÉVERB ¦ РЕВЕРБ ¦ POGŁOS ¦ REVERB
+TEMPS DÉL. ¦ ВРЕМЯ ЗАДЕРЖ. ¦ CZAS DELAY ¦ GECİKME SÜRESİ
+DOSE RÉV. ¦ ДОЗА РЕВЕРБА ¦ ILOŚĆ POGŁOSU ¦ REVERB MİKTARI
+COULEUR ¦ ЦВЕТ ¦ KOLOR ¦ RENK
+NOTE DÉBUT ¦ НОТА НАЧАЛА ¦ NUTA POCZĄTKOWA ¦ BAŞLANGIÇ NOTASI
+NOTE FIN ¦ НОТА КОНЦА ¦ NUTA KOŃCOWA ¦ BİTİŞ NOTASI
+BALAYAGE ¦ РАЗВЁРТКА ¦ PRZEMIATANIE ¦ TARAMA
+TIMBRE ¦ ТЕМБР ¦ BARWA ¦ TINI
+OUVRIR ¦ ОТКРЫТЬ ¦ OTWÓRZ ¦ AÇ
+HAUTEUR ¦ ВЫСОТА ¦ WYSOKOŚĆ ¦ PERDE
+BRUIT ¦ ШУМ ¦ SZUM ¦ GÜRÜLTÜ
+APPUIE SUR GÉNÉRER ¦ НАЖМИ «СОЗДАТЬ» ¦ NACIŚNIJ GENERUJ ¦ ÜRET’E BAS
+GÉNÉRATEUR ¦ ГЕНЕРАТОР ¦ GENERATOR ¦ ÜRETEÇ
+SYNTHÉ ¦ СИНТЕЗАТОР ¦ SYNTH ¦ SYNTH
+MIXEUR ¦ МИКШЕР ¦ MIKSER ¦ MİKSER
+BATTERIE ¦ УДАРНЫЕ ¦ PERKUSJA ¦ DAVULLAR
+RÉGLAGES ¦ НАСТРОЙКИ ¦ USTAWIENIA ¦ AYARLAR
+SAUVÉ ¦ СОХРАНЕНО ¦ ZAPISANE ¦ KAYDEDİLDİ
+PLUS DE PLACE ¦ МЕСТА БОЛЬШЕ НЕТ ¦ BRAK MIEJSCA ¦ YER KALMADI
+RIEN DE SAUVÉ ¦ НИЧЕГО НЕ СОХРАНЕНО ¦ NIC NIE ZAPISANO ¦ HİÇBİR ŞEY KAYDEDİLMEDİ
+CHARGÉ ¦ ЗАГРУЖЕНО ¦ WCZYTANE ¦ YÜKLENDİ
+QUELQU’UN ¦ КТО-ТО ¦ KTOŚ ¦ BİRİ
+SPECTATEUR ¦ ЗРИТЕЛЬ ¦ WIDZ ¦ İZLEYİCİ
+GÉNÉRER ¦ СОЗДАТЬ ¦ GENERUJ ¦ ÜRET
+EFFACER ¦ СТЕРЕТЬ ¦ WYCZYŚĆ ¦ TEMİZLE
+FILTRE ¦ ФИЛЬТР ¦ FILTR ¦ FİLTRE
+ENVELOPPE ¦ ОГИБАЮЩАЯ ¦ OBWIEDNIA ¦ ZARF
+SCIE ¦ ПИЛА ¦ PIŁA ¦ TESTERE
+CARRÉ ¦ КВАДРАТ ¦ KWADRAT ¦ KARE
+PROTÉGÉ ¦ ЗАЩИЩЕНО ¦ CHRONIONE ¦ KORUMALI
+MES TÉLÉCHARGEMENTS ¦ МОИ ЗАГРУЗКИ ¦ MOJE POBRANE ¦ İNDİRDİKLERİM
+RIEN D’APPRIS ¦ НИЧЕГО НЕ ВЫУЧЕНО ¦ NICZEGO NIE NAUCZONO ¦ HİÇBİR ŞEY ÖĞRENİLMEDİ
+FOND DES PANNEAUX ¦ ФОН ПАНЕЛЕЙ ¦ TŁO PANELI ¦ PANEL ARKA PLANI
+MA DISPOSITION ¦ МОЯ РАСКЛАДКА ¦ MÓJ UKŁAD ¦ DÜZENİM
+SAUVER ¦ СОХРАНИТЬ ¦ ZAPISZ ¦ KAYDET
+CHARGER ¦ ЗАГРУЗИТЬ ¦ WCZYTAJ ¦ YÜKLE
+GARDÉ ¦ СОХРАНЕНО ¦ ZACHOWANE ¦ SAKLANDI
+VIDE ¦ ПУСТО ¦ PUSTE ¦ BOŞ
+EN SORTANT ¦ НА ВЫХОДЕ ¦ PRZY WYJŚCIU ¦ ÇIKARKEN
+PAS DU MIDI ¦ ЭТО НЕ MIDI ¦ TO NIE MIDI ¦ MIDI DEĞİL
+DISPARU ¦ ИСЧЕЗЛО ¦ ZNIKŁO ¦ KAYBOLDU
+OUVRIR DANS ¦ ОТКРЫТЬ В ¦ OTWÓRZ W ¦ ŞUNDA AÇ
+SAUVÉ DANS CE NAVIGATEUR ¦ СОХРАНЕНО В ЭТОМ БРАУЗЕРЕ ¦ ZAPISANE W TEJ PRZEGLĄDARCE ¦ BU TARAYICIYA KAYDEDİLDİ
+RIEN SUR L’ÉTAGÈRE ¦ НА ПОЛКЕ ПУСТО ¦ NIC NA PÓŁCE ¦ RAFTA HİÇBİR ŞEY YOK
+SAUVE UNE CASE, OU OUVRE UN FICHIER ¦ СОХРАНИ ЯЧЕЙКУ ИЛИ ОТКРОЙ ФАЙЛ ¦ ZAPISZ SLOT ALBO OTWÓRZ PLIK ¦ BİR YUVAYA KAYDET YA DA BİR DOSYA AÇ
+UNE FOIS HORS DU CASQUE ¦ КОГДА СНИМЕШЬ ШЛЕМ ¦ PO ZDJĘCIU GOGLI ¦ BAŞLIĞI ÇIKARINCA
+ANNULER ¦ ОТМЕНИТЬ ¦ ANULUJ ¦ VAZGEÇ
+GARDER ¦ СОХРАНИТЬ ¦ ZACHOWAJ ¦ SAKLA
+GLISSE UNE LIGNE DU ROULEAU, OU UNE CASE DANS LA CHAÎNE ¦ ПЕРЕТАЩИ СТРОКУ ИЗ РУЛОНА ИЛИ ЯЧЕЙКУ В ЦЕПЬ ¦ PRZECIĄGNIJ LINIĘ Z ROLKI ALBO SLOT DO ŁAŃCUCHA ¦ RULODAN BİR SATIRI YA DA ZİNCİRE BİR YUVAYI SÜRÜKLE
+LÂCHE ICI ¦ ОТПУСТИ ЗДЕСЬ ¦ UPUŚĆ TUTAJ ¦ BURAYA BIRAK
+FICHIER ¦ ФАЙЛ ¦ PLIK ¦ DOSYA
+CHAÎNE ¦ ЦЕПЬ ¦ ŁAŃCUCH ¦ ZİNCİR
+■ ARRÊTER LA CHAÎNE ¦ ■ ОСТАНОВИТЬ ЦЕПЬ ¦ ■ ZATRZYMAJ ŁAŃCUCH ¦ ■ ZİNCİRİ DURDUR
+▶ JOUER LA CHAÎNE ¦ ▶ ИГРАТЬ ЦЕПЬ ¦ ▶ ODTWÓRZ ŁAŃCUCH ¦ ▶ ZİNCİRİ ÇAL
+GLISSE ICI ¦ ПЕРЕТАЩИ СЮДА ¦ PRZECIĄGNIJ TUTAJ ¦ BURAYA SÜRÜKLE
+Montagnes russes ¦ Американские горки ¦ Kolejka górska ¦ Hız treni
+Base spatiale ¦ Космическая база ¦ Baza kosmiczna ¦ Uzay üssü
+Aéroport ¦ Аэропорт ¦ Lotnisko ¦ Havalimanı
+Manoir ¦ Усадьба ¦ Dwór ¦ Konak
+Grand parc ¦ Большой парк ¦ Wielki park ¦ Büyük park
+Patinoire ¦ Каток ¦ Lodowisko ¦ Buz pisti
+Belvédère ¦ Смотровая ¦ Punkt widokowy ¦ Seyir terası
+Hôpital ¦ Больница ¦ Szpital ¦ Hastane
+Caserne ¦ Пожарная часть ¦ Remiza ¦ İtfaiye
+Chantier ¦ Стройка ¦ Budowa ¦ Şantiye
+Embarcadère ¦ Причал ¦ Przystań ¦ İskele
+Anneaux ¦ Кольца ¦ Kółka ¦ Halkalar
+accords ¦ аккорды ¦ akordy ¦ akorlar
+vocodeur ¦ вокодер ¦ wokoder ¦ vokoder
+modale ¦ модальный ¦ modalny ¦ modal
+résonateur ¦ резонатор ¦ rezonator ¦ rezonatör
+hasard ¦ случай ¦ losowość ¦ rastgele
+granulaire ¦ гранулярный ¦ granularny ¦ granüler
+éditeur ¦ редактор ¦ edytor ¦ editör
+famille ¦ семья ¦ rodzina ¦ aile
+magie ¦ магия ¦ magia ¦ sihir
+Instrument à accords ¦ Инструмент для аккордов ¦ Instrument akordowy ¦ Akor enstrümanı
+App web ¦ Веб-приложение ¦ Aplikacja webowa ¦ Web uygulaması
+App web + plugiciel ¦ Веб-приложение + плагин ¦ Aplikacja webowa + wtyczka ¦ Web uygulaması + eklenti
+sortie MIDI ¦ выход MIDI ¦ wyjście MIDI ¦ MIDI çıkışı
+micro ¦ микрофон ¦ mikrofon ¦ mikrofon
+privée ¦ частное ¦ prywatna ¦ özel
+Non officiel ¦ Неофициально ¦ Nieoficjalne ¦ Resmî değil
+# jeux ¦ игр: # ¦ gier: # ¦ # oyun
+Vocodeur + synthé porteur ¦ Вокодер + синтезатор-носитель ¦ Wokoder + syntezator nośny ¦ Vokoder + taşıyıcı synth
+Synthé macro-oscillateur ¦ Синтезатор-макроосциллятор ¦ Syntezator makrooscylatorowy ¦ Makro osilatör synth
+Voix modale ¦ Модальный голос ¦ Głos modalny ¦ Modal ses
+Synthé résonateur ¦ Синтезатор-резонатор ¦ Syntezator rezonatorowy ¦ Rezonatör synth
+Séquenceur aléatoire ¦ Случайный секвенсор ¦ Sekwencer losowy ¦ Rastgele sekanslayıcı
+Synthé granulaire ¦ Гранулярный синтезатор ¦ Syntezator granularny ¦ Granüler synth
+Générateur de rythmes ¦ Генератор ритмов ¦ Generator rytmów ¦ Ritim üreteci
+Générateur de lignes de basse acid ¦ Генератор басовых линий acid ¦ Generator linii basu acid ¦ Acid bas hattı üreteci
+Éditeur de sons pour synthé ¦ Редактор звуков для синтезатора ¦ Edytor brzmień do syntezatora ¦ Synth ses editörü
+Jeux originaux pour navigateur ¦ Оригинальные игры для браузера ¦ Oryginalne gry przeglądarkowe ¦ Tarayıcı için özgün oyunlar
+Clavardage familial chiffré ¦ Семейный чат с шифрованием ¦ Szyfrowany czat rodzinny ¦ Şifreli aile sohbeti
+Jeu pour apprendre en français ¦ Игра для учёбы на французском ¦ Gra do nauki po francusku ¦ Fransızca öğrenme oyunu
+Cartes de maths ¦ Карточки по математике ¦ Karty matematyczne ¦ Matematik kartları
+Sept neurones lumineux flottent en 3D, un pour chaque accord de ta tonalité. Touche près de l’un d’eux pour le jouer ; autour de son cœur, douze directions transforment l’accord. Noue des accords sur un fil lumineux pour bâtir des progressions qui tournent avec grosse caisse et charleston. ¦ Семь светящихся нейронов парят в 3D — по одному на каждый аккорд твоей тональности. Коснись рядом с одним, чтобы его сыграть; вокруг его сердца двенадцать направлений преобразуют аккорд. Нанизывай аккорды на светящуюся нить, чтобы строить последовательности, которые крутятся с бочкой и хай-хэтом. ¦ Siedem świetlistych neuronów unosi się w 3D, po jednym na każdy akord twojej tonacji. Dotknij obok jednego, żeby go zagrać; wokół jego serca dwanaście kierunków przekształca akord. Nawlekaj akordy na świetlistą nić, żeby budować progresje krążące ze stopą i hi-hatem. ¦ Üç boyutta yedi ışıklı nöron süzülüyor, tonundaki her akor için bir tane. Birinin yakınına dokununca çalar; kalbinin çevresindeki on iki yön akoru dönüştürür. Akorları ışıktan bir ipliğe dizerek kick ve hi-hat ile dönen diziler kur.
+Parle ou chante dans un vocodeur à # bandes et joue-le au clavier : un synthé supersaw / pulse à # voix intégré, ou n’importe quel fichier audio comme porteuse. Consonnes nettes, décalage des formants, gel, spectre en direct et enregistrement WAV. ¦ Говори или пой в вокодер на # полос и играй его с клавиатуры: встроенный синтезатор supersaw / pulse на # голосов или любой аудиофайл как носитель. Чёткие согласные, сдвиг формант, заморозка, спектр в реальном времени и запись WAV. ¦ Mów albo śpiewaj do wokodera o # pasmach i graj go z klawiatury: wbudowany syntezator supersaw / pulse na # głosów albo dowolny plik audio jako nośnik. Wyraźne spółgłoski, przesunięcie formantów, zamrożenie, widmo na żywo i nagrywanie WAV. ¦ # bantlı bir vokodere konuş ya da şarkı söyle ve klavyeden çal: # sesli yerleşik supersaw / pulse synth ya da taşıyıcı olarak herhangi bir ses dosyası. Net ünsüzler, formant kaydırma, dondurma, canlı spektrum ve WAV kaydı.
+Vingt-quatre moteurs de synthèse derrière quatre boutons : analogique virtuel, distorsion de phase, FM à # opérateurs, terrain d’ondes, chiptune, formants, accords, parole, essaims, particules, cordes, corps modaux et percussions, avec une porte passe-bas. ¦ Двадцать четыре движка синтеза за четырьмя ручками: виртуальный аналог, фазовое искажение, FM на # операторов, волновой рельеф, chiptune, форманты, аккорды, речь, рои, частицы, струны, модальные тела и ударные, с фильтром-воротами. ¦ Dwadzieścia cztery silniki syntezy za czterema gałkami: analog wirtualny, zniekształcenie fazy, FM o # operatorach, teren falowy, chiptune, formanty, akordy, mowa, roje, cząstki, struny, ciała modalne i perkusja, z bramką dolnoprzepustową. ¦ Dört düğmenin ardında yirmi dört sentez motoru: sanal analog, faz bozulması, # operatörlü FM, dalga arazisi, chiptune, formantlar, akorlar, konuşma, sürüler, parçacıklar, teller, modal gövdeler ve vurmalılar, alçak geçiren kapıyla.
+Frotte, souffle, frappe : trois excitateurs animent un résonateur à # modes, une corde ou un jeu de cordes, vers une réverbération stéréo qui peut se figer. Se joue au clavier, en MIDI ou avec ton micro. ¦ Веди смычком, дуй, бей: три возбудителя приводят в движение резонатор на # мод, струну или набор струн, уходящих в стереореверберацию, которую можно заморозить. Играется с клавиатуры, по MIDI или через микрофон. ¦ Pociągnij smyczkiem, dmuchnij, uderz: trzy wzbudniki poruszają rezonator o # modach, strunę albo zestaw strun, prowadząc do pogłosu stereo, który można zamrozić. Gra się klawiaturą, przez MIDI albo mikrofonem. ¦ Yayla sür, üfle, vur: üç uyarıcı # modlu bir rezonatörü, bir teli ya da bir tel takımını dondurulabilen bir stereo reverb’e doğru harekete geçirir. Klavyeyle, MIDI ile ya da mikrofonunla çalınır.
+Frappe, pince ou nourris-le de ton propre son : barres modales, cordes sympathiques et inharmoniques, une voix FM et un synthé de cordes caché, bâti sur le résonateur libre Rings. ¦ Бей, щипай или корми его своим звуком: модальные бруски, симпатические и негармонические струны, FM-голос и спрятанный струнный синтезатор, построено на свободном резонаторе Rings. ¦ Uderz, szarpnij albo nakarm go własnym dźwiękiem: pręty modalne, struny współbrzmiące i nieharmoniczne, głos FM i ukryty syntezator smyczkowy, zbudowany na otwartym rezonatorze Rings. ¦ Vur, çek ya da kendi sesinle besle: modal çubuklar, sempatik ve inharmonik teller, bir FM sesi ve gizli bir yaylı synth, açık kaynaklı Rings rezonatörü üzerine kurulu.
+Un générateur aléatoire de déclenchements et de notes. Pile ou face, diviseur et rythmes de batterie, notes tirées d’une courbe en cloche et calées sur une gamme, et une boucle « déjà vu » qui fige, transforme ou mélange ce qu’elle vient de jouer. ¦ Случайный генератор триггеров и нот. Орёл или решка, делитель и ритмы ударных, ноты из колоколообразной кривой, подогнанные под гамму, и петля «дежавю», которая замораживает, преобразует или перемешивает только что сыгранное. ¦ Losowy generator wyzwoleń i nut. Orzeł czy reszka, dzielnik i rytmy perkusji, nuty z krzywej dzwonowej dopasowane do skali oraz pętla „déjà vu”, która zamraża, przekształca albo miesza to, co właśnie zagrała. ¦ Rastgele bir tetik ve nota üreteci. Yazı tura, bölücü ve davul kalıpları, çan eğrisinden çekilip bir gama oturtulan notalar ve az önce çaldığını donduran, dönüştüren ya da karıştıran bir „déjà vu” döngüsü.
+Dépose un ou deux échantillons et joue-les en nuages de grains minuscules. Huit pads XY, cinq LFO que l’on voit bouger chaque réglage, une enveloppe à dessiner du doigt et une réverbération scintillante qui peut résonner sans fin. ¦ Положи один-два сэмпла и играй их облаками крошечных зёрен. Восемь XY-падов, пять LFO, у которых видно, как они двигают каждую настройку, огибающая, которую рисуешь пальцем, и мерцающая реверберация, способная звучать бесконечно. ¦ Wrzuć jedną albo dwie próbki i graj je chmurami maleńkich ziaren. Osiem padów XY, pięć LFO, przy których widać ruch każdego ustawienia, obwiednia do rysowania palcem i migotliwy pogłos, który może brzmieć bez końca. ¦ Bir ya da iki örnek bırak ve onları minicik tanelerden bulutlar hâlinde çal. Sekiz XY pedi, her ayarı kıpırdatırken görünen beş LFO, parmakla çizilen bir zarf ve sonsuza dek çınlayabilen pırıltılı bir reverb.
+Crée des rythmes de piste de danse par genre, du drum & bass et du dubstep à la techno dure et au hardgroove, avec batterie synthétisée, effets et un dé sur chaque piste. Apprend ton style à partir des rythmes que tu gardes. ¦ Создаёт танцевальные ритмы по жанрам — от drum & bass и dubstep до жёсткого техно и hardgroove, с синтезированными ударными, эффектами и кубиком на каждой дорожке. Учится твоему стилю по ритмам, которые ты сохраняешь. ¦ Tworzy rytmy parkietowe według gatunku, od drum & bass i dubstepu po twarde techno i hardgroove, z syntezowaną perkusją, efektami i kostką na każdej ścieżce. Uczy się twojego stylu z rytmów, które zachowujesz. ¦ Türüne göre dans pisti ritimleri kurar, drum & bass ve dubstep’ten sert techno ve hardgroove’a, sentezlenmiş davullar, efektler ve her kanalda bir zarla. Sakladığın ritimlerden tarzını öğrenir.
+Crée des lignes de basse façon TB-# avec glissés et accents, plus grosse caisse et charleston façon #. Règle tout en direct avec des LFO et des pads XY, mixe avec délai, réverbération et distorsion, puis exporte un MIDI propre. ¦ Создаёт басовые линии в духе TB-# с глиссандо и акцентами, плюс бочку и хай-хэт в духе #. Крути всё вживую с помощью LFO и XY-падов, сведи с задержкой, реверберацией и дисторшном, потом выгрузи чистый MIDI. ¦ Tworzy linie basu w stylu TB-# ze ślizgami i akcentami oraz stopę i hi-haty w stylu #. Kręć wszystkim na żywo za pomocą LFO i padów XY, zmiksuj z delayem, pogłosem i przesterem, a potem wyeksportuj czysty MIDI. ¦ Kaydırmalar ve vurgularla TB-# tarzı bas hatları, ayrıca # tarzı kick ve hi-hat üretir. LFO’lar ve XY pedleriyle canlı canlı ayarla, gecikme, reverb ve distorsiyonla mikle, sonra temiz bir MIDI dışa aktar.
+Un éditeur de sons et de préréglages pour le synthé TERRA de SOMA Laboratory, avec # préréglages, des sons de synthé classiques aux textures terreuses venues d’ailleurs. Non officiel : ce n’est pas un logiciel SOMA, préréglages seulement. ¦ Редактор звуков и пресетов для синтезатора TERRA от SOMA Laboratory, с # пресетами — от классических синтезаторных звуков до земляных текстур откуда-то издалека. Неофициально: это не программа SOMA, только пресеты. ¦ Edytor brzmień i presetów do syntezatora TERRA firmy SOMA Laboratory, z # presetami, od klasycznych brzmień syntezatorowych po ziemiste tekstury skądinąd. Nieoficjalne: to nie jest oprogramowanie SOMA, tylko presety. ¦ SOMA Laboratory’nin TERRA synth’i için bir ses ve preset editörü, # preset ile, klasik synth seslerinden başka diyarlardan gelme topraksı dokulara. Resmî değil: SOMA yazılımı değildir, yalnızca presetler.
+Des jeux d’arcade originaux, chacun dans un seul fichier HTML. Courses au néon, tirs dans les cavernes, batailles vectorielles et plus, sur des musiques acid à la #. Insère une pièce et joue. ¦ Оригинальные аркадные игры, каждая в одном HTML-файле. Неоновые гонки, стрельба в пещерах, векторные битвы и не только, под acid-музыку в духе #. Вставь монету и играй. ¦ Oryginalne gry zręcznościowe, każda w jednym pliku HTML. Neonowe wyścigi, strzelanki w jaskiniach, bitwy wektorowe i więcej, przy muzyce acid w stylu #. Wrzuć monetę i graj. ¦ Her biri tek bir HTML dosyasında özgün atari oyunları. Neon yarışlar, mağara nişancıları, vektör savaşları ve dahası, # tarzı acid müzikler eşliğinde. Jeton at ve oyna.
+Un petit salon de clavardage pour la famille, chiffré de bout en bout. Chaque appareil crée sa propre clé RSA-#, les messages sont scellés en AES-# avant de quitter le téléphone, et le relais n’en voit jamais un mot. ¦ Маленькая комната для семейного чата, зашифрованная из конца в конец. Каждое устройство создаёт свой ключ RSA-#, сообщения запечатываются в AES-# прежде, чем покинуть телефон, и реле никогда не видит ни слова. ¦ Mały pokój czatowy dla rodziny, szyfrowany od końca do końca. Każde urządzenie tworzy własny klucz RSA-#, wiadomości są pieczętowane w AES-# zanim opuszczą telefon, a przekaźnik nigdy nie widzi ani słowa. ¦ Aile için uçtan uca şifreli küçük bir sohbet odası. Her cihaz kendi RSA-# anahtarını üretir, mesajlar telefondan çıkmadan AES-# ile mühürlenir ve röle tek bir kelime bile görmez.
+La Magie de Pluuume : un jeu de Noël tout scintillant pour s’exercer en maths et en mots, guidé par Pluuume le paresseux. Tracé magique, dictée de nombres, fractions et boîte à compte à rebours. ¦ «Магия Pluuume»: сверкающая рождественская игра для упражнений по математике и словам, с ленивцем Pluuume в роли проводника. Волшебное обведение, диктант чисел, дроби и коробка с обратным отсчётом. ¦ Magia Pluuume: migotliwa świąteczna gra do ćwiczenia matematyki i słów, prowadzona przez leniwca Pluuume. Magiczne kreślenie, dyktando liczb, ułamki i pudełko z odliczaniem. ¦ Pluuume’nin Sihri: tembel hayvan Pluuume’nin rehberliğinde matematik ve kelime alıştırması için ışıl ışıl bir Noel oyunu. Sihirli çizim, sayı dikte, kesirler ve geri sayım kutusu.

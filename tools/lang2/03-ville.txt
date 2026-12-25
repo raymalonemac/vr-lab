@@ -1,0 +1,242 @@
+// signs, shops, vehicles, rides, metro, base
+Monter à bord ¦ Сесть на борт ¦ Wsiądź ¦ Bin
+MONTER À BORD ¦ СЕСТЬ НА БОРТ ¦ WSIĄDŹ ¦ BİN
+LANCER UNE FUSÉE ¦ ЗАПУСТИТЬ РАКЕТУ ¦ ODPAL RAKIETĘ ¦ ROKET FIRLAT
+Lancer une fusée ¦ Запустить ракету ¦ Odpal rakietę ¦ Roket fırlat
+Décollage dans 30 secondes ¦ Старт через 30 секунд ¦ Start za 30 sekund ¦ 30 saniye sonra kalkış
+C’EST NOTÉ ! ¦ ПРИНЯТО! ¦ PRZYJĘTE! ¦ ANLAŞILDI!
+Dès que la rampe est libre ¦ Как только стартовый стол освободится ¦ Gdy tylko wyrzutnia będzie wolna ¦ Rampa boşalır boşalmaz
+C’EST PARTI ! ¦ ПОЕХАЛИ! ¦ JEDZIEMY! ¦ BAŞLIYORUZ!
+Regarde la fusée ¦ Смотри на ракету ¦ Patrz na rakietę ¦ Rokete bak
+BASE ÉTOILE ¦ БАЗА ЗВЕЗДА ¦ BAZA GWIAZDA ¦ YILDIZ ÜSSÜ
+FUSÉES GÉANTES ¦ ГИГАНТСКИЕ РАКЕТЫ ¦ OLBRZYMIE RAKIETY ¦ DEV ROKETLER
+Un tour dans l’espace · 4 minutes ¦ Полёт в космос · 4 минуты ¦ Wycieczka w kosmos · 4 minuty ¦ Uzayda bir tur · 4 dakika
+ZONE # ¦ ЗОНА # ¦ STREFA # ¦ BÖLGE #
+ALLUMAGE ¦ ЗАЖИГАНИЕ ¦ ZAPŁON ¦ ATEŞLEME
+COMPTE À REBOURS ¦ ОБРАТНЫЙ ОТСЧЁТ ¦ ODLICZANIE ¦ GERİ SAYIM
+DÉCOLLAGE BIENTÔT ¦ СКОРО СТАРТ ¦ START WKRÓTCE ¦ KALKIŞ YAKIN
+MONTÉE ¦ ПОДЪЁМ ¦ WZNOSZENIE ¦ TIRMANIŞ
+SÉPARATION ¦ ОТДЕЛЕНИЕ ¦ SEPARACJA ¦ AYRILMA
+VERS L’ORBITE ¦ К ОРБИТЕ ¦ NA ORBITĘ ¦ YÖRÜNGEYE
+EN ORBITE ¦ НА ОРБИТЕ ¦ NA ORBICIE ¦ YÖRÜNGEDE
+En orbite ¦ На орбите ¦ Na orbicie ¦ Yörüngede
+Recommencer ¦ Начать сначала ¦ Zacznij od nowa ¦ Baştan başla
+FREINAGE ¦ ТОРМОЖЕНИЕ ¦ HAMOWANIE ¦ FRENLEME
+RENTRÉE ¦ ВХОД В АТМОСФЕРУ ¦ POWRÓT ¦ ATMOSFERE GİRİŞ
+DESCENTE ¦ СНИЖЕНИЕ ¦ OPADANIE ¦ ALÇALMA
+ATTERRISSAGE ¦ ПОСАДКА ¦ LĄDOWANIE ¦ İNİŞ
+POSÉS ¦ СЕЛИ ¦ WYLĄDOWALIŚMY ¦ İNDİK
+ALTITUDE ¦ ВЫСОТА ¦ WYSOKOŚĆ ¦ YÜKSEKLİK
+VITESSE ¦ СКОРОСТЬ ¦ PRĘDKOŚĆ ¦ HIZ
+MOTEUR ¦ ДВИГАТЕЛЬ ¦ SILNIK ¦ MOTOR
+Descendre ¦ Сойти ¦ Wysiądź ¦ İn
+Vol vers l’orbite ¦ Полёт на орбиту ¦ Lot na orbitę ¦ Yörüngeye uçuş
+regarde dehors ¦ смотри наружу ¦ patrz na zewnątrz ¦ dışarı bak
+« En orbite » saute à la suite ¦ «На орбите» перескакивает дальше ¦ „Na orbicie” przeskakuje dalej ¦ „Yörüngede” ileri atlar
+Bienvenue à bord ! Attache ta ceinture. ¦ Добро пожаловать на борт! Пристегни ремень. ¦ Witaj na pokładzie! Zapnij pas. ¦ Hoş geldin! Kemerini bağla.
+Cinq, quatre, trois, deux, un… ¦ Пять, четыре, три, два, один… ¦ Pięć, cztery, trzy, dwa, jeden… ¦ Beş, dört, üç, iki, bir…
+Décollage ! ¦ Старт! ¦ Start! ¦ Kalkış!
+Les deux propulseurs se détachent. Regarde-les partir ! ¦ Два ускорителя отделяются. Смотри, как они улетают! ¦ Dwa boostery się odczepiają. Patrz, jak odlatują! ¦ İki roket ayrılıyor. Gidişlerini izle!
+Moteurs coupés. Tu es en apesanteur. ¦ Двигатели выключены. Ты в невесомости. ¦ Silniki wyłączone. Jesteś w stanie nieważkości. ¦ Motorlar kapandı. Ağırlıksızsın.
+Un petit satellite s’en va, et ouvre ses ailes au soleil ! ¦ Маленький спутник улетает и раскрывает крылья к солнцу! ¦ Mały satelita odlatuje i otwiera skrzydła do słońca! ¦ Küçük bir uydu yola çıkıyor ve kanatlarını güneşe açıyor!
+Regarde, Jupiter ! C’est la plus grosse de toutes les planètes. ¦ Смотри, Юпитер! Это самая большая из всех планет. ¦ Patrz, Jowisz! To największa ze wszystkich planet. ¦ Bak, Jüpiter! Gezegenlerin en büyüğü.
+Et voici Saturne, avec ses beaux anneaux. ¦ А вот Сатурн со своими красивыми кольцами. ¦ A oto Saturn ze swoimi pięknymi pierścieniami. ¦ Ve işte Satürn, güzel halkalarıyla.
+Là-bas, la planète rouge, c’est Mars. ¦ Вон там красная планета — это Марс. ¦ Tam ta czerwona planeta to Mars. ¦ Şuradaki kırmızı gezegen Mars.
+Regarde, le Soleil se lève. ¦ Смотри, Солнце встаёт. ¦ Patrz, Słońce wschodzi. ¦ Bak, Güneş doğuyor.
+On freine pour rentrer à la maison. ¦ Тормозим, чтобы вернуться домой. ¦ Hamujemy, żeby wrócić do domu. ¦ Eve dönmek için frenliyoruz.
+On rentre dans l’atmosphère. L’air brûle tout autour de nous ! ¦ Входим в атмосферу. Воздух горит вокруг нас! ¦ Wchodzimy w atmosferę. Powietrze płonie wokół nas! ¦ Atmosfere giriyoruz. Hava çevremizde yanıyor!
+C’est passé ! Voici le ciel bleu. ¦ Получилось! Вот и синее небо. ¦ Udało się! Oto błękitne niebo. ¦ Başardık! İşte mavi gökyüzü.
+On rallume les moteurs, pour se poser. ¦ Снова включаем двигатели, чтобы сесть. ¦ Znów włączamy silniki, żeby wylądować. ¦ İnmek için motorları tekrar çalıştırıyoruz.
+Posés ! Bon retour sur la Terre. ¦ Сели! С возвращением на Землю. ¦ Wylądowaliśmy! Witaj z powrotem na Ziemi. ¦ İndik! Dünya’ya hoş geldin.
+Prendre un vélo ¦ Взять велосипед ¦ Weź rower ¦ Bisiklet al
+Descendre du vélo ¦ Слезть с велосипеда ¦ Zsiądź z roweru ¦ Bisikletten in
+Remonter sur le vélo ¦ Снова на велосипед ¦ Z powrotem na rower ¦ Tekrar bisiklete bin
+En selle ! Le vélo ralentit tout seul devant les gens. Pour descendre, vise le bouton rouge du guidon et appuie, quand tu veux. ¦ В седло! Велосипед сам замедляется перед людьми. Чтобы слезть, наведись на красную кнопку на руле и нажми, когда захочешь. ¦ Na siodełko! Rower sam zwalnia przy ludziach. Żeby zsiąść, wyceluj w czerwony przycisk na kierownicy i naciśnij, kiedy chcesz. ¦ Hadi bin! Bisiklet insanların önünde kendiliğinden yavaşlar. İnmek için gidondaki kırmızı düğmeyi nişan al ve istediğin zaman bas.
+Le vélo ¦ Велосипед ¦ Rower ¦ Bisiklet
+manette gauche : pédaler, freiner ¦ левый стик: крутить педали, тормозить ¦ lewy drążek: pedałuj, hamuj ¦ sol çubuk: pedal çevir, fren yap
+manette droite : tourner ¦ правый стик: поворачивать ¦ prawy drążek: skręcaj ¦ sağ çubuk: dön
+W A S D ou le pavé ¦ W A S D или площадка ¦ W A S D albo pad ¦ W A S D ya da pad
+bouton rouge du guidon : descendre ¦ красная кнопка на руле: слезть ¦ czerwony przycisk na kierownicy: zsiądź ¦ gidondaki kırmızı düğme: in
+Pour rentrer en ville ¦ Чтобы вернуться в город ¦ Żeby wrócić do miasta ¦ Şehre dönmek için
+Sors ton téléphone : ¦ Достань телефон: ¦ Wyjmij telefon: ¦ Telefonunu çıkar:
+la carte te ramène partout. ¦ карта вернёт тебя куда угодно. ¦ mapa zabierze cię wszędzie. ¦ harita seni her yere götürür.
+Ou remonte dans la voiture : ¦ Или снова садись в машину: ¦ Albo wsiądź znów do samochodu: ¦ Ya da tekrar arabaya bin:
+le téléphone montre la route. ¦ телефон показывает дорогу. ¦ telefon pokazuje drogę. ¦ telefon yolu gösterir.
+Tu es en ville ¦ Ты в городе ¦ Jesteś w mieście ¦ Şehirdesin
+La ville ¦ Город ¦ Miasto ¦ Şehir
+Rejoins la route rose ¦ Выйди на розовую дорогу ¦ Dołącz do różowej drogi ¦ Pembe yola çık
+↱  À droite ¦ ↱  Направо ¦ ↱  W prawo ¦ ↱  Sağa
+↰  À gauche ¦ ↰  Налево ¦ ↰  W lewo ¦ ↰  Sola
+↱  À droite dans # m ¦ ↱  Направо через # м ¦ ↱  W prawo za # m ¦ ↱  # m sonra sağa
+↰  À gauche dans # m ¦ ↰  Налево через # м ¦ ↰  W lewo za # m ¦ ↰  # m sonra sola
+Tout droit ¦ Прямо ¦ Prosto ¦ Düz devam
+marche arrière ¦ задний ход ¦ wsteczny ¦ geri vites
+Bienvenue dans la voiture rose. Elle freine toute seule devant les gens. Pour sortir, vise le bouton orange SORTIR sur l’écran et appuie, quand tu veux. ¦ Добро пожаловать в розовую машину. Она сама тормозит перед людьми. Чтобы выйти, наведись на оранжевую кнопку ВЫЙТИ на экране и нажми, когда захочешь. ¦ Witaj w różowym samochodzie. Sam hamuje przed ludźmi. Żeby wysiąść, wyceluj w pomarańczowy przycisk WYJDŹ na ekranie i naciśnij, kiedy chcesz. ¦ Pembe arabaya hoş geldin. İnsanların önünde kendiliğinden frenler. Çıkmak için ekrandaki turuncu ÇIK düğmesini nişan al ve istediğin zaman bas.
+Monter · la voiture rose ¦ Сесть · розовая машина ¦ Wsiądź · różowy samochód ¦ Bin · pembe araba
+La voiture rose ¦ Розовая машина ¦ Różowy samochód ¦ Pembe araba
+manette gauche : avancer, reculer ¦ левый стик: вперёд, назад ¦ lewy drążek: do przodu, do tyłu ¦ sol çubuk: ileri, geri
+l’écran du tableau de bord : radio et SORTIR ¦ экран на приборной панели: радио и ВЫЙТИ ¦ ekran na desce rozdzielczej: radio i WYJDŹ ¦ gösterge ekranı: radyo ve ÇIK
+TONNERRE BORÉAL ¦ СЕВЕРНЫЙ ГРОМ ¦ POLARNY GRZMOT ¦ KUZEY GÜRÜLTÜSÜ
+Tonnerre Boréal ¦ Северный Гром ¦ Polarny Grzmot ¦ Kuzey Gürültüsü
+Vise le bouton vert et appuie : ¦ Наведись на зелёную кнопку и нажми: ¦ Wyceluj w zielony przycisk i naciśnij: ¦ Yeşil düğmeyi nişan al ve bas:
+tu montes au premier rang. ¦ ты сядешь в первый ряд. ¦ wsiadasz w pierwszym rzędzie. ¦ ön sıraya binersin.
+Regarde partout autour de toi. ¦ Смотри вокруг себя. ¦ Rozejrzyj się dookoła. ¦ Etrafına iyice bak.
+Retour en ville : X, ou 🗺️ au téléphone, ¦ Обратно в город: X или 🗺️ в телефоне, ¦ Powrót do miasta: X albo 🗺️ w telefonie, ¦ Şehre dönüş: X ya da telefonda 🗺️,
+puis « La rue ». ¦ потом «Улица». ¦ potem „Ulica”. ¦ sonra „Sokak”.
+Ce manège va très vite et très haut. ¦ Этот аттракцион очень быстрый и очень высокий. ¦ Ta karuzela jedzie bardzo szybko i bardzo wysoko. ¦ Bu tur çok hızlı ve çok yüksek.
+Ça tourne, ça penche, ça plonge ! ¦ Он крутится, наклоняется, ныряет! ¦ Kręci się, przechyla, nurkuje! ¦ Döner, yatar, dalar!
+Trop fort ? Vise le bouton rouge ¦ Слишком сильно? Наведись на красную кнопку ¦ Za mocno? Wyceluj w czerwony przycisk ¦ Fazla mı geldi? Kırmızı düğmeyi nişan al
+devant toi et appuie : ¦ перед собой и нажми: ¦ przed tobą i naciśnij: ¦ önündeki ve bas:
+le tour s’arrête tout de suite. ¦ поездка сразу остановится. ¦ przejażdżka od razu się zatrzyma. ¦ tur hemen durur.
+Attention ! Ce manège va très vite et très haut. Si c’est trop fort, vise le gros bouton rouge juste devant toi et appuie : le tour s’arrête tout de suite. Tu peux l’arrêter quand tu veux. ¦ Внимание! Этот аттракцион очень быстрый и очень высокий. Если слишком сильно, наведись на большую красную кнопку прямо перед собой и нажми: поездка сразу остановится. Ты можешь остановить её когда угодно. ¦ Uwaga! Ta karuzela jedzie bardzo szybko i bardzo wysoko. Jeśli to za mocno, wyceluj w duży czerwony przycisk tuż przed tobą i naciśnij: przejażdżka od razu się zatrzyma. Możesz ją zatrzymać, kiedy chcesz. ¦ Dikkat! Bu tur çok hızlı ve çok yüksek. Fazla gelirse tam önündeki büyük kırmızı düğmeyi nişan al ve bas: tur hemen durur. İstediğin zaman durdurabilirsin.
+Monter · Tonnerre Boréal ¦ Сесть · Северный Гром ¦ Wsiądź · Polarny Grzmot ¦ Bin · Kuzey Gürültüsü
+Arrêter le tour ¦ Остановить поездку ¦ Zatrzymaj przejażdżkę ¦ Turu durdur
+tiens-toi bien ! ¦ держись крепче! ¦ trzymaj się mocno! ¦ sıkı tutun!
+trop fort ? vise le bouton rouge devant toi pour arrêter ¦ слишком сильно? наведись на красную кнопку перед собой, чтобы остановить ¦ za mocno? wyceluj w czerwony przycisk przed tobą, żeby zatrzymać ¦ fazla mı geldi? durdurmak için önündeki kırmızı düğmeyi nişan al
+LA CHENILLE ¦ ГУСЕНИЦА ¦ GĄSIENICA ¦ TIRTIL
+La Chenille ¦ Гусеница ¦ Gąsienica ¦ Tırtıl
+Le petit manège tout doux ¦ Маленький и совсем спокойный аттракцион ¦ Mała i całkiem łagodna karuzela ¦ Küçük ve çok yumuşak tur
+pour ceux qui ne veulent pas du grand. ¦ для тех, кто не хочет большой. ¦ dla tych, którzy nie chcą tej dużej. ¦ büyüğünü istemeyenler için.
+Vise le bouton vert et appuie. ¦ Наведись на зелёную кнопку и нажми. ¦ Wyceluj w zielony przycisk i naciśnij. ¦ Yeşil düğmeyi nişan al ve bas.
+Bouton rouge devant toi : on arrête. ¦ Красная кнопка перед тобой: останавливаемся. ¦ Czerwony przycisk przed tobą: zatrzymujemy się. ¦ Önündeki kırmızı düğme: duruyoruz.
+Bienvenue sur la Chenille, le petit manège tout doux. Deux tours tranquilles. Si tu veux descendre, vise le bouton rouge devant toi et appuie. ¦ Добро пожаловать на Гусеницу, маленький и совсем спокойный аттракцион. Два тихих круга. Если хочешь сойти, наведись на красную кнопку перед собой и нажми. ¦ Witaj na Gąsienicy, małej i łagodnej karuzeli. Dwa spokojne okrążenia. Jeśli chcesz wysiąść, wyceluj w czerwony przycisk przed tobą i naciśnij. ¦ Küçük ve yumuşak tur Tırtıl’a hoş geldin. İki sakin tur. İnmek istersen önündeki kırmızı düğmeyi nişan al ve bas.
+Monter · la Chenille (tout doux) ¦ Сесть · Гусеница (совсем спокойно) ¦ Wsiądź · Gąsienica (łagodna) ¦ Bin · Tırtıl (yumuşak)
+Arrêter la Chenille ¦ Остановить Гусеницу ¦ Zatrzymaj Gąsienicę ¦ Tırtıl’ı durdur
+tout doux, deux petits tours ¦ совсем спокойно, два маленьких круга ¦ całkiem łagodnie, dwa małe okrążenia ¦ çok yumuşak, iki küçük tur
+bouton rouge devant toi pour arrêter ¦ красная кнопка перед тобой, чтобы остановить ¦ czerwony przycisk przed tobą, żeby zatrzymać ¦ durdurmak için önündeki kırmızı düğme
+L’avion ¦ Самолёт ¦ Samolot ¦ Uçak
+Le biplan ¦ Биплан ¦ Dwupłatowiec ¦ Çift kanatlı uçak
+L’hélicoptère ¦ Вертолёт ¦ Helikopter ¦ Helikopter
+Le canot ¦ Каноэ ¦ Kajak ¦ Kano
+Le pédalo-cygne ¦ Лодка-лебедь ¦ Rower wodny łabędź ¦ Kuğu pedalosu
+Le voilier ¦ Парусник ¦ Żaglówka ¦ Yelkenli
+Le bateau à moteur ¦ Катер ¦ Motorówka ¦ Motorlu tekne
+La motomarine ¦ Гидроцикл ¦ Skuter wodny ¦ Jet ski
+VUE ARRIÈRE ¦ ВИД СЗАДИ ¦ WIDOK Z TYŁU ¦ ARKADAN GÖRÜNÜM
+Vue de derrière ¦ Вид сзади ¦ Widok z tyłu ¦ Arkadan görünüm
+Vue du poste de pilotage ¦ Вид из кабины ¦ Widok z kokpitu ¦ Kokpit görünümü
+À gauche : pousse pour accélérer. À droite : monte, descends, tourne. Pour rentrer, touche l’écran. ¦ Слева: толкай, чтобы разогнаться. Справа: вверх, вниз, поворот. Чтобы вернуться, коснись экрана. ¦ Z lewej: pchnij, żeby przyspieszyć. Z prawej: w górę, w dół, skręt. Żeby wrócić, dotknij ekranu. ¦ Solda: hızlanmak için it. Sağda: yüksel, alçal, dön. Dönmek için ekrana dokun.
+À gauche : avance. À droite : monte, descends, tourne. Pour te poser, touche l’écran. ¦ Слева: вперёд. Справа: вверх, вниз, поворот. Чтобы сесть, коснись экрана. ¦ Z lewej: do przodu. Z prawej: w górę, w dół, skręt. Żeby wylądować, dotknij ekranu. ¦ Solda: ileri. Sağda: yüksel, alçal, dön. İnmek için ekrana dokun.
+À gauche : avance. À droite : tourne. Pour descendre, touche l’écran. ¦ Слева: вперёд. Справа: поворот. Чтобы сойти, коснись экрана. ¦ Z lewej: do przodu. Z prawej: skręt. Żeby wysiąść, dotknij ekranu. ¦ Solda: ileri. Sağda: dön. İnmek için ekrana dokun.
+On décolle ! ¦ Взлетаем! ¦ Startujemy! ¦ Havalanıyoruz!
+Pas sur l’eau ! ¦ Не по воде! ¦ Nie na wodzie! ¦ Suyun üstünde olmaz!
+Bel atterrissage ! Tire pour freiner. ¦ Отличная посадка! Потяни, чтобы затормозить. ¦ Ładne lądowanie! Pociągnij, żeby zahamować. ¦ Güzel iniş! Frenlemek için çek.
+Fin de la carte : demi-tour ¦ Край карты: разворот ¦ Koniec mapy: zawracaj ¦ Haritanın sonu: geri dön
+Fin de la ville : demi-tour ¦ Край города: разворот ¦ Koniec miasta: zawracaj ¦ Şehrin sonu: geri dön
+Pousse les gaz, puis monte ! ¦ Дай газу и поднимайся! ¦ Dodaj gazu i wznoś się! ¦ Gaza bas, sonra tırman!
+Je te pose en douceur ¦ Сажаю тебя мягко ¦ Sadzam cię delikatnie ¦ Seni yumuşakça indiriyorum
+À toi les commandes ¦ Управление твоё ¦ Stery są twoje ¦ Kumanda sende
+À toi : monte ! ¦ Теперь ты: поднимайся! ¦ Teraz ty: wznoś się! ¦ Sıra sende: tırman!
+La rive ! Tourne. ¦ Берег! Поворачивай. ¦ Brzeg! Skręcaj. ¦ Kıyı! Dön.
+EMBARCADÈRE ¦ ПРИЧАЛ ¦ PRZYSTAŃ ¦ İSKELE
+AÉROPORT DES PETITES AILES ¦ АЭРОПОРТ МАЛЕНЬКИХ КРЫЛЬЕВ ¦ LOTNISKO MAŁYCH SKRZYDEŁ ¦ KÜÇÜK KANATLAR HAVALİMANI
+avions · hélicoptères · vols sans billet ¦ самолёты · вертолёты · полёты без билета ¦ samoloty · helikoptery · loty bez biletu ¦ uçaklar · helikopterler · biletsiz uçuş
+✈ AÉROPORT ¦ ✈ АЭРОПОРТ ¦ ✈ LOTNISKO ¦ ✈ HAVALİMANI
+par ici ¦ сюда ¦ tędy ¦ bu taraftan
+avant, arrière : les gaz ¦ вперёд, назад: газ ¦ przód, tył: gaz ¦ ileri, geri: gaz
+Volets ¦ Закрылки ¦ Klapy ¦ Flaplar
+Freins ¦ Тормоза ¦ Hamulce ¦ Frenler
+Gaz ¦ Газ ¦ Gaz ¦ Gaz
+Freins serrés ¦ Тормоза зажаты ¦ Hamulce zaciągnięte ¦ Frenler çekili
+Freins relâchés ¦ Тормоза отпущены ¦ Hamulce zwolnione ¦ Frenler bırakıldı
+Volets : # % ¦ Закрылки: # % ¦ Klapy: # % ¦ Flaplar: # %
+Monter et descendre ¦ Вверх и вниз ¦ W górę i w dół ¦ Yukarı ve aşağı
+côtés : tourner ¦ в стороны: поворот ¦ na boki: skręt ¦ yanlara: dönüş
+Espace ou ▲ monte, C ou ▼ descend ¦ Пробел или ▲ вверх, C или ▼ вниз ¦ Spacja albo ▲ w górę, C albo ▼ w dół ¦ Boşluk ya da ▲ yukarı, C ya da ▼ aşağı
+avance où tu regardes ¦ едет туда, куда ты смотришь ¦ jedzie tam, gdzie patrzysz ¦ baktığın yöne gider
+avant : avancer ¦ вперёд: ехать ¦ przód: jedź ¦ ileri: git
+l’écran devant toi : sortir ¦ экран перед тобой: выйти ¦ ekran przed tobą: wyjdź ¦ önündeki ekran: çık
+DRONE D’ESSAI ¦ ПРОБНЫЙ ДРОН ¦ DRON TESTOWY ¦ DENEME DRONE’U
+une place · vise-le et appuie pour monter ¦ одно место · наведись и нажми, чтобы сесть ¦ jedno miejsce · wyceluj i naciśnij, żeby wsiąść ¦ tek kişilik · binmek için nişan al ve bas
+Téléphone ¦ Телефон ¦ Telefon ¦ Telefon
+le pavé avance · ▲ ▼ montent, descendent ¦ площадка двигает · ▲ ▼ вверх, вниз ¦ pad przesuwa · ▲ ▼ w górę, w dół ¦ pad ilerletir · ▲ ▼ yukarı, aşağı
+Pour sortir ¦ Чтобы выйти ¦ Żeby wyjść ¦ Çıkmak için
+pose-toi au sol, ou touche l’écran ¦ сядь на землю или коснись экрана ¦ wyląduj na ziemi albo dotknij ekranu ¦ yere in ya da ekrana dokun
+Il ne quitte pas la ville. Les maisons sont solides. ¦ Он не покидает город. Дома крепкие. ¦ Nie opuszcza miasta. Domy są solidne. ¦ Şehirden çıkmaz. Evler sağlamdır.
+Retour en ville ? ¦ Обратно в город? ¦ Powrót do miasta? ¦ Şehre dönelim mi?
+Appuie sur X (manette gauche) ¦ Нажми X (левый контроллер) ¦ Naciśnij X (lewy kontroler) ¦ X’e bas (sol kumanda)
+ou sur 🗺️ au téléphone, ¦ или 🗺️ в телефоне, ¦ albo 🗺️ w telefonie, ¦ ya da telefonda 🗺️,
+puis choisis « La rue ». ¦ потом выбери «Улица». ¦ potem wybierz „Ulica”. ¦ sonra „Sokak”ı seç.
+Bienvenue à bord du drone. Pour sortir, touche l’écran devant toi : le drone se pose tout seul, en douceur. Tu peux sortir quand tu veux. ¦ Добро пожаловать на борт дрона. Чтобы выйти, коснись экрана перед собой: дрон сам мягко сядет. Ты можешь выйти когда угодно. ¦ Witaj na pokładzie drona. Żeby wyjść, dotknij ekranu przed tobą: dron sam delikatnie wyląduje. Możesz wyjść, kiedy chcesz. ¦ Drone’a hoş geldin. Çıkmak için önündeki ekrana dokun: drone kendiliğinden yumuşakça iner. İstediğin zaman çıkabilirsin.
+Les rotors se lancent… ¦ Винты раскручиваются… ¦ Wirniki się rozkręcają… ¦ Pervaneler dönmeye başlıyor…
+Tu es sur le toit ! ¦ Ты на крыше! ¦ Jesteś na dachu! ¦ Çatıdasın!
+touche pour sortir ¦ коснись, чтобы выйти ¦ dotknij, żeby wyjść ¦ çıkmak için dokun
+Remonter à bord ¦ Снова на борт ¦ Z powrotem na pokład ¦ Tekrar bin
+sentier en boucle · bancs · clairière ¦ тропа кольцом · скамейки · поляна ¦ ścieżka w pętli · ławki · polana ¦ halka şeklinde patika · banklar · açıklık
+LES ANNEAUX ¦ КОЛЬЦА ¦ KÓŁKA ¦ HALKALAR
+Passe dans les douze, le plus vite possible. ¦ Пролети сквозь все двенадцать как можно быстрее. ¦ Przeleć przez wszystkie dwanaście, jak najszybciej. ¦ On ikisinin de içinden olabildiğince hızlı geç.
+Ton record : {} ¦ Твой рекорд: {} ¦ Twój rekord: {} ¦ Rekorun: {}
+Pas encore de record ¦ Рекорда пока нет ¦ Jeszcze bez rekordu ¦ Henüz rekor yok
+Voilà le drone ! Monte à bord, puis vole dans l’anneau doré. Le chrono part au premier anneau. ¦ Вот и дрон! Садись на борт и лети сквозь золотое кольцо. Отсчёт начнётся с первого кольца. ¦ Oto dron! Wsiądź na pokład i przeleć przez złote kółko. Czas rusza przy pierwszym kółku. ¦ İşte drone! Bin ve altın halkanın içinden uç. Kronometre ilk halkada başlar.
+Jouer · les anneaux ¦ Играть · кольца ¦ Graj · kółka ¦ Oyna · halkalar
+DÉPART ¦ СТАРТ ¦ START ¦ BAŞLA
+vole dans l’anneau ¦ лети сквозь кольцо ¦ przeleć przez kółko ¦ halkanın içinden uç
+Bravo ! Tu as fini les anneaux. ¦ Молодец! Ты прошёл все кольца. ¦ Brawo! Skończyłeś kółka. ¦ Bravo! Halkaları bitirdin.
+Bravo ! Nouveau record ! ¦ Молодец! Новый рекорд! ¦ Brawo! Nowy rekord! ¦ Bravo! Yeni rekor!
+NOUVEAU RECORD ! ¦ НОВЫЙ РЕКОРД! ¦ NOWY REKORD! ¦ YENİ REKOR!
+Ci-gît ¦ Здесь лежит ¦ Tu spoczywa ¦ Burada yatıyor
+Ici dort ¦ Здесь спит ¦ Tu śpi ¦ Burada uyuyor
+Repose en ¦ Покойся в ¦ Spoczywaj w ¦ Parçalar içinde
+pièces ¦ кусках ¦ kawałkach ¦ yatsın
+partie trop tôt ¦ ушла слишком рано ¦ odeszła za wcześnie ¦ çok erken gitti
+Je vous ¦ Я же ¦ A nie ¦ Ben size
+l’avais dit ! ¦ говорил! ¦ mówiłem! ¦ söylemiştim!
+Réservé ¦ Занято ¦ Zarezerwowane ¦ Ayrılmıştır
+(pas pour toi) ¦ (не для тебя) ¦ (nie dla ciebie) ¦ (sana değil)
+Ne pas ¦ Не ¦ Nie ¦ Lütfen
+réveiller ¦ будить ¦ budzić ¦ uyandırmayın
+Manoir des Frissons ¦ Усадьба Мурашек ¦ Dwór Dreszczy ¦ Ürperti Konağı
+ATTENTION ¦ ВНИМАНИЕ ¦ UWAGA ¦ DİKKAT
+Ça fait peur… pour rire ! ¦ Страшно… понарошку! ¦ Straszy… na niby! ¦ Korkutur… şakadan!
+Fantômes, araignée, bruits. ¦ Привидения, паук, шумы. ¦ Duchy, pająk, hałasy. ¦ Hayaletler, bir örümcek, sesler.
+Tu choisis : petits ou ¦ Ты выбираешь: маленькие или ¦ Ty wybierasz: małe albo ¦ Sen seç: küçük mü
+grands frissons. ¦ большие мурашки. ¦ wielkie dreszcze. ¦ büyük ürperti mi.
+La sortie est partout : ¦ Выход везде: ¦ Wyjście jest wszędzie: ¦ Çıkış her yerde:
+Entrer… si tu oses ¦ Войти… если осмелишься ¦ Wejdź… jeśli się odważysz ¦ Gir… cesaretin varsa
+Le métro ¦ Метро ¦ Metro ¦ Metro
+Bois de la Source ¦ Роща у Источника ¦ Las Źródła ¦ Pınar Korusu
+Bois de l’Orignal ¦ Лосиная Роща ¦ Las Łosia ¦ Sığın Korusu
+Bois du Guetteur ¦ Роща Дозорного ¦ Las Czatownika ¦ Gözcü Korusu
+Bienvenue au ¦ Добро пожаловать в ¦ Witamy w ¦ Hoş geldiniz
+CENTRE-VILLE ¦ ЦЕНТР ГОРОДА ¦ CENTRUM ¦ ŞEHİR MERKEZİ
+roulez doucement · souriez ¦ езжайте медленно · улыбайтесь ¦ jedźcie wolno · uśmiechnijcie się ¦ yavaş sürün · gülümseyin
+Le Belvédère ¦ Смотровая ¦ Punkt Widokowy ¦ Seyir Terası
+le plus haut sommet · entre voir la vue ¦ самая высокая вершина · зайди посмотреть ¦ najwyższy szczyt · wejdź zobaczyć widok ¦ en yüksek zirve · girip manzarayı gör
+POLICE ¦ ПОЛИЦИЯ ¦ POLICJA ¦ POLİS
+Police ! Un instant, s’il te plaît. ¦ Полиция! Минутку, пожалуйста. ¦ Policja! Chwileczkę, proszę. ¦ Polis! Bir saniye, lütfen.
+Trois pintes, et tu allais conduire ? Pas question ! Deux minutes au poste, pour y réfléchir. ¦ Три кружки — и ты собирался за руль? Ни за что! Две минуты в участке, чтобы подумать. ¦ Trzy kufle i chciałeś prowadzić? Nie ma mowy! Dwie minuty na posterunku, żeby to przemyśleć. ¦ Üç bardak içip araba mı sürecektin? Asla olmaz! Düşünmen için karakolda iki dakika.
+Je vous suis ¦ Я иду за вами ¦ Idę z panem ¦ Peşinizden geliyorum
+apprends en jouant ¦ учись играя ¦ ucz się, grając ¦ oynayarak öğren
+acid · toute la nuit ¦ acid · всю ночь ¦ acid · całą noc ¦ acid · bütün gece
+CAFÉ CLAIR DE LUNE ¦ КАФЕ ЛУННЫЙ СВЕТ ¦ KAWIARNIA BLASK KSIĘŻYCA ¦ AY IŞIĞI KAFE
+des cordes qui résonnent sans fin ¦ струны, звенящие без конца ¦ struny, które brzmią bez końca ¦ sonsuza dek çınlayan teller
+le son du centre-ville ¦ звук центра города ¦ dźwięk centrum ¦ şehir merkezinin sesi
+insère une pièce ¦ вставь монету ¦ wrzuć monetę ¦ jeton at
+CE SOIR ¦ СЕГОДНЯ ВЕЧЕРОМ ¦ DZIŚ WIECZOREM ¦ BU AKŞAM
+musique chez Malone’s ¦ музыка у Malone’s ¦ muzyka u Malone’s ¦ Malone’s’ta müzik
+GALERIE DU NORD ¦ СЕВЕРНАЯ ГАЛЕРЕЯ ¦ GALERIA PÓŁNOCNA ¦ KUZEY GALERİ
+LA FORGE ¦ КУЗНИЦА ¦ KUŹNIA ¦ DEMİRHANE
+viens t’entraîner ¦ приходи тренироваться ¦ przyjdź potrenować ¦ gel ve çalış
+séances du soir ¦ вечерние сеансы ¦ seanse wieczorne ¦ akşam seansları
+SENS UNIQUE ¦ ОДНОСТОРОННЕЕ ДВИЖЕНИЕ ¦ JEDEN KIERUNEK ¦ TEK YÖN
+ARRÊT INTERDIT ¦ ОСТАНОВКА ЗАПРЕЩЕНА ¦ ZAKAZ ZATRZYMYWANIA ¦ DURMAK YASAK
+ARRÊT ¦ СТОП ¦ STOP ¦ DUR
+HOT-DOGS ¦ ХОТ-ДОГИ ¦ HOT DOGI ¦ SOSİSLİ
+Radio éteinte ¦ Радио выключено ¦ Radio wyłączone ¦ Radyo kapalı
+Tu patines ! Pousse vers l’avant pour prendre de la vitesse, et tourne doucement. Pour sortir, reviens à l’entrée ou appuie sur descendre. ¦ Ты катаешься! Толкай вперёд, чтобы набрать скорость, и поворачивай мягко. Чтобы выйти, вернись ко входу или нажми «сойти». ¦ Jeździsz! Pchnij do przodu, żeby nabrać prędkości, i skręcaj delikatnie. Żeby wyjść, wróć do wejścia albo naciśnij wysiądź. ¦ Kayıyorsun! Hızlanmak için öne it ve yumuşak dön. Çıkmak için girişe dön ya da in’e bas.
+Patiner ¦ Кататься на коньках ¦ Jeździj na łyżwach ¦ Paten kay
+Patins ¦ Коньки ¦ Łyżwy ¦ Patenler
+Patins à roulettes ¦ Роликовые коньки ¦ Wrotki ¦ Tekerlekli patenler
+avance pour pousser ¦ вперёд, чтобы оттолкнуться ¦ do przodu, żeby się odepchnąć ¦ itmek için ileri
+tourne à gauche ou à droite ¦ поворачивай влево или вправо ¦ skręcaj w lewo albo w prawo ¦ sola ya da sağa dön
+pour sortir : reviens à l’entrée, ou Descendre ¦ чтобы выйти: вернись ко входу или «Сойти» ¦ żeby wyjść: wróć do wejścia albo Wysiądź ¦ çıkmak için: girişe dön ya da İn
+Allô ? Ici la Lune. Tout va bien, là-haut. Et chez toi ? ¦ Алло? Это Луна. Здесь наверху всё хорошо. А у тебя? ¦ Halo? Tu Księżyc. Tutaj na górze wszystko dobrze. A u ciebie? ¦ Alo? Ben Ay. Burada yukarıda her şey yolunda. Sende?
+Bonjour ! Vous êtes bien au répondeur du père Noël. Laissez votre liste après le bip. Bip ! ¦ Здравствуйте! Вы позвонили на автоответчик Деда Мороза. Оставьте свой список после сигнала. Бип! ¦ Dzień dobry! To automatyczna sekretarka Świętego Mikołaja. Zostaw swoją listę po sygnale. Bip! ¦ Merhaba! Noel Baba’nın telesekreterine ulaştınız. Listenizi sinyalden sonra bırakın. Bip!
+Allô ? C’est un canard. Coin. Bonne journée ! ¦ Алло? Это утка. Кря. Хорошего дня! ¦ Halo? Tu kaczka. Kwa. Miłego dnia! ¦ Alo? Ben bir ördek. Vak. İyi günler!
+Ici la météo : grand risque de bonne humeur toute la journée. ¦ Прогноз погоды: весь день высокая вероятность хорошего настроения. ¦ Tu pogoda: przez cały dzień duże ryzyko dobrego humoru. ¦ Hava durumu: bütün gün yüksek keyif ihtimali.
+Allô, la pizzeria ? Ah non ? Excusez-moi, faux numéro ! ¦ Алло, пиццерия? Нет? Извините, ошибся номером! ¦ Halo, pizzeria? Nie? Przepraszam, pomyłka! ¦ Alo, pizzacı mı? Değil mi? Pardon, yanlış numara!
+Psst… il paraît qu’il y a un drone, quelque part. Je n’ai rien dit ! ¦ Тсс… говорят, где-то есть дрон. Я ничего не говорил! ¦ Pst… podobno gdzieś jest dron. Nic nie mówiłem! ¦ Pşt… bir yerlerde bir drone varmış. Ben bir şey söylemedim!
+Ici le club des dinosaures gentils. On vous attend à la campagne ! ¦ Это клуб добрых динозавров. Ждём вас за городом! ¦ Tu klub miłych dinozaurów. Czekamy na was na wsi! ¦ Burası iyi kalpli dinozorlar kulübü. Sizi kırda bekliyoruz!
+Vous avez gagné… un sourire ! Félicitations. ¦ Вы выиграли… улыбку! Поздравляем. ¦ Wygrałeś… uśmiech! Gratulacje. ¦ Kazandınız… bir gülümseme! Tebrikler.
+TÉLÉPHONE ¦ ТЕЛЕФОН ¦ TELEFON ¦ TELEFON
+Décrocher ¦ Снять трубку ¦ Odbierz ¦ Aç

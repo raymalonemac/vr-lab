@@ -1,0 +1,271 @@
+// what the people of the street say
+La Magie de Pluuume ¦ Магия Pluuume ¦ Magia Pluuume ¦ Pluuume’nin Sihri
+le club FlashMath ¦ клуб FlashMath ¦ klub FlashMath ¦ FlashMath kulübü
+l’arcade du Palais des Pixels ¦ аркада Дворца Пикселей ¦ salon gier Pałacu Pikseli ¦ Piksel Sarayı atarisi
+le musée ¦ музей ¦ muzeum ¦ müze
+le magasin de jouets ¦ магазин игрушек ¦ sklep z zabawkami ¦ oyuncakçı
+le cinéma ¦ кино ¦ kino ¦ sinema
+l’école de danse ¦ школа танца ¦ szkoła tańca ¦ dans okulu
+le Gas Station Music Studio ¦ Gas Station Music Studio ¦ Gas Station Music Studio ¦ Gas Station Music Studio
+la boutique La Cabine ¦ магазин «Примерочная» ¦ sklep Przymierzalnia ¦ Deneme Kabini dükkânı
+le café ¦ кафе ¦ kawiarnia ¦ kafe
+la galerie d’art ¦ художественная галерея ¦ galeria sztuki ¦ sanat galerisi
+le gym ¦ спортзал ¦ siłownia ¦ spor salonu
+le casse-croûte ¦ закусочная ¦ bar ¦ lokanta
+la pizzeria ¦ пиццерия ¦ pizzeria ¦ pizzacı
+la librairie ¦ книжный магазин ¦ księgarnia ¦ kitapçı
+le disquaire ¦ музыкальный магазин ¦ sklep z płytami ¦ plakçı
+le fleuriste ¦ цветочный магазин ¦ kwiaciarnia ¦ çiçekçi
+le barbier ¦ парикмахерская ¦ fryzjer ¦ berber
+l’hôtel ¦ гостиница ¦ hotel ¦ otel
+le glacier ¦ кафе-мороженое ¦ lodziarnia ¦ dondurmacı
+l’aquarium ¦ аквариум ¦ akwarium ¦ akvaryum
+le planétarium ¦ планетарий ¦ planetarium ¦ planetaryum
+la salle de quilles ¦ боулинг ¦ kręgielnia ¦ bowling salonu
+la chocolaterie ¦ шоколадная ¦ czekoladziarnia ¦ çikolatacı
+l’animalerie ¦ зоомагазин ¦ sklep zoologiczny ¦ evcil hayvan dükkânı
+la caserne de pompiers ¦ пожарная часть ¦ remiza ¦ itfaiye
+le luthier ¦ скрипичный мастер ¦ lutnik ¦ keman ustası
+le jardin d’hiver ¦ зимний сад ¦ ogród zimowy ¦ kış bahçesi
+l’atelier des lutins ¦ мастерская эльфов ¦ warsztat skrzatów ¦ elflerin atölyesi
+la patinoire ¦ каток ¦ lodowisko ¦ buz pisti
+la cabane à sucre ¦ кленовый домик ¦ chata cukrowa ¦ akçaağaç evi
+le mini-golf ¦ мини-гольф ¦ minigolf ¦ mini golf
+l’atelier d’art ¦ художественная мастерская ¦ pracownia plastyczna ¦ sanat atölyesi
+la boulangerie ¦ пекарня ¦ piekarnia ¦ fırın
+le magasin de magie ¦ магазин магии ¦ sklep z magią ¦ sihir dükkânı
+le théâtre de marionnettes ¦ кукольный театр ¦ teatr lalek ¦ kukla tiyatrosu
+la piscine ¦ бассейн ¦ basen ¦ havuz
+la salle d’escalade ¦ скалодром ¦ ścianka wspinaczkowa ¦ tırmanış salonu
+le club des trains ¦ клуб поездов ¦ klub kolejek ¦ tren kulübü
+la ludothèque ¦ игротека ¦ wypożyczalnia gier ¦ oyun kitaplığı
+la pharmacie ¦ аптека ¦ apteka ¦ eczane
+le comptoir à sushis ¦ суши-бар ¦ bar sushi ¦ suşi barı
+le labo ¦ лаборатория для любознательных ¦ laboratorium ciekawskich ¦ meraklılar laboratuvarı
+l’horloger ¦ часовщик ¦ zegarmistrz ¦ saatçi
+la salle de trampolines ¦ зал с батутами ¦ sala trampolin ¦ trambolin salonu
+le bureau de poste ¦ почтовое отделение ¦ urząd pocztowy ¦ postane
+le studio de télé ¦ телестудия ¦ studio telewizyjne ¦ televizyon stüdyosu
+le pub ¦ паб ¦ pub ¦ pub
+le local à louer ¦ помещение в аренду ¦ lokal do wynajęcia ¦ kiralık dükkân
+le chantier ¦ стройка ¦ budowa ¦ şantiye
+le rideau de fer ¦ опущенная решётка ¦ opuszczona krata ¦ kapalı kepenk
+c’est le jeu le plus complet de la ville. ¦ это самая полная игра в городе. ¦ to najobszerniejsza gra w mieście. ¦ şehirdeki en dolu oyun o.
+Pluuume le paresseux t’y attend avec sa baguette magique. ¦ ленивец Pluuume ждёт тебя там со своей волшебной палочкой. ¦ leniwiec Pluuume czeka tam na ciebie z magiczną różdżką. ¦ tembel hayvan Pluuume seni orada sihirli değneğiyle bekliyor.
+il y a onze jeux pour apprendre en s’amusant. ¦ там одиннадцать игр, чтобы учиться и веселиться. ¦ jest tam jedenaście gier do nauki i zabawy. ¦ orada öğrenirken eğlenmek için on bir oyun var.
+tu peux y colorier tout un livre. ¦ там можно раскрасить целую книжку. ¦ możesz tam pokolorować całą książkę. ¦ orada koca bir kitabı boyayabilirsin.
+un petit train y fait le tour du sapin. ¦ там маленький поезд объезжает ёлку. ¦ mały pociąg objeżdża tam choinkę. ¦ orada küçük bir tren çamın etrafında dönüyor.
+Abby et Salem le chat noir t’y attendent. ¦ Эбби и чёрный кот Сэйлем ждут тебя там. ¦ Abby i czarny kot Salem czekają tam na ciebie. ¦ Abby ve kara kedi Salem seni orada bekliyor.
+tu y défies le chrono avec les multiplications et les divisions. ¦ там ты соревнуешься со временем на умножение и деление. ¦ ścigasz się tam z czasem na mnożenie i dzielenie. ¦ orada çarpma ve bölmeyle kronometreye karşı yarışırsın.
+Fredja l’ourson t’y encourage à chaque carte. ¦ медвежонок Фредья подбадривает тебя там на каждой карточке. ¦ niedźwiadek Fredja dopinguje cię tam przy każdej karcie. ¦ ayıcık Fredja her kartta seni orada yüreklendiriyor.
+douze cartes, un chrono, et des étoiles à gagner. ¦ двенадцать карточек, секундомер и звёзды, которые можно выиграть. ¦ dwanaście kart, stoper i gwiazdy do wygrania. ¦ on iki kart, bir kronometre ve kazanılacak yıldızlar.
+tu peux y battre ton meilleur temps. ¦ там можно побить своё лучшее время. ¦ możesz tam pobić swój najlepszy czas. ¦ orada en iyi süreni geçebilirsin.
+les bornes y brillent de toutes les couleurs. ¦ там автоматы светятся всеми цветами. ¦ automaty świecą tam wszystkimi kolorami. ¦ orada makineler her renkte parlıyor.
+c’est un vrai palais de pixels. ¦ это настоящий дворец пикселей. ¦ to prawdziwy pałac pikseli. ¦ gerçek bir piksel sarayı o.
+il y a un dinosaure immense. ¦ там огромный динозавр. ¦ jest tam ogromny dinozaur. ¦ orada kocaman bir dinozor var.
+tu y verras les planètes de tout près. ¦ там ты увидишь планеты совсем близко. ¦ zobaczysz tam planety z bliska. ¦ orada gezegenleri çok yakından görürsün.
+les vitrines sont pleines de merveilles. ¦ витрины полны чудес. ¦ gabloty są pełne cudów. ¦ vitrinler harikalarla dolu.
+un petit train y fait le tour du magasin. ¦ там маленький поезд объезжает весь магазин. ¦ mały pociąg objeżdża tam cały sklep. ¦ orada küçük bir tren bütün dükkânı dolaşıyor.
+il y a un ours en peluche géant. ¦ там гигантский плюшевый медведь. ¦ jest tam olbrzymi pluszowy miś. ¦ orada dev bir peluş ayı var.
+les étagères débordent de jouets. ¦ полки ломятся от игрушек. ¦ półki pękają od zabawek. ¦ raflar oyuncaktan taşıyor.
+on s’assoit dans un fauteuil de velours et le film commence. ¦ садишься в бархатное кресло, и фильм начинается. ¦ siadasz w aksamitnym fotelu i film się zaczyna. ¦ kadife koltuğa oturursun ve film başlar.
+il y a toujours un film sur le grand écran. ¦ на большом экране всегда идёт фильм. ¦ na wielkim ekranie zawsze leci film. ¦ büyük perdede hep bir film oynar.
+il y a même un comptoir à friandises. ¦ там есть даже прилавок со сладостями. ¦ jest tam nawet stoisko ze słodyczami. ¦ orada bir de şekerleme tezgâhı var.
+derrière la porte, il y a Bassliner 303, une machine à musique. ¦ за дверью Bassliner 303 — музыкальная машина. ¦ za drzwiami jest Bassliner 303, maszyna do muzyki. ¦ kapının arkasında Bassliner 303 var, bir müzik makinesi.
+tu y fabriques une ligne de basse qui fait danser. ¦ там ты делаешь басовую линию, под которую танцуют. ¦ tworzysz tam linię basu, przy której się tańczy. ¦ orada dans ettiren bir bas hattı yaparsın.
+c’est la fête, avec des lumières partout. ¦ это праздник, с огнями повсюду. ¦ to święto, ze światłami wszędzie. ¦ her yerde ışıklarla bir şölen.
+c’est le lab, là où tous les projets sont accrochés aux murs. ¦ это лаборатория, где все проекты висят на стенах. ¦ to lab, gdzie wszystkie projekty wiszą na ścianach. ¦ burası lab, bütün projelerin duvarlarda asılı olduğu yer.
+c’est la pièce où tout a commencé. ¦ это комната, где всё началось. ¦ to pokój, w którym wszystko się zaczęło. ¦ her şeyin başladığı oda burası.
+tu peux y changer de tenue autant que tu veux. ¦ там можно переодеваться сколько хочешь. ¦ możesz się tam przebierać, ile chcesz. ¦ orada istediğin kadar kıyafet değiştirebilirsin.
+il y a des robes, des costumes et des coiffures. ¦ там есть платья, костюмы и причёски. ¦ są tam sukienki, kostiumy i fryzury. ¦ orada elbiseler, kostümler ve saç modelleri var.
+il y a un grand miroir pour t’admirer. ¦ там большое зеркало, чтобы собой полюбоваться. ¦ jest tam wielkie lustro, żeby się sobie przyjrzeć. ¦ kendine bakman için büyük bir ayna var.
+on s’y assoit sur un canapé bien moelleux. ¦ там садишься на очень мягкий диван. ¦ siadasz tam na bardzo miękkiej kanapie. ¦ orada çok yumuşak bir kanepeye oturursun.
+la vitrine est pleine de pâtisseries. ¦ витрина полна выпечки. ¦ witryna jest pełna ciastek. ¦ vitrin pastalarla dolu.
+chaque tableau est unique. ¦ каждая картина единственная в своём роде. ¦ każdy obraz jest jedyny w swoim rodzaju. ¦ her tablo bir tane.
+il y a des sculptures étonnantes. ¦ там удивительные скульптуры. ¦ są tam zadziwiające rzeźby. ¦ orada şaşırtıcı heykeller var.
+les tapis de course tournent tout seuls. ¦ беговые дорожки крутятся сами. ¦ bieżnie chodzą same. ¦ koşu bantları kendi kendine dönüyor.
+il y a un sac de frappe qui se balance. ¦ там качается боксёрская груша. ¦ huśta się tam worek bokserski. ¦ orada sallanan bir kum torbası var.
+on s’assoit sur une banquette comme dans les films. ¦ садишься в кабинку, как в кино. ¦ siadasz w boksie, jak w filmach. ¦ filmlerdeki gibi bir sedire oturursun.
+il est ouvert jour et nuit. ¦ оно открыто днём и ночью. ¦ jest otwarty dzień i noc. ¦ gece gündüz açık.
+le grand four est tout au fond. ¦ большая печь в самой глубине. ¦ wielki piec jest na samym końcu. ¦ büyük fırın en arkada.
+on y vend la pizza à la pointe. ¦ там продают пиццу кусочками. ¦ sprzedają tam pizzę na kawałki. ¦ orada pizzayı dilim dilim satıyorlar.
+il y a des fauteuils au fond pour lire tranquillement. ¦ в глубине есть кресла, чтобы спокойно почитать. ¦ w głębi są fotele, żeby poczytać w spokoju. ¦ arkada rahatça okumak için koltuklar var.
+Salem le chat dort sur le comptoir. ¦ кот Сэйлем спит на прилавке. ¦ kot Salem śpi na ladzie. ¦ kedi Salem tezgâhın üstünde uyuyor.
+la platine tourne au fond du magasin. ¦ проигрыватель крутится в глубине магазина. ¦ gramofon kręci się w głębi sklepu. ¦ pikap dükkânın arkasında dönüyor.
+c’est le paradis des amoureux de musique. ¦ это рай для любителей музыки. ¦ to raj dla miłośników muzyki. ¦ müzikseverlerin cenneti.
+il y a des fleurs partout. ¦ там повсюду цветы. ¦ wszędzie są kwiaty. ¦ her yerde çiçek var.
+les bouquets sont magnifiques. ¦ букеты великолепны. ¦ bukiety są przepiękne. ¦ buketler çok güzel.
+tu peux t’asseoir dans un grand fauteuil de barbier. ¦ там можно сесть в большое кресло цирюльника. ¦ możesz usiąść w wielkim fotelu fryzjerskim. ¦ büyük bir berber koltuğuna oturabilirsin.
+on en ressort toujours de bonne humeur. ¦ оттуда всегда выходишь в хорошем настроении. ¦ zawsze wychodzi się stamtąd w dobrym humorze. ¦ oradan hep keyifli çıkılır.
+le hall est immense. ¦ холл огромный. ¦ hol jest ogromny. ¦ lobi kocaman.
+l’ascenseur fait semblant de monter, c’est rigolo. ¦ лифт делает вид, что поднимается, — забавно. ¦ winda udaje, że jedzie w górę, to zabawne. ¦ asansör yukarı çıkıyormuş gibi yapıyor, çok komik.
+il y a des glaces et des bonbons. ¦ там мороженое и конфеты. ¦ są tam lody i cukierki. ¦ orada dondurma ve şeker var.
+c’est tout rose et ça donne faim. ¦ там всё розовое, и от этого хочется есть. ¦ wszystko jest różowe i aż chce się jeść. ¦ her yer pembe ve insanın karnı acıkıyor.
+un requin passe au-dessus de ta tête dans le tunnel de verre. ¦ акула проплывает у тебя над головой в стеклянном тоннеле. ¦ rekin przepływa nad twoją głową w szklanym tunelu. ¦ cam tünelde başının üstünden bir köpek balığı geçiyor.
+les méduses montent et descendent dans leurs grands tubes. ¦ медузы поднимаются и опускаются в своих высоких трубах. ¦ meduzy unoszą się i opadają w swoich wysokich rurach. ¦ denizanaları uzun tüplerinde inip çıkıyor.
+les huit planètes tournent autour du Soleil. ¦ восемь планет кружат вокруг Солнца. ¦ osiem planet krąży wokół Słońca. ¦ sekiz gezegen Güneş’in etrafında dönüyor.
+Saturne a ses anneaux, tu verras ! ¦ У Сатурна есть кольца, сам увидишь! ¦ Saturn ma swoje pierścienie, zobaczysz! ¦ Satürn’ün halkaları var, göreceksin!
+les boules roulent toutes seules et font des abats. ¦ шары катятся сами и выбивают страйки. ¦ kule toczą się same i robią strike’i. ¦ toplar kendiliğinden yuvarlanıp strike yapıyor.
+tout brille en rose et en bleu. ¦ всё сияет розовым и синим. ¦ wszystko świeci na różowo i niebiesko. ¦ her şey pembe ve mavi parlıyor.
+une fontaine de chocolat coule au milieu. ¦ посередине течёт шоколадный фонтан. ¦ na środku płynie czekoladowa fontanna. ¦ ortada bir çikolata şelalesi akıyor.
+ça sent bon le cacao jusque dans la rue. ¦ запах какао слышно даже на улице. ¦ zapach kakao czuć aż na ulicy. ¦ kakao kokusu sokağa kadar geliyor.
+les chiots et les chatons jouent derrière la vitre. ¦ щенки и котята играют за стеклом. ¦ szczeniaki i kotki bawią się za szybą. ¦ yavru köpekler ve kediler camın arkasında oynuyor.
+il y a un perroquet rouge sur son perchoir. ¦ на жёрдочке сидит красный попугай. ¦ na drążku siedzi czerwona papuga. ¦ tüneğinde kırmızı bir papağan var.
+il y a un vrai gros camion rouge avec sa grande échelle. ¦ там настоящая большая красная машина с длинной лестницей. ¦ jest tam prawdziwy duży czerwony wóz z wielką drabiną. ¦ orada uzun merdivenli kocaman kırmızı bir araç var.
+tu peux faire sonner la cloche. ¦ там можно позвонить в колокол. ¦ możesz zadzwonić dzwonem. ¦ çanı çalabilirsin.
+chaque instrument joue une note quand tu le vises. ¦ каждый инструмент играет ноту, когда в него целишься. ¦ każdy instrument gra nutę, gdy w niego wycelujesz. ¦ her enstrüman nişan alınca bir nota çalıyor.
+des papillons volent partout autour de toi. ¦ бабочки летают повсюду вокруг тебя. ¦ motyle latają wszędzie wokół ciebie. ¦ kelebekler etrafında uçuşuyor.
+une cascade coule tout au fond. ¦ в самой глубине течёт водопад. ¦ na samym końcu płynie wodospad. ¦ en arkada bir şelale akıyor.
+les lutins emballent les cadeaux sur le tapis roulant. ¦ эльфы заворачивают подарки на конвейере. ¦ skrzaty pakują prezenty na taśmie. ¦ elfler bantta hediyeleri paketliyor.
+ton nom est sur la liste des enfants sages. ¦ твоё имя в списке послушных детей. ¦ twoje imię jest na liście grzecznych dzieci. ¦ adın uslu çocuklar listesinde.
+les patineurs tournent sur la glace. ¦ конькобежцы кружат по льду. ¦ łyżwiarze krążą po lodzie. ¦ patenciler buzun üstünde dönüyor.
+on s’assoit dans les gradins avec un chocolat chaud. ¦ садишься на трибуну с горячим шоколадом. ¦ siadasz na trybunach z gorącą czekoladą. ¦ tribüne sıcak çikolatayla oturursun.
+la tire d’érable coule sur la neige. ¦ кленовая тянучка льётся на снег. ¦ ciągutka klonowa leje się na śnieg. ¦ akçaağaç şekeri karın üstüne dökülüyor.
+vise le violon : il joue un petit reel. ¦ наведись на скрипку: она сыграет маленький рил. ¦ wyceluj w skrzypce: zagrają małego reela. ¦ kemanı nişan al: küçük bir reel çalar.
+tout brille dans le noir. ¦ всё светится в темноте. ¦ wszystko świeci w ciemności. ¦ her şey karanlıkta parlıyor.
+il y a un moulin, un volcan et une boucle. ¦ там мельница, вулкан и петля. ¦ jest tam wiatrak, wulkan i pętla. ¦ orada bir değirmen, bir yanardağ ve bir ilmek var.
+le tour du potier tourne tout le temps. ¦ гончарный круг крутится без остановки. ¦ koło garncarskie kręci się bez przerwy. ¦ çömlekçi çarkı hiç durmuyor.
+il y a des chevalets et plein de couleurs. ¦ там мольберты и множество красок. ¦ są tam sztalugi i mnóstwo kolorów. ¦ orada şövaleler ve bir sürü renk var.
+les croissants sortent du four. ¦ круассаны только что из печи. ¦ rogaliki właśnie wyszły z pieca. ¦ kruvasanlar fırından yeni çıktı.
+ça sent le pain chaud. ¦ пахнет тёплым хлебом. ¦ pachnie ciepłym chlebem. ¦ sıcak ekmek kokuyor.
+un lapin sort du chapeau quand tu le vises. ¦ из шляпы выскакивает кролик, когда в неё целишься. ¦ z kapelusza wyskakuje królik, gdy w niego wycelujesz. ¦ nişan alınca şapkadan bir tavşan çıkıyor.
+la boule de cristal fait des étincelles. ¦ хрустальный шар сыплет искрами. ¦ kryształowa kula iskrzy. ¦ kristal küre kıvılcımlar saçıyor.
+Guignolet et le Loup jouent leur histoire. ¦ Петрушка и Волк играют свою историю. ¦ Pajacyk i Wilk grają swoją historię. ¦ Kukla ve Kurt hikâyelerini oynuyor.
+ça finit toujours par un goûter. ¦ всё всегда заканчивается полдником. ¦ zawsze kończy się podwieczorkiem. ¦ hep bir ikramla biter.
+une grande glissade tourne jusqu’au bassin. ¦ большая горка вьётся до самого бассейна. ¦ wielka zjeżdżalnia wije się aż do basenu. ¦ büyük bir kaydırak havuza kadar kıvrılıyor.
+il y a des chaises longues pour se reposer. ¦ там шезлонги, чтобы отдохнуть. ¦ są tam leżaki, żeby odpocząć. ¦ dinlenmek için şezlonglar var.
+les grimpeurs montent jusqu’au plafond. ¦ скалолазы поднимаются до самого потолка. ¦ wspinacze wchodzą aż pod sufit. ¦ tırmanıcılar tavana kadar çıkıyor.
+le mur est plein de prises de toutes les couleurs. ¦ стена усыпана зацепами всех цветов. ¦ ściana jest pełna chwytów we wszystkich kolorach. ¦ duvar her renkten tutamakla dolu.
+trois petits trains tournent dans un village miniature. ¦ три маленьких поезда кружат по игрушечной деревне. ¦ trzy małe pociągi krążą po miniaturowej wiosce. ¦ üç küçük tren minik bir köyde dolaşıyor.
+il y a un tunnel sous la montagne et un pont. ¦ там тоннель под горой и мост. ¦ jest tam tunel pod górą i most. ¦ dağın altında bir tünel ve bir köprü var.
+il y a un jeu d’échecs géant. ¦ там гигантские шахматы. ¦ są tam olbrzymie szachy. ¦ orada dev bir satranç takımı var.
+les murs sont couverts de jeux de société. ¦ стены увешаны настольными играми. ¦ ściany są pokryte grami planszowymi. ¦ duvarlar kutu oyunlarıyla kaplı.
+Nounours a besoin d’un docteur. ¦ Мишке нужен доктор. ¦ Miś potrzebuje lekarza. ¦ Ayıcığın doktora ihtiyacı var.
+on peut se mesurer près de la porte. ¦ у двери можно измерить свой рост. ¦ przy drzwiach można się zmierzyć. ¦ kapının yanında boyunu ölçebilirsin.
+les petites assiettes passent devant toi sur un tapis roulant. ¦ маленькие тарелочки проезжают мимо тебя по ленте. ¦ małe talerzyki jadą przed tobą po taśmie. ¦ küçük tabaklar önünden bir bantta geçiyor.
+des carpes nagent près de la porte. ¦ у двери плавают карпы. ¦ przy drzwiach pływają karpie. ¦ kapının yanında sazanlar yüzüyor.
+on réveille un volcan. ¦ там будят вулкан. ¦ budzi się tam wulkan. ¦ orada bir yanardağ uyandırılıyor.
+on souffle une bulle géante. ¦ там выдувают гигантский пузырь. ¦ wydmuchuje się tam olbrzymią bańkę. ¦ orada dev bir baloncuk üflenir.
+toutes les horloges donnent l’heure vraie. ¦ все часы показывают настоящее время. ¦ wszystkie zegary pokazują prawdziwą godzinę. ¦ bütün saatler gerçek saati gösteriyor.
+un coucou dort dans sa petite maison. ¦ кукушка спит в своём домике. ¦ kukułka śpi w swoim domku. ¦ bir guguk kuşu küçük evinde uyuyor.
+les sauteurs montent jusqu’aux nuages. ¦ прыгуны взлетают до самых облаков. ¦ skoczkowie wzlatują aż pod chmury. ¦ zıplayanlar bulutlara kadar çıkıyor.
+il y a une piscine de cubes en mousse. ¦ там бассейн из поролоновых кубиков. ¦ jest tam basen z piankowych kostek. ¦ orada sünger küplerden bir havuz var.
+on peut écrire au père Noël. ¦ там можно написать Деду Морозу. ¦ można tam napisać do Świętego Mikołaja. ¦ orada Noel Baba’ya mektup yazabilirsin.
+les lettres voyagent dans un tube de verre. ¦ письма путешествуют по стеклянной трубе. ¦ listy podróżują szklaną rurą. ¦ mektuplar cam bir borudan geçiyor.
+tu peux changer la météo. ¦ там можно поменять погоду. ¦ możesz tam zmienić pogodę. ¦ orada hava durumunu değiştirebilirsin.
+on s’assoit au pupitre des nouvelles. ¦ садишься за стол ведущего новостей. ¦ siadasz przy biurku prezentera wiadomości. ¦ haber masasına oturursun.
+Bonjour ! ¦ Здравствуй! ¦ Dzień dobry! ¦ Merhaba!
+Salut ! ¦ Привет! ¦ Cześć! ¦ Selam!
+Coucou ! ¦ Эй, привет! ¦ Hej! ¦ Hey!
+Salut toi ! ¦ Привет, ты! ¦ Cześć, ty! ¦ Selam sana!
+Oh, bonjour ! ¦ О, здравствуй! ¦ O, dzień dobry! ¦ O, merhaba!
+Bonsoir ! ¦ Добрый вечер! ¦ Dobry wieczór! ¦ İyi akşamlar!
+Oh, bonsoir ! ¦ О, добрый вечер! ¦ O, dobry wieczór! ¦ O, iyi akşamlar!
+Allô ! ¦ Эй! ¦ Halo! ¦ Alo!
+Bienvenue en ville ! ¦ Добро пожаловать в город! ¦ Witaj w mieście! ¦ Şehre hoş geldin!
+Ça fait plaisir de te voir ! ¦ Рад тебя видеть! ¦ Miło cię widzieć! ¦ Seni görmek güzel!
+Belle promenade à toi ! ¦ Хорошей прогулки! ¦ Miłego spaceru! ¦ İyi yürüyüşler!
+Amuse-toi bien ! ¦ Веселись! ¦ Baw się dobrze! ¦ İyi eğlenceler!
+Fais comme chez toi ! ¦ Будь как дома! ¦ Czuj się jak u siebie! ¦ Kendi evin gibi davran!
+Tu vas adorer le quartier ! ¦ Тебе понравится этот район! ¦ Pokochasz tę okolicę! ¦ Bu mahalleye bayılacaksın!
+Ici, tout le monde est gentil ! ¦ Здесь все добрые! ¦ Tutaj wszyscy są mili! ¦ Burada herkes iyi kalpli!
+Il y a plein de choses à voir par ici ! ¦ Здесь так много всего интересного! ¦ Tu jest tyle do zobaczenia! ¦ Buralarda görülecek bir sürü şey var!
+Comment ça va ? ¦ Как дела? ¦ Jak się masz? ¦ Nasılsın?
+Quelle belle journée ! ¦ Какой прекрасный день! ¦ Jaki piękny dzień! ¦ Ne güzel bir gün!
+Passe une belle journée ! ¦ Хорошего дня! ¦ Miłego dnia! ¦ Güzel bir gün geçir!
+Quelle belle soirée ! ¦ Какой прекрасный вечер! ¦ Jaki piękny wieczór! ¦ Ne güzel bir akşam!
+Regarde toutes ces étoiles ! ¦ Посмотри на все эти звёзды! ¦ Spójrz na te wszystkie gwiazdy! ¦ Şu yıldızlara bak!
+Tu sais quoi ? ¦ Знаешь что? ¦ Wiesz co? ¦ Biliyor musun?
+Vraiment, ¦ Правда, ¦ Naprawdę, ¦ Gerçekten,
+Entre nous, ¦ Между нами, ¦ Między nami, ¦ Aramızda kalsın,
+tu as un sourire qui fait du bien. ¦ у тебя улыбка, от которой становится легче. ¦ masz uśmiech, który dobrze robi. ¦ gülüşün insana iyi geliyor.
+ton avatar est vraiment réussi. ¦ твой аватар и правда удался. ¦ twój awatar naprawdę się udał. ¦ avatarın gerçekten çok güzel olmuş.
+tu as beaucoup de style. ¦ у тебя много стиля. ¦ masz dużo stylu. ¦ çok stil sahibisin.
+tu illumines toute la rue. ¦ ты освещаешь всю улицу. ¦ rozświetlasz całą ulicę. ¦ bütün sokağı aydınlatıyorsun.
+tu es capable de grandes choses. ¦ ты способен на великие дела. ¦ stać cię na wielkie rzeczy. ¦ büyük işler başarabilirsin.
+tu apprends vite, c’est certain. ¦ ты быстро учишься, это точно. ¦ szybko się uczysz, to pewne. ¦ çabuk öğreniyorsun, bu kesin.
+ta bonne humeur est contagieuse. ¦ твоё хорошее настроение заразительно. ¦ twój dobry humor jest zaraźliwy. ¦ neşen bulaşıcı.
+bravo pour ta curiosité. ¦ молодец, что такой любознательный. ¦ brawo za twoją ciekawość. ¦ meraklı olduğun için bravo.
+tu comptes beaucoup. ¦ ты очень важен. ¦ bardzo się liczysz. ¦ çok değerlisin.
+tu as plus de courage que tu ne le crois. ¦ в тебе больше смелости, чем ты думаешь. ¦ masz więcej odwagi, niż ci się wydaje. ¦ sandığından daha cesursun.
+ton imagination est un trésor. ¦ твоё воображение — настоящее сокровище. ¦ twoja wyobraźnia to skarb. ¦ hayal gücün bir hazine.
+tu vas faire des merveilles. ¦ ты сотворишь чудеса. ¦ dokonasz cudów. ¦ harikalar yaratacaksın.
+Tu aimes jouer ? ¦ Любишь играть? ¦ Lubisz się bawić? ¦ Oynamayı sever misin?
+Tu cherches un jeu ? ¦ Ищешь игру? ¦ Szukasz gry? ¦ Oyun mu arıyorsun?
+Besoin d’une idée ? ¦ Нужна идея? ¦ Potrzebujesz pomysłu? ¦ Fikre mi ihtiyacın var?
+Première visite ? ¦ Первый раз здесь? ¦ Pierwsza wizyta? ¦ İlk gelişin mi?
+La Magie de Pluuume est le jeu le plus complet de la ville. ¦ «Магия Pluuume» — самая полная игра в городе. ¦ Magia Pluuume to najobszerniejsza gra w mieście. ¦ Pluuume’nin Sihri şehirdeki en dolu oyun.
+Commence par La Magie de Pluuume, tu ne le regretteras pas. ¦ Начни с «Магии Pluuume», не пожалеешь. ¦ Zacznij od Magii Pluuume, nie pożałujesz. ¦ Pluuume’nin Sihri ile başla, pişman olmazsın.
+Au club FlashMath, tu défies le chrono. ¦ В клубе FlashMath ты соревнуешься со временем. ¦ W klubie FlashMath ścigasz się z czasem. ¦ FlashMath kulübünde kronometreye karşı yarışırsın.
+À La Cabine, tu habilles ton avatar comme tu veux. ¦ В «Примерочной» ты одеваешь свой аватар как хочешь. ¦ W Przymierzalni ubierasz swojego awatara, jak chcesz. ¦ Deneme Kabini’nde avatarını istediğin gibi giydirirsin.
+L’arcade du Palais des Pixels brille de mille feux. ¦ Аркада Дворца Пикселей сияет тысячей огней. ¦ Salon gier Pałacu Pikseli błyszczy tysiącem świateł. ¦ Piksel Sarayı atarisi bin bir ışıkla parlıyor.
+Au magasin de jouets, un train tourne sans s’arrêter. ¦ В магазине игрушек поезд кружит без остановки. ¦ W sklepie z zabawkami pociąg krąży bez przerwy. ¦ Oyuncakçıda bir tren durmadan dönüyor.
+Astuce : ¦ Подсказка: ¦ Wskazówka: ¦ İpucu:
+Le savais-tu ? ¦ А ты знал? ¦ Czy wiesz? ¦ Biliyor muydun?
+Bon à savoir : ¦ Полезно знать: ¦ Warto wiedzieć: ¦ Bilmekte fayda var:
+Psst… ¦ Тсс… ¦ Pst… ¦ Pşt…
+le bouton X de la manette gauche sort ton téléphone. ¦ кнопка X на левом контроллере достаёт твой телефон. ¦ przycisk X na lewym kontrolerze wyjmuje twój telefon. ¦ sol kumandadaki X düğmesi telefonunu çıkarır.
+sur la carte, tu vises un endroit, tu appuies, et tu y es tout de suite. ¦ на карте наводишься на место, нажимаешь — и ты уже там. ¦ na mapie celujesz w miejsce, naciskasz i już tam jesteś. ¦ haritada bir yeri nişan al, bas ve oradasın.
+la carte de tous les endroits est dans ton téléphone. ¦ карта всех мест есть у тебя в телефоне. ¦ mapa wszystkich miejsc jest w twoim telefonie. ¦ bütün yerlerin haritası telefonunda.
+ton téléphone change le jour en nuit, et la nuit en jour. ¦ твой телефон меняет день на ночь, а ночь на день. ¦ twój telefon zamienia dzień w noc, a noc w dzień. ¦ telefonun gündüzü geceye, geceyi gündüze çevirir.
+ton téléphone prend des photos, et même des égoportraits. ¦ твой телефон делает фотографии и даже селфи. ¦ twój telefon robi zdjęcia, nawet selfie. ¦ telefonun fotoğraf çeker, hatta özçekim bile.
+pour entrer quelque part, tu vises la porte et tu appuies sur la gâchette. ¦ чтобы куда-то войти, наведись на дверь и нажми курок. ¦ żeby gdzieś wejść, wyceluj w drzwi i naciśnij spust. ¦ bir yere girmek için kapıyı nişan al ve tetiğe bas.
+les voitures s’arrêtent quand tu traverses. ¦ машины останавливаются, когда ты переходишь. ¦ samochody zatrzymują się, gdy przechodzisz. ¦ karşıdan karşıya geçerken arabalar durur.
+sur un téléphone, tu touches une porte pour entrer. ¦ на телефоне коснись двери, чтобы войти. ¦ na telefonie dotykasz drzwi, żeby wejść. ¦ telefonda girmek için bir kapıya dokun.
+Prends bien soin de toi. ¦ Береги себя. ¦ Dbaj o siebie. ¦ Kendine iyi bak.
+N’oublie pas de sourire à quelqu’un aujourd’hui. ¦ Не забудь сегодня кому-нибудь улыбнуться. ¦ Nie zapomnij dziś się do kogoś uśmiechnąć. ¦ Bugün birine gülümsemeyi unutma.
+Un sourire, ça ne coûte rien et ça fait du bien. ¦ Улыбка ничего не стоит, а делает добро. ¦ Uśmiech nic nie kosztuje, a dobrze robi. ¦ Gülümsemek bedava ve iyi geliyor.
+La gentillesse, c’est contagieux. ¦ Доброта заразительна. ¦ Dobroć jest zaraźliwa. ¦ İyilik bulaşıcıdır.
+Les erreurs, ça aide à grandir. ¦ Ошибки помогают расти. ¦ Błędy pomagają rosnąć. ¦ Hatalar büyümene yardım eder.
+Un pas après l’autre, on va loin. ¦ Шаг за шагом можно уйти далеко. ¦ Krok po kroku zajdzie się daleko. ¦ Adım adım gidilince uzağa varılır.
+On est mieux ensemble. ¦ Вместе лучше. ¦ Razem jest lepiej. ¦ Birlikte daha iyiyiz.
+Reviens nous voir quand tu veux. ¦ Заходи к нам когда захочешь. ¦ Wracaj do nas, kiedy chcesz. ¦ İstediğin zaman bize gel.
+À bientôt ! ¦ До скорого! ¦ Do zobaczenia! ¦ Yakında görüşürüz!
+Et amuse-toi bien ! ¦ И веселись! ¦ I baw się dobrze! ¦ Ve iyi eğlen!
+Regarde : ¦ Смотри: ¦ Patrz: ¦ Bak:
+Tu as vu ? ¦ Видел? ¦ Widziałeś? ¦ Gördün mü?
+les taxis jaunes n’arrêtent jamais de passer. ¦ жёлтые такси проезжают без конца. ¦ żółte taksówki jeżdżą bez końca. ¦ sarı taksiler hiç durmadan geçiyor.
+les pigeons s’envolent quand on s’approche. ¦ голуби взлетают, когда подходишь ближе. ¦ gołębie odlatują, gdy się podejdzie. ¦ yaklaşınca güvercinler uçuyor.
+l’enseigne du cinéma clignote sans arrêt. ¦ вывеска кинотеатра мигает без остановки. ¦ szyld kina mruga bez przerwy. ¦ sinemanın tabelası durmadan yanıp sönüyor.
+un chien doré promène son maître. ¦ золотистый пёс выгуливает своего хозяина. ¦ złoty pies wyprowadza swojego pana. ¦ altın renkli bir köpek sahibini gezdiriyor.
+chaque porte cache un endroit différent. ¦ за каждой дверью прячется другое место. ¦ za każdymi drzwiami kryje się inne miejsce. ¦ her kapı başka bir yer saklıyor.
+la rue continue aussi loin que tu regardes. ¦ улица тянется так далеко, как хватает взгляда. ¦ ulica ciągnie się tak daleko, jak sięga wzrok. ¦ sokak gözün gördüğü kadar uzanıyor.
+Joyeux Noël ! ¦ С Рождеством! ¦ Wesołych Świąt! ¦ Mutlu Noeller!
+Joyeuses fêtes ! ¦ С праздником! ¦ Wesołych Świąt! ¦ İyi bayramlar!
+Ho ho ho ! ¦ Хо-хо-хо! ¦ Ho ho ho! ¦ Ho ho ho!
+La neige rend la rue toute douce. ¦ От снега улица становится совсем мягкой. ¦ Śnieg sprawia, że ulica jest całkiem miękka. ¦ Kar sokağı yumuşacık yapıyor.
+Il y a un grand sapin illuminé au coin de la rue. ¦ На углу улицы стоит большая нарядная ёлка. ¦ Na rogu ulicy stoi wielka rozświetlona choinka. ¦ Sokağın köşesinde büyük, ışıklı bir çam var.
+Les lumières de Noël brillent de toutes les couleurs. ¦ Рождественские огни сияют всеми цветами. ¦ Świąteczne światła świecą wszystkimi kolorami. ¦ Noel ışıkları her renkte parlıyor.
+Le père Noël est chez Pluuume, va vite le voir. ¦ Дед Мороз у Pluuume, скорее беги к нему. ¦ Święty Mikołaj jest u Pluuume, biegnij go zobaczyć. ¦ Noel Baba Pluuume’nin yanında, çabuk git gör.
+N’oublie pas ta tuque et tes mitaines. ¦ Не забудь шапку и варежки. ¦ Nie zapomnij czapki i rękawiczek. ¦ Bereni ve eldivenlerini unutma.
+As-tu écrit ta lettre au père Noël ? ¦ Ты написал письмо Деду Морозу? ¦ Napisałeś list do Świętego Mikołaja? ¦ Noel Baba’ya mektubunu yazdın mı?
+Ça donne envie d’un bon chocolat chaud. ¦ Так и хочется горячего шоколада. ¦ Aż się chce dobrej gorącej czekolady. ¦ İnsanın canı güzel bir sıcak çikolata istiyor.
+On raconte que ¦ Говорят, что ¦ Mówią, że ¦ Diyorlar ki
+Il paraît que ¦ Поговаривают, что ¦ Podobno ¦ Anlaşılan
+Tu as entendu la rumeur ? ¦ Слышал слух? ¦ Słyszałeś plotkę? ¦ Söylentiyi duydun mu?
+il y a un drone caché quelque part, et qu’on peut le piloter. ¦ где-то спрятан дрон, и им можно управлять. ¦ gdzieś jest ukryty dron i można nim sterować. ¦ bir yerlerde gizli bir drone var ve onu uçurabiliyorsun.
+depuis un drone, la ville est encore plus belle. ¦ с дрона город ещё красивее. ¦ z drona miasto jest jeszcze piękniejsze. ¦ drondan şehir daha da güzel.
+la voiture rose n’attend qu’un conducteur. ¦ розовая машина ждёт только водителя. ¦ różowy samochód czeka tylko na kierowcę. ¦ pembe araba sadece bir sürücü bekliyor.
+on peut partir en balade avec la voiture rose. ¦ на розовой машине можно поехать кататься. ¦ różowym samochodem można pojechać na przejażdżkę. ¦ pembe arabayla gezmeye çıkabilirsin.
+on peut prendre un vélo et pédaler dans toute la ville. ¦ можно взять велосипед и объехать весь город. ¦ można wziąć rower i objechać całe miasto. ¦ bir bisiklet alıp bütün şehri gezebilirsin.
+le meilleur moyen de visiter, c’est à vélo. ¦ лучший способ всё осмотреть — на велосипеде. ¦ najlepiej zwiedza się na rowerze. ¦ gezmenin en iyi yolu bisiklet.
+des dinosaures très gentils vivent à l’extérieur de la ville. ¦ за городом живут очень добрые динозавры. ¦ za miastem żyją bardzo miłe dinozaury. ¦ şehrin dışında çok iyi kalpli dinozorlar yaşıyor.
+un long cou dépasse des arbres, là-bas, en dehors de la ville. ¦ вон там, за городом, над деревьями торчит длинная шея. ¦ tam, za miastem, nad drzewami wystaje długa szyja. ¦ şurada, şehrin dışında, ağaçların üstünde uzun bir boyun görünüyor.
+J’ai vu un dinosaure hier, en dehors de la ville ! Il m’a souri, je te jure. ¦ Вчера я видел динозавра за городом! Он мне улыбнулся, честное слово. ¦ Wczoraj widziałem dinozaura za miastem! Uśmiechnął się do mnie, przysięgam. ¦ Dün şehrin dışında bir dinozor gördüm! Bana gülümsedi, yemin ederim.
+J’ai fait le tour de la ville à vélo ce matin. Essaie, c’est génial ! ¦ Сегодня утром я объехал город на велосипеде. Попробуй, это здорово! ¦ Dziś rano objechałem miasto rowerem. Spróbuj, jest super! ¦ Bu sabah bisikletle şehri dolaştım. Dene, harika!
+le drone dort dans une petite ruelle. ¦ дрон спит в маленьком переулке. ¦ dron śpi w małej uliczce. ¦ drone küçük bir ara sokakta uyuyor.
+il faut fouiller les ruelles pour trouver le drone. ¦ чтобы найти дрон, надо обыскать переулки. ¦ żeby znaleźć drona, trzeba przeszukać uliczki. ¦ drone’u bulmak için ara sokakları aramak gerek.
+la boutique de magie garde le secret du drone. ¦ магазин магии хранит тайну дрона. ¦ sklep z magią strzeże sekretu drona. ¦ sihir dükkânı drone’un sırrını saklıyor.
+le drone se pose même sur les toits. ¦ дрон садится даже на крыши. ¦ dron ląduje nawet na dachach. ¦ drone çatılara bile iniyor.
+le drone vole jusqu’aux dinosaures. ¦ дрон долетает до динозавров. ¦ dron dolatuje aż do dinozaurów. ¦ drone dinozorlara kadar uçuyor.
+le drone monte plus haut que les plus hautes tours. ¦ дрон поднимается выше самых высоких башен. ¦ dron wznosi się wyżej niż najwyższe wieże. ¦ drone en yüksek kulelerden daha yükseğe çıkıyor.
+le drone est parfait pour regarder décoller les fusées. ¦ с дрона отлично видно, как стартуют ракеты. ¦ z drona świetnie widać start rakiet. ¦ roketlerin kalkışını izlemek için drone birebir.
+ceux qui trouvent le drone gardent le secret. ¦ те, кто находит дрон, хранят секрет. ¦ ci, którzy znajdą drona, dochowują tajemnicy. ¦ drone’u bulanlar sırrı saklıyor.
+on peut monter à bord du drone, pour de vrai. ¦ на дрон и правда можно сесть. ¦ na drona naprawdę można wsiąść. ¦ drone’a gerçekten binebilirsin.
+Chut… Le drone, c’est notre secret à nous deux. ¦ Тсс… Дрон — это наш с тобой секрет. ¦ Ciii… Dron to nasz wspólny sekret. ¦ Şşş… Drone ikimizin sırrı.
+Un drone vient de passer au-dessus de ma tête ! Qui le pilotait ? ¦ Дрон только что пролетел у меня над головой! Кто им управлял? ¦ Dron właśnie przeleciał nad moją głową! Kto nim sterował? ¦ Az önce başımın üstünden bir drone geçti! Kim uçuruyordu?
+J’ai fouillé trois ruelles. Toujours pas de drone ! ¦ Я обыскал три переулка. Дрона всё нет! ¦ Przeszukałem trzy uliczki. Wciąż bez drona! ¦ Üç ara sokağı aradım. Hâlâ drone yok!
+Si tu trouves le drone, viens me le dire ! ¦ Если найдёшь дрон, приходи и скажи мне! ¦ Jeśli znajdziesz drona, przyjdź mi powiedzieć! ¦ Drone’u bulursan gelip bana söyle!
+Ma grande sœur a trouvé le drone. Elle ne veut pas me dire où ! ¦ Моя старшая сестра нашла дрон. Не хочет говорить где! ¦ Moja starsza siostra znalazła drona. Nie chce mi powiedzieć gdzie! ¦ Ablam drone’u buldu. Nerede olduğunu söylemiyor!
+Le drone ? Regarde bien entre les boutiques… Moi, je n’ai rien dit. ¦ Дрон? Посмотри хорошенько между магазинами… Я ничего не говорил. ¦ Dron? Popatrz dobrze między sklepami… Ja nic nie mówiłem. ¦ Drone mu? Dükkânların arasına iyi bak… Ben bir şey söylemedim.
+Psst ! Tu cherches le drone, toi aussi ? ¦ Тсс! Ты тоже ищешь дрон? ¦ Pst! Ty też szukasz drona? ¦ Pşt! Sen de mi drone arıyorsun?

@@ -746,6 +746,18 @@
   "l": "ja"
  },
  {
+  "t": "Добро пожаловать на борт! Пристегни ремень.",
+  "l": "ru"
+ },
+ {
+  "t": "Witaj na pokładzie! Zapnij pas.",
+  "l": "pl"
+ },
+ {
+  "t": "Hoş geldin! Kemerini bağla.",
+  "l": "tr"
+ },
+ {
   "t": "Five, four, three, two, one…",
   "l": "en"
  },
@@ -760,6 +772,18 @@
  {
   "t": "ご、よん、さん、に、いち…",
   "l": "ja"
+ },
+ {
+  "t": "Пять, четыре, три, два, один…",
+  "l": "ru"
+ },
+ {
+  "t": "Pięć, cztery, trzy, dwa, jeden…",
+  "l": "pl"
+ },
+ {
+  "t": "Beş, dört, üç, iki, bir…",
+  "l": "tr"
  },
  {
   "t": "Lift-off!",
@@ -778,6 +802,18 @@
   "l": "ja"
  },
  {
+  "t": "Старт!",
+  "l": "ru"
+ },
+ {
+  "t": "Start!",
+  "l": "pl"
+ },
+ {
+  "t": "Kalkış!",
+  "l": "tr"
+ },
+ {
   "t": "Engines off. You are weightless.",
   "l": "en"
  },
@@ -792,6 +828,18 @@
  {
   "t": "エンジン停止。無重力だよ。",
   "l": "ja"
+ },
+ {
+  "t": "Двигатели выключены. Ты в невесомости.",
+  "l": "ru"
+ },
+ {
+  "t": "Silniki wyłączone. Jesteś w stanie nieważkości.",
+  "l": "pl"
+ },
+ {
+  "t": "Motorlar kapandı. Ağırlıksızsın.",
+  "l": "tr"
  },
  {
   "t": "Look, Jupiter! It’s the biggest of all the planets.",
@@ -810,6 +858,18 @@
   "l": "ja"
  },
  {
+  "t": "Смотри, Юпитер! Это самая большая из всех планет.",
+  "l": "ru"
+ },
+ {
+  "t": "Patrz, Jowisz! To największa ze wszystkich planet.",
+  "l": "pl"
+ },
+ {
+  "t": "Bak, Jüpiter! Gezegenlerin en büyüğü.",
+  "l": "tr"
+ },
+ {
   "t": "And here is Saturn, with its beautiful rings.",
   "l": "en"
  },
@@ -824,6 +884,18 @@
  {
   "t": "そして土星。きれいな輪があるね。",
   "l": "ja"
+ },
+ {
+  "t": "А вот Сатурн со своими красивыми кольцами.",
+  "l": "ru"
+ },
+ {
+  "t": "A oto Saturn ze swoimi pięknymi pierścieniami.",
+  "l": "pl"
+ },
+ {
+  "t": "Ve işte Satürn, güzel halkalarıyla.",
+  "l": "tr"
  },
  {
   "t": "Over there, the red planet is Mars.",
@@ -842,6 +914,18 @@
   "l": "ja"
  },
  {
+  "t": "Вон там красная планета — это Марс.",
+  "l": "ru"
+ },
+ {
+  "t": "Tam ta czerwona planeta to Mars.",
+  "l": "pl"
+ },
+ {
+  "t": "Şuradaki kırmızı gezegen Mars.",
+  "l": "tr"
+ },
+ {
   "t": "Look, the Sun is rising.",
   "l": "en"
  },
@@ -856,6 +940,18 @@
  {
   "t": "見て、太陽がのぼるよ。",
   "l": "ja"
+ },
+ {
+  "t": "Смотри, Солнце встаёт.",
+  "l": "ru"
+ },
+ {
+  "t": "Patrz, Słońce wschodzi.",
+  "l": "pl"
+ },
+ {
+  "t": "Bak, Güneş doğuyor.",
+  "l": "tr"
  },
  {
   "t": "We’re braking to go home.",
@@ -874,6 +970,18 @@
   "l": "ja"
  },
  {
+  "t": "Тормозим, чтобы вернуться домой.",
+  "l": "ru"
+ },
+ {
+  "t": "Hamujemy, żeby wrócić do domu.",
+  "l": "pl"
+ },
+ {
+  "t": "Eve dönmek için frenliyoruz.",
+  "l": "tr"
+ },
+ {
   "t": "We’re entering the atmosphere. The air is burning all around us!",
   "l": "en"
  },
@@ -888,6 +996,18 @@
  {
   "t": "大気圏に入るよ。まわりの空気が燃えてる！",
   "l": "ja"
+ },
+ {
+  "t": "Входим в атмосферу. Воздух горит вокруг нас!",
+  "l": "ru"
+ },
+ {
+  "t": "Wchodzimy w atmosferę. Powietrze płonie wokół nas!",
+  "l": "pl"
+ },
+ {
+  "t": "Atmosfere giriyoruz. Hava çevremizde yanıyor!",
+  "l": "tr"
  },
  {
   "t": "We made it! Here is the blue sky.",
@@ -906,6 +1026,18 @@
   "l": "ja"
  },
  {
+  "t": "Получилось! Вот и синее небо.",
+  "l": "ru"
+ },
+ {
+  "t": "Udało się! Oto błękitne niebo.",
+  "l": "pl"
+ },
+ {
+  "t": "Başardık! İşte mavi gökyüzü.",
+  "l": "tr"
+ },
+ {
   "t": "Engines on again, for the landing.",
   "l": "en"
  },
@@ -920,6 +1052,18 @@
  {
   "t": "もう一度エンジンをつけて、着陸するよ。",
   "l": "ja"
+ },
+ {
+  "t": "Снова включаем двигатели, чтобы сесть.",
+  "l": "ru"
+ },
+ {
+  "t": "Znów włączamy silniki, żeby wylądować.",
+  "l": "pl"
+ },
+ {
+  "t": "İnmek için motorları tekrar çalıştırıyoruz.",
+  "l": "tr"
  },
  {
   "t": "Landed! Welcome back to Earth.",
@@ -938,6 +1082,18 @@
   "l": "ja"
  },
  {
+  "t": "Сели! С возвращением на Землю.",
+  "l": "ru"
+ },
+ {
+  "t": "Wylądowaliśmy! Witaj z powrotem na Ziemi.",
+  "l": "pl"
+ },
+ {
+  "t": "İndik! Dünya’ya hoş geldin.",
+  "l": "tr"
+ },
+ {
   "t": "Hop on! The bike slows down by itself near people. To get off, aim at the red button on the handlebar and press, whenever you like.",
   "l": "en"
  },
@@ -952,6 +1108,18 @@
  {
   "t": "しゅっぱつ！人の前では自転車が自分でゆっくりになるよ。おりたい時は、ハンドルの赤いボタンをねらって押してね。",
   "l": "ja"
+ },
+ {
+  "t": "В седло! Велосипед сам замедляется перед людьми. Чтобы слезть, наведись на красную кнопку на руле и нажми, когда захочешь.",
+  "l": "ru"
+ },
+ {
+  "t": "Na siodełko! Rower sam zwalnia przy ludziach. Żeby zsiąść, wyceluj w czerwony przycisk na kierownicy i naciśnij, kiedy chcesz.",
+  "l": "pl"
+ },
+ {
+  "t": "Hadi bin! Bisiklet insanların önünde kendiliğinden yavaşlar. İnmek için gidondaki kırmızı düğmeyi nişan al ve istediğin zaman bas.",
+  "l": "tr"
  },
  {
   "t": "Welcome to the pink car. It brakes by itself for people. To get out, aim at the orange EXIT button on the screen and press, whenever you like.",
@@ -970,6 +1138,18 @@
   "l": "ja"
  },
  {
+  "t": "Добро пожаловать в розовую машину. Она сама тормозит перед людьми. Чтобы выйти, наведись на оранжевую кнопку ВЫЙТИ на экране и нажми, когда захочешь.",
+  "l": "ru"
+ },
+ {
+  "t": "Witaj w różowym samochodzie. Sam hamuje przed ludźmi. Żeby wysiąść, wyceluj w pomarańczowy przycisk WYJDŹ na ekranie i naciśnij, kiedy chcesz.",
+  "l": "pl"
+ },
+ {
+  "t": "Pembe arabaya hoş geldin. İnsanların önünde kendiliğinden frenler. Çıkmak için ekrandaki turuncu ÇIK düğmesini nişan al ve istediğin zaman bas.",
+  "l": "tr"
+ },
+ {
   "t": "Careful! This ride goes very fast and very high. If it’s too much, aim at the big red button right in front of you and press: the ride stops at once. You can stop it whenever you like.",
   "l": "en"
  },
@@ -984,6 +1164,18 @@
  {
   "t": "注意！とても速くて高いよ。こわくなったら、目の前の大きな赤いボタンをねらって押せばすぐ止まるよ。いつでも止められるよ。",
   "l": "ja"
+ },
+ {
+  "t": "Внимание! Этот аттракцион очень быстрый и очень высокий. Если слишком сильно, наведись на большую красную кнопку прямо перед собой и нажми: поездка сразу остановится. Ты можешь остановить её когда угодно.",
+  "l": "ru"
+ },
+ {
+  "t": "Uwaga! Ta karuzela jedzie bardzo szybko i bardzo wysoko. Jeśli to za mocno, wyceluj w duży czerwony przycisk tuż przed tobą i naciśnij: przejażdżka od razu się zatrzyma. Możesz ją zatrzymać, kiedy chcesz.",
+  "l": "pl"
+ },
+ {
+  "t": "Dikkat! Bu tur çok hızlı ve çok yüksek. Fazla gelirse tam önündeki büyük kırmızı düğmeyi nişan al ve bas: tur hemen durur. İstediğin zaman durdurabilirsin.",
+  "l": "tr"
  },
  {
   "t": "Welcome to the Caterpillar, the gentle little ride. Two quiet laps. If you want to get off, aim at the red button in front of you and press.",
@@ -1002,6 +1194,18 @@
   "l": "ja"
  },
  {
+  "t": "Добро пожаловать на Гусеницу, маленький и совсем спокойный аттракцион. Два тихих круга. Если хочешь сойти, наведись на красную кнопку перед собой и нажми.",
+  "l": "ru"
+ },
+ {
+  "t": "Witaj na Gąsienicy, małej i łagodnej karuzeli. Dwa spokojne okrążenia. Jeśli chcesz wysiąść, wyceluj w czerwony przycisk przed tobą i naciśnij.",
+  "l": "pl"
+ },
+ {
+  "t": "Küçük ve yumuşak tur Tırtıl’a hoş geldin. İki sakin tur. İnmek istersen önündeki kırmızı düğmeyi nişan al ve bas.",
+  "l": "tr"
+ },
+ {
   "t": "Welcome aboard the drone. To get out, touch the screen in front of you: the drone lands by itself, gently. You can leave whenever you like.",
   "l": "en"
  },
@@ -1016,6 +1220,18 @@
  {
   "t": "ドローンへようこそ。出る時は目の前の画面をタッチすると、自分でそっと着陸するよ。いつでも出られるよ。",
   "l": "ja"
+ },
+ {
+  "t": "Добро пожаловать на борт дрона. Чтобы выйти, коснись экрана перед собой: дрон сам мягко сядет. Ты можешь выйти когда угодно.",
+  "l": "ru"
+ },
+ {
+  "t": "Witaj na pokładzie drona. Żeby wyjść, dotknij ekranu przed tobą: dron sam delikatnie wyląduje. Możesz wyjść, kiedy chcesz.",
+  "l": "pl"
+ },
+ {
+  "t": "Drone’a hoş geldin. Çıkmak için önündeki ekrana dokun: drone kendiliğinden yumuşakça iner. İstediğin zaman çıkabilirsin.",
+  "l": "tr"
  },
  {
   "t": "Here’s the drone! Get on board, then fly through the golden ring. The clock starts at the first ring.",
@@ -1034,6 +1250,18 @@
   "l": "ja"
  },
  {
+  "t": "Вот и дрон! Садись на борт и лети сквозь золотое кольцо. Отсчёт начнётся с первого кольца.",
+  "l": "ru"
+ },
+ {
+  "t": "Oto dron! Wsiądź na pokład i przeleć przez złote kółko. Czas rusza przy pierwszym kółku.",
+  "l": "pl"
+ },
+ {
+  "t": "İşte drone! Bin ve altın halkanın içinden uç. Kronometre ilk halkada başlar.",
+  "l": "tr"
+ },
+ {
   "t": "Police! One moment, please.",
   "l": "en"
  },
@@ -1048,6 +1276,18 @@
  {
   "t": "警察です！ちょっと待ってね。",
   "l": "ja"
+ },
+ {
+  "t": "Полиция! Минутку, пожалуйста.",
+  "l": "ru"
+ },
+ {
+  "t": "Policja! Chwileczkę, proszę.",
+  "l": "pl"
+ },
+ {
+  "t": "Polis! Bir saniye, lütfen.",
+  "l": "tr"
  },
  {
   "t": "You’re skating! Push forward to pick up speed, and turn gently. To leave, go back to the entrance or press get off.",
@@ -1066,6 +1306,18 @@
   "l": "ja"
  },
  {
+  "t": "Ты катаешься! Толкай вперёд, чтобы набрать скорость, и поворачивай мягко. Чтобы выйти, вернись ко входу или нажми «сойти».",
+  "l": "ru"
+ },
+ {
+  "t": "Jeździsz! Pchnij do przodu, żeby nabrać prędkości, i skręcaj delikatnie. Żeby wyjść, wróć do wejścia albo naciśnij wysiądź.",
+  "l": "pl"
+ },
+ {
+  "t": "Kayıyorsun! Hızlanmak için öne it ve yumuşak dön. Çıkmak için girişe dön ya da in’e bas.",
+  "l": "tr"
+ },
+ {
   "t": "Bravo! New record!",
   "l": "en"
  },
@@ -1080,6 +1332,18 @@
  {
   "t": "すごい！新記録！",
   "l": "ja"
+ },
+ {
+  "t": "Молодец! Новый рекорд!",
+  "l": "ru"
+ },
+ {
+  "t": "Brawo! Nowy rekord!",
+  "l": "pl"
+ },
+ {
+  "t": "Bravo! Yeni rekor!",
+  "l": "tr"
  },
  {
   "t": "Bravo! You finished the rings.",
@@ -1098,6 +1362,18 @@
   "l": "ja"
  },
  {
+  "t": "Молодец! Ты прошёл все кольца.",
+  "l": "ru"
+ },
+ {
+  "t": "Brawo! Skończyłeś kółka.",
+  "l": "pl"
+ },
+ {
+  "t": "Bravo! Halkaları bitirdin.",
+  "l": "tr"
+ },
+ {
   "t": "Downtown",
   "l": "en"
  },
@@ -1112,6 +1388,18 @@
  {
   "t": "街の中心",
   "l": "ja"
+ },
+ {
+  "t": "Центр Города",
+  "l": "ru"
+ },
+ {
+  "t": "Centrum",
+  "l": "pl"
+ },
+ {
+  "t": "Şehir Merkezi",
+  "l": "tr"
  },
  {
   "t": "Direct to: Downtown",
@@ -1130,6 +1418,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Центр Города",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Centrum",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Şehir Merkezi",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: Downtown",
   "l": "en"
  },
@@ -1144,6 +1444,18 @@
  {
   "t": "つぎの電車は街の中心まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Центр Города",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Centrum",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Şehir Merkezi",
+  "l": "tr"
  },
  {
   "t": "Winter Garden",
@@ -1162,6 +1474,18 @@
   "l": "ja"
  },
  {
+  "t": "Зимний Сад",
+  "l": "ru"
+ },
+ {
+  "t": "Ogród Zimowy",
+  "l": "pl"
+ },
+ {
+  "t": "Kış Bahçesi",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: Winter Garden",
   "l": "en"
  },
@@ -1176,6 +1500,18 @@
  {
   "t": "冬の庭園まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Зимний Сад",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Ogród Zimowy",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Kış Bahçesi",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: Winter Garden",
@@ -1194,6 +1530,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Зимний Сад",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Ogród Zimowy",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Kış Bahçesi",
+  "l": "tr"
+ },
+ {
   "t": "The Hospital",
   "l": "en"
  },
@@ -1208,6 +1556,18 @@
  {
   "t": "病院",
   "l": "ja"
+ },
+ {
+  "t": "Больница",
+  "l": "ru"
+ },
+ {
+  "t": "Szpital",
+  "l": "pl"
+ },
+ {
+  "t": "Hastane",
+  "l": "tr"
  },
  {
   "t": "Direct to: The Hospital",
@@ -1226,6 +1586,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Больница",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Szpital",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Hastane",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: The Hospital",
   "l": "en"
  },
@@ -1240,6 +1612,18 @@
  {
   "t": "つぎの電車は病院まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Больница",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Szpital",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Hastane",
+  "l": "tr"
  },
  {
   "t": "Roller Coaster",
@@ -1258,6 +1642,18 @@
   "l": "ja"
  },
  {
+  "t": "Американские Горки",
+  "l": "ru"
+ },
+ {
+  "t": "Kolejka Górska",
+  "l": "pl"
+ },
+ {
+  "t": "Hız Treni",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: Roller Coaster",
   "l": "en"
  },
@@ -1272,6 +1668,18 @@
  {
   "t": "ジェットコースターまで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Американские Горки",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Kolejka Górska",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Hız Treni",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: Roller Coaster",
@@ -1290,6 +1698,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Американские Горки",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Kolejka Górska",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Hız Treni",
+  "l": "tr"
+ },
+ {
   "t": "Dino Valley",
   "l": "en"
  },
@@ -1304,6 +1724,18 @@
  {
   "t": "恐竜の谷",
   "l": "ja"
+ },
+ {
+  "t": "Долина Динозавров",
+  "l": "ru"
+ },
+ {
+  "t": "Dolina Dinozaurów",
+  "l": "pl"
+ },
+ {
+  "t": "Dinozor Vadisi",
+  "l": "tr"
  },
  {
   "t": "Direct to: Dino Valley",
@@ -1322,6 +1754,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Долина Динозавров",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Dolina Dinozaurów",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Dinozor Vadisi",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: Dino Valley",
   "l": "en"
  },
@@ -1336,6 +1780,18 @@
  {
   "t": "つぎの電車は恐竜の谷まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Долина Динозавров",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Dolina Dinozaurów",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Dinozor Vadisi",
+  "l": "tr"
  },
  {
   "t": "The Campsite",
@@ -1354,6 +1810,18 @@
   "l": "ja"
  },
  {
+  "t": "Кемпинг",
+  "l": "ru"
+ },
+ {
+  "t": "Kemping",
+  "l": "pl"
+ },
+ {
+  "t": "Kamp Yeri",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: The Campsite",
   "l": "en"
  },
@@ -1368,6 +1836,18 @@
  {
   "t": "キャンプ場まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Кемпинг",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Kemping",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Kamp Yeri",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: The Campsite",
@@ -1386,6 +1866,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Кемпинг",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Kemping",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Kamp Yeri",
+  "l": "tr"
+ },
+ {
   "t": "Bandstand Park",
   "l": "en"
  },
@@ -1400,6 +1892,18 @@
  {
   "t": "あずまや公園",
   "l": "ja"
+ },
+ {
+  "t": "Парк с Беседкой",
+  "l": "ru"
+ },
+ {
+  "t": "Park z Altaną",
+  "l": "pl"
+ },
+ {
+  "t": "Çardak Parkı",
+  "l": "tr"
  },
  {
   "t": "Direct to: Bandstand Park",
@@ -1418,6 +1922,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Парк с Беседкой",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Park z Altaną",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Çardak Parkı",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: Bandstand Park",
   "l": "en"
  },
@@ -1432,6 +1948,18 @@
  {
   "t": "つぎの電車はあずまや公園まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Парк с Беседкой",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Park z Altaną",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Çardak Parkı",
+  "l": "tr"
  },
  {
   "t": "The Great Bridge",
@@ -1450,6 +1978,18 @@
   "l": "ja"
  },
  {
+  "t": "Большой Мост",
+  "l": "ru"
+ },
+ {
+  "t": "Wielki Most",
+  "l": "pl"
+ },
+ {
+  "t": "Büyük Köprü",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: The Great Bridge",
   "l": "en"
  },
@@ -1464,6 +2004,18 @@
  {
   "t": "大きな橋まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Большой Мост",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Wielki Most",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Büyük Köprü",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: The Great Bridge",
@@ -1482,6 +2034,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Большой Мост",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Wielki Most",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Büyük Köprü",
+  "l": "tr"
+ },
+ {
   "t": "The Waterfall",
   "l": "en"
  },
@@ -1496,6 +2060,18 @@
  {
   "t": "滝",
   "l": "ja"
+ },
+ {
+  "t": "Водопад",
+  "l": "ru"
+ },
+ {
+  "t": "Wodospad",
+  "l": "pl"
+ },
+ {
+  "t": "Şelale",
+  "l": "tr"
  },
  {
   "t": "Direct to: The Waterfall",
@@ -1514,6 +2090,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Водопад",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Wodospad",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Şelale",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: The Waterfall",
   "l": "en"
  },
@@ -1528,6 +2116,18 @@
  {
   "t": "つぎの電車は滝まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Водопад",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Wodospad",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Şelale",
+  "l": "tr"
  },
  {
   "t": "The Lookout",
@@ -1546,6 +2146,18 @@
   "l": "ja"
  },
  {
+  "t": "Смотровая",
+  "l": "ru"
+ },
+ {
+  "t": "Punkt Widokowy",
+  "l": "pl"
+ },
+ {
+  "t": "Seyir Terası",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: The Lookout",
   "l": "en"
  },
@@ -1560,6 +2172,18 @@
  {
   "t": "展望台まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Смотровая",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Punkt Widokowy",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Seyir Terası",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: The Lookout",
@@ -1578,6 +2202,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Смотровая",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Punkt Widokowy",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Seyir Terası",
+  "l": "tr"
+ },
+ {
   "t": "The Airport",
   "l": "en"
  },
@@ -1592,6 +2228,18 @@
  {
   "t": "空港",
   "l": "ja"
+ },
+ {
+  "t": "Аэропорт",
+  "l": "ru"
+ },
+ {
+  "t": "Lotnisko",
+  "l": "pl"
+ },
+ {
+  "t": "Havalimanı",
+  "l": "tr"
  },
  {
   "t": "Direct to: The Airport",
@@ -1610,6 +2258,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Аэропорт",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Lotnisko",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Havalimanı",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: The Airport",
   "l": "en"
  },
@@ -1624,6 +2284,18 @@
  {
   "t": "つぎの電車は空港まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Аэропорт",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Lotnisko",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Havalimanı",
+  "l": "tr"
  },
  {
   "t": "Space Base",
@@ -1642,6 +2314,18 @@
   "l": "ja"
  },
  {
+  "t": "Космическая База",
+  "l": "ru"
+ },
+ {
+  "t": "Baza Kosmiczna",
+  "l": "pl"
+ },
+ {
+  "t": "Uzay Üssü",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: Space Base",
   "l": "en"
  },
@@ -1656,6 +2340,18 @@
  {
   "t": "宇宙基地まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Космическая База",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Baza Kosmiczna",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Uzay Üssü",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: Space Base",
@@ -1674,6 +2370,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Космическая База",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Baza Kosmiczna",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Uzay Üssü",
+  "l": "tr"
+ },
+ {
   "t": "Aquarium",
   "l": "en"
  },
@@ -1688,6 +2396,18 @@
  {
   "t": "水族館",
   "l": "ja"
+ },
+ {
+  "t": "Аквариум",
+  "l": "ru"
+ },
+ {
+  "t": "Akwarium",
+  "l": "pl"
+ },
+ {
+  "t": "Akvaryum",
+  "l": "tr"
  },
  {
   "t": "Direct to: Aquarium",
@@ -1706,6 +2426,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Аквариум",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Akwarium",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Akvaryum",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: Aquarium",
   "l": "en"
  },
@@ -1720,6 +2452,18 @@
  {
   "t": "つぎの電車は水族館まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Аквариум",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Akwarium",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Akvaryum",
+  "l": "tr"
  },
  {
   "t": "Cinema Square",
@@ -1738,6 +2482,18 @@
   "l": "ja"
  },
  {
+  "t": "Киноплощадь",
+  "l": "ru"
+ },
+ {
+  "t": "Plac Kinowy",
+  "l": "pl"
+ },
+ {
+  "t": "Sinema Meydanı",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: Cinema Square",
   "l": "en"
  },
@@ -1752,6 +2508,18 @@
  {
   "t": "映画広場まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Киноплощадь",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Plac Kinowy",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Sinema Meydanı",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: Cinema Square",
@@ -1770,6 +2538,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Киноплощадь",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Plac Kinowy",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Sinema Meydanı",
+  "l": "tr"
+ },
+ {
   "t": "The Windmill",
   "l": "en"
  },
@@ -1784,6 +2564,18 @@
  {
   "t": "風車",
   "l": "ja"
+ },
+ {
+  "t": "Мельница",
+  "l": "ru"
+ },
+ {
+  "t": "Wiatrak",
+  "l": "pl"
+ },
+ {
+  "t": "Yel Değirmeni",
+  "l": "tr"
  },
  {
   "t": "Direct to: The Windmill",
@@ -1802,6 +2594,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Мельница",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Wiatrak",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Yel Değirmeni",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: The Windmill",
   "l": "en"
  },
@@ -1816,6 +2620,18 @@
  {
   "t": "つぎの電車は風車まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Мельница",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Wiatrak",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Yel Değirmeni",
+  "l": "tr"
  },
  {
   "t": "The Farm",
@@ -1834,6 +2650,18 @@
   "l": "ja"
  },
  {
+  "t": "Ферма",
+  "l": "ru"
+ },
+ {
+  "t": "Gospodarstwo",
+  "l": "pl"
+ },
+ {
+  "t": "Çiftlik",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: The Farm",
   "l": "en"
  },
@@ -1848,6 +2676,18 @@
  {
   "t": "農場まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Ферма",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Gospodarstwo",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Çiftlik",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: The Farm",
@@ -1866,6 +2706,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Ферма",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Gospodarstwo",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Çiftlik",
+  "l": "tr"
+ },
+ {
   "t": "Lighthouse Lake",
   "l": "en"
  },
@@ -1880,6 +2732,18 @@
  {
   "t": "灯台の湖",
   "l": "ja"
+ },
+ {
+  "t": "Озеро у Маяка",
+  "l": "ru"
+ },
+ {
+  "t": "Jezioro Latarni",
+  "l": "pl"
+ },
+ {
+  "t": "Deniz Feneri Gölü",
+  "l": "tr"
  },
  {
   "t": "Direct to: Lighthouse Lake",
@@ -1898,6 +2762,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Озеро у Маяка",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Jezioro Latarni",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Deniz Feneri Gölü",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: Lighthouse Lake",
   "l": "en"
  },
@@ -1912,6 +2788,18 @@
  {
   "t": "つぎの電車は灯台の湖まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Озеро у Маяка",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Jezioro Latarni",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Deniz Feneri Gölü",
+  "l": "tr"
  },
  {
   "t": "White Peak",
@@ -1930,6 +2818,18 @@
   "l": "ja"
  },
  {
+  "t": "Белая Вершина",
+  "l": "ru"
+ },
+ {
+  "t": "Biały Szczyt",
+  "l": "pl"
+ },
+ {
+  "t": "Beyaz Zirve",
+  "l": "tr"
+ },
+ {
   "t": "Direct to: White Peak",
   "l": "en"
  },
@@ -1944,6 +2844,18 @@
  {
   "t": "白い峰まで直行",
   "l": "ja"
+ },
+ {
+  "t": "Прямо до: Белая Вершина",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Biały Szczyt",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Beyaz Zirve",
+  "l": "tr"
  },
  {
   "t": "The next train goes straight to: White Peak",
@@ -1962,6 +2874,18 @@
   "l": "ja"
  },
  {
+  "t": "Следующий поезд идёт прямо до: Белая Вершина",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Biały Szczyt",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Beyaz Zirve",
+  "l": "tr"
+ },
+ {
   "t": "The Manor",
   "l": "en"
  },
@@ -1976,6 +2900,18 @@
  {
   "t": "おばけ屋敷",
   "l": "ja"
+ },
+ {
+  "t": "Усадьба",
+  "l": "ru"
+ },
+ {
+  "t": "Dwór",
+  "l": "pl"
+ },
+ {
+  "t": "Konak",
+  "l": "tr"
  },
  {
   "t": "Direct to: The Manor",
@@ -1994,6 +2930,18 @@
   "l": "ja"
  },
  {
+  "t": "Прямо до: Усадьба",
+  "l": "ru"
+ },
+ {
+  "t": "Prosto do: Dwór",
+  "l": "pl"
+ },
+ {
+  "t": "Doğruca: Konak",
+  "l": "tr"
+ },
+ {
   "t": "The next train goes straight to: The Manor",
   "l": "en"
  },
@@ -2008,6 +2956,18 @@
  {
   "t": "つぎの電車はおばけ屋敷まで直行です",
   "l": "ja"
+ },
+ {
+  "t": "Следующий поезд идёт прямо до: Усадьба",
+  "l": "ru"
+ },
+ {
+  "t": "Następny pociąg jedzie prosto do: Dwór",
+  "l": "pl"
+ },
+ {
+  "t": "Sonraki tren doğruca şuraya gidiyor: Konak",
+  "l": "tr"
  },
  {
   "t": "The two boosters let go. Watch them leave!",
@@ -2026,6 +2986,18 @@
   "l": "ja"
  },
  {
+  "t": "Два ускорителя отделяются. Смотри, как они улетают!",
+  "l": "ru"
+ },
+ {
+  "t": "Dwa boostery się odczepiają. Patrz, jak odlatują!",
+  "l": "pl"
+ },
+ {
+  "t": "İki roket ayrılıyor. Gidişlerini izle!",
+  "l": "tr"
+ },
+ {
   "t": "A little satellite sets off, and opens its wings to the sun!",
   "l": "en"
  },
@@ -2040,6 +3012,18 @@
  {
   "t": "小さな人工衛星が旅立って、太陽に羽を広げるよ！",
   "l": "ja"
+ },
+ {
+  "t": "Маленький спутник улетает и раскрывает крылья к солнцу!",
+  "l": "ru"
+ },
+ {
+  "t": "Mały satelita odlatuje i otwiera skrzydła do słońca!",
+  "l": "pl"
+ },
+ {
+  "t": "Küçük bir uydu yola çıkıyor ve kanatlarını güneşe açıyor!",
+  "l": "tr"
  },
  {
   "t": "The worlds",
@@ -5050,6 +6034,18 @@
   "l": "ja"
  },
  {
+  "t": "Каноэ",
+  "l": "ru"
+ },
+ {
+  "t": "Kajak",
+  "l": "pl"
+ },
+ {
+  "t": "Kano",
+  "l": "tr"
+ },
+ {
   "t": "The cart",
   "l": "en"
  },
@@ -5866,6 +6862,18 @@
   "l": "ja"
  },
  {
+  "t": "сотни",
+  "l": "ru"
+ },
+ {
+  "t": "setki",
+  "l": "pl"
+ },
+ {
+  "t": "yüzler",
+  "l": "tr"
+ },
+ {
   "t": "ones",
   "l": "en"
  },
@@ -5880,6 +6888,18 @@
  {
   "t": "一の位",
   "l": "ja"
+ },
+ {
+  "t": "единицы",
+  "l": "ru"
+ },
+ {
+  "t": "jedności",
+  "l": "pl"
+ },
+ {
+  "t": "birler",
+  "l": "tr"
  },
  {
   "t": "Write one digit for each place.",
@@ -8186,6 +9206,18 @@
   "l": "ja"
  },
  {
+  "t": "Близнецы числа",
+  "l": "ru"
+ },
+ {
+  "t": "Bliźniaki ułamka",
+  "l": "pl"
+ },
+ {
+  "t": "Şunun ikizleri:",
+  "l": "tr"
+ },
+ {
   "t": "Catch all the equal fractions.",
   "l": "en"
  },
@@ -8282,6 +9314,18 @@
   "l": "ja"
  },
  {
+  "t": "Башня из блинчиков",
+  "l": "ru"
+ },
+ {
+  "t": "Wieża z naleśników",
+  "l": "pl"
+ },
+ {
+  "t": "Krep kulesi",
+  "l": "tr"
+ },
+ {
   "t": "Pizza to order",
   "l": "en"
  },
@@ -8296,6 +9340,18 @@
  {
   "t": "注文ピザ",
   "l": "ja"
+ },
+ {
+  "t": "Пицца на заказ",
+  "l": "ru"
+ },
+ {
+  "t": "Pizza na zamówienie",
+  "l": "pl"
+ },
+ {
+  "t": "Siparişle pizza",
+  "l": "tr"
  },
  {
   "t": "The twin books",
@@ -8314,6 +9370,18 @@
   "l": "ja"
  },
  {
+  "t": "Книги-близнецы",
+  "l": "ru"
+ },
+ {
+  "t": "Bliźniacze książki",
+  "l": "pl"
+ },
+ {
+  "t": "İkiz kitaplar",
+  "l": "tr"
+ },
+ {
   "t": "The neighbourhood DJ",
   "l": "en"
  },
@@ -8328,6 +9396,18 @@
  {
   "t": "街のDJ",
   "l": "ja"
+ },
+ {
+  "t": "Диджей квартала",
+  "l": "ru"
+ },
+ {
+  "t": "DJ z osiedla",
+  "l": "pl"
+ },
+ {
+  "t": "Mahallenin DJ’i",
+  "l": "tr"
  },
  {
   "t": "The bouquet",
@@ -8346,6 +9426,18 @@
   "l": "ja"
  },
  {
+  "t": "Букет",
+  "l": "ru"
+ },
+ {
+  "t": "Bukiet",
+  "l": "pl"
+ },
+ {
+  "t": "Buket",
+  "l": "tr"
+ },
+ {
   "t": "You hold the scissors",
   "l": "en"
  },
@@ -8360,6 +9452,18 @@
  {
   "t": "ハサミはきみに",
   "l": "ja"
+ },
+ {
+  "t": "Ножницы в твоих руках",
+  "l": "ru"
+ },
+ {
+  "t": "Nożyczki w twoich rękach",
+  "l": "pl"
+ },
+ {
+  "t": "Makas sende",
+  "l": "tr"
  },
  {
   "t": "The lift attendant",
@@ -8378,6 +9482,18 @@
   "l": "ja"
  },
  {
+  "t": "Лифтёр",
+  "l": "ru"
+ },
+ {
+  "t": "Windziarz",
+  "l": "pl"
+ },
+ {
+  "t": "Asansör görevlisi",
+  "l": "tr"
+ },
+ {
   "t": "The ring tower",
   "l": "en"
  },
@@ -8392,6 +9508,18 @@
  {
   "t": "リングタワー",
   "l": "ja"
+ },
+ {
+  "t": "Башня из колец",
+  "l": "ru"
+ },
+ {
+  "t": "Wieża z kółek",
+  "l": "pl"
+ },
+ {
+  "t": "Halka kulesi",
+  "l": "tr"
  },
  {
   "t": "The giant cone",
@@ -8410,6 +9538,18 @@
   "l": "ja"
  },
  {
+  "t": "Гигантский рожок",
+  "l": "ru"
+ },
+ {
+  "t": "Olbrzymi rożek",
+  "l": "pl"
+ },
+ {
+  "t": "Dev külah",
+  "l": "tr"
+ },
+ {
   "t": "The museum’s treasures",
   "l": "en"
  },
@@ -8424,6 +9564,18 @@
  {
   "t": "博物館の宝物",
   "l": "ja"
+ },
+ {
+  "t": "Сокровища музея",
+  "l": "ru"
+ },
+ {
+  "t": "Skarby muzeum",
+  "l": "pl"
+ },
+ {
+  "t": "Müzenin hazineleri",
+  "l": "tr"
  },
  {
   "t": "The fishes’ meal",
@@ -8442,6 +9594,18 @@
   "l": "ja"
  },
  {
+  "t": "Обед для рыбок",
+  "l": "ru"
+ },
+ {
+  "t": "Posiłek dla rybek",
+  "l": "pl"
+ },
+ {
+  "t": "Balıkların yemeği",
+  "l": "tr"
+ },
+ {
   "t": "Your turn to bowl!",
   "l": "en"
  },
@@ -8456,6 +9620,18 @@
  {
   "t": "きみの番だ！",
   "l": "ja"
+ },
+ {
+  "t": "Твоя очередь бросать!",
+  "l": "ru"
+ },
+ {
+  "t": "Twoja kolej rzucać!",
+  "l": "pl"
+ },
+ {
+  "t": "Atma sırası sende!",
+  "l": "tr"
  },
  {
   "t": "The box of chocolates",
@@ -8474,6 +9650,18 @@
   "l": "ja"
  },
  {
+  "t": "Коробка конфет",
+  "l": "ru"
+ },
+ {
+  "t": "Pudełko czekoladek",
+  "l": "pl"
+ },
+ {
+  "t": "Çikolata kutusu",
+  "l": "tr"
+ },
+ {
   "t": "Fetch!",
   "l": "en"
  },
@@ -8488,6 +9676,18 @@
  {
   "t": "とっておいで！",
   "l": "ja"
+ },
+ {
+  "t": "Апорт!",
+  "l": "ru"
+ },
+ {
+  "t": "Aport!",
+  "l": "pl"
+ },
+ {
+  "t": "Getir bakalım!",
+  "l": "tr"
  },
  {
   "t": "Fire! Call the firemen!",
@@ -8506,6 +9706,18 @@
   "l": "ja"
  },
  {
+  "t": "Пожар, зовите пожарных!",
+  "l": "ru"
+ },
+ {
+  "t": "Pali się, wołajcie straż!",
+  "l": "pl"
+ },
+ {
+  "t": "Yangın var, itfaiye!",
+  "l": "tr"
+ },
+ {
   "t": "The melody of the bells",
   "l": "en"
  },
@@ -8520,6 +9732,18 @@
  {
   "t": "ベルのメロディー",
   "l": "ja"
+ },
+ {
+  "t": "Мелодия колокольчиков",
+  "l": "ru"
+ },
+ {
+  "t": "Melodia dzwonków",
+  "l": "pl"
+ },
+ {
+  "t": "Çanların ezgisi",
+  "l": "tr"
  },
  {
   "t": "The butterfly ballet",
@@ -8538,6 +9762,18 @@
   "l": "ja"
  },
  {
+  "t": "Балет бабочек",
+  "l": "ru"
+ },
+ {
+  "t": "Balet motyli",
+  "l": "pl"
+ },
+ {
+  "t": "Kelebeklerin balesi",
+  "l": "tr"
+ },
+ {
   "t": "Sorting the presents",
   "l": "en"
  },
@@ -8552,6 +9788,18 @@
  {
   "t": "プレゼント分け",
   "l": "ja"
+ },
+ {
+  "t": "Разбор подарков",
+  "l": "ru"
+ },
+ {
+  "t": "Sortowanie prezentów",
+  "l": "pl"
+ },
+ {
+  "t": "Hediyeleri ayırma",
+  "l": "tr"
  },
  {
   "t": "Penalty shots",
@@ -8570,6 +9818,18 @@
   "l": "ja"
  },
  {
+  "t": "Пенальти",
+  "l": "ru"
+ },
+ {
+  "t": "Rzuty karne",
+  "l": "pl"
+ },
+ {
+  "t": "Penaltı atışları",
+  "l": "tr"
+ },
+ {
   "t": "Taffy on the snow",
   "l": "en"
  },
@@ -8584,6 +9844,18 @@
  {
   "t": "雪の上のメープル",
   "l": "ja"
+ },
+ {
+  "t": "Тянучка на снегу",
+  "l": "ru"
+ },
+ {
+  "t": "Ciągutka na śniegu",
+  "l": "pl"
+ },
+ {
+  "t": "Karın üstünde şeker",
+  "l": "tr"
  },
  {
   "t": "The hole of the stars",
@@ -8602,6 +9874,18 @@
   "l": "ja"
  },
  {
+  "t": "Звёздная лунка",
+  "l": "ru"
+ },
+ {
+  "t": "Dołek gwiazd",
+  "l": "pl"
+ },
+ {
+  "t": "Yıldızların deliği",
+  "l": "tr"
+ },
+ {
   "t": "Your canvas",
   "l": "en"
  },
@@ -8616,6 +9900,18 @@
  {
   "t": "きみのキャンバス",
   "l": "ja"
+ },
+ {
+  "t": "Твой холст",
+  "l": "ru"
+ },
+ {
+  "t": "Twoje płótno",
+  "l": "pl"
+ },
+ {
+  "t": "Senin tuvalin",
+  "l": "tr"
  },
  {
   "t": "The layer cake",
@@ -8634,6 +9930,18 @@
   "l": "ja"
  },
  {
+  "t": "Торт в несколько слоёв",
+  "l": "ru"
+ },
+ {
+  "t": "Tort piętrowy",
+  "l": "pl"
+ },
+ {
+  "t": "Katlı pasta",
+  "l": "tr"
+ },
+ {
   "t": "The trick of the cups",
   "l": "en"
  },
@@ -8648,6 +9956,18 @@
  {
   "t": "カップのマジック",
   "l": "ja"
+ },
+ {
+  "t": "Фокус со стаканчиками",
+  "l": "ru"
+ },
+ {
+  "t": "Sztuczka z kubkami",
+  "l": "pl"
+ },
+ {
+  "t": "Bardak numarası",
+  "l": "tr"
  },
  {
   "t": "The puppets’ dance",
@@ -8666,6 +9986,18 @@
   "l": "ja"
  },
  {
+  "t": "Танец марионеток",
+  "l": "ru"
+ },
+ {
+  "t": "Taniec pajacyków",
+  "l": "pl"
+ },
+ {
+  "t": "Kuklaların dansı",
+  "l": "tr"
+ },
+ {
   "t": "Duck fishing",
   "l": "en"
  },
@@ -8680,6 +10012,18 @@
  {
   "t": "アヒルつり",
   "l": "ja"
+ },
+ {
+  "t": "Ловля уточек",
+  "l": "ru"
+ },
+ {
+  "t": "Łowienie kaczek",
+  "l": "pl"
+ },
+ {
+  "t": "Ördek avı",
+  "l": "tr"
  },
  {
   "t": "To the top",
@@ -8698,6 +10042,18 @@
   "l": "ja"
  },
  {
+  "t": "До самой вершины",
+  "l": "ru"
+ },
+ {
+  "t": "Aż na szczyt",
+  "l": "pl"
+ },
+ {
+  "t": "Zirveye kadar",
+  "l": "tr"
+ },
+ {
   "t": "Make your train",
   "l": "en"
  },
@@ -8712,6 +10068,18 @@
  {
   "t": "列車をつなごう",
   "l": "ja"
+ },
+ {
+  "t": "Собери свой поезд",
+  "l": "ru"
+ },
+ {
+  "t": "Ułóż swój pociąg",
+  "l": "pl"
+ },
+ {
+  "t": "Kendi trenini kur",
+  "l": "tr"
  },
  {
   "t": "Four in a row",
@@ -8730,6 +10098,18 @@
   "l": "ja"
  },
  {
+  "t": "Четыре в ряд",
+  "l": "ru"
+ },
+ {
+  "t": "Czwórki",
+  "l": "pl"
+ },
+ {
+  "t": "Dört Sıra",
+  "l": "tr"
+ },
+ {
   "t": "The first-aid kit",
   "l": "en"
  },
@@ -8744,6 +10124,18 @@
  {
   "t": "救急箱",
   "l": "ja"
+ },
+ {
+  "t": "Аптечка",
+  "l": "ru"
+ },
+ {
+  "t": "Apteczka",
+  "l": "pl"
+ },
+ {
+  "t": "İlk yardım çantası",
+  "l": "tr"
  },
  {
   "t": "The chef’s platter",
@@ -8762,6 +10154,18 @@
   "l": "ja"
  },
  {
+  "t": "Поднос повара",
+  "l": "ru"
+ },
+ {
+  "t": "Taca szefa kuchni",
+  "l": "pl"
+ },
+ {
+  "t": "Şefin tabağı",
+  "l": "tr"
+ },
+ {
   "t": "The colour chemist",
   "l": "en"
  },
@@ -8776,6 +10180,18 @@
  {
   "t": "色の化学者",
   "l": "ja"
+ },
+ {
+  "t": "Химик цветов",
+  "l": "ru"
+ },
+ {
+  "t": "Chemik kolorów",
+  "l": "pl"
+ },
+ {
+  "t": "Renk kimyageri",
+  "l": "tr"
  },
  {
   "t": "What time is it?",
@@ -8794,6 +10210,18 @@
   "l": "ja"
  },
  {
+  "t": "Который час?",
+  "l": "ru"
+ },
+ {
+  "t": "Która godzina?",
+  "l": "pl"
+ },
+ {
+  "t": "Saat kaç?",
+  "l": "tr"
+ },
+ {
   "t": "Sorting the mail",
   "l": "en"
  },
@@ -8808,6 +10236,18 @@
  {
   "t": "郵便の仕分け",
   "l": "ja"
+ },
+ {
+  "t": "Разбор почты",
+  "l": "ru"
+ },
+ {
+  "t": "Sortowanie poczty",
+  "l": "pl"
+ },
+ {
+  "t": "Postayı ayırma",
+  "l": "tr"
  },
  {
   "t": "Present the weather",
@@ -8826,6 +10266,18 @@
   "l": "ja"
  },
  {
+  "t": "Расскажи о погоде",
+  "l": "ru"
+ },
+ {
+  "t": "Przedstaw pogodę",
+  "l": "pl"
+ },
+ {
+  "t": "Hava durumunu sun",
+  "l": "tr"
+ },
+ {
   "t": "The heart’s rhythm",
   "l": "en"
  },
@@ -8840,6 +10292,18 @@
  {
   "t": "心臓のリズム",
   "l": "ja"
+ },
+ {
+  "t": "Ритм сердца",
+  "l": "ru"
+ },
+ {
+  "t": "Rytm serca",
+  "l": "pl"
+ },
+ {
+  "t": "Kalbin ritmi",
+  "l": "tr"
  },
  {
   "t": "The customer’s coffee",
@@ -8858,6 +10322,18 @@
   "l": "ja"
  },
  {
+  "t": "Кофе для гостя",
+  "l": "ru"
+ },
+ {
+  "t": "Kawa dla klienta",
+  "l": "pl"
+ },
+ {
+  "t": "Müşterinin kahvesi",
+  "l": "tr"
+ },
+ {
   "t": "The twin paintings",
   "l": "en"
  },
@@ -8872,6 +10348,18 @@
  {
   "t": "ふたごの絵",
   "l": "ja"
+ },
+ {
+  "t": "Картины-близнецы",
+  "l": "ru"
+ },
+ {
+  "t": "Bliźniacze obrazy",
+  "l": "pl"
+ },
+ {
+  "t": "İkiz tablolar",
+  "l": "tr"
  },
  {
   "t": "The hammer blow",
@@ -8890,6 +10378,18 @@
   "l": "ja"
  },
  {
+  "t": "Удар молотом",
+  "l": "ru"
+ },
+ {
+  "t": "Uderzenie młotem",
+  "l": "pl"
+ },
+ {
+  "t": "Çekiç darbesi",
+  "l": "tr"
+ },
+ {
   "t": "The popcorn rain",
   "l": "en"
  },
@@ -8904,6 +10404,18 @@
  {
   "t": "ポップコーンの雨",
   "l": "ja"
+ },
+ {
+  "t": "Попкорновый дождь",
+  "l": "ru"
+ },
+ {
+  "t": "Deszcz popcornu",
+  "l": "pl"
+ },
+ {
+  "t": "Patlamış mısır yağmuru",
+  "l": "tr"
  },
  {
   "t": "The horseshoe",
@@ -8922,6 +10434,18 @@
   "l": "ja"
  },
  {
+  "t": "Подкова",
+  "l": "ru"
+ },
+ {
+  "t": "Podkowa",
+  "l": "pl"
+ },
+ {
+  "t": "At nalı",
+  "l": "tr"
+ },
+ {
   "t": "The garden basket",
   "l": "en"
  },
@@ -8936,6 +10460,18 @@
  {
   "t": "畑のかご",
   "l": "ja"
+ },
+ {
+  "t": "Корзина с огорода",
+  "l": "ru"
+ },
+ {
+  "t": "Kosz z ogródka",
+  "l": "pl"
+ },
+ {
+  "t": "Bostan sepeti",
+  "l": "tr"
  },
  {
   "t": "Press at the right moment to stack",
@@ -8954,6 +10490,18 @@
   "l": "ja"
  },
  {
+  "t": "Нажми в нужный момент, чтобы положить сверху",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij w odpowiedniej chwili, żeby ułożyć",
+  "l": "pl"
+ },
+ {
+  "t": "Üst üste koymak için doğru anda bas",
+  "l": "tr"
+ },
+ {
   "t": "Stack",
   "l": "en"
  },
@@ -8968,6 +10516,18 @@
  {
   "t": "重ねる",
   "l": "ja"
+ },
+ {
+  "t": "Сложить",
+  "l": "ru"
+ },
+ {
+  "t": "Ułóż",
+  "l": "pl"
+ },
+ {
+  "t": "Üst üste koy",
+  "l": "tr"
  },
  {
   "t": "Place",
@@ -8986,6 +10546,18 @@
   "l": "ja"
  },
  {
+  "t": "Положить",
+  "l": "ru"
+ },
+ {
+  "t": "Połóż",
+  "l": "pl"
+ },
+ {
+  "t": "Koy",
+  "l": "tr"
+ },
+ {
   "t": "One scoop!",
   "l": "en"
  },
@@ -9000,6 +10572,18 @@
  {
   "t": "もう一玉！",
   "l": "ja"
+ },
+ {
+  "t": "Один шарик!",
+  "l": "ru"
+ },
+ {
+  "t": "Jedna gałka!",
+  "l": "pl"
+ },
+ {
+  "t": "Bir top!",
+  "l": "tr"
  },
  {
   "t": "Prepare this:",
@@ -9018,6 +10602,18 @@
   "l": "ja"
  },
  {
+  "t": "Приготовь вот это:",
+  "l": "ru"
+ },
+ {
+  "t": "Przygotuj to:",
+  "l": "pl"
+ },
+ {
+  "t": "Şunu hazırla:",
+  "l": "tr"
+ },
+ {
   "t": "A pizza with:",
   "l": "en"
  },
@@ -9032,6 +10628,18 @@
  {
   "t": "ピザの具：",
   "l": "ja"
+ },
+ {
+  "t": "Пицца с:",
+  "l": "ru"
+ },
+ {
+  "t": "Pizza z:",
+  "l": "pl"
+ },
+ {
+  "t": "Şunlarla bir pizza:",
+  "l": "tr"
  },
  {
   "t": "A bouquet with:",
@@ -9050,6 +10658,18 @@
   "l": "ja"
  },
  {
+  "t": "Букет с:",
+  "l": "ru"
+ },
+ {
+  "t": "Bukiet z:",
+  "l": "pl"
+ },
+ {
+  "t": "Şunlarla bir buket:",
+  "l": "tr"
+ },
+ {
   "t": "Fill the box:",
   "l": "en"
  },
@@ -9064,6 +10684,18 @@
  {
   "t": "箱につめよう：",
   "l": "ja"
+ },
+ {
+  "t": "Наполни коробку:",
+  "l": "ru"
+ },
+ {
+  "t": "Napełnij pudełko:",
+  "l": "pl"
+ },
+ {
+  "t": "Kutuyu doldur:",
+  "l": "tr"
  },
  {
   "t": "A cake, from bottom to top:",
@@ -9082,6 +10714,18 @@
   "l": "ja"
  },
  {
+  "t": "Торт, снизу вверх:",
+  "l": "ru"
+ },
+ {
+  "t": "Tort, od dołu do góry:",
+  "l": "pl"
+ },
+ {
+  "t": "Aşağıdan yukarıya bir pasta:",
+  "l": "tr"
+ },
+ {
   "t": "Hook up the cars:",
   "l": "en"
  },
@@ -9096,6 +10740,18 @@
  {
   "t": "車両をつなごう：",
   "l": "ja"
+ },
+ {
+  "t": "Прицепи вагоны:",
+  "l": "ru"
+ },
+ {
+  "t": "Doczep wagony:",
+  "l": "pl"
+ },
+ {
+  "t": "Vagonları tak:",
+  "l": "tr"
  },
  {
   "t": "Prepare the platter:",
@@ -9114,6 +10770,18 @@
   "l": "ja"
  },
  {
+  "t": "Приготовь поднос:",
+  "l": "ru"
+ },
+ {
+  "t": "Przygotuj tacę:",
+  "l": "pl"
+ },
+ {
+  "t": "Tabağı hazırla:",
+  "l": "tr"
+ },
+ {
   "t": "In the cup, from bottom to top:",
   "l": "en"
  },
@@ -9128,6 +10796,18 @@
  {
   "t": "カップに、下から順に：",
   "l": "ja"
+ },
+ {
+  "t": "В чашке, снизу вверх:",
+  "l": "ru"
+ },
+ {
+  "t": "W kubku, od dołu do góry:",
+  "l": "pl"
+ },
+ {
+  "t": "Fincanda, aşağıdan yukarıya:",
+  "l": "tr"
  },
  {
   "t": "Press in the order asked",
@@ -9146,6 +10826,18 @@
   "l": "ja"
  },
  {
+  "t": "Нажимай в нужном порядке",
+  "l": "ru"
+ },
+ {
+  "t": "Naciskaj w podanej kolejności",
+  "l": "pl"
+ },
+ {
+  "t": "İstenen sırayla bas",
+  "l": "tr"
+ },
+ {
   "t": "Tomato",
   "l": "en"
  },
@@ -9160,6 +10852,18 @@
  {
   "t": "トマト",
   "l": "ja"
+ },
+ {
+  "t": "Помидор",
+  "l": "ru"
+ },
+ {
+  "t": "Pomidor",
+  "l": "pl"
+ },
+ {
+  "t": "Domates",
+  "l": "tr"
  },
  {
   "t": "Mushroom",
@@ -9178,6 +10882,18 @@
   "l": "ja"
  },
  {
+  "t": "Грибы",
+  "l": "ru"
+ },
+ {
+  "t": "Pieczarka",
+  "l": "pl"
+ },
+ {
+  "t": "Mantar",
+  "l": "tr"
+ },
+ {
   "t": "Olive",
   "l": "en"
  },
@@ -9192,6 +10908,18 @@
  {
   "t": "オリーブ",
   "l": "ja"
+ },
+ {
+  "t": "Оливки",
+  "l": "ru"
+ },
+ {
+  "t": "Oliwka",
+  "l": "pl"
+ },
+ {
+  "t": "Zeytin",
+  "l": "tr"
  },
  {
   "t": "Basil",
@@ -9210,6 +10938,18 @@
   "l": "ja"
  },
  {
+  "t": "Базилик",
+  "l": "ru"
+ },
+ {
+  "t": "Bazylia",
+  "l": "pl"
+ },
+ {
+  "t": "Fesleğen",
+  "l": "tr"
+ },
+ {
   "t": "Cheese",
   "l": "en"
  },
@@ -9224,6 +10964,18 @@
  {
   "t": "チーズ",
   "l": "ja"
+ },
+ {
+  "t": "Сыр",
+  "l": "ru"
+ },
+ {
+  "t": "Ser",
+  "l": "pl"
+ },
+ {
+  "t": "Peynir",
+  "l": "tr"
  },
  {
   "t": "Rose",
@@ -9242,6 +10994,18 @@
   "l": "ja"
  },
  {
+  "t": "Роза",
+  "l": "ru"
+ },
+ {
+  "t": "Róża",
+  "l": "pl"
+ },
+ {
+  "t": "Gül",
+  "l": "tr"
+ },
+ {
   "t": "Tulip",
   "l": "en"
  },
@@ -9256,6 +11020,18 @@
  {
   "t": "チューリップ",
   "l": "ja"
+ },
+ {
+  "t": "Тюльпан",
+  "l": "ru"
+ },
+ {
+  "t": "Tulipan",
+  "l": "pl"
+ },
+ {
+  "t": "Lale",
+  "l": "tr"
  },
  {
   "t": "Daisy",
@@ -9274,6 +11050,18 @@
   "l": "ja"
  },
  {
+  "t": "Ромашка",
+  "l": "ru"
+ },
+ {
+  "t": "Stokrotka",
+  "l": "pl"
+ },
+ {
+  "t": "Papatya",
+  "l": "tr"
+ },
+ {
   "t": "Iris",
   "l": "en"
  },
@@ -9288,6 +11076,18 @@
  {
   "t": "アイリス",
   "l": "ja"
+ },
+ {
+  "t": "Ирис",
+  "l": "ru"
+ },
+ {
+  "t": "Irys",
+  "l": "pl"
+ },
+ {
+  "t": "Süsen",
+  "l": "tr"
  },
  {
   "t": "Cornflower",
@@ -9306,6 +11106,18 @@
   "l": "ja"
  },
  {
+  "t": "Василёк",
+  "l": "ru"
+ },
+ {
+  "t": "Chaber",
+  "l": "pl"
+ },
+ {
+  "t": "Peygamber çiçeği",
+  "l": "tr"
+ },
+ {
   "t": "Dark",
   "l": "en"
  },
@@ -9320,6 +11132,18 @@
  {
   "t": "ダーク",
   "l": "ja"
+ },
+ {
+  "t": "Горький",
+  "l": "ru"
+ },
+ {
+  "t": "Gorzka",
+  "l": "pl"
+ },
+ {
+  "t": "Bitter",
+  "l": "tr"
  },
  {
   "t": "Milk",
@@ -9338,6 +11162,18 @@
   "l": "ja"
  },
  {
+  "t": "Молочный",
+  "l": "ru"
+ },
+ {
+  "t": "Mleczna",
+  "l": "pl"
+ },
+ {
+  "t": "Sütlü",
+  "l": "tr"
+ },
+ {
   "t": "White",
   "l": "en"
  },
@@ -9352,6 +11188,18 @@
  {
   "t": "ホワイト",
   "l": "ja"
+ },
+ {
+  "t": "Белый",
+  "l": "ru"
+ },
+ {
+  "t": "Biała",
+  "l": "pl"
+ },
+ {
+  "t": "Beyaz",
+  "l": "tr"
  },
  {
   "t": "Strawberry",
@@ -9370,6 +11218,18 @@
   "l": "ja"
  },
  {
+  "t": "Клубника",
+  "l": "ru"
+ },
+ {
+  "t": "Truskawka",
+  "l": "pl"
+ },
+ {
+  "t": "Çilek",
+  "l": "tr"
+ },
+ {
   "t": "Pistachio",
   "l": "en"
  },
@@ -9384,6 +11244,18 @@
  {
   "t": "ピスタチオ",
   "l": "ja"
+ },
+ {
+  "t": "Фисташка",
+  "l": "ru"
+ },
+ {
+  "t": "Pistacja",
+  "l": "pl"
+ },
+ {
+  "t": "Antep fıstığı",
+  "l": "tr"
  },
  {
   "t": "Vanilla",
@@ -9402,6 +11274,18 @@
   "l": "ja"
  },
  {
+  "t": "Ваниль",
+  "l": "ru"
+ },
+ {
+  "t": "Wanilia",
+  "l": "pl"
+ },
+ {
+  "t": "Vanilya",
+  "l": "tr"
+ },
+ {
   "t": "Chocolate",
   "l": "en"
  },
@@ -9416,6 +11300,18 @@
  {
   "t": "チョコ",
   "l": "ja"
+ },
+ {
+  "t": "Шоколад",
+  "l": "ru"
+ },
+ {
+  "t": "Czekolada",
+  "l": "pl"
+ },
+ {
+  "t": "Çikolata",
+  "l": "tr"
  },
  {
   "t": "Cream",
@@ -9434,6 +11330,18 @@
   "l": "ja"
  },
  {
+  "t": "Сливки",
+  "l": "ru"
+ },
+ {
+  "t": "Śmietana",
+  "l": "pl"
+ },
+ {
+  "t": "Krema",
+  "l": "tr"
+ },
+ {
   "t": "Red",
   "l": "en"
  },
@@ -9448,6 +11356,18 @@
  {
   "t": "赤",
   "l": "ja"
+ },
+ {
+  "t": "Красный",
+  "l": "ru"
+ },
+ {
+  "t": "Czerwony",
+  "l": "pl"
+ },
+ {
+  "t": "Kırmızı",
+  "l": "tr"
  },
  {
   "t": "Blue",
@@ -9466,6 +11386,18 @@
   "l": "ja"
  },
  {
+  "t": "Синий",
+  "l": "ru"
+ },
+ {
+  "t": "Niebieski",
+  "l": "pl"
+ },
+ {
+  "t": "Mavi",
+  "l": "tr"
+ },
+ {
   "t": "Green",
   "l": "en"
  },
@@ -9480,6 +11412,18 @@
  {
   "t": "緑",
   "l": "ja"
+ },
+ {
+  "t": "Зелёный",
+  "l": "ru"
+ },
+ {
+  "t": "Zielony",
+  "l": "pl"
+ },
+ {
+  "t": "Yeşil",
+  "l": "tr"
  },
  {
   "t": "Yellow",
@@ -9498,6 +11442,18 @@
   "l": "ja"
  },
  {
+  "t": "Жёлтый",
+  "l": "ru"
+ },
+ {
+  "t": "Żółty",
+  "l": "pl"
+ },
+ {
+  "t": "Sarı",
+  "l": "tr"
+ },
+ {
   "t": "Purple",
   "l": "en"
  },
@@ -9512,6 +11468,18 @@
  {
   "t": "紫",
   "l": "ja"
+ },
+ {
+  "t": "Фиолетовый",
+  "l": "ru"
+ },
+ {
+  "t": "Fioletowy",
+  "l": "pl"
+ },
+ {
+  "t": "Mor",
+  "l": "tr"
  },
  {
   "t": "Salmon",
@@ -9530,6 +11498,18 @@
   "l": "ja"
  },
  {
+  "t": "Лосось",
+  "l": "ru"
+ },
+ {
+  "t": "Łosoś",
+  "l": "pl"
+ },
+ {
+  "t": "Somon",
+  "l": "tr"
+ },
+ {
   "t": "Tuna",
   "l": "en"
  },
@@ -9544,6 +11524,18 @@
  {
   "t": "まぐろ",
   "l": "ja"
+ },
+ {
+  "t": "Тунец",
+  "l": "ru"
+ },
+ {
+  "t": "Tuńczyk",
+  "l": "pl"
+ },
+ {
+  "t": "Ton balığı",
+  "l": "tr"
  },
  {
   "t": "Shrimp",
@@ -9562,6 +11554,18 @@
   "l": "ja"
  },
  {
+  "t": "Креветка",
+  "l": "ru"
+ },
+ {
+  "t": "Krewetka",
+  "l": "pl"
+ },
+ {
+  "t": "Karides",
+  "l": "tr"
+ },
+ {
   "t": "Omelette",
   "l": "en"
  },
@@ -9576,6 +11580,18 @@
  {
   "t": "たまご",
   "l": "ja"
+ },
+ {
+  "t": "Омлет",
+  "l": "ru"
+ },
+ {
+  "t": "Omlet",
+  "l": "pl"
+ },
+ {
+  "t": "Omlet",
+  "l": "tr"
  },
  {
   "t": "Maki",
@@ -9594,6 +11610,18 @@
   "l": "ja"
  },
  {
+  "t": "Маки",
+  "l": "ru"
+ },
+ {
+  "t": "Maki",
+  "l": "pl"
+ },
+ {
+  "t": "Maki",
+  "l": "tr"
+ },
+ {
   "t": "Coffee",
   "l": "en"
  },
@@ -9608,6 +11636,18 @@
  {
   "t": "コーヒー",
   "l": "ja"
+ },
+ {
+  "t": "Кофе",
+  "l": "ru"
+ },
+ {
+  "t": "Kawa",
+  "l": "pl"
+ },
+ {
+  "t": "Kahve",
+  "l": "tr"
  },
  {
   "t": "Foam",
@@ -9626,6 +11666,18 @@
   "l": "ja"
  },
  {
+  "t": "Пенка",
+  "l": "ru"
+ },
+ {
+  "t": "Pianka",
+  "l": "pl"
+ },
+ {
+  "t": "Köpük",
+  "l": "tr"
+ },
+ {
   "t": "Caramel",
   "l": "en"
  },
@@ -9640,6 +11692,18 @@
  {
   "t": "キャラメル",
   "l": "ja"
+ },
+ {
+  "t": "Карамель",
+  "l": "ru"
+ },
+ {
+  "t": "Karmel",
+  "l": "pl"
+ },
+ {
+  "t": "Karamel",
+  "l": "tr"
  },
  {
   "t": "Cocoa",
@@ -9658,6 +11722,18 @@
   "l": "ja"
  },
  {
+  "t": "Какао",
+  "l": "ru"
+ },
+ {
+  "t": "Kakao",
+  "l": "pl"
+ },
+ {
+  "t": "Kakao",
+  "l": "tr"
+ },
+ {
   "t": "Listen, then repeat",
   "l": "en"
  },
@@ -9672,6 +11748,18 @@
  {
   "t": "聞いて、まねしてね",
   "l": "ja"
+ },
+ {
+  "t": "Послушай, потом повтори",
+  "l": "ru"
+ },
+ {
+  "t": "Posłuchaj, potem powtórz",
+  "l": "pl"
+ },
+ {
+  "t": "Dinle, sonra tekrarla",
+  "l": "tr"
  },
  {
   "t": "Watch the dance, then do it",
@@ -9690,6 +11778,18 @@
   "l": "ja"
  },
  {
+  "t": "Посмотри танец, потом повтори",
+  "l": "ru"
+ },
+ {
+  "t": "Popatrz na taniec, potem powtórz",
+  "l": "pl"
+ },
+ {
+  "t": "Dansı izle, sonra yap",
+  "l": "tr"
+ },
+ {
   "t": "Press to start",
   "l": "en"
  },
@@ -9704,6 +11804,18 @@
  {
   "t": "押してスタート",
   "l": "ja"
+ },
+ {
+  "t": "Нажми, чтобы начать",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij, żeby zacząć",
+  "l": "pl"
+ },
+ {
+  "t": "Başlamak için bas",
+  "l": "tr"
  },
  {
   "t": "Press to play again",
@@ -9722,6 +11834,18 @@
   "l": "ja"
  },
  {
+  "t": "Нажми, чтобы сыграть снова",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij, żeby zagrać jeszcze raz",
+  "l": "pl"
+ },
+ {
+  "t": "Tekrar oynamak için bas",
+  "l": "tr"
+ },
+ {
   "t": "Start",
   "l": "en"
  },
@@ -9736,6 +11860,18 @@
  {
   "t": "スタート",
   "l": "ja"
+ },
+ {
+  "t": "Начать",
+  "l": "ru"
+ },
+ {
+  "t": "Zacznij",
+  "l": "pl"
+ },
+ {
+  "t": "Başla",
+  "l": "tr"
  },
  {
   "t": "Your turn!",
@@ -9754,6 +11890,18 @@
   "l": "ja"
  },
  {
+  "t": "Твоя очередь!",
+  "l": "ru"
+ },
+ {
+  "t": "Twoja kolej!",
+  "l": "pl"
+ },
+ {
+  "t": "Sıra sende!",
+  "l": "tr"
+ },
+ {
   "t": "Almost! Let’s start again.",
   "l": "en"
  },
@@ -9768,6 +11916,18 @@
  {
   "t": "おしい！もう一度。",
   "l": "ja"
+ },
+ {
+  "t": "Почти! Начинаем сначала.",
+  "l": "ru"
+ },
+ {
+  "t": "Prawie! Zaczynamy od nowa.",
+  "l": "pl"
+ },
+ {
+  "t": "Az kaldı! Baştan başlıyoruz.",
+  "l": "tr"
  },
  {
   "t": "Almost!",
@@ -9786,6 +11946,18 @@
   "l": "ja"
  },
  {
+  "t": "Почти!",
+  "l": "ru"
+ },
+ {
+  "t": "Prawie!",
+  "l": "pl"
+ },
+ {
+  "t": "Az kaldı!",
+  "l": "tr"
+ },
+ {
   "t": "Jump",
   "l": "en"
  },
@@ -9800,6 +11972,18 @@
  {
   "t": "ジャンプ",
   "l": "ja"
+ },
+ {
+  "t": "Прыжок",
+  "l": "ru"
+ },
+ {
+  "t": "Skok",
+  "l": "pl"
+ },
+ {
+  "t": "Zıpla",
+  "l": "tr"
  },
  {
   "t": "Turn",
@@ -9818,6 +12002,18 @@
   "l": "ja"
  },
  {
+  "t": "Поворот",
+  "l": "ru"
+ },
+ {
+  "t": "Obrót",
+  "l": "pl"
+ },
+ {
+  "t": "Dön",
+  "l": "tr"
+ },
+ {
   "t": "Bow",
   "l": "en"
  },
@@ -9832,6 +12028,18 @@
  {
   "t": "おじぎ",
   "l": "ja"
+ },
+ {
+  "t": "Поклон",
+  "l": "ru"
+ },
+ {
+  "t": "Ukłon",
+  "l": "pl"
+ },
+ {
+  "t": "Selam ver",
+  "l": "tr"
  },
  {
   "t": "Sway",
@@ -9850,6 +12058,18 @@
   "l": "ja"
  },
  {
+  "t": "Покачивание",
+  "l": "ru"
+ },
+ {
+  "t": "Kołysanie",
+  "l": "pl"
+ },
+ {
+  "t": "Salın",
+  "l": "tr"
+ },
+ {
   "t": "Find the pairs",
   "l": "en"
  },
@@ -9864,6 +12084,18 @@
  {
   "t": "ペアを見つけよう",
   "l": "ja"
+ },
+ {
+  "t": "Найди пары",
+  "l": "ru"
+ },
+ {
+  "t": "Znajdź pary",
+  "l": "pl"
+ },
+ {
+  "t": "Eşleri bul",
+  "l": "tr"
  },
  {
   "t": "All the pairs!",
@@ -9882,6 +12114,18 @@
   "l": "ja"
  },
  {
+  "t": "Все пары найдены!",
+  "l": "ru"
+ },
+ {
+  "t": "Wszystkie pary!",
+  "l": "pl"
+ },
+ {
+  "t": "Bütün eşler bulundu!",
+  "l": "tr"
+ },
+ {
   "t": "Stop the needle in the green",
   "l": "en"
  },
@@ -9896,6 +12140,18 @@
  {
   "t": "針を緑で止めよう",
   "l": "ja"
+ },
+ {
+  "t": "Останови стрелку в зелёном",
+  "l": "ru"
+ },
+ {
+  "t": "Zatrzymaj wskazówkę w zieleni",
+  "l": "pl"
+ },
+ {
+  "t": "İbreyi yeşilde durdur",
+  "l": "tr"
  },
  {
   "t": "Now!",
@@ -9914,6 +12170,18 @@
   "l": "ja"
  },
  {
+  "t": "Сейчас!",
+  "l": "ru"
+ },
+ {
+  "t": "Teraz!",
+  "l": "pl"
+ },
+ {
+  "t": "Şimdi!",
+  "l": "tr"
+ },
+ {
   "t": "Perfect!",
   "l": "en"
  },
@@ -9928,6 +12196,18 @@
  {
   "t": "かんぺき！",
   "l": "ja"
+ },
+ {
+  "t": "Идеально!",
+  "l": "ru"
+ },
+ {
+  "t": "Doskonale!",
+  "l": "pl"
+ },
+ {
+  "t": "Mükemmel!",
+  "l": "tr"
  },
  {
   "t": "Take the syrup off when it is ready",
@@ -9946,6 +12226,18 @@
   "l": "ja"
  },
  {
+  "t": "Сними сироп, когда он готов",
+  "l": "ru"
+ },
+ {
+  "t": "Zdejmij syrop, gdy będzie gotowy",
+  "l": "pl"
+ },
+ {
+  "t": "Şurup hazır olunca ateşten al",
+  "l": "tr"
+ },
+ {
   "t": "Pour!",
   "l": "en"
  },
@@ -9960,6 +12252,18 @@
  {
   "t": "そそぐ！",
   "l": "ja"
+ },
+ {
+  "t": "Лей!",
+  "l": "ru"
+ },
+ {
+  "t": "Lej!",
+  "l": "pl"
+ },
+ {
+  "t": "Dök!",
+  "l": "tr"
  },
  {
   "t": "Perfect taffy!",
@@ -9978,6 +12282,18 @@
   "l": "ja"
  },
  {
+  "t": "Идеальная тянучка!",
+  "l": "ru"
+ },
+ {
+  "t": "Doskonała ciągutka!",
+  "l": "pl"
+ },
+ {
+  "t": "Mükemmel şeker!",
+  "l": "tr"
+ },
+ {
   "t": "Press on the right beat",
   "l": "en"
  },
@@ -9992,6 +12308,18 @@
  {
   "t": "鼓動に合わせて押そう",
   "l": "ja"
+ },
+ {
+  "t": "Нажимай в такт",
+  "l": "ru"
+ },
+ {
+  "t": "Naciskaj na właściwe uderzenie",
+  "l": "pl"
+ },
+ {
+  "t": "Doğru vuruşta bas",
+  "l": "tr"
  },
  {
   "t": "Boom!",
@@ -10010,6 +12338,18 @@
   "l": "ja"
  },
  {
+  "t": "Бум!",
+  "l": "ru"
+ },
+ {
+  "t": "Bum!",
+  "l": "pl"
+ },
+ {
+  "t": "Güm!",
+  "l": "tr"
+ },
+ {
   "t": "The heart is happy!",
   "l": "en"
  },
@@ -10024,6 +12364,18 @@
  {
   "t": "心臓がよろこんでる！",
   "l": "ja"
+ },
+ {
+  "t": "Сердце довольно!",
+  "l": "ru"
+ },
+ {
+  "t": "Serce jest zadowolone!",
+  "l": "pl"
+ },
+ {
+  "t": "Kalp memnun!",
+  "l": "tr"
  },
  {
   "t": "Strike at the right moment",
@@ -10042,6 +12394,18 @@
   "l": "ja"
  },
  {
+  "t": "Бей в нужный момент",
+  "l": "ru"
+ },
+ {
+  "t": "Uderz w odpowiedniej chwili",
+  "l": "pl"
+ },
+ {
+  "t": "Doğru anda vur",
+  "l": "tr"
+ },
+ {
   "t": "Strike!",
   "l": "en"
  },
@@ -10056,6 +12420,18 @@
  {
   "t": "たたく！",
   "l": "ja"
+ },
+ {
+  "t": "Бей!",
+  "l": "ru"
+ },
+ {
+  "t": "Uderz!",
+  "l": "pl"
+ },
+ {
+  "t": "Vur!",
+  "l": "tr"
  },
  {
   "t": "Ding! What strength!",
@@ -10074,6 +12450,18 @@
   "l": "ja"
  },
  {
+  "t": "Динь! Вот это сила!",
+  "l": "ru"
+ },
+ {
+  "t": "Dzyń! Co za siła!",
+  "l": "pl"
+ },
+ {
+  "t": "Ding! Ne güç ama!",
+  "l": "tr"
+ },
+ {
   "t": "Gently catch the right colour",
   "l": "en"
  },
@@ -10088,6 +12476,18 @@
  {
   "t": "正しい色をそっとつかまえよう",
   "l": "ja"
+ },
+ {
+  "t": "Осторожно поймай нужный цвет",
+  "l": "ru"
+ },
+ {
+  "t": "Delikatnie złap właściwy kolor",
+  "l": "pl"
+ },
+ {
+  "t": "Doğru rengi nazikçe yakala",
+  "l": "tr"
  },
  {
   "t": "The blue butterflies!",
@@ -10106,6 +12506,18 @@
   "l": "ja"
  },
  {
+  "t": "Синие бабочки!",
+  "l": "ru"
+ },
+ {
+  "t": "Niebieskie motyle!",
+  "l": "pl"
+ },
+ {
+  "t": "Mavi kelebekler!",
+  "l": "tr"
+ },
+ {
   "t": "The orange butterflies!",
   "l": "en"
  },
@@ -10120,6 +12532,18 @@
  {
   "t": "オレンジのちょう！",
   "l": "ja"
+ },
+ {
+  "t": "Оранжевые бабочки!",
+  "l": "ru"
+ },
+ {
+  "t": "Pomarańczowe motyle!",
+  "l": "pl"
+ },
+ {
+  "t": "Turuncu kelebekler!",
+  "l": "tr"
  },
  {
   "t": "The pink butterflies!",
@@ -10138,6 +12562,18 @@
   "l": "ja"
  },
  {
+  "t": "Розовые бабочки!",
+  "l": "ru"
+ },
+ {
+  "t": "Różowe motyle!",
+  "l": "pl"
+ },
+ {
+  "t": "Pembe kelebekler!",
+  "l": "tr"
+ },
+ {
   "t": "Fish the ducks of the right colour",
   "l": "en"
  },
@@ -10152,6 +12588,18 @@
  {
   "t": "正しい色のアヒルをつろう",
   "l": "ja"
+ },
+ {
+  "t": "Вылавливай уточек нужного цвета",
+  "l": "ru"
+ },
+ {
+  "t": "Łów kaczki we właściwym kolorze",
+  "l": "pl"
+ },
+ {
+  "t": "Doğru renkteki ördekleri avla",
+  "l": "tr"
  },
  {
   "t": "The yellow ducks!",
@@ -10170,6 +12618,18 @@
   "l": "ja"
  },
  {
+  "t": "Жёлтые уточки!",
+  "l": "ru"
+ },
+ {
+  "t": "Żółte kaczki!",
+  "l": "pl"
+ },
+ {
+  "t": "Sarı ördekler!",
+  "l": "tr"
+ },
+ {
   "t": "The pink ducks!",
   "l": "en"
  },
@@ -10184,6 +12644,18 @@
  {
   "t": "ピンクのアヒル！",
   "l": "ja"
+ },
+ {
+  "t": "Розовые уточки!",
+  "l": "ru"
+ },
+ {
+  "t": "Różowe kaczki!",
+  "l": "pl"
+ },
+ {
+  "t": "Pembe ördekler!",
+  "l": "tr"
  },
  {
   "t": "The blue ducks!",
@@ -10202,6 +12674,18 @@
   "l": "ja"
  },
  {
+  "t": "Синие уточки!",
+  "l": "ru"
+ },
+ {
+  "t": "Niebieskie kaczki!",
+  "l": "pl"
+ },
+ {
+  "t": "Mavi ördekler!",
+  "l": "tr"
+ },
+ {
   "t": "Catch the popcorn",
   "l": "en"
  },
@@ -10216,6 +12700,18 @@
  {
   "t": "ポップコーンをつかまえよう",
   "l": "ja"
+ },
+ {
+  "t": "Лови попкорн",
+  "l": "ru"
+ },
+ {
+  "t": "Łap popcorn",
+  "l": "pl"
+ },
+ {
+  "t": "Patlamış mısırı yakala",
+  "l": "tr"
  },
  {
   "t": "Which floor is the room on?",
@@ -10234,6 +12730,18 @@
   "l": "ja"
  },
  {
+  "t": "На каком этаже номер?",
+  "l": "ru"
+ },
+ {
+  "t": "Na którym piętrze jest pokój?",
+  "l": "pl"
+ },
+ {
+  "t": "Oda hangi katta?",
+  "l": "tr"
+ },
+ {
   "t": "Each toy in the right bag",
   "l": "en"
  },
@@ -10248,6 +12756,18 @@
  {
   "t": "おもちゃを正しい袋へ",
   "l": "ja"
+ },
+ {
+  "t": "Каждую игрушку в нужный мешок",
+  "l": "ru"
+ },
+ {
+  "t": "Każda zabawka do właściwego worka",
+  "l": "pl"
+ },
+ {
+  "t": "Her oyuncak doğru torbaya",
+  "l": "tr"
  },
  {
   "t": "Soft toys",
@@ -10266,6 +12786,18 @@
   "l": "ja"
  },
  {
+  "t": "Мягкие игрушки",
+  "l": "ru"
+ },
+ {
+  "t": "Pluszaki",
+  "l": "pl"
+ },
+ {
+  "t": "Peluşlar",
+  "l": "tr"
+ },
+ {
   "t": "Music",
   "l": "en"
  },
@@ -10280,6 +12812,18 @@
  {
   "t": "音楽",
   "l": "ja"
+ },
+ {
+  "t": "Музыка",
+  "l": "ru"
+ },
+ {
+  "t": "Muzyka",
+  "l": "pl"
+ },
+ {
+  "t": "Müzik",
+  "l": "tr"
  },
  {
   "t": "Outdoors",
@@ -10298,6 +12842,18 @@
   "l": "ja"
  },
  {
+  "t": "На улицу",
+  "l": "ru"
+ },
+ {
+  "t": "Na dwór",
+  "l": "pl"
+ },
+ {
+  "t": "Dışarısı",
+  "l": "tr"
+ },
+ {
   "t": "Teddy bear",
   "l": "en"
  },
@@ -10312,6 +12868,18 @@
  {
   "t": "くまさん",
   "l": "ja"
+ },
+ {
+  "t": "Медвежонок",
+  "l": "ru"
+ },
+ {
+  "t": "Miś",
+  "l": "pl"
+ },
+ {
+  "t": "Ayıcık",
+  "l": "tr"
  },
  {
   "t": "Rabbit",
@@ -10330,6 +12898,18 @@
   "l": "ja"
  },
  {
+  "t": "Зайчик",
+  "l": "ru"
+ },
+ {
+  "t": "Królik",
+  "l": "pl"
+ },
+ {
+  "t": "Tavşan",
+  "l": "tr"
+ },
+ {
   "t": "Panda",
   "l": "en"
  },
@@ -10344,6 +12924,18 @@
  {
   "t": "パンダ",
   "l": "ja"
+ },
+ {
+  "t": "Панда",
+  "l": "ru"
+ },
+ {
+  "t": "Panda",
+  "l": "pl"
+ },
+ {
+  "t": "Panda",
+  "l": "tr"
  },
  {
   "t": "Fox",
@@ -10362,6 +12954,18 @@
   "l": "ja"
  },
  {
+  "t": "Лисёнок",
+  "l": "ru"
+ },
+ {
+  "t": "Lis",
+  "l": "pl"
+ },
+ {
+  "t": "Tilki",
+  "l": "tr"
+ },
+ {
   "t": "Guitar",
   "l": "en"
  },
@@ -10376,6 +12980,18 @@
  {
   "t": "ギター",
   "l": "ja"
+ },
+ {
+  "t": "Гитара",
+  "l": "ru"
+ },
+ {
+  "t": "Gitara",
+  "l": "pl"
+ },
+ {
+  "t": "Gitar",
+  "l": "tr"
  },
  {
   "t": "Drum",
@@ -10394,6 +13010,18 @@
   "l": "ja"
  },
  {
+  "t": "Барабан",
+  "l": "ru"
+ },
+ {
+  "t": "Bębenek",
+  "l": "pl"
+ },
+ {
+  "t": "Davul",
+  "l": "tr"
+ },
+ {
   "t": "Trumpet",
   "l": "en"
  },
@@ -10408,6 +13036,18 @@
  {
   "t": "トランペット",
   "l": "ja"
+ },
+ {
+  "t": "Труба",
+  "l": "ru"
+ },
+ {
+  "t": "Trąbka",
+  "l": "pl"
+ },
+ {
+  "t": "Trompet",
+  "l": "tr"
  },
  {
   "t": "Violin",
@@ -10426,6 +13066,18 @@
   "l": "ja"
  },
  {
+  "t": "Скрипка",
+  "l": "ru"
+ },
+ {
+  "t": "Skrzypce",
+  "l": "pl"
+ },
+ {
+  "t": "Keman",
+  "l": "tr"
+ },
+ {
   "t": "Sled",
   "l": "en"
  },
@@ -10440,6 +13092,18 @@
  {
   "t": "そり",
   "l": "ja"
+ },
+ {
+  "t": "Санки",
+  "l": "ru"
+ },
+ {
+  "t": "Sanki",
+  "l": "pl"
+ },
+ {
+  "t": "Kızak",
+  "l": "tr"
  },
  {
   "t": "Ball",
@@ -10458,6 +13122,18 @@
   "l": "ja"
  },
  {
+  "t": "Мяч",
+  "l": "ru"
+ },
+ {
+  "t": "Piłka",
+  "l": "pl"
+ },
+ {
+  "t": "Top",
+  "l": "tr"
+ },
+ {
   "t": "Bike",
   "l": "en"
  },
@@ -10472,6 +13148,18 @@
  {
   "t": "自転車",
   "l": "ja"
+ },
+ {
+  "t": "Велосипед",
+  "l": "ru"
+ },
+ {
+  "t": "Rower",
+  "l": "pl"
+ },
+ {
+  "t": "Bisiklet",
+  "l": "tr"
  },
  {
   "t": "Kite",
@@ -10490,6 +13178,18 @@
   "l": "ja"
  },
  {
+  "t": "Воздушный змей",
+  "l": "ru"
+ },
+ {
+  "t": "Latawiec",
+  "l": "pl"
+ },
+ {
+  "t": "Uçurtma",
+  "l": "tr"
+ },
+ {
   "t": "What does he need?",
   "l": "en"
  },
@@ -10504,6 +13204,18 @@
  {
   "t": "何がひつよう？",
   "l": "ja"
+ },
+ {
+  "t": "Что ему нужно?",
+  "l": "ru"
+ },
+ {
+  "t": "Czego mu potrzeba?",
+  "l": "pl"
+ },
+ {
+  "t": "Neye ihtiyacı var?",
+  "l": "tr"
  },
  {
   "t": "A bandage",
@@ -10522,6 +13234,18 @@
   "l": "ja"
  },
  {
+  "t": "Пластырь",
+  "l": "ru"
+ },
+ {
+  "t": "Plasterek",
+  "l": "pl"
+ },
+ {
+  "t": "Yara bandı",
+  "l": "tr"
+ },
+ {
   "t": "Some rest",
   "l": "en"
  },
@@ -10536,6 +13260,18 @@
  {
   "t": "休けい",
   "l": "ja"
+ },
+ {
+  "t": "Отдых",
+  "l": "ru"
+ },
+ {
+  "t": "Odpoczynek",
+  "l": "pl"
+ },
+ {
+  "t": "Dinlenmek",
+  "l": "tr"
  },
  {
   "t": "Drink water",
@@ -10554,6 +13290,18 @@
   "l": "ja"
  },
  {
+  "t": "Выпить воды",
+  "l": "ru"
+ },
+ {
+  "t": "Napić się wody",
+  "l": "pl"
+ },
+ {
+  "t": "Su içmek",
+  "l": "tr"
+ },
+ {
   "t": "Small cut on the finger",
   "l": "en"
  },
@@ -10568,6 +13316,18 @@
  {
   "t": "指の小さな切り傷",
   "l": "ja"
+ },
+ {
+  "t": "Маленький порез на пальце",
+  "l": "ru"
+ },
+ {
+  "t": "Małe skaleczenie palca",
+  "l": "pl"
+ },
+ {
+  "t": "Parmakta küçük bir kesik",
+  "l": "tr"
  },
  {
   "t": "Scraped knee",
@@ -10586,6 +13346,18 @@
   "l": "ja"
  },
  {
+  "t": "Содранная коленка",
+  "l": "ru"
+ },
+ {
+  "t": "Obtarte kolano",
+  "l": "pl"
+ },
+ {
+  "t": "Sıyrılmış diz",
+  "l": "tr"
+ },
+ {
   "t": "Blister on the heel",
   "l": "en"
  },
@@ -10600,6 +13372,18 @@
  {
   "t": "かかとのくつずれ",
   "l": "ja"
+ },
+ {
+  "t": "Мозоль на пятке",
+  "l": "ru"
+ },
+ {
+  "t": "Pęcherz na pięcie",
+  "l": "pl"
+ },
+ {
+  "t": "Topukta su toplamış",
+  "l": "tr"
  },
  {
   "t": "He yawns all the time",
@@ -10618,6 +13402,18 @@
   "l": "ja"
  },
  {
+  "t": "Он всё время зевает",
+  "l": "ru"
+ },
+ {
+  "t": "Ciągle ziewa",
+  "l": "pl"
+ },
+ {
+  "t": "Durmadan esniyor",
+  "l": "tr"
+ },
+ {
   "t": "He has a bad cold",
   "l": "en"
  },
@@ -10632,6 +13428,18 @@
  {
   "t": "ひどいかぜをひいた",
   "l": "ja"
+ },
+ {
+  "t": "У него сильный насморк",
+  "l": "ru"
+ },
+ {
+  "t": "Ma mocny katar",
+  "l": "pl"
+ },
+ {
+  "t": "Kötü bir nezlesi var",
+  "l": "tr"
  },
  {
   "t": "He is very tired",
@@ -10650,6 +13458,18 @@
   "l": "ja"
  },
  {
+  "t": "Он совсем устал",
+  "l": "ru"
+ },
+ {
+  "t": "Jest całkiem zmęczony",
+  "l": "pl"
+ },
+ {
+  "t": "Çok yorgun",
+  "l": "tr"
+ },
+ {
   "t": "He ran in the sun",
   "l": "en"
  },
@@ -10664,6 +13484,18 @@
  {
   "t": "日なたを走った",
   "l": "ja"
+ },
+ {
+  "t": "Он бегал на солнце",
+  "l": "ru"
+ },
+ {
+  "t": "Biegał na słońcu",
+  "l": "pl"
+ },
+ {
+  "t": "Güneşte koştu",
+  "l": "tr"
  },
  {
   "t": "His mouth is dry",
@@ -10682,6 +13514,18 @@
   "l": "ja"
  },
  {
+  "t": "У него пересохло во рту",
+  "l": "ru"
+ },
+ {
+  "t": "Ma sucho w ustach",
+  "l": "pl"
+ },
+ {
+  "t": "Ağzı kurumuş",
+  "l": "tr"
+ },
+ {
   "t": "He played sports",
   "l": "en"
  },
@@ -10696,6 +13540,18 @@
  {
   "t": "スポーツをした",
   "l": "ja"
+ },
+ {
+  "t": "Он занимался спортом",
+  "l": "ru"
+ },
+ {
+  "t": "Uprawiał sport",
+  "l": "pl"
+ },
+ {
+  "t": "Spor yaptı",
+  "l": "tr"
  },
  {
   "t": "How does this parcel travel?",
@@ -10714,6 +13570,18 @@
   "l": "ja"
  },
  {
+  "t": "Как поедет эта посылка?",
+  "l": "ru"
+ },
+ {
+  "t": "Jak podróżuje ta paczka?",
+  "l": "pl"
+ },
+ {
+  "t": "Bu koli nasıl gidiyor?",
+  "l": "tr"
+ },
+ {
   "t": "By plane",
   "l": "en"
  },
@@ -10728,6 +13596,18 @@
  {
   "t": "飛行機で",
   "l": "ja"
+ },
+ {
+  "t": "Самолётом",
+  "l": "ru"
+ },
+ {
+  "t": "Samolotem",
+  "l": "pl"
+ },
+ {
+  "t": "Uçakla",
+  "l": "tr"
  },
  {
   "t": "By truck",
@@ -10746,6 +13626,18 @@
   "l": "ja"
  },
  {
+  "t": "Грузовиком",
+  "l": "ru"
+ },
+ {
+  "t": "Ciężarówką",
+  "l": "pl"
+ },
+ {
+  "t": "Kamyonla",
+  "l": "tr"
+ },
+ {
   "t": "On foot",
   "l": "en"
  },
@@ -10760,6 +13652,18 @@
  {
   "t": "歩いて",
   "l": "ja"
+ },
+ {
+  "t": "Пешком",
+  "l": "ru"
+ },
+ {
+  "t": "Pieszo",
+  "l": "pl"
+ },
+ {
+  "t": "Yürüyerek",
+  "l": "tr"
  },
  {
   "t": "To Paris",
@@ -10778,6 +13682,18 @@
   "l": "ja"
  },
  {
+  "t": "В Париж",
+  "l": "ru"
+ },
+ {
+  "t": "Do Paryża",
+  "l": "pl"
+ },
+ {
+  "t": "Paris’e",
+  "l": "tr"
+ },
+ {
   "t": "To Tokyo",
   "l": "en"
  },
@@ -10792,6 +13708,18 @@
  {
   "t": "東京へ",
   "l": "ja"
+ },
+ {
+  "t": "В Токио",
+  "l": "ru"
+ },
+ {
+  "t": "Do Tokio",
+  "l": "pl"
+ },
+ {
+  "t": "Tokyo’ya",
+  "l": "tr"
  },
  {
   "t": "To Australia",
@@ -10810,6 +13738,18 @@
   "l": "ja"
  },
  {
+  "t": "В Австралию",
+  "l": "ru"
+ },
+ {
+  "t": "Do Australii",
+  "l": "pl"
+ },
+ {
+  "t": "Avustralya’ya",
+  "l": "tr"
+ },
+ {
   "t": "To Brazil",
   "l": "en"
  },
@@ -10824,6 +13764,18 @@
  {
   "t": "ブラジルへ",
   "l": "ja"
+ },
+ {
+  "t": "В Бразилию",
+  "l": "ru"
+ },
+ {
+  "t": "Do Brazylii",
+  "l": "pl"
+ },
+ {
+  "t": "Brezilya’ya",
+  "l": "tr"
  },
  {
   "t": "To Quebec City",
@@ -10842,6 +13794,18 @@
   "l": "ja"
  },
  {
+  "t": "В город Квебек",
+  "l": "ru"
+ },
+ {
+  "t": "Do miasta Quebec",
+  "l": "pl"
+ },
+ {
+  "t": "Quebec şehrine",
+  "l": "tr"
+ },
+ {
   "t": "To Montreal",
   "l": "en"
  },
@@ -10856,6 +13820,18 @@
  {
   "t": "モントリオールへ",
   "l": "ja"
+ },
+ {
+  "t": "В Монреаль",
+  "l": "ru"
+ },
+ {
+  "t": "Do Montrealu",
+  "l": "pl"
+ },
+ {
+  "t": "Montreal’e",
+  "l": "tr"
  },
  {
   "t": "To Sherbrooke",
@@ -10874,6 +13850,18 @@
   "l": "ja"
  },
  {
+  "t": "В Шербрук",
+  "l": "ru"
+ },
+ {
+  "t": "Do Sherbrooke",
+  "l": "pl"
+ },
+ {
+  "t": "Sherbrooke’a",
+  "l": "tr"
+ },
+ {
   "t": "To the neighbour across the street",
   "l": "en"
  },
@@ -10888,6 +13876,18 @@
  {
   "t": "向かいのご近所さんへ",
   "l": "ja"
+ },
+ {
+  "t": "Соседу напротив",
+  "l": "ru"
+ },
+ {
+  "t": "Do sąsiada naprzeciwko",
+  "l": "pl"
+ },
+ {
+  "t": "Karşıdaki komşuya",
+  "l": "tr"
  },
  {
   "t": "To the bakery next door",
@@ -10906,6 +13906,18 @@
   "l": "ja"
  },
  {
+  "t": "В пекарню по соседству",
+  "l": "ru"
+ },
+ {
+  "t": "Do piekarni obok",
+  "l": "pl"
+ },
+ {
+  "t": "Yandaki fırına",
+  "l": "tr"
+ },
+ {
   "t": "To the school on the corner",
   "l": "en"
  },
@@ -10920,6 +13932,18 @@
  {
   "t": "近くの学校へ",
   "l": "ja"
+ },
+ {
+  "t": "В школу на углу",
+  "l": "ru"
+ },
+ {
+  "t": "Do szkoły na rogu",
+  "l": "pl"
+ },
+ {
+  "t": "Köşedeki okula",
+  "l": "tr"
  },
  {
   "t": "What is the weather?",
@@ -10938,6 +13962,18 @@
   "l": "ja"
  },
  {
+  "t": "Какая погода?",
+  "l": "ru"
+ },
+ {
+  "t": "Jaka jest pogoda?",
+  "l": "pl"
+ },
+ {
+  "t": "Hava nasıl?",
+  "l": "tr"
+ },
+ {
   "t": "Sun",
   "l": "en"
  },
@@ -10952,6 +13988,18 @@
  {
   "t": "晴れ",
   "l": "ja"
+ },
+ {
+  "t": "Солнце",
+  "l": "ru"
+ },
+ {
+  "t": "Słońce",
+  "l": "pl"
+ },
+ {
+  "t": "Güneş",
+  "l": "tr"
  },
  {
   "t": "Rain",
@@ -10970,6 +14018,18 @@
   "l": "ja"
  },
  {
+  "t": "Дождь",
+  "l": "ru"
+ },
+ {
+  "t": "Deszcz",
+  "l": "pl"
+ },
+ {
+  "t": "Yağmur",
+  "l": "tr"
+ },
+ {
   "t": "Snow",
   "l": "en"
  },
@@ -10984,6 +14044,18 @@
  {
   "t": "雪",
   "l": "ja"
+ },
+ {
+  "t": "Снег",
+  "l": "ru"
+ },
+ {
+  "t": "Śnieg",
+  "l": "pl"
+ },
+ {
+  "t": "Kar",
+  "l": "tr"
  },
  {
   "t": "We take out our sunglasses",
@@ -11002,6 +14074,18 @@
   "l": "ja"
  },
  {
+  "t": "Достаём очки",
+  "l": "ru"
+ },
+ {
+  "t": "Wyjmujemy okulary",
+  "l": "pl"
+ },
+ {
+  "t": "Gözlükleri çıkarırız",
+  "l": "tr"
+ },
+ {
   "t": "We go to the beach",
   "l": "en"
  },
@@ -11016,6 +14100,18 @@
  {
   "t": "海へ行く",
   "l": "ja"
+ },
+ {
+  "t": "Идём на пляж",
+  "l": "ru"
+ },
+ {
+  "t": "Idziemy na plażę",
+  "l": "pl"
+ },
+ {
+  "t": "Plaja gideriz",
+  "l": "tr"
  },
  {
   "t": "We eat ice cream",
@@ -11034,6 +14130,18 @@
   "l": "ja"
  },
  {
+  "t": "Едим мороженое",
+  "l": "ru"
+ },
+ {
+  "t": "Jemy lody",
+  "l": "pl"
+ },
+ {
+  "t": "Dondurma yeriz",
+  "l": "tr"
+ },
+ {
   "t": "We open the umbrella",
   "l": "en"
  },
@@ -11048,6 +14156,18 @@
  {
   "t": "かさをさす",
   "l": "ja"
+ },
+ {
+  "t": "Раскрываем зонт",
+  "l": "ru"
+ },
+ {
+  "t": "Otwieramy parasol",
+  "l": "pl"
+ },
+ {
+  "t": "Şemsiyeyi açarız",
+  "l": "tr"
  },
  {
   "t": "We jump in puddles",
@@ -11066,6 +14186,18 @@
   "l": "ja"
  },
  {
+  "t": "Прыгаем по лужам",
+  "l": "ru"
+ },
+ {
+  "t": "Skaczemy po kałużach",
+  "l": "pl"
+ },
+ {
+  "t": "Su birikintilerine zıplarız",
+  "l": "tr"
+ },
+ {
   "t": "The snails are happy",
   "l": "en"
  },
@@ -11080,6 +14212,18 @@
  {
   "t": "かたつむりがうれしそう",
   "l": "ja"
+ },
+ {
+  "t": "Улитки довольны",
+  "l": "ru"
+ },
+ {
+  "t": "Ślimaki są zadowolone",
+  "l": "pl"
+ },
+ {
+  "t": "Salyangozlar memnun",
+  "l": "tr"
  },
  {
   "t": "We build a snowman",
@@ -11098,6 +14242,18 @@
   "l": "ja"
  },
  {
+  "t": "Лепим снеговика",
+  "l": "ru"
+ },
+ {
+  "t": "Lepimy bałwana",
+  "l": "pl"
+ },
+ {
+  "t": "Kardan adam yaparız",
+  "l": "tr"
+ },
+ {
   "t": "We take out the sled",
   "l": "en"
  },
@@ -11112,6 +14268,18 @@
  {
   "t": "そりを出す",
   "l": "ja"
+ },
+ {
+  "t": "Достаём санки",
+  "l": "ru"
+ },
+ {
+  "t": "Wyciągamy sanki",
+  "l": "pl"
+ },
+ {
+  "t": "Kızağı çıkarırız",
+  "l": "tr"
  },
  {
   "t": "We put on our winter hats",
@@ -11130,6 +14298,18 @@
   "l": "ja"
  },
  {
+  "t": "Надеваем шапку",
+  "l": "ru"
+ },
+ {
+  "t": "Zakładamy czapkę",
+  "l": "pl"
+ },
+ {
+  "t": "Berelerimizi takarız",
+  "l": "tr"
+ },
+ {
   "t": "Fruit or garden vegetable?",
   "l": "en"
  },
@@ -11144,6 +14324,18 @@
  {
   "t": "くだもの？やさい？",
   "l": "ja"
+ },
+ {
+  "t": "Фрукт или овощ с огорода?",
+  "l": "ru"
+ },
+ {
+  "t": "Owoc czy warzywo z ogródka?",
+  "l": "pl"
+ },
+ {
+  "t": "Meyve mi, bostan sebzesi mi?",
+  "l": "tr"
  },
  {
   "t": "Fruit",
@@ -11162,6 +14354,18 @@
   "l": "ja"
  },
  {
+  "t": "Фрукты",
+  "l": "ru"
+ },
+ {
+  "t": "Owoce",
+  "l": "pl"
+ },
+ {
+  "t": "Meyveler",
+  "l": "tr"
+ },
+ {
   "t": "Vegetables",
   "l": "en"
  },
@@ -11176,6 +14380,18 @@
  {
   "t": "やさい",
   "l": "ja"
+ },
+ {
+  "t": "Овощи",
+  "l": "ru"
+ },
+ {
+  "t": "Warzywa",
+  "l": "pl"
+ },
+ {
+  "t": "Sebzeler",
+  "l": "tr"
  },
  {
   "t": "Apple",
@@ -11194,6 +14410,18 @@
   "l": "ja"
  },
  {
+  "t": "Яблоко",
+  "l": "ru"
+ },
+ {
+  "t": "Jabłko",
+  "l": "pl"
+ },
+ {
+  "t": "Elma",
+  "l": "tr"
+ },
+ {
   "t": "Pear",
   "l": "en"
  },
@@ -11208,6 +14436,18 @@
  {
   "t": "なし",
   "l": "ja"
+ },
+ {
+  "t": "Груша",
+  "l": "ru"
+ },
+ {
+  "t": "Gruszka",
+  "l": "pl"
+ },
+ {
+  "t": "Armut",
+  "l": "tr"
  },
  {
   "t": "Cherries",
@@ -11226,6 +14466,18 @@
   "l": "ja"
  },
  {
+  "t": "Вишни",
+  "l": "ru"
+ },
+ {
+  "t": "Wiśnie",
+  "l": "pl"
+ },
+ {
+  "t": "Kirazlar",
+  "l": "tr"
+ },
+ {
   "t": "Grapes",
   "l": "en"
  },
@@ -11240,6 +14492,18 @@
  {
   "t": "ぶどう",
   "l": "ja"
+ },
+ {
+  "t": "Виноград",
+  "l": "ru"
+ },
+ {
+  "t": "Winogrono",
+  "l": "pl"
+ },
+ {
+  "t": "Üzüm",
+  "l": "tr"
  },
  {
   "t": "Carrot",
@@ -11258,6 +14522,18 @@
   "l": "ja"
  },
  {
+  "t": "Морковь",
+  "l": "ru"
+ },
+ {
+  "t": "Marchewka",
+  "l": "pl"
+ },
+ {
+  "t": "Havuç",
+  "l": "tr"
+ },
+ {
   "t": "Broccoli",
   "l": "en"
  },
@@ -11272,6 +14548,18 @@
  {
   "t": "ブロッコリー",
   "l": "ja"
+ },
+ {
+  "t": "Брокколи",
+  "l": "ru"
+ },
+ {
+  "t": "Brokuł",
+  "l": "pl"
+ },
+ {
+  "t": "Brokoli",
+  "l": "tr"
  },
  {
   "t": "Onion",
@@ -11290,6 +14578,18 @@
   "l": "ja"
  },
  {
+  "t": "Лук",
+  "l": "ru"
+ },
+ {
+  "t": "Cebula",
+  "l": "pl"
+ },
+ {
+  "t": "Soğan",
+  "l": "tr"
+ },
+ {
   "t": "Potato",
   "l": "en"
  },
@@ -11304,6 +14604,18 @@
  {
   "t": "じゃがいも",
   "l": "ja"
+ },
+ {
+  "t": "Картошка",
+  "l": "ru"
+ },
+ {
+  "t": "Ziemniak",
+  "l": "pl"
+ },
+ {
+  "t": "Patates",
+  "l": "tr"
  },
  {
   "t": "Lettuce",
@@ -11322,6 +14634,18 @@
   "l": "ja"
  },
  {
+  "t": "Салат",
+  "l": "ru"
+ },
+ {
+  "t": "Sałata",
+  "l": "pl"
+ },
+ {
+  "t": "Marul",
+  "l": "tr"
+ },
+ {
   "t": "Beat the goalie",
   "l": "en"
  },
@@ -11336,6 +14660,18 @@
  {
   "t": "キーパーをだまそう",
   "l": "ja"
+ },
+ {
+  "t": "Обыграй вратаря",
+  "l": "ru"
+ },
+ {
+  "t": "Pokonaj bramkarza",
+  "l": "pl"
+ },
+ {
+  "t": "Kaleciyi geç",
+  "l": "tr"
  },
  {
   "t": "Saved by the goalie!",
@@ -11354,6 +14690,18 @@
   "l": "ja"
  },
  {
+  "t": "Вратарь поймал!",
+  "l": "ru"
+ },
+ {
+  "t": "Bramkarz obronił!",
+  "l": "pl"
+ },
+ {
+  "t": "Kaleci kurtardı!",
+  "l": "tr"
+ },
+ {
   "t": "GOAL!",
   "l": "en"
  },
@@ -11368,6 +14716,18 @@
  {
   "t": "ゴール！",
   "l": "ja"
+ },
+ {
+  "t": "ГОЛ!",
+  "l": "ru"
+ },
+ {
+  "t": "GOL!",
+  "l": "pl"
+ },
+ {
+  "t": "GOL!",
+  "l": "tr"
  },
  {
   "t": "Aim at the flames and spray",
@@ -11386,6 +14746,18 @@
   "l": "ja"
  },
  {
+  "t": "Целься в огонь и поливай",
+  "l": "ru"
+ },
+ {
+  "t": "Celuj w płomienie i polewaj",
+  "l": "pl"
+ },
+ {
+  "t": "Alevleri nişan al ve su sık",
+  "l": "tr"
+ },
+ {
   "t": "Fire out! Well done, firefighter!",
   "l": "en"
  },
@@ -11400,6 +14772,18 @@
  {
   "t": "火が消えた！さすが消防士！",
   "l": "ja"
+ },
+ {
+  "t": "Пожар потушен! Молодец, пожарный!",
+  "l": "ru"
+ },
+ {
+  "t": "Pożar ugaszony! Brawo, strażaku!",
+  "l": "pl"
+ },
+ {
+  "t": "Yangın söndü! Bravo, itfaiyeci!",
+  "l": "tr"
  },
  {
   "t": "Throw the horseshoe onto a stake",
@@ -11418,6 +14802,18 @@
   "l": "ja"
  },
  {
+  "t": "Брось подкову на колышек",
+  "l": "ru"
+ },
+ {
+  "t": "Rzuć podkowę na palik",
+  "l": "pl"
+ },
+ {
+  "t": "Nalı kazığa at",
+  "l": "tr"
+ },
+ {
   "t": "Follow the ball closely…",
   "l": "en"
  },
@@ -11432,6 +14828,18 @@
  {
   "t": "ボールをよく見て…",
   "l": "ja"
+ },
+ {
+  "t": "Следи за шариком…",
+  "l": "ru"
+ },
+ {
+  "t": "Śledź dobrze kulkę…",
+  "l": "pl"
+ },
+ {
+  "t": "Topu iyi takip et…",
+  "l": "tr"
  },
  {
   "t": "Where is the ball?",
@@ -11450,6 +14858,18 @@
   "l": "ja"
  },
  {
+  "t": "Где шарик?",
+  "l": "ru"
+ },
+ {
+  "t": "Gdzie jest kulka?",
+  "l": "pl"
+ },
+ {
+  "t": "Top nerede?",
+  "l": "tr"
+ },
+ {
   "t": "Well spotted!",
   "l": "en"
  },
@@ -11464,6 +14884,18 @@
  {
   "t": "大当たり！",
   "l": "ja"
+ },
+ {
+  "t": "Зоркий глаз!",
+  "l": "ru"
+ },
+ {
+  "t": "Dobrze wypatrzone!",
+  "l": "pl"
+ },
+ {
+  "t": "İyi gördün!",
+  "l": "tr"
  },
  {
   "t": "It was there!",
@@ -11482,6 +14914,18 @@
   "l": "ja"
  },
  {
+  "t": "Он был здесь!",
+  "l": "ru"
+ },
+ {
+  "t": "Była tutaj!",
+  "l": "pl"
+ },
+ {
+  "t": "Oradaydı!",
+  "l": "tr"
+ },
+ {
   "t": "Aim and hit the ball",
   "l": "en"
  },
@@ -11496,6 +14940,18 @@
  {
   "t": "ねらってボールを打とう",
   "l": "ja"
+ },
+ {
+  "t": "Целься и бей по мячу",
+  "l": "ru"
+ },
+ {
+  "t": "Celuj i uderz piłkę",
+  "l": "pl"
+ },
+ {
+  "t": "Nişan al ve topa vur",
+  "l": "tr"
  },
  {
   "t": "Hole in one!",
@@ -11514,6 +14970,18 @@
   "l": "ja"
  },
  {
+  "t": "С одного удара!",
+  "l": "ru"
+ },
+ {
+  "t": "Dołek za jednym uderzeniem!",
+  "l": "pl"
+ },
+ {
+  "t": "Tek vuruşta delik!",
+  "l": "tr"
+ },
+ {
   "t": "Line up four red discs",
   "l": "en"
  },
@@ -11528,6 +14996,18 @@
  {
   "t": "赤を四つならべよう",
   "l": "ja"
+ },
+ {
+  "t": "Выстрой в ряд четыре красные фишки",
+  "l": "ru"
+ },
+ {
+  "t": "Ustaw w rzędzie cztery czerwone krążki",
+  "l": "pl"
+ },
+ {
+  "t": "Dört kırmızı pulu sırala",
+  "l": "tr"
  },
  {
   "t": "Four in a row! You win!",
@@ -11546,6 +15026,18 @@
   "l": "ja"
  },
  {
+  "t": "Четыре в ряд! Победа!",
+  "l": "ru"
+ },
+ {
+  "t": "Cztery w rzędzie! Wygrana!",
+  "l": "pl"
+ },
+ {
+  "t": "Dört sıra! Kazandın!",
+  "l": "tr"
+ },
+ {
   "t": "The house wins. Rematch?",
   "l": "en"
  },
@@ -11560,6 +15052,18 @@
  {
   "t": "お店の勝ち。もう一回？",
   "l": "ja"
+ },
+ {
+  "t": "Победило заведение. Реванш?",
+  "l": "ru"
+ },
+ {
+  "t": "Wygrywa dom. Rewanż?",
+  "l": "pl"
+ },
+ {
+  "t": "Ev kazandı. Rövanş?",
+  "l": "tr"
  },
  {
   "t": "A draw!",
@@ -11578,6 +15082,18 @@
   "l": "ja"
  },
  {
+  "t": "Ничья!",
+  "l": "ru"
+ },
+ {
+  "t": "Remis!",
+  "l": "pl"
+ },
+ {
+  "t": "Berabere!",
+  "l": "tr"
+ },
+ {
   "t": "Choose a colour and paint",
   "l": "en"
  },
@@ -11592,6 +15108,18 @@
  {
   "t": "色をえらんでかこう",
   "l": "ja"
+ },
+ {
+  "t": "Выбери цвет и рисуй",
+  "l": "ru"
+ },
+ {
+  "t": "Wybierz kolor i maluj",
+  "l": "pl"
+ },
+ {
+  "t": "Bir renk seç ve boya",
+  "l": "tr"
  },
  {
   "t": "Keep pressing to draw",
@@ -11610,6 +15138,18 @@
   "l": "ja"
  },
  {
+  "t": "Держи нажатым, чтобы рисовать",
+  "l": "ru"
+ },
+ {
+  "t": "Trzymaj wciśnięte, żeby rysować",
+  "l": "pl"
+ },
+ {
+  "t": "Çizmek için basılı tut",
+  "l": "tr"
+ },
+ {
   "t": "Thick",
   "l": "en"
  },
@@ -11624,6 +15164,18 @@
  {
   "t": "太い",
   "l": "ja"
+ },
+ {
+  "t": "Толстая",
+  "l": "ru"
+ },
+ {
+  "t": "Gruby",
+  "l": "pl"
+ },
+ {
+  "t": "Kalın",
+  "l": "tr"
  },
  {
   "t": "Medium",
@@ -11642,6 +15194,18 @@
   "l": "ja"
  },
  {
+  "t": "Средняя",
+  "l": "ru"
+ },
+ {
+  "t": "Średni",
+  "l": "pl"
+ },
+ {
+  "t": "Orta",
+  "l": "tr"
+ },
+ {
   "t": "Thin",
   "l": "en"
  },
@@ -11656,6 +15220,18 @@
  {
   "t": "細い",
   "l": "ja"
+ },
+ {
+  "t": "Тонкая",
+  "l": "ru"
+ },
+ {
+  "t": "Cienki",
+  "l": "pl"
+ },
+ {
+  "t": "İnce",
+  "l": "tr"
  },
  {
   "t": "Erase",
@@ -11674,6 +15250,18 @@
   "l": "ja"
  },
  {
+  "t": "Стереть",
+  "l": "ru"
+ },
+ {
+  "t": "Wymaż",
+  "l": "pl"
+ },
+ {
+  "t": "Sil",
+  "l": "tr"
+ },
+ {
   "t": "The short hand: hours. The long one: minutes.",
   "l": "en"
  },
@@ -11688,6 +15276,18 @@
  {
   "t": "短い針は時、長い針は分。",
   "l": "ja"
+ },
+ {
+  "t": "Короткая стрелка — часы. Длинная — минуты.",
+  "l": "ru"
+ },
+ {
+  "t": "Krótka wskazówka: godziny. Długa: minuty.",
+  "l": "pl"
+ },
+ {
+  "t": "Kısa ibre: saatler. Uzun olan: dakikalar.",
+  "l": "tr"
  },
  {
   "t": "That’s the time!",
@@ -11706,6 +15306,18 @@
   "l": "ja"
  },
  {
+  "t": "Время верное!",
+  "l": "ru"
+ },
+ {
+  "t": "To ta godzina!",
+  "l": "pl"
+ },
+ {
+  "t": "Saat doğru!",
+  "l": "tr"
+ },
+ {
   "t": "Not yet. Look at both hands.",
   "l": "en"
  },
@@ -11720,6 +15332,18 @@
  {
   "t": "まだだよ。二本の針を見て。",
   "l": "ja"
+ },
+ {
+  "t": "Пока нет. Посмотри на обе стрелки.",
+  "l": "ru"
+ },
+ {
+  "t": "Jeszcze nie. Popatrz na obie wskazówki.",
+  "l": "pl"
+ },
+ {
+  "t": "Henüz değil. İki ibreye de bak.",
+  "l": "tr"
  },
  {
   "t": "Throw the ball for the dog",
@@ -11738,6 +15362,18 @@
   "l": "ja"
  },
  {
+  "t": "Брось мяч собаке",
+  "l": "ru"
+ },
+ {
+  "t": "Rzuć piłkę psu",
+  "l": "pl"
+ },
+ {
+  "t": "Köpeğe topu at",
+  "l": "tr"
+ },
+ {
   "t": "Press on the floor",
   "l": "en"
  },
@@ -11752,6 +15388,18 @@
  {
   "t": "床を押してね",
   "l": "ja"
+ },
+ {
+  "t": "Нажми на пол",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij podłogę",
+  "l": "pl"
+ },
+ {
+  "t": "Yere bas",
+  "l": "tr"
  },
  {
   "t": "Good dog!",
@@ -11770,6 +15418,18 @@
   "l": "ja"
  },
  {
+  "t": "Хороший пёс!",
+  "l": "ru"
+ },
+ {
+  "t": "Dobry pies!",
+  "l": "pl"
+ },
+ {
+  "t": "Aferin köpeğe!",
+  "l": "tr"
+ },
+ {
   "t": "Feed the fish",
   "l": "en"
  },
@@ -11784,6 +15444,18 @@
  {
   "t": "魚にエサをあげよう",
   "l": "ja"
+ },
+ {
+  "t": "Покорми рыбок",
+  "l": "ru"
+ },
+ {
+  "t": "Nakarm rybki",
+  "l": "pl"
+ },
+ {
+  "t": "Balıkları besle",
+  "l": "tr"
  },
  {
   "t": "Press on the tank",
@@ -11802,6 +15474,18 @@
   "l": "ja"
  },
  {
+  "t": "Нажми на аквариум",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij akwarium",
+  "l": "pl"
+ },
+ {
+  "t": "Akvaryuma bas",
+  "l": "tr"
+ },
+ {
   "t": "Make the same colour",
   "l": "en"
  },
@@ -11816,6 +15500,18 @@
  {
   "t": "同じ色を作ろう",
   "l": "ja"
+ },
+ {
+  "t": "Получи такой же цвет",
+  "l": "ru"
+ },
+ {
+  "t": "Zrób ten sam kolor",
+  "l": "pl"
+ },
+ {
+  "t": "Aynı rengi yap",
+  "l": "tr"
  },
  {
   "t": "Inks: cyan, magenta, yellow, white",
@@ -11834,6 +15530,18 @@
   "l": "ja"
  },
  {
+  "t": "Краски: голубая, пурпурная, жёлтая, белая",
+  "l": "ru"
+ },
+ {
+  "t": "Atramenty: cyjan, magenta, żółty, biały",
+  "l": "pl"
+ },
+ {
+  "t": "Mürekkepler: camgöbeği, macenta, sarı, beyaz",
+  "l": "tr"
+ },
+ {
   "t": "Cyan",
   "l": "en"
  },
@@ -11848,6 +15556,18 @@
  {
   "t": "シアン",
   "l": "ja"
+ },
+ {
+  "t": "Голубой",
+  "l": "ru"
+ },
+ {
+  "t": "Cyjan",
+  "l": "pl"
+ },
+ {
+  "t": "Camgöbeği",
+  "l": "tr"
  },
  {
   "t": "Magenta",
@@ -11866,6 +15586,18 @@
   "l": "ja"
  },
  {
+  "t": "Пурпурный",
+  "l": "ru"
+ },
+ {
+  "t": "Magenta",
+  "l": "pl"
+ },
+ {
+  "t": "Macenta",
+  "l": "tr"
+ },
+ {
   "t": "Same colour! It foams!",
   "l": "en"
  },
@@ -11880,6 +15612,18 @@
  {
   "t": "同じ色！あわが出た！",
   "l": "ja"
+ },
+ {
+  "t": "Тот же цвет! Пенится!",
+  "l": "ru"
+ },
+ {
+  "t": "Ten sam kolor! Aż się pieni!",
+  "l": "pl"
+ },
+ {
+  "t": "Aynı renk! Köpürüyor!",
+  "l": "tr"
  },
  {
   "t": "Empty",
@@ -11898,6 +15642,18 @@
   "l": "ja"
  },
  {
+  "t": "Вылить",
+  "l": "ru"
+ },
+ {
+  "t": "Opróżnij",
+  "l": "pl"
+ },
+ {
+  "t": "Boşalt",
+  "l": "tr"
+ },
+ {
   "t": "To match",
   "l": "en"
  },
@@ -11912,6 +15668,18 @@
  {
   "t": "お手本",
   "l": "ja"
+ },
+ {
+  "t": "Повторить",
+  "l": "ru"
+ },
+ {
+  "t": "Do naśladowania",
+  "l": "pl"
+ },
+ {
+  "t": "Eşleştirilecek",
+  "l": "tr"
  },
  {
   "t": "Grow back!",
@@ -11930,6 +15698,18 @@
   "l": "ja"
  },
  {
+  "t": "Отрасти!",
+  "l": "ru"
+ },
+ {
+  "t": "Odrośnij!",
+  "l": "pl"
+ },
+ {
+  "t": "Yeniden uza!",
+  "l": "tr"
+ },
+ {
   "t": "Shave it all",
   "l": "en"
  },
@@ -11944,6 +15724,18 @@
  {
   "t": "丸坊主",
   "l": "ja"
+ },
+ {
+  "t": "Налысо",
+  "l": "ru"
+ },
+ {
+  "t": "Na łyso",
+  "l": "pl"
+ },
+ {
+  "t": "Sıfıra vur",
+  "l": "tr"
  },
  {
   "t": "Press on the hair to cut",
@@ -11962,6 +15754,18 @@
   "l": "ja"
  },
  {
+  "t": "Нажми на волосы, чтобы подстричь",
+  "l": "ru"
+ },
+ {
+  "t": "Naciśnij włosy, żeby ściąć",
+  "l": "pl"
+ },
+ {
+  "t": "Kesmek için saça bas",
+  "l": "tr"
+ },
+ {
   "t": "Choose a colour",
   "l": "en"
  },
@@ -11976,6 +15780,18 @@
  {
   "t": "色をえらぼう",
   "l": "ja"
+ },
+ {
+  "t": "Выбери цвет",
+  "l": "ru"
+ },
+ {
+  "t": "Wybierz kolor",
+  "l": "pl"
+ },
+ {
+  "t": "Bir renk seç",
+  "l": "tr"
  },
  {
   "t": "Climb! Press the hold that shines",
@@ -11994,6 +15810,18 @@
   "l": "ja"
  },
  {
+  "t": "Лезь! Нажимай на светящийся зацеп",
+  "l": "ru"
+ },
+ {
+  "t": "Wspinaj się! Naciskaj świecący chwyt",
+  "l": "pl"
+ },
+ {
+  "t": "Tırman! Parlayan tutamağa bas",
+  "l": "tr"
+ },
+ {
   "t": "Aim at the lane and roll the ball",
   "l": "en"
  },
@@ -12008,6 +15836,18 @@
  {
   "t": "レーンをねらって投げよう",
   "l": "ja"
+ },
+ {
+  "t": "Целься на дорожку и кати шар",
+  "l": "ru"
+ },
+ {
+  "t": "Celuj w tor i rzuć kulę",
+  "l": "pl"
+ },
+ {
+  "t": "Pisti nişan al ve topu yuvarla",
+  "l": "tr"
  },
  {
   "t": "STRIKE!",
@@ -12026,6 +15866,18 @@
   "l": "ja"
  },
  {
+  "t": "СТРАЙК!",
+  "l": "ru"
+ },
+ {
+  "t": "STRIKE!",
+  "l": "pl"
+ },
+ {
+  "t": "STRIKE!",
+  "l": "tr"
+ },
+ {
   "t": "Spare!",
   "l": "en"
  },
@@ -12040,6 +15892,18 @@
  {
   "t": "スペア！",
   "l": "ja"
+ },
+ {
+  "t": "Спэр!",
+  "l": "ru"
+ },
+ {
+  "t": "Spare!",
+  "l": "pl"
+ },
+ {
+  "t": "Spare!",
+  "l": "tr"
  },
  {
   "t": "Hello! Who is playing with me today? Open the present with your name!",
@@ -21409,6 +25273,1038 @@
   "t": "れ",
   "l": "ja"
  },
+ {
+  "t": "Привет! Кто сегодня играет со мной? Открой подарок со своим именем!",
+  "l": "ru"
+ },
+ {
+  "t": "Привет! Я Pluuume, твой волшебный друг. Открой подарок, чтобы поиграть!",
+  "l": "ru"
+ },
+ {
+  "t": "Привет! Вот мой голос.",
+  "l": "ru"
+ },
+ {
+  "t": "Вот настройки. Коснись шарика, чтобы что-то изменить.",
+  "l": "ru"
+ },
+ {
+  "t": "Коснись имени, чтобы его стереть.",
+  "l": "ru"
+ },
+ {
+  "t": "Игроков пока нет.",
+  "l": "ru"
+ },
+ {
+  "t": "С возвращением!",
+  "l": "ru"
+ },
+ {
+  "t": "Печенье для Деда Мороза!",
+  "l": "ru"
+ },
+ {
+  "t": "Маленький снеговик!",
+  "l": "ru"
+ },
+ {
+  "t": "Волшебный олень!",
+  "l": "ru"
+ },
+ {
+  "t": "Рождественская песенка!",
+  "l": "ru"
+ },
+ {
+  "t": "Мягкий медвежонок!",
+  "l": "ru"
+ },
+ {
+  "t": "Мятная конфетка!",
+  "l": "ru"
+ },
+ {
+  "t": "Падающая звезда!",
+  "l": "ru"
+ },
+ {
+  "t": "Смешной носок!",
+  "l": "ru"
+ },
+ {
+  "t": "Колокольчик, который звенит!",
+  "l": "ru"
+ },
+ {
+  "t": "Красивая розовая лента!",
+  "l": "ru"
+ },
+ {
+  "t": "Полярная сова!",
+  "l": "ru"
+ },
+ {
+  "t": "Горячий шоколад!",
+  "l": "ru"
+ },
+ {
+  "t": "Апельсины и яблоко! Ням!",
+  "l": "ru"
+ },
+ {
+  "t": "Сколько апельсинов? Один, два, три, четыре!",
+  "l": "ru"
+ },
+ {
+  "t": "Одно красное яблоко и четыре апельсина.",
+  "l": "ru"
+ },
+ {
+  "t": "Какой красивый букет! Розы, герберы и маленькие красные огоньки.",
+  "l": "ru"
+ },
+ {
+  "t": "Понюхай цветы! Ммм…",
+  "l": "ru"
+ },
+ {
+  "t": "Тут есть белая роза и персиковая роза. Видишь их?",
+  "l": "ru"
+ },
+ {
+  "t": "Мяу! Это Салем!",
+  "l": "ru"
+ },
+ {
+  "t": "Салем мурлычет…",
+  "l": "ru"
+ },
+ {
+  "t": "Мяу! Салем любит обнимашки.",
+  "l": "ru"
+ },
+ {
+  "t": "Чёрный кот Салем здоровается!",
+  "l": "ru"
+ },
+ {
+  "t": "У огня так уютно!",
+  "l": "ru"
+ },
+ {
+  "t": "Треск, треск — трещит огонь.",
+  "l": "ru"
+ },
+ {
+  "t": "Осторожно, горячо!",
+  "l": "ru"
+ },
+ {
+  "t": "Pluuume катается на лыжах!",
+  "l": "ru"
+ },
+ {
+  "t": "Снеговик!",
+  "l": "ru"
+ },
+ {
+  "t": "Санки Эбби!",
+  "l": "ru"
+ },
+ {
+  "t": "Страница стёрта. Начинаем сначала!",
+  "l": "ru"
+ },
+ {
+  "t": "Коснись корзины ещё раз, чтобы стереть эту страницу.",
+  "l": "ru"
+ },
+ {
+  "t": "Вот твоя книжка-раскраска! Выбери цвет и нажимай, чтобы раскрашивать. Ведёрко заливает фигуру целиком.",
+  "l": "ru"
+ },
+ {
+  "t": "Великолепно",
+  "l": "ru"
+ },
+ {
+  "t": "розовый",
+  "l": "ru"
+ },
+ {
+  "t": "бледно-розовый",
+  "l": "ru"
+ },
+ {
+  "t": "красный",
+  "l": "ru"
+ },
+ {
+  "t": "оранжевый",
+  "l": "ru"
+ },
+ {
+  "t": "жёлтый",
+  "l": "ru"
+ },
+ {
+  "t": "светло-зелёный",
+  "l": "ru"
+ },
+ {
+  "t": "еловый зелёный",
+  "l": "ru"
+ },
+ {
+  "t": "бирюзовый",
+  "l": "ru"
+ },
+ {
+  "t": "синий",
+  "l": "ru"
+ },
+ {
+  "t": "фиолетовый",
+  "l": "ru"
+ },
+ {
+  "t": "коричневый",
+  "l": "ru"
+ },
+ {
+  "t": "белый",
+  "l": "ru"
+ },
+ {
+  "t": "чёрный",
+  "l": "ru"
+ },
+ {
+  "t": "золотой",
+  "l": "ru"
+ },
+ {
+  "t": "серебряный",
+  "l": "ru"
+ },
+ {
+  "t": "радуга",
+  "l": "ru"
+ },
+ {
+  "t": "розовые блёстки",
+  "l": "ru"
+ },
+ {
+  "t": "синие блёстки",
+  "l": "ru"
+ },
+ {
+  "t": "залить",
+  "l": "ru"
+ },
+ {
+  "t": "большая кисть",
+  "l": "ru"
+ },
+ {
+  "t": "тонкий карандаш",
+  "l": "ru"
+ },
+ {
+  "t": "ластик",
+  "l": "ru"
+ },
+ {
+  "t": "Ёлка",
+  "l": "ru"
+ },
+ {
+  "t": "Снеговик",
+  "l": "ru"
+ },
+ {
+  "t": "Подарок",
+  "l": "ru"
+ },
+ {
+  "t": "Звёзды",
+  "l": "ru"
+ },
+ {
+  "t": "Колокольчики",
+  "l": "ru"
+ },
+ {
+  "t": "Леденец-трость",
+  "l": "ru"
+ },
+ {
+  "t": "Носок",
+  "l": "ru"
+ },
+ {
+  "t": "Ёлочный шар",
+  "l": "ru"
+ },
+ {
+  "t": "Пряничный человечек",
+  "l": "ru"
+ },
+ {
+  "t": "Олень",
+  "l": "ru"
+ },
+ {
+  "t": "Дед Мороз",
+  "l": "ru"
+ },
+ {
+  "t": "Заснеженный домик",
+  "l": "ru"
+ },
+ {
+  "t": "Свечи",
+  "l": "ru"
+ },
+ {
+  "t": "Снежинка",
+  "l": "ru"
+ },
+ {
+  "t": "Варежки",
+  "l": "ru"
+ },
+ {
+  "t": "Венок",
+  "l": "ru"
+ },
+ {
+  "t": "Пингвин",
+  "l": "ru"
+ },
+ {
+  "t": "Кружка с белым медведем",
+  "l": "ru"
+ },
+ {
+  "t": "Кот Салем",
+  "l": "ru"
+ },
+ {
+  "t": "Все на санки!",
+  "l": "ru"
+ },
+ {
+  "t": "Коньки на озере!",
+  "l": "ru"
+ },
+ {
+  "t": "Эбби играет в хоккей!",
+  "l": "ru"
+ },
+ {
+  "t": "Игра в снежки!",
+  "l": "ru"
+ },
+ {
+  "t": "Салем на сноуборде!",
+  "l": "ru"
+ },
+ {
+  "t": "Прыжок Pluuume с трамплина!",
+  "l": "ru"
+ },
+ {
+  "t": "Cześć! Kto dziś się ze mną bawi? Otwórz prezent ze swoim imieniem!",
+  "l": "pl"
+ },
+ {
+  "t": "Cześć! Jestem Pluuume, twój magiczny przyjaciel. Otwórz prezent, żeby się pobawić!",
+  "l": "pl"
+ },
+ {
+  "t": "Cześć! Oto mój głos.",
+  "l": "pl"
+ },
+ {
+  "t": "Oto ustawienia. Dotknij bombki, żeby coś zmienić.",
+  "l": "pl"
+ },
+ {
+  "t": "Dotknij imienia, żeby je usunąć.",
+  "l": "pl"
+ },
+ {
+  "t": "Nie ma jeszcze graczy.",
+  "l": "pl"
+ },
+ {
+  "t": "Witaj znowu!",
+  "l": "pl"
+ },
+ {
+  "t": "Ciastko dla Mikołaja!",
+  "l": "pl"
+ },
+ {
+  "t": "Mały bałwanek!",
+  "l": "pl"
+ },
+ {
+  "t": "Magiczny renifer!",
+  "l": "pl"
+ },
+ {
+  "t": "Świąteczna piosenka!",
+  "l": "pl"
+ },
+ {
+  "t": "Mięciutki misiek!",
+  "l": "pl"
+ },
+ {
+  "t": "Miętowy cukierek!",
+  "l": "pl"
+ },
+ {
+  "t": "Spadająca gwiazda!",
+  "l": "pl"
+ },
+ {
+  "t": "Zabawna skarpeta!",
+  "l": "pl"
+ },
+ {
+  "t": "Dzwoneczek, który dzwoni!",
+  "l": "pl"
+ },
+ {
+  "t": "Piękna różowa wstążka!",
+  "l": "pl"
+ },
+ {
+  "t": "Sowa śnieżna!",
+  "l": "pl"
+ },
+ {
+  "t": "Gorąca czekolada!",
+  "l": "pl"
+ },
+ {
+  "t": "Pomarańcze i jabłko! Mniam!",
+  "l": "pl"
+ },
+ {
+  "t": "Ile pomarańczy? Raz, dwa, trzy, cztery!",
+  "l": "pl"
+ },
+ {
+  "t": "Jedno czerwone jabłko i cztery pomarańcze.",
+  "l": "pl"
+ },
+ {
+  "t": "Jaki piękny bukiet! Róże, gerbery i małe czerwone światełka.",
+  "l": "pl"
+ },
+ {
+  "t": "Powąchaj kwiaty! Mmm…",
+  "l": "pl"
+ },
+ {
+  "t": "Jest biała róża i brzoskwiniowa róża. Widzisz je?",
+  "l": "pl"
+ },
+ {
+  "t": "Miau! To Salem!",
+  "l": "pl"
+ },
+ {
+  "t": "Salem mruczy…",
+  "l": "pl"
+ },
+ {
+  "t": "Miau! Salem lubi przytulanie.",
+  "l": "pl"
+ },
+ {
+  "t": "Czarny kot Salem mówi dzień dobry!",
+  "l": "pl"
+ },
+ {
+  "t": "Przy ogniu jest przytulnie!",
+  "l": "pl"
+ },
+ {
+  "t": "Trzask, trzask, trzaska ogień.",
+  "l": "pl"
+ },
+ {
+  "t": "Uwaga, gorące!",
+  "l": "pl"
+ },
+ {
+  "t": "Pluuume jeździ na nartach!",
+  "l": "pl"
+ },
+ {
+  "t": "Bałwan!",
+  "l": "pl"
+ },
+ {
+  "t": "Sanki Abby!",
+  "l": "pl"
+ },
+ {
+  "t": "Strona wyczyszczona. Zaczynamy od nowa!",
+  "l": "pl"
+ },
+ {
+  "t": "Dotknij kosza jeszcze raz, żeby wyczyścić tę stronę.",
+  "l": "pl"
+ },
+ {
+  "t": "Oto twoja kolorowanka! Wybierz kolor, a potem naciskaj, żeby kolorować. Wiaderko wypełnia kształt za jednym razem.",
+  "l": "pl"
+ },
+ {
+  "t": "Wspaniale",
+  "l": "pl"
+ },
+ {
+  "t": "różowy",
+  "l": "pl"
+ },
+ {
+  "t": "jasnoróżowy",
+  "l": "pl"
+ },
+ {
+  "t": "czerwony",
+  "l": "pl"
+ },
+ {
+  "t": "pomarańczowy",
+  "l": "pl"
+ },
+ {
+  "t": "żółty",
+  "l": "pl"
+ },
+ {
+  "t": "jasnozielony",
+  "l": "pl"
+ },
+ {
+  "t": "zielony jodłowy",
+  "l": "pl"
+ },
+ {
+  "t": "turkusowy",
+  "l": "pl"
+ },
+ {
+  "t": "niebieski",
+  "l": "pl"
+ },
+ {
+  "t": "fioletowy",
+  "l": "pl"
+ },
+ {
+  "t": "brązowy",
+  "l": "pl"
+ },
+ {
+  "t": "biały",
+  "l": "pl"
+ },
+ {
+  "t": "czarny",
+  "l": "pl"
+ },
+ {
+  "t": "złoty",
+  "l": "pl"
+ },
+ {
+  "t": "srebrny",
+  "l": "pl"
+ },
+ {
+  "t": "tęcza",
+  "l": "pl"
+ },
+ {
+  "t": "różowy brokat",
+  "l": "pl"
+ },
+ {
+  "t": "niebieski brokat",
+  "l": "pl"
+ },
+ {
+  "t": "wypełnij",
+  "l": "pl"
+ },
+ {
+  "t": "gruby pędzel",
+  "l": "pl"
+ },
+ {
+  "t": "cienki ołówek",
+  "l": "pl"
+ },
+ {
+  "t": "gumka",
+  "l": "pl"
+ },
+ {
+  "t": "Choinka",
+  "l": "pl"
+ },
+ {
+  "t": "Bałwan",
+  "l": "pl"
+ },
+ {
+  "t": "Prezent",
+  "l": "pl"
+ },
+ {
+  "t": "Gwiazdy",
+  "l": "pl"
+ },
+ {
+  "t": "Dzwoneczki",
+  "l": "pl"
+ },
+ {
+  "t": "Cukrowa laska",
+  "l": "pl"
+ },
+ {
+  "t": "Skarpeta",
+  "l": "pl"
+ },
+ {
+  "t": "Bombka",
+  "l": "pl"
+ },
+ {
+  "t": "Piernikowy ludzik",
+  "l": "pl"
+ },
+ {
+  "t": "Renifer",
+  "l": "pl"
+ },
+ {
+  "t": "Mikołaj",
+  "l": "pl"
+ },
+ {
+  "t": "Zaśnieżony domek",
+  "l": "pl"
+ },
+ {
+  "t": "Świeczki",
+  "l": "pl"
+ },
+ {
+  "t": "Płatek śniegu",
+  "l": "pl"
+ },
+ {
+  "t": "Rękawiczki",
+  "l": "pl"
+ },
+ {
+  "t": "Wieniec",
+  "l": "pl"
+ },
+ {
+  "t": "Pingwin",
+  "l": "pl"
+ },
+ {
+  "t": "Kubek z niedźwiedziem polarnym",
+  "l": "pl"
+ },
+ {
+  "t": "Kot Salem",
+  "l": "pl"
+ },
+ {
+  "t": "Wszyscy na sanki!",
+  "l": "pl"
+ },
+ {
+  "t": "Łyżwy na jeziorze!",
+  "l": "pl"
+ },
+ {
+  "t": "Abby gra w hokeja!",
+  "l": "pl"
+ },
+ {
+  "t": "Bitwa na śnieżki!",
+  "l": "pl"
+ },
+ {
+  "t": "Salem na snowboardzie!",
+  "l": "pl"
+ },
+ {
+  "t": "Skok narciarski Pluuume!",
+  "l": "pl"
+ },
+ {
+  "t": "Merhaba! Bugün benimle kim oynuyor? Adının yazdığı hediyeyi aç!",
+  "l": "tr"
+ },
+ {
+  "t": "Merhaba! Ben Pluuume, senin sihirli arkadaşın. Oynamak için bir hediye aç!",
+  "l": "tr"
+ },
+ {
+  "t": "Merhaba! İşte benim sesim.",
+  "l": "tr"
+ },
+ {
+  "t": "İşte ayarlar. Değiştirmek için bir süse dokun.",
+  "l": "tr"
+ },
+ {
+  "t": "Silmek için bir ada dokun.",
+  "l": "tr"
+ },
+ {
+  "t": "Henüz oyuncu yok.",
+  "l": "tr"
+ },
+ {
+  "t": "Tekrar hoş geldin!",
+  "l": "tr"
+ },
+ {
+  "t": "Noel Baba’ya bir kurabiye!",
+  "l": "tr"
+ },
+ {
+  "t": "Küçük bir kardan adam!",
+  "l": "tr"
+ },
+ {
+  "t": "Sihirli bir ren geyiği!",
+  "l": "tr"
+ },
+ {
+  "t": "Bir Noel şarkısı!",
+  "l": "tr"
+ },
+ {
+  "t": "Yumuşacık bir ayıcık!",
+  "l": "tr"
+ },
+ {
+  "t": "Naneli bir şeker!",
+  "l": "tr"
+ },
+ {
+  "t": "Kayan bir yıldız!",
+  "l": "tr"
+ },
+ {
+  "t": "Komik bir çorap!",
+  "l": "tr"
+ },
+ {
+  "t": "Çınlayan bir çıngırak!",
+  "l": "tr"
+ },
+ {
+  "t": "Güzel pembe bir kurdele!",
+  "l": "tr"
+ },
+ {
+  "t": "Bir kar baykuşu!",
+  "l": "tr"
+ },
+ {
+  "t": "Bir sıcak çikolata!",
+  "l": "tr"
+ },
+ {
+  "t": "Portakallar ve bir elma! Mmm!",
+  "l": "tr"
+ },
+ {
+  "t": "Kaç portakal? Bir, iki, üç, dört!",
+  "l": "tr"
+ },
+ {
+  "t": "Bir kırmızı elma ve dört portakal.",
+  "l": "tr"
+ },
+ {
+  "t": "Ne güzel bir buket! Güller, gerberalar ve küçük kırmızı ışıklar.",
+  "l": "tr"
+ },
+ {
+  "t": "Çiçekleri kokla! Mmm…",
+  "l": "tr"
+ },
+ {
+  "t": "Bir beyaz gül ve bir şeftali rengi gül var. Onları görüyor musun?",
+  "l": "tr"
+ },
+ {
+  "t": "Miyav! Bu Salem!",
+  "l": "tr"
+ },
+ {
+  "t": "Salem mırıldanıyor…",
+  "l": "tr"
+ },
+ {
+  "t": "Miyav! Salem sarılmayı sever.",
+  "l": "tr"
+ },
+ {
+  "t": "Kara kedi Salem merhaba diyor!",
+  "l": "tr"
+ },
+ {
+  "t": "Ateşin yanı ne hoş!",
+  "l": "tr"
+ },
+ {
+  "t": "Çıtır, çıtır eder ateş.",
+  "l": "tr"
+ },
+ {
+  "t": "Dikkat, sıcak!",
+  "l": "tr"
+ },
+ {
+  "t": "Pluuume kayak yapıyor!",
+  "l": "tr"
+ },
+ {
+  "t": "Bir kardan adam!",
+  "l": "tr"
+ },
+ {
+  "t": "Abby’nin kızağı!",
+  "l": "tr"
+ },
+ {
+  "t": "Sayfa silindi. Yeniden başlıyoruz!",
+  "l": "tr"
+ },
+ {
+  "t": "Bu sayfayı silmek için çöp kutusuna bir daha dokun.",
+  "l": "tr"
+ },
+ {
+  "t": "İşte boyama kitabın! Bir renk seç, sonra boyamak için bas. Kova bir şekli tek seferde doldurur.",
+  "l": "tr"
+ },
+ {
+  "t": "Harika",
+  "l": "tr"
+ },
+ {
+  "t": "pembe",
+  "l": "tr"
+ },
+ {
+  "t": "açık pembe",
+  "l": "tr"
+ },
+ {
+  "t": "kırmızı",
+  "l": "tr"
+ },
+ {
+  "t": "turuncu",
+  "l": "tr"
+ },
+ {
+  "t": "sarı",
+  "l": "tr"
+ },
+ {
+  "t": "açık yeşil",
+  "l": "tr"
+ },
+ {
+  "t": "çam yeşili",
+  "l": "tr"
+ },
+ {
+  "t": "turkuaz",
+  "l": "tr"
+ },
+ {
+  "t": "mavi",
+  "l": "tr"
+ },
+ {
+  "t": "mor",
+  "l": "tr"
+ },
+ {
+  "t": "kahverengi",
+  "l": "tr"
+ },
+ {
+  "t": "beyaz",
+  "l": "tr"
+ },
+ {
+  "t": "siyah",
+  "l": "tr"
+ },
+ {
+  "t": "altın",
+  "l": "tr"
+ },
+ {
+  "t": "gümüş",
+  "l": "tr"
+ },
+ {
+  "t": "gökkuşağı",
+  "l": "tr"
+ },
+ {
+  "t": "pembe simler",
+  "l": "tr"
+ },
+ {
+  "t": "mavi simler",
+  "l": "tr"
+ },
+ {
+  "t": "doldur",
+  "l": "tr"
+ },
+ {
+  "t": "kalın fırça",
+  "l": "tr"
+ },
+ {
+  "t": "ince kalem",
+  "l": "tr"
+ },
+ {
+  "t": "silgi",
+  "l": "tr"
+ },
+ {
+  "t": "Noel ağacı",
+  "l": "tr"
+ },
+ {
+  "t": "Kardan adam",
+  "l": "tr"
+ },
+ {
+  "t": "Hediye",
+  "l": "tr"
+ },
+ {
+  "t": "Yıldızlar",
+  "l": "tr"
+ },
+ {
+  "t": "Çıngıraklar",
+  "l": "tr"
+ },
+ {
+  "t": "Baston şeker",
+  "l": "tr"
+ },
+ {
+  "t": "Çorap",
+  "l": "tr"
+ },
+ {
+  "t": "Noel süsü",
+  "l": "tr"
+ },
+ {
+  "t": "Zencefilli kurabiye adam",
+  "l": "tr"
+ },
+ {
+  "t": "Ren geyiği",
+  "l": "tr"
+ },
+ {
+  "t": "Noel Baba",
+  "l": "tr"
+ },
+ {
+  "t": "Karlı ev",
+  "l": "tr"
+ },
+ {
+  "t": "Mumlar",
+  "l": "tr"
+ },
+ {
+  "t": "Kar tanesi",
+  "l": "tr"
+ },
+ {
+  "t": "Eldivenler",
+  "l": "tr"
+ },
+ {
+  "t": "Çelenk",
+  "l": "tr"
+ },
+ {
+  "t": "Penguen",
+  "l": "tr"
+ },
+ {
+  "t": "Kutup ayılı kupa",
+  "l": "tr"
+ },
+ {
+  "t": "Kedi Salem",
+  "l": "tr"
+ },
+ {
+  "t": "Herkes kızağa!",
+  "l": "tr"
+ },
+ {
+  "t": "Gölde paten!",
+  "l": "tr"
+ },
+ {
+  "t": "Abby hokey oynuyor!",
+  "l": "tr"
+ },
+ {
+  "t": "Kartopu savaşı!",
+  "l": "tr"
+ },
+ {
+  "t": "Salem snowboardda!",
+  "l": "tr"
+ },
+ {
+  "t": "Pluuume’nin kayak atlayışı!",
+  "l": "tr"
+ },
  "sept",
  "étoiles sur",
  "choisis un monde",
@@ -26453,9 +31349,5 @@
  {
   "t": "百万",
   "l": "ja"
- },
- {
-  "t": "Liftoff!",
-  "l": "en"
  }
 ]

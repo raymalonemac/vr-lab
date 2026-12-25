@@ -1,0 +1,109 @@
+manette : conduire · gâchette : tirer · B : turbo ¦ стик: вести · курок: стрелять · B: турбо ¦ drążek: jedź · spust: strzelaj · B: turbo ¦ çubuk: sür · tetik: ateş · B: turbo
+manette : voler · gâchette : tirer · B : bombe ¦ стик: лететь · курок: стрелять · B: бомба ¦ drążek: leć · spust: strzelaj · B: bomba ¦ çubuk: uç · tetik: ateş · B: bomba
+gauche, droite : tourner · haut : avancer · gâchette : tirer · bas : bouclier ¦ влево, вправо: поворот · вверх: вперёд · курок: стрелять · вниз: щит ¦ w lewo, w prawo: skręt · w górę: do przodu · spust: strzelaj · w dół: tarcza ¦ sol, sağ: dön · yukarı: ileri · tetik: ateş · aşağı: kalkan
+gauche, droite : bouger · gâchette : tirer ¦ влево, вправо: двигаться · курок: стрелять ¦ w lewo, w prawo: ruszaj się · spust: strzelaj ¦ sol, sağ: hareket · tetik: ateş
+manette : conduire · gâchette : tirer ¦ стик: вести · курок: стрелять ¦ drążek: jedź · spust: strzelaj ¦ çubuk: sür · tetik: ateş
+haut, bas : changer · gauche, droite : bouger · gâchette : garder ¦ вверх, вниз: менять · влево, вправо: двигать · курок: оставить ¦ w górę, w dół: zmieniaj · w lewo, w prawo: przesuwaj · spust: zachowaj ¦ yukarı, aşağı: değiştir · sol, sağ: hareket · tetik: sakla
+Avec ce code, tu retrouves ton avatar sur n’importe quel appareil. ¦ С этим кодом ты найдёшь свой аватар на любом устройстве. ¦ Z tym kodem odnajdziesz swojego awatara na dowolnym urządzeniu. ¦ Bu kodla avatarını herhangi bir cihazda bulursun.
+Âge ¦ Возраст ¦ Wiek ¦ Yaş
+La Magie de Pluuume · entre jouer ! ¦ Магия Pluuume · заходи играть! ¦ Magia Pluuume · wejdź się pobawić! ¦ Pluuume’nin Sihri · gel oyna!
+et ¦ и ¦ i ¦ ve
+C’est parti ! ¦ Поехали! ¦ Zaczynamy! ¦ Başlıyoruz!
+Pas celle-là… ¦ Не эта… ¦ Nie ta… ¦ O değil…
+Nouvelles œuvres  ·  R. Malone  ·  tout l’hiver ¦ Новые работы  ·  R. Malone  ·  всю зиму ¦ Nowe prace  ·  R. Malone  ·  przez całą zimę ¦ Yeni eserler  ·  R. Malone  ·  bütün kış
+Les capteurs de mouvement du téléphone n’ont rien renvoyé : regarder autour reste sur le glissement. Les navigateurs ne signalent le mouvement qu’en HTTPS. ¦ Датчики движения телефона ничего не прислали, поэтому осматриваться остаётся проведением пальцем. ¦ Czujniki ruchu telefonu nic nie przysłały, więc rozglądanie się zostaje na przesuwaniu palcem. ¦ Telefonun hareket algılayıcıları hiçbir şey göndermedi, bu yüzden etrafa bakmak kaydırmada kalıyor.
+L’accès au mouvement a été refusé : regarder autour reste sur le glissement. Autorise le mouvement pour ce site dans les réglages du navigateur pour réessayer. ¦ Доступ к движению отклонён, поэтому осматриваться остаётся проведением пальцем. Разреши движение для этого сайта в настройках браузера и попробуй снова. ¦ Odmówiono dostępu do ruchu, więc rozglądanie się zostaje na przesuwaniu palcem. Zezwól na ruch dla tej strony w ustawieniach przeglądarki i spróbuj ponownie. ¦ Harekete erişim reddedildi, bu yüzden etrafa bakmak kaydırmada kalıyor. Tekrar denemek için tarayıcı ayarlarında bu siteye hareket izni ver.
+Glisse pour regarder · tiens un orbe pour le jouer · console en bas · la perle rouge pour sortir ¦ Проведи пальцем, чтобы смотреть · держи сферу, чтобы её сыграть · пульт внизу · красная жемчужина — выход ¦ Przesuń palcem, żeby patrzeć · przytrzymaj kulę, żeby ją zagrać · konsola na dole · czerwona perła to wyjście ¦ Bakmak için kaydır · çalmak için bir küreyi basılı tut · konsol aşağıda · çıkmak için kırmızı inci
+Glisse pour regarder · GÉNÉRER tire une nouvelle ligne · les curseurs remodèlent celle que tu as · la perle rouge pour sortir ¦ Проведи пальцем, чтобы смотреть · «СОЗДАТЬ» выдаёт новую линию · ползунки перекраивают ту, что есть · красная жемчужина — выход ¦ Przesuń palcem, żeby patrzeć · GENERUJ losuje nową linię · suwaki przekształcają tę, którą masz · czerwona perła to wyjście ¦ Bakmak için kaydır · ÜRET yeni bir hat çeker · sürgüler elindekini yeniden biçimlendirir · çıkmak için kırmızı inci
+Ton ¦ Тональность ¦ Tonacja ¦ Ton
+Écart ¦ Разброс ¦ Rozrzut ¦ Yayılım
+Mélange ¦ Смесь ¦ Mieszanie ¦ Karışım
+Étape ¦ Шаг ¦ Krok ¦ Adım
+Durée ¦ Длительность ¦ Długość ¦ Süre
+Réverbe ¦ Реверберация ¦ Pogłos ¦ Reverb
+Délai ¦ Задержка ¦ Delay ¦ Gecikme
+la boucle est vide · active Tisser et joue des accords ¦ петля пуста · включи «Ткать» и играй аккорды ¦ pętla jest pusta · włącz Tkanie i graj akordy ¦ döngü boş · Dokuma’yı aç ve akor çal
+tissage · chaque accord lâché rejoint la boucle ¦ ткачество · каждый отпущенный аккорд попадает в петлю ¦ tkanie · każdy puszczony akord dołącza do pętli ¦ dokuma · bıraktığın her akor döngüye katılır
+TISSAGE · LÂCHE UN ACCORD ET IL REJOINT LA BOUCLE ¦ ТКАЧЕСТВО · ОТПУСТИ АККОРД, И ОН ПОПАДЁТ В ПЕТЛЮ ¦ TKANIE · PUŚĆ AKORD, A DOŁĄCZY DO PĘTLI ¦ DOKUMA · BİR AKORU BIRAK, DÖNGÜYE KATILSIN
+UNE ÉTAPE EST CHOISIE · JOUE UN ACCORD POUR L’Y METTRE, OU RETOUCHE L’ÉTAPE ¦ ВЫБРАН ШАГ · СЫГРАЙ АККОРД, ЧТОБЫ ПОСТАВИТЬ ЕГО ТУДА, ИЛИ КОСНИСЬ ШАГА СНОВА ¦ WYBRANO KROK · ZAGRAJ AKORD, ŻEBY GO TAM WSTAWIĆ, ALBO DOTKNIJ KROKU PONOWNIE ¦ BİR ADIM SEÇİLDİ · ORAYA KOYMAK İÇİN BİR AKOR ÇAL YA DA ADIMA TEKRAR DOKUN
+TIENS UN ORBE POUR LE JOUER · GLISSE POUR LE PLIER ¦ ДЕРЖИ СФЕРУ, ЧТОБЫ ЕЁ СЫГРАТЬ · ВЕДИ, ЧТОБЫ ЕЁ ГНУТЬ ¦ PRZYTRZYMAJ KULĘ, ŻEBY JĄ ZAGRAĆ · PRZESUŃ, ŻEBY JĄ WYGIĄĆ ¦ ÇALMAK İÇİN BİR KÜREYİ BASILI TUT · BÜKMEK İÇİN KAYDIR
+VR · bientôt ¦ VR · скоро ¦ VR · wkrótce ¦ VR · yakında
+Une page en VR ne peut pas afficher un autre site : ouvrir un projet ferme donc la salle. Le bouton retour du navigateur t’y ramène aussitôt. ¦ Страница в VR не может показать другой сайт, поэтому открытие проекта закрывает зал. Кнопка «назад» в браузере сразу вернёт тебя обратно. ¦ Strona w VR nie może pokazać innej witryny, więc otwarcie projektu zamyka salę. Przycisk wstecz w przeglądarce od razu cię tu wróci. ¦ VR’daki bir sayfa başka bir siteyi gösteremez, bu yüzden bir proje açmak salonu kapatır. Tarayıcının geri düğmesi seni hemen buraya döndürür.
+Une session en casque n’a pas de fenêtre où mettre une boîte de dialogue : ce que tu as demandé là-dedans attend ici. Un navigateur ne lance un téléchargement que sur une vraie pression — celle-ci. ¦ У шлема нет окна для диалога, поэтому то, что ты там попросил, ждёт здесь. Нажми, чтобы скачать. ¦ Gogle nie mają okna na okno dialogowe, więc to, o co tam prosiłeś, czeka tutaj. Naciśnij, żeby pobrać. ¦ Başlığın bir iletişim kutusu için penceresi yok, bu yüzden orada istediğin şey burada bekliyor. İndirmek için bas.
+La saison changera quand tu seras à pied. ¦ Время года сменится, когда ты пойдёшь пешком. ¦ Pora roku zmieni się, gdy będziesz na piechotę. ¦ Mevsim, yaya olduğunda değişecek.
+Ton ami a changé d’endroit ¦ Твой друг перешёл в другое место ¦ Twój przyjaciel zmienił miejsce ¦ Arkadaşın yer değiştirdi
+Regarde dans Amis. ¦ Загляни в «Друзья». ¦ Zajrzyj do Przyjaciół. ¦ Arkadaşlar’a bak.
+À l’embarcadère ¦ На причале ¦ Na przystani ¦ İskelede
+Choisis ton bateau et appuie dessus ¦ Выбери лодку и нажми на неё ¦ Wybierz łódź i naciśnij ją ¦ Tekneni seç ve üstüne bas
+C’est prêt ! ¦ Готово! ¦ Gotowe! ¦ Hazır!
+Voilà le drone ! ¦ Вот и дрон! ¦ Oto dron! ¦ İşte drone!
+Voilà la voiture ! ¦ Вот и машина! ¦ Oto samochód! ¦ İşte araba!
+Voilà le vélo ! ¦ Вот и велосипед! ¦ Oto rower! ¦ İşte bisiklet!
+Tu y es déjà ¦ Ты уже там ¦ Już tam jesteś ¦ Zaten oradasın
+Descends d’abord ¦ Сначала сойди ¦ Najpierw wysiądź ¦ Önce in
+Puis touche la carte ¦ Потом коснись карты ¦ Potem dotknij mapy ¦ Sonra haritaya dokun
+Ray est là ¦ Ray здесь ¦ Ray jest tutaj ¦ Ray burada
+C’est lui qui choisit la saison et l’heure. ¦ Время года и час выбирает он. ¦ To on wybiera porę roku i godzinę. ¦ Mevsimi ve saati o seçer.
+Photo prise dans VR Lab ¦ Фото сделано в VR Lab ¦ Zdjęcie zrobione w VR Lab ¦ VR Lab’da çekilen fotoğraf
+Effacer les photos ¦ Удалить фотографии ¦ Usuń zdjęcia ¦ Fotoğrafları sil
+Drone · W A S D · Espace monte · C descend · Retour arrière : sortir ¦ Дрон · W A S D · Пробел вверх · C вниз · Backspace: выйти ¦ Dron · W A S D · Spacja w górę · C w dół · Backspace: wyjdź ¦ Drone · W A S D · Boşluk yukarı · C aşağı · Backspace: çık
+Attention, départ ! ¦ Осторожно, двери закрываются! ¦ Uwaga, drzwi się zamykają! ¦ Dikkat, kapılar kapanıyor!
+Train dans {} ¦ Поезд через {} ¦ Pociąg za {} ¦ Tren {} sonra
+Peau et yeux ¦ Кожа и глаза ¦ Skóra i oczy ¦ Ten ve gözler
+Enfants : robes et costumes ¦ Дети: платья и костюмы ¦ Dzieci: sukienki i kostiumy ¦ Çocuklar: elbiseler ve kostümler
+Absent : tu peux lui écrire ¦ Нет на месте: можешь написать ¦ Nieobecny: możesz napisać ¦ Yok: yazabilirsin
+{} n’est plus là. ¦ {} уже ушёл. ¦ {} już wyszedł. ¦ {} artık burada değil.
+Image oubliée ¦ Картинка забыта ¦ Zapomniany obrazek ¦ Resim unutuldu
+Au moins deux lettres. ¦ Хотя бы две буквы. ¦ Co najmniej dwie litery. ¦ En az iki harf.
+{} ! Retiens bien ton image. ¦ {}! Запомни свою картинку. ¦ {}! Dobrze zapamiętaj swój obrazek. ¦ {}! Resmini iyi hatırla.
+Te revoilà, {} ¦ С возвращением, {} ¦ Witaj znowu, {} ¦ Tekrar hoş geldin, {}
+✓ Te revoilà, {} ¦ ✓ С возвращением, {} ¦ ✓ Witaj znowu, {} ¦ ✓ Tekrar hoş geldin, {}
+{} messages t’attendaient ¦ тебя ждали сообщения: {} ¦ czekały na ciebie wiadomości: {} ¦ seni {} mesaj bekliyordu
+Un message t’attendait ¦ Тебя ждало сообщение ¦ Czekała na ciebie wiadomość ¦ Seni bir mesaj bekliyordu
+Touche pour lire ¦ Коснись, чтобы прочитать ¦ Dotknij, żeby przeczytać ¦ Okumak için dokun
+{} amis sur la carte ¦ друзей на карте: {} ¦ przyjaciół na mapie: {} ¦ haritada {} arkadaş
+{} ami sur la carte ¦ {} друг на карте ¦ {} przyjaciel na mapie ¦ haritada {} arkadaş
+Le relais du Mac mini doit être redémarré pour tenir le journal. ¦ Чтобы вести журнал, реле Mac mini нужно перезапустить. ¦ Przekaźnik Mac mini trzeba uruchomić ponownie, żeby prowadzić dziennik. ¦ Günlüğü tutmak için Mac mini rölesinin yeniden başlatılması gerekiyor.
+Le journal est effacé. ¦ Журнал стёрт. ¦ Dziennik jest skasowany. ¦ Günlük silindi.
+Le Mac mini n’est pas encore à jour. Réessaie dans quelques minutes. ¦ Mac mini ещё не обновился. Попробуй через несколько минут. ¦ Mac mini nie jest jeszcze zaktualizowany. Spróbuj za kilka minut. ¦ Mac mini henüz güncel değil. Birkaç dakika sonra tekrar dene.
+Le nom ¦ Имя ¦ Imię ¦ Ad
+Fil de progression ¦ Нить последовательности ¦ Nić progresji ¦ İlerleyiş ipliği
+Voix : micro ou fichier ¦ Голос: микрофон или файл ¦ Głos: mikrofon albo plik ¦ Ses: mikrofon ya da dosya
+Entrée micro ¦ Вход микрофона ¦ Wejście mikrofonowe ¦ Mikrofon girişi
+Boucles déjà vu ¦ Петли «дежавю» ¦ Pętle déjà vu ¦ Déjà vu döngüleri
+Apprend ton style ¦ Учится твоему стилю ¦ Uczy się twojego stylu ¦ Tarzını öğrenir
+Préréglages ¦ Пресеты ¦ Presety ¦ Presetler
+Tracé ¦ Обведение ¦ Kreślenie ¦ Çizim
+Voix ¦ Голос ¦ Głos ¦ Ses
+Maths + mots ¦ Математика + слова ¦ Matematyka + słowa ¦ Matematik + kelime
+Gammes ¦ Гаммы ¦ Skale ¦ Gamlar
+Horloge MIDI ¦ Часы MIDI ¦ Zegar MIDI ¦ MIDI saati
+Noël · classique ¦ Рождество · классика ¦ Święta · klasyka ¦ Noel · klasik
+Noël · pop ¦ Рождество · поп ¦ Święta · pop ¦ Noel · pop
+Sandwich au fromage fondant · # ¦ Горячий сэндвич с сыром · # ¦ Zapiekana kanapka z serem · # ¦ Kaşarlı tost · #
+Rasage à la serviette chaude · # ¦ Бритьё с горячим полотенцем · # ¦ Golenie z gorącym ręcznikiem · # ¦ Sıcak havlulu tıraş · #
+{} est en prison. Pas de visite ! ¦ {} в тюрьме. Посещений нет! ¦ {} jest w więzieniu. Żadnych odwiedzin! ¦ {} hapiste. Ziyaret yok!
+Piste : +# m ¦ Полоса: +# м ¦ Pas: +# m ¦ Pist: +# m
+Piste : −# m ¦ Полоса: −# м ¦ Pas: −# m ¦ Pist: −# m
+REJOINDRE ¦ ПРИСОЕДИНИТЬСЯ ¦ DOŁĄCZ ¦ KATIL
+Me retirer ¦ Выйти ¦ Wycofaj się ¦ Ayrıl
+Partir maintenant ¦ Начать сейчас ¦ Zacznij teraz ¦ Şimdi başla
+TIR ¦ ОГОНЬ ¦ OGIEŃ ¦ ATEŞ
+PAINTBALL ¦ ПЕЙНТБОЛ ¦ PAINTBALL ¦ PAINTBALL
+Pilote ¦ Пилот ¦ Pilot ¦ Pilot
+Pilotes prêts : # ¦ Пилотов готово: # ¦ Gotowych pilotów: # ¦ Hazır pilot: #
+Tu joues ! On attend un autre pilote. ¦ Ты в игре! Ждём ещё одного пилота. ¦ Grasz! Czekamy na jeszcze jednego pilota. ¦ Oyundasın! Bir pilot daha bekliyoruz.
+Trois touches et tu es éliminé. Le dernier gagne ! ¦ Три попадания — и ты выбываешь. Побеждает последний! ¦ Trzy trafienia i odpadasz. Wygrywa ostatni! ¦ Üç isabet alınca elenirsin. Son kalan kazanır!
+Partie en cours. La prochaine commence juste après. ¦ Игра идёт. Следующая начнётся сразу после. ¦ Gra trwa. Następna zacznie się zaraz po niej. ¦ Oyun sürüyor. Bir sonraki hemen ardından başlar.
+Il manque un pilote ¦ Не хватает одного пилота ¦ Brakuje jednego pilota ¦ Bir pilot eksik
+TOUCHÉ ! ¦ ПОПАЛИ! ¦ TRAFIONY! ¦ VURULDUN!
+Dernière vie ! ¦ Последняя жизнь! ¦ Ostatnie życie! ¦ Son can!
+Éliminé ! ¦ Выбыл! ¦ Odpadłeś! ¦ Elendin!
+Bouclier ! ¦ Щит! ¦ Tarcza! ¦ Kalkan!
+Triple tir ! ¦ Тройной выстрел! ¦ Potrójny strzał! ¦ Üçlü atış!
+Invisible ! ¦ Невидимка! ¦ Niewidzialny! ¦ Görünmez!
+Reviens dans l’arène ¦ Вернись на арену ¦ Wróć na arenę ¦ Arenaya dön
+Tu as gagné ! ¦ Ты выиграл! ¦ Wygrałeś! ¦ Kazandın!
+{} a gagné ! ¦ Победил: {}! ¦ Wygrywa: {}! ¦ Kazanan: {}!
+Partie terminée ¦ Игра окончена ¦ Koniec gry ¦ Oyun bitti
+Étang aux nénuphars ¦ Пруд с кувшинками ¦ Staw z liliami wodnymi ¦ Nilüfer havuzu
