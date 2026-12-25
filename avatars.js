@@ -285,6 +285,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     quat.set(a[i + 3], a[i + 4], a[i + 5], a[i + 6]);
   };
 
+  const _sp = new THREE.Vector3(), _st = new THREE.Vector3(), _sq = new THREE.Quaternion(), _si = new THREE.Quaternion(), _sh = new THREE.Quaternion();
   const api = {
     group,
     /* is anybody here in a headset right now? (the iPad's rainbow frame) */
@@ -347,7 +348,9 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
     },
     lookOf: id => people.get(id)?.look,
     lookRef: id => people.get(id)?.lookRef,
-    heads: () => [...people.entries()].filter(([, b]) => b.g.visible).map(([id, b]) => { const p = b.head.position; p.id = id; p.ride = b.ride; p.said = b.said; return p; }),
+    /* sat in a ride that this page moves itself (ride-group.js): their body goes with the car's own frame, seat = { x, y, z } the eyes in it. → their group, or null */
+    sit(id, seat) { const b = people.get(id); if (!b) return null; if (!seat) { if (b.sit) { b.sit = null; b.g.position.set(0, 0, 0); b.g.quaternion.identity(); b.ring.visible = !b.person; b.shown = false; b.fresh = true; } return null; } if (!b.sit) b.ring.visible = false; b.sit = seat; return b.g; },
+    heads: () => [...people.entries()].filter(([, b]) => b.g.visible && !b.sit).map(([id, b]) => { const p = b.head.position; p.id = id; p.ride = b.ride; p.said = b.said; return p; }),
     _state: id => { const b = people.get(id); return b && { busy: !!b.busy, key: (b.personKey || '').length, person: !!b.person, step: b.step }; },
 
     /* a packet of bodies */
@@ -397,11 +400,13 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
           b.head.position.copy(b.hp); b.head.quaternion.copy(b.hq);
           b.shown = true;
         }
+        /* in a ride: worked out as if the car stood still at the middle of the world, then put back where the car is */
+        const sit = b.sit; if (sit) { _sp.copy(b.g.position); _sq.copy(b.g.quaternion); _si.copy(_sq).invert(); b.g.position.set(0, 0, 0); b.g.quaternion.identity(); b.g.updateMatrixWorld(true); b.head.position.set(sit.x, sit.y, sit.z); b.head.quaternion.slerp(_sh.copy(_si).multiply(b.hq), kr); } else {
         b.head.position.lerp(b.hp, kp);
-        b.head.quaternion.slerp(b.hq, kr);
+        b.head.quaternion.slerp(b.hq, kr); }
 
         /* the ring sits under them, flat on the floor */
-        const gy = floorAt(b.head.position.x, b.head.position.z) || 0, fy = b.head.position.y - gy > 2.35 ? b.head.position.y - 1.6 : gy;   /* the ground there; on a roof or in the air, what is under their feet */
+        const gy = sit ? sit.y - 1.12 : floorAt(b.head.position.x, b.head.position.z) || 0, fy = b.head.position.y - gy > 2.35 ? b.head.position.y - 1.6 : gy;   /* the ground there; on a roof or in the air, what is under their feet */
         b.ring.position.set(b.head.position.x, fy + 0.004, b.head.position.z);
         /* the body hangs under the head and turns with it, upright */
         _v.set(0, 0, -1).applyQuaternion(b.head.quaternion); _v.y = 0;
@@ -413,8 +418,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
         for (let i = 0; i < 2; i++) {
           const h = b.hands[i];
           const on = i === 0 ? b.hasL : b.hasR;
-          const tp = i === 0 ? b.lp : b.rp;
-          const tq = i === 0 ? b.lq : b.rq;
+          let tp = i === 0 ? b.lp : b.rp, tq = i === 0 ? b.lq : b.rq; if (sit) { tp = _st.copy(tp).sub(b.hp).applyQuaternion(_si).add(b.head.position); tq = _sh.copy(_si).multiply(tq); }
           if (on) {
             if (!h.visible) { h.visible = true; h.position.copy(tp); h.quaternion.copy(tq); }
             h.position.lerp(tp, kp);
@@ -451,7 +455,7 @@ export function makeAvatars({ THREE, parent, theme = {}, low = false, floorAt = 
         const s = 1 + b.halo.material.opacity * 0.09;
         b.halo.scale.set(s, s, 1);
 
-        b.fresh = false;
+        b.fresh = false; if (sit) { b.g.position.copy(_sp); b.g.quaternion.copy(_sq); }
       }
     },
   };

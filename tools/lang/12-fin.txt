@@ -480,3 +480,9 @@ VUE DE HAUT ¦ TOP VIEW ¦ VISTA DESDE ARRIBA ¦ 俯视 ¦ 上から見る
 VUE DE FACE ¦ FRONT VIEW ¦ VISTA DE FRENTE ¦ 正面视角 ¦ 正面から見る
 Pour sortir : ¦ To get off: ¦ Para bajar: ¦ 想下车： ¦ 降りるには：
 serre 2 fois les deux gâchettes ¦ squeeze both triggers twice ¦ aprieta 2 veces los dos gatillos ¦ 同时扣动两个扳机两次 ¦ 両方のトリガーを2回引く
+Départ dans # s ¦ Leaves in # s ¦ Sale en # s ¦ # 秒后出发 ¦ あと#秒で出発
+Le train est parti ¦ The train has left ¦ El tren ya salió ¦ 列车已经出发 ¦ 列車は出発しました
+Il revient bientôt ¦ It will be back soon ¦ Vuelve pronto ¦ 很快就回来 ¦ もうすぐ戻ってきます
+À bord : # ¦ On board: # ¦ A bordo: # ¦ 已上车：# ¦ 乗車中：#
+Appuie sur le bouton vert pour monter ¦ Press the green button to get on ¦ Pulsa el botón verde para subir ¦ 按绿色按钮上车 ¦ 緑のボタンを押して乗ろう
+le train attend # secondes les autres. ¦ the train waits # seconds for the others. ¦ el tren espera # segundos a los demás. ¦ 列车会等其他人 # 秒。 ¦ 列車はほかの人を#秒待ちます。

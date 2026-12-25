@@ -480,3 +480,9 @@ VUE DE HAUT ¦ ВИД СВЕРХУ ¦ WIDOK Z GÓRY ¦ ÜSTTEN GÖRÜNÜM
 VUE DE FACE ¦ ВИД СПЕРЕДИ ¦ WIDOK Z PRZODU ¦ ÖNDEN GÖRÜNÜM
 Pour sortir : ¦ Чтобы выйти: ¦ Aby wysiąść: ¦ İnmek için:
 serre 2 fois les deux gâchettes ¦ дважды нажми оба курка ¦ ściśnij 2 razy oba spusty ¦ iki tetiği 2 kez sık
+Départ dans # s ¦ Отправление через # с ¦ Odjazd za # s ¦ # sn sonra kalkıyor
+Le train est parti ¦ Поезд уже ушёл ¦ Kolejka już odjechała ¦ Tren kalktı
+Il revient bientôt ¦ Скоро вернётся ¦ Niedługo wróci ¦ Birazdan dönecek
+À bord : # ¦ На борту: # ¦ Na pokładzie: # ¦ Trende: #
+Appuie sur le bouton vert pour monter ¦ Нажми зелёную кнопку, чтобы сесть ¦ Naciśnij zielony przycisk, aby wsiąść ¦ Binmek için yeşil düğmeye bas
+le train attend # secondes les autres. ¦ поезд ждёт остальных # секунд. ¦ kolejka czeka na innych # sekund. ¦ tren diğerlerini # saniye bekler.
