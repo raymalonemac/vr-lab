@@ -5094,13 +5094,10 @@ new MutationObserver(() => {
 /* his pass, however it came: by the code, or by the device itself (ray-key.js) */
 const rayIs = j => { globalThis.__rayPass = { t: j.pass, exp: j.exp }; setGrown(true);   /* Ray sees the ads for grown-ups from the start */
   rayEl.hidden = true; if (company.rename) company.rename(nameEl.value.slice(0, 18)); suitUp().then(ok => { if (ok && rayPass() && company.setLook) company.setLook(); }).catch(() => {}); };   /* Ray is always in his astronaut suit */
-/* his own device greets him as Ray by itself only where Ray is who came in last: after a visit under another name it asks, like anybody's (type Ray to be him again) */
-const lastWho = () => { try { return localStorage.getItem('vrlab.qui') || (OLD ? 'autre' : 'ray'); } catch (_) { return 'autre'; } };
-if (!window.vrCarried) hisDevice().then(async yes => { if (!yes || lastWho() !== 'ray' || (nameEl.value && !rayName())) return; const note = document.getElementById('t-note'), said = note.textContent; nameEl.value = 'Ray'; setMyName('Ray'); note.textContent = 'Bonjour Ray…'; note.classList.add('say'); rayEl.hidden = true;
-  const j = await letIn(); if (mode !== 'gate' || !rayName()) return; if (!j || !j.pass) { note.textContent = j && j.away ? 'Tu n’es pas sur ton réseau : écris ton code.' : 'Écris ton code.'; return rayShow(); } rayIs(j); rayShow();
-  let n = 0; const t = setInterval(() => { if (mode !== 'gate' || !voixMine() || ++n > 40) return clearInterval(t); if (headsetHere === null) return; clearInterval(t); if (headsetHere) note.textContent = 'Bonjour Ray. Appuie sur la gâchette pour entrer.'; else enterDesktop(true); }, 60); });
+/* Dec 25, 2026: nobody is let in as Ray by himself any more when the page opens, not even on his own devices: the page waits, like for anybody. On a device of
+   his, on his own network, the Ray button (or his name typed) still does it, because he asked for it */
 /* he has just left: one press brings him back, in a headset straight into VR. And his name typed on his own device is enough. */
-{ const b = document.getElementById('btn-ray'); hisDevice(true).then(y => { if (!y || window.vrCarried) return; const show = () => { b.hidden = !!rayPass() || mode !== 'gate'; }; setTimeout(show, 1500); new MutationObserver(show).observe(gate, { attributes: true, attributeFilter: ['class'] });
+{ const b = document.getElementById('btn-ray'); hisDevice(true).then(y => { if (!y || window.vrCarried) return; const show = () => { b.hidden = !!rayPass() || mode !== 'gate'; }; setTimeout(show, 200); new MutationObserver(show).observe(gate, { attributes: true, attributeFilter: ['class'] });
     const back = async go => { b.disabled = true; const j = await letIn(true); b.disabled = false; if (!j || !j.pass) { nameEl.value = 'Ray'; setMyName('Ray'); return rayShow(); } nameEl.value = 'Ray'; setMyName('Ray'); rayIs(j); rayShow(); b.hidden = true; if (go) headsetHere ? enterVR() : enterDesktop(true); };
     for (const k of ['pointerdown', 'click', 'touchstart', 'mousedown']) b.addEventListener(k, e => e.stopPropagation()); b.addEventListener('click', () => back(true)); let t = 0; nameEl.addEventListener('input', () => { clearTimeout(t); if (rayName() && !rayPass()) t = setTimeout(() => back(false), 300); }); }); }
 rayEl.addEventListener('change', async () => {
