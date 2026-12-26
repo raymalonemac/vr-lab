@@ -120,3 +120,55 @@ ANNEAU ¦ RING ¦ ANILLO ¦ 环形调制 ¦ リング
 QUATUOR ¦ QUAD ¦ CUARTETO ¦ 四重 ¦ クアッド
 PORTE ¦ GATE ¦ PUERTA ¦ 低通门 ¦ ゲート
 HUIT LFO ¦ EIGHT LFOS ¦ OCHO LFO ¦ 八路 LFO ¦ 8つのLFO
+tourne sur toi-même : le rack fait le demi-tour ¦ turn around: the rack goes halfway round you ¦ gira: el rack te rodea a medias ¦ 转身看看：机架半环绕着你 ¦ ぐるっと見て：ラックが半円に囲んでいる
+QUATRE VCA ¦ FOUR VCAS ¦ CUATRO VCA ¦ 四路 VCA ¦ 4つのVCA
+QUATRE LFO ¦ FOUR LFOS ¦ CUATRO LFO ¦ 四路 LFO ¦ 4つのLFO
+VIT. 1 ¦ RATE 1 ¦ VEL. 1 ¦ 速率 1 ¦ レート 1
+VIT. 2 ¦ RATE 2 ¦ VEL. 2 ¦ 速率 2 ¦ レート 2
+VIT. 3 ¦ RATE 3 ¦ VEL. 3 ¦ 速率 3 ¦ レート 3
+VIT. 4 ¦ RATE 4 ¦ VEL. 4 ¦ 速率 4 ¦ レート 4
+HAUTEUR 1 ¦ PITCH 1 ¦ TONO 1 ¦ 音高 1 ¦ ピッチ 1
+HAUTEUR 2 ¦ PITCH 2 ¦ TONO 2 ¦ 音高 2 ¦ ピッチ 2
+DOUBLE FILTRE ¦ DUAL FILTER ¦ DOBLE FILTRO ¦ 双滤波器 ¦ デュアルフィルター
+FRÉQ. A ¦ FREQ. A ¦ FREC. A ¦ 频率 A ¦ 周波数 A
+FRÉQ. B ¦ FREQ. B ¦ FREC. B ¦ 频率 B ¦ 周波数 B
+RÉSO. A ¦ RESO. A ¦ RESO. A ¦ 共振 A ¦ レゾ A
+RÉSO. B ¦ RESO. B ¦ RESO. B ¦ 共振 B ¦ レゾ B
+TYPE A ¦ TYPE A ¦ TIPO A ¦ 类型 A ¦ タイプ A
+TYPE B ¦ TYPE B ¦ TIPO B ¦ 类型 B ¦ タイプ B
+MÉLANGE ¦ BLEND ¦ MEZCLA ¦ 混合 ¦ ブレンド
+PASSE-BAS ¦ LOW-PASS ¦ PASA BAJOS ¦ 低通 ¦ ローパス
+PASSE-BANDE ¦ BAND-PASS ¦ PASA BANDA ¦ 带通 ¦ バンドパス
+PASSE-HAUT ¦ HIGH-PASS ¦ PASA ALTOS ¦ 高通 ¦ ハイパス
+COUPE-BANDE ¦ NOTCH ¦ RECHAZA BANDA ¦ 陷波 ¦ ノッチ
+CURSEURS ¦ FADERS ¦ DESLIZADORES ¦ 推子 ¦ フェーダー
+MESURE ¦ SCOPE ¦ MEDIDA ¦ 示波器 ¦ スコープ
+GAIN ¦ GAIN ¦ GANANCIA ¦ 增益 ¦ ゲイン
+FIGER ¦ FREEZE ¦ CONGELAR ¦ 冻结 ¦ フリーズ
+EFFETS ¦ EFFECTS ¦ EFECTOS ¦ 效果 ¦ エフェクト
+EFFET ¦ EFFECT ¦ EFECTO ¦ 效果 ¦ エフェクト
+FORCE ¦ AMOUNT ¦ FUERZA ¦ 强度 ¦ 強さ
+TRÉMOLO ¦ TREMOLO ¦ TRÉMOLO ¦ 震音 ¦ トレモロ
+RÉSONATEUR ¦ RESONATOR ¦ RESONADOR ¦ 共鸣器 ¦ レゾネーター
+CATHÉDRALE ¦ CATHEDRAL ¦ CATEDRAL ¦ 大教堂 ¦ 大聖堂
+ÉCHO ¦ ECHO ¦ ECO ¦ 回声 ¦ エコー
+TON ¦ TONE ¦ TONO ¦ 音色 ¦ トーン
+STATION ¦ STATION ¦ EMISORA ¦ 电台 ¦ 局
+BOUTONS ¦ BUTTONS ¦ BOTONES ¦ 按钮 ¦ ボタン
+TENIR ¦ LATCH ¦ MANTENER ¦ 锁定 ¦ ホールド
+CONNECTER ¦ CONNECT ¦ CONECTAR ¦ 连接 ¦ 接続
+VÉLO. ¦ VELO. ¦ VELO. ¦ 力度 ¦ ベロ
+Appuie sur CONNECTER ¦ Press CONNECT ¦ Pulsa CONECTAR ¦ 按“连接” ¦ 接続を押して
+Pas de MIDI dans ce navigateur ¦ No MIDI in this browser ¦ Sin MIDI en este navegador ¦ 此浏览器不支持 MIDI ¦ このブラウザはMIDI非対応
+Branche un clavier MIDI ¦ Plug in a MIDI keyboard ¦ Conecta un teclado MIDI ¦ 请接入 MIDI 键盘 ¦ MIDIキーボードをつないで
+MIDI refusé ¦ MIDI refused ¦ MIDI rechazado ¦ MIDI 被拒绝 ¦ MIDIが拒否された
+TYRANNOSAURE ¦ TYRANNOSAUR ¦ TIRANOSAURIO ¦ 暴龙 ¦ ティラノサウルス
+TRICÉRATOPS ¦ TRICERATOPS ¦ TRICERATOPS ¦ 三角龙 ¦ トリケラトプス
+STÉGOSAURE ¦ STEGOSAUR ¦ ESTEGOSAURIO ¦ 剑龙 ¦ ステゴサウルス
+PARASAURE ¦ PARASAUROLOPHUS ¦ PARASAURIO ¦ 副栉龙 ¦ パラサウロロフス
+PAS DE GÉANT ¦ GIANT STEP ¦ PASO DE GIGANTE ¦ 巨人脚步 ¦ 巨大な足音
+HERBIVORE ¦ PLANT EATER ¦ HERBÍVORO ¦ 食草龙 ¦ 草食恐竜
+Rack ¦ Rack ¦ Rack ¦ 机架 ¦ ラック
+OSCILLOSCOPE ¦ OSCILLOSCOPE ¦ OSCILOSCOPIO ¦ 示波器 ¦ オシロスコープ
+SÉPARER ¦ SPLIT ¦ SEPARAR ¦ 分开 ¦ 分割
+glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ slide the faders, and drag off to the side for finer control ¦ desliza los controles, y aléjate hacia un lado para ajustar más fino ¦ 滑动推子，向旁边拖远可微调 ¦ フェーダーを動かし、横に離れるほど細かく調整

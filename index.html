@@ -3310,7 +3310,7 @@ function hopTo(id) {
   if (renewAt(id)) return;
   if (!inSpace) { cameFrom = null; viaStreet = false; return enterSpace(id); }
   const from = spaceId; let back = null;
-  if (from === 'ville') { viaStreet = true; streetDoor = id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine' && id !== 'rack') streetDoor = id;   /* the rack is behind the pub: the way back to the street is still the pub's door */ if (id === 'rack') pubFrom = cameFrom;
+  if (from === 'ville') { viaStreet = true; streetDoor = id === 'rack' ? 'pub' : id; } else if (id === 'ville') { viaStreet = false; back = streetDoor; streetDoor = null; } else if (viaStreet && id !== 'cabine' && id !== 'rack') streetDoor = id;   /* the rack is behind the pub: the way back to the street is still the pub's door */ if (id === 'rack') pubFrom = from === 'pub' ? cameFrom : from === 'ville' ? 'ville' : null;   /* Ray's tablet has a key that goes straight there */
   headFor(id); vrBar.start(id, !!built[id]);
   fadeTo(1, () => {
     finishLeave(space, true); cameFrom = (id === 'cabine' && from !== 'cabine') || from === 'ville' ? from : from === 'rack' ? pubFrom : null;   /* a door on the street leads back to the street */
@@ -4285,6 +4285,7 @@ addEventListener('mousemove', e => {
 });
 
 function deskStep(dt) {
+  { const v = spaceId === 'rack' && staying() ? 'hidden' : ''; if (padEl.style.visibility !== v) padEl.style.visibility = v; }   /* in the rack you turn, you do not walk: no thumb pad */
   rig.rotation.y = yaw;
   if (!gyroStep()) camera.rotation.x = pitch;
   if (flying()) {   /* W A S D or the thumb pad fly it, Space and C (or the two arrows on a phone) take it up and down; it heads where you look */
@@ -5220,7 +5221,7 @@ function beamSound() { try { const A = globalThis.__vrlabAC || (globalThis.__vrl
   const n = A.createBuffer(1, A.sampleRate * 3, A.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const ns = A.createBufferSource(), bp = A.createBiquadFilter(); ns.buffer = n; bp.type = 'bandpass'; bp.Q.value = 6; bp.frequency.setValueAtTime(2500, t0); bp.frequency.exponentialRampToValueAtTime(7000, t0 + 2.4); const ng = A.createGain(); ng.gain.value = .35; ns.connect(bp).connect(ng).connect(amp); ns.start(t0); } catch (_) {} }
 /* to a friend: into the place where they are, then about fifteen feet in front of them, facing them, beamed there */
 let friendGo = null;
-function joinFriend(p) { if (inJail()) return 'Tu es en prison. Attends la fin de ta peine !'; if (staying()) return 'Attends un instant.'; if (flying()) return 'Termine d’abord ta balade.'; const sp = p.space || 'lab';
+function joinFriend(p) { if (inJail()) return 'Tu es en prison. Attends la fin de ta peine !'; if (staying() && spaceId !== 'rack') return 'Attends un instant.'; if (flying()) return 'Termine d’abord ta balade.'; const sp = p.space || 'lab';
   if (sp === 'prison') return p.name + ' est en prison. Pas de visite !'; if ((sp === 'pub' || sp === 'rack') && spaceId !== 'pub' && spaceId !== 'rack' && !voixMine()) return 'Le pub a un mot de passe : entre par sa porte.'; if (sp === 'voix' && !voixMine()) return 'Cet endroit est fermé.';
   friendGo = { id: p.id, until: performance.now() + 25000, wait: 0 }; const m = /^metro-(t-)?(.+)$/.exec(sp); if (m) { if (spaceId !== 'metro') goDown(m[2]); return; } if (sp === 'lab') { if (inSpace) leaveSpace(); return; } if (!SPACES[sp]) { friendGo = null; return 'Je ne trouve pas cet endroit.'; } if (inSpace && spaceId === sp) return; if (inSpace) hopTo(sp); else enterSpace(sp); }
 const _fr = new THREE.Vector3(), _fd = new THREE.Vector3();
@@ -5232,7 +5233,7 @@ function reachFriend() { const g = friendGo; if (!g) return; const now = perform
 let toolsOut = false; const rayTools = () => voixMine() && ((room.visible && !inSpace) || (toolsOut && inSpace && mode !== 'gate'));
 const openTool = w => { if (!w) return; if (w.group.parent !== scene) scene.add(w.group); toolsOut = true; if (w.setOpen) w.setOpen(true);
   if (w !== miniRemote && !renderer.xr.isPresenting) { const p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); w.group.position.copy(p).addScaledVector(d, 1.9); w.group.lookAt(p.x, w.group.position.y, p.z); } };   /* on a screen: straight ahead, all of it in view */
-const tabletTools = { can: { off: () => canOff(), flip: () => { setCanOff(!canOff()); if (company && company.setLook) company.setLook(); } },   /* the can in his left hand, put down or taken up again: a key on his tablet */ mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), avatar: () => goPlace('cabine'), call: k => callRide(k), riding: () => flying(), out: () => getOut(), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
+const tabletTools = { can: { off: () => canOff(), flip: () => { setCanOff(!canOff()); if (company && company.setLook) company.setLook(); } },   /* the can in his left hand, put down or taken up again: a key on his tablet */ mini: () => openTool(miniPanel), ecran: () => openTool(miniRemote), visits: () => openTool(rayUsers), voix: () => goPlace('voix'), ville: () => goPlace('ville'), pub: () => goPlace('pub'), rack: () => goPlace('rack'), avatar: () => goPlace('cabine'), call: k => callRide(k), riding: () => flying(), out: () => getOut(), metro: () => { if (spaceId === 'metro' && inSpace) return; if (inJail()) return notYet(); goDown('centre'); },
   studio: () => { if (inSpace) { viaStreet = false; leaveSpace(); } else phone.toast('🎛️', 'Tu es déjà au studio', ''); }, projects: PROJECTS, open: p => { if (p.vr) goPlace(p.vis); else requestLeave(p.live); },
   radio: { on: () => radio.playing, note: () => radio.status, vol: () => radio.vol, toggle: () => { if (!radio.playing && inSpace && !roomRadio.muted) roomRadio.toggle(); radioToggle(); }, step: n => { radio.vol = Math.max(0, Math.min(1, Math.round(radio.vol * 10 + n) / 10)); radioVolume(); } } };
 /* a drone, the car or a bicycle comes to him, wherever he is outside; from indoors he goes out to the street first */

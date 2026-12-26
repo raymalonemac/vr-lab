@@ -1,0 +1,12 @@
+tresses.webp, shimmers.webp, leeloo.webp and billes.webp are rendered from the
+front panel files of Plaits, Rings, Elements and Marbles by Emilie Gillet, in the
+open-source eurorack repository (https://github.com/pichenettes/eurorack),
+released under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+
+Changes: drill layer hidden, aluminium tint added, resized; in the rack, a name
+and a credit line are printed on them, knobs are replaced by faders, and on
+billes.webp the numbers round LENGTH are moved beside the fader and one jack is
+renamed. These adapted pictures are shared under the same licence, CC BY-SA 3.0.
+
+"Mutable Instruments" is a registered trademark. It is not used in this project,
+which is neither affiliated with nor endorsed by Mutable Instruments.

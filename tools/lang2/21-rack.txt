@@ -119,3 +119,55 @@ ANNEAU ¦ КОЛЬЦО ¦ PIERŚCIEŃ ¦ HALKA
 QUATUOR ¦ КВАРТЕТ ¦ KWARTET ¦ DÖRTLÜ
 PORTE ¦ ВОРОТА ¦ BRAMKA ¦ KAPI
 HUIT LFO ¦ ВОСЕМЬ LFO ¦ OSIEM LFO ¦ SEKİZ LFO
+tourne sur toi-même : le rack fait le demi-tour ¦ повернись: рэк стоит полукругом ¦ obróć się: rack otacza cię półkolem ¦ dön bak: rack yarım daire çevrende
+QUATRE VCA ¦ ЧЕТЫРЕ VCA ¦ CZTERY VCA ¦ DÖRT VCA
+QUATRE LFO ¦ ЧЕТЫРЕ LFO ¦ CZTERY LFO ¦ DÖRT LFO
+VIT. 1 ¦ СКОР. 1 ¦ PRĘDK. 1 ¦ HIZ 1
+VIT. 2 ¦ СКОР. 2 ¦ PRĘDK. 2 ¦ HIZ 2
+VIT. 3 ¦ СКОР. 3 ¦ PRĘDK. 3 ¦ HIZ 3
+VIT. 4 ¦ СКОР. 4 ¦ PRĘDK. 4 ¦ HIZ 4
+HAUTEUR 1 ¦ ВЫСОТА 1 ¦ WYSOKOŚĆ 1 ¦ PERDE 1
+HAUTEUR 2 ¦ ВЫСОТА 2 ¦ WYSOKOŚĆ 2 ¦ PERDE 2
+DOUBLE FILTRE ¦ ДВОЙНОЙ ФИЛЬТР ¦ PODWÓJNY FILTR ¦ ÇİFT FİLTRE
+FRÉQ. A ¦ ЧАСТ. A ¦ CZĘST. A ¦ FREK. A
+FRÉQ. B ¦ ЧАСТ. B ¦ CZĘST. B ¦ FREK. B
+RÉSO. A ¦ РЕЗО. A ¦ REZO. A ¦ REZO. A
+RÉSO. B ¦ РЕЗО. B ¦ REZO. B ¦ REZO. B
+TYPE A ¦ ТИП A ¦ TYP A ¦ TÜR A
+TYPE B ¦ ТИП B ¦ TYP B ¦ TÜR B
+MÉLANGE ¦ СМЕСЬ ¦ MIESZANKA ¦ KARIŞIM
+PASSE-BAS ¦ ФНЧ ¦ DOLNOPRZEP. ¦ ALÇAK GEÇİREN
+PASSE-BANDE ¦ ПОЛОСОВОЙ ¦ PASMOWY ¦ BANT GEÇİREN
+PASSE-HAUT ¦ ФВЧ ¦ GÓRNOPRZEP. ¦ YÜKSEK GEÇİREN
+COUPE-BANDE ¦ РЕЖЕКТОР ¦ ZAPOROWY ¦ ÇENTİK
+CURSEURS ¦ ФЕЙДЕРЫ ¦ SUWAKI ¦ SÜRGÜLER
+MESURE ¦ ОСЦИЛЛОГРАФ ¦ POMIAR ¦ ÖLÇÜM
+GAIN ¦ УСИЛЕНИЕ ¦ WZMOCNIENIE ¦ KAZANÇ
+FIGER ¦ ЗАМЕР ¦ ZAMROŹ ¦ DONDUR
+EFFETS ¦ ЭФФЕКТЫ ¦ EFEKTY ¦ EFEKTLER
+EFFET ¦ ЭФФЕКТ ¦ EFEKT ¦ EFEKT
+FORCE ¦ СИЛА ¦ SIŁA ¦ GÜÇ
+TRÉMOLO ¦ ТРЕМОЛО ¦ TREMOLO ¦ TREMOLO
+RÉSONATEUR ¦ РЕЗОНАТОР ¦ REZONATOR ¦ REZONATÖR
+CATHÉDRALE ¦ СОБОР ¦ KATEDRA ¦ KATEDRAL
+ÉCHO ¦ ЭХО ¦ ECHO ¦ YANKI
+TON ¦ ТОН ¦ TON ¦ TON
+STATION ¦ СТАНЦИЯ ¦ STACJA ¦ İSTASYON
+BOUTONS ¦ КНОПКИ ¦ PRZYCISKI ¦ DÜĞMELER
+TENIR ¦ ФИКСАЦИЯ ¦ BLOKADA ¦ TUT
+CONNECTER ¦ ПОДКЛЮЧИТЬ ¦ POŁĄCZ ¦ BAĞLAN
+VÉLO. ¦ СИЛА ¦ VELO. ¦ HIZ
+Appuie sur CONNECTER ¦ Нажми ПОДКЛЮЧИТЬ ¦ Naciśnij POŁĄCZ ¦ BAĞLAN’a bas
+Pas de MIDI dans ce navigateur ¦ В этом браузере нет MIDI ¦ Brak MIDI w tej przeglądarce ¦ Bu tarayıcıda MIDI yok
+Branche un clavier MIDI ¦ Подключи MIDI-клавиатуру ¦ Podłącz klawiaturę MIDI ¦ MIDI klavye tak
+MIDI refusé ¦ MIDI отклонён ¦ Odmowa MIDI ¦ MIDI reddedildi
+TYRANNOSAURE ¦ ТИРАННОЗАВР ¦ TYRANOZAUR ¦ TİRANOZOR
+TRICÉRATOPS ¦ ТРИЦЕРАТОПС ¦ TRICERATOPS ¦ TRİSERATOPS
+STÉGOSAURE ¦ СТЕГОЗАВР ¦ STEGOZAUR ¦ STEGOZOR
+PARASAURE ¦ ПАРАЗАВРОЛОФ ¦ PARAZAUROLOF ¦ PARAZOR
+PAS DE GÉANT ¦ ШАГ ВЕЛИКАНА ¦ KROK OLBRZYMA ¦ DEV ADIMI
+HERBIVORE ¦ ТРАВОЯДНЫЙ ¦ ROŚLINOŻERCA ¦ OTÇUL
+Rack ¦ Рэк ¦ Rack ¦ Rack
+OSCILLOSCOPE ¦ ОСЦИЛЛОГРАФ ¦ OSCYLOSKOP ¦ OSİLOSKOP
+SÉPARER ¦ РАЗДЕЛИТЬ ¦ ROZDZIEL ¦ AYIR
+glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ двигай фейдеры, а для точности уводи руку в сторону ¦ przesuwaj suwaki, a odsuń się w bok, by regulować dokładniej ¦ sürgüleri kaydır, daha ince ayar için yana uzaklaş
