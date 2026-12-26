@@ -4290,7 +4290,7 @@ const rackEye = { t: 0, to: 0, on: false, two: null, d: new THREE.Vector3() }, i
 function rackStep(dt) {
   if (!inRack()) { if (rackEye.on) { rackEye.on = false; rackEye.two = null; if (spaceId === 'rack') { rig.position.x = 0; rig.position.z = 0; } } return; }
   if (!rackEye.on) { rackEye.on = true; rackEye.t = rackEye.to = 0; }
-  rackEye.t += (rackEye.to - rackEye.t) * Math.min(1, dt * 9); const e = rackEye.t, half = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect, far = Math.max(1.2, Math.min(2.85, 2.3 / half - .1)), d = camera.getWorldDirection(rackEye.d), l = Math.hypot(d.x, d.z) || 1;
+  rackEye.t += (rackEye.to - rackEye.t) * Math.min(1, dt * 9); const e = rackEye.t, half = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect, far = Math.max(1.2, Math.min(3.4, 2.75 / half + .1)), d = camera.getWorldDirection(rackEye.d), l = Math.hypot(d.x, d.z) || 1;
   const go = .82 + .35 * Math.abs(d.x / l); rig.position.x = d.x / l * go * e; rig.position.z = far * (1 - e) + d.z / l * go * e;
 }
 renderer.xr.addEventListener('sessionstart', () => { if (spaceId === 'rack') { rackEye.on = false; rig.position.x = 0; rig.position.z = 0; } });
