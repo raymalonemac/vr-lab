@@ -229,3 +229,8 @@ Au bord de la mer ¦ By the sea ¦ A la orilla del mar ¦ 海边 ¦ 海辺で
 Polygones dansants ¦ Dancing polygons ¦ Polígonos danzantes ¦ 跳舞的多边形 ¦ 踊る多角形
 La bête qui gronde ¦ The growling beast ¦ La bestia que gruñe ¦ 咆哮的野兽 ¦ うなる獣
 Tout l’orchestre ¦ The whole orchestra ¦ Toda la orquesta ¦ 整个乐团 ¦ オーケストラ全員
+MUET ¦ MUTE ¦ MUDO ¦ 静音 ¦ ミュート
+SOLO ¦ SOLO ¦ SOLO ¦ 独奏 ¦ ソロ
+EFFACER SOLOS ¦ CLEAR SOLOS ¦ BORRAR SOLOS ¦ 清除独奏 ¦ ソロ解除
+EFFACER MUETS ¦ CLEAR MUTES ¦ BORRAR MUDOS ¦ 清除静音 ¦ ミュート解除
+FX PROTÉGÉS ¦ FX SAFE ¦ FX PROTEGIDOS ¦ 效果保护 ¦ FXセーフ

@@ -14,7 +14,8 @@ const P = (name, bpm, wires, set = {}) => {
   const k = {}, put = (m, c, v) => { (k[m] ??= {})[c] = v; }, b = Math.log(bpm / 40) / Math.log(6); for (const m of ['seq', 'bass', 'beat', 'billes']) put(m, 'bpm', b);
   let lanes = false; for (const [a, v] of Object.entries(set)) { const [m, c] = a.split('.'); if (a === 'seq.s') v.forEach((n, i) => put(m, 's' + i, (n + 12) / 24)); else if (a === 'seq.g') [...v].forEach((x, i) => put(m, 'g' + i, x === 'x' ? 1 : 0)); else if (a === 'melody.n') v.forEach((n, i) => put(m, 'n' + i, n)); else if (m === 'beat' && /^\d$/.test(c)) { lanes = true; [...v].forEach((x, i) => put(m, 'b' + c + '_' + i, x === 'X' ? 2 : x === 'x' ? 1 : 0)); } else put(m, c, v); }
   if (lanes) for (let d = 0; d < 6; d++) if (!(('b' + d + '_0') in k.beat)) for (let i = 0; i < 16; i++) put('beat', 'b' + d + '_' + i, 0);
-  return { name, d: { rack: 1, k, c: (wires + ' mix.l>out.l mix.r>out.r').trim().split(/\s+/).map(w => w.split('>')) } };
+  for (const m of ['bass', 'beat']) if (wires.includes(m + '.')) put(m, 'run', 1);   /* they are off until a patch wants them */
+  return { name, d: { rack: 2, k, c: (wires + ' mix.l>out.l mix.r>out.r').trim().split(/\s+/).map(w => w.split('>')) } };
 };
 const SEQ = 'seq.clko>mix.clk ', RIDE = SEQ + 'seq.clko>beat.clk seq.rsto>beat.rst ', LOW = 'seq.clko>bass.clk seq.rsto>bass.rst ', BALL = 'seq.clko>billes.clk seq.rsto>billes.rst ', SONG = 'seq.clko>melody.clk seq.rsto>melody.rst ', DIV = 'seq.clko>div.clk seq.rsto>div.rst ', DICE = 'seq.clko>dice.clk seq.rsto>dice.rst ';
 

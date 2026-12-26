@@ -228,3 +228,8 @@ Au bord de la mer ¦ У моря ¦ Nad morzem ¦ Deniz kıyısında
 Polygones dansants ¦ Танцующие многоугольники ¦ Tańczące wielokąty ¦ Dans eden çokgenler
 La bête qui gronde ¦ Рычащий зверь ¦ Warcząca bestia ¦ Hırlayan canavar
 Tout l’orchestre ¦ Весь оркестр ¦ Cała orkiestra ¦ Bütün orkestra
+MUET ¦ МЬЮТ ¦ WYCISZ ¦ SESSİZ
+SOLO ¦ СОЛО ¦ SOLO ¦ SOLO
+EFFACER SOLOS ¦ СБРОС СОЛО ¦ USUŃ SOLO ¦ SOLOLARI SİL
+EFFACER MUETS ¦ СБРОС МЬЮТ ¦ USUŃ WYCISZ. ¦ SESSİZLERİ SİL
+FX PROTÉGÉS ¦ FX ЗАЩИТА ¦ FX CHRONIONE ¦ FX KORUMALI
