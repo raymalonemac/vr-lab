@@ -30,3 +30,66 @@ DURÉE ¦ ДЛИНА ¦ DŁUGOŚĆ ¦ UZUNLUK
 MARCHE ¦ ПУСК ¦ START ¦ ÇALIŞTIR
 EXEMPLE ¦ ПРИМЕР ¦ PRZYKŁAD ¦ ÖRNEK
 TOUT DÉBRANCHER ¦ ОТКЛЮЧИТЬ ВСЁ ¦ ODŁĄCZ WSZYSTKO ¦ HEPSİNİ ÇIKAR
+glisse les curseurs ¦ двигай фейдеры ¦ przesuwaj suwaki ¦ sürgüleri kaydır
+TOUT ENSEMBLE ¦ ВСЁ ВМЕСТЕ ¦ WSZYSTKO RAZEM ¦ HEP BİRLİKTE
+HASARD ¦ СЛУЧАЙ ¦ LOSOWO ¦ RASTGELE
+LISSAGE ¦ ПЛАВНОСТЬ ¦ WYGŁADZANIE ¦ YUMUŞATMA
+DÉJÀ VU ¦ ДЕЖАВЮ ¦ DÉJÀ VU ¦ DEJAVU
+LONGUEUR ¦ ДЛИНА ¦ DŁUGOŚĆ ¦ UZUNLUK
+BIAIS T ¦ УКЛОН T ¦ BIAS T ¦ EĞİLİM T
+BIAIS X ¦ УКЛОН X ¦ BIAS X ¦ EĞİLİM X
+ÉTENDUE ¦ РАЗБРОС ¦ ROZRZUT ¦ YAYILIM
+PAS ¦ ШАГИ ¦ KROKI ¦ ADIMLAR
+MÉMOIRE T ¦ ПАМЯТЬ T ¦ PAMIĘĆ T ¦ BELLEK T
+MÉMOIRE X ¦ ПАМЯТЬ X ¦ PAMIĘĆ X ¦ BELLEK X
+PILE OU FACE ¦ ОРЁЛ ИЛИ РЕШКА ¦ ORZEŁ CZY RESZKA ¦ YAZI TURA
+INDÉPENDANT ¦ НЕЗАВИСИМО ¦ NIEZALEŻNIE ¦ BAĞIMSIZ
+TROIS VOIES ¦ ТРИ ПУТИ ¦ TRZY DROGI ¦ ÜÇ YOL
+DIVISEUR ¦ ДЕЛИТЕЛЬ ¦ DZIELNIK ¦ BÖLÜCÜ
+HARMO. ¦ ГАРМ. ¦ HARMON. ¦ HARMO.
+FORME ¦ ФОРМА ¦ KSZTAŁT ¦ BİÇİM
+MODÈLE ¦ МОДЕЛЬ ¦ MODEL ¦ MODEL
+STRUCTURE ¦ СТРУКТУРА ¦ STRUKTURA ¦ YAPI
+STRUCT. ¦ СТРУКТ. ¦ STRUKT. ¦ YAPI
+BRILLANCE ¦ ЯРКОСТЬ ¦ JASNOŚĆ ¦ PARLAKLIK
+BRILL. ¦ ЯРКОСТЬ ¦ JASNOŚĆ ¦ PARLAK
+AMORTI ¦ ЗАТУХАН. ¦ TŁUMIENIE ¦ SÖNÜM
+POSITION ¦ ПОЗИЦИЯ ¦ POZYCJA ¦ KONUM
+ARCHET ¦ СМЫЧОК ¦ SMYCZEK ¦ YAY
+SOUFFLE ¦ ДУВ ¦ DMUCH ¦ ÜFLEME
+FRAPPE ¦ УДАР ¦ UDERZENIE ¦ VURUŞ
+CONTOUR ¦ КОНТУР ¦ KONTUR ¦ KONTUR
+T. ARCHET ¦ Т. СМЫЧКА ¦ B. SMYCZKA ¦ YAY T.
+T. SOUFFLE ¦ Т. ДУВА ¦ B. DMUCHU ¦ ÜFLEME T.
+T. FRAPPE ¦ Т. УДАРА ¦ B. UDERZ. ¦ VURUŞ T.
+FLUX ¦ ПОТОК ¦ PRZEPŁYW ¦ AKIŞ
+MAILLET ¦ МОЛОТОЧЕК ¦ PAŁKA ¦ TOKMAK
+GÉOMÉTRIE ¦ ГЕОМЕТРИЯ ¦ GEOMETRIA ¦ GEOMETRİ
+GÉOM. ¦ ГЕОМ. ¦ GEOM. ¦ GEOM.
+ESPACE ¦ ПРОСТРАНСТВО ¦ PRZESTRZEŃ ¦ MEKÂN
+OUT G ¦ ВЫХ Л ¦ OUT L ¦ ÇIKIŞ SOL
+OUT D ¦ ВЫХ П ¦ OUT P ¦ ÇIKIŞ SAĞ
+IN G ¦ ВХ Л ¦ IN L ¦ GİRİŞ SOL
+IN D ¦ ВХ П ¦ IN P ¦ GİRİŞ SAĞ
+COUPURE ¦ СРЕЗ ¦ ODCIĘCIE ¦ KESİM
+GAMME ¦ ГАММА ¦ SKALA ¦ GAM
+TONIQUE ¦ ТОНИКА ¦ TONIKA ¦ TONİK
+RETOURS ¦ ПОВТОРЫ ¦ POWTÓRZENIA ¦ TEKRAR
+POMPE ¦ ПАМП ¦ POMPA ¦ POMPA
+DÉCOUPE ¦ НАРЕЗКА ¦ CIĘCIE ¦ DOĞRAMA
+VOIX ¦ РЕЧЬ ¦ MOWA ¦ KONUŞMA
+CORDES ¦ СТРУННЫЕ ¦ SMYCZKI ¦ YAYLILAR
+ACCORDS ¦ АККОРДЫ ¦ AKORDY ¦ AKORLAR
+ESSAIM ¦ РОЙ ¦ RÓJ ¦ SÜRÜ
+PARTICULES ¦ ЧАСТИЦЫ ¦ CZĄSTKI ¦ PARÇACIK
+CORDE ¦ СТРУНА ¦ STRUNA ¦ TEL
+GROSSE CAISSE ¦ БОЧКА ¦ STOPA ¦ KİCK
+CAISSE CLAIRE ¦ МАЛЫЙ ¦ WERBEL ¦ TRAMPET
+CHARLESTON ¦ ХАЙ-ХЭТ ¦ HI-HAT ¦ HI-HAT
+TABLE D’ONDES ¦ ВОЛН. ТАБЛИЦА ¦ TABLICA FAL ¦ DALGA TABLOSU
+ANALOGIQUE ¦ АНАЛОГ ¦ ANALOG ¦ ANALOG
+ADDITIF ¦ АДДИТИВ ¦ ADDYTYWNY ¦ TOPLAMALI
+SYMPATHIQUE ¦ СИМПАТИЧЕСКИЕ ¦ SYMPATYCZNE ¦ SEMPATİK
+SYMP. ACCORDÉE ¦ НАСТР. СИМП. ¦ STROJONE SYMP. ¦ AKORTLU SEMP.
+CORDE + RÉVERB ¦ СТРУНА + РЕВЕРБ ¦ STRUNA + POGŁOS ¦ TEL + REVERB
+VA + FILTRE ¦ VA + ФИЛЬТР ¦ VA + FILTR ¦ VA + FİLTRE

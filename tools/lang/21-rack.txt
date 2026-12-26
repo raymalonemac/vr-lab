@@ -31,3 +31,66 @@ DURÉE ¦ LENGTH ¦ DURACIÓN ¦ 时值 ¦ 長さ
 MARCHE ¦ RUN ¦ MARCHA ¦ 运行 ¦ 再生
 EXEMPLE ¦ EXAMPLE ¦ EJEMPLO ¦ 示例 ¦ サンプル
 TOUT DÉBRANCHER ¦ UNPLUG ALL ¦ DESCONECTAR TODO ¦ 全部拔掉 ¦ 全部抜く
+glisse les curseurs ¦ slide the faders ¦ desliza los controles ¦ 推动推子 ¦ フェーダーを動かそう
+TOUT ENSEMBLE ¦ ALL TOGETHER ¦ TODOS JUNTOS ¦ 一起演奏 ¦ 全部いっしょに
+HASARD ¦ RANDOM ¦ AZAR ¦ 随机 ¦ ランダム
+LISSAGE ¦ SLEW ¦ SUAVIZADO ¦ 平滑 ¦ スルー
+DÉJÀ VU ¦ DÉJÀ VU ¦ DÉJÀ VU ¦ 似曾相识 ¦ デジャヴ
+LONGUEUR ¦ LENGTH ¦ LONGITUD ¦ 长度 ¦ 長さ
+BIAIS T ¦ BIAS T ¦ SESGO T ¦ 偏向 T ¦ バイアス T
+BIAIS X ¦ BIAS X ¦ SESGO X ¦ 偏向 X ¦ バイアス X
+ÉTENDUE ¦ SPREAD ¦ AMPLITUD ¦ 范围 ¦ スプレッド
+PAS ¦ STEPS ¦ PASOS ¦ 音阶 ¦ ステップ
+MÉMOIRE T ¦ MEMORY T ¦ MEMORIA T ¦ 记忆 T ¦ メモリー T
+MÉMOIRE X ¦ MEMORY X ¦ MEMORIA X ¦ 记忆 X ¦ メモリー X
+PILE OU FACE ¦ COIN TOSS ¦ CARA O CRUZ ¦ 抛硬币 ¦ コイントス
+INDÉPENDANT ¦ INDEPENDENT ¦ INDEPENDIENTE ¦ 独立 ¦ 独立
+TROIS VOIES ¦ THREE WAYS ¦ TRES VÍAS ¦ 三路 ¦ 三方向
+DIVISEUR ¦ DIVIDER ¦ DIVISOR ¦ 分频 ¦ 分周
+HARMO. ¦ HARMO. ¦ ARMÓN. ¦ 谐波 ¦ 倍音
+FORME ¦ MORPH ¦ FORMA ¦ 形态 ¦ モーフ
+MODÈLE ¦ MODEL ¦ MODELO ¦ 模型 ¦ モデル
+STRUCTURE ¦ STRUCTURE ¦ ESTRUCTURA ¦ 结构 ¦ 構造
+STRUCT. ¦ STRUCT. ¦ ESTRUCT. ¦ 结构 ¦ 構造
+BRILLANCE ¦ BRIGHTNESS ¦ BRILLO ¦ 明亮度 ¦ 明るさ
+BRILL. ¦ BRIGHT. ¦ BRILLO ¦ 明亮 ¦ 明るさ
+AMORTI ¦ DAMPING ¦ AMORTIG. ¦ 阻尼 ¦ ダンピング
+POSITION ¦ POSITION ¦ POSICIÓN ¦ 位置 ¦ 位置
+ARCHET ¦ BOW ¦ ARCO ¦ 拉弓 ¦ 弓
+SOUFFLE ¦ BLOW ¦ SOPLO ¦ 吹气 ¦ 息
+FRAPPE ¦ STRIKE ¦ GOLPE ¦ 敲击 ¦ 打撃
+CONTOUR ¦ CONTOUR ¦ CONTORNO ¦ 轮廓 ¦ 輪郭
+T. ARCHET ¦ BOW T. ¦ T. ARCO ¦ 弓音色 ¦ 弓の音色
+T. SOUFFLE ¦ BLOW T. ¦ T. SOPLO ¦ 吹音色 ¦ 息の音色
+T. FRAPPE ¦ STRIKE T. ¦ T. GOLPE ¦ 敲音色 ¦ 打の音色
+FLUX ¦ FLOW ¦ FLUJO ¦ 气流 ¦ フロー
+MAILLET ¦ MALLET ¦ MAZO ¦ 槌 ¦ マレット
+GÉOMÉTRIE ¦ GEOMETRY ¦ GEOMETRÍA ¦ 几何 ¦ 形状
+GÉOM. ¦ GEOM. ¦ GEOM. ¦ 几何 ¦ 形状
+ESPACE ¦ SPACE ¦ ESPACIO ¦ 空间 ¦ 空間
+OUT G ¦ OUT L ¦ OUT I ¦ 左出 ¦ 出力 左
+OUT D ¦ OUT R ¦ OUT D ¦ 右出 ¦ 出力 右
+IN G ¦ IN L ¦ IN I ¦ 左入 ¦ 入力 左
+IN D ¦ IN R ¦ IN D ¦ 右入 ¦ 入力 右
+COUPURE ¦ CUTOFF ¦ CORTE ¦ 截止 ¦ カットオフ
+GAMME ¦ SCALE ¦ ESCALA ¦ 音阶 ¦ スケール
+TONIQUE ¦ ROOT ¦ TÓNICA ¦ 主音 ¦ ルート
+RETOURS ¦ FEEDBACK ¦ REPETICIÓN ¦ 反馈 ¦ フィードバック
+POMPE ¦ PUMP ¦ BOMBEO ¦ 泵感 ¦ ポンプ
+DÉCOUPE ¦ CHOP ¦ CORTES ¦ 切片 ¦ チョップ
+VOIX ¦ SPEECH ¦ VOZ ¦ 语音 ¦ 声
+CORDES ¦ STRINGS ¦ CUERDAS ¦ 弦乐 ¦ ストリングス
+ACCORDS ¦ CHORDS ¦ ACORDES ¦ 和弦 ¦ コード
+ESSAIM ¦ SWARM ¦ ENJAMBRE ¦ 蜂群 ¦ スウォーム
+PARTICULES ¦ PARTICLES ¦ PARTÍCULAS ¦ 粒子 ¦ パーティクル
+CORDE ¦ STRING ¦ CUERDA ¦ 弦 ¦ 弦
+GROSSE CAISSE ¦ KICK ¦ BOMBO ¦ 底鼓 ¦ キック
+CAISSE CLAIRE ¦ SNARE ¦ CAJA ¦ 军鼓 ¦ スネア
+CHARLESTON ¦ HI-HAT ¦ CHARLES ¦ 踩镲 ¦ ハイハット
+TABLE D’ONDES ¦ WAVETABLE ¦ TABLA DE ONDAS ¦ 波表 ¦ ウェーブテーブル
+ANALOGIQUE ¦ ANALOG ¦ ANALÓGICO ¦ 模拟 ¦ アナログ
+ADDITIF ¦ ADDITIVE ¦ ADITIVA ¦ 加法 ¦ 加算
+SYMPATHIQUE ¦ SYMPATHETIC ¦ SIMPÁTICA ¦ 共鸣弦 ¦ 共鳴弦
+SYMP. ACCORDÉE ¦ TUNED SYMP. ¦ SIMP. AFINADA ¦ 调音共鸣弦 ¦ 調律共鳴弦
+CORDE + RÉVERB ¦ STRING + REVERB ¦ CUERDA + REVERB ¦ 弦 + 混响 ¦ 弦 + リバーブ
+VA + FILTRE ¦ VA + FILTER ¦ VA + FILTRO ¦ VA + 滤波 ¦ VA + フィルター
