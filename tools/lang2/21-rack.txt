@@ -172,3 +172,4 @@ OSCILLOSCOPE ¦ ОСЦИЛЛОГРАФ ¦ OSCYLOSKOP ¦ OSİLOSKOP
 SÉPARER ¦ РАЗДЕЛИТЬ ¦ ROZDZIEL ¦ AYIR
 glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ двигай фейдеры, а для точности уводи руку в сторону ¦ przesuwaj suwaki, a odsuń się w bok, by regulować dokładniej ¦ sürgüleri kaydır, daha ince ayar için yana uzaklaş
 deux doigts ou la molette pour t’approcher ¦ два пальца или колесо, чтобы приблизиться ¦ dwa palce lub kółko, aby podejść bliżej ¦ yaklaşmak için iki parmak ya da tekerlek
+tourne sur toi-même : le rack t’entoure ¦ оглянись: рэк вокруг тебя ¦ rozejrzyj się: rack cię otacza ¦ etrafına bak: rack seni çevreliyor
