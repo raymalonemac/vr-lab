@@ -172,3 +172,4 @@ Rack ¦ Rack ¦ Rack ¦ 机架 ¦ ラック
 OSCILLOSCOPE ¦ OSCILLOSCOPE ¦ OSCILOSCOPIO ¦ 示波器 ¦ オシロスコープ
 SÉPARER ¦ SPLIT ¦ SEPARAR ¦ 分开 ¦ 分割
 glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ slide the faders, and drag off to the side for finer control ¦ desliza los controles, y aléjate hacia un lado para ajustar más fino ¦ 滑动推子，向旁边拖远可微调 ¦ フェーダーを動かし、横に離れるほど細かく調整
+deux doigts ou la molette pour t’approcher ¦ two fingers or the wheel to come closer ¦ dos dedos o la rueda para acercarte ¦ 双指或滚轮可靠近 ¦ 二本指かホイールで近づく
