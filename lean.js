@@ -17,7 +17,12 @@ export const HAND = typeof matchMedia === 'function' && matchMedia('(pointer: co
    and it stays so on that phone (kept, since the lab reloads without its address) until ?plein=auto; ?plein=1 gives any phone or tablet the full lab,
    to try it (never the old iPads of the light version). */
 const PLEIN = (() => { let v = null; try { const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('plein') : null, K = 'vrlab.plein'; if (q === '0' || q === '1') localStorage.setItem(K, q); else if (q !== null) localStorage.removeItem(K); v = localStorage.getItem(K); } catch (_) {} return v; })();
-export const IPHONE15 = HAND && !globalThis.vrOld && !globalThis.vrMid && PLEIN !== '0' && (PLEIN === '1' || (typeof navigator !== 'undefined' && /iPhone/.test(navigator.userAgent) && typeof screen !== 'undefined' && [393, 402, 420, 430, 440].includes(Math.min(screen.width, screen.height))));
+/* Dec 26, 2026: the pages did start closing. Reports from several iPhone 17: nothing after the wait, a blank screen, or the page gone once the town was in.
+   Measured in the same test browser, the full lab holds twice what the phones' lab does on arriving in town (about 1450 MB against 710, pictures on the
+   chip 710 MB against 230), and Safari closes a page long before a computer would. So no phone gets the full lab by itself any more: an iPhone 15 or
+   newer is a phone again (the lab that ran on them until v533). ?plein=1 still gives the full lab to whoever asks for it, kept on that phone until
+   ?plein=0 or ?plein=auto. */
+export const IPHONE15 = HAND && !globalThis.vrOld && !globalThis.vrMid && PLEIN === '1';
 /* PHONE: a phone or a tablet that needs the lighter lab (every one of them but the iPhone 15 and newer). Whatever is fewer, smaller or nearer on a phone asks this */
 export const PHONE = HAND && !IPHONE15;
 /* An iPad of the fifth generation (2017) and its like: two gigabytes for everything, a chip from 2015, and stopped for good at iOS 16, which is
