@@ -158,6 +158,7 @@ function account(c, m) {
     if (isRay(m.name) && !c.ray) return no('Ce nom est réservé.'); const r = m.k === 'new' ? ACC.make(m.name, m.pic, c.ip) : ACC.enter(m.name, m.pic, c.ip); if (r.why) return no(r.why, { none: r.none });
     c.acc = r.u; named(c, r.a.name); log(`${r.a.name} ${m.k === 'new' ? 'made an account' : 'is in with their picture'}`); send(c, { t: 'acc', k: 'me', first: 1, made: m.k === 'new' ? 1 : undefined, ...ACC.view(r.u) }); send(c, { t: 'acc', k: 'log', l: ACC.log(r.u) }); return folk();
   }
+  if (m.k === 'all') { if (!c.ray) return no('Ray seulement.'); return send(c, { t: 'acc', k: 'all', l: ACC.list() }); }   /* every account, for Ray's tablet: names and dates, never a picture */
   if (m.k === 'reset') { if (!c.ray) return no('Ray seulement.'); return ACC.reset(m.name) ? send(c, { t: 'acc', k: 'ok', of: 'reset', say: 'Au prochain passage, ' + String(m.name) + ' choisira une nouvelle image.' }) : no('Aucun compte à ce nom.'); }
   if (!c.acc || !ACC.has(c.acc)) return no('Entre d’abord avec ton nom et ton image.');
   if (m.k === 'out') { c.acc = null; send(c, { t: 'acc', k: 'out' }); named(c, guest(c, c.name)); return folk(); }
