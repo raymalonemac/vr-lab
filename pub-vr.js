@@ -28,7 +28,7 @@ import { radioPlayerFor } from './radio-wake.js';
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
 
-export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {} }) {
+export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, goRack = null }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -470,6 +470,11 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
     const outT = tex(512, 128, (g, w, h) => { g.fillStyle = '#17a35a'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 22); g.fill(); g.fillStyle = '#fff'; g.font = `800 78px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SORTIE  →', w / 2, h / 2 + 4); });
     plane(.95, .24, new THREE.MeshBasicMaterial({ map: outT, toneMapped: false }), 0, 2.72, hd - .16, Math.PI);
     d.name = 'pub-door'; d.userData = { hover: 0, onSelect: () => { click(); leave(); } }; keys.push(d);
+    /* Dec 25, 2026: the back room, by the snugs: the rack (rack-vr.js). This is its only door */
+    if (goRack) { const RZ = 5.5, X = -hw, backT = tex(256, 512, (g, w, h) => { g.fillStyle = '#23262c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#0f1114'; g.lineWidth = 8; for (const [x, y, ww, hh] of [[24, 24, 208, 190], [24, 240, 208, 248]]) g.strokeRect(x, y, ww, hh); g.fillStyle = '#e7e9ed'; g.beginPath(); g.roundRect(44, 60, 168, 118, 8); g.fill();
+        g.fillStyle = '#15171b'; g.font = `800 38px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LE RACK', w / 2, 92, 150); for (const [x, c] of [[78, '#19b7a6'], [178, '#19b7a6']]) { g.beginPath(); g.arc(x, 132, 13, 0, 7); g.fillStyle = '#9aa0a8'; g.fill(); g.beginPath(); g.arc(x, 132, 7, 0, 7); g.fillStyle = c; g.fill(); } g.strokeStyle = '#19b7a6'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(78, 132); g.quadraticCurveTo(128, 196, 178, 132); g.stroke(); });
+      put('box', 'wood', .16, 2.4, 1.32, X + .06, 1.2, RZ, DARK); const b = plane(1.06, 2.2, new THREE.MeshStandardMaterial({ map: backT, roughness: .5, emissive: '#ffffff', emissiveMap: backT, emissiveIntensity: .4 }), X + .15, 1.11, RZ, Math.PI / 2); put('sph', 'metal', .08, .08, .08, X + .2, 1.05, RZ - .4, BRASS);
+      b.name = 'pub-rack'; b.userData = { hover: 0, onSelect: () => { click(); goRack(); } }; keys.push(b); }
     const winT = tex(256, 256, (g, w, h) => { /* stained glass, laid over the street: coloured diamonds you can half see through */
       for (let r = -1; r < 9; r++) for (let c = -1; c < 9; c++) { g.fillStyle = ['rgba(210,150,40,.16)', 'rgba(40,120,70,.15)', 'rgba(150,40,40,.14)', 'rgba(230,200,120,.10)'][(r * 3 + c * 5 + 40) % 4]; g.beginPath(); const cx = c * 32 + (r % 2 ? 16 : 0) + 16, cy = r * 32 + 16; g.moveTo(cx, cy - 32); g.lineTo(cx + 16, cy); g.lineTo(cx, cy + 32); g.lineTo(cx - 16, cy); g.fill(); }
       g.strokeStyle = 'rgba(40,28,14,.75)'; g.lineWidth = 2; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + h, h); g.stroke(); g.beginPath(); g.moveTo(i * 32 + h, 0); g.lineTo(i * 32, h); g.stroke(); }
@@ -485,8 +490,9 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
       const rows = [['Ragoût irlandais', 'mijoté à l’agneau'], ['Poisson-frites', 'morue et frites'], ['Colcannon', 'chou et pommes de terre'], ['Boxty', 'galettes de pommes de terre'], ['Pain au bicarbonate', 'tout chaud'], ['Tarte aux pommes', 'et crème'], ['— À boire —', ''], ['Limonade maison', 'Jus de pomme'], ['Chocolat chaud', 'Thé']];
       rows.forEach(([a, b], i) => { const y = 210 + i * 86; g.fillStyle = a.startsWith('—') ? '#e9c46a' : '#f5f0e0'; g.font = `600 44px ${FONT}`; g.fillText(a, w / 2, y); g.fillStyle = '#a9c9b8'; g.font = `italic 28px ${SERIF}`; g.fillText(b, w / 2, y + 36); });
       g.fillStyle = '#7fd39a'; g.font = `60px ${FONT}`; g.fillText('☘', 90, 100); g.fillText('☘', w - 90, 100); });
-    put('box', 'wood', .06, 1.95, 1.5, -hw + .05, 1.75, hd - 1.3, MID);
-    plane(1.35, 1.8, new THREE.MeshBasicMaterial({ map: chalk, toneMapped: false }), -hw + .09, 1.75, hd - 1.3, Math.PI / 2);
+    /* smaller since Dec 25, 2026: the door to the rack stands beside it */
+    put('box', 'wood', .06, .99, .76, -hw + .05, 1.72, hd - 2.12, MID);
+    plane(.66, .88, new THREE.MeshBasicMaterial({ map: chalk, toneMapped: false }), -hw + .09, 1.72, hd - 2.12, Math.PI / 2);
     /* pictures and old signs */
     const frame = (w, h, x, y, z, ry, draw, glow = false, mirror = false) => {
       const t = tex(384, Math.round(384 * h / w), draw);

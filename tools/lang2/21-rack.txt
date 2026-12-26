@@ -1,0 +1,16 @@
+LE RACK ¦ РЭК ¦ RACK ¦ RACK
+Le rack ¦ Рэк ¦ Rack ¦ Rack
+Au rack ¦ У рэка ¦ Przy racku ¦ Rack başında
+Le pub ¦ Паб ¦ Pub ¦ Pub
+MODULAIRE ¦ МОДУЛЯРНЫЙ ¦ MODULARNY ¦ MODÜLER
+OSCILLATEUR ¦ ОСЦИЛЛЯТОР ¦ OSCYLATOR ¦ OSİLATÖR
+ACCORD FIN ¦ ТОЧНО ¦ PRECYZJA ¦ İNCE
+OCTAVE ¦ ОКТАВА ¦ OKTAWA ¦ OKTAV
+1V/OCT ¦ 1V/OCT ¦ 1V/OCT ¦ 1V/OCT
+ENTRÉE AUDIO ¦ АУДИОВХОД ¦ WEJŚCIE AUDIO ¦ SES GİRİŞİ
+SORTIE AUDIO ¦ АУДИОВЫХОД ¦ WYJŚCIE AUDIO ¦ SES ÇIKIŞI
+Tire un câble ¦ Протяни кабель ¦ Pociągnij kabel ¦ Bir kablo çek
+d’une prise à l’autre ¦ от гнезда к гнезду ¦ od gniazda do gniazda ¦ bir jaktan diğerine
+tire un câble d’une prise à l’autre ¦ протяни кабель от гнезда к гнезду ¦ przeciągnij kabel od gniazda do gniazda ¦ bir jaktan diğerine kablo çek
+tiens un bouton et monte ou descends ¦ держи ручку и веди вверх или вниз ¦ przytrzymaj gałkę i ruszaj w górę lub w dół ¦ bir düğmeyi tut, yukarı ya da aşağı çek
+la porte derrière toi ramène au pub ¦ дверь позади тебя ведёт обратно в паб ¦ drzwi za tobą prowadzą z powrotem do pubu ¦ arkandaki kapı pub’a geri götürür

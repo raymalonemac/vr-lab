@@ -1,0 +1,17 @@
+// the rack, behind the pub (rack-vr.js, pub-vr.js)
+LE RACK ¦ THE RACK ¦ EL RACK ¦ 合成器机架 ¦ ラック
+Le rack ¦ The rack ¦ El rack ¦ 合成器机架 ¦ ラック
+Au rack ¦ At the rack ¦ En el rack ¦ 在合成器机架 ¦ ラックの部屋
+Le pub ¦ The pub ¦ El pub ¦ 酒吧 ¦ パブ
+MODULAIRE ¦ MODULAR ¦ MODULAR ¦ 模块合成器 ¦ モジュラー
+OSCILLATEUR ¦ OSCILLATOR ¦ OSCILADOR ¦ 振荡器 ¦ オシレーター
+ACCORD FIN ¦ FINE ¦ FINO ¦ 微调 ¦ ファイン
+OCTAVE ¦ OCTAVE ¦ OCTAVA ¦ 八度 ¦ オクターブ
+1V/OCT ¦ 1V/OCT ¦ 1V/OCT ¦ 1V/OCT ¦ 1V/OCT
+ENTRÉE AUDIO ¦ AUDIO IN ¦ ENTRADA AUDIO ¦ 音频输入 ¦ オーディオ入力
+SORTIE AUDIO ¦ OUTPUT ¦ SALIDA AUDIO ¦ 音频输出 ¦ オーディオ出力
+Tire un câble ¦ Pull a cable ¦ Tira de un cable ¦ 拉一根线 ¦ ケーブルを引いて
+d’une prise à l’autre ¦ from one jack to another ¦ de una toma a otra ¦ 从一个插孔到另一个 ¦ ジャックからジャックへ
+tire un câble d’une prise à l’autre ¦ pull a cable from one jack to another ¦ tira de un cable de una toma a otra ¦ 把线从一个插孔拉到另一个插孔 ¦ ケーブルをジャックからジャックへつなごう
+tiens un bouton et monte ou descends ¦ hold a knob and move up or down ¦ sujeta una perilla y sube o baja ¦ 按住旋钮上下移动 ¦ つまみを持って上下に動かそう
+la porte derrière toi ramène au pub ¦ the door behind you leads back to the pub ¦ la puerta detrás de ti lleva de vuelta al pub ¦ 你身后的门通回酒吧 ¦ 後ろのドアはパブに戻る
