@@ -15,3 +15,19 @@ d’une prise à l’autre ¦ from one jack to another ¦ de una toma a otra ¦ 
 tire un câble d’une prise à l’autre ¦ pull a cable from one jack to another ¦ tira de un cable de una toma a otra ¦ 把线从一个插孔拉到另一个插孔 ¦ ケーブルをジャックからジャックへつなごう
 tiens un bouton et monte ou descends ¦ hold a knob and move up or down ¦ sujeta una perilla y sube o baja ¦ 按住旋钮上下移动 ¦ つまみを持って上下に動かそう
 la porte derrière toi ramène au pub ¦ the door behind you leads back to the pub ¦ la puerta detrás de ti lleva de vuelta al pub ¦ 你身后的门通回酒吧 ¦ 後ろのドアはパブに戻る
+FILTRE ¦ FILTER ¦ FILTRO ¦ 滤波器 ¦ フィルター
+FRÉQUENCE ¦ FREQUENCY ¦ FRECUENCIA ¦ 频率 ¦ 周波数
+RÉSONANCE ¦ RESONANCE ¦ RESONANCIA ¦ 共振 ¦ レゾナンス
+NIVEAU ¦ LEVEL ¦ NIVEL ¦ 电平 ¦ レベル
+ENVELOPPE ¦ ENVELOPE ¦ ENVOLVENTE ¦ 包络 ¦ エンベロープ
+ATTAQUE ¦ ATTACK ¦ ATAQUE ¦ 起音 ¦ アタック
+DÉCLIN ¦ DECAY ¦ CAÍDA ¦ 衰减 ¦ ディケイ
+MAINTIEN ¦ SUSTAIN ¦ SOSTENIDO ¦ 延音 ¦ サステイン
+RELÂCHE ¦ RELEASE ¦ RELAJACIÓN ¦ 释音 ¦ リリース
+VITESSE ¦ RATE ¦ VELOCIDAD ¦ 速率 ¦ レート
+SÉQUENCEUR ¦ SEQUENCER ¦ SECUENCIADOR ¦ 音序器 ¦ シーケンサー
+TEMPO ¦ TEMPO ¦ TEMPO ¦ 速度 ¦ テンポ
+DURÉE ¦ LENGTH ¦ DURACIÓN ¦ 时值 ¦ 長さ
+MARCHE ¦ RUN ¦ MARCHA ¦ 运行 ¦ 再生
+EXEMPLE ¦ EXAMPLE ¦ EJEMPLO ¦ 示例 ¦ サンプル
+TOUT DÉBRANCHER ¦ UNPLUG ALL ¦ DESCONECTAR TODO ¦ 全部拔掉 ¦ 全部抜く

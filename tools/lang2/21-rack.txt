@@ -14,3 +14,19 @@ d’une prise à l’autre ¦ от гнезда к гнезду ¦ od gniazda do
 tire un câble d’une prise à l’autre ¦ протяни кабель от гнезда к гнезду ¦ przeciągnij kabel od gniazda do gniazda ¦ bir jaktan diğerine kablo çek
 tiens un bouton et monte ou descends ¦ держи ручку и веди вверх или вниз ¦ przytrzymaj gałkę i ruszaj w górę lub w dół ¦ bir düğmeyi tut, yukarı ya da aşağı çek
 la porte derrière toi ramène au pub ¦ дверь позади тебя ведёт обратно в паб ¦ drzwi za tobą prowadzą z powrotem do pubu ¦ arkandaki kapı pub’a geri götürür
+FILTRE ¦ ФИЛЬТР ¦ FILTR ¦ FİLTRE
+FRÉQUENCE ¦ ЧАСТОТА ¦ CZĘSTOTLIWOŚĆ ¦ FREKANS
+RÉSONANCE ¦ РЕЗОНАНС ¦ REZONANS ¦ REZONANS
+NIVEAU ¦ УРОВЕНЬ ¦ POZIOM ¦ SEVİYE
+ENVELOPPE ¦ ОГИБАЮЩАЯ ¦ OBWIEDNIA ¦ ZARF
+ATTAQUE ¦ АТАКА ¦ ATAK ¦ ATAK
+DÉCLIN ¦ СПАД ¦ OPADANIE ¦ DÜŞÜŞ
+MAINTIEN ¦ СУСТЕЙН ¦ PODTRZYMANIE ¦ SÜRDÜRME
+RELÂCHE ¦ ЗАТУХАНИЕ ¦ WYBRZMIENIE ¦ BIRAKMA
+VITESSE ¦ СКОРОСТЬ ¦ PRĘDKOŚĆ ¦ HIZ
+SÉQUENCEUR ¦ СЕКВЕНСОР ¦ SEKWENCER ¦ SEKANSÖR
+TEMPO ¦ ТЕМП ¦ TEMPO ¦ TEMPO
+DURÉE ¦ ДЛИНА ¦ DŁUGOŚĆ ¦ UZUNLUK
+MARCHE ¦ ПУСК ¦ START ¦ ÇALIŞTIR
+EXEMPLE ¦ ПРИМЕР ¦ PRZYKŁAD ¦ ÖRNEK
+TOUT DÉBRANCHER ¦ ОТКЛЮЧИТЬ ВСЁ ¦ ODŁĄCZ WSZYSTKO ¦ HEPSİNİ ÇIKAR
