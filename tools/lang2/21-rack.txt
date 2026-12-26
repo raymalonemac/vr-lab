@@ -233,3 +233,163 @@ SOLO ¦ СОЛО ¦ SOLO ¦ SOLO
 EFFACER SOLOS ¦ СБРОС СОЛО ¦ USUŃ SOLO ¦ SOLOLARI SİL
 EFFACER MUETS ¦ СБРОС МЬЮТ ¦ USUŃ WYCISZ. ¦ SESSİZLERİ SİL
 FX PROTÉGÉS ¦ FX ЗАЩИТА ¦ FX CHRONIONE ¦ FX KORUMALI
+fais glisser le mur à gauche ou à droite ¦ двигай стену влево или вправо ¦ przesuwaj ścianę w lewo lub w prawo ¦ duvarı sola ya da sağa kaydır
+la porte au bout à gauche ramène au pub ¦ дверь слева в конце ведёт обратно в паб ¦ drzwi na lewym końcu prowadzą do pubu ¦ en soldaki kapı bara döner
+FIN ¦ КОНЕЦ ¦ KONIEC ¦ SON
+VOLUME ¦ ГРОМКОСТЬ ¦ GŁOŚNOŚĆ ¦ SES
+NOUVEAU ¦ НОВОЕ ¦ NOWY ¦ YENİ
+CADENCE ¦ КАДЕНЦИЯ ¦ KADENCJA ¦ KADANS
+CALCUL ¦ РАСЧЁТ ¦ RACHUNEK ¦ HESAP
+DESC. ¦ СПАД ¦ OPAD. ¦ İNİŞ
+COURBE ¦ КРИВАЯ ¦ KRZYWA ¦ EĞRİ
+NIV. 1 ¦ УР. 1 ¦ POZ. 1 ¦ SEV. 1
+NIV. 2 ¦ УР. 2 ¦ POZ. 2 ¦ SEV. 2
+NIV. 3 ¦ УР. 3 ¦ POZ. 3 ¦ SEV. 3
+FIN 1 ¦ КОНЕЦ 1 ¦ KONIEC 1 ¦ SON 1
+FIN 2 ¦ КОНЕЦ 2 ¦ KONIEC 2 ¦ SON 2
+SOMME ¦ СУММА ¦ SUMA ¦ TOPLAM
+PLUS HAUT ¦ ВЫШЕ ¦ WYŻSZY ¦ EN YÜKSEK
+COMPRESSEUR ¦ КОМПРЕССОР ¦ KOMPRESOR ¦ KOMPRESÖR
+SEUIL ¦ ПОРОГ ¦ PRÓG ¦ EŞİK
+TAUX ¦ СТЕПЕНЬ ¦ STOPIEŃ ¦ ORAN
+DE CÔTÉ ¦ САЙДЧЕЙН ¦ SIDECHAIN ¦ YAN ZİNCİR
+RÉDUCTION ¦ СНИЖЕНИЕ ¦ REDUKCJA ¦ AZALTMA
+MÉTRO ¦ МЕТРО ¦ METRO ¦ METRO
+FOIS ¦ РАЗ ¦ RAZY ¦ KEZ
+GLISSÉ ¦ ГЛАЙД ¦ GLIDE ¦ KAYMA
+TOUR ¦ КРУГ ¦ OBRÓT ¦ TUR
+HARMONIE ¦ ГАРМОНИЯ ¦ HARMONIA ¦ ARMONİ
+SUITE ¦ РЯД ¦ CIĄG ¦ DİZİ
+RENV. ¦ ОБРАЩ. ¦ PRZEWR. ¦ ÇEVİRİ
+SUIVANT ¦ ДАЛЕЕ ¦ NASTĘPNY ¦ SONRAKİ
+JUSTE ¦ СТРОЙ ¦ STROJONE ¦ AKORTLU
+MORPHOSE ¦ МОРФОЗ ¦ MORFOZA ¦ DÖNÜŞÜM
+PLACE ¦ МЕСТО ¦ MIEJSCE ¦ YER
+LARGEUR ¦ ШИРИНА ¦ SZEROKOŚĆ ¦ GENİŞLİK
+EUCLIDE ¦ ЕВКЛИД ¦ EUKLIDES ¦ ÖKLİD
+COUPS ¦ УДАРЫ ¦ UDERZENIA ¦ VURUŞ
+TOURNER ¦ ПОВОРОТ ¦ OBRÓĆ ¦ DÖNDÜR
+UN SEUL ¦ ТОЛЬКО ОДИН ¦ TYLKO JEDEN ¦ TEK
+DÉCAL. 1 ¦ СДВИГ 1 ¦ PRZES. 1 ¦ KAYDIR 1
+DÉCAL. 2 ¦ СДВИГ 2 ¦ PRZES. 2 ¦ KAYDIR 2
+DÉCAL. 3 ¦ СДВИГ 3 ¦ PRZES. 3 ¦ KAYDIR 3
+SIX AMIS ¦ ШЕСТЬ ДРУЗЕЙ ¦ SZEŚCIU PRZYJACIÓŁ ¦ ALTI DOST
+PENTE ¦ НАКЛОН ¦ NACHYLENIE ¦ EĞİM
+DIX BANDES ¦ ДЕСЯТЬ ПОЛОС ¦ DZIESIĘĆ PASM ¦ ON BANT
+PENCHER ¦ НАКЛОНИТЬ ¦ POCHYL ¦ EĞ
+IMPAIR ¦ НЕЧЁТ ¦ NIEPARZ. ¦ TEK SAYI
+PAIR ¦ ЧЁТ ¦ PARZYSTE ¦ ÇİFT
+QUATRE TAMBOURS ¦ ЧЕТЫРЕ БАРАБАНА ¦ CZTERY BĘBNY ¦ DÖRT DAVUL
+CAISSE ¦ МАЛЫЙ ¦ WERBEL ¦ TRAMPET
+COMPARE ¦ СРАВНИ ¦ PORÓWNAJ ¦ KARŞILAŞTIR
+DEDANS ¦ ВНУТРИ ¦ WEWNĄTRZ ¦ İÇİNDE
+DEHORS ¦ СНАРУЖИ ¦ NA ZEWNĄTRZ ¦ DIŞINDA
+AU-DESSUS ¦ ВЫШЕ ОКНА ¦ POWYŻEJ ¦ ÜSTÜNDE
+BASCULE ¦ ТРИГГЕР ¦ PRZERZUTNIK ¦ TERSLE
+REGISTRE ¦ РЕГИСТР ¦ REJESTR ¦ YAZMAÇ
+MÉMOIRE ¦ ПАМЯТЬ ¦ PAMIĘĆ ¦ BELLEK
+CONTRAIRE ¦ НАОБОРОТ ¦ PRZECIWNY ¦ KARŞIT
+DEUX PICS ¦ ДВА ПИКА ¦ DWA SZCZYTY ¦ İKİ TEPE
+ÉCHELLE ¦ ЛЕСТНИЦА ¦ DRABINA ¦ MERDİVEN
+BANDE ¦ ПОЛОСА ¦ PASMO ¦ BANT
+PLUIE ¦ ДОЖДЬ ¦ DESZCZ ¦ YAĞMUR
+MOTIF ¦ УЗОР ¦ WZÓR ¦ DESEN
+REPLIEUR ¦ СКЛАДЧИК ¦ SKŁADACZ ¦ KATLAYICI
+PLIS ¦ СКЛАДКИ ¦ ZAGIĘCIA ¦ KATLAR
+SYMÉTRIE ¦ СИММЕТРИЯ ¦ SYMETRIA ¦ SİMETRİ
+PLAN X-Y ¦ ПЛОСКОСТЬ X-Y ¦ PŁASZCZYZNA X-Y ¦ X-Y DÜZLEMİ
+NUAGES ¦ ОБЛАКА ¦ CHMURY ¦ BULUTLAR
+PASSÉ ¦ ПРОШЛОЕ ¦ PRZESZŁOŚĆ ¦ GEÇMİŞ
+TAILLE ¦ РАЗМЕР ¦ ROZMIAR ¦ BOYUT
+GELER ¦ ЗАМОРОЗИТЬ ¦ ZAMROŹ ¦ DONDUR
+CHAOS ¦ ХАОС ¦ CHAOS ¦ KAOS
+ENV. ¦ ОГИБ. ¦ OBW. ¦ ZARF
+CLAVIER ¦ КЛАВИАТУРА ¦ KLAWIATURA ¦ KLAVYE
+POIDS ¦ НАЖИМ ¦ NACISK ¦ BASINÇ
+OISEAU ¦ ПТИЦА ¦ PTAK ¦ KUŞ
+FLUIDE ¦ ФЛЮИД ¦ FLUID ¦ AKIŞKAN
+JUSTESSE ¦ СТРОЙНОСТЬ ¦ STRÓJ ¦ AKORT
+VIBRATO ¦ ВИБРАТО ¦ WIBRATO ¦ VİBRATO
+LYRE 8 ¦ ЛИРА 8 ¦ LIRA 8 ¦ LİR 8
+ACC. 1 ¦ СТРОЙ 1 ¦ STRÓJ 1 ¦ AKORT 1
+ACC. 2 ¦ СТРОЙ 2 ¦ STRÓJ 2 ¦ AKORT 2
+ACC. 3 ¦ СТРОЙ 3 ¦ STRÓJ 3 ¦ AKORT 3
+ACC. 4 ¦ СТРОЙ 4 ¦ STRÓJ 4 ¦ AKORT 4
+ACC. 5 ¦ СТРОЙ 5 ¦ STRÓJ 5 ¦ AKORT 5
+ACC. 6 ¦ СТРОЙ 6 ¦ STRÓJ 6 ¦ AKORT 6
+ACC. 7 ¦ СТРОЙ 7 ¦ STRÓJ 7 ¦ AKORT 7
+ACC. 8 ¦ СТРОЙ 8 ¦ STRÓJ 8 ¦ AKORT 8
+DUR 12 ¦ ЖЁСТ. 12 ¦ TWARD. 12 ¦ SERT 12
+DUR 34 ¦ ЖЁСТ. 34 ¦ TWARD. 34 ¦ SERT 34
+DUR 56 ¦ ЖЁСТ. 56 ¦ TWARD. 56 ¦ SERT 56
+DUR 78 ¦ ЖЁСТ. 78 ¦ TWARD. 78 ¦ SERT 78
+VERS 12 ¦ К 12 ¦ DO 12 ¦ HEDEF 12
+VERS 34 ¦ К 34 ¦ DO 34 ¦ HEDEF 34
+VERS 56 ¦ К 56 ¦ DO 56 ¦ HEDEF 56
+VERS 78 ¦ К 78 ¦ DO 78 ¦ HEDEF 78
+HAUT. A ¦ ВЫС. A ¦ WYS. A ¦ PERDE A
+HAUT. B ¦ ВЫС. B ¦ WYS. B ¦ PERDE B
+TENUE A ¦ УДЕРЖ. A ¦ TRZYM. A ¦ TUT A
+TENUE B ¦ УДЕРЖ. B ¦ TRZYM. B ¦ TUT B
+TEMPS 1 ¦ ВРЕМЯ 1 ¦ CZAS 1 ¦ ZAMAN 1
+TEMPS 2 ¦ ВРЕМЯ 2 ¦ CZAS 2 ¦ ZAMAN 2
+ET / OU ¦ И / ИЛИ ¦ I / LUB ¦ VE / VEYA
+PULSATION ¦ ПУЛЬСАЦИЯ ¦ PULSACJA ¦ NABIZ
+VERS FILTRE ¦ К ФИЛЬТРУ ¦ DO FILTRA ¦ FİLTREYE
+RÉSO. ¦ РЕЗ. ¦ REZO. ¦ REZO.
+BOUCLE ¦ ПЕТЛЯ ¦ PĘTLA ¦ DÖNGÜ
+BOURDON ¦ ДРОН ¦ BURDON ¦ DRON
+HAS. X ¦ СЛУЧ. X ¦ LOS X ¦ RAST. X
+HAS. Y ¦ СЛУЧ. Y ¦ LOS Y ¦ RAST. Y
+GRONDE 8 BITS ¦ ГУЛ 8 БИТ ¦ POMRUK 8 BITÓW ¦ 8 BİT GÜRLEME
+ONDE ¦ ВОЛНА ¦ FALA ¦ DALGA
+Les accords du matin ¦ Утренние аккорды ¦ Poranne akordy ¦ Sabah akorları
+Cercles parfaits ¦ Идеальные круги ¦ Idealne koła ¦ Kusursuz daireler
+Métro de minuit ¦ Полуночное метро ¦ Nocne metro ¦ Gece yarısı metrosu
+Pulsar en orbite ¦ Пульсар на орбите ¦ Pulsar na orbicie ¦ Yörüngede pulsar
+La lyre s’éveille ¦ Лира просыпается ¦ Lira się budzi ¦ Lir uyanıyor
+Rumeur souterraine ¦ Подземный слух ¦ Podziemna plotka ¦ Yeraltı söylentisi
+Tambours sous la pluie ¦ Барабаны под дождём ¦ Bębny w deszczu ¦ Yağmurda davullar
+Basse qui respire ¦ Дышащий бас ¦ Oddychający bas ¦ Nefes alan bas
+Mémoire de machine ¦ Память машины ¦ Pamięć maszyny ¦ Makine belleği
+Le vent dans les câbles ¦ Ветер в проводах ¦ Wiatr w kablach ¦ Kablolarda rüzgâr
+Quatre amis en marche ¦ Четыре друга в пути ¦ Czterech przyjaciół w drodze ¦ Yürüyen dört dost
+Fluide lunaire ¦ Лунный флюид ¦ Księżycowy fluid ¦ Ay akışkanı
+Cumbia robotique ¦ Робо-кумбия ¦ Robotyczna cumbia ¦ Robot cumbia
+Tempête magnétique ¦ Магнитная буря ¦ Burza magnetyczna ¦ Manyetik fırtına
+Boîte à musique cassée ¦ Сломанная шкатулка ¦ Zepsuta pozytywka ¦ Bozuk müzik kutusu
+Garage humide ¦ Сырой гараж ¦ Wilgotny garaż ¦ Nemli garaj
+Sirènes au loin ¦ Сирены вдали ¦ Syreny w oddali ¦ Uzak sirenler
+Horloge atomique ¦ Атомные часы ¦ Zegar atomowy ¦ Atom saati
+Trois pas en avant ¦ Три шага вперёд ¦ Trzy kroki naprzód ¦ Üç adım ileri
+Le glacier ¦ Ледник ¦ Lodowiec ¦ Buzul
+Usine de jouets ¦ Фабрика игрушек ¦ Fabryka zabawek ¦ Oyuncak fabrikası
+Vallée des échos ¦ Долина эха ¦ Dolina ech ¦ Yankı vadisi
+Acide citrique ¦ Лимонная кислота ¦ Kwas cytrynowy ¦ Sitrik asit
+Prière électrique ¦ Электрическая молитва ¦ Elektryczna modlitwa ¦ Elektrikli dua
+Nid de guêpes ¦ Осиное гнездо ¦ Gniazdo os ¦ Eşekarısı yuvası
+Danse des trois lunes ¦ Танец трёх лун ¦ Taniec trzech księżyców ¦ Üç ayın dansı
+Grand huit ¦ Американские горки ¦ Kolejka górska ¦ Hız treni
+Marée basse ¦ Отлив ¦ Odpływ ¦ Gelgit çekilmesi
+Samba sur Mars ¦ Самба на Марсе ¦ Samba na Marsie ¦ Mars’ta samba
+Le phare ¦ Маяк ¦ Latarnia morska ¦ Deniz feneri
+Breakbeat de cuisine ¦ Кухонный брейкбит ¦ Kuchenny breakbeat ¦ Mutfak breakbeat’i
+Jardin japonais ¦ Японский сад ¦ Ogród japoński ¦ Japon bahçesi
+Alarme douce ¦ Мягкая тревога ¦ Łagodny alarm ¦ Yumuşak alarm
+Orage en approche ¦ Гроза приближается ¦ Nadchodzi burza ¦ Yaklaşan fırtına
+Disco à pédales ¦ Педальное диско ¦ Disco na pedały ¦ Pedallı disko
+Contrebasse et lucioles ¦ Контрабас и светлячки ¦ Kontrabas i świetliki ¦ Kontrbas ve ateşböcekleri
+Marteau-piqueur ¦ Отбойный молоток ¦ Młot pneumatyczny ¦ Kırıcı matkap
+Le chœur des tubes ¦ Хор ламп ¦ Chór lamp ¦ Tüpler korosu
+Ping-pong cosmique ¦ Космический пинг-понг ¦ Kosmiczny ping-pong ¦ Kozmik pinpon
+Synthé des années oubliées ¦ Синт забытых лет ¦ Syntezator zapomnianych lat ¦ Unutulmuş yılların synth’i
+Fenêtre sur cour ¦ Окно во двор ¦ Okno na podwórze ¦ Avluya bakan pencere
+Cœur mécanique ¦ Механическое сердце ¦ Mechaniczne serce ¦ Mekanik kalp
+Grenouilles savantes ¦ Учёные лягушки ¦ Uczone żaby ¦ Bilge kurbağalar
+Escalier sans fin ¦ Бесконечная лестница ¦ Schody bez końca ¦ Sonsuz merdiven
+Fumée bleue ¦ Синий дым ¦ Niebieski dym ¦ Mavi duman
+Bataille navale ¦ Морской бой ¦ Bitwa morska ¦ Amiral battı
+Aurore boréale ¦ Северное сияние ¦ Zorza polarna ¦ Kuzey ışıkları
+Deux machines amoureuses ¦ Две влюблённые машины ¦ Dwie zakochane maszyny ¦ Âşık iki makine
+Retour à la maison ¦ Возвращение домой ¦ Powrót do domu ¦ Eve dönüş
+Feu d’artifice ¦ Фейерверк ¦ Fajerwerki ¦ Havai fişek

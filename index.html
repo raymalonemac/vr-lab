@@ -3425,7 +3425,7 @@ const SPACES = {
   orbite:  () => mountOrbite(streetRoom()),
   trampo:  () => mountTrampo({ ...streetRoom(), touch: TOUCH }),
   beat:    () => mountBeat({ ...streetRoom(), touch: TOUCH }),
-  rack:    () => mountRack({ ...streetRoom(), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub'), patches: () => phone.patchs() }),   /* only by its door in the pub: on no map and no menu */
+  rack:    () => mountRack({ ...streetRoom(), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub'), patches: () => phone.patchs(), slide: dx => rackSlide(dx) }),   /* only by its door in the pub: on no map and no menu */
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(FARM.map(id => [id, () => mountFarm(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
@@ -4160,6 +4160,7 @@ function pollXR(dt) {
       if (Math.abs(sx) > 0.72) { if (!latch.snap) { turn(sx > 0 ? -SNAP : SNAP); latch.snap = true; } } else if (Math.abs(sx) < 0.4) latch.snap = false;
     } else if (inSpace && space && space.sticks) {   /* a game has the sticks; X is still the phone */
       const x = src.handedness === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (src.handedness === 'left' && !x) latch.mic = false;
+    } else if (rackVR()) { rackStick(hd, src.handedness, sx, sy, bt, dt);   /* the great wall goes by */
     } else if (flying()) {   /* in the drone: left stick flies it level, right stick turns it and takes it up and down */
       { const o = !!(bt[5] && bt[5].pressed), k = 'out' + src.handedness; if (o && !latch[k]) { latch[k] = true; getOut(); } else if (!o) latch[k] = false; }
       if (src.handedness === 'right') { const a = !!(bt[4] && bt[4].pressed); if (a && !latch.view) { latch.view = true; swapView(); } else if (!a) latch.view = false; }
@@ -4275,7 +4276,7 @@ canvas.addEventListener('click', e => {
     select(hovered);
     return;                                  /* a real click: window.open will pass */
   }
-  if (!locked) canvas.requestPointerLock();
+  if (!locked && !inRack()) canvas.requestPointerLock();
 });
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
 addEventListener('mousemove', e => {
@@ -4284,22 +4285,39 @@ addEventListener('mousemove', e => {
   pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -1.2, 1.2);
 });
 
-/* THE RACK ON A FLAT SCREEN. You do not walk there, you come nearer: from far enough back to see the whole of it (0) to right in front of what you look at (1).
-   Two fingers do it, or the wheel, and two fingers always turn your head, whatever is under them. In a headset you stand in the middle, as before. */
-const rackEye = { t: 0, to: 0, on: false, two: null, d: new THREE.Vector3() }, inRack = () => mode === 'desktop' && inSpace && spaceId === 'rack' && staying() && !presenting();
+/* THE RACK is one great wall that goes by, left and right. On a flat screen it follows the finger (or the mouse, held down on anything bare) as a map does,
+   two fingers or the wheel come nearer to what is under them, and it glides on a little when let go. In a headset: either stick, a grip held and pulled, or the brass rail along the desk. */
+const rackEye = { on: false, d: 2, to: 2, x: 0, v: 0, two: null, drag: false, moved: false, nx: 0, ny: 0, w: new THREE.Vector3() }, inRack = () => mode === 'desktop' && inSpace && spaceId === 'rack' && staying() && !presenting();
+const rackX = x => THREE.MathUtils.clamp(x, space.wall.min, space.wall.max), rackTan = () => Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+function rackSlide(dx) { if (!space || !space.wall) return 0; if (!dx) return rig.position.x; if (inRack()) { rackEye.x = rackX(rackEye.x + dx); rig.position.x = rackEye.x; } else rig.position.x = rackX(rig.position.x + dx); return rig.position.x; }
+function rackPan(px, py) { const k = 2 * rackTan() / innerHeight, dx = -px * k * rackEye.d; rackSlide(dx); rackEye.v = rackEye.v * .6 + dx * 60 * .4; if (!gyro.on) pitch = THREE.MathUtils.clamp(pitch + py * k * .9, -1.15, .5); }
+function rackNear(f, x, y) { rackEye.to = THREE.MathUtils.clamp(rackEye.to * f, .8, 5.3); rackEye.nx = x / innerWidth * 2 - 1; rackEye.ny = 1 - y / innerHeight * 2; }
 function rackStep(dt) {
-  if (!inRack()) { if (rackEye.on) { rackEye.on = false; rackEye.two = null; if (spaceId === 'rack') { rig.position.x = 0; rig.position.z = 0; } } return; }
-  if (!rackEye.on) { rackEye.on = true; rackEye.t = rackEye.to = 0; }
-  rackEye.t += (rackEye.to - rackEye.t) * Math.min(1, dt * 9); const e = rackEye.t, half = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect, far = Math.max(1.6, Math.min(4.35, 2.74 / half + .75)), d = camera.getWorldDirection(rackEye.d), l = Math.hypot(d.x, d.z) || 1;
-  const go = .82 + .35 * Math.abs(d.x / l); rig.position.x = d.x / l * go * e; rig.position.z = far * (1 - e) + d.z / l * go * e;
+  const R = rackEye; if (!inRack()) { R.on = false; R.two = null; R.drag = false; return; } const tv = rackTan(), th = tv * camera.aspect;
+  if (!R.on) { R.on = true; R.x = 0; R.v = 0; R.d = R.to = THREE.MathUtils.clamp(Math.max(1.08 / tv, 1.15 / th), 1.7, 5.3); pitch = -Math.atan(.14 / R.d); yaw = 0; if (document.pointerLockElement) document.exitPointerLock(); }
+  const was = R.d; R.d += (R.to - R.d) * Math.min(1, dt * 10); const dd = was - R.d;   /* what is under the fingers stays under them */
+  if (Math.abs(dd) > 1e-5) { R.x = rackX(R.x + R.nx * th * dd); if (!gyro.on) { const h = Math.tan(pitch + Math.atan(R.ny * tv)) * was; pitch = THREE.MathUtils.clamp(pitch + Math.atan(h / R.d) - Math.atan(h / was), -1.15, .5); } }
+  if (space.holds()) { const e = Math.max(0, Math.abs(pointerNDC.x) - .8) * 5; if (e && pointerLive) R.x = rackX(R.x + Math.sign(pointerNDC.x) * e * dt * (.6 + R.d * .5)); }   /* a cable taken to the edge takes the wall with it */
+  if (!R.drag && !R.two && finger.id === null) { if (Math.abs(R.v) > .02) { R.x = rackX(R.x + R.v * dt); R.v *= Math.exp(-dt * 4.5); } } else R.v *= Math.exp(-dt * 6);
+  const k = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), n = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0); if (k) R.x = rackX(R.x + k * dt * (.6 + R.d * .6)); if (n) rackNear(Math.exp(-n * dt * 1.4), innerWidth / 2, innerHeight / 2);
+  if (!gyro.on) yaw -= yaw * Math.min(1, dt * 8);
+  rig.position.x = R.x; rig.position.z = space.wall.z + Math.max(R.d, .8 + THREE.MathUtils.clamp((-pitch - .4) * 1.1, 0, .6));   /* over the machines, never in them */
 }
-renderer.xr.addEventListener('sessionstart', () => { if (spaceId === 'rack') { rackEye.on = false; rig.position.x = 0; rig.position.z = 0; } });
+renderer.xr.addEventListener('sessionstart', () => { if (spaceId === 'rack' && space && space.wall) { rackEye.on = false; rig.position.set(0, rig.position.y, space.wall.home); } });
+const rackPull = { left: null, right: null }, rackVR = () => inSpace && spaceId === 'rack' && space && !!space.wall && staying();
+function rackStick(hd, side, sx, sy, bt, dt) {
+  const x = side === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (side === 'left' && !x) latch.mic = false;
+  const c = hd && (hd.ctl || controllers.find(q => q.userData.handedness === side)), g = !!(bt[1] && bt[1].pressed) && c;
+  if (g) { const p = c.position.x; if (rackPull[side] !== null) rackSlide((rackPull[side] - p) * 3); rackPull[side] = p; } else rackPull[side] = null;
+  const u = dead(sx), v = dead(sy); if (u && Math.abs(sx) > Math.abs(sy) * .6) rackSlide(Math.sign(u) * u * u * 2.6 * dt); if (v && Math.abs(sy) > Math.abs(sx)) rig.position.z = THREE.MathUtils.clamp(rig.position.z + v * 1.1 * dt, space.wall.home - .2, space.wall.home + 2);
+}
 { const mid = e => { const a = e.touches[0], b = e.touches[1]; return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, r: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; }, on = e => inRack() && (e.target === canvas || e.target.id === 'stick');
   addEventListener('touchstart', e => { if (!on(e) || e.touches.length < 2) return; if (!rackEye.two) { grabEnd(); finger.pen = false; endHold(); finger.id = 'two'; pointerLive = false; } rackEye.two = mid(e); e.stopImmediatePropagation(); }, { capture: true, passive: true });
-  addEventListener('touchmove', e => { if (!rackEye.two) return; e.stopImmediatePropagation(); if (e.touches.length < 2) return; const m = mid(e), w = rackEye.two; yaw -= (m.x - w.x) * LOOK; if (!gyro.on) pitch = THREE.MathUtils.clamp(pitch - (m.y - w.y) * LOOK, -1.1, 1.1); if (w.r > 20) rackEye.to = THREE.MathUtils.clamp(rackEye.to + Math.log(m.r / w.r) * 1.1, 0, 1); rackEye.two = m; }, { capture: true, passive: true });
+  addEventListener('touchmove', e => { if (!rackEye.two) return; e.stopImmediatePropagation(); if (e.touches.length < 2) return; const m = mid(e), w = rackEye.two; rackPan(m.x - w.x, m.y - w.y); if (w.r > 20 && m.r > 20) { rackNear(w.r / m.r, m.x, m.y); } rackEye.two = m; }, { capture: true, passive: true });
   for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { if (!rackEye.two) return; e.stopImmediatePropagation(); if (e.touches.length > 1) rackEye.two = mid(e); else if (!e.touches.length) { rackEye.two = null; finger.id = null; touchHeld = false; } }, { capture: true, passive: true });
-  addEventListener('wheel', e => { if (!inRack() || e.target !== canvas) return; rackEye.to = THREE.MathUtils.clamp(rackEye.to - e.deltaY * .0012, 0, 1); }, { capture: true, passive: true }); }
-
+  addEventListener('mousedown', e => { if (!inRack() || e.target !== canvas || mouseIsEcho(e)) return; rackEye.drag = !hovered && !grabbed; rackEye.v = 0; });
+  addEventListener('mousemove', e => { if (rackEye.drag && inRack()) { if (!(e.buttons & 1)) rackEye.drag = false; else rackPan(e.movementX, e.movementY); } }); addEventListener('mouseup', () => { rackEye.drag = false; });
+  addEventListener('wheel', e => { if (!inRack() || e.target !== canvas) return; const s = e.shiftKey ? e.deltaY : e.deltaX; if (Math.abs(s) > Math.abs(e.deltaY) * (e.shiftKey ? .5 : 1)) rackSlide(s * .0016 * rackEye.d); else rackNear(Math.exp(THREE.MathUtils.clamp(e.deltaY, -120, 120) * .0018), e.clientX, e.clientY); }, { capture: true, passive: true }); }
 function deskStep(dt) {
   { const v = spaceId === 'rack' && staying() ? 'hidden' : ''; if (padEl.style.visibility !== v) padEl.style.visibility = v; }   /* in the rack you turn, you do not walk: no thumb pad */
   rig.rotation.y = yaw;
@@ -4682,6 +4700,7 @@ function stepHold() {
     }
     if (finger.travel <= TAP_SLOP) return;
     pointerLive = false;            /* a drag, not a press: drop the highlight */
+    if (inRack()) return rackPan(dx, dy);
     yaw -= dx * LOOK;
     /* with the phone steering, up and down is its job, not the thumb's */
     if (!gyro.on) pitch = THREE.MathUtils.clamp(pitch - dy * LOOK, -1.1, 1.1);

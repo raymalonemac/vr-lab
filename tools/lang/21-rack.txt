@@ -234,3 +234,163 @@ SOLO ¦ SOLO ¦ SOLO ¦ 独奏 ¦ ソロ
 EFFACER SOLOS ¦ CLEAR SOLOS ¦ BORRAR SOLOS ¦ 清除独奏 ¦ ソロ解除
 EFFACER MUETS ¦ CLEAR MUTES ¦ BORRAR MUDOS ¦ 清除静音 ¦ ミュート解除
 FX PROTÉGÉS ¦ FX SAFE ¦ FX PROTEGIDOS ¦ 效果保护 ¦ FXセーフ
+fais glisser le mur à gauche ou à droite ¦ slide the wall left or right ¦ desliza la pared a izquierda o derecha ¦ 左右滑动整面墙 ¦ 壁を左右にすべらせる
+la porte au bout à gauche ramène au pub ¦ the door at the far left leads back to the pub ¦ la puerta del extremo izquierdo vuelve al pub ¦ 最左边的门回到酒吧 ¦ 左端のドアでパブに戻る
+FIN ¦ END ¦ FIN ¦ 结束 ¦ 終わり
+VOLUME ¦ VOLUME ¦ VOLUMEN ¦ 音量 ¦ 音量
+NOUVEAU ¦ NEW ¦ NUEVO ¦ 新的 ¦ 新規
+CADENCE ¦ CADENCE ¦ CADENCIA ¦ 节拍 ¦ ケイデンス
+CALCUL ¦ CALCULUS ¦ CÁLCULO ¦ 演算 ¦ カルク
+DESC. ¦ FALL ¦ BAJADA ¦ 下降 ¦ 下降
+COURBE ¦ CURVE ¦ CURVA ¦ 曲线 ¦ カーブ
+NIV. 1 ¦ LVL 1 ¦ NIV. 1 ¦ 电平 1 ¦ 量 1
+NIV. 2 ¦ LVL 2 ¦ NIV. 2 ¦ 电平 2 ¦ 量 2
+NIV. 3 ¦ LVL 3 ¦ NIV. 3 ¦ 电平 3 ¦ 量 3
+FIN 1 ¦ END 1 ¦ FIN 1 ¦ 结束 1 ¦ 終 1
+FIN 2 ¦ END 2 ¦ FIN 2 ¦ 结束 2 ¦ 終 2
+SOMME ¦ SUM ¦ SUMA ¦ 总和 ¦ 合計
+PLUS HAUT ¦ HIGHEST ¦ MÁS ALTO ¦ 最高 ¦ 最大
+COMPRESSEUR ¦ COMPRESSOR ¦ COMPRESOR ¦ 压缩器 ¦ コンプレッサー
+SEUIL ¦ THRESHOLD ¦ UMBRAL ¦ 阈值 ¦ しきい値
+TAUX ¦ RATIO ¦ RATIO ¦ 比率 ¦ レシオ
+DE CÔTÉ ¦ SIDECHAIN ¦ LATERAL ¦ 侧链 ¦ サイド
+RÉDUCTION ¦ REDUCTION ¦ REDUCCIÓN ¦ 压缩量 ¦ リダクション
+MÉTRO ¦ METRO ¦ METRO ¦ 地铁 ¦ メトロ
+FOIS ¦ TIMES ¦ VECES ¦ 次数 ¦ 回数
+GLISSÉ ¦ GLIDE ¦ GLIDE ¦ 滑音 ¦ グライド
+TOUR ¦ TURN ¦ VUELTA ¦ 一轮 ¦ 一周
+HARMONIE ¦ HARMONY ¦ ARMONÍA ¦ 和声 ¦ ハーモニー
+SUITE ¦ CHAIN ¦ SERIE ¦ 和弦链 ¦ 進行
+RENV. ¦ INV. ¦ INV. ¦ 转位 ¦ 転回
+SUIVANT ¦ NEXT ¦ SIGUIENTE ¦ 下一个 ¦ 次へ
+JUSTE ¦ TUNED ¦ AFINADO ¦ 校准 ¦ 補正
+MORPHOSE ¦ MORPH ¦ MORFOSIS ¦ 渐变 ¦ モーフ
+PLACE ¦ PLACE ¦ LUGAR ¦ 位置 ¦ 位置
+LARGEUR ¦ WIDTH ¦ ANCHO ¦ 宽度 ¦ 幅
+EUCLIDE ¦ EUCLID ¦ EUCLIDES ¦ 欧几里得 ¦ ユークリッド
+COUPS ¦ HITS ¦ GOLPES ¦ 敲击 ¦ 打数
+TOURNER ¦ ROTATE ¦ GIRAR ¦ 旋转 ¦ 回転
+UN SEUL ¦ ONLY ONE ¦ SOLO UNO ¦ 只有一个 ¦ 一つだけ
+DÉCAL. 1 ¦ SHIFT 1 ¦ DESPL. 1 ¦ 偏移 1 ¦ ずらし 1
+DÉCAL. 2 ¦ SHIFT 2 ¦ DESPL. 2 ¦ 偏移 2 ¦ ずらし 2
+DÉCAL. 3 ¦ SHIFT 3 ¦ DESPL. 3 ¦ 偏移 3 ¦ ずらし 3
+SIX AMIS ¦ SIX FRIENDS ¦ SEIS AMIGOS ¦ 六个朋友 ¦ 六人の友
+PENTE ¦ SLOPE ¦ PENDIENTE ¦ 斜率 ¦ 傾き
+DIX BANDES ¦ TEN BANDS ¦ DIEZ BANDAS ¦ 十段 ¦ 十バンド
+PENCHER ¦ TILT ¦ INCLINAR ¦ 倾斜 ¦ 傾ける
+IMPAIR ¦ ODD ¦ IMPAR ¦ 奇数 ¦ 奇数
+PAIR ¦ EVEN ¦ PAR ¦ 偶数 ¦ 偶数
+QUATRE TAMBOURS ¦ FOUR DRUMS ¦ CUATRO TAMBORES ¦ 四鼓 ¦ 四つの太鼓
+CAISSE ¦ SNARE ¦ CAJA ¦ 军鼓 ¦ スネア
+COMPARE ¦ COMPARE ¦ COMPARA ¦ 比较 ¦ 比較
+DEDANS ¦ INSIDE ¦ DENTRO ¦ 之内 ¦ 内側
+DEHORS ¦ OUTSIDE ¦ FUERA ¦ 之外 ¦ 外側
+AU-DESSUS ¦ ABOVE ¦ ENCIMA ¦ 之上 ¦ 上側
+BASCULE ¦ FLIP-FLOP ¦ BÁSCULA ¦ 翻转 ¦ フリップ
+REGISTRE ¦ REGISTER ¦ REGISTRO ¦ 寄存器 ¦ レジスター
+MÉMOIRE ¦ MEMORY ¦ MEMORIA ¦ 记忆 ¦ メモリー
+CONTRAIRE ¦ OPPOSITE ¦ CONTRARIO ¦ 相反 ¦ 反対
+DEUX PICS ¦ TWIN PEAKS ¦ DOS PICOS ¦ 双峰 ¦ ツインピーク
+ÉCHELLE ¦ LADDER ¦ ESCALERA ¦ 梯形 ¦ ラダー
+BANDE ¦ BAND ¦ BANDA ¦ 带通 ¦ バンド
+PLUIE ¦ RAIN ¦ LLUVIA ¦ 雨 ¦ 雨
+MOTIF ¦ PATTERN ¦ PATRÓN ¦ 图案 ¦ パターン
+REPLIEUR ¦ FOLDER ¦ PLEGADOR ¦ 折叠器 ¦ フォルダー
+PLIS ¦ FOLDS ¦ PLIEGUES ¦ 折叠 ¦ 折り
+SYMÉTRIE ¦ SYMMETRY ¦ SIMETRÍA ¦ 对称 ¦ 対称
+PLAN X-Y ¦ X-Y PLANE ¦ PLANO X-Y ¦ X-Y 平面 ¦ X-Y 平面
+NUAGES ¦ CLOUDS ¦ NUBES ¦ 云 ¦ 雲
+PASSÉ ¦ PAST ¦ PASADO ¦ 过去 ¦ 過去
+TAILLE ¦ SIZE ¦ TAMAÑO ¦ 大小 ¦ サイズ
+GELER ¦ FREEZE ¦ CONGELAR ¦ 冻结 ¦ フリーズ
+CHAOS ¦ CHAOS ¦ CAOS ¦ 混沌 ¦ カオス
+ENV. ¦ ENV. ¦ ENV. ¦ 包络 ¦ エンベ
+CLAVIER ¦ KEYBOARD ¦ TECLADO ¦ 键盘 ¦ 鍵盤
+POIDS ¦ PRESSURE ¦ PRESIÓN ¦ 压力 ¦ 圧力
+OISEAU ¦ BIRD ¦ PÁJARO ¦ 鸟 ¦ 鳥
+FLUIDE ¦ FLUID ¦ FLUIDO ¦ 流体 ¦ フルイド
+JUSTESSE ¦ IN TUNE ¦ AFINACIÓN ¦ 音准 ¦ 音程補正
+VIBRATO ¦ VIBRATO ¦ VIBRATO ¦ 颤音 ¦ ビブラート
+LYRE 8 ¦ LYRE 8 ¦ LIRA 8 ¦ 里拉琴 8 ¦ ライアー 8
+ACC. 1 ¦ TUNE 1 ¦ AFIN. 1 ¦ 调音 1 ¦ 調律 1
+ACC. 2 ¦ TUNE 2 ¦ AFIN. 2 ¦ 调音 2 ¦ 調律 2
+ACC. 3 ¦ TUNE 3 ¦ AFIN. 3 ¦ 调音 3 ¦ 調律 3
+ACC. 4 ¦ TUNE 4 ¦ AFIN. 4 ¦ 调音 4 ¦ 調律 4
+ACC. 5 ¦ TUNE 5 ¦ AFIN. 5 ¦ 调音 5 ¦ 調律 5
+ACC. 6 ¦ TUNE 6 ¦ AFIN. 6 ¦ 调音 6 ¦ 調律 6
+ACC. 7 ¦ TUNE 7 ¦ AFIN. 7 ¦ 调音 7 ¦ 調律 7
+ACC. 8 ¦ TUNE 8 ¦ AFIN. 8 ¦ 调音 8 ¦ 調律 8
+DUR 12 ¦ HARD 12 ¦ DURO 12 ¦ 硬度 12 ¦ 硬さ 12
+DUR 34 ¦ HARD 34 ¦ DURO 34 ¦ 硬度 34 ¦ 硬さ 34
+DUR 56 ¦ HARD 56 ¦ DURO 56 ¦ 硬度 56 ¦ 硬さ 56
+DUR 78 ¦ HARD 78 ¦ DURO 78 ¦ 硬度 78 ¦ 硬さ 78
+VERS 12 ¦ TO 12 ¦ HACIA 12 ¦ 到 12 ¦ 行先 12
+VERS 34 ¦ TO 34 ¦ HACIA 34 ¦ 到 34 ¦ 行先 34
+VERS 56 ¦ TO 56 ¦ HACIA 56 ¦ 到 56 ¦ 行先 56
+VERS 78 ¦ TO 78 ¦ HACIA 78 ¦ 到 78 ¦ 行先 78
+HAUT. A ¦ PITCH A ¦ TONO A ¦ 音高 A ¦ 音高 A
+HAUT. B ¦ PITCH B ¦ TONO B ¦ 音高 B ¦ 音高 B
+TENUE A ¦ HOLD A ¦ SOSTÉN A ¦ 保持 A ¦ ホールド A
+TENUE B ¦ HOLD B ¦ SOSTÉN B ¦ 保持 B ¦ ホールド B
+TEMPS 1 ¦ TIME 1 ¦ TIEMPO 1 ¦ 时间 1 ¦ 時間 1
+TEMPS 2 ¦ TIME 2 ¦ TIEMPO 2 ¦ 时间 2 ¦ 時間 2
+ET / OU ¦ AND / OR ¦ Y / O ¦ 与 / 或 ¦ AND / OR
+PULSATION ¦ PULSATION ¦ PULSACIÓN ¦ 脉动 ¦ パルセーション
+VERS FILTRE ¦ TO FILTER ¦ AL FILTRO ¦ 到滤波 ¦ フィルターへ
+RÉSO. ¦ RESO. ¦ RESO. ¦ 共振 ¦ レゾ
+BOUCLE ¦ LOOP ¦ BUCLE ¦ 循环 ¦ ループ
+BOURDON ¦ DRONE ¦ BORDÓN ¦ 持续音 ¦ ドローン
+HAS. X ¦ RND X ¦ AZAR X ¦ 随机 X ¦ 乱数 X
+HAS. Y ¦ RND Y ¦ AZAR Y ¦ 随机 Y ¦ 乱数 Y
+GRONDE 8 BITS ¦ 8-BIT RUMBLE ¦ RUGIDO 8 BITS ¦ 8位轰鸣 ¦ 8ビット唸り
+ONDE ¦ WAVE ¦ ONDA ¦ 波形 ¦ 波形
+Les accords du matin ¦ Morning chords ¦ Los acordes de la mañana ¦ 清晨的和弦 ¦ 朝の和音
+Cercles parfaits ¦ Perfect circles ¦ Círculos perfectos ¦ 完美的圆 ¦ 完全な円
+Métro de minuit ¦ Midnight metro ¦ Metro de medianoche ¦ 午夜地铁 ¦ 真夜中の地下鉄
+Pulsar en orbite ¦ Pulsar in orbit ¦ Púlsar en órbita ¦ 轨道上的脉冲星 ¦ 軌道上のパルサー
+La lyre s’éveille ¦ The lyre awakes ¦ La lira despierta ¦ 里拉琴醒来 ¦ 竪琴の目覚め
+Rumeur souterraine ¦ Underground rumour ¦ Rumor subterráneo ¦ 地下传闻 ¦ 地下のうわさ
+Tambours sous la pluie ¦ Drums in the rain ¦ Tambores bajo la lluvia ¦ 雨中的鼓 ¦ 雨の太鼓
+Basse qui respire ¦ Breathing bass ¦ Bajo que respira ¦ 呼吸的低音 ¦ 呼吸するベース
+Mémoire de machine ¦ Machine memory ¦ Memoria de máquina ¦ 机器的记忆 ¦ 機械の記憶
+Le vent dans les câbles ¦ Wind in the cables ¦ El viento en los cables ¦ 电缆中的风 ¦ ケーブルを渡る風
+Quatre amis en marche ¦ Four friends walking ¦ Cuatro amigos en marcha ¦ 四个朋友在路上 ¦ 歩く四人の友
+Fluide lunaire ¦ Lunar fluid ¦ Fluido lunar ¦ 月之流 ¦ 月の流体
+Cumbia robotique ¦ Robot cumbia ¦ Cumbia robótica ¦ 机器人昆比亚 ¦ ロボット・クンビア
+Tempête magnétique ¦ Magnetic storm ¦ Tormenta magnética ¦ 磁暴 ¦ 磁気嵐
+Boîte à musique cassée ¦ Broken music box ¦ Caja de música rota ¦ 坏掉的音乐盒 ¦ 壊れたオルゴール
+Garage humide ¦ Damp garage ¦ Garaje húmedo ¦ 潮湿的车库 ¦ 湿ったガレージ
+Sirènes au loin ¦ Distant sirens ¦ Sirenas a lo lejos ¦ 远处的警笛 ¦ 遠いサイレン
+Horloge atomique ¦ Atomic clock ¦ Reloj atómico ¦ 原子钟 ¦ 原子時計
+Trois pas en avant ¦ Three steps forward ¦ Tres pasos adelante ¦ 向前三步 ¦ 三歩前へ
+Le glacier ¦ The glacier ¦ El glaciar ¦ 冰川 ¦ 氷河
+Usine de jouets ¦ Toy factory ¦ Fábrica de juguetes ¦ 玩具工厂 ¦ おもちゃ工場
+Vallée des échos ¦ Valley of echoes ¦ Valle de los ecos ¦ 回声谷 ¦ こだまの谷
+Acide citrique ¦ Citric acid ¦ Ácido cítrico ¦ 柠檬酸 ¦ クエン酸
+Prière électrique ¦ Electric prayer ¦ Plegaria eléctrica ¦ 电子祈祷 ¦ 電気の祈り
+Nid de guêpes ¦ Wasps’ nest ¦ Nido de avispas ¦ 黄蜂窝 ¦ スズメバチの巣
+Danse des trois lunes ¦ Dance of three moons ¦ Danza de tres lunas ¦ 三月之舞 ¦ 三つの月の踊り
+Grand huit ¦ Roller coaster ¦ Montaña rusa ¦ 过山车 ¦ ジェットコースター
+Marée basse ¦ Low tide ¦ Marea baja ¦ 退潮 ¦ 引き潮
+Samba sur Mars ¦ Samba on Mars ¦ Samba en Marte ¦ 火星桑巴 ¦ 火星のサンバ
+Le phare ¦ The lighthouse ¦ El faro ¦ 灯塔 ¦ 灯台
+Breakbeat de cuisine ¦ Kitchen breakbeat ¦ Breakbeat de cocina ¦ 厨房碎拍 ¦ 台所ブレイクビーツ
+Jardin japonais ¦ Japanese garden ¦ Jardín japonés ¦ 日式庭园 ¦ 日本庭園
+Alarme douce ¦ Gentle alarm ¦ Alarma suave ¦ 温柔的闹钟 ¦ やさしいアラーム
+Orage en approche ¦ Storm coming ¦ Tormenta en camino ¦ 暴风雨将至 ¦ 近づく嵐
+Disco à pédales ¦ Pedal disco ¦ Disco a pedales ¦ 踏板迪斯科 ¦ ペダル・ディスコ
+Contrebasse et lucioles ¦ Double bass and fireflies ¦ Contrabajo y luciérnagas ¦ 低音提琴与萤火虫 ¦ コントラバスと蛍
+Marteau-piqueur ¦ Jackhammer ¦ Martillo neumático ¦ 风镐 ¦ 削岩機
+Le chœur des tubes ¦ Choir of tubes ¦ El coro de los tubos ¦ 管子合唱团 ¦ 真空管の合唱
+Ping-pong cosmique ¦ Cosmic ping-pong ¦ Ping-pong cósmico ¦ 宇宙乒乓 ¦ 宇宙ピンポン
+Synthé des années oubliées ¦ Synth of forgotten years ¦ Sinte de años olvidados ¦ 被遗忘年代的合成器 ¦ 忘れられた時代のシンセ
+Fenêtre sur cour ¦ Courtyard window ¦ Ventana al patio ¦ 院子的窗 ¦ 中庭の窓
+Cœur mécanique ¦ Mechanical heart ¦ Corazón mecánico ¦ 机械之心 ¦ 機械の心臓
+Grenouilles savantes ¦ Learned frogs ¦ Ranas sabias ¦ 博学的青蛙 ¦ 物知りな蛙
+Escalier sans fin ¦ Endless stairs ¦ Escalera sin fin ¦ 无尽的楼梯 ¦ 終わりなき階段
+Fumée bleue ¦ Blue smoke ¦ Humo azul ¦ 蓝烟 ¦ 青い煙
+Bataille navale ¦ Battleships ¦ Batalla naval ¦ 海战 ¦ 海戦
+Aurore boréale ¦ Northern lights ¦ Aurora boreal ¦ 北极光 ¦ オーロラ
+Deux machines amoureuses ¦ Two machines in love ¦ Dos máquinas enamoradas ¦ 相爱的两台机器 ¦ 恋する二台の機械
+Retour à la maison ¦ Homecoming ¦ Vuelta a casa ¦ 回家 ¦ 帰り道
+Feu d’artifice ¦ Fireworks ¦ Fuegos artificiales ¦ 烟花 ¦ 花火
