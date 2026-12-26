@@ -93,3 +93,29 @@ SYMPATHIQUE ¦ СИМПАТИЧЕСКИЕ ¦ SYMPATYCZNE ¦ SEMPATİK
 SYMP. ACCORDÉE ¦ НАСТР. СИМП. ¦ STROJONE SYMP. ¦ AKORTLU SEMP.
 CORDE + RÉVERB ¦ СТРУНА + РЕВЕРБ ¦ STRUNA + POGŁOS ¦ TEL + REVERB
 VA + FILTRE ¦ VA + ФИЛЬТР ¦ VA + FILTR ¦ VA + FİLTRE
+MÉLODIE ¦ МЕЛОДИЯ ¦ MELODIA ¦ MELODİ
+DENSITÉ ¦ ПЛОТНОСТЬ ¦ GĘSTOŚĆ ¦ YOĞUNLUK
+OCT. ¦ ОКТ. ¦ OKT. ¦ OKT.
+VARIER ¦ ВАРИАЦИЯ ¦ ZMIANA ¦ DEĞİŞTİR
+DÉS ¦ КОСТИ ¦ KOŚCI ¦ ZAR
+TRIOLET ¦ ТРИОЛЬ ¦ TRIOLA ¦ ÜÇLEME
+TOUT ¦ ВСЁ ¦ WSZYSTKO ¦ HEPSİ
+HORLOGE ¦ ДЕЛИТЕЛЬ ТАКТА ¦ ZEGAR ¦ SAAT
+ÉCART ¦ РАЗНОС ¦ ROZSTAW ¦ ARALIK
+BAS ¦ НИЗ ¦ NISKO ¦ ALÇAK
+CENTRE ¦ ЦЕНТР ¦ ŚRODEK ¦ ORTA
+HAUT ¦ ВЕРХ ¦ WYSOKO ¦ YÜKSEK
+GLISSE ¦ СКОЛЬЖЕНИЕ ¦ POŚLIZG ¦ KAYMA
+POLYGONE ¦ МНОГОУГОЛЬНИК ¦ WIELOKĄT ¦ ÇOKGEN
+CÔTÉS ¦ СТОРОНЫ ¦ BOKI ¦ KENAR
+DENTS ¦ ЗУБЦЫ ¦ ZĘBY ¦ DİŞ
+ROTATION ¦ ВРАЩЕНИЕ ¦ OBRÓT ¦ DÖNÜŞ
+FORMANT ¦ ФОРМАНТА ¦ FORMANT ¦ FORMANT
+SATURER ¦ ПЕРЕГРУЗ ¦ PRZESTER ¦ DOYUR
+DÉCALEUR ¦ СДВИГ ЧАСТОТ ¦ PRZESUWNIK ¦ KAYDIRICI
+DÉCALAGE ¦ СДВИГ ¦ PRZESUNIĘCIE ¦ KAYMA
+DOSAGE ¦ МИКС ¦ MIKS ¦ KARIŞIM
+ANNEAU ¦ КОЛЬЦО ¦ PIERŚCIEŃ ¦ HALKA
+QUATUOR ¦ КВАРТЕТ ¦ KWARTET ¦ DÖRTLÜ
+PORTE ¦ ВОРОТА ¦ BRAMKA ¦ KAPI
+HUIT LFO ¦ ВОСЕМЬ LFO ¦ OSIEM LFO ¦ SEKİZ LFO

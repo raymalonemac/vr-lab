@@ -1,9 +1,26 @@
-# Tresses: licences
+tresses.wasm, shimmers.wasm and leeloo.wasm are compiled from the sources of
+github.com/raymalonemac/tresses, /shimmers and /leeloo.
 
-**DSP code (`core/plaits`, `core/stmlib`).** Copyright Emilie Gillet, from the open-source eurorack repository (https://github.com/pichenettes/eurorack) and stmlib (https://github.com/pichenettes/stmlib). **MIT licence**; the original notices are kept in every file and in `core/stmlib/LICENSE`.
+They contain DSP code by Emilie Gillet, from the open-source eurorack and
+stmlib repositories (github.com/pichenettes), under the MIT licence:
 
-**Panel artwork (`web/panel.jpg`, `plugin/Resources/panel.jpg`, embedded in `index.html`).** Rendered from the Plaits front panel file (`plaits/hardware_design/panel/plaits_v50.ai`) by Emilie Gillet, **CC BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0/). Changes: drill layer hidden, aluminium tint added, controls and hardware drawn on top. This adapted artwork is shared under the same licence.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-**Everything else (web app, engine wrapper, rate adapter, plugin code).** MIT licence.
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
-"Mutable Instruments" is a registered trademark. It is not used in this project, and Tresses is not affiliated with or endorsed by Mutable Instruments.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright 2014-2018 Emilie Gillet. Not affiliated with or endorsed by
+Mutable Instruments.

@@ -94,3 +94,29 @@ SYMPATHIQUE ¦ SYMPATHETIC ¦ SIMPÁTICA ¦ 共鸣弦 ¦ 共鳴弦
 SYMP. ACCORDÉE ¦ TUNED SYMP. ¦ SIMP. AFINADA ¦ 调音共鸣弦 ¦ 調律共鳴弦
 CORDE + RÉVERB ¦ STRING + REVERB ¦ CUERDA + REVERB ¦ 弦 + 混响 ¦ 弦 + リバーブ
 VA + FILTRE ¦ VA + FILTER ¦ VA + FILTRO ¦ VA + 滤波 ¦ VA + フィルター
+MÉLODIE ¦ MELODY ¦ MELODÍA ¦ 旋律 ¦ メロディ
+DENSITÉ ¦ DENSITY ¦ DENSIDAD ¦ 密度 ¦ 密度
+OCT. ¦ OCT. ¦ OCT. ¦ 八度 ¦ OCT
+VARIER ¦ VARY ¦ VARIAR ¦ 变化 ¦ 変化
+DÉS ¦ DICE ¦ DADOS ¦ 骰子 ¦ サイコロ
+TRIOLET ¦ TRIPLET ¦ TRESILLO ¦ 三连音 ¦ 3連符
+TOUT ¦ ALL ¦ TODO ¦ 全部 ¦ 全部
+HORLOGE ¦ CLOCK DIVIDER ¦ RELOJ ¦ 时钟分频 ¦ クロック分周
+ÉCART ¦ SPAN ¦ SEPARACIÓN ¦ 间距 ¦ 間隔
+BAS ¦ LOW ¦ BAJO ¦ 低 ¦ 低
+CENTRE ¦ CENTRE ¦ CENTRO ¦ 中 ¦ 中
+HAUT ¦ HIGH ¦ ALTO ¦ 高 ¦ 高
+GLISSE ¦ SLEW ¦ DESLIZ ¦ 滑变 ¦ スルー
+POLYGONE ¦ POLYGON ¦ POLÍGONO ¦ 多边形 ¦ ポリゴン
+CÔTÉS ¦ SIDES ¦ LADOS ¦ 边数 ¦ 辺
+DENTS ¦ TEETH ¦ DIENTES ¦ 齿 ¦ 歯
+ROTATION ¦ ROTATION ¦ ROTACIÓN ¦ 旋转 ¦ 回転
+FORMANT ¦ FORMANT ¦ FORMANTE ¦ 共振峰 ¦ フォルマント
+SATURER ¦ DRIVE ¦ SATURAR ¦ 饱和 ¦ ドライブ
+DÉCALEUR ¦ SHIFTER ¦ DESPLAZADOR ¦ 移频器 ¦ シフター
+DÉCALAGE ¦ SHIFT ¦ DESPLAZ. ¦ 移频 ¦ シフト
+DOSAGE ¦ MIX ¦ MEZCLA ¦ 混合 ¦ ミックス
+ANNEAU ¦ RING ¦ ANILLO ¦ 环形调制 ¦ リング
+QUATUOR ¦ QUAD ¦ CUARTETO ¦ 四重 ¦ クアッド
+PORTE ¦ GATE ¦ PUERTA ¦ 低通门 ¦ ゲート
+HUIT LFO ¦ EIGHT LFOS ¦ OCHO LFO ¦ 八路 LFO ¦ 8つのLFO
