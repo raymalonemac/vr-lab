@@ -3195,7 +3195,7 @@ const presenting = () => !!(renderer.xr && renderer.xr.isPresenting);
 const pending = { saves: [], picks: [] };
 
 function writeFile(name, bytes) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/midi' }));
+  const url = URL.createObjectURL(new Blob([bytes], { type: /\.json$/.test(name) ? 'application/json' : 'audio/midi' }));
   const a = document.createElement('a');
   a.href = url; a.download = name;
   document.body.appendChild(a);
@@ -3204,11 +3204,11 @@ function writeFile(name, bytes) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-function askForFile() {
+function askForFile(kinds = '.mid,.midi,audio/midi') {
   return new Promise(resolve => {
     const inp = document.createElement('input');
     inp.type = 'file';
-    inp.accept = '.mid,.midi,audio/midi';
+    inp.accept = kinds;
     inp.style.position = 'fixed';
     inp.style.left = '-9999px';
     document.body.appendChild(inp);
@@ -3425,7 +3425,7 @@ const SPACES = {
   orbite:  () => mountOrbite(streetRoom()),
   trampo:  () => mountTrampo({ ...streetRoom(), touch: TOUCH }),
   beat:    () => mountBeat({ ...streetRoom(), touch: TOUCH }),
-  rack:    () => mountRack({ ...streetRoom(), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub') }),   /* only by its door in the pub: on no map and no menu */
+  rack:    () => mountRack({ ...streetRoom(), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub'), patches: () => phone.patchs() }),   /* only by its door in the pub: on no map and no menu */
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(FARM.map(id => [id, () => mountFarm(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
@@ -5271,7 +5271,12 @@ const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️',
   const bring = () => planLoad(snowy()).then(() => phone.fresh()); setTimeout(() => { bring().catch(() => {}); }, 2500);
   let waking = 0; const wake = () => { if (M() || waking) return; waking = 1; bring().then(() => { waking = 0; }, () => { try { if (!built.ville) built.ville = SPACES.ville(); } catch (e) { console.warn('map', e); } waking = 0; phone.fresh(); }); };
   return { M, me, folk, go, wake, get ready() { return !!M(); } }; })();
-const phone = makePhone({ depart: to => depart(to), carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
+/* the rack's patches: what is plugged now, a file of it, and the small boxes of the account on the relay (rack-patches.js) */
+const rackPatchs = { here: () => !!(inSpace && spaceId === 'rack' && space && space.patchNow), now: () => space.patchNow(), set: d => !!(rackPatchs.here() && space.patchSet(d)),
+  save: (n, d) => saveFile((String(n).normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'rack') + '.json', JSON.stringify({ name: n, ...d }, null, 1)),
+  open: () => askForFile('.json,application/json').then(f => { if (!f) return null; try { return f.bytes.length < 200000 ? JSON.parse(new TextDecoder().decode(f.bytes)) : {}; } catch (_) { return {}; } }),
+  box: (() => { const ask = (k, o, want) => new Promise((res, rej) => { if (!(company.net && company.net.me)) return rej(new Error('nobody')); const was = company.onKept, end = () => { clearTimeout(t); company.onKept = was; }, t = setTimeout(() => { end(); rej(new Error('silence')); }, 6000); company.onKept = m => { if (m.key === o.key && want in m) { end(); res(m[want]); } else if (was) was(m); }; company.net.account(k, o); }); return { who: () => { const a = company.net && company.net.me; return a ? a.u : null; }, put: (key, val) => ask('keep', { key, val }, 'ok'), take: key => ask('kept', { key }, 'val') }; })() };
+const phone = makePhone({ patchs: rackPatchs, depart: to => depart(to), carte, tools: tabletTools, season: k => changeSeason(k), THREE, scene, camera, rig, renderer, interactive, raycaster, company, click: clickSound, inVR: () => mode === 'vr' && renderer.xr.isPresenting, playing: () => mode === 'desktop' || mode === 'vr', placeName, join: joinFriend, map: placesMap,
   bigMap: () => { if (!TOUCH || mode !== 'desktop') return false; openPlaces(); return true; },
   day: { is: dayOf, toggle: () => { if (ruled(true)) return dayOf(); if (inSpace && space && space.toggleDay) return space.toggleDay(); const d = !dayOf(); keepDay(d); return d; } },
   relang: l => { try { localStorage.setItem('vrlab.lang', l); } catch (_) {} if (mode !== 'desktop' || presenting() || flying() || inJail()) return pickLang(l); const p = new THREE.Vector3(), d = new THREE.Vector3(); camera.getWorldPosition(p); camera.getWorldDirection(d); phone.show(false); carryOn(inSpace ? spaceId : 'ville', { x: p.x, z: p.z, yaw: Math.atan2(-d.x, -d.z) }); },   /* every sign is drawn again in the new language */

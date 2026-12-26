@@ -173,3 +173,58 @@ SÉPARER ¦ РАЗДЕЛИТЬ ¦ ROZDZIEL ¦ AYIR
 glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ двигай фейдеры, а для точности уводи руку в сторону ¦ przesuwaj suwaki, a odsuń się w bok, by regulować dokładniej ¦ sürgüleri kaydır, daha ince ayar için yana uzaklaş
 deux doigts ou la molette pour t’approcher ¦ два пальца или колесо, чтобы приблизиться ¦ dwa palce lub kółko, aby podejść bliżej ¦ yaklaşmak için iki parmak ya da tekerlek
 tourne sur toi-même : le rack t’entoure ¦ оглянись: рэк вокруг тебя ¦ rozejrzyj się: rack cię otacza ¦ etrafına bak: rack seni çevreliyor
+MES PATCHS ¦ МОИ ПАТЧИ ¦ MOJE PATCHE ¦ PATCHLERİM
+Mes patchs ¦ Мои патчи ¦ Moje patche ¦ Patchlerim
+⬇︎  Télécharger ce patch ¦ ⬇︎  Скачать патч ¦ ⬇︎  Pobierz ten patch ¦ ⬇︎  Bu patch’i indir
+📂  Ouvrir un fichier ¦ 📂  Открыть файл ¦ 📂  Otwórz plik ¦ 📂  Dosya aç
+Le fichier t’attend à la sortie du casque. ¦ Файл ждёт тебя после выхода из шлема. ¦ Plik czeka po wyjściu z gogli. ¦ Dosya, başlıktan çıkınca seni bekliyor.
+Le patch est dans tes téléchargements. ¦ Патч в твоих загрузках. ¦ Patch jest w pobranych plikach. ¦ Patch indirilenlerde.
+Le patch est branché ! ¦ Патч подключён! ¦ Patch podłączony! ¦ Patch bağlandı!
+Ce fichier n’est pas un patch du rack. ¦ Этот файл — не патч рэка. ¦ Ten plik nie jest patchem racka. ¦ Bu dosya bir rack patch’i değil.
+Garde tes patchs avec ton nom et une image secrète. ¦ Храни патчи под своим именем и секретной картинкой. ¦ Zachowaj patche pod swoim imieniem i tajnym obrazkiem. ¦ Patchlerini adınla ve gizli bir resimle sakla.
+Reviens avec le même nom et la même image, sur n’importe quel appareil : ils seront tous là. ¦ Вернись с тем же именем и картинкой на любом устройстве: всё будет на месте. ¦ Wróć z tym samym imieniem i obrazkiem na dowolnym urządzeniu: wszystkie tu będą. ¦ Aynı ad ve resimle, herhangi bir cihazda geri gel: hepsi burada olacak.
+Pas de réseau pour l’instant : tu peux quand même télécharger ton patch. ¦ Сети пока нет, но патч можно скачать. ¦ Na razie brak sieci: nadal możesz pobrać patch. ¦ Şu an ağ yok: yine de patch’ini indirebilirsin.
+Choisir un nom et une image ¦ Выбрать имя и картинку ¦ Wybierz imię i obrazek ¦ Bir ad ve resim seç
+On va chercher tes patchs. ¦ Ищем твои патчи. ¦ Pobieramy twoje patche. ¦ Patchlerin getiriliyor.
+Les patchs ne répondent pas ¦ Патчи не отвечают ¦ Patche nie odpowiadają ¦ Patchler yanıt vermiyor
+＋  Enregistrer sous… ¦ ＋  Сохранить как… ¦ ＋  Zapisz jako… ¦ ＋  Farklı kaydet…
+C’est enregistré. ¦ Сохранено. ¦ Zapisano. ¦ Kaydedildi.
+Aucun patch pour l’instant ¦ Патчей пока нет ¦ Na razie brak patchy ¦ Henüz patch yok
+Branche des câbles, règle les curseurs, puis enregistre. ¦ Подключи кабели, настрой фейдеры и сохрани. ¦ Podłącz kable, ustaw suwaki i zapisz. ¦ Kabloları tak, sürgüleri ayarla, sonra kaydet.
+▶︎  Brancher ¦ ▶︎  Включить ¦ ▶︎  Podłącz ¦ ▶︎  Bağla
+Renommer ¦ Переименовать ¦ Zmień nazwę ¦ Yeniden adlandır
+Supprimer ¦ Удалить ¦ Usuń ¦ Sil
+Sûr ? ¦ Точно? ¦ Na pewno? ¦ Emin misin?
+Le patch est supprimé. ¦ Патч удалён. ¦ Patch usunięty. ¦ Patch silindi.
+Renommer le patch ¦ Переименовать патч ¦ Zmień nazwę patcha ¦ Patch’i yeniden adlandır
+Le nom de ton patch ¦ Название патча ¦ Nazwa patcha ¦ Patch’inin adı
+Jusqu’à 28 lettres. ¦ До 28 букв. ¦ Do 28 liter. ¦ En fazla 28 harf.
+C’est renommé. ¦ Переименовано. ¦ Zmieniono nazwę. ¦ Yeniden adlandırıldı.
+Tu as déjà quarante patchs. Supprimes-en un. ¦ У тебя уже сорок патчей. Удали один. ¦ Masz już czterdzieści patchy. Usuń jeden. ¦ Zaten kırk patch’in var. Birini sil.
+Ce patch est trop gros. ¦ Этот патч слишком большой. ¦ Ten patch jest za duży. ¦ Bu patch çok büyük.
+Ce patch ne s’ouvre pas. ¦ Этот патч не открывается. ¦ Ten patch się nie otwiera. ¦ Bu patch açılmıyor.
+Le serveur ne répond pas. Réessaie. ¦ Сервер не отвечает. Попробуй ещё. ¦ Serwer nie odpowiada. Spróbuj ponownie. ¦ Sunucu yanıt vermiyor. Tekrar dene.
+Réessayer ¦ Ещё раз ¦ Spróbuj ponownie ¦ Tekrar dene
+Acide lunaire ¦ Лунный эйсид ¦ Księżycowy acid ¦ Ay asidi
+Pluie de verre ¦ Стеклянный дождь ¦ Szklany deszcz ¦ Cam yağmuru
+Dub sous-marin ¦ Подводный даб ¦ Podwodny dub ¦ Sualtı dub
+Le train de nuit ¦ Ночной поезд ¦ Nocny pociąg ¦ Gece treni
+Le chant des baleines ¦ Песня китов ¦ Pieśń wielorybów ¦ Balina şarkısı
+L’horloger fou ¦ Безумный часовщик ¦ Szalony zegarmistrz ¦ Çılgın saatçi
+Cathédrale ¦ Собор ¦ Katedra ¦ Katedral
+Le robot bavard ¦ Болтливый робот ¦ Gadatliwy robot ¦ Geveze robot
+Techno minérale ¦ Минеральное техно ¦ Mineralne techno ¦ Mineral tekno
+Insectes la nuit ¦ Ночные насекомые ¦ Nocne owady ¦ Gece böcekleri
+Berceuse ¦ Колыбельная ¦ Kołysanka ¦ Ninni
+Drone cosmique ¦ Космический дрон ¦ Kosmiczny dron ¦ Kozmik drone
+Gamelan ¦ Гамелан ¦ Gamelan ¦ Gamelan
+Funk cassé ¦ Ломаный фанк ¦ Połamany funk ¦ Kırık funk
+Bataille de lasers ¦ Лазерная битва ¦ Bitwa laserów ¦ Lazer savaşı
+Dinosaures en rythme ¦ Динозавры в ритме ¦ Dinozaury w rytmie ¦ Ritimli dinozorlar
+Harpe électrique ¦ Электрическая арфа ¦ Elektryczna harfa ¦ Elektrikli arp
+Cloches à l’envers ¦ Колокола наоборот ¦ Dzwony od tyłu ¦ Ters çanlar
+Jungle pressée ¦ Спешащий джангл ¦ Śpieszny jungle ¦ Aceleci jungle
+Au bord de la mer ¦ У моря ¦ Nad morzem ¦ Deniz kıyısında
+Polygones dansants ¦ Танцующие многоугольники ¦ Tańczące wielokąty ¦ Dans eden çokgenler
+La bête qui gronde ¦ Рычащий зверь ¦ Warcząca bestia ¦ Hırlayan canavar
+Tout l’orchestre ¦ Весь оркестр ¦ Cała orkiestra ¦ Bütün orkestra

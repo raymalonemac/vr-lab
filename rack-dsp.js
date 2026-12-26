@@ -29,10 +29,10 @@ reg('rack-env', class extends Part { constructor() { super({ a: .01, d: .2, s: .
     for (let i = 0; i < o.length; i++) { const hi = p.btn || (g ? g[i] > .2 : false); if (hi && !this.hi) this.up = true; if (!hi) this.up = false; this.hi = hi; if (this.up) { this.v += (1.25 - this.v) * ca; if (this.v >= 1) { this.v = 1; this.up = false; } } else this.v += ((hi ? p.s : 0) - this.v) * (hi ? cd : cr); o[i] = this.v; }
     this.say([this.v, this.up ? 0 : this.hi ? 1 : 2], 6); return !p.end; } });
 
-reg('rack-lfo', class extends Part { constructor() { super({ hz: 1, cv: 0 }); this.f = 0; this.r = 0; }
-  process(I, O) { const p = this.p, c = at(I, 0), r = at(I, 1), [a, b, s, q] = O.map(o => o[0]), hz = Math.min(200, p.hz * Math.pow(2, (c ? c[0] : 0) * p.cv * 5)), d = hz / SR;
-    for (let i = 0; i < a.length; i++) { const v = r ? r[i] : 0; if (rise(v, this.r)) this.f = 0; this.r = v; const f = this.f; a[i] = Math.sin(f * 6.2831853); b[i] = f < .25 ? f * 4 : f < .75 ? 2 - f * 4 : f * 4 - 4; s[i] = f * 2 - 1; q[i] = f < .5 ? 1 : -1; this.f = f + d; if (this.f >= 1) this.f -= 1; }
-    this.say(this.f, 6); return !p.end; } });
+reg('rack-lfo', class extends Part { constructor() { super({ hz: 1, cv: 0 }); this.f = 0; this.r = 0; this.h = Math.random() * 2 - 1; }
+  process(I, O) { const p = this.p, c = at(I, 0), r = at(I, 1), [a, b, s, q, z] = O.map(o => o[0]), hz = Math.min(200, p.hz * Math.pow(2, (c ? c[0] : 0) * p.cv * 5)), d = hz / SR;
+    for (let i = 0; i < a.length; i++) { const v = r ? r[i] : 0; if (rise(v, this.r)) { this.f = 0; this.h = Math.random() * 2 - 1; } this.r = v; const f = this.f; z[i] = this.h; a[i] = Math.sin(f * 6.2831853); b[i] = f < .25 ? f * 4 : f < .75 ? 2 - f * 4 : f * 4 - 4; s[i] = f * 2 - 1; q[i] = f < .5 ? 1 : -1; this.f = f + d; if (this.f >= 1) { this.f -= 1; this.h = Math.random() * 2 - 1; } }
+    this.say([this.f, this.h], 6); return !p.end; } });
 
 /* noise, and a value caught at each pulse and held */
 reg('rack-noise', class extends Part { constructor() { super({ hz: 4, col: .5, slew: 0, ext: 0, sig: 0 }); this.f = 0; this.c = 0; this.h = 0; this.s = 0; this.l = 0; }
@@ -149,8 +149,8 @@ reg('rack-fx', class extends Part { constructor() { super({ prog: 0, rate: .4, a
       b[this.w] = store; O[j][0][i] = x * (1 - p.wet) + y * p.wet; } this.w = (this.w + 1) & 16383; } return true; } });
 
 /* HUIT LFO: eight slow waves from one hand, each slower than the one before */
-reg('rack-eight', class extends Part { constructor() { super({ hz: 2, cv: 0, shape: 0 }); this.f = Array.from({ length: 8 }, (_, i) => i * .13); }
-  process(I, O) { const p = this.p, c = first(I, 0), o = O.map(q => q[0]), hz = p.hz * Math.pow(2, c * p.cv * 5); const w = f => { const t = f < .5 ? f * 4 - 1 : 3 - f * 4; return t + (Math.sin(f * 6.2831853 - 1.5707963) - t) * p.shape; }; for (let j = 0; j < 8; j++) { const n = o[j].length, y0 = w(this.f[j]); let f = this.f[j] + hz / Math.pow(1.72, j) * n / SR; f -= Math.floor(f); const st = (w(f) - y0) / n; let y = y0; for (let i = 0; i < n; i++) { o[j][i] = y; y += st; } this.f[j] = f; } this.say(this.f.slice(), 8); return !p.end; } });
+reg('rack-eight', class extends Part { constructor() { super({ hz: 2, cv: 0, shape: 0 }); this.f = Array.from({ length: 8 }, (_, i) => i * .13); this.h = this.f.map(() => Math.random() * 2 - 1); }
+  process(I, O) { const p = this.p, c = first(I, 0), o = O.map(q => q[0]), hz = p.hz * Math.pow(2, c * p.cv * 5); const u = p.shape * 2, w = (f, h) => { const t = f < .5 ? f * 4 - 1 : 3 - f * 4, s = Math.sin(f * 6.2831853 - 1.5707963); return u < 1 ? t + (s - t) * u : s + (h - s) * (u - 1); }; for (let j = 0; j < 8; j++) { const n = o[j].length, y0 = w(this.f[j], this.h[j]); let f = this.f[j] + hz / Math.pow(1.72, j) * n / SR; if (f >= 1) this.h[j] = Math.random() * 2 - 1; f -= Math.floor(f); const st = (w(f, this.h[j]) - y0) / n; let y = y0; for (let i = 0; i < n; i++) { o[j][i] = y; y += st; } this.f[j] = f; } this.say(this.f.slice(), 8); return !p.end; } });
 
 /* the mixer's sense of time: it measures the clock, and gives back the gain that pumps on the beat and chops on the sixteenths */
 const CHOP = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1];

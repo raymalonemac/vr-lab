@@ -174,3 +174,58 @@ SÉPARER ¦ SPLIT ¦ SEPARAR ¦ 分开 ¦ 分割
 glisse les curseurs, et éloigne-toi sur le côté pour régler plus fin ¦ slide the faders, and drag off to the side for finer control ¦ desliza los controles, y aléjate hacia un lado para ajustar más fino ¦ 滑动推子，向旁边拖远可微调 ¦ フェーダーを動かし、横に離れるほど細かく調整
 deux doigts ou la molette pour t’approcher ¦ two fingers or the wheel to come closer ¦ dos dedos o la rueda para acercarte ¦ 双指或滚轮可靠近 ¦ 二本指かホイールで近づく
 tourne sur toi-même : le rack t’entoure ¦ turn around: the rack is all about you ¦ gira: el rack te rodea ¦ 转身看看：机架环绕着你 ¦ 見まわして：ラックが囲んでいる
+MES PATCHS ¦ MY PATCHES ¦ MIS PATCHES ¦ 我的接线 ¦ マイパッチ
+Mes patchs ¦ My patches ¦ Mis patches ¦ 我的接线 ¦ マイパッチ
+⬇︎  Télécharger ce patch ¦ ⬇︎  Download this patch ¦ ⬇︎  Descargar este patch ¦ ⬇︎  下载此接线 ¦ ⬇︎  このパッチを保存
+📂  Ouvrir un fichier ¦ 📂  Open a file ¦ 📂  Abrir un archivo ¦ 📂  打开文件 ¦ 📂  ファイルを開く
+Le fichier t’attend à la sortie du casque. ¦ The file will be waiting when you take the headset off. ¦ El archivo te espera al salir del visor. ¦ 文件会在你退出头显后等着你。 ¦ ファイルはヘッドセットを出ると受け取れます。
+Le patch est dans tes téléchargements. ¦ The patch is in your downloads. ¦ El patch está en tus descargas. ¦ 接线已在你的下载里。 ¦ パッチはダウンロードに入りました。
+Le patch est branché ! ¦ The patch is plugged in! ¦ ¡El patch está conectado! ¦ 接线已接好！ ¦ パッチをつなぎました！
+Ce fichier n’est pas un patch du rack. ¦ This file is not a rack patch. ¦ Este archivo no es un patch del rack. ¦ 这个文件不是机架接线。 ¦ このファイルはラックのパッチではありません。
+Garde tes patchs avec ton nom et une image secrète. ¦ Keep your patches with your name and a secret picture. ¦ Guarda tus patches con tu nombre y una imagen secreta. ¦ 用你的名字和一张秘密图片保存接线。 ¦ 名前とひみつの絵でパッチを保存しよう。
+Reviens avec le même nom et la même image, sur n’importe quel appareil : ils seront tous là. ¦ Come back with the same name and picture, on any device: they will all be there. ¦ Vuelve con el mismo nombre e imagen, en cualquier dispositivo: estarán todos. ¦ 用同样的名字和图片，在任何设备上回来，它们都在。 ¦ 同じ名前と絵で戻れば、どの端末でも全部あります。
+Pas de réseau pour l’instant : tu peux quand même télécharger ton patch. ¦ No network right now: you can still download your patch. ¦ Sin red por ahora: aún puedes descargar tu patch. ¦ 暂时没有网络：你仍可下载接线。 ¦ 今は通信できませんが、パッチの保存はできます。
+Choisir un nom et une image ¦ Choose a name and a picture ¦ Elegir un nombre y una imagen ¦ 选择名字和图片 ¦ 名前と絵を選ぶ
+On va chercher tes patchs. ¦ Fetching your patches. ¦ Buscando tus patches. ¦ 正在取回你的接线。 ¦ パッチを取りに行っています。
+Les patchs ne répondent pas ¦ The patches are not answering ¦ Los patches no responden ¦ 接线没有回应 ¦ パッチの応答がありません
+＋  Enregistrer sous… ¦ ＋  Save as… ¦ ＋  Guardar como… ¦ ＋  另存为… ¦ ＋  名前をつけて保存…
+C’est enregistré. ¦ Saved. ¦ Guardado. ¦ 已保存。 ¦ 保存しました。
+Aucun patch pour l’instant ¦ No patches yet ¦ Aún no hay patches ¦ 还没有接线 ¦ まだパッチがありません
+Branche des câbles, règle les curseurs, puis enregistre. ¦ Plug some cables, set the faders, then save. ¦ Conecta cables, ajusta los controles y guarda. ¦ 接好线，调好推子，然后保存。 ¦ ケーブルをつなぎ、フェーダーを合わせて保存しよう。
+▶︎  Brancher ¦ ▶︎  Plug in ¦ ▶︎  Conectar ¦ ▶︎  接上 ¦ ▶︎  つなぐ
+Renommer ¦ Rename ¦ Renombrar ¦ 重命名 ¦ 名前変更
+Supprimer ¦ Delete ¦ Eliminar ¦ 删除 ¦ 削除
+Sûr ? ¦ Sure? ¦ ¿Seguro? ¦ 确定？ ¦ 本当に？
+Le patch est supprimé. ¦ The patch is deleted. ¦ El patch está eliminado. ¦ 接线已删除。 ¦ パッチを削除しました。
+Renommer le patch ¦ Rename the patch ¦ Renombrar el patch ¦ 重命名接线 ¦ パッチの名前を変更
+Le nom de ton patch ¦ Your patch’s name ¦ El nombre de tu patch ¦ 接线的名字 ¦ パッチの名前
+Jusqu’à 28 lettres. ¦ Up to 28 letters. ¦ Hasta 28 letras. ¦ 最多 28 个字。 ¦ 28文字まで。
+C’est renommé. ¦ Renamed. ¦ Renombrado. ¦ 已重命名。 ¦ 名前を変えました。
+Tu as déjà quarante patchs. Supprimes-en un. ¦ You already have forty patches. Delete one. ¦ Ya tienes cuarenta patches. Elimina uno. ¦ 你已有四十个接线。请删除一个。 ¦ パッチは40個までです。1つ削除してください。
+Ce patch est trop gros. ¦ This patch is too big. ¦ Este patch es demasiado grande. ¦ 这个接线太大了。 ¦ このパッチは大きすぎます。
+Ce patch ne s’ouvre pas. ¦ This patch won’t open. ¦ Este patch no se abre. ¦ 这个接线打不开。 ¦ このパッチは開けません。
+Le serveur ne répond pas. Réessaie. ¦ The server is not answering. Try again. ¦ El servidor no responde. Inténtalo de nuevo. ¦ 服务器没有回应。请重试。 ¦ サーバーの応答がありません。もう一度。
+Réessayer ¦ Try again ¦ Reintentar ¦ 重试 ¦ もう一度
+Acide lunaire ¦ Lunar acid ¦ Ácido lunar ¦ 月球酸性 ¦ ルナ・アシッド
+Pluie de verre ¦ Glass rain ¦ Lluvia de cristal ¦ 玻璃雨 ¦ ガラスの雨
+Dub sous-marin ¦ Underwater dub ¦ Dub submarino ¦ 海底 Dub ¦ 海底ダブ
+Le train de nuit ¦ The night train ¦ El tren nocturno ¦ 夜行列车 ¦ 夜行列車
+Le chant des baleines ¦ Whale song ¦ El canto de las ballenas ¦ 鲸之歌 ¦ クジラの歌
+L’horloger fou ¦ The mad clockmaker ¦ El relojero loco ¦ 疯狂钟表匠 ¦ 狂った時計職人
+Cathédrale ¦ Cathedral ¦ Catedral ¦ 大教堂 ¦ 大聖堂
+Le robot bavard ¦ The chatty robot ¦ El robot charlatán ¦ 话痨机器人 ¦ おしゃべりロボット
+Techno minérale ¦ Mineral techno ¦ Techno mineral ¦ 矿石 Techno ¦ ミネラル・テクノ
+Insectes la nuit ¦ Night insects ¦ Insectos de noche ¦ 夜虫 ¦ 夜の虫
+Berceuse ¦ Lullaby ¦ Canción de cuna ¦ 摇篮曲 ¦ 子守唄
+Drone cosmique ¦ Cosmic drone ¦ Drone cósmico ¦ 宇宙长音 ¦ コズミック・ドローン
+Gamelan ¦ Gamelan ¦ Gamelán ¦ 甘美兰 ¦ ガムラン
+Funk cassé ¦ Broken funk ¦ Funk roto ¦ 破碎放克 ¦ ブロークン・ファンク
+Bataille de lasers ¦ Laser battle ¦ Batalla de láseres ¦ 激光大战 ¦ レーザー合戦
+Dinosaures en rythme ¦ Dinosaurs in rhythm ¦ Dinosaurios con ritmo ¦ 节奏恐龙 ¦ リズム恐竜
+Harpe électrique ¦ Electric harp ¦ Arpa eléctrica ¦ 电竖琴 ¦ エレクトリック・ハープ
+Cloches à l’envers ¦ Backwards bells ¦ Campanas al revés ¦ 倒放的钟 ¦ 逆さの鐘
+Jungle pressée ¦ Jungle in a hurry ¦ Jungle con prisa ¦ 匆忙的 Jungle ¦ 急ぎ足のジャングル
+Au bord de la mer ¦ By the sea ¦ A la orilla del mar ¦ 海边 ¦ 海辺で
+Polygones dansants ¦ Dancing polygons ¦ Polígonos danzantes ¦ 跳舞的多边形 ¦ 踊る多角形
+La bête qui gronde ¦ The growling beast ¦ La bestia que gruñe ¦ 咆哮的野兽 ¦ うなる獣
+Tout l’orchestre ¦ The whole orchestra ¦ Toda la orquesta ¦ 整个乐团 ¦ オーケストラ全員
