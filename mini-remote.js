@@ -33,7 +33,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   /* the Mac's own pixels, one for one: mip levels and anisotropy keep small type steady from across the room */
   if (low) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; } else { tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = Math.max(1, Math.min(8, aniso)); }
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  screen.name = 'mini-remote'; screen.userData.onSelect = () => {}; g.add(screen);
+  screen.name = 'mini-remote'; screen.userData.onSelect = () => { if (sent) sent = false; else pend = performance.now(); }; g.add(screen);
   const kcv = document.createElement('canvas'); kcv.width = kcv.height = 1;
   const ktex = new THREE.CanvasTexture(kcv); ktex.colorSpace = THREE.SRGBColorSpace;
   const kb = new THREE.Mesh(new THREE.PlaneGeometry(PW, KPH), new THREE.MeshBasicMaterial({ map: ktex, transparent: true, toneMapped: false, depthWrite: false }));
@@ -156,12 +156,17 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   function ptr(fx, fy, mask) { try { if (rfb && state === 'live') rfb._RFB.messages.pointerEvent(rfb._sock, Math.round(fx), Math.round(fy), mask); } catch (_) {} }
   let view = { x: 0, y: 0, w: W, h: H, fw: W, fh: H }, lastSend = 0, lastMask = 0;
   let pin = null; const trail = [];
+  /* a light tap on a trackpad goes down and up between two pictures, so the held button is never seen: the click itself then asks for one (Dec 27, 2026) */
+  let sent = false, pend = 0, upAt = 0, keep = 0;
   function mouse(held) {
     const h = ray().intersectObject(screen, false)[0];
-    if (!h || !h.uv || state !== 'live') { if (lastMask) { ptr(lastXY[0], lastXY[1], 0); lastMask = 0; } return; }
+    if (!h || !h.uv || state !== 'live') { pend = 0; if (lastMask) { ptr(lastXY[0], lastXY[1], 0); lastMask = 0; } return; }
     const px = h.uv.x * view.w, py = (1 - h.uv.y) * view.h;
     const fx = Math.min(view.fw - 1, Math.max(0, (px - view.x) / view.w * view.fw)), fy = Math.min(view.fh - 1, Math.max(0, (py - view.y) / view.h * view.fh));
-    const mask = held ? 1 : 0, now = performance.now();
+    const now = performance.now(); if (now < keep) return;                 /* a press lasts long enough for the Mac to take it */
+    if (!held && !lastMask && sent && now - upAt > 400) sent = false;       /* dragged away and let go elsewhere */
+    const tap = !held && !lastMask && pend && now - pend > 60, mask = held || tap ? 1 : 0;
+    if (held && !lastMask) { if (pend) pend = 0; else sent = true; } if (tap) pend = 0; if (mask) { upAt = now; if (!lastMask) keep = now + 50; }
     /* a hand that presses shakes: the arrow stays where it was aimed until you clearly drag, so a click is a click */
     if (mask && !lastMask) { const a = trail.find(q => now - q[2] < 140) || [fx, fy]; pin = [a[0], a[1], fx, fy]; } if (!mask) { if (lastMask && pin) { ptr(pin[0], pin[1], 0); lastXY = [pin[0], pin[1]]; pin = null; lastMask = 0; lastSend = now; return; } pin = null; trail.push([fx, fy, now]); if (trail.length > 12) trail.shift(); }
     if (pin) { if (Math.hypot(fx - pin[2], fy - pin[3]) > view.fw * .022) pin = null; else { if (mask !== lastMask || now - lastSend > 45) { ptr(pin[0], pin[1], mask); lastSend = now; lastMask = mask; lastXY = [pin[0], pin[1]]; } return; } }
