@@ -703,7 +703,7 @@ body.moyen #gate .row #btn-desk, body.moyen #gate .row #btn-vr { box-shadow: -3p
       </div>
     </div>
     <p class="note" id="t-note"></p>
-    <span id="t-ver">v647</span>
+    <span id="t-ver">v648</span>
   </div>
 </div>
 
@@ -4294,8 +4294,8 @@ addEventListener('mousemove', e => {
 /* THE RACK is one great wall that goes by, left and right. On a flat screen it follows the finger (or the mouse, held down on anything bare) as a map does,
    two fingers or the wheel come nearer to what is under them, and it glides on a little when let go. In a headset: either stick, a grip held and pulled, or the brass rail along the desk. */
 const rackEye = { on: false, d: 2, to: 2, x: 0, v: 0, two: null, drag: false, moved: false, nx: 0, ny: 0, w: new THREE.Vector3() }, inRack = () => mode === 'desktop' && inSpace && spaceId === 'rack' && staying() && !presenting();
-const rackX = x => THREE.MathUtils.clamp(x, space.wall.min, space.wall.max), rackTan = () => Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-function rackSlide(dx) { if (!space || !space.wall) return 0; if (presenting() && space.seat) return dx ? space.seat.to(space.seat.x + dx) : space.seat.x; if (!dx) return rig.position.x; if (inRack()) { rackEye.x = rackX(rackEye.x + dx); rig.position.x = rackEye.x; } else rig.position.x = rackX(rig.position.x + dx); return rig.position.x; }
+const rackX = x => space.round ? space.round.wrap(x) : THREE.MathUtils.clamp(x, space.wall.min, space.wall.max), rackTan = () => Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+function rackSlide(dx) { if (!space || !space.wall) return 0; if (presenting() && space.seat) return dx ? space.seat.to(space.seat.x + dx) : space.seat.x; if (!dx) return space.round && rackEye.on ? rackEye.x : rig.position.x; if (inRack()) { rackEye.x = rackX(rackEye.x + dx); if (!space.round) rig.position.x = rackEye.x; } else rig.position.x = rackX(rig.position.x + dx); return rig.position.x; }
 function rackPan(px, py) { const k = 2 * rackTan() / innerHeight, dx = -px * k * rackEye.d; rackSlide(dx); rackEye.v = rackEye.v * .6 + dx * 60 * .4; if (!gyro.on) pitch = THREE.MathUtils.clamp(pitch + py * k * .9, -1.15, .5); }
 function rackNear(f, x, y) { rackEye.to = THREE.MathUtils.clamp(rackEye.to * f, .8, 5.3); rackEye.nx = x / innerWidth * 2 - 1; rackEye.ny = 1 - y / innerHeight * 2; }
 function rackStep(dt) {
@@ -4307,6 +4307,7 @@ function rackStep(dt) {
   if (!R.drag && !R.two && finger.id === null) { if (Math.abs(R.v) > .02) { R.x = rackX(R.x + R.v * dt); R.v *= Math.exp(-dt * 4.5); } } else R.v *= Math.exp(-dt * 6);
   const k = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), n = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0); if (k) R.x = rackX(R.x + k * dt * (.6 + R.d * .6)); if (n) rackNear(Math.exp(-n * dt * 1.4), innerWidth / 2, innerHeight / 2);
   if (!gyro.on) yaw -= yaw * Math.min(1, dt * 8);
+  if (space.round) { const q = space.round.stand(R.x, Math.max(R.d, .8 + THREE.MathUtils.clamp((-pitch - .4) * 1.1, 0, .6))); rig.position.x = q.x; rig.position.z = q.z; if (gyro.on) rig.rotation.y = q.yaw; else setYaw(q.yaw); return; }   /* the rack goes round the four walls */
   rig.position.x = R.x; rig.position.z = space.wall.z + Math.max(R.d, .8 + THREE.MathUtils.clamp((-pitch - .4) * 1.1, 0, .6));   /* over the machines, never in them */
 }
 renderer.xr.addEventListener('sessionstart', () => { if (spaceId === 'rack' && space && space.wall) { rackEye.on = false; rig.position.set(0, rig.position.y, space.wall.home); } });
@@ -4315,7 +4316,7 @@ function rackStick(hd, side, sx, sy, bt, dt) {
   const x = side === 'left' && bt[4] && bt[4].pressed; if (x && !latch.mic) { latch.mic = true; phone.toggle(); } else if (side === 'left' && !x) latch.mic = false;
   const c = hd && (hd.ctl || controllers.find(q => q.userData.handedness === side)), g = !!(bt[1] && bt[1].pressed) && c;
   if (g) { const p = c.position.x; if (rackPull[side] !== null) rackSlide((rackPull[side] - p) * 3); rackPull[side] = p; } else rackPull[side] = null;
-  if (space.stick) return space.stick(sx, sy, !!(bt[3] && bt[3].pressed), side);
+  if (space.stick) return space.stick(sx, sy, !!(bt[3] && bt[3].pressed), side, !!(bt[5] && bt[5].pressed));
   const u = dead(sx), v = dead(sy); if (u && Math.abs(sx) > Math.abs(sy) * .6) rackSlide(Math.sign(u) * u * u * 2.6 * dt); if (v && Math.abs(sy) > Math.abs(sx)) rig.position.z = THREE.MathUtils.clamp(rig.position.z + v * 1.1 * dt, space.wall.home - .2, space.wall.home + 2);
 }
 { const mid = e => { const a = e.touches[0], b = e.touches[1]; return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, r: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; }, on = e => inRack() && (e.target === canvas || e.target.id === 'stick');
