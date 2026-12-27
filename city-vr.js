@@ -17,6 +17,7 @@
 
    Names and signs are invented: no real brands.
    --------------------------------------------------------------------------- */
+import { worn } from './reel.js';
 import { say } from './voix-lab.js';
 import { winterSky, NIGHT, bows } from './winter-look.js';
 import { block } from './soft.js';
@@ -204,7 +205,7 @@ export function* making({ THREE, scene, camera, renderer, isMilane = () => false
     glow: new THREE.MeshBasicMaterial({ toneMapped: false }),
     paint: new THREE.MeshStandardMaterial({ roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),   /* lines on the road: always drawn over the asphalt, never flickering into it */
   };
-  soften([MATS.plain, MATS.metal, MATS.glass, MATS.glow]);
+  soften([MATS.plain, MATS.metal, MATS.glass, MATS.glow]); worn(MATS.plain); worn(MATS.metal, { bump: .6, wear: .7 });
   const GEOS = {
     box: softBox(THREE), pill: softBox(THREE, { pill: low || PHONE ? 1 : 2 }), flat: new THREE.BoxGeometry(1, 1, 1),   /* soft.js: nothing blocky */
     cyl: new THREE.CylinderGeometry(.5, .5, 1, low ? 18 : PHONE ? 22 : 28),

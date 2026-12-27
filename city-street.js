@@ -8,6 +8,7 @@
      K.stands[kind] = [[x, y, z, ry, colour?], …]   filled by city-props.js,
      city-traffic.js and city-xmas.js before this runs (after city-forest.js)
    --------------------------------------------------------------------------- */
+import { worn } from './reel.js';
 import { bag } from './mesh-bag.js';
 import { PHONE, HAND } from './lean.js';
 import { snowy } from './season.js';
@@ -16,6 +17,7 @@ export function cityStreet(K) {
   const { THREE, group, low, tex } = K, lite = low || PHONE, snow = snowy(), S = K.stands || {}, r = (() => { let s = 1234; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, envMap: K.ENV, ...o });
   const mats = { plain: std({ roughness: .8, envMapIntensity: .35 }), wood: std({ roughness: .55, envMapIntensity: .4 }), paint: std({ roughness: .34, envMapIntensity: .8 }), gloss: std({ roughness: .24, envMapIntensity: .9 }), metal: std({ roughness: .38, metalness: .8, envMapIntensity: 1.1 }), chrome: std({ roughness: .12, metalness: 1, envMapIntensity: 1.5 }), rubber: std({ roughness: .9, envMapIntensity: .2 }), leaf: std({ roughness: .8, side: THREE.DoubleSide, envMapIntensity: .25 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), glass: std({ transparent: true, opacity: .3, roughness: .05, depthWrite: false, envMapIntensity: 1.4 }) };
+  worn(mats.plain); worn(mats.wood, { bump: 1.6 }); worn(mats.paint, { wear: .8, shine: 1.1 }); worn(mats.metal, { bump: .6, wear: .7 }); worn(mats.rubber, { shine: .4 });
   const M = new THREE.Matrix4(), col = new THREE.Color();
   /* every piece of a thing, as many times as it stands somewhere; what is drawn in 'paint' takes each one's own colour */
   /* of what there is a lot of, only what is near you is drawn */
