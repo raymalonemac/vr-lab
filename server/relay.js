@@ -12,7 +12,7 @@
 //   node relay.js host vr.ray.dev  remember the tunnel hostname for links
 
 import { createServer, request as httpRequest } from 'node:http';
-import { readFileSync, existsSync, mkdirSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, appendFile, openSync, readSync, fstatSync, closeSync, unlinkSync } from 'node:fs';
 import { randomBytes, timingSafeEqual, createHmac, scryptSync, createHash, createPublicKey, verify as verifySig } from 'node:crypto';
 import { get as httpsGet } from 'node:https';
 import { fileURLToPath } from 'node:url';
@@ -311,6 +311,37 @@ async function rayDevice(j, req) { const ip = req.headers['cf-connecting-ip'] ||
   const w = nonces.get(j.n); nonces.delete(j.n); if (!w || w.id !== id || Date.now() - w.at > 60000) return { error: 'trop tard' };
   let ok = false; try { ok = verifySig('sha256', Buffer.from('vrlab-ray|' + j.n), { key: createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: d.x, y: d.y }, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(String(j.sig), 'base64')); } catch {}
   if (!ok) return { error: 'clé' }; d.seen = Date.now(); keepDevices(all); log('Ray is in with his own device:', d.on); return newPass(); }
+/* ---- the Mac's screen from away (Dec 27, 2026; he asked for it) ----
+   From home the screen opens as before. From anywhere else, only from the one network he has allowed himself on raymalone.com/mini, and for a day.
+   Two proofs, both checked here: that page's passkey (status.py is asked whether the session is a real one) and Ray's code, typed again.
+   The lab still needs Ray's pass, and the Mac still asks for its own account. Kept in server/ray-away.json, never in Git; one network at a time.
+   POST /away { do: 'allow' | 'close' | 'look', token, code?, also? }     also: the same network's address of the other kind (IPv4 / IPv6) */
+const AWAY_FILE = join(HERE, 'ray-away.json'), AWAY_FOR = 24 * 3600000, addr = a => { const s = String(a || '').trim(); return s.length < 46 && isIP(s) ? s : ''; };
+const isPrivate = ip => /^(0|10|127|169\.254|192\.168|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[789]\d|1[01]\d|12[0-7])|22[4-9]|2[3-5]\d)\./.test(ip) || /^(::|f[cd]|fe[89ab]|ff)/i.test(ip);
+const awayNow = () => { try { const a = JSON.parse(readFileSync(AWAY_FILE, 'utf8')), u = Number(a.until); return Array.isArray(a.ips) && u > Date.now() && u <= Date.now() + AWAY_FOR + 1000 ? { ips: a.ips.filter(x => addr(x)), until: u } : null; } catch { return null; } };
+const awayOk = ip => { const a = awayNow(); return !!(a && addr(ip) && a.ips.some(h => sameHome(h, ip))); };
+const miniKnows = token => new Promise(ok => { const s = String(token || ''); if (!s || s.length > 400) return ok(false); const b = JSON.stringify({ token: s }), r = httpRequest({ host: '127.0.0.1', port: Number(process.env.MINI_PORT || 8795), method: 'POST', path: '/status', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) }, timeout: 20000 }, a => { let t = ''; a.on('data', d => { if (t.length < 4e6) t += d; }); a.on('end', () => { let j = null; try { j = JSON.parse(t); } catch {} ok(a.statusCode === 200 && !!j && typeof j === 'object' && !j.error); }); }); r.on('error', () => ok(false)); r.on('timeout', () => { r.destroy(); ok(false); }); r.end(b); });
+let awayShut = () => {};   /* closes the screen that is open from away, if one is */
+function awayDoor(req, res) {
+  const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'Origin' }, out = (c, v) => { res.writeHead(c, h); res.end(JSON.stringify(v)); };
+  if (o !== 'https://raymalone.com' && o !== 'https://www.raymalone.com' && !(DEV && o === 'http://localhost')) return out(403, { error: 'non' });
+  h['access-control-allow-origin'] = o; h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'POST'; if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); } if (req.method !== 'POST') return out(405, { error: 'non' });
+  let body = ''; req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
+  req.on('end', async () => { try {
+    let j = {}; try { j = JSON.parse(body) || {}; } catch {}
+    const ip = addr(req.headers['cf-connecting-ip']), show = () => { const a = awayNow(); return a ? { open: true, until: a.until, here: a.ips.some(x => sameHome(x, ip)) } : { open: false }; };
+    if (!(await miniKnows(j.token))) return out(403, { error: 'login' });
+    if (j.do === 'look') return out(200, show());
+    if (j.do === 'close') { try { unlinkSync(AWAY_FILE); } catch {} log('the Mac’s screen is for home only again'); awayShut(); return out(200, show()); }
+    if (j.do !== 'allow') return out(400, { error: 'non' });
+    if (Date.now() - rayMiss.at > 600000) rayMiss = { at: Date.now(), n: 0 };
+    if (rayMiss.n >= 8) return out(429, { error: 'Trop d’essais, attends 10 min' });
+    if (!rayCodeOk(j.code)) { rayMiss.n++; log('the Mac’s screen from away: wrong Ray code from', ip || 'here'); return out(403, { error: 'Mauvais code Ray' }); }
+    if (!ip || isPrivate(ip)) return out(400, { error: 'Je ne vois pas l’adresse de ton réseau' });
+    const also = (Array.isArray(j.also) ? j.also.slice(0, 4) : []).map(addr).find(a => a && !isPrivate(a) && a.includes(':') !== ip.includes(':')), ips = also ? [ip, also] : [ip];
+    writeFileSync(AWAY_FILE, JSON.stringify({ ips, until: Date.now() + AWAY_FOR }) + '\n', { mode: 0o600 }); log('the Mac’s screen may be opened for a day from', ips.join(' and ')); out(200, show());
+  } catch (e) { log('away door:', e.message); if (!res.headersSent) out(500, { error: 'erreur' }); } });
+}
 function rayDoor(req, res) {
   const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
   if (o && (VOIX_ORIGINS.has(o) || /^http:\/\/localhost(:\d+)?$/.test(o))) {
@@ -788,6 +819,7 @@ function serve() {
     if (req.url === '/voix' || req.url.startsWith('/voix/')) return proxyVoix(req, res);
     /* Ray's code, checked here (see rayCodeOk) */
     if (req.url === '/ray') return rayDoor(req, res);
+    if (req.url === '/away') return awayDoor(req, res);
     /* Ray shows somebody the door: POST /kick { ray: <pass>, name, ip? } */
     if (req.url === '/kick') {
       const o = req.headers.origin, h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
@@ -828,10 +860,11 @@ function serve() {
   /* ---- remote control of this Mac from the VR Lab (/vnc) ----
      A plain pipe to the Mac's own Screen Sharing (127.0.0.1:5900), which then
      asks for the Mac account itself. The pipe only opens for Ray's pass AND
-     from the house's own network (see atHome below).
+     from the house's own network (see atHome below), or from the one network
+     he allowed for a day (see awayDoor above).
      One session at a time, an hour at most. */
   /* Home only. The screen opens for Ray's pass when the caller comes from the same router as this Mac mini:
-     its public address must be the mini's own (same IPv4, or the same IPv6 /64). No phone approval. */
+     its public address must be the mini's own (same IPv4, or the same IPv6 /64). No phone approval. /admin stays home only. */
   let homeIPs = (process.env.MINI_HOME_IPS || '').split(',').map(x => x.trim()).filter(Boolean), homeAt = 0, homeBusy = false;
   async function learnHome() {
     if (homeBusy || process.env.MINI_HOME_IPS) return; homeBusy = true;
@@ -867,7 +900,7 @@ function serve() {
     vncLive = ws;
     log('remote control opened from', ip);
     const tcp = tcpConnect(Number(process.env.VNC_PORT || 5900), '127.0.0.1');
-    const cap = setTimeout(() => ws.close(), 3600000);
+    const cap = setTimeout(() => ws.close(), 3600000), far = !atHome(req); if (far) { const t = setInterval(() => { if (!awayOk(req.headers['cf-connecting-ip'])) ws.close(4403, 'not at home'); }, 15000); ws.on('close', () => clearInterval(t)); awayShut = () => { try { ws.close(4403, 'not at home'); } catch {} }; }
     tcp.on('data', d => { if (ws.readyState === 1) ws.send(d); });
     tcp.on('close', () => ws.close());
     tcp.on('error', e => { log('remote control: Screen Sharing did not answer:', e.message); ws.close(4502, 'screen sharing'); });
@@ -879,7 +912,7 @@ function serve() {
   http.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/vnc') {
-      const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !atHome(req) ? 'not at home' : '';
+      const why = !okOrigin(req.headers.origin) ? 'origin' : !rayPassOk(vncPass(req)) ? 'no Ray pass' : !atHome(req) && !awayOk(req.headers['cf-connecting-ip']) ? 'not at home' : '';
       if (why) {
         log('refused remote control from', req.headers['cf-connecting-ip'] || 'here', '—', why);
         /* the lab is told why, so the window can say it: 4401 the pass, 4403 not on the home network */

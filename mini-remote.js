@@ -1,8 +1,8 @@
 /* The Mac mini's own screen in the lab, for Ray: a floating 16:9 window with a
    keyboard under it. The picture and the mouse and keys travel through the lab
    relay to the Mac's Screen Sharing (noVNC, vendored in lib/novnc).
-   Three locks: Ray's code (the pass), being on the house's own network (the
-   relay checks the caller's address against the Mac mini's), and then the Mac
+   Three locks: Ray's code (the pass), being on the house's own network or on
+   the one he allowed for a day on raymalone.com/mini (the relay checks), and then the Mac
    asks for its own account, typed on the keyboard here.
 
      const remote = makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive, ray, click, pass, mono })
@@ -64,7 +64,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
   /* ---- the connection ---- */
   let rfb = null, state = 'idle', note = '', open = false, host = null;
   let user = '', pw = '', field = 0, wasLive = false, refused = false, fbDirty = true, closeCode = 0, retryAt = 0, retryUntil = 0;
-  const DOOR = 'Porte fermée : l’écran du Mac mini ne s’ouvre que depuis le Wi-Fi de la maison. Je réessaie tout seul.',
+  const DOOR = 'Porte fermée : tu n’es pas à la maison. Permets ce réseau sur raymalone.com/mini, avec un appareil sur le même Wi-Fi. Je réessaie tout seul.',
     QUIET = 'Le relais du Mac mini ne répond pas, ou il n’a pas encore été redémarré. Je réessaie tout seul.';
   const say = (s, n = '') => { state = s; note = n; kdirty = true; };
   async function connect(quiet) {
