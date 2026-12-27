@@ -180,6 +180,8 @@ export function mount({
   const together = () => !!(net && net.live());
   const locked = () => !solo && !!(owner && together() && owner !== me() && net.sees(owner));
   const FREE = /^(lcd$|ls:|lock:|close:|page:|backing$|laysave$|layload$|save:|open:|clear:|shelf|link:|linkx|chainclear$)/;
+  /* Dec 27, 2026: the first one in the room is the master (index.html), whoever presses what */
+  const first = () => (together() && net.master && net.master()) || null;
   function claim() {
     if (solo) return true;
     if (locked()) return false;
@@ -1664,7 +1666,7 @@ export function mount({
   function press(face, ray) {
     const h = hitFor(face, ray);
     if (!h || !h.r) return false;
-    if (locked() && !FREE.test(h.r.id)) { if (h.r.id === 'gen' || h.r.id === 'generate') { goSolo(); return true; } watchNudge(); return true; }   /* somebody else is playing: GENERATE gives you your own */
+    if (locked() && !FREE.test(h.r.id)) { if (h.r.id === 'gen' || h.r.id === 'generate') { if (!first()) { goSolo(); return true; } } watchNudge(); return true; }   /* somebody else is playing: GENERATE gives you your own, where there is no master */
     hotId = h.r.id; hotFace = face;
     if (h.r.drag) { grabbed = h.r; h.r.drag(h.u, h.v, true); }
     else { downId = h.r.id; downFace = face; downAt = performance.now(); h.r.act(h.u, h.v); }
@@ -1858,6 +1860,7 @@ export function mount({
     if (watchT > 0) watchT = Math.max(0, watchT - dt);
     /* the player walked off or hung up: open to anyone */
     if (owner && owner !== me() && net && !net.sees(owner)) owner = null;
+    { const f = first(); if (f) { if (owner !== f) { owner = f; paint(); } if (f !== me()) solo = false; } }
     const sig = sigOf();
     if (sig !== pageSig) { pageSig = sig; paint(); }
 

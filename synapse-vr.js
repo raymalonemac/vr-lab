@@ -2558,8 +2558,11 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     neighbours(n.deg).forEach(b => pulse(n.deg, b, 1));
     clock.position.copy(n.nest.position).add(group.position);
     clock.visible = true;
-    paintClock();
+    paintClock(); said('syn:on', neurons.indexOf(n));
   }
+  /* a chord held by the master is heard by the others too (index.html sends it, and only from him) */
+  const said = (a, v) => dispatchEvent(new CustomEvent('vrlab:act', { detail: [a, v] }));
+  function follow(a, v) { if (a === 'syn:on') { const n = neurons[v | 0]; if (n) hold(n); } else if (a === 'syn:bend') { if (ringing && (v === null || (v >= 0 && v < 12))) setBend(v === null ? null : v | 0); } else if (a === 'syn:off') { silence(); clock.visible = false; bend = null; } }
 
   /* Drifting between bends: stop what the new chord does not want, start
      what it does, leave the rest sounding. The app's retune(), note for
@@ -2568,7 +2571,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     if (m === bend) return;
     bend = m;
     paintClock();
-    retuneRinging();
+    retuneRinging(); said('syn:bend', m);
   }
 
   /* The latch. Touching the bead that is already on takes it off, which
@@ -2623,7 +2626,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     /* the app adds to the string on release, not on press, so that what
        lands in the loop is the chord you ended on, bend and all */
     if (ringing && weaveRelease(ringing.n.deg, bend)) { paintPanel(); saveSoon(); }
-    silence();
+    silence(); said('syn:off', 1);
     clock.visible = false;
     bend = null;
   }
@@ -2707,7 +2710,7 @@ export function mount({ THREE, scene, camera, key = 7, mode = 'major', T = k => 
     get ringing() { return ringing ? { deg: ringing.n.deg, notes: ringing.notes.slice(), bend } : null; },
     get key() { return key; },
     get mode() { return mode; },
-    snapshot: netSnapshot, apply: netApply,
+    snapshot: netSnapshot, apply: netApply, follow, plays: () => true,
     meshes: neurons.map(n => n.mesh)
   };
 }

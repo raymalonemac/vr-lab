@@ -151,5 +151,10 @@ export function mount(ctx) {
 
   generate('Drum & bass'); lampsNow();
   R.exitDoor(0, hd - .04, P, { color: '#6e56f0' }); R.build();
-  return R.api({ hud: 'Beatliner 1000 · les piliers sont les seize temps : touches-en un pour y mettre le tambour choisi · à gauche les styles · à droite les tambours, le tempo et le dé · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 2.6, yaw: 0 } });
+  /* the others in the room hear the master's beat: all there is of it, sent each time it changes */
+  const snapshot = () => ({ p: pat.map(a => a.join('')), m: mute.map(Number), st: style, sb: sub, b: bpm, w: swing, on: playing ? 1 : 0 }); let told = '', tellAt = 0;
+  ticks.push(t => { if (t < tellAt && tellAt - t < 1) return; tellAt = t + .1; const s = JSON.stringify(snapshot()); if (s === told) return; const first = !told; told = s; if (!first) dispatchEvent(new CustomEvent('vrlab:state')); });
+  const apply = v => { if (!v || !Array.isArray(v.p) || !Array.isArray(v.m)) return; DR.forEach((_, d) => { const s = String(v.p[d] || ''); for (let c = 0; c < N; c++) pat[d][c] = Math.min(2, +s[c] || 0); mute[d] = !!v.m[d]; }); if (Object.hasOwn(GEN, v.st)) style = v.st; sub = String(v.sb || '').slice(0, 40); if (v.b >= 40 && v.b <= 240) bpm = +v.b; if (v.w >= 0 && v.w <= 100) swing = +v.w; if (playing !== !!v.on) { playing = !!v.on; next = 0; } bar = 9; lampsNow(); fresh(); told = JSON.stringify(snapshot()); };
+  const view = R.api({ hud: 'Beatliner 1000 · les piliers sont les seize temps : touches-en un pour y mettre le tambour choisi · à gauche les styles · à droite les tambours, le tempo et le dé · la porte derrière toi ramène à la rue', start: { x: 0, z: hd - 2.6, yaw: 0 } });
+  return Object.assign(view, { snapshot, apply, plays: o => !/^room-(door|seat)$/.test(o.name || '') });
 }

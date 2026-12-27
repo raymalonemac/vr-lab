@@ -32,7 +32,7 @@ export { makeHand } from './avatars.js';
 import { makeVoice } from './voice.js';
 
 const DEAD = {
-  live: false, status: 'solo', peers: 0, names: () => [], voiceOn: false, muted: true,
+  live: false, status: 'solo', peers: 0, master: () => null, names: () => [], voiceOn: false, muted: true,
   update() {}, enter() {}, goto() {}, share() {}, act() {}, mic() { return true; },
   startVoice: async () => false, stopVoice() {}, leave() {}, who: () => '', invite: null,
   setLook() {}, saveLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }), loadLook: async () => ({ ok: false, why: 'Pas de connexion au Mac mini.' }),
@@ -65,6 +65,8 @@ export function makeCompany({
     invite,
     status: 'connecting',
     get peers() { return net ? near() : 0; },
+    /* who came first into the room I am in: him, or me; null when nobody can say */
+    master: () => net && net.room === net.space && net.lead && (net.lead === net.id || visible(net.lead)) ? net.lead : null,
     names: () => avatars.names(),
     spots: () => avatars.spots(),
     voiceOn: false,
@@ -166,6 +168,7 @@ export function makeCompany({
       renamed(m) { avatars.rename(m.id, m.name); onChange(co); },
 
       look(m) { sync(); },
+      lead() { onChange(co); },
 
       poses(list) { avatars.poses(list); },
 

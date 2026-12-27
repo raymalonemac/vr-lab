@@ -213,13 +213,16 @@ function holdRay(c, asked) {
     enter(c, c.wantSpace || 'lab');
   }
 }
+/* in the rooms where music is made, the first one in is the master: only his changes go round. When he leaves, it is the one who has been there longest (Dec 27, 2026) */
+const MUSIC = /^(rack|beat|synapse|roll)(-|$)/, mustListen = c => MUSIC.test(c.space || '') && room(c.space).lead !== c.id;
+function nextLead(r, space) { r.lead = r.members.values().next().value || null; if (r.lead) toRoom(space, { t: 'lead', id: r.lead }); }
 function enter(c, space) {
   const was = c.space;
   if (was && rooms.has(was)) {
     const r = rooms.get(was);
     r.members.delete(c.id);
-    if (r.lead === c.id) r.lead = r.members.values().next().value || null;
     toRoom(was, { t: 'left', id: c.id });
+    if (r.lead === c.id) nextLead(r, was);
     if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; if (was.startsWith('hold:')) rooms.delete(was); }
   }
   c.space = space;
@@ -251,8 +254,8 @@ function drop(c, why) {
   if (c.space && rooms.has(c.space)) {
     const r = rooms.get(c.space);
     r.members.delete(c.id);
-    if (r.lead === c.id) r.lead = r.members.values().next().value || null;
     toRoom(c.space, { t: 'left', id: c.id });
+    if (r.lead === c.id) nextLead(r, c.space);
     if (!r.members.size) { r.state = null; r.by = ''; r.lead = null; if (c.space.startsWith('hold:')) rooms.delete(c.space); }
   }
   clearTimeout(c.helloTimer);
@@ -1024,6 +1027,7 @@ function serve() {
         case 'state': {
           // The relay does not read this, it only remembers and repeats it, so
           // somebody arriving late sees the same thing as everybody else.
+          if (mustListen(c)) break;
           const r = room(c.space);
           r.state = m.v ?? null; r.by = c.id; r.at = Date.now();
           toRoom(c.space, { t: 'state', from: c.id, v: r.state, k: m.k || '' }, c.id);
@@ -1031,6 +1035,7 @@ function serve() {
         }
         case 'act': {
           // A one-off, not part of the state: a key lighting up, a nudge.
+          if (mustListen(c) && !String(m.a).startsWith('@')) break;   /* '@': where somebody stands, not what is played */
           toRoom(c.space, { t: 'act', from: c.id, a: m.a, v: m.v ?? null }, c.id);
           break;
         }

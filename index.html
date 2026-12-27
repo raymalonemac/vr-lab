@@ -2965,6 +2965,7 @@ function updateHover() {
    finger goes DOWN, with the ray that pressed, and they keep it while it is held. */
 let pressDrag = false;
 function pressStart(obj, ray) {
+  if (barred(obj)) return false;
   if (!obj || typeof obj.userData.onPress !== 'function') return false;
   if (inSpace && space && space.willSelect && space.willSelect(obj) === false) return false;
   obj.userData.onPress(ray || raycaster);
@@ -2973,6 +2974,7 @@ function pressStart(obj, ray) {
 
 /* One place decides what a press does, so VR and the desktop cannot drift. */
 function select(obj) {
+  if (barred(obj)) return nudgeLed();
   /* a space may hold a press back (a friend watching a game cannot answer it) */
   if (obj && inSpace && space && space.willSelect && space.willSelect(obj) === false) return;
   if (obj && typeof obj.userData.onSelect === 'function') obj.userData.onSelect();
@@ -3407,7 +3409,7 @@ const SPACES = {
                                  me: () => (company.net && company.net.id) || null,
                                  sees: id => !!(company.sees && company.sees(id)),
                                  name: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; },
-                                 act: (a, v) => company.act(a, v),
+                                 act: (a, v) => company.act(a, v), master: () => masterId(),
                                  /* a small box kept with your account on the relay (Bassliner's presets) */
                                  keep: (key, val) => { if (company.net && company.net.me) company.net.account('keep', { key, val }); },
                                  kept: key => new Promise(res => { if (!(company.net && company.net.me)) return res(null); const t = setTimeout(() => res(null), 5000); company.onKept = m => { if (m.key === key) { clearTimeout(t); res(m.val || null); } }; company.net.account('kept', { key }); }),
@@ -3430,7 +3432,7 @@ const SPACES = {
   orbite:  () => mountOrbite(streetRoom()),
   trampo:  () => mountTrampo({ ...streetRoom(), touch: TOUCH }),
   beat:    () => mountBeat({ ...streetRoom(), touch: TOUCH }),
-  rack:    () => rackMod.mountInLab({ ...streetRoom(), hands: [hand.left, hand.right], ac: () => globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub'), patches: () => phone.patchs(), slide: dx => rackSlide(dx) }),   /* only by its door in the pub: on no map and no menu */
+  rack:    () => rackMod.mountInLab({ ...streetRoom(), hands: [hand.left, hand.right], ac: () => globalThis.__vrlabAC || (globalThis.__vrlabAC = new (window.AudioContext || window.webkitAudioContext)()), touch: () => TOUCH && mode === 'desktop', leave: () => hopTo('pub'), patches: () => phone.patchs(), slide: dx => rackSlide(dx), led: () => led(), alone: () => !(company.live && company.peers > 0), act: (a, v) => company.act(a, v), ownRoom: on => rackOwn(on) }),   /* only by its door in the pub: on no map and no menu */
   ...Object.fromEntries(TOWN3.map(id => [id, () => mountTown3(id, streetRoom())])),
   ...Object.fromEntries(FARM.map(id => [id, () => mountFarm(id, streetRoom())])),
   ...Object.fromEntries(TOWN2.map(id => [id, () => mountTown2(id, { ...streetRoom(), leaveStars: back => backToRoom(back), camera, low: QUALITY.low })])),
@@ -3690,10 +3692,34 @@ function gateWho(co) {
 /* The space tells the room its state has moved; the room passes it on.
    Called by a space after anything another headset would need to know. */
 function shareState() {
-  if (applying || !company.live || !inSpace || !space || !space.snapshot) return;
+  if (applying || led() || !company.live || !inSpace || !space || !space.snapshot) return;
   company.share(spaceId, space.snapshot());
 }
 window.addEventListener('vrlab:state', shareState);
+window.addEventListener('vrlab:act', e => { if (!applying && !led() && company.live && company.peers && inSpace) company.act(...e.detail); });
+
+/* ---- the master (Dec 27, 2026) ------------------------------------------
+   In the rooms where music is made, the first one in plays; everybody else
+   sees and hears what he does and cannot touch anything. When he leaves, the
+   one who has been there longest takes over. The relay keeps the order and
+   lets only the master's changes through; this is the same rule on this side,
+   so that nothing even moves under the hand of somebody who listens. */
+const MUSIC = /^(rack|beat|synapse|roll)$/;
+function masterId() { return inSpace && MUSIC.test(spaceId) && company.live && company.peers > 0 ? company.master() : null; }
+function led() { const m = masterId(); return !!m && m !== company.net.id; }
+function barred(obj) { return !!(obj && led() && space && space.plays && !inAir(obj) && obj !== exitPlate && space.plays(obj)); }
+const masterName = () => { const p = company.net && company.net.peers.get(masterId()); return (p && p.name) || ''; };
+/* the rack's button TA SALLE: the same room, but one of your own: the relay keeps 'rack-<you>' apart from 'rack' */
+function rackOwn(on) { if (!inSpace || spaceId !== 'rack' || !company.live || !company.net) return; if (on && !company.net.id) return; company.goto(on ? 'rack-' + company.net.id : 'rack'); hudText(); phone.toast(on ? '🚪' : '👥', on ? 'Ta salle' : 'La salle commune', on ? 'Tu y es seul, avec ton patch. Rappuie pour revenir.' : 'Tu es de retour avec les autres.'); }
+let nudgeAt = 0, roleWas = '', withMe = 0;
+function nudgeLed() { const t = performance.now(); if (t - nudgeAt < 4000) return; nudgeAt = t; phone.toast('🎧', masterName(), 'est aux commandes : tu regardes et tu écoutes.'); }
+setInterval(() => {
+  const m = masterId(), role = !m ? '' : led() ? spaceId + m : spaceId + ' me', n = m ? company.peers : 0;
+  if (role !== roleWas) { const listened = roleWas && !roleWas.endsWith(' me') && roleWas.startsWith(spaceId || '-'); roleWas = role; if (role) { if (grabbed && led()) grabEnd(); if (led()) { nudgeAt = 0; nudgeLed(); } else if (listened || n) phone.toast('🎛️', 'Tu es aux commandes', 'Les autres te voient et t’écoutent.'); } hudText(); }
+  /* somebody new: he is sent everything, once his room has had the time to be made */
+  if (n > withMe && !led()) for (const t of [600, 3000, 8000]) setTimeout(shareState, t);
+  withMe = n;
+}, 400);
 
 /* ---- the microphone ---------------------------------------------------- */
 /* A button, not a target. Hunting for a floating mic icon while somebody is
@@ -3812,7 +3838,7 @@ const tiltBy = (amount, dt) => { if (space && space.tiltBy) space.tiltBy(amount,
 let grabRay = null;
 function grabStart(obj, ray) {
   ray = ray || raycaster;
-  if (!inSpace || !space) return false;
+  if (!inSpace || !space || barred(obj)) return false;
   /* the console's filter pad is dragged, not pressed, so it is offered
      the press first; everything else on the desk acts on release */
   if (space.grabConsole && space.grabConsole(obj, ray)) { grabbed = 'console'; grabRay = ray; return true; }
@@ -4206,7 +4232,7 @@ function pollXR(dt) {
         hd.target = hd.hit;
         /* a window's bar or corner is held from the press, like a pen: no click, no teleport */
         const took = !!hd.hit && pressStart(hd.hit, hd.ray);
-        if (grabbed === 'console' && grabRay !== hd.ray && space.alsoGrab) { hd.also = hd.hit && space.alsoGrab(hd.hit, hd.ray); if (hd.also) { hd.target = null; hd.pen = true; continue; } grabEnd(); }   /* the rack is played with two hands */
+        if (grabbed === 'console' && grabRay !== hd.ray && space.alsoGrab) { hd.also = hd.hit && !barred(hd.hit) && space.alsoGrab(hd.hit, hd.ray); if (hd.also) { hd.target = null; hd.pen = true; continue; } grabEnd(); }   /* the rack is played with two hands */
         if (took || (hd.hit && grabStart(hd.hit, hd.ray))) hd.target = null;
         /* a press on something the space draws on (Abby's maze, a tracing
            page, the colouring book) is the pen going down: never a teleport */
@@ -4322,7 +4348,7 @@ function rackStick(hd, side, sx, sy, bt, dt) {
 { const mid = e => { const a = e.touches[0], b = e.touches[1]; return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, r: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; }, on = e => inRack() && (e.target === canvas || e.target.id === 'stick');
   /* a second finger may play while the first does */
   const also = new Map(), aimTouch = (t, r) => { r.setFromCamera(new THREE.Vector2(t.clientX / innerWidth * 2 - 1, 1 - t.clientY / innerHeight * 2), camera); return r; }, alsoOff = id => { const f = also.get(id); if (f) { also.delete(id); if (space && space.alsoEnd) space.alsoEnd(f.q, f.r); } return !!f; };
-  addEventListener('touchstart', e => { if (!on(e) || rackEye.two || grabbed !== 'console' || !space.alsoGrab) return; let took = false; for (const t of e.changedTouches) { const r = aimTouch(t, new THREE.Raycaster()), h = r.intersectObjects(space.console, false)[0], q = h && space.alsoGrab(h.object, r); if (q) { also.set(t.identifier, { q, r }); took = true; } } if (took) e.stopImmediatePropagation(); else for (const k of [...also.keys()]) alsoOff(k); }, { capture: true, passive: true });
+  addEventListener('touchstart', e => { if (!on(e) || rackEye.two || grabbed !== 'console' || !space.alsoGrab) return; let took = false; for (const t of e.changedTouches) { const r = aimTouch(t, new THREE.Raycaster()), h = r.intersectObjects(space.console, false)[0], q = h && !barred(h.object) && space.alsoGrab(h.object, r); if (q) { also.set(t.identifier, { q, r }); took = true; } } if (took) e.stopImmediatePropagation(); else for (const k of [...also.keys()]) alsoOff(k); }, { capture: true, passive: true });
   addEventListener('touchmove', e => { let n = 0; for (const t of e.changedTouches) { const f = also.get(t.identifier); if (f && space.alsoAim) { f.q = space.alsoAim(f.q, aimTouch(t, f.r)); n++; } } if (n && n === e.changedTouches.length) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { let n = 0; for (const t of e.changedTouches) if (alsoOff(t.identifier)) n++; if (n && n === e.changedTouches.length) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   addEventListener('touchstart', e => { if (!on(e) || e.touches.length < 2) return; if (!rackEye.two) { grabEnd(); finger.pen = false; endHold(); finger.id = 'two'; pointerLive = false; } rackEye.two = mid(e); e.stopImmediatePropagation(); }, { capture: true, passive: true });
@@ -5201,6 +5227,7 @@ function companyLine() {
   if (!company.live) return '';
   const who = company.who();
   if (!company.peers) return '';
+  if (led()) return ' · ' + masterName() + ' est aux commandes';
   const mic = company.voiceOn ? (company.muted ? ' · micro fermé' : ' · micro ouvert') : ' · M pour parler';
   return ' · ' + who + mic;
 }
@@ -5257,7 +5284,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.meta
    ========================================================================= */
 const PLACE = { rack: 'Au rack', beat: 'Au Beatliner 1000', synapse: 'Synapse', lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', caverne: 'Dans les cavernes', detente: 'En train de flotter', grange: 'Dans la grange', fermette: 'À la ferme', orbite: 'Dans l’espace', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
 for (const row of placesMap.rows) for (const [, name, to] of row) if (to && !PLACE[to]) PLACE[to] = name;
-const placeName = id => /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
+const placeName = id => /^rack-/.test(id || '') ? 'Dans sa salle' : /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
 /* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
 const bodyG = new THREE.Group(); bodyG.name = 'own-body'; scene.add(bodyG); let ownMe = null, ownAt = 0; const reach = new THREE.Object3D(); scene.add(reach);
 const ownElsewhere = () => inSpace && (spaceId === 'cabine' || spaceId === 'pluuume');   /* these two have one already */
@@ -5294,7 +5321,7 @@ function beamSound() { try { const A = globalThis.__vrlabAC || (globalThis.__vrl
 let friendGo = null;
 function joinFriend(p) { if (inJail()) return 'Tu es en prison. Attends la fin de ta peine !'; if (staying() && spaceId !== 'rack') return 'Attends un instant.'; if (flying()) return 'Termine d’abord ta balade.'; const sp = p.space || 'lab';
   if (sp === 'prison') return p.name + ' est en prison. Pas de visite !'; if ((sp === 'pub' || sp === 'rack') && spaceId !== 'pub' && spaceId !== 'rack' && !voixMine()) return 'Le pub a un mot de passe : entre par sa porte.'; if (sp === 'voix' && !voixMine()) return 'Cet endroit est fermé.';
-  friendGo = { id: p.id, until: performance.now() + 25000, wait: 0 }; const m = /^metro-(t-)?(.+)$/.exec(sp); if (m) { if (spaceId !== 'metro') goDown(m[2]); return; } if (sp === 'lab') { if (inSpace) leaveSpace(); return; } if (!SPACES[sp]) { friendGo = null; return 'Je ne trouve pas cet endroit.'; } if (inSpace && spaceId === sp) return; if (inSpace) hopTo(sp); else enterSpace(sp); }
+  friendGo = { id: p.id, until: performance.now() + 25000, wait: 0 }; const m = /^metro-(t-)?(.+)$/.exec(sp); if (m) { if (spaceId !== 'metro') goDown(m[2]); return; } if (sp === 'lab') { if (inSpace) leaveSpace(); return; } if (/^rack-/.test(sp)) { friendGo = null; return p.name + ' est dans sa propre salle.'; } if (!SPACES[sp]) { friendGo = null; return 'Je ne trouve pas cet endroit.'; } if (inSpace && spaceId === sp) return; if (inSpace) hopTo(sp); else enterSpace(sp); }
 const _fr = new THREE.Vector3(), _fd = new THREE.Vector3();
 function reachFriend() { const g = friendGo; if (!g) return; const now = performance.now(); if (now > g.until) { friendGo = null; phone.toast('📍', 'Ton ami a changé d’endroit', 'Regarde dans Amis.'); return; } if (veil.v > .05 || veil.to > 0) return; const b = company.sees && company.sees(g.id) && company.avatars.group.getObjectByName('visitor:' + g.id); if (!b || !b.children[0]) { g.wait = 0; return; } if (!g.wait) { g.wait = now; return; } if (now - g.wait < 900) return; friendGo = null;
   beamSound(); beamAt(head().clone().setY(rig.position.y)); setTimeout(() => fadeTo(.55, () => { const hd = b.children[0]; hd.getWorldPosition(_fr); hd.getWorldDirection(_fd); _fd.y = 0; if (_fd.lengthSq() < .01) _fd.set(0, 0, 1); _fd.normalize(); const f = space && space.floor, inside = (x, z) => !f || !f.w || (Math.abs(x) < f.w / 2 - (f.margin || 0) && Math.abs(z) < f.d / 2 - (f.margin || 0)) || (f.also || []).some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1); let x = _fr.x, z = _fr.z; for (const [a, d] of [[Math.PI, 4.6], [Math.PI, 3.4], [Math.PI, 2.2], [Math.PI, 1.4], [0, 1.4], [Math.PI / 2, 1.3], [-Math.PI / 2, 1.3], [0, .9], [Math.PI, .9]]) { const c = Math.cos(a), q = Math.sin(a), px = _fr.x + (_fd.x * c + _fd.z * q) * d, pz = _fr.z + (_fd.z * c - _fd.x * q) * d; if (inside(px, pz)) { x = px; z = pz; break; } }
@@ -5327,7 +5354,7 @@ const carte = (() => { let asked = 0; const names = new Map([['lab', ['🎙️',
   let waking = 0; const wake = () => { if (M() || waking) return; waking = 1; bring().then(() => { waking = 0; }, () => { try { if (!built.ville) built.ville = SPACES.ville(); } catch (e) { console.warn('map', e); } waking = 0; phone.fresh(); }); };
   return { M, me, folk, go, wake, get ready() { return !!M(); } }; })();
 /* the rack's patches: what is plugged now, a file of it, and the small boxes of the account on the relay (rack-patches.js) */
-const rackPatchs = { here: () => !!(inSpace && spaceId === 'rack' && space && space.patchNow), now: () => space.patchNow(), set: d => !!(rackPatchs.here() && space.patchSet(d)),
+const rackPatchs = { here: () => !!(inSpace && spaceId === 'rack' && space && space.patchNow), now: () => space.patchNow(), set: d => !!(rackPatchs.here() && !led() && space.patchSet(d)),
   save: (n, d) => saveFile((String(n).normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'rack') + '.json', JSON.stringify({ name: n, ...d }, null, 1)),
   open: () => askForFile('.json,application/json').then(f => { if (!f) return null; try { return f.bytes.length < 200000 ? JSON.parse(new TextDecoder().decode(f.bytes)) : {}; } catch (_) { return {}; } }),
   box: (() => { const ask = (k, o, want) => new Promise((res, rej) => { if (!(company.net && company.net.me)) return rej(new Error('nobody')); const was = company.onKept, end = () => { clearTimeout(t); company.onKept = was; }, t = setTimeout(() => { end(); rej(new Error('silence')); }, 6000); company.onKept = m => { if (m.key === o.key && want in m) { end(); res(m[want]); } else if (was) was(m); }; company.net.account(k, o); }); return { who: () => { const a = company.net && company.net.me; return a ? a.u : null; }, put: (key, val) => ask('keep', { key, val }, 'ok'), take: key => ask('kept', { key }, 'val') }; })() };

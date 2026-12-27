@@ -172,7 +172,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
           break;
 
         case 'left':
-          net.peers.delete(m.id);
+          net.peers.delete(m.id); if (net.lead === m.id) net.lead = null;   /* the relay names the next one */
           fire('left', m.id);
           pump();
           break;
@@ -195,6 +195,7 @@ export function connect({ invite, name = '', space = 'lab', look = null, on = {}
           if (w) w(m);
           break;
         }
+        case 'lead': net.lead = m.id; fire('lead', m); break;
         case 'poses': fire('poses', m.p); break;
         case 'state': fire('state', m); break;
         case 'act':   fire('act', m); break;
