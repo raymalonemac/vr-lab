@@ -102,7 +102,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
       });
     } catch (e) { say('fail', 'Impossible d’ouvrir l’écran : ' + e.message); }
   }
-  function drop() { try { if (rfb) rfb.disconnect(); } catch (_) {} rfb = null; if (host) { host.remove(); host = null; } pw = ''; }
+  function drop() { told = ''; try { if (rfb) rfb.disconnect(); } catch (_) {} rfb = null; if (host) { host.remove(); host = null; } pw = ''; }
 
   /* ---- keys ---- */
   let shift = false, mods = new Set(), kdirty = true, keyRects = [], lastXY = [0, 0], flash = null, flashAt = 0;
@@ -153,7 +153,12 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     if (k) { click(); typeKey(k.k); }
   };
   /* ---- mouse ---- */
-  function ptr(fx, fy, mask) { try { if (rfb && state === 'live') rfb._RFB.messages.pointerEvent(rfb._sock, Math.round(fx), Math.round(fy), mask); } catch (_) {} }
+  /* the Mac is told of a move or a button only when it changes, as any mouse does. Until Dec 27, 2026 the same news went out 22 times a second,
+     a held button too, and the Mac's arrow followed while its clicks did not take (the likely cause, not proven). */
+  let told = '';
+  function ptr(fx, fy, mask) { const x = Math.round(fx), y = Math.round(fy), s = x + ',' + y + ',' + mask; if (s === told) return; try { if (rfb && state === 'live') { rfb._RFB.messages.pointerEvent(rfb._sock, x, y, mask); told = s; } } catch (_) {} }
+  /* a green ring where a click has just been sent to the Mac */
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.011, .016, 28), new THREE.MeshBasicMaterial({ color: G, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); ring.renderOrder = 9999; ring.visible = false; ring.raycast = () => {}; g.add(ring); let ringAt = 0;
   let view = { x: 0, y: 0, w: W, h: H, fw: W, fh: H }, lastSend = 0, lastMask = 0;
   let pin = null; const trail = [];
   /* a light tap on a trackpad goes down and up between two pictures, so the held button is never seen: the click itself then asks for one (Dec 27, 2026) */
@@ -166,9 +171,9 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
     const now = performance.now(); if (now < keep) return;                 /* a press lasts long enough for the Mac to take it */
     if (!held && !lastMask && sent && now - upAt > 400) sent = false;       /* dragged away and let go elsewhere */
     const tap = !held && !lastMask && pend && now - pend > 60, mask = held || tap ? 1 : 0;
-    if (held && !lastMask) { if (pend) pend = 0; else sent = true; } if (tap) pend = 0; if (mask) { upAt = now; if (!lastMask) keep = now + 50; }
+    if (held && !lastMask) { if (pend) pend = 0; else sent = true; } if (tap) pend = 0; if (mask) { upAt = now; if (!lastMask) { keep = now + 90; ringAt = now; ring.position.copy(g.worldToLocal(h.point.clone())); ring.position.z += .006; } }
     /* a hand that presses shakes: the arrow stays where it was aimed until you clearly drag, so a click is a click */
-    if (mask && !lastMask) { const a = trail.find(q => now - q[2] < 140) || [fx, fy]; pin = [a[0], a[1], fx, fy]; } if (!mask) { if (lastMask && pin) { ptr(pin[0], pin[1], 0); lastXY = [pin[0], pin[1]]; pin = null; lastMask = 0; lastSend = now; return; } pin = null; trail.push([fx, fy, now]); if (trail.length > 12) trail.shift(); }
+    if (mask && !lastMask) { const a = trail.find(q => now - q[2] < 140 && Math.hypot(q[0] - fx, q[1] - fy) < view.fw * .015) || [fx, fy];   /* never where the arrow was before a quick move */ pin = [a[0], a[1], fx, fy]; } if (!mask) { if (lastMask && pin) { ptr(pin[0], pin[1], 0); lastXY = [pin[0], pin[1]]; pin = null; lastMask = 0; lastSend = now; return; } pin = null; trail.push([fx, fy, now]); if (trail.length > 12) trail.shift(); }
     if (pin) { if (Math.hypot(fx - pin[2], fy - pin[3]) > view.fw * .022) pin = null; else { if (mask !== lastMask || now - lastSend > 45) { ptr(pin[0], pin[1], mask); lastSend = now; lastMask = mask; lastXY = [pin[0], pin[1]]; } return; } }
     if (mask !== lastMask || now - lastSend > 45) { ptr(fx, fy, mask); lastSend = now; lastMask = mask; lastXY = [fx, fy]; }
   }
@@ -269,7 +274,7 @@ export function makeMiniRemote({ THREE, parent, wall, x, y, camera, interactive,
         if (drag.kind === 'move') { rr_.at(drag.d, _q).add(drag.off); g.parent.worldToLocal(_q); g.position.copy(_q); faceCamera(); }
         else { g.getWorldPosition(_c); if (rr_.intersectPlane(drag.plane, _q)) g.scale.setScalar(Math.min(5, Math.max(.3, drag.s0 * _q.distanceTo(_c) / drag.d0))); } }
     } else if (hovered === screen || lastMask) mouse(held && hovered === screen);
-    const now = performance.now();
+    const now = performance.now(); { const a = (now - ringAt) / 600; ring.visible = !!ringAt && a < 1; if (ring.visible) { ring.scale.setScalar(1 + a); ring.material.opacity = 1 - a; } }
     if (state === 'fail' && retryAt && now > retryAt) { retryAt = 0; connect(true); }
     if (now - lastDraw > (state === 'live' ? (low ? 140 : 90) : 250)) { lastDraw = now; draw(); }
     if (kdirty || (flash && now - flashAt > 160)) { if (now - flashAt > 160) flash = null; kdirty = false; drawKeys(); }
