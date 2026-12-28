@@ -1,0 +1,16 @@
+ACCORD ¦ TUNE ¦ AFINAR ¦ 音高 ¦ チューン
+ENVOI ¦ SEND ¦ ENVÍO ¦ 发送 ¦ センド
+VERROU ¦ LOCK ¦ FIJAR ¦ 锁定 ¦ ロック
+DÉ ¦ DICE ¦ DADO ¦ 骰子 ¦ サイコロ
+RAPPELER ¦ RECALL ¦ RECUPERAR ¦ 调出 ¦ 呼び出し
+MANIÈRE ¦ MY STYLE ¦ MI ESTILO ¦ 我的风格 ¦ マイスタイル
+AUTRE ¦ NEW ONE ¦ OTRO ¦ 新建 ¦ 新規
+MACHINE ¦ MACHINE ¦ MÁQUINA ¦ 机型 ¦ 機種
+EXPORTER ¦ EXPORT ¦ EXPORTAR ¦ 导出 ¦ 書き出し
+ÉCOUTER ¦ LISTEN ¦ ESCUCHAR ¦ 试听 ¦ 試聴
+SONS NEUFS ¦ RESET SOUND ¦ SONIDO NUEVO ¦ 重置音色 ¦ 音をリセット
+RIEN DE GARDÉ ¦ NOTHING KEPT ¦ NADA GUARDADO ¦ 没有保存 ¦ 保存なし
+PAS DE PLACE ICI ¦ NO ROOM HERE ¦ SIN ESPACIO ¦ 没有空间 ¦ 空きなし
+LE PREMIER ¦ THE FIRST ¦ EL PRIMERO ¦ 第一个 ¦ 最初
+LE DERNIER ¦ THE LAST ¦ EL ÚLTIMO ¦ 最后一个 ¦ 最後
+Beatliner 1000 · les piliers sont les seize temps : touches-en un pour y mettre le tambour choisi · devant toi la machine : les sons, les batteries et les niveaux · à gauche les styles · la porte derrière toi ramène à la rue ¦ Beatliner 1000 · the pillars are the sixteen steps: touch one to put the chosen drum there · in front of you the machine: sounds, kits and levels · styles on the left · the door behind you leads back to the street ¦ Beatliner 1000 · los pilares son los dieciséis tiempos: toca uno para poner ahí el tambor elegido · delante de ti la máquina: sonidos, baterías y niveles · a la izquierda los estilos · la puerta detrás de ti lleva a la calle ¦ Beatliner 1000 · 柱子就是十六个节拍：碰一根放上选好的鼓 · 你面前是机器：音色、鼓组和音量 · 左边是风格 · 身后的门通回街上 ¦ Beatliner 1000 · 柱は十六のステップ：触れると選んだドラムが入る · 目の前のマシンで音、キット、音量 · 左はスタイル · 後ろのドアで通りへ
