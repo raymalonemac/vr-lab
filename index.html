@@ -3585,6 +3585,14 @@ let hushed = false, hushT = 0; const hushEls = new Set();
 function hush(on) { const ac = globalThis.__vrlabAC; if (on) { hushed = true; clearTimeout(hushT); hushT = setTimeout(() => hush(false), 60000); setTimeout(() => { if (hushed && ac && ac.state === 'running') ac.suspend().catch(() => {}); }, 120); for (const e of document.querySelectorAll('audio, video')) if (!e.muted && e.id !== 'film') { e.muted = true; hushEls.add(e); } return; }
   if (!hushed) return; hushed = false; clearTimeout(hushT); if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); for (const e of hushEls) e.muted = false; hushEls.clear(); }
 function fadeTo(v, then) { if (v === 0 && inSpace && space && space.whenWhole) { veil.to = 1; fade.visible = true; const here = space; here.whenWhole(() => { landSay.full = true; setTimeout(() => { landSay.full = false; if (inSpace && space === here) fadeTo(0); }, landSay.on ? 260 : 0); }); return; }   /* a headset sees a place only once all of it is there (ville-vite.js) */ if (v === 0) vrBar.soon(); veil.to = v; veil.then = then || null; fade.visible = true; }
+/* Dec 29, 2026, for one fault only: a room of his would not come out from
+   under the waiting card, and from inside that room it is impossible to see
+   why -- the dark and the bar are this page's own. This hands out a reading
+   of them, nothing more, and can go once the fault is found. */
+globalThis.LABVEIL = () => ({ inSpace, spaceId, v: +veil.v.toFixed(3), to: veil.to,
+                              then: !!veil.then, bar: vrBar.on, at: +vrBar.at().toFixed(2),
+                              same: !!(spaceId && built[spaceId] === space) });
+
 function stepFade(dt) {
   vrBar.frame(); showSign(); hurry(veil.v > .55);   /* behind the dark, every picture asked for is painted at once (lean.js, later) */
   if (hushed && veil.v < .5 && veil.to === 0) hush(false);
