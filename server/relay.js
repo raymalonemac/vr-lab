@@ -941,7 +941,46 @@ function serve() {
     wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
   });
 
+  /* ---- nobody knocks this fast ----------------------------------------
+     Dec 29, 2026. A room of Ray's own, mounted inside the lab's page,
+     worked out its socket address from the page it was in and got the
+     relay's instead of its own. It said no hello, the relay shut the
+     socket, and it opened another -- eight hundred of them at two a
+     second, until there was nothing of the relay left for him and he
+     could not even enter his code.
+
+     The bug was in that room and is mended. This is the other half: no
+     client, however broken, gets to do that again. Twenty sockets in ten
+     seconds is far more than a person reloading a page can manage and far
+     less than a loop; past it, that caller is asked to wait half a minute.
+
+     Through the proxy at home everyone arrives as 127.0.0.1, so this
+     counts the whole house as one caller. That is the right trade here:
+     the ceiling is high enough that a houseful reloading never reaches
+     it, and a loop reaches it in fifteen seconds. */
+  const OPENS = new Map();
+  const OPEN_MAX = 20, OPEN_WIN = 10000, OPEN_REST = 30000;
+  const knocking = ip => {
+    const now = Date.now();
+    if (OPENS.size > 500) for (const [k, v] of OPENS) if (now - v.since > OPEN_WIN * 6) OPENS.delete(k);
+    let q = OPENS.get(ip);
+    if (!q || (now - q.since > OPEN_WIN && q.until < now)) { q = { n: 0, since: now, until: 0, told: false }; OPENS.set(ip, q); }
+    if (q.until > now) return true;
+    if (++q.n > OPEN_MAX) {
+      q.until = now + OPEN_REST;
+      if (!q.told) { q.told = true; log('too many sockets from', ip || 'here', '— resting it half a minute'); }
+      return true;
+    }
+    return false;
+  };
+
   wss.on('connection', (ws, req) => {
+    {
+      const from = String(req.headers['cf-connecting-ip'] || (req.socket.remoteAddress || '').replace(/^::ffff:/, ''));
+      /* 1013: come back later. Closed before anything is built for it, so
+         a storm costs this machine almost nothing. */
+      if (knocking(from)) { try { ws.close(1013, 'slow down'); } catch {} return; }
+    }
     const c = {
       id: 'p' + (nextId++),
       ws,
