@@ -1,0 +1,13 @@
+// Dec 29, 2026: the ten kick-and-bass lines (Bassliner), the ten beats (Beatliner)
+LIGNES DE BASSE ¦ BASS LINES ¦ LÍNEAS DE BAJO ¦ 贝斯线 ¦ ベースライン
+LIBRE ¦ FREE ¦ LIBRE ¦ 自由 ¦ フリー
+CAVALE ¦ RUNAWAY ¦ FUGA ¦ 狂奔 ¦ 疾走
+PAR TROIS ¦ IN THREES ¦ DE TRES ¦ 三拍组 ¦ 三つ割り
+PING-PONG ¦ PING-PONG ¦ PING-PONG ¦ 乒乓 ¦ ピンポン
+CONTRETEMPS ¦ OFFBEAT ¦ CONTRATIEMPO ¦ 反拍 ¦ 裏拍
+CHALOUPÉ ¦ SWAYING ¦ MECIDA ¦ 摇摆 ¦ ゆらゆら
+GALOP ¦ GALLOP ¦ GALOPE ¦ 奔马 ¦ ギャロップ
+MARTEAU ¦ HAMMER ¦ MARTILLO ¦ 铁锤 ¦ ハンマー
+SOMMET ¦ SUMMIT ¦ CUMBRE ¦ 顶峰 ¦ 頂上
+RICOCHET ¦ RICOCHET ¦ REBOTE ¦ 弹跳 ¦ リコシェ
+BRAISE ¦ EMBER ¦ BRASA ¦ 余烬 ¦ 残り火

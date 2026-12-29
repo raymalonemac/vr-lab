@@ -14,6 +14,7 @@
    way SYNAPSE's console is the app's own organelles painted on two
    canvases. Same method, each app's own look. */
 
+import { tr } from './lang.js';
 import * as Bass from './bass-engine.js';
 import * as UI from './bass-ui.js';
 import { icon, ICON_OF, setHalo as setGlyphHalo } from './bass-glyphs.js';
@@ -30,7 +31,7 @@ import { makeShow, CH, CH_NAME, MODES as SHOW_MODES, COLOURS as SHOW_COLS } from
 import { make303, PX as MPX, PY as MPY, KNOBS as MKNOBS } from './bass-303.js';
 import {
   BAR, MAX_BARS, SCALES, NSC, ROOTS, DEFAULTS, makeSeed, resolve,
-  learnedStyle, styleScale, describe
+  learnedStyle, styleScale, describe, GROOVES
 } from './bass-pattern.js';
 
 /* ---- the faders, the app's own ranges ------------------------------ */
@@ -216,7 +217,19 @@ export function mount({
   });
   UI.setHalo(true); setGlyphHalo(true);   /* these pages have no paper behind them */
   const sci = () => SCALES[Math.min(scaleIdx, SCALES.length - 1)].i;
-  const style = () => (styleOn && STYLE) ? STYLE : null;
+  let groove = -1;                     /* a kick-and-bass line (GROOVES), or -1: the dice alone */
+  const grooveOf = s => (s && s.on ? GROOVES.findIndex(q => q.g === s.g) : -1);
+  const style = () => groove >= 0 ? GROOVES[groove] : (styleOn && STYLE) ? STYLE : null;
+  /* the same dice poured into another rhythm; a line from a file, or a chain, gets fresh dice */
+  function pickGroove(i) {
+    if (!claim()) return;
+    groove = i;
+    if (chainOn || seed.__steps) { generate(); return; }
+    if (style()) seed.sty = style(); else delete seed.sty;
+    reshape();
+    if (!transport.playing) transport.play();
+    paint();
+  }
 
   function reshape() {                 /* same dice, new fader values */
     if (chainOn) return;               /* the chain is playing: leave it be */
@@ -230,7 +243,8 @@ export function mount({
   function generate(quiet) {
     chainOn = false;
     seed = makeSeed();                 /* rolled dice, not a file any more */
-    if (styleOn && STYLE) { seed.sty = STYLE; scaleIdx = styleScale(STYLE); }
+    if (groove >= 0) seed.sty = GROOVES[groove];
+    else if (styleOn && STYLE) { seed.sty = STYLE; scaleIdx = styleScale(STYLE); }
     pattern = resolve(seed, root, sci(), Q(), style());
     history.length = Math.min(history.length, hpos + 1);
     history.push({ seed, pat: pattern, root, scale: scaleIdx, gen: { ...Q() } });
@@ -249,7 +263,7 @@ export function mount({
     hpos = i;
     chainOn = false;
     const h = history[i];
-    seed = h.seed; root = h.root; scaleIdx = h.scale;
+    seed = h.seed; root = h.root; scaleIdx = h.scale; groove = grooveOf(seed.sty);
     for (const k in h.gen) P[k] = h.gen[k];
     pattern = h.pat;
     transport.setPattern(pattern, true);
@@ -713,7 +727,7 @@ export function mount({
      people in here are in the same line, not in the same menu.             */
   const shareOf = () => [
     seed.key, seed.__steps ? seed.__steps.length : 0,
-    root, scaleIdx, styleOn ? 1 : 0, Bass.waveType,
+    root, scaleIdx, styleOn ? 1 : 0, groove, Bass.waveType,
     Bass.CHANNELS.map(c => (Bass.MUTE[c] ? 'm' : '') + (Bass.SOLO[c] ? 's' : '')).join(''),
     Object.keys(FADERS).map(k => P[k]).join(','),
     transport.playing ? 1 : 0,
@@ -747,7 +761,7 @@ export function mount({
     if (solo && !localApply) { if ('own' in st) owner = st.own || null; if (st.show) show.set(st.show); paint(); return; }   /* playing my own: the room's line does not change mine */
     if ('own' in st) owner = st.own || null;
 
-    if (st.sty !== undefined) { STYLE = st.sty || STYLE; styleOn = !!st.sty; }
+    if (st.sty !== undefined) { groove = grooveOf(st.sty); if (groove < 0) { STYLE = st.sty || STYLE; styleOn = !!st.sty; } }
     if (typeof st.root === 'number') root = st.root;
     if (typeof st.scale === 'number') scaleIdx = Math.max(0, Math.min(SCALES.length - 1, st.scale));
     /* The faders are WRITTEN, not pressed. Bass.set is the gesture of
@@ -773,9 +787,9 @@ export function mount({
       seed.__steps = st.steps;
     } else if (typeof st.key === 'number' && st.key !== seed.key) {
       seed = makeSeed(st.key);
-      if (styleOn && STYLE) seed.sty = STYLE;
       delete seed.__steps;
     }
+    if (!seed.__steps) { if (style()) seed.sty = style(); else delete seed.sty; }   /* the same dice may come back in another rhythm */
     if (typeof st.sky === 'number' && st.sky !== sky.mode) sky.set(st.sky);
     if (st.show) show.set(st.show);
     chainOn = false;
@@ -1014,8 +1028,10 @@ export function mount({
       padR(SHOT, 'pad:groove', 'slides', 'accents', 64, 124, 392, 392);
       hfaderR(SHOT, 'notes',  110, 596, 346, 78);
       hfaderR(SHOT, 'octave', 110, 700, 346, 78);
-      vfader(SHOT, 'bars',      600, 140, 150, 470);
-      vfader(SHOT, 'variation', 820, 140, 150, 470);
+      vfader(SHOT, 'bars',      600, 306, 150, 366);
+      vfader(SHOT, 'variation', 820, 306, 150, 366);
+      const GR = [-1, ...GROOVES.keys()], gx = i => 560 + ((i + 1) % 6) * 196, gy = i => 96 + Math.floor((i + 1) / 6) * 72;
+      for (const i of GR) box(SHOT, 'groove:' + i, gx(i), gy(i), 186, 62, () => pickGroove(i));
       return () => {
         const g = sheet.g;
         UI.word(g, (T('b3Groove') || 'GROOVE').toUpperCase(), 260, 96, { size: 26, track: 0.24 });
@@ -1025,9 +1041,11 @@ export function mount({
         UI.word(g, 'ACCENTS ' + FADERS.accents.fmt(P.accents), 364, 544, { size: 21, track: 0.14, colour: UI.MUT });
         drawH(g, 'notes',  110, 596, 346, 78);
         drawH(g, 'octave', 110, 700, 346, 78);
-        drawV(g, 'bars',      600, 140, 150, 470);
-        drawV(g, 'variation', 820, 140, 150, 470);
-        readout(g, RX, RY, RW, RH);
+        drawV(g, 'bars',      600, 306, 150, 366);
+        drawV(g, 'variation', 820, 306, 150, 366);
+        readout(g, RX, RY + 128, RW, RH);
+        UI.word(g, tr('LIGNES DE BASSE'), 568, 72, { size: 22, track: 0.2, align: 'left', colour: UI.MUT });
+        for (const i of GR) { UI.key(g, gx(i), gy(i), 186, 62, { on: groove === i, hot: hotId === 'groove:' + i, r: 15 }); UI.word(g, tr(i < 0 ? 'LIBRE' : GROOVES[i].n), gx(i) + 93, gy(i) + 31, { size: 21, track: 0.04, max: 172 }); }
       };
     },
 

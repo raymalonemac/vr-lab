@@ -68,11 +68,33 @@ export function makeSeed(key) {
   };
 }
 
+/* ---- the ten kick-and-bass lines (Dec 29, 2026), read note for note off the film he sent. One bar each, against a kick on
+   every beat. 0 the root, c an octave up, a the tenth semitone, f the fifteenth, - the note before held on, . nothing.
+   A line keeps its notes; the faders still thin it out, accent it, slide it and send notes up. It travels where a learned
+   style does, so a slot, a preset or a friend in the room gets the same line. ---- */
+const LIFT = { 0: 0, c: 12, a: 10, f: 15 };
+const mk = (g, n, w) => { const c = [...w], on = c.map(q => q === '.' ? 0 : 1), at = i => { while (c[i] === '-') i--; return LIFT[c[i]] || 0; }; return { g, n, on, up: c.map((q, i) => on[i] ? at(i) : 0), tie: c.map((q, i) => c[i + 1] === '-' ? 1 : 0), rel: on.map(v => v ? 1.4 : .15), arel: c.map((q, i) => at(i) ? 1.3 : .8), pc: [.7, 0, 0, .05, 0, 0, 0, 0, 0, 0, .25, 0] }; };
+export const GROOVES = [
+  mk('cavale', 'CAVALE', '000cc0a0000cc0a0'),
+  mk('titube', 'PAR TROIS', '.0-0-.0-.0-0-.0-'),
+  mk('pingpong', 'PING-PONG', '0c0.c0c.0c0.c0c.'),
+  mk('contre', 'CONTRETEMPS', '..0-..0-..0-..0-'),
+  mk('chaloupe', 'CHALOUPÉ', '.0cc.0c0.cca..c0'),
+  mk('galop', 'GALOP', '.0cc.0cc.0cc.0cc'),
+  mk('marteau', 'MARTEAU', '0000..0-0000..0-'),
+  mk('sommet', 'SOMMET', '..0c.c0c.c0f.a-c'),
+  mk('ricochet', 'RICOCHET', '.c00.0c0.c0c.0c0'),
+  mk('braise', 'BRAISE', '.00c.0c0.00c.0cc')
+];
+const grooveStep = (r, i, root, Q, S) => { const k = i % 16; if (!S.on[k] || r.n >= Q.notes * 2) return { a: 0, p: 0, x: false, s: false };
+  return { a: 1, p: root + S.up[k] + (!S.up[k] && r.o < Q.octave - .06 ? 12 : 0), x: r.a < Math.min(1, Q.accents * S.arel[k]), s: !!S.tie[k] || r.s < Q.slides - .35 }; };
+
 /* One step, from one roll. `S` is a learned style: the rhythm and the
    scale degrees of the files you have downloaded, which weight where
    notes fall and which degrees they take. Without one the generator
    leans on downbeats and favours the root. */
 export function stepFrom(r, i, forceOn, root, sc, Q, S) {
+  if (S && S.on) return grooveStep(r, i, root, Q, S);
   let p = Q.notes;
   if (S) p = Math.min(1, p * S.rel[i % 16]);
   else if (i % 4 === 0 && p > 0) p = Math.min(1, p + .15);
