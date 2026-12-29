@@ -45,6 +45,8 @@ const A = {
   motomarine(c, g) { c.lineCap = 'round'; c.beginPath(); c.moveTo(10, 58); c.quadraticCurveTo(24, 40, 44, 42); c.lineTo(56, 50); c.lineTo(84, 48); c.lineTo(90, 62); c.quadraticCurveTo(76, 76, 40, 75); c.quadraticCurveTo(18, 72, 10, 58); c.closePath(); g.f(); g.p(38, 42, 46, 28, 56, 30).s(5); g.rr(56, 40, 28, 9, 4).f('#3a1a10'); waves(c, g); },
   velo(c, g) { c.lineCap = c.lineJoin = 'round'; for (const x of [28, 72]) { c.beginPath(); c.arc(x, 62, 15, 0, 7); c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.stroke(); } g.p(28, 62, 40, 40, 62, 40, 50, 62, 28, 62).s(4.5); g.p(50, 62, 38, 34).s(4.5); g.p(33, 34, 43, 34).s(5); g.p(72, 62, 61, 34, 68, 31).s(4.5); },
   projets(c, g) { [[21, 21, W], [53, 21, 'rgba(255,255,255,.72)'], [21, 53, 'rgba(255,255,255,.72)']].forEach(([x, y, s]) => g.rr(x, y, 26, 26, 7).f(s)); c.lineCap = 'round'; g.p(66, 56, 66, 76).s(6); g.p(56, 66, 76, 66).s(6); },
+  /* a plain room seen from its door: a floor, a far wall, nothing in it */
+  salle(c, g) { g.rr(17, 19, 66, 62, 9).f(g.grad(19, 81, '#ffffff', '#d4e0ea')); c.save(); g.rr(17, 19, 66, 62, 9); c.clip(); g.p(17, 81, 37, 55, 63, 55, 83, 81).z().f('#f7fbfe'); c.lineCap = 'round'; g.p(37, 55, 63, 55).s(2.2, 'rgba(96,116,136,.42)'); g.p(17, 81, 37, 55).s(1.8, 'rgba(96,116,136,.24)'); g.p(83, 81, 63, 55).s(1.8, 'rgba(96,116,136,.24)'); c.restore(); },
   quit(c, g) { g.rr(22, 18, 38, 64, 5).f('rgba(255,255,255,.4)'); g.p(22, 18, 48, 26, 48, 90, 22, 82).z(); c.lineJoin = 'round'; g.s(3).f(); g.o(42, 56, 2.8).f('#5a6576'); c.lineCap = 'round'; g.p(60, 50, 82, 50).s(5.4); g.p(73, 40, 83, 50, 73, 60).s(5.4); },
 };
 /* a tree in its season: the button of each, and of the page itself (all four at once) */
