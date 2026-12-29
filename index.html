@@ -3312,7 +3312,7 @@ function pictured(fn) { const t0 = performance.now(), go = () => { if (OLD || MI
 function painted(fn) { if (wholeWait) { const w = wholeWait; wholeWait = null; w.then(() => painted(fn)); return; } let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30))); setTimeout(go, 900); }
 /* the rack's code comes first, then its door opens */
 function rackWait(id) { if (id !== 'rack' || rackMod) return false; rackLoad().then(() => { if (!inSpace || spaceId !== 'rack') hopTo('rack'); }, () => phone.toast('🎛️', 'Le rack', 'Il ne répond pas. Réessaie dans un instant.')); return true; }
-const BEHIND = /^(rack|film)$/;   /* the rooms whose only door is in the pub */
+const BEHIND = /^(rack|film|salle)$/;   /* the rooms whose only door is in the pub */
 function hopTo(id) {
   if (inJail()) return notYet();
   if (mode === 'desktop') wholeScreen();   /* a swipe down brings Safari's bars back: every time you go somewhere, the whole screen again */
@@ -3472,9 +3472,19 @@ const SPACES = {
    away from the house the address does not answer, SPACES has no such room
    and the pub builds no door to it. */
 if (!/(^|\.)github\.io$/i.test(location.hostname)) {
+  const sorry = e => { const t = String((e && (e.message || e.reason)) || e || 'rien'); try { phone.toast('⚠️', 'La pièce', t.slice(0, 160)); } catch (_) {} try { showModal('La pièce', t.slice(0, 400)); } catch (_) {} console.error('[salle]', e); };
   import(location.origin + '/salle/space.js')
-    .then(m => { SPACES.salle = () => m.mount({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), pass: () => rayPass() }); })
-    .catch(() => {});
+    .then(m => {
+      SPACES.salle = () => {
+        /* A room made somewhere else can fail in ways this page cannot see,
+           and a headset has no console to look in: whatever goes wrong is
+           said out loud here rather than leaving the bar sitting at a
+           hundred with nothing behind it. */
+        try { return m.mount({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), pass: () => rayPass() }); }
+        catch (e) { sorry(e); throw e; }
+      };
+    })
+    .catch(sorry);
 }
 
 if (!classes()) for (const k of CLASSES) delete SPACES[k];   /* no classrooms outside French, English and Spanish: gone from the menus, and nothing leads there */
@@ -3885,7 +3895,7 @@ function leaveSpace() {
   const going = space;
   fadeTo(1, () => finishLeave(going));
 }
-const PASSING = ['manoir', 'caverne', 'detente', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, ...FARM, 'trampo', 'beat', 'rack', 'film', 'flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
+const PASSING = ['manoir', 'caverne', 'detente', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, ...FARM, 'trampo', 'beat', 'rack', 'film', 'salle', 'flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
 /* The phone (or a headset) can take the graphics memory back, in a long sleep or when it runs short. What was painted and let
    go would then stay black: the street's walls, its sky. So the place you are in is built again, and you stay where you stood. */
 function rebuildPlaces() {
@@ -5295,7 +5305,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.meta
 /* =========================================================================
    THE PHONE (phone.js): what it needs to know of the lab
    ========================================================================= */
-const PLACE = { rack: 'Au rack', film: 'Sur la chaise', beat: 'Au Beatliner 1000', synapse: 'Synapse', lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', caverne: 'Dans les cavernes', detente: 'En train de flotter', grange: 'Dans la grange', fermette: 'À la ferme', orbite: 'Dans l’espace', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
+const PLACE = { rack: 'Au rack', film: 'Sur la chaise', salle: 'Dans la pièce', beat: 'Au Beatliner 1000', synapse: 'Synapse', lab: 'Gas Station', ville: 'En ville', cabine: 'Se change', metro: 'Dans le métro', manoir: 'Au manoir hanté', caverne: 'Dans les cavernes', detente: 'En train de flotter', grange: 'Dans la grange', fermette: 'À la ferme', orbite: 'Dans l’espace', prison: 'En prison', synapse: 'Synapse', roll: 'Danse', voix: 'Studio', pluuume: 'Chez Pluuume', pub: 'Malone’s' };
 for (const row of placesMap.rows) for (const [, name, to] of row) if (to && !PLACE[to]) PLACE[to] = name;
 const placeName = id => /^rack-/.test(id || '') ? 'Dans sa salle' : /^metro/.test(id || '') ? 'Dans le métro' : PLACE[id] || 'Quelque part';
 /* your own body, for mirrors and lenses: built the first time one looks at you, at the height of the floor you stand on */
