@@ -3459,7 +3459,7 @@ const SPACES = {
   ville:   () => (villeIn = season(), viteOk() ? a => viteTown(a, viteTake(voixMine(), renderer, camera)) : mountCity)({ THREE, scene, camera, renderer, low: QUALITY.low, veil: (v, then) => fadeTo(v, then), sitBody: (id, seat) => company && company.avatars && company.avatars.sit ? company.avatars.sit(id, seat) : null, act: (a, v) => { if (company.live) company.act(a, v); }, nameOf: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; }, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                setYaw: v => { setYaw(v); rig.rotation.y = v; }, isRay: () => voixMine(), face: faceTheSpace, isMilane: () => /^milane$/i.test(String(myName() || '').trim()), sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), askWord, mayDrive, talkTo, metro: goDown, jailed: () => { jail.until = Date.now() + jail.time + 1500; hopTo('prison'); }, unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
-  pub:     () => (rackLoad().catch(() => {}), mountPub)    ({ goRack: () => hopTo('rack'), goFilm: () => hopTo('film'), onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
+  pub:     () => (rackLoad().catch(() => {}), mountPub)    ({ goRack: () => hopTo('rack'), goFilm: () => hopTo('film'), goSalle: (SPACES.salle && rayPass()) ? () => hopTo('salle') : null,   /* his door only: built for Ray, and only when the lab serving this page has a room to open */ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: sitDown, standUp: getUp,
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
@@ -3467,6 +3467,16 @@ const SPACES = {
                                 onRecipe: () => company && company.setLook && company.setLook(),
                                 leave: () => cameFrom ? hopTo(cameFrom) : leaveSpace() })
 };
+/* A room this page does not carry: the lab serving it may have one, and at
+   home it does. Fetched at run time, so nothing of it is in this repo, and
+   away from the house the address does not answer, SPACES has no such room
+   and the pub builds no door to it. */
+if (!/(^|\.)github\.io$/i.test(location.hostname)) {
+  import(location.origin + '/salle/space.js')
+    .then(m => { SPACES.salle = () => m.mount({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), pass: () => rayPass() }); })
+    .catch(() => {});
+}
+
 if (!classes()) for (const k of CLASSES) delete SPACES[k];   /* no classrooms outside French, English and Spanish: gone from the menus, and nothing leads there */
 const built = {}; let villeIn = null;   /* the season the street was last built in */
 /* The way out to the street: a door on the studio wall, where Pluuume's window used to hang. Aim at it and press. */

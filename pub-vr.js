@@ -28,12 +28,19 @@ import { radioPlayerFor } from './radio-wake.js';
 const FONT = '"Avenir Next", "Nunito", system-ui, -apple-system, sans-serif';
 const SERIF = 'Georgia, "Times New Roman", serif';
 
-export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, goRack = null, goFilm = null }) {
+export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, heads = () => [], THREE, scene, camera, renderer, low = false, click = () => {}, leave = () => {}, goRack = null, goFilm = null, goSalle = null }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
   const keys = [];
-  const W = 13, D = 13, H = 3.4, hw = W / 2, hd = D / 2;
+  /* Dec 29, 2026: a little over two metres wider. The back wall was full --
+     the way out in the middle, the chair's door, a poster and two windows --
+     and there was no stretch of it left to put another door in. The width
+     is what moved, not the depth, so the room is no longer than it was;
+     everything hung on a wall follows hw out with it, and what stands at a
+     fixed spot (the windows, the two doors, the shelf) stays where it has
+     always been, with the new wall appearing at either end. */
+  const W = 15.6, D = 13, H = 3.4, hw = W / 2, hd = D / 2;
 
   const tex = (w, h, draw, rx = 1, ry = 1) => {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -480,6 +487,16 @@ export function mount({ onPint = () => {}, sitAt = null, standUp = () => {}, hea
         g.fillStyle = '#e9e2d2'; g.beginPath(); g.roundRect(46, 58, 164, 132, 6); g.fill(); g.strokeStyle = '#241f1a'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(104, 74); g.lineTo(108, 122); g.lineTo(150, 122); g.lineTo(154, 150); g.moveTo(108, 122); g.lineTo(102, 150); g.stroke(); g.fillStyle = '#241f1a'; g.font = `700 24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LA CHAISE', w / 2, 172, 146); });
       put('box', 'wood', 1.32, 2.4, .16, FX, 1.2, hd - .06, DARK); const c = plane(1.06, 2.2, new THREE.MeshStandardMaterial({ map: chairT, roughness: .5, emissive: '#ffffff', emissiveMap: chairT, emissiveIntensity: .4 }), FX, 1.11, hd - .15, Math.PI); put('sph', 'metal', .08, .08, .08, FX - .4, 1.05, hd - .2, BRASS);
       c.name = 'pub-film'; c.userData = { hover: 0, onSelect: () => { click(); goFilm(); } }; keys.push(c); }
+    /* Dec 29, 2026: a room of his own, at the quiet end of the back wall past
+       the window. It is only here when the lab serving this page has one to
+       open; away from the house the address does not answer and no door is
+       built, which is why nothing here says what is behind it. */
+    if (goSalle) { const SX = -6.72, salleT = tex(256, 512, (g, w, h) => { g.fillStyle = '#efeae2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(120,110,96,${rnd() * .07})`; g.fillRect(rnd() * w, 0, 1 + rnd() * 2, h); } g.strokeStyle = '#cdc4b4'; g.lineWidth = 7; g.strokeRect(22, 22, 212, 468); g.strokeRect(42, 234, 172, 232);
+        g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(46, 58, 164, 132, 8); g.fill(); g.strokeStyle = '#cdc4b4'; g.lineWidth = 5; g.stroke();
+        g.strokeStyle = '#8d8375'; g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(74, 150); g.lineTo(104, 108); g.lineTo(152, 108); g.lineTo(182, 150); g.stroke(); g.beginPath(); g.moveTo(104, 108); g.lineTo(104, 150); g.moveTo(152, 108); g.lineTo(152, 150); g.stroke();
+        g.fillStyle = '#4a4438'; g.font = `700 24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LA PIÈCE', w / 2, 172, 146); });
+      put('box', 'wood', 1.32, 2.4, .16, SX, 1.2, hd - .06, DARK); const s = plane(1.06, 2.2, new THREE.MeshStandardMaterial({ map: salleT, roughness: .5, emissive: '#ffffff', emissiveMap: salleT, emissiveIntensity: .35 }), SX, 1.11, hd - .15, Math.PI); put('sph', 'metal', .08, .08, .08, SX + .4, 1.05, hd - .2, BRASS);
+      s.name = 'pub-salle'; s.userData = { hover: 0, onSelect: () => { click(); goSalle(); } }; keys.push(s); }
     const winT = tex(256, 256, (g, w, h) => { /* stained glass, laid over the street: coloured diamonds you can half see through */
       for (let r = -1; r < 9; r++) for (let c = -1; c < 9; c++) { g.fillStyle = ['rgba(210,150,40,.16)', 'rgba(40,120,70,.15)', 'rgba(150,40,40,.14)', 'rgba(230,200,120,.10)'][(r * 3 + c * 5 + 40) % 4]; g.beginPath(); const cx = c * 32 + (r % 2 ? 16 : 0) + 16, cy = r * 32 + 16; g.moveTo(cx, cy - 32); g.lineTo(cx + 16, cy); g.lineTo(cx, cy + 32); g.lineTo(cx - 16, cy); g.fill(); }
       g.strokeStyle = 'rgba(40,28,14,.75)'; g.lineWidth = 2; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + h, h); g.stroke(); g.beginPath(); g.moveTo(i * 32 + h, 0); g.lineTo(i * 32, h); g.stroke(); }
