@@ -3459,7 +3459,12 @@ const SPACES = {
   ville:   () => (villeIn = season(), viteOk() ? a => viteTown(a, viteTake(voixMine(), renderer, camera)) : mountCity)({ THREE, scene, camera, renderer, low: QUALITY.low, veil: (v, then) => fadeTo(v, then), sitBody: (id, seat) => company && company.avatars && company.avatars.sit ? company.avatars.sit(id, seat) : null, act: (a, v) => { if (company.live) company.act(a, v); }, nameOf: id => { const p = company.net && company.net.peers.get(id); return p ? p.name : ''; }, click: clickSound, leave: () => leaveSpace(), go: id => { if (SPACES[id]) hopTo(id); }, can: id => !!SPACES[id],
                                setYaw: v => { setYaw(v); rig.rotation.y = v; }, isRay: () => voixMine(), face: faceTheSpace, isMilane: () => /^milane$/i.test(String(myName() || '').trim()), sitAt: sitDown, standUp: getUp, locked: id => id === 'pub' && !voixMine(), askWord, mayDrive, talkTo, metro: goDown, jailed: () => { jail.until = Date.now() + jail.time + 1500; hopTo('prison'); }, unlock: (id, word) => pubUnlock(word),   /* the pub wants its word at the street door too; Ray walks in */
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
-  pub:     () => (rackLoad().catch(() => {}), mountPub)    ({ goRack: () => hopTo('rack'), goFilm: () => hopTo('film'), goSalle: (SPACES.salle && rayPass()) ? () => hopTo('salle') : null,   /* his door only: built for Ray, and only when the lab serving this page has a room to open */ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
+  pub:     () => (rackLoad().catch(() => {}), mountPub)    ({ goRack: () => hopTo('rack'), goFilm: () => hopTo('film'), goSalle: (SPACES.salle && rayPass()) ? () => {
+      /* fetch her newest room before the door opens, so pressing it is
+         enough: he should never have to reload the lab to get a fix */
+      const go = () => hopTo('salle'), f = globalThis.__freshenSalle;
+      f ? Promise.resolve(f()).then(go, go) : go();
+    } : null,   /* his door only: built for Ray, and only when the lab serving this page has a room to open */ onPint, THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => cameFrom === 'ville' ? hopTo('ville') : leaveSpace(),
                                sitAt: sitDown, standUp: getUp,
                                heads: () => (company && company.avatars && company.avatars.heads ? company.avatars.heads() : []) }),
   /* the dressing room, with real people (people-room.js; the old cartoon one is avatar-room.js) */
@@ -3473,14 +3478,38 @@ const SPACES = {
    and the pub builds no door to it. */
 if (!/(^|\.)github\.io$/i.test(location.hostname)) {
   const sorry = e => { const t = String((e && (e.message || e.reason)) || e || 'rien'); try { phone.toast('⚠️', 'La pièce', t.slice(0, 160)); } catch (_) {} try { showModal('La pièce', t.slice(0, 400)); } catch (_) {} console.error('[salle]', e); };
-  import(location.origin + '/salle/space.js')
+  /* Her room is served from the Mac beside him and changes many times an
+     evening, while this page is imported once and holds what it got for as
+     long as it is open. He spent an evening entering a room that had been
+     fixed three times over, because the only way to pick up a new one was
+     to reload the lab -- which loses the code he types here, which is the
+     very thing the new room was fixed to ask him for.
+
+     So: the module is fetched again in the background whenever he comes
+     near, and the room is never kept between visits. The query is what makes
+     the browser go and look rather than hand back what it has. */
+  const SALLE = location.origin + '/salle/space.js';
+  let salleMod = null, salleBusy = null;
+  const freshenSalle = () => {
+    if (salleBusy) return salleBusy;
+    salleBusy = import(SALLE + '?v=' + Date.now())
+      .then(x => { salleMod = x; salleBusy = null; })
+      .catch(e => { salleBusy = null; if (!salleMod) sorry(e); });
+    return salleBusy;
+  };
+  globalThis.__freshenSalle = freshenSalle;
+
+  import(SALLE)
     .then(m => {
+      salleMod = m;
       SPACES.salle = () => {
+        const mod = salleMod || m;
+        freshenSalle();            /* the next visit gets whatever is newest */
         /* A room made somewhere else can fail in ways this page cannot see,
            and a headset has no console to look in: whatever goes wrong is
            said out loud here rather than leaving the bar sitting at a
            hundred with nothing behind it. */
-        try { return m.mount({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), pass: () => rayPass() }); }
+        try { return mod.mount({ THREE, scene, camera, renderer, low: QUALITY.low, click: clickSound, leave: () => leaveSpace(), pass: () => rayPass() }); }
         catch (e) { sorry(e); throw e; }
       };
     })
@@ -3915,6 +3944,11 @@ function leaveSpace() {
   if (!inSpace || !space) return;
   if (inJail()) return notYet();
   const going = space;
+  /* Her room is not kept: it is built again next time, from whatever the
+     Mac is serving by then. Every other space here is this page's own and
+     changes only when the page does. */
+  if (spaceId === 'salle') { try { built.salle = null; delete built.salle; } catch (_) {} }
+  try { globalThis.__freshenSalle && globalThis.__freshenSalle(); } catch (_) {}
   fadeTo(1, () => finishLeave(going));
 }
 const PASSING = ['manoir', 'caverne', 'detente', 'orbite', ...TOWN, ...TOWN2, ...TOWN3, ...FARM, 'trampo', 'beat', 'rack', 'film', 'salle', 'flash', 'quatre', 'deux', 'premiere', 'trois', 'cinq', 'arcade', 'cinema', 'cafe', 'gallery', 'gym', 'prison', 'metro'];
