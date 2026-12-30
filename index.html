@@ -3618,9 +3618,6 @@ function fadeTo(v, then) { if (v === 0 && inSpace && space && space.whenWhole) {
    under the waiting card, and from inside that room it is impossible to see
    why -- the dark and the bar are this page's own. This hands out a reading
    of them, nothing more, and can go once the fault is found. */
-globalThis.LABVEIL = () => ({ inSpace, spaceId, v: +veil.v.toFixed(3), to: veil.to,
-                              then: !!veil.then, bar: vrBar.on, at: +vrBar.at().toFixed(2),
-                              same: !!(spaceId && built[spaceId] === space) });
 
 function stepFade(dt) {
   vrBar.frame(); showSign(); hurry(veil.v > .55);   /* behind the dark, every picture asked for is painted at once (lean.js, later) */
